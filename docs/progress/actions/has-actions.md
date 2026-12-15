@@ -34,7 +34,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | [`resolveSchemaComponentAction()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveSchemaComponentAction()` | done | — | [diverges](#schema-context-resolution-returns-null-instead-of-throwing) |
 | [`cacheAction()`](../../../packages/actions/src/Concerns/HasActions.php) + `$cachedActions` | `Concerns/InteractsWithActions.php` `cacheAction()` | done | — | — |
 | `mergeCachedActions()` / `cacheTraitActions()` | `Concerns/InteractsWithActions.php` `mergeCachedActions()` / `cacheTraitActions()` | skipped | — | [diverges](#only-the-per-name-action-cache-is-ported) |
-| [Action-schema integration](../../../packages/actions/src/Concerns/HasActions.php) (`getMountedActionSchema()`, `mountedActionHasSchema()`, `getMountedActionSchemaRecord()`, `forgetMountedActionSchema()`) | `Concerns/InteractsWithActions.php` (`getMountedActionSchemaModel()`, `forgetCachedMountedActionSchemas()`) | done | — | [has-schema.md](has-schema.md) · [semantics](#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation) · [diverges](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) · [diverges](#the-has-schema-check-is-memoised-separately-because-the-schema-cache-cannot-hold-null) · [diverges](#a-schema-bearing-action-on-a-host-without-schemas-throws) · [diverges](#set-and-get-are-unavailable-to-an-action-inside-a-mounted-action-schema) |
+| [Action-schema integration](../../../packages/actions/src/Concerns/HasActions.php) (`getMountedActionSchema()`, `mountedActionHasSchema()`, `getMountedActionSchemaRecord()`, `forgetMountedActionSchema()`) | `Concerns/InteractsWithActions.php` (`getMountedActionSchemaModel()`, `forgetCachedMountedActionSchemas()`) | done | — | [has-schema.md](has-schema.md) · [semantics](#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation) · [diverges](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) · [diverges](#the-has-schema-check-is-memoized-separately-because-the-schema-cache-cannot-hold-null) · [diverges](#a-schema-bearing-action-on-a-host-without-schemas-throws) · [diverges](#set-and-get-are-unavailable-to-an-action-inside-a-mounted-action-schema) |
 | `getMountedActionSchemaName()` | `Concerns/InteractsWithActions.php` `getMountedActionSchemaName()` | skipped | — | [interacts-with-actions.md](interacts-with-actions.md#getmountedactionschemaname-is-not-declared-because-the-name-is-built-inline) |
 | `mountedActionHasForm()` / `getMountedActionForm()` (deprecated) | `Concerns/InteractsWithActions.php` `mountedActionHasForm()` / `getMountedActionForm()` | skipped | — | [diverges](#the-deprecated-mountedactionhasform-and-getmountedactionform-aliases-are-not-ported) |
 | [`$mountedActionsData`](../../../packages/actions/src/Concerns/HasActions.php) + `getMountedActionData()` | `Concerns/InteractsWithActions.php` `mountedActions.{i}.data` | done | — | [diverges](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) |
@@ -135,7 +135,7 @@ The port merges the caller's `#[LiveArg]` `$arguments` into the top action and r
 The [redirect read](#a-redirect-leaves-the-pipeline-as-a-returned-response-not-through-a-framework-side-bag) sits above that comparison, Filament's relative order, so an action that replaced the stack and asked for a redirect still navigates.
 
 The schema arm, guarded by `mountedActionHasSchema()`, calls `callBeforeFormValidated()`, `$schema->getState()`, then `callAfterFormValidated()`, `data($state)` and `callBefore()`, so nothing downstream of validation runs when the state does not validate; a schema-less action calls `callBefore()` alone.
-Filament runs those three inside [`getState(afterValidate: …)`](../schemas/schema.md), which is behaviour-identical because the callback is `getState()`'s last statement before its `return`.
+Filament runs those three inside [`getState(afterValidate: …)`](../schemas/schema.md), which is behavior-identical because the callback is `getState()`'s last statement before its `return`.
 The port writes the state into a local because PHPStan reads no PHPDoc above a closure, so a closure parameter can carry no key type, and `Action::data()` takes `array<string, mixed>`.
 `call()` receives the mounted schema as both `form` and `schema`, so an `action()` closure can ask for `Schema $schema` as a `mount()` closure can; a schema-less action is [called with no arguments](#a-schema-less-action-is-called-with-no-arguments-not-with-a-pair-of-nulls).
 
@@ -157,7 +157,7 @@ Filament's third link is the component's `getActionSchemaModel()`, which schemas
 One link is narrowed: `Action::getRecord()` is `mixed` here, because a host's [`resolveRecordUsing()`](#record-resolution-is-a-single-host-callback-not-per-source) may answer a bare key, and a scalar therefore binds nothing rather than reaching `record()`, where a string would mean a class.
 
 It is passed as a **closure**, not a value.
-The schema tier's `record()` takes a closure through its `object` arm and evaluates it once, memoising the result ([`BelongsToRecord`](../schemas/belongs-to-record.md)), which keeps the seed lazy: an eager read during `resolveActions()` would re-enter the very resolution that is building the schema.
+The schema tier's `record()` takes a closure through its `object` arm and evaluates it once, memoizing the result ([`BelongsToRecord`](../schemas/belongs-to-record.md)), which keeps the seed lazy: an eager read during `resolveActions()` would re-enter the very resolution that is building the schema.
 An action's own `->schema(fn (Schema $schema) => … $schema->record(…))` runs *after* the seed and wins.
 
 The operation is the dotted chain of mounted action **names** down to the frame (`edit`, or `edit.attachFile` one modal deeper), computed by `getMountedActionSchemaOperation()`.
@@ -263,7 +263,7 @@ The resolver is `protected` rather than a closure-only seam, so a host that alre
 
 ### Every mounted-action run flushes a table host's records cache
 
-`HasTable::getTableRecords()` memoises into `$cachedTableRecords`, which outlives a run on the same host object.
+`HasTable::getTableRecords()` memoizes into `$cachedTableRecords`, which outlives a run on the same host object.
 Without a flush, a modal create would render its new row only when nothing had populated that cache before the write; a header action reading `getAllTableRecordsCount()` first would hide it.
 So `callMountedAction()` calls [`flushCachedTableRecords()`](../tables/has-table.md) on any `InteractsWithTable` host, through the same `getActionsTableHostOrNull()` guard the [table branch](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) uses.
 
@@ -354,18 +354,18 @@ Reading the bag goes through `getMountedActionData(?int)` — singular, so it ca
 Filament calls Livewire's `resetErrorBag()` at two points in this trait — before a modal opens in `mountAction()`, and at the end of an `unmountAction()` that leaves frames standing — each wiping every error on the whole component.
 The port calls [`clearSchemaValidation()`](../schemas/interacts-with-schemas.md#clearschemavalidation-is-scoped-where-filament-resets-the-whole-livewire-error-bag) with the one key the moment concerns: `mountAction()` clears `mountedActionSchema{$i}` for the index it just pushed, and `forgetMountedActionSchema($i)` clears the frame it is forgetting, which puts the unmount-side clear on every path that drops a frame.
 
-The behavioural difference is a nested stack, and it is the reason to prefer the narrow call: the frame's key is also what keeps it [sticky](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model) — `$validatedSchemas` re-validates `mountedActionSchema{$i}` on every hydrate, so the messages a modal shows after a failed submit are recomputed, not remembered, and clearing the key is what stops that.
+The behavioral difference is a nested stack, and it is the reason to prefer the narrow call: the frame's key is also what keeps it [sticky](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model) — `$validatedSchemas` re-validates `mountedActionSchema{$i}` on every hydrate, so the messages a modal shows after a failed submit are recomputed, not remembered, and clearing the key is what stops that.
 With a global reset, mounting a child action erases the parent modal's messages, so a user who submits an invalid parent form and then opens a child from it comes back to a form that has silently forgotten what was wrong with it.
 Per-frame clearing keeps each frame's errors alive for exactly as long as the frame is.
 
-### The has-schema check is memoised separately, because the schema cache cannot hold null
+### The has-schema check is memoized separately, because the schema cache cannot hold null
 
 [`mountedActionHasSchema()`](../../../packages/actions/src/Concerns/HasActions.php) carries a second memo of its own — `protected array $cachedMountedActionHasSchema = []`, keyed by nesting index — alongside the schema cache.
 It looks redundant and is not.
 
-Memoising is **required, not an optimisation.**
+Memoizing is **required, not an optimization.**
 [`isMountedActionModalOpen()`](modals.md#the-stack-is-choreographed-declaratively-not-by-client-events) runs the modal-open gate once per frame per render ([`Modals/index.html.twig`](../../../packages/actions/templates/components/Modals/index.html.twig)), and that gate passes `checkForSchemaUsing: $this->mountedActionHasSchema(...)`.
-Unmemoised, a stack of _n_ frames costs O(_n_²) schema constructions per render.
+Unmemoized, a stack of _n_ frames costs O(_n_²) schema constructions per render.
 
 The schema cache cannot do the job, because the answer that needs caching most is the negative one.
 `cacheSchema(string $name, ?Schema $schema)` treats `null` as **unset** ([`HasSchemas`](../schemas/has-schemas.md#cacheschema-has-no-discovery-arm-and-requires-its-second-argument), mirroring Filament's `InteractsWithSchemas::cacheSchema()`), and `$cachedSchemas` is typed `array<string, Schema>`.
@@ -477,7 +477,7 @@ The guard is Filament's own (`$this instanceof HasTable`, with `filament/actions
 Two things make the soft reference safe: the interface is only ever named in an `instanceof`, a `::class` constant and a return type, none of which loads the class — an `instanceof` against a missing interface is `false`, not an error, and PHP checks a return type without autoloading — and the host check comes **first** in the `elseif`, so a host without the contract falls through to generic resolution even when a client hands it a `table` context.
 
 Every site of [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) that touches the table reaches the host through a private pair that returns it typed as `InteractsWithTable`, `getActionsTableHost()`, which throws the [`LogicException`](#a-table-context-on-a-non-table-host-is-a-wiring-bug-not-a-miss), and `getActionsTableHostOrNull()`, which answers null, and calls the table methods on that value, never on `$this` after an inline `$this instanceof InteractsWithTable`.
-On a final host that lacks the contract an inline `instanceof` is a constant and PHPStan reads the rest of the method as `mixed`, as with [the schema guard](#a-schema-bearing-action-on-a-host-without-schemas-throws), so the pair is what lets a final host that holds no table analyse clean at level max.
+On a final host that lacks the contract an inline `instanceof` is a constant and PHPStan reads the rest of the method as `mixed`, as with [the schema guard](#a-schema-bearing-action-on-a-host-without-schemas-throws), so the pair is what lets a final host that holds no table analyze clean at level max.
 
 It is an instance of a pattern [`docs/internals/dependencies.md`](../../internals/dependencies.md#the-guarded-optionals-and-their-pins) names explicitly, and its cost is that composer checks nothing: rename or move the contract and the branch dead-ends in silence.
 That is what the table-host cases are for: a row action mounting through the table and binding the row's record fails loudly the moment the guard stops matching, and a table context on a host that is not a table pins the fall-through to generic resolution.
@@ -503,7 +503,7 @@ Filament's `getMountedActionSchema()` calls `hasCachedSchema()` and `makeSchema(
 Here [`getMountedActionSchema()`](../../../packages/actions/src/Concerns/HasActions.php) on a host that is not an `InteractsWithSchemas` probes the action against a detached `Schema::make()`: a schema-bearing action throws a `LogicException` naming the missing contract and trait, and a schema-less action mounts normally.
 
 Every site of [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) that touches schemas reaches the host through the private `getActionsSchemaHostOrNull()`, which answers `$this` typed as `InteractsWithSchemas` or null, and calls the schema methods on that value, never on `$this` after an inline `$this instanceof InteractsWithSchemas`.
-PHPStan analyses a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
+PHPStan analyzes a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
 The sites that touch the table reach their host through a pair of the same shape ([diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference)).
 
 ### The deprecated `mountedActionHasForm()` and `getMountedActionForm()` aliases are not ported

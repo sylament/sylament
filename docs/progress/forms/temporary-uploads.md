@@ -26,7 +26,7 @@ The Ports cells point into `vendor/livewire/`, the code this file ports; a `—`
 | [`TOKEN_PREFIX`](../../../packages/forms/src/Uploads/TemporaryUploads.php) and the token format | — | done | — | [semantics](#what-the-hmac-binds-is-the-field-not-the-user) |
 | [`TemporaryUploadedFile`'s metadata getters](../../../packages/forms/src/Uploads/TemporaryUploadedFile.php) — `getToken()`, `getFilename()`, `getPath()`, `getDiskName()`, `getClientOriginalName()`, `getClientOriginalExtension()`, `getMimeType()`, `getSize()` | [`TemporaryUploadedFile`](../../../vendor/livewire/livewire/src/Features/SupportFileUploads/TemporaryUploadedFile.php) | done | — | [diverges](#temporaryuploadedfile-is-a-value-object-rather-than-an-uploadedfile) |
 | [`TemporaryUploadedFile::exists()` / `readStream()` / `delete()`](../../../packages/forms/src/Uploads/TemporaryUploadedFile.php) | [`TemporaryUploadedFile`](../../../vendor/livewire/livewire/src/Features/SupportFileUploads/TemporaryUploadedFile.php) | done | — | — |
-| [`TemporaryUploadedFile::jsonSerialize()` / `__toString()`](../../../packages/forms/src/Uploads/TemporaryUploadedFile.php) | — | done | — | [semantics](#both-serialisations-answer-the-token-so-raw-state-holds-one-string) |
+| [`TemporaryUploadedFile::jsonSerialize()` / `__toString()`](../../../packages/forms/src/Uploads/TemporaryUploadedFile.php) | — | done | — | [semantics](#both-serializations-answer-the-token-so-raw-state-holds-one-string) |
 | [`sylament_forms.temporary_file_upload.{disk,directory,cleanup}`](../../../packages/forms/src/SylamentFormsBundle.php) | [`config/livewire.php`](../../../vendor/livewire/livewire/config/livewire.php) | done | — | [diverges](#the-config-tree-keeps-three-of-livewires-seven-keys) |
 | A console command that prunes on a schedule | — | skipped | — | [diverges](#there-is-no-prune-command-the-sweep-rides-on-upload-traffic) |
 
@@ -66,7 +66,7 @@ Two consequences worth stating rather than deriving.
 A deployment with no uploads for a week keeps week-old temp files.
 And two requests can sweep at once, which is why the per-item `UnableToRetrieveMetadata` / `UnableToDeleteFile` catches are the design rather than a defensive habit — whoever got there first won, and an `exists()` pre-check would only add a round trip to a remote adapter without closing the race.
 
-The directory is therefore not allowed to normalise to the storage root: the constructor throws for `''`, `'/'` and `'.'`, because `prune()` sweeps everything beneath whatever it is pointed at, and pointing it at the root would quietly delete a host application's own day-old files.
+The directory is therefore not allowed to normalize to the storage root: the constructor throws for `''`, `'/'` and `'.'`, because `prune()` sweeps everything beneath whatever it is pointed at, and pointing it at the root would quietly delete a host application's own day-old files.
 Note that Flysystem's `WhitespacePathNormalizer` rejects control characters and collapses separators but does **not** trim spaces, so a directory of three spaces is a real directory and passes.
 
 `listContents()` hands back a lazy `DirectoryListing`, and its generator raises `UnableToListContents` on **iteration**, not on the call.
@@ -83,7 +83,7 @@ Livewire pays exactly the same price and we take it for parity, but it is why th
 It exists so a caller holding a raw-state entry can tell "a temp upload" from "a stored path" without touching the disk, which is what the field's save-time and tampering-gate branches need.
 Only `resolve()` decides whether a token is real.
 
-### Both serialisations answer the token, so raw state holds one string
+### Both serializations answer the token, so raw state holds one string
 
 `jsonSerialize()` and `__toString()` both return the token.
 That is what lets the field assign a `TemporaryUploadedFile` straight into raw state and have the dehydrated bag carry a plain string — no cast, no branch at the call site, and the same value on the wire whether the entry was just uploaded or read back.
@@ -109,7 +109,7 @@ Three Livewire features go with the dance:
 - **XHR upload progress** is gone.
   UX Live uses `fetch()`, which has no upload-progress event, so the browser shows an indeterminate indicator rather than a percentage.
   This is a visible regression against Filament and is stated here rather than left to be discovered.
-- **Upload cancellation** has no seam: a live request is not exposed for aborting, so a cancelled item is removed once the request settles rather than aborted in flight.
+- **Upload cancellation** has no seam: a live request is not exposed for aborting, so a canceled item is removed once the request settles rather than aborted in flight.
 
 ### The sidecar replaces Livewire's `-meta<base64>-` filename scheme
 
@@ -119,7 +119,7 @@ Livewire only uses the scheme on S3 anyway.
 
 ### The config tree keeps three of Livewire's seven keys
 
-`sylament_forms.temporary_file_upload` carries `disk` (null → the toolkit-wide `sylament.default_filesystem_disk`), `directory` (`sylament-tmp`, whitespace-normalised through Flysystem's `WhitespacePathNormalizer` exactly as Livewire normalises its own) and `cleanup` (`true`).
+`sylament_forms.temporary_file_upload` carries `disk` (null → the toolkit-wide `sylament.default_filesystem_disk`), `directory` (`sylament-tmp`, whitespace-normalized through Flysystem's `WhitespacePathNormalizer` exactly as Livewire normalizes its own) and `cleanup` (`true`).
 The other four do not survive: `rules` becomes the field's own `maxSize()`/`minSize()`/`acceptedFileTypes()` constraints, which run at upload time; `middleware` and `max_upload_time` belong to the endpoint we do not have; and `preview_mimes` is only ever read by Livewire's preview route, which [`FileUpload`](file-upload.md) never calls.
 
 It lives under the derived `sylament_forms` alias rather than `sylament`, because a bundle cannot extend another bundle's config tree — see [why `support` owns the `sylament` alias](../../internals/bundles.md#why-does-support-own-the-sylament-alias).

@@ -23,7 +23,7 @@ Covered by a case over a real `Sylament\Tables\Table`.
 ### The trait leans on `BelongsToGroup` without composing it
 
 `getTable()` calls `getGroup()` from [`BelongsToGroup`](action-group.md) without composing that trait, as Filament's does, the same way [`BelongsToLiveComponent`](action.md#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter) leans on the schema getters.
-Both consumers compose both traits, so PHPStan resolves the call in every context it analyses; a future class mixing in `BelongsToTable` without `BelongsToGroup` fails the run, which is the intended signal rather than an oversight to guard with a `method_exists()` check.
+Both consumers compose both traits, so PHPStan resolves the call in every context it analyzes; a future class mixing in `BelongsToTable` without `BelongsToGroup` fails the run, which is the intended signal rather than an oversight to guard with a `method_exists()` check.
 
 ## Divergences
 

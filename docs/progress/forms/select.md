@@ -83,7 +83,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 Vendor's `setAccessibilityAttributes()` ([`select.js`](../../../vendor/filament/support/resources/js/utilities/select.js)) writes the `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-busy` and `aria-required` its template hands over ([`Select.php`](../../../vendor/filament/forms/src/Components/Select.php), a `data-select-accessibility` payload a `MutationObserver` re-reads) onto both the combobox button and the search input.
 It then names the options list after the field's label, names a searchable select's search input `${label}: ${searchLabel}` and drops the button's `aria-required` there, and appends to the button's `aria-describedby` the id of a `fi-sr-only` selection summary, a span listing the selected labels that `updateSelectionSummary()` refreshes on every repaint ([`select.js`](../../../vendor/filament/support/resources/js/utilities/select.js), in `commitSelectedDisplay()`).
 The port's controller copies `aria-describedby`, `aria-invalid` and `aria-required` from the hidden `<select>` onto the button alone ([`select_controller.ts`](../../../packages/forms/assets/src/controllers/select_controller.ts) `#mirrorAria()`); the engine's search input carries the `search_label` text as its whole `aria-label`, its `role="listbox"` dropdown is named by nothing, and it renders no selection summary ([`utils/select.ts`](../../../packages/forms/assets/src/utils/select.ts)).
-The gap is more than the mirror: the port's engine puts a plain search input inside the listbox dropdown, which carries `aria-activedescendant`, where vendor's search input is a `combobox` outside its options list and the focus owner the active option is announced on, so the search input's half lands only on that structure, and the composed search name needs a parameterised catalogue message the template fills, since a controller joins no two texts.
+The gap is more than the mirror: the port's engine puts a plain search input inside the listbox dropdown, which carries `aria-activedescendant`, where vendor's search input is a `combobox` outside its options list and the focus owner the active option is announced on, so the search input's half lands only on that structure, and the composed search name needs a parameterized catalogue message the template fills, since a controller joins no two texts.
 **Next step:** port vendor's combobox search input and focus owner into `utils/select.ts`, then write the field's attributes onto it from `#mirrorAria()`, drop the button's `aria-required` while searchable, name the listbox and the search input from server-rendered values, and render the selection summary with its id appended to the button's `aria-describedby`.
 
 ### The JS control has no loading placeholder
@@ -97,8 +97,8 @@ The port renders a real `<select>` ([`partials/Select/index.html.twig`](../../..
 
 ### The relationship name does not default the label
 
-Filament's `Select::getLabel()` answers the humanized relationship name, the part before the first dot, when no `label()` is set and a relationship is declared, so `Select::make('author_id')->relationship('author')` is labelled *Author*.
-The port's `Select` overrides neither `getLabel()` nor `getDefaultLabel()`, so the same field is labelled *Author id*, humanized from the field name.
+Filament's `Select::getLabel()` answers the humanized relationship name, the part before the first dot, when no `label()` is set and a relationship is declared, so `Select::make('author_id')->relationship('author')` is labeled *Author*.
+The port's `Select` overrides neither `getLabel()` nor `getDefaultLabel()`, so the same field is labeled *Author id*, humanized from the field name.
 [`CheckboxList`](checkbox-list.md#the-relationship-label-is-a-getdefaultlabel-override) carries the derivation as a `getDefaultLabel()` override, which is the shape this row wants.
 
 ## Semantics
@@ -206,7 +206,7 @@ Without a match, `$withDefault` answers the state itself as text (Filament's `re
 What the closure answers is coerced the one way an option label can be: a message translated, `Markup` as-is, a scalar, a `Stringable` or an enum's backing value as a string, anything else `null`.
 `relationship()` installs this arm, so a relationship select resolves its label from the **record** ([the selected-record query, then the callback or the title attribute](has-relationship.md#the-relationship-search-arm-runs-a-like-per-column-over-the-scoped-option-query)) even when its map would have held it — Filament-exact, and one extra query per render on a preloaded select that the memo on `getSelectedRecord()` bounds to one.
 
-`getOptionLabels(bool $withDefaults = true, ?array $options = null)` is the plural twin: the map arm walks the comparison state's list and defaults an unlabelled value to itself when asked, and the closure arm evaluates `getOptionLabelsUsing()` with `'values'` injected lazily, then defaults a **blank** label to its value or drops the key.
+`getOptionLabels(bool $withDefaults = true, ?array $options = null)` is the plural twin: the map arm walks the comparison state's list and defaults an unlabeled value to itself when asked, and the closure arm evaluates `getOptionLabelsUsing()` with `'values'` injected lazily, then defaults a **blank** label to its value or drops the key.
 A value the closure did not return at all is absent either way — Filament's shape, and the reason a relationship select's `selectedOptions` carries only the rows the scope admits.
 `getOptionLabelsForJs()` takes no argument for the same reason Filament's does not: it reads the state itself.
 
@@ -249,7 +249,7 @@ So every select carries the registration and none of the chrome: no form, no act
 Because the suffix cache [splices into the component's action map](../schemas/has-actions.md#the-affix-contract-is-typed-as-a-name-keyed-map), a trigger reaches them by the field's own dotted key (`context.schemaComponent = 'schema.author'`) with no pipeline of its own, and the modal schema lands on `mountedActionsData.<n>` like any other mounted action's.
 
 The chain each getter builds is Filament's, in Filament's order, with two things set explicitly that the cache does not supply: `color('gray')` and `iconButton()`.
-The [cache's two defaults](has-affixes.md#the-cache-contributes-two-defaults-and-nothing-else) are the small size and the icon-button *template*, and neither is a colour — an affix action that wants gray says so.
+The [cache's two defaults](has-affixes.md#the-cache-contributes-two-defaults-and-nothing-else) are the small size and the icon-button *template*, and neither is a color — an affix action that wants gray says so.
 
 Both getters close through `applyOptionActionModifiers()`, which runs the manage-level modifier and then the action's own, each replacing the action only when it returns one — Filament's two `?? $action` guards folded into one loop.
 The modifiers go through [`evaluate()`](../../../packages/support/src/Concerns/EvaluatesClosures.php), so a closure can ask for `Select $component` alongside `Action $action` exactly as Filament's can, and a modifier returning something that is neither an `Action` nor `null` raises a named `TypeError` the way schemas' [`CanModifyActions`](../../../packages/schemas/src/Concerns/CanModifyActions.php) does, rather than surfacing as a return-type failure one frame out.

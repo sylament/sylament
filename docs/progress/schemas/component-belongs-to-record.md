@@ -91,7 +91,7 @@ A real shape that needs "only on update" would reopen this; until then it is a c
 
 Filament's component tier has `model()` and no `record()`, so a component-level binding can only be written in the vocabulary the rest of Filament abandoned.
 With the [collapse](belongs-to-record.md#the-record-vocabulary-collapses-onto-record) both tiers carry the same setter name and the same payload set, so `Component::record(...)` overriding a container binding reads the same as the root binding.
-`record()` on a component is otherwise Filament's behaviour exactly, container fallback included.
+`record()` on a component is otherwise Filament's behavior exactly, container fallback included.
 
 A binding here is read in the same frame as the path it is looked up by, which is what [the nearest-frame pair](#the-nearest-record-frame-is-the-first-node-above-a-component-that-binds-one) exists for: forms' derived requirement, the date picker's write-side class and the repeater all take class and path from the nearest binding ([the frame rule](../forms/can-be-validated.md#requirement-is-derived-from-the-records-write-side-types)), so a component-tier binding serves those as well as closure injection and mapping-independent reads.
 The map itself stays root-framed.

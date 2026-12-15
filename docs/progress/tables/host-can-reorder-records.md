@@ -41,7 +41,7 @@ That compaction is ours (vendor hands `$order` straight to `$connection->escape(
 
 ### `moveTableRecord()` asks the reorder mode, and moves only among the listed records
 
-The screen-reader move buttons call `moveTableRecord($recordKey, $direction)`, Filament's body line for line: it returns unless `isTableReordering()` holds and the direction is `up` or `down`, builds the order from the keys of the records the table lists, finds the key with a strict `array_search()`, swaps it with its neighbour, returns past either end, and writes the swapped order through `reorderTable()`.
+The screen-reader move buttons call `moveTableRecord($recordKey, $direction)`, Filament's body line for line: it returns unless `isTableReordering()` holds and the direction is `up` or `down`, builds the order from the keys of the records the table lists, finds the key with a strict `array_search()`, swaps it with its neighbor, returns past either end, and writes the swapped order through `reorderTable()`.
 Unlike `reorderTable()` it asks the mode as well as `reorderable()`, because Filament's does; the mode is still chrome, so the guard that matters is the one `reorderTable()` repeats.
 The client's key is only compared against the listed keys, never decoded or queried, so a key the table's query leaves out, an invented one and a malformed one all write nothing, and the order `reorderTable()` re-resolves is the server's own.
 The listed records are the current page when `paginatedWhileReordering()` is on and the whole filtered table otherwise, so a record at a page edge cannot cross onto the next page, as in Filament, where the move button at that edge is disabled.

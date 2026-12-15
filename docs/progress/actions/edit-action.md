@@ -65,7 +65,7 @@ Filament's own page has no counterpart to compare against, because its `EditReco
 A modal that declares the key field shows it under that field; one whose `before()` hook moved a key half the modal does not declare gets it on the mounted schema's own path, which the [modal's record-error list](can-open-modal.md#the-action-modal-renders-the-record-errors-that-name-no-field) renders above the form.
 Either way the key is put back and nothing is written.
 The UI half is `disabledOn('edit')`, and it is bound to the operation's **name** (a modal's operation is the action's name), so an `EditAction::make('editRenamed')` leaves such a field enabled and the refusal is what holds there.
-Pinned by a composite-keyed-row case over both key flavours, which also reads the disabled key field under the edit operation, and by one whose `before()` hook moves a key half the modal does not declare.
+Pinned by a composite-keyed-row case over both key flavors, which also reads the disabled key field under the edit operation, and by one whose `before()` hook moves a key half the modal does not declare.
 
 **The record check reads the schema's own reader, rebound.**
 The default write binds the mounted schema's reader to the manager the flush writes through with [`withEntityManager()`](../schemas/association-reader.md), a clone, rather than building a `new AssociationReader($manager)`, for the reason [create-action.md](create-action.md#the-record-check-reads-the-containers-reader-rebound-the-relationship-arm-keeps-the-actions-own) records.
@@ -83,7 +83,7 @@ Filament declares the property and the setter three times over, once each on `Ed
 The port composes one [`CanMutateRecordData`](../../../packages/actions/src/Concerns/CanMutateRecordData.php) onto the same three classes, because the port's fill side has more to share: Filament reads the record with `$record->attributesToArray()`, while the port reads it through [`Schema::getStateFromRecord()`](../schemas/belongs-to-record.md), which needs the mounted schema.
 So `getRecordDataForFill(Schema $schema, object|array $record, array $except = [])` carries the read, the `$except` drop (the excluded attributes `ReplicateAction` drops) and the mutator in one place, beside the two record guards above.
 `mutateRecordData()` re-checks the closure's return through the same [`HasData::assertFieldKeyedData()`](../../../packages/actions/src/Concerns/HasData.php) that `data()` runs `mutateDataUsing()`'s through, throwing a `TypeError` that names the setter.
-`getRecordForFill()` answers an array record through `array_filter(..., ARRAY_FILTER_USE_KEY)` on string keys, the normalisation [`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation) applies to the same value: `getRecord()` is `mixed`, so an `is_array()` narrowing alone cannot prove the `array<string, mixed>` the seam declares.
+`getRecordForFill()` answers an array record through `array_filter(..., ARRAY_FILTER_USE_KEY)` on string keys, the normalization [`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation) applies to the same value: `getRecord()` is `mixed`, so an `is_array()` narrowing alone cannot prove the `array<string, mixed>` the seam declares.
 No member changed name, so it needs no `renames.md` row.
 Pinned through a modal fill.
 

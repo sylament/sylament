@@ -87,7 +87,7 @@ The ring, background, shadow, hover and `focus-within` state sit on `.sy-input-w
 
 Two type-specific rules in [`input.css`](../../../packages/support/assets/src/styles/components/input.css) are Filament's verbatim, and both are live because the control is transparent:
 
-- **`input[type='date'|'datetime-local'|'time'].sy-input { bg-white/[1%] }`** exists because Safari colours a fully transparent date field's "placeholder" too dark ([#7087](https://github.com/filamentphp/filament/issues/7087), [#18570](https://github.com/filamentphp/filament/issues/18570)).
+- **`input[type='date'|'datetime-local'|'time'].sy-input { bg-white/[1%] }`** exists because Safari colors a fully transparent date field's "placeholder" too dark ([#7087](https://github.com/filamentphp/filament/issues/7087), [#18570](https://github.com/filamentphp/filament/issues/18570)).
   A hair of opacity fixes it without disturbing the opaque wrapper behind it.
 - **`input[type='range'].sy-input`'s `appearance-auto`** undoes the base rule's `appearance-none`, and its `mx-auto` and `width: calc(100% - 1.5rem)` fit the slider inside the wrapper.
 
@@ -131,7 +131,7 @@ A wrapper may leave a slot unread, as `PlainFieldWrapper` prints `content` alone
 
 ### The label carries an inline-control modifier class
 
-Filament's field-wrapper label element is hardcoded `class="fi-fo-field-label"` ([`Field.php`](../../../vendor/filament/forms/src/Components/Field.php)): there is no modifier for a label containing a control, and Filament reaches the centring it needs through per-field CSS instead.
+Filament's field-wrapper label element is hardcoded `class="fi-fo-field-label"` ([`Field.php`](../../../vendor/filament/forms/src/Components/Field.php)): there is no modifier for a label containing a control, and Filament reaches the centering it needs through per-field CSS instead.
 
 The port's [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) adds `sy-fo-field-label-inline-control` to the label whenever `labelPrefix` or `labelSuffix` is filled.
 The base `.sy-fo-field-label` rule is `items-start gap-x-3`, which suits a label stacked over multi-line hint text; a checkbox beside its label text wants `items-center` and a tighter gap, and one modifier on the wrapper covers every boolean field rather than each repeating the same override.

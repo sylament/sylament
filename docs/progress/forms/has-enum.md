@@ -15,7 +15,7 @@ owns:
 Composed on the **base `Field`**, so `enum()` exists on every field rather than on the option-shaped ones only, exactly as Filament composes it.
 
 One declaration therefore does two jobs: it is the option source [`HasOptions`](has-options.md) falls back to, and it is the state cast that turns a submitted backing value into a case on the way in and back into a string on the way out.
-[`HasDescriptions`](has-descriptions.md), `HasColors` and `HasIcons` read `getEnum()` too, each deriving its own per-case map through support's `HasDescription` / `HasColor` / `HasIcon` contracts; each fallback is written up with its concern, the colours and icons in [toggle-buttons.md](toggle-buttons.md#hascolors-hasicons-and-hastooltips-are-this-fields-alone).
+[`HasDescriptions`](has-descriptions.md), `HasColors` and `HasIcons` read `getEnum()` too, each deriving its own per-case map through support's `HasDescription` / `HasColor` / `HasIcon` contracts; each fallback is written up with its concern, the colors and icons in [toggle-buttons.md](toggle-buttons.md#hascolors-hasicons-and-hastooltips-are-this-fields-alone).
 
 ## Surface
 

@@ -91,7 +91,7 @@ In fallback mode the cloned ghost is added and removed inside the list and nets 
 
 **One mutation survives.**
 `handleGenericAttributeMutation()` records `draggable: null → "true"` at drag start and `"true" → "false"` at drop, and the attribute still exists at the end, so the tracker keeps a permanent `draggable="false"` change on every item that has ever been dragged and replays it onto the incoming node in `beforeNodeMorphed` for the rest of that item's life.
-It is behaviourally harmless (SortableJS re-sets `draggable` at the next drag), but it defeats the `isEqualNode()` short-circuit for that item, so the item is always fully morphed rather than skipped.
+It is behaviorally harmless (SortableJS re-sets `draggable` at the next drag), but it defeats the `isEqualNode()` short-circuit for that item, so the item is always fully morphed rather than skipped.
 
 The morph matches items by `id`: a repeater `<li>` renders `id="<key>.<itemKey>"` and the item key is a uuid, not a position, so idiomorph's `findBestMatch()` finds each item through its id set.
 So when the server re-renders the list **in the order the client sent**, `morphChildren()` walks `[B, A]` against `[B, A]`, morphs each item in place, and no item node moves: focus and uncommitted values survive.
@@ -122,7 +122,7 @@ A consumer therefore never pays a live round-trip for a no-op drag.
 
 Filament's `x-sortable` is written onto the list unconditionally by the views that have a sortable list at all, and the directive instantiates SortableJS every time.
 The port is a Stimulus controller, so attaching it is a decision the emitting template makes per render — forms' repeater emits it only when the repeater is actually drag-reorderable.
-That follows the `CheckboxList` precedent of attaching a controller only when there is behaviour, and it keeps a ~120 KB library from initialising on lists nobody can drag.
+That follows the `CheckboxList` precedent of attaching a controller only when there is behavior, and it keeps a ~120 KB library from initializing on lists nobody can drag.
 
 ### Only the ghost class is ours; the other three stay vendor defaults
 

@@ -46,7 +46,7 @@ The asymmetry is pinned by `TypedRecord::$vivifying`, whose getter and setter de
 
 ### A null `RecordTarget` means "no type answer", not "no such property"
 
-Both methods return `null` rather than throwing, and every consumer reads that one way: *keep the behaviour you have when types are not consulted.*
+Both methods return `null` rather than throwing, and every consumer reads that one way: *keep the behavior you have when types are not consulted.*
 `setOnRecord()` falls through to the array-remainder write, [`acceptsNullOnRecord()`](property-accessor.md#the-nullability-probe-lives-here-because-the-type-reader-does) answers `true` so `getData()`'s branch pass raises no objection, and forms' `isRequiredByRecord()` returns `false`.
 So a null is never an error and never means "not nullable" — it means the reader declined to answer.
 
@@ -60,7 +60,7 @@ One reads it at *configure* time: [`DateTimePicker::getDateTimeObjectClass()`](.
 
 Two consequences fall straight out of the [instantiability gate](#objectclass-is-gated-on-instantiability-so-it-is-a-promise-not-a-hint) and are recorded there rather than worked around here.
 A property typed to the **interface** `DateTimeInterface` is the gate's one carve-out and reads as `DateTimeImmutable`, so that spelling round-trips like the concrete one rather than falling back to a string the property would reject.
-And the reader's `null` keeps meaning "behave as if untyped", which for a cast choice is Filament's own string-in-`$format` behaviour, so a schema with no record behind it needs no special case.
+And the reader's `null` keeps meaning "behave as if untyped", which for a cast choice is Filament's own string-in-`$format` behavior, so a schema with no record behind it needs no special case.
 
 ## Divergences
 

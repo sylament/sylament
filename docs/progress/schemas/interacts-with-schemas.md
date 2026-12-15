@@ -147,7 +147,7 @@ Ours is a **second `#[LiveAction]` beside the seam**, closed by construction rat
   The component is resolved through the same `getSchemaComponent()` path the seam uses (so a hidden component, an unknown key and a key naming a host-contract member all answer `null`), and only a component implementing [`Components\Contracts\AcceptsUploadedFiles`](../../../packages/schemas/src/Components/Contracts/AcceptsUploadedFiles.php) is handed the file.
   That contract is Sylament-only — it has no Filament source, because Filament needs no gate where Livewire has already opened the door for every component — and it is a *component* contract, so it is filed under `Components/Contracts/`.
   An implementor may still refuse: `null` for "not mounted, disabled", `['ok' => false, 'message' => …]` for a constraint that turned the file away without writing anything, and the accepted shape `['ok' => true, 'fileKey' => …, …]` otherwise.
-  Every arm must be JSON-serialisable, which the dispatcher's guard enforces.
+  Every arm must be JSON-serializable, which the dispatcher's guard enforces.
 - **The file key is shape-checked before it names anything.**
   `$fileKey` must match `^[A-Za-z0-9-]{1,64}$`, checked *before* it is concatenated into a multipart part name and before an implementor may use it as a state key.
   A refused key answers `null` with no part read.
@@ -161,7 +161,7 @@ Ours is a **second `#[LiveAction]` beside the seam**, closed by construction rat
   Written down rather than prevented, because it is inherent to UX Live's batching: `[upload(A), upload(B)]` in one batch sees the same files, and a batch mixing an upload with an unrelated action runs both with a multipart body present.
   The file is still gated per component and per part name, so B only ever receives the part B's own `fileKey` names.
 - **What it costs, stated up front.**
-  Every upload re-renders the host with the whole props blob in the same body (eight dropped files are eight sequential round trips); `fetch()` reports no upload progress, so a client shows an indeterminate indicator; and there is no abort — a cancelled upload becomes "remove the file once the request settles".
+  Every upload re-renders the host with the whole props blob in the same body (eight dropped files are eight sequential round trips); `fetch()` reports no upload progress, so a client shows an indeterminate indicator; and there is no abort — a canceled upload becomes "remove the file once the request settles".
   A fourth cost is UX Live's rather than ours, and it is paid per file: `Component.files()` writes the `<input>` into the controller's `pendingFiles` map and nothing ever deletes the entry, so every upload leaves a detached input behind that `performRequest()` iterates over for the rest of the page's life.
   That is memory and per-request iteration only, never a re-upload — the controller empties each input's `FileList` on the response, so a later request counts zero files and takes the plain non-multipart path.
   The helper's own bookkeeping does not add to it: a per-`fileKey` queue is deleted from the map the moment it drains, since a file key is minted once and never seen again.

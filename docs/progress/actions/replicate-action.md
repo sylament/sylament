@@ -82,12 +82,12 @@ It takes the record's own `EntityManagerInterface` — resolved through [`getEnt
   Doctrine files a nested entry under a dotted key (`address.geo`) whose accessor `wakeupReflection()` keeps in a local `$parentAccessors` map rather than in the metadata's own, so `getFieldValue()` cannot read it off the record; both loops skip an entry with a `declaredField`, and `cloneEmbeddable()` recurses through the *embeddable's* metadata instead, where its children are undotted;
 - a `notInsertable` field is not copied — the insert would not write it;
 - an excluded name is not copied, field or association alike;
-- a **to-one owning-side** association that is no non-identifier one-to-one is copied as the same reference, so a proxy stays a proxy and stays uninitialised; an inverse side is left alone, since the owning row is what carries the foreign key;
+- a **to-one owning-side** association that is no non-identifier one-to-one is copied as the same reference, so a proxy stays a proxy and stays uninitialized; an inverse side is left alone, since the owning row is what carries the foreign key;
 - a **non-identifier owning-side one-to-one** is not copied, since its join column is unique, so the copy cannot share the original's row; `beforeReplicaSaved()` gives the copy its own;
 - an association that is **part of the identifier** (`#[Id] #[ManyToOne]`, or a shared-primary-key `#[Id] #[OneToOne]`) **is** copied, as the same reference, so a replica keeps its parent — unless that one association is the whole identifier, where copying it would hand the replica its original's key ([why](#a-replica-keeps-its-parent-and-one-whose-key-is-still-incomplete-is-refused-by-name));
-- every **collection-valued** association is set to a fresh empty `ArrayCollection` — the constructor that would have initialised it never ran, and sharing the original's collection is the failure mode above;
-- an **uninitialised** typed property reads as `null`, and writing that `null` back leaves a non-nullable property of the copy uninitialised, as `ClassMetadata::getFieldValue()` and `setFieldValue()` answer it;
-- a record that is a **proxy nothing has loaded** is initialised first, through `EntityManager::initializeObject()`, because Doctrine reads every property of an uninitialised one as `null` without loading it, so the copy would be empty.
+- every **collection-valued** association is set to a fresh empty `ArrayCollection` — the constructor that would have initialized it never ran, and sharing the original's collection is the failure mode above;
+- an **uninitialized** typed property reads as `null`, and writing that `null` back leaves a non-nullable property of the copy uninitialized, as `ClassMetadata::getFieldValue()` and `setFieldValue()` answer it;
+- a record that is a **proxy nothing has loaded** is initialized first, through `EntityManager::initializeObject()`, because Doctrine reads every property of an uninitialized one as `null` without loading it, so the copy would be empty.
 
 Values are read and written through `ClassMetadata::getFieldValue()` and `setFieldValue()`, an embeddable's owning property included, never through `getPropertyAccessor()`, whose returned interface Doctrine marks `@internal`.
 

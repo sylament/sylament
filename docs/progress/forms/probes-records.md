@@ -93,7 +93,7 @@ So the classes say what they assert.
 The validators are registered by a `src/Validation/*Validator.php` glob in [`SylamentFormsBundle`](../../../packages/forms/src/SylamentFormsBundle.php) with `autowire()` and `autoconfigure()`.
 `ContainerConstraintValidatorFactory` resolves a `validatedBy()` through the container and falls back to `new $class()`, which for a validator with a required dependency is an `ArgumentCountError`, a raw PHP `Error` rather than a validation failure.
 The constructor is therefore `?AssociationReader $associationReader = null`, the nullable-with-fallback shape `AbstractComparisonValidator` and `WhenValidator` use, and the null arm throws a `LogicException` naming the bundle.
-That is deliberate: **a uniqueness check that silently does nothing is a security-shaped failure**, so this takes the "act loudly" side of the reader's two guard flavours.
+That is deliberate: **a uniqueness check that silently does nothing is a security-shaped failure**, so this takes the "act loudly" side of the reader's two guard flavors.
 A missing entity manager, and a property that is not a mapped field of the class, are refused the same way, the latter naming both.
 
 ### The exclusion is by key, so a record of another class can exclude a row

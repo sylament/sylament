@@ -10,7 +10,7 @@ owns:
 ---
 # DeleteAction (actions)
 
-[`Sylament\Actions\DeleteAction`](../../../packages/actions/src/DeleteAction.php) is the prebuilt record delete: a danger-coloured trash trigger that opens a confirmation modal and, on confirm, removes the record through Doctrine and reports `success()`.
+[`Sylament\Actions\DeleteAction`](../../../packages/actions/src/DeleteAction.php) is the prebuilt record delete: a danger-colored trash trigger that opens a confirmation modal and, on confirm, removes the record through Doctrine and reports `success()`.
 [`DeleteBulkAction`](../../../packages/actions/src/DeleteBulkAction.php) is the same delete over a table's selected records.
 It extends [`BulkAction`](bulk-action.md), so it arrives with `bulk()` and `accessSelectedRecords()` already on, and both classes compose [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php), so a caller replaces either body with `using()`.
 
@@ -34,7 +34,7 @@ It extends [`BulkAction`](bulk-action.md), so it arrives with `bulk()` and `acce
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`getDefaultName()`](../../../packages/actions/src/DeleteBulkAction.php) (`'delete'`) | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | — |
-| [`setUp()` chrome](../../../packages/actions/src/DeleteBulkAction.php) — label, modal heading, submit label, success title, colour, icon, confirmation, deselect | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | [semantics](#the-headings-interpolate-and-fall-back-to-the-bare-verb) · [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
+| [`setUp()` chrome](../../../packages/actions/src/DeleteBulkAction.php) — label, modal heading, submit label, success title, color, icon, confirmation, deselect | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | [semantics](#the-headings-interpolate-and-fall-back-to-the-bare-verb) · [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | [`failureNotificationTitle()` — the counting closure](../../../packages/actions/src/DeleteBulkAction.php) | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) · [can-notify.md](can-notify.md#the-failure-notification-carries-four-injections-of-filaments-nine) |
 | Locale-formatted counts in the partial-failure title | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) (`Number::format()`) | todo | — | [detail](#the-partial-failure-title-prints-its-counts-as-raw-digits) |
 | [The `action()` body — remove each, one `flush()`](../../../packages/actions/src/DeleteBulkAction.php) | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | [semantics](#both-arms-swallow-and-report-the-same-failure) · [diverges](#the-bulk-delete-is-atomic-where-filaments-is-per-record) · [semantics](#the-delete-bodies-resolve-their-manager-through-the-registry-alone) |
@@ -103,7 +103,7 @@ Both swallows lose the exception's detail, which [a logger](#the-swallowed-excep
 ### The delete goes through a Doctrine manager registry, not through the record
 
 Filament's body is `static fn (Model $record): ?bool => $record->delete()`: Eloquent's active record deletes itself.
-Doctrine records are plain objects with no persistence behaviour, so the port resolves the record's manager instead:
+Doctrine records are plain objects with no persistence behavior, so the port resolves the record's manager instead:
 
 ```php
 $manager = RecordManager::of($registry, $record::class);
@@ -189,7 +189,7 @@ It is handed the plucked keys, canonical and unique, and never an empty list, be
 It answers the affected-row count, which the action reports as its successful count, so an override that answers less than it was handed makes the action report *Deleted N of M*.
 It runs inside the action's `catch (Throwable)`, so an override that throws, such as an audit guard refusing a protected record, is the danger toast with nothing deleted, like any failed by-key delete.
 The chunking, the transaction and the per-chunk statement with its cache eviction sit inside it, the per-chunk statement in a private method: an override that calls `parent::` keeps all three, and one that does not takes them on itself.
-The method resolves the table's manager and record class a second time, inside itself, through the same memoised reads the pre-`try` resolution makes, so the bare key-list signature costs no statement.
+The method resolves the table's manager and record class a second time, inside itself, through the same memoized reads the pre-`try` resolution makes, so the bare key-list signature costs no statement.
 
 **One statement is the normal case, not the guarantee.**
 The key list is split by [`IdentifierConstraint::chunk()`](../schemas/record-key-contract.md#the-chunk-rule) first, and any selection that fits a chunk, which is every selection a page can realistically produce, is exactly one `DELETE`.

@@ -1,5 +1,5 @@
 ---
-description: The labelled, bordered schemas layout component that lays its children out in two columns under a `<legend>`.
+description: The labeled, bordered schemas layout component that lays its children out in two columns under a `<legend>`.
 ports:
   - vendor/filament/schemas/src/Components/Fieldset.php
 owns:
@@ -8,7 +8,7 @@ owns:
 ---
 # Fieldset (schemas)
 
-[`Sylament\Schemas\Components\Fieldset`](../../../packages/schemas/src/Components/Fieldset.php) is the labelled, bordered layout component: a `<legend>` over children laid out in two columns.
+[`Sylament\Schemas\Components\Fieldset`](../../../packages/schemas/src/Components/Fieldset.php) is the labeled, bordered layout component: a `<legend>` over children laid out in two columns.
 It carries only the label, the containment flag and the required marker — the chrome itself is support's [`<twig:SylamentSupport:Fieldset>`](../../../packages/support/templates/components/Fieldset/index.html.twig) component, which the schemas partial bridges onto.
 Like `Grid` and [`Group`](group.md) it builds no grid of its own; `setUp()`'s `columns(2)` lands on the child [`Schema`](schema.md), which resolves the actual layout.
 

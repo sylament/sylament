@@ -92,6 +92,6 @@ Live components register through UX and the pages' compiler pass, and the compil
 Filament returns `array_unique($this->pages)` directly, which preserves the original keys and therefore leaves gaps wherever a duplicate was removed.
 Ours wraps it in `array_values()`.
 Order is unchanged and the surviving entry is still the first occurrence — the only difference is that the result is a list.
-It matters because the return is a collection every caller iterates or serialises, and a gapped integer-keyed array is the shape that silently becomes a JSON object instead of an array the first time something encodes it.
+It matters because the return is a collection every caller iterates or serializes, and a gapped integer-keyed array is the shape that silently becomes a JSON object instead of an array the first time something encodes it.
 Nothing here depends on the keys, so there is nothing to lose by dropping them.
 `getResources()` is built the same way, for the same reason.

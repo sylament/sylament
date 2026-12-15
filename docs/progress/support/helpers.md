@@ -43,7 +43,7 @@ The markup of Filament's `generate_loading_indicator_html()` is ported as the [l
 | `generate_search_column_expression()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [search-constraint.md](../schemas/search-constraint.md) |
 | `generate_search_term_expression()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [search-constraint.md](../schemas/search-constraint.md) |
 | `original_request()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | skipped | — | [resource.md](../panels/resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
-| `locale_has_pluralization()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | blocked | locale-aware pluralisation | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
+| `locale_has_pluralization()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | blocked | locale-aware pluralization | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
 | `prepare_inherited_attributes()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | todo | — | — |
 | `is_slot_empty()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | todo | — | [detail](#is_slot_empty-has-no-twig-counterpart-to-wrap) |
 | `is_app_url()` | [`helpers.php`](../../../vendor/filament/support/src/helpers.php) | todo | — | — |
@@ -104,8 +104,8 @@ Keep it that way: a helper that needs a service belongs on the service, as `get_
 
 ### `get_component_color_classes()` is the string arm of `sy_color_attributes()`
 
-Filament's `get_component_color_classes()` returns `[]` for a blank colour and otherwise asks the `FilamentColor` facade for `getComponentClasses()`; its callers are the toggle field, the toggle column and the toggle Blade view.
-The port's toggle templates call [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig`'s colour `{% set %}` lines), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
+Filament's `get_component_color_classes()` returns `[]` for a blank color and otherwise asks the `FilamentColor` facade for `getComponentClasses()`; its callers are the toggle field, the toggle column and the toggle Blade view.
+The port's toggle templates call [`sy_color_attributes()`](../../../packages/support/src/Twig/Extension/ColorExtension.php) with the `ToggleComponent` policy instead (`forms/templates/partials/Toggle/index.html.twig`'s color `{% set %}` lines), whose string arm does the same blank check and the same `ColorManager::getComponentClasses()` call, returning the classes in a `{class, style}` pair.
 A free function would need the manager from a global, which [the rule above](#generate_icon_html-moved-to-the-twig-extension) rules out.
 
 ### `format_money()` and `format_number()` are deprecated, so they are skipped
@@ -117,7 +117,7 @@ The port ships no deprecated surface, and `Number` has no port: a consumer needi
 
 An unnamed icon must end up decorative on **both** render branches, and only one of those branches is ours: the image branch ([semantics](#an-icon-name-holding-a-slash-renders-an-image)), where `sy_generate_icon_html()` merges `alt=""` unless the caller set `alt`, `aria-label`, or `aria-labelledby`.
 The SVG branch is not: Filament gets its `aria-hidden` from the icon sets it ships, while Sylament renders through [`IconManager`](icon-manager.md) onto ux-icons, which adds `aria-hidden` itself at render time when no textual alternative is present ([`IconRenderer`](../../../vendor/symfony/ux-icons/src/IconRenderer.php)).
-Same outcome, different owner: swapping the icon renderer would silently take half of this guarantee with it, so a replacement has to be checked for that behaviour.
+Same outcome, different owner: swapping the icon renderer would silently take half of this guarantee with it, so a replacement has to be checked for that behavior.
 
 ### `blank()` gives `Markup` text semantics despite its `Countable` count
 
@@ -145,7 +145,7 @@ So a call on a value already narrowed past `null` is *impossible* (`Call to func
 
 The rule that follows: **test `blank()` before any other narrowing, never after.**
 `!is_scalar($key) || blank($key)` is red where `blank($key) || !is_scalar($key)` is green, and the two agree at runtime because `blank()` already accepts any type.
-The errors surface only where an analysed class composes the trait holding the call ([has-table.md](../tables/has-table.md#a-host-trait-is-analysed-only-through-a-class-that-composes-it)).
+The errors surface only where an analyzed class composes the trait holding the call ([has-table.md](../tables/has-table.md#a-host-trait-is-analyzed-only-through-a-class-that-composes-it)).
 A helper call PHPStan has proved constant is a signal to reorder the guard (or to delete the defensiveness that made the call look necessary), not to reach for a suppression.
 
 ### `sanitize_url()` is a helper because the macro target does not exist here
@@ -156,13 +156,13 @@ The `Stringable` forwarder has no analog and is dropped.
 
 The body otherwise follows Filament's step for step, and keeps the comments Filament carries, lightly reworded: they state *why* each of the four refusals exists (which obfuscation each one catches), which the code cannot.
 Three mechanical adjustments: `preg_match()` results are compared `=== 1` rather than used as booleans, `strtolower()` becomes `mb_strtolower()` to match the rest of the codebase (schemes matched by the regex are ASCII, so the two agree), and the entity callback is a `static` closure that casts `hexdec()` before comparing.
-One behavioural addition: a `null` from `preg_replace_callback()`, a PCRE failure, is a **refusal** rather than a crash, because a sanitizer that cannot decode its input must not pass it through.
+One behavioral addition: a `null` from `preg_replace_callback()`, a PCRE failure, is a **refusal** rather than a crash, because a sanitizer that cannot decode its input must not pass it through.
 
 ### `get_record_label()` is a rename, and it is what put `symfony/string` in support's manifest
 
 The name follows the toolkit-wide [collapse of the model vocabulary onto record](../renames.md#the-model-vocabulary-collapses-onto-record); the body is Filament's, translated helper for helper: `str($model)->classBasename()->kebab()->replace('-', ' ')` becomes `u($class)->afterLast('\\')->kebab()->replace('-', ' ')`.
 The `class-string<Model>` parameter type loses its bound with Eloquent: any class-string is a record class here, and the function never loads one.
-Filament memoises each label in a `static $modelLabels` array; the port recomputes it on every call.
+Filament memoizes each label in a `static $modelLabels` array; the port recomputes it on every call.
 
 It has to be `kebab()` rather than a regex.
 `panels`' `Resource::getRecordLabel()` and the actions' record label must agree byte for byte, or a resource page and a modal action would disagree about what the record is called, and `AbstractUnicodeString::kebab()`'s acronym handling (`PDFDocument` → `pdf document`, not `p-d-f document`) is not something a hand-rolled expression reproduces by accident.
@@ -183,7 +183,7 @@ Its main job is guarding the `foreach (wrap($this->evaluate(…)))` shape the sc
 `plural()` is that trade a third time, and the one whose body is not a one-liner: Laravel's `Str::plural` runs the **last word** of a phrase through an inflector and leaves the rest alone, so `blog post` becomes `blog posts`, the inflector seeing only `post`.
 symfony/string's `EnglishInflector` is the inflector; `pluralize()` returns *candidates* rather than one answer (`person` → `['persons', 'people']`), and the port takes the last.
 `panels`' `Resource` and the actions' plural labels call this function rather than carrying their own inflection, because two implementations would drift.
-Laravel's `$count`/`$prependCount` arms are not ported (nothing asks), and neither is its `locale_has_pluralization()` guard: a free function reaches no translator and the inflector is English, so the port pluralises English unconditionally, whatever the request's locale.
+Laravel's `$count`/`$prependCount` arms are not ported (nothing asks), and neither is its `locale_has_pluralization()` guard: a free function reaches no translator and the inflector is English, so the port pluralizes English unconditionally, whatever the request's locale.
 
 ### `sanitize_css_color()` is the second macro that lands as a helper
 
@@ -192,21 +192,21 @@ The three accept branches are verbatim (hex `#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`
 Three mechanical adjustments: the `BackedEnum` arm is dropped with the parameter typed `?string` (nothing in the port passes an enum, and a caller with one unwraps it at the call site), `preg_match()` results are compared `=== 1`, and `trim()` becomes `mb_trim()` for the reason [`blank()` uses it](#blank-trims-with-mb_trim-so-unicode-whitespace-counts-as-blank): a value padded with unicode whitespace (`"\u{00A0}red"`) is accepted here and refused upstream, and the accepted answer is the trimmed string, so the padding never reaches the declaration either way.
 
 **It is not `ColorManager::sanitizeCssColor()`**, which stays.
-That one answers a different question ("is this whole string safe to interpolate into a `--sy-*` custom property?") with one permissive character-class regex, and returns `''` rather than `null` for a refusal, because a dropped declaration there must not become a syntax error in the emitted `<style>` block ([color-manager.md](color-manager.md#the-css-colour-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls)).
-This one asks "is this a CSS colour?" and answers `null`, so its consumer, tables' `ColorColumn`, can render an unnamed, uncoloured swatch instead.
+That one answers a different question ("is this whole string safe to interpolate into a `--sy-*` custom property?") with one permissive character-class regex, and returns `''` rather than `null` for a refusal, because a dropped declaration there must not become a syntax error in the emitted `<style>` block ([color-manager.md](color-manager.md#the-css-color-sanitizer-is-a-method-on-the-manager-and-drops-rather-than-nulls)).
+This one asks "is this a CSS color?" and answers `null`, so its consumer, tables' `ColorColumn`, can render an unnamed, uncolored swatch instead.
 
 ### `diff_for_humans()` is a Carbon port, not a Carbon dependency
 
 `nesbot/carbon` is not adopted: the one call the toolkit needs is `diffForHumans()` at its `$parts = 1` default, and its algorithm is forty lines over `DateTimeInterface::diff()`.
-The port walks `year → month → week → day → hour → minute → second`, taking the **first non-zero** unit and stopping (weeks are `intdiv($d, 7)` and days `$d % 7`, which is how Carbon derives its `weeks` / `daysExcludeWeeks` pair in [`CarbonInterval::forHumans()`](../../../vendor/nesbot/carbon/src/Carbon/CarbonInterval.php)) and pluralises the count in English.
-There are no thresholds and no rounding, which is Carbon's behaviour too: `47 seconds ago`, never "a minute ago".
+The port walks `year → month → week → day → hour → minute → second`, taking the **first non-zero** unit and stopping (weeks are `intdiv($d, 7)` and days `$d % 7`, which is how Carbon derives its `weeks` / `daysExcludeWeeks` pair in [`CarbonInterval::forHumans()`](../../../vendor/nesbot/carbon/src/Carbon/CarbonInterval.php)) and pluralizes the count in English.
+There are no thresholds and no rounding, which is Carbon's behavior too: `47 seconds ago`, never "a minute ago".
 An all-zero difference falls back to `0 seconds`.
 
 One consequence of taking the **first** non-zero unit is that the `day` arm's `% 7` is unobservable: dropping it (`'day' => $d`) changes no answer, because the walk only reaches `day` when `intdiv($d, 7)` is zero and `$d` is therefore already under seven.
 It is written the Carbon way anyway, because the modulo is what makes the arm read as *days beyond the weeks*, which is what the next reader needs the moment `$parts` grows past one.
 
 Two deliberate narrowings.
-Carbon's `$syntax`, `$short`, `$parts` and `$options` arguments have no port: the behaviours they select (absolute phrasing, `before`/`after` instead of `ago`/`from now`, short units, multi-part output, `a_second`-style rounding, `JUST_NOW`) have no consumer, and adding one is additive.
+Carbon's `$syntax`, `$short`, `$parts` and `$options` arguments have no port: the behaviors they select (absolute phrasing, `before`/`after` instead of `ago`/`from now`, short units, multi-part output, `a_second`-style rounding, `JUST_NOW`) have no consumer, and adding one is additive.
 And the English unit names and word order are fixed in the function rather than read from a catalogue, because a free function reaches no translator ([i18n.md](../../internals/i18n.md#plural-and-the-other-english-shapes-stay-english)).
 
 The `$now` argument is required rather than defaulted to the current time, so the function stays pure and testable: the consuming column passes `new DateTimeImmutable('now', $timezone)`.

@@ -34,8 +34,8 @@ Filament's three rendering-time helpers are Twig functions here rather than bag 
 ### `color()` is the `sy_color_attributes()` Twig function, not a bag method
 
 Filament's `color()` mutates the bag, appending `fi-*` classes for a named palette or per-shade `style` declarations for an array one, and reaches the registry through the `FilamentColor` facade.
-Sylament has no fluent mutators on the bag and no facades, so the same behaviour is [`ColorExtension::colorAttributes(policy, color)`](../../../packages/support/src/Twig/Extension/ColorExtension.php), which returns `{class: [...], style: [...]}` for a template to spread rather than mutating anything.
-It has the same two arms, the same `ColorManager` calls (`getComponentClasses()` for a name, `getComponentCustomStyles()` for an array) and the same empty result for a blank colour.
+Sylament has no fluent mutators on the bag and no facades, so the same behavior is [`ColorExtension::colorAttributes(policy, color)`](../../../packages/support/src/Twig/Extension/ColorExtension.php), which returns `{class: [...], style: [...]}` for a template to spread rather than mutating anything.
+It has the same two arms, the same `ColorManager` calls (`getComponentClasses()` for a name, `getComponentCustomStyles()` for an array) and the same empty result for a blank color.
 
 Two knock-on differences the signature does not show.
 The policy arrives as a class-string rather than an instance, because a Twig template cannot call a static factory, which is why the outlined button is [a subclass](color-policies.md#the-outlined-button-is-a-subclass-not-a-constructor-flag) rather than constructor state.
@@ -45,7 +45,7 @@ And because the styles come back as a value, the template merges them into `attr
 
 Filament defines `grid()` and `gridColumn()` as methods on its own bag and mirrors them as macros on Laravel's base `ComponentAttributeBag` in `SupportServiceProvider::packageBooted()`, so any Blade view calls `$attributes->grid(...)`.
 Macros are a rejected pattern here (see [Macroable is not ported](component.md#macroable-is-not-ported)), and a Twig template has no `$attributes` receiver to call a method on, so both are `sy_grid()` / `sy_grid_column()` Twig functions on [`GridExtension`](../../../packages/support/src/Twig/Extension/GridExtension.php), returning the same `['class' => …, 'style' => …]` shape for `sy_attrs()` to spread.
-The behaviour follows Filament's, including the `!` → `n` / `@` → `c` breakpoint sanitization; the receiver is what changes.
+The behavior follows Filament's, including the `!` → `n` / `@` → `c` breakpoint sanitization; the receiver is what changes.
 
 ### The ported `sy_grid()` / `sy_grid_column()` also drop blank breakpoint *keys*
 
@@ -107,7 +107,7 @@ A Stimulus controller attaches through `extraAttributes(['data-controller' => �
 
 The second reason is this bag's, and it is why the decision lives here rather than on any one component: against it the trait is a [synonym](#merge-drops-the-escape-and-appendable-value-machinery-and-keeps-duplicate-class-and-style-tokens).
 It merges with `escape: false` as [`HasExtraInputAttributes`](../forms/has-extra-input-attributes.md) does, so a ported `extraAlpineAttributes()` landing on the same element would accumulate through the same `merge()` and render through the same `toHtml()`, byte for byte.
-Porting it would ship a second name for one behaviour, whether or not the toolkit ever grows an Alpine-shaped surface to justify the name.
+Porting it would ship a second name for one behavior, whether or not the toolkit ever grows an Alpine-shaped surface to justify the name.
 Every consumer's skipped row links this heading; schemas' [`Section`](../schemas/section.md), [`Tabs`](../schemas/tabs.md) and [`Wizard`](../schemas/wizard.md) also link a divergence of their own, where the trait is one part of a wider Alpine-only surface.
 Nothing reverses it.
 
@@ -143,5 +143,5 @@ Three contracts of those functions that the PHP signatures cannot state:
   Its one sink string-casts whatever it gets, and PHP 8.5 deprecates wrapping an object in an `ArrayIterator` as an attribute value, so returning a joined string keeps that path clean.
   `sy_attrs()` re-splits such a string on `class`, so the same value is still usable there.
 - **`sy_styles()` exists because `attributes.defaults()` appends `class` but replaces `style`.**
-  ux-twig-component's bag concatenates only `class`, `data-controller` and `data-action` ([`ComponentAttributes::defaults()`](../../../vendor/symfony/ux-twig-component/src/ComponentAttributes.php)), so a caller-supplied `style` would overwrite a component's own, wiping the inline colour palette while leaving `sy-color` on the element.
+  ux-twig-component's bag concatenates only `class`, `data-controller` and `data-action` ([`ComponentAttributes::defaults()`](../../../vendor/symfony/ux-twig-component/src/ComponentAttributes.php)), so a caller-supplied `style` would overwrite a component's own, wiping the inline color palette while leaving `sy-color` on the element.
   The templates that emit a palette therefore call `attributes.without('style').defaults({style: sy_styles(ours, attributes.all.style ?? null)})`: theirs first, the caller's second, so the caller still wins per property the way CSS ordering says it should.

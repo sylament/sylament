@@ -1,5 +1,5 @@
 ---
-description: The shared concern that gives a component a palette colour, with a fallback default, through `color()` and `defaultColor()`.
+description: The shared concern that gives a component a palette color, with a fallback default, through `color()` and `defaultColor()`.
 ports:
   - vendor/filament/support/src/Concerns/HasColor.php
 owns:
@@ -16,5 +16,5 @@ Two contracts share its short name, and [contracts.md](contracts.md#three-suppor
 | --- | --- | --- | --- | --- |
 | [`color()`](../../../packages/support/src/Components/Concerns/HasColor.php) | [`color()`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
 | [`defaultColor()`](../../../packages/support/src/Components/Concerns/HasColor.php) | [`defaultColor()`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
-| [`getColor()`, falling back to the default colour](../../../packages/support/src/Components/Concerns/HasColor.php) | [`getColor()`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
+| [`getColor()`, falling back to the default color](../../../packages/support/src/Components/Concerns/HasColor.php) | [`getColor()`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
 | [`hasColor()`](../../../packages/support/src/Components/Concerns/HasColor.php) | [`hasColor()`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |

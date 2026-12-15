@@ -63,7 +63,7 @@ It looks the manager up on every call and stores nothing, so no caller holds a m
 The constructor takes `?ManagerRegistry` and the bundle wires it with `service(ManagerRegistry::class)->nullOnInvalid()`, so `schemas` compiles in an application with no Doctrine at all — the same shape as support's [AssetMapper guard](../support/support-bundle.md), and the reason `doctrine/orm` being a hard `require` of the package is not a hard requirement of the *runtime*.
 A reader that reaches no manager — no registry, and no manager pinned — splits in two:
 
-- **`describe()` answers null**, because "is this property an association?" has a meaningful negative answer — no Doctrine means no associations, and a caller keeps whatever non-association behaviour it already had.
+- **`describe()` answers null**, because "is this property an association?" has a meaningful negative answer — no Doctrine means no associations, and a caller keeps whatever non-association behavior it already had.
 - **Every operation throws a `LogicException`**, because `getReference()`, `getRecordKey()`, `createOptionQuery()`, `remove()` and the rest have no meaningful negative answer: a caller reaching them has already decided it is handling a relationship, so a silent null would corrupt state instead of failing.
   One message covers them all, and it names both causes (a reader built outside the container, or no Doctrine `ManagerRegistry` service) and the two ways out — register `doctrine/doctrine-bundle`, or bind the record by hand after `getData()`.
 
@@ -134,12 +134,12 @@ A test double built as `new class { … }` is an ordinary thing to hand a schema
 
 `getRecordKey()` and `findRecordKey()` are one line each — `RecordKey::of()` and `RecordKey::find()`, with the entity manager passed per call — and `getReference()` decodes through `RecordKey::toIdentifier()` before it looks anything up.
 The reader holds **no** identifier narrowing of its own: [the codec owns that rule](record-key.md#the-row-side-and-the-record-side-mint-one-string-and-only-the-codec-may).
-Minting a key and finding one branch on nothing — neither `getRecordKey()` nor `findRecordKey()` asks the identifier's width or flavour — which is what makes "a composite record is a relation target wherever a single-`id` record is" a property of the code rather than a claim about it.
+Minting a key and finding one branch on nothing — neither `getRecordKey()` nor `findRecordKey()` asks the identifier's width or flavor — which is what makes "a composite record is a relation target wherever a single-`id` record is" a property of the code rather than a claim about it.
 
 Two answers a reader would not predict are the codec's stated contract rather than a decision taken here:
 
 - An identifier that is boolean **`false`** keys to `'0'`.
-  `printable()` normalises a `bool` to `'1'`/`'0'` deliberately, because a plain `(string)` cast prints `false` as the empty string, which is an illegal empty component.
+  `printable()` normalizes a `bool` to `'1'`/`'0'` deliberately, because a plain `(string)` cast prints `false` as the empty string, which is an illegal empty component.
 - A **blank or whitespace-only assigned string** identifier makes `findRecordKey()` answer `null`, while `getRecordKey()` throws `is not a printable value`.
   That is what lets `unique(ignoreRecord:)` and `Select::relationship(ignoreRecord:)` run on a create form over an assigned-key class: there is nothing to exclude yet, which is an answer rather than an error.
 
@@ -161,7 +161,7 @@ The codec reads such a component back [through the type's own writer](record-key
 What stays refused is the type that refuses its printed form on **write** too — [the doubly-strict shape](record-key.md#a-type-that-cannot-read-its-own-printed-form-mints-keys-that-never-decode) — by construction rather than by omission, at zero statements (both pinned).
 
 **Then `find()` where any identifier field is an association, and `getReference()` everywhere else.**
-The predicate is `array_any($metadata->identifier, $metadata->hasAssociation(...))` — never `isIdentifierComposite`, which is false for a **single derived identity** and so misses one of the three flavours that need the loading route.
+The predicate is `array_any($metadata->identifier, $metadata->hasAssociation(...))` — never `isIdentifierComposite`, which is false for a **single derived identity** and so misses one of the three flavors that need the loading route.
 Doctrine's `ProxyFactory` assigns a scalar identifier component straight into a typed association property, so `getReference()` against a **cold** identity map is a `TypeError` for a derived identity, a join entity and a single derived identity alike, while succeeding for all three once the record is already managed — which is precisely the defect a seeded test hides and a first cold request finds.
 `find()` works in every state, at one statement.
 
@@ -267,7 +267,7 @@ The restore is load-bearing rather than tidy: without it a flush later in the sa
 It runs no statement; the walk costs about 3 µs per loaded managed record per save, measured as an unchanged save of a record holding 5 000 loaded children taking 16 ms against 0.02 ms without it.
 Its limit is the walk's: a key written into a related record **nobody loaded** is not seen, and is Doctrine's to drop — it writes the raw identifier, and a later load overwrites it.
 
-Pinned over both composite flavours: a changed key put back at no statement, the same key in another PHP type and another spelling its column stores alike, the paths through a loaded collection and a loaded to-one, a cleared key association, nothing loaded that the record has not loaded, and the skipped states.
+Pinned over both composite flavors: a changed key put back at no statement, the same key in another PHP type and another spelling its column stores alike, the paths through a loaded collection and a loaded to-one, a cleared key association, nothing loaded that the record has not loaded, and the skipped states.
 
 ### A taken identifier is looked up once per new record, after the record's own constraints pass
 
@@ -303,7 +303,7 @@ Six limits, recorded rather than closed:
 
 - **A detached record reads as new.**
   A reader reads its own entity manager's unit of work and database, and `UnitOfWork::getEntityState()` cannot tell a detached record from a new one on a taken key without the database — so a record that manager does not keep, a detached one or one another manager keeps over the same mapping, reads as new, and an unchanged write of it answers *already used*.
-  Pinned as behaviour: *reads a detached record as a new one, so its own unchanged key answers taken*.
+  Pinned as behavior: *reads a detached record as a new one, so its own unchanged key answers taken*.
   The hosts keep the second-manager half out of reach.
   An action rebinds its schema's reader to the manager it writes through, with [`withEntityManager()`](#withentitymanager-is-a-clone-so-a-subclassed-reader-survives-the-rebind) — `getEntityManagerForRecord()`, the table query's manager, else the registry's for the class — so on a table whose `query()` runs on a second manager both rules read that manager's unit of work and database, where the flush runs; panels' create and edit pages bind their form's reader to the manager they flush through, the one their resource's `getEntityManager()` answers, the manager that maps the record class unless the resource overrides it; and a custom host that writes through another manager binds its schema's reader the same way, `$schema->setAssociationReader($schema->getAssociationReader()->withEntityManager($manager))`.
   The detached record is what remains, and its write fails without the probe too: `persist()` takes a detached record for a new one, so its flush meets the stored key.
@@ -404,7 +404,7 @@ Between them they are how a write reaches the side Doctrine persists, how a one-
 `isNullable` is a to-one owning side's join columns — **all** of them, `array_all(…nullable ?? true)`, so the flag is true only where every one of them admits a null — and deliberately `true` for every other shape, since a collection and an inverse side have no column of their own to be null and the flag reads as "nothing here forbids a null" rather than as a claim about a column that does not exist.
 Only a to-one onto a composite class has more than one such column, so reading them all is no single-identifier change.
 Reading only `joinColumns[0]` would let a foreign key whose **second** column is `nullable: false` pass `assertRelationshipAcceptsDetach()` and then die at flush — a `NotNullConstraintViolationException` that reaches the user two different ways, neither of them the named refusal the mapping deserved: [`DissociateAction`](#dissociating-is-refused-where-the-mapping-forbids-it) wraps nothing, so it is a 500 with a **closed** `EntityManager`, while `DissociateBulkAction`'s fetching arm catches and answers a danger toast over that same closed manager.
-`orderBy` is the mapping's own collection order, typed `array<string, SortDirection>`: from ORM 3.7 the metadata normalises `#[ORM\OrderBy(['position' => 'ASC'])]` to PHP 8.6's `SortDirection` enum (a string being deprecated there), while `ToManyAssociationMapping::orderBy()` still declares `SortDirection|'asc'|'desc'`, so the reader converts any string it is handed through schemas' `Query\SortDirections::from()` — the one place a table direction string becomes the enum Doctrine's builder takes — and a consumer passes the value straight to `addOrderBy()`.
+`orderBy` is the mapping's own collection order, typed `array<string, SortDirection>`: from ORM 3.7 the metadata normalizes `#[ORM\OrderBy(['position' => 'ASC'])]` to PHP 8.6's `SortDirection` enum (a string being deprecated there), while `ToManyAssociationMapping::orderBy()` still declares `SortDirection|'asc'|'desc'`, so the reader converts any string it is handed through schemas' `Query\SortDirections::from()` — the one place a table direction string becomes the enum Doctrine's builder takes — and a consumer passes the value straight to `addOrderBy()`.
 
 ### The accessor trait is shared with the table and action tiers
 
@@ -436,7 +436,7 @@ Our signature is non-nullable `object`, and the null answer becomes a `LogicExce
 The reason is what the callers do with it: a reference is fetched to *bind* a chosen option onto a record, so a null would be written straight into the association and silently unset the relationship the user just chose.
 Failing at the seam names the identifier that could not be referenced; the alternative pushes a null check onto every caller and gets it wrong once.
 
-The two routes therefore disagree about one input, and it is recorded rather than reconciled: a **well-formed** key naming no row **of that class** is a lazy phantom proxy on the reference route — ORM behaviour — and a `LogicException` on the `find()` route.
+The two routes therefore disagree about one input, and it is recorded rather than reconciled: a **well-formed** key naming no row **of that class** is a lazy phantom proxy on the reference route — ORM behavior — and a `LogicException` on the `find()` route.
 An inheritance root has no phantom at all, since Doctrine routes a class with `subClasses` through `find()` itself.
 Making the scalar route agree would cost every single-identifier relationship write a `SELECT` it does not pay; making the loading route agree would mean minting a reference the ORM cannot build.
 

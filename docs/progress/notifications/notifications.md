@@ -122,5 +122,5 @@ Sylament's [toast controller](../../../packages/notifications/assets/src/control
 
 ### The FLIP marker prop has nothing to mark
 
-`public bool $isFilamentNotificationsComponent = true` exists so Filament's Alpine plugin can recognise, inside a global `Livewire.interceptMessage` hook, that the message it just intercepted belongs to the notifications component and that the FLIP reposition should run.
+`public bool $isFilamentNotificationsComponent = true` exists so Filament's Alpine plugin can recognize, inside a global `Livewire.interceptMessage` hook, that the message it just intercepted belongs to the notifications component and that the FLIP reposition should run.
 The port replaces that hook with [CSS transitions](notification.md#the-toast-trades-alpines-transition-classes-for-css-and-a-stimulus-controller), so nothing inspects a snapshot, and the marker has nothing to mark.

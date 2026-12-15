@@ -70,6 +70,6 @@ Filament fatals on the same input instead, which is the only place the port is s
 
 ### An enum that is a message labels its own option
 
-An option enum implementing `Symfony\Contracts\Translation\TranslatableInterface` and not [`HasLabel`](../../../packages/support/src/Contracts/HasLabel.php) is labelled by its own `trans()`, because that is how a Symfony application already makes an enum translatable.
+An option enum implementing `Symfony\Contracts\Translation\TranslatableInterface` and not [`HasLabel`](../../../packages/support/src/Contracts/HasLabel.php) is labeled by its own `trans()`, because that is how a Symfony application already makes an enum translatable.
 Filament has no such arm and labels the case by its name.
-A case implementing both is labelled by `HasLabel`, Filament's contract, and a `HasLabel` case answering `null` falls back to its name as in Filament.
+A case implementing both is labeled by `HasLabel`, Filament's contract, and a `HasLabel` case answering `null` falls back to its name as in Filament.

@@ -13,7 +13,7 @@ owns:
 # Plugins (panels)
 
 A plugin extends [`Sylament\Panels\Plugin`](../../../packages/panels/src/Plugin.php), which implements Filament's interface as [`Sylament\Panels\Contracts\Plugin`](../../../packages/panels/src/Contracts/Plugin.php).
-An application registers it on one panel with `->plugin(BlogPlugin::make())` and configures it fluently per panel; the plugin brings its resources, pages, render hooks, colours, fonts and stylesheets into that panel and boots once per request in it.
+An application registers it on one panel with `->plugin(BlogPlugin::make())` and configures it fluently per panel; the plugin brings its resources, pages, render hooks, colors, fonts and stylesheets into that panel and boots once per request in it.
 
 ## Surface
 
@@ -82,7 +82,7 @@ While the registry runs the providers, `PanelRegistry::all()`, and through it `g
 Without the guard, such a read builds every panel again from inside the build, recursing until PHP segfaults (with pcov loaded) or exhausts its memory, uncatchable either way, on a warm and a cold route cache alike; on a cold cache the first read comes from the route loader, so `cache:warmup` and a deploy break.
 The guard turns that into one exception at the first re-entry, wrapped in the route loader's `LoaderLoadException` when the route cache is cold.
 Nothing reads the panels from inside a provider legitimately, because a provider's `panel()` and a plugin's `register()` receive the `Panel` they build.
-`CurrentPanelOverrides` keeps its own `isBuilding()` check, so the app-wide colours, icons and hooks answer while a panel builds, instead of reaching the guard.
+`CurrentPanelOverrides` keeps its own `isBuilding()` check, so the app-wide colors, icons and hooks answer while a panel builds, instead of reaching the guard.
 
 ### Plugins boot before the panel's callbacks, once per request
 
@@ -153,7 +153,7 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | add its stylesheets to one panel through `Panel::assets()` in `register()`, after Sylament's sheet or the theme | [panel.md](panel.md#a-panels-sheets-are-a-panel-value-the-document-reads-at-render) |
 | add a stylesheet to every page, application pages included, through `sylament.stylesheets`, which its bundle prepends | [assets.md](../support/assets.md#app-wide-sheets-merge-in-reverse-bundle-order-and-the-application-replaces-a-plugins-sheet-in-place-and-appends-its-own) |
 | restyle a panel as a theme: its sheet, palettes, fonts and template swaps | [the theme entry](#a-theme-is-a-plugin) |
-| build on Sylament's browser behaviour: the `@sylament/support` exports, the events a controller's Contract lists and the lifecycle events of the controllers that wrap a library | [javascript-module.md](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
+| build on Sylament's browser behavior: the `@sylament/support` exports, the events a controller's Contract lists and the lifecycle events of the controllers that wrap a library | [javascript-module.md](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 
 It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
 It cannot yet reach what Sylament has not ported: widgets, the user menu and authentication, per-panel middleware, tenancy and database notifications.
@@ -174,7 +174,7 @@ Each passes every check the application runs at boot and shows only as the sympt
 
 A theme restyles a panel as a plugin does, with nothing a plugin lacks, and the application registers it with `->plugin(StudioTheme::make())`.
 Its sheet is plain CSS against the `--sy-` tokens and `sy-` hooks, in `@layer components`, which its `register()` adds with `$panel->assets([Css::make('theme', '@acme/theme/theme.css')], 'acme/theme')`, or which its bundle prepends under `sylament.stylesheets` when the theme also styles the application's own pages.
-Its palettes and fonts go through `colors()` and `font()` in `register()`, because a palette written in CSS moves the colour but not the shade a contrast policy picks ([assets.md](assets.md#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads)).
+Its palettes and fonts go through `colors()` and `font()` in `register()`, because a palette written in CSS moves the color but not the shade a contrast policy picks ([assets.md](assets.md#a-runtime-theme-is-plain-layered-css-a-panels-entry-loads)).
 Its template swaps go through one `X::configureUsing(fn (X $x) => $x->template('@AcmeTheme/…'))` per class it restyles, in `boot()`, so they apply to that panel's requests alone, match an application's subclass of `X` and run after `X`'s own `setUp()`.
 A single `ViewComponent::configureUsing()` map is the compact form only for a theme that knows it restyles no subclassed component, because it loses to a subclass's `setUp()` and misses a subclass unless it tests `instanceof`.
 The application's own `->template()` on a component still wins, because `make()` runs `configureUsing()` before the application's chained calls.

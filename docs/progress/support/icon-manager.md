@@ -61,7 +61,7 @@ Read the vendor case before writing the literal: the two look identical at the c
 
 The rule reaches PHP defaults as well as templates — `ActionGroup`'s `ellipsis-vertical`, `CreateAction`'s `plus`, the four `Repeater` action icons — because those are `icon()` defaults Filament sets from the same enum.
 Nothing in the toolchain checks a name against its vendor case, so the only standing guard is the fixture set: the root test kernel disables Iconify's on-demand fetch, and `IconManager::renderIcon()` hands the name to ux-icons' `IconRenderer`, which always throws `IconNotFoundException` for a name no registry holds; `ux_icons`' `ignore_not_found` never reaches it, since the bundle passes that flag only to the `ux_icon()` Twig function, so a rendered icon with no fixture file throws.
-That `IconManager` bypasses `ignore_not_found` is a recorded choice, not an oversight: a missing icon throws in every environment, which is what pins this spelling rule, and a page with a misspelt icon fails in development rather than rendering an empty button with no accessible name.
+That `IconManager` bypasses `ignore_not_found` is a recorded choice, not an oversight: a missing icon throws in every environment, which is what pins this spelling rule, and a page with a misspelled icon fails in development rather than rendering an empty button with no accessible name.
 That catches a name reverted to one nobody vendored and misses a name whose old spelling is still on disk — which is why the two places both spellings coexist carry a pin of their own (the badge's delete icon is told apart by its fixture's `<title>`, and the table's sort chevron is pinned by its `viewBox`) and why the sidebar chevron, whose two candidates share a `0 0 20 20` viewBox, is told apart by its fixture's `<title>` instead.
 
 **One shipped site is micro rather than mini**, and it is the exception that proves the size argument matters: Filament renders the badge's delete button at an explicit `IconSize::ExtraSmall` ([`badge.blade.php`](../../../vendor/filament/support/resources/views/components/badge.blade.php)), which resolves to `heroicon-c-x-mark`, so ours is `heroicons:x-mark-16-solid`.
@@ -87,7 +87,7 @@ The mirror image is a control with **no** size class at all.
 
 ### The current scope's icon wins per alias
 
-`IconManager` takes support's `@internal` `CurrentOverrides` contract as a required constructor argument, which panels answers from the current panel's [`icons()`](../panels/panel.md#a-panels-colours-and-icons-layer-over-the-app-wide-ones-for-its-own-requests).
+`IconManager` takes support's `@internal` `CurrentOverrides` contract as a required constructor argument, which panels answers from the current panel's [`icons()`](../panels/panel.md#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests).
 `resolve()` walks the aliases in order and, for each, answers the scope's icon before the registered one, so the first alias either layer names wins, as Filament's merge of the panel's icons over the registered ones does.
 It keeps no cache, so nothing it answers outlives the request's panel.
 The scope is the panel `CurrentPanel` knows, and an application's own live component inside a panel page resolves the panel's icons on its live requests too ([panel.md](../panels/panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests)).
@@ -125,7 +125,7 @@ Sylament wires the manager as an ordinary DI service (`sylament_support.icon_man
 The ported `generate_icon_html()` body lives on [`IconExtension`](../../../packages/support/src/Twig/Extension/IconExtension.php), which has the manager injected, rather than in a free function that would need a static reach ([helpers.md](helpers.md#generate_icon_html-moved-to-the-twig-extension)).
 An app registering alias overrides injects the manager or fetches it from the container; it cannot reach it statically, which is the Symfony answer to what a facade was doing.
 
-The alias stays **private**, unlike [the colour policies](color-policies.md), even though shipped closures type-hint the manager — [`Dashboard::getNavigationIcon()`](../panels/dashboard.md) is one.
+The alias stays **private**, unlike [the color policies](color-policies.md), even though shipped closures type-hint the manager — [`Dashboard::getNavigationIcon()`](../panels/dashboard.md) is one.
 The [`Invoker`](../../../packages/support/src/Evaluation/Invoker.php) resolving that parameter through `ContainerInterface::has()`/`get()` would need a public alias, but it consults the evaluating object's `resolveDefaultClosureDependencyForEvaluationByType()` hook first, and `NavigationItem` — the object that evaluates every navigation closure — takes the manager through a `#[Required]` setter and hands it over from there ([the item hands its own services to evaluated closures](../panels/navigation-item.md#the-item-hands-its-own-services-to-evaluated-closures)).
 Closure access to the manager rides that injected set, so nothing has to be published to make sylament's own icons resolve.
 

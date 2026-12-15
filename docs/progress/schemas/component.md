@@ -200,7 +200,7 @@ An action bound to a schema component reaches its host through it, which a case 
 ### renderWrapperBladeComponent() is a Blade shim with no Twig counterpart
 
 Filament's protected `renderWrapperBladeComponent()` renders a field or entry wrapper named as any Blade component through `<x-dynamic-component>`, kept for wrappers written before wrapper views existed.
-The port has no Blade and no such wrapper names to honour — its field wrapper is a Twig component the field templates dispatch on by name ([semantics](#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default)) — so the method has nothing to render.
+The port has no Blade and no such wrapper names to honor — its field wrapper is a Twig component the field templates dispatch on by name ([semantics](#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default)) — so the method has nothing to render.
 
 ### The `model` key is absent from the by-name closure-dependency map
 

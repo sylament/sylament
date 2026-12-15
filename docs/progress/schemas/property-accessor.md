@@ -51,7 +51,7 @@ The one distinction it draws is that encoding: a **list** is written raw, while 
 What it must never become is a general "write without checks" escape hatch: everything else on a record still goes through `setOnRecord()`, and the refusal it raises stays the default answer for a state-array write.
 
 Its callers write both shapes.
-Forms' [`HasRelationship`](../forms/has-relationship.md#the-save-arm-writes-a-desired-list-not-attachdetach) and the [relationship repeater](../forms/repeater-relationship.md#a-relationship-repeater-keys-its-items-by-identity-and-diffs-the-collection) write a desired list, whose semantics (identity diffing, surviving collection instance, adders maintaining the owning side) are the vendor behaviour of Symfony's accessor and Doctrine's collections; the [association reader](association-reader.md)'s `attach()` and `detach()` write a list onto a many-to-many and the owner, or `null`, onto a one-to-many child.
+Forms' [`HasRelationship`](../forms/has-relationship.md#the-save-arm-writes-a-desired-list-not-attachdetach) and the [relationship repeater](../forms/repeater-relationship.md#a-relationship-repeater-keys-its-items-by-identity-and-diffs-the-collection) write a desired list, whose semantics (identity diffing, surviving collection instance, adders maintaining the owning side) are the vendor behavior of Symfony's accessor and Doctrine's collections; the [association reader](association-reader.md)'s `attach()` and `detach()` write a list onto a many-to-many and the owner, or `null`, onto a one-to-many child.
 
 ### A throwing `setOnRecord()` can leave a constructed intermediate behind
 
@@ -107,7 +107,7 @@ An entity mapped in XML or PHP rather than by attribute — held directly, or as
 Every caller of the two methods: `getData()`'s leaf loop and its nullable-branch pass (whose `null` over a branch a property no setter can change still holds is refused), the to-one `Select::relationship()` write, a singular relationship's record and fields, a relationship repeater item's fields, tables' editable cell and reorder write, and the association reader's one-to-many `attach()` and `detach()` — so a nested create page whose child's constructor already set its parent keeps it through both attaches rather than throwing.
 Without the rule each of these writes is Symfony's refusal, a 500, so the rule only turns failures into saves or named refusals:
 
-- **create** — a key the constructor sets and the form maps saves; a constructor that normalises it (`strtolower()`) is the named refusal, with `dehydrateStateUsing()` as the way out;
+- **create** — a key the constructor sets and the form maps saves; a constructor that normalizes it (`strtolower()`) is the named refusal, with `dehydrateStateUsing()` as the way out;
 - **edit** — an unchanged readonly key a dehydrated field maps saves, and a changed one is the named refusal.
   That leaves an asymmetry: a **writable** changed key is the record check's field error *This value cannot be changed.*
   ([can-be-validated.md](can-be-validated.md#a-changed-key-is-refused-and-put-back-not-handed-to-doctrine)), a 422 with the key put back, because the write lands and the check then sees it; a **readonly** one is this `LogicException`, a 500, because the write is refused before the check runs.
@@ -182,7 +182,7 @@ Catching `TypeError` alongside is not an option — `PropertyAccessorInterface::
 
 ### A missing singular intermediate is constructed; an object collection is refused
 
-`setOnRecord()` asks the [`RecordTypeReader`](record-type-reader.md) what the record declares before it acts, and the answers split the behaviour:
+`setOnRecord()` asks the [`RecordTypeReader`](record-type-reader.md) what the record declares before it acts, and the answers split the behavior:
 
 - **A null (or uninitialized) singular object segment whose declared type names a constructible class is built and assigned**, then the walk continues into it.
   Why the mapper constructs rather than refuses is recorded once, in [belongs-to-record.md](belongs-to-record.md#a-missing-singular-intermediate-is-constructed-from-its-declared-type).

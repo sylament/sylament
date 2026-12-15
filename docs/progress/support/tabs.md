@@ -69,7 +69,7 @@ In its place the port adds `iconAlias`, forwarded to `sy_generate_icon_html(icon
 
 ### The badge defaults to `primary` and its tooltip renders as a native `title`
 
-Filament's item passes `$badgeColor` straight through, so a null colour reaches `<x-filament::badge>` and its own `primary` default applies; ours passes `badgeColor ?? 'primary'` for the same result on a component whose default colour is also `primary`, written explicitly because schemas' Tabs partial and `getLazyLoadedTabBadges()` apply the same `?? 'primary'` on the PHP side (Filament's `generateTabBadgeHtml()` does too), and one spelling for the three is worth more than the indirection.
+Filament's item passes `$badgeColor` straight through, so a null color reaches `<x-filament::badge>` and its own `primary` default applies; ours passes `badgeColor ?? 'primary'` for the same result on a component whose default color is also `primary`, written explicitly because schemas' Tabs partial and `getLazyLoadedTabBadges()` apply the same `?? 'primary'` on the PHP side (Filament's `generateTabBadgeHtml()` does too), and one spelling for the three is worth more than the indirection.
 `badgeTooltip` renders as a native `title` attribute rather than Filament's tippy binding, the same shape [icon.md](../schemas/icon.md#the-tooltip-renders-as-a-native-title) uses.
 
 ### The Alpine props have no twin; the lazy-loaded badge arrives through the `badge` block
@@ -81,6 +81,6 @@ Skipped permanently.
 
 ### The inactive-label rule is written as `&:not(.sy-active)`; vendor's selector is dead
 
-Vendor's `tabs.css` opens in `.fi-tabs-item` a `:not(.fi-active)` block *without* the `&`, which CSS nesting reads as a descendant selector, `.fi-tabs-item :not(.fi-active)`, so its hover/focus label colours apply to every non-active descendant of *any* item rather than to a non-active item.
+Vendor's `tabs.css` opens in `.fi-tabs-item` a `:not(.fi-active)` block *without* the `&`, which CSS nesting reads as a descendant selector, `.fi-tabs-item :not(.fi-active)`, so its hover/focus label colors apply to every non-active descendant of *any* item rather than to a non-active item.
 The port writes `&:not(.sy-active)`, the rule as intended.
-Everything else in the stylesheet is vendor's, prefix-rewritten; the active accent stays the literal `text-primary-700 dark:text-primary-400` because Filament defines no colour policy for tabs, so [the colour-policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) does not bind here.
+Everything else in the stylesheet is vendor's, prefix-rewritten; the active accent stays the literal `text-primary-700 dark:text-primary-400` because Filament defines no color policy for tabs, so [the color-policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) does not bind here.

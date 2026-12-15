@@ -41,7 +41,7 @@ The rows inside those sections are `<twig:SylamentSupport:DropdownItem>`, tracke
 | Staged Escape (`data-dropdown-escape`, cancelable `dropdown-escape` event) | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `handleEscape()` | todo | — | [diverges](#a-prevented-escape-does-not-close-the-panel) |
 | Close on SPA navigation | [`dropdown.js`](../../../vendor/filament/support/resources/js/components/dropdown.js) `livewire:navigate` listener | done | — | [semantics](#a-drive-visit-closes-a-dropdown-by-replacing-it) |
 | [Dropdown header: `tag`, `icon`, `iconSize` and its label](../../../packages/support/templates/components/DropdownHeader/index.html.twig) | [`dropdown/header.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/header.blade.php) + `header.css` | done | — | — |
-| The dropdown header's `color` | [`->color(HeaderComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/HeaderComponent.php) and `header.css`'s `.fi-color` arm | todo | — | [detail](#the-dropdown-header-has-no-colour-until-a-caller-asks-for-one) |
+| The dropdown header's `color` | [`->color(HeaderComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/HeaderComponent.php) and `header.css`'s `.fi-color` arm | todo | — | [detail](#the-dropdown-header-has-no-color-until-a-caller-asks-for-one) |
 | `shift` prop | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `shift` prop, default `false` | todo | — | [detail](#the-controller-always-shifts-where-filaments-shift-is-opt-in) |
 | Panel enter/leave fade | [`dropdown/index.blade.php`](../../../vendor/filament/support/resources/views/components/dropdown/index.blade.php) `x-transition:enter-start` / `x-transition:leave-end` + `fi-opacity-0` | todo | — | — |
 
@@ -74,10 +74,10 @@ Filament's `shift` prop defaults to `false` and adds `x-float`'s `.shift` modifi
 [`dropdown_controller.ts`](../../../packages/support/assets/src/controllers/dropdown_controller.ts) passes `shift({ padding: 8 })` to every `computePosition()` call, and the template has no `shift` prop to turn it off.
 What is missing is the prop and the conditional around the middleware.
 
-### The dropdown header has no colour until a caller asks for one
+### The dropdown header has no color until a caller asks for one
 
-Filament's header takes a `color`, resolved through its own `HeaderComponent` colour map, and `header.css` paints a coloured header's icon and label from it.
-Sylament's header draws Filament's gray arm only: the sidebar group's rail dropdown, its only caller, heads a panel with the group's label in gray, and the colour policy lands with the first caller that colours one.
+Filament's header takes a `color`, resolved through its own `HeaderComponent` color map, and `header.css` paints a colored header's icon and label from it.
+Sylament's header draws Filament's gray arm only: the sidebar group's rail dropdown, its only caller, heads a panel with the group's label in gray, and the color policy lands with the first caller that colors one.
 
 ## Semantics
 
@@ -189,7 +189,7 @@ The observer needs neither, and it keeps the primitive correct in a page with no
 The controller does not depend on that and does not fight it: when the tracker wins, the observer sees no mutation and does nothing.
 It covers the cases the tracker misses, a replaced panel element or a tracker restarted between renders.
 
-No automatic test runs the controller, because no asset workspace has a JS test runner; the behaviour is checked in the demo's live filters card.
+No automatic test runs the controller, because no asset workspace has a JS test runner; the behavior is checked in the demo's live filters card.
 
 ### A prevented Escape does not close the panel
 
@@ -200,6 +200,6 @@ Support's [modal](modal.md) carries the same gate on its click-through Escape li
 
 ### Escape closes one dropdown and is consumed
 
-The Escape that closes a panel is prevented, so a listener behind it that honours `defaultPrevented` leaves its own layer alone: panels' sidebar drawer stays open when Escape closes a user menu inside it, and a modal stays open when Escape closes a dropdown in it.
+The Escape that closes a panel is prevented, so a listener behind it that honors `defaultPrevented` leaves its own layer alone: panels' sidebar drawer stays open when Escape closes a user menu inside it, and a modal stays open when Escape closes a dropdown in it.
 A dropdown whose panel holds an open nested dropdown's panel target leaves the key to the nested one, whose listener runs after it, so one Escape closes one layer; forms' select listbox shares the panel class but is no panel target, so an open select is closed by its own Escape handler and the next Escape closes the dropdown.
-Filament reaches both halves from a capturing `window` listener that walks from the key's target to the innermost open dropdown holding it and stops the key there (`handleEscape()`'s `stopImmediatePropagation()`); the port prevents rather than stops, so every listener still hears the key and the ones that honour `defaultPrevented` stand down.
+Filament reaches both halves from a capturing `window` listener that walks from the key's target to the innermost open dropdown holding it and stops the key there (`handleEscape()`'s `stopImmediatePropagation()`); the port prevents rather than stops, so every listener still hears the key and the ones that honor `defaultPrevented` stand down.

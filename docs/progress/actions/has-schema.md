@@ -86,7 +86,7 @@ Inside the wizard, Enter in a text input on a non-last step is intercepted by [t
 ### `getSchema()` returns null for an empty schema, not an empty `Schema`
 
 An action that declares `schema([])`, or whose schema closure returns `[]`, gets `null` back rather than a populated-with-nothing `Schema`.
-This is Filament's own behaviour (`is_array($modifiedSchema) && (! count($modifiedSchema))`), written here as `$modifiedSchema === []`, and two things downstream depend on it: [`mountedActionHasSchema()`](has-actions.md) is a `count(getComponents())` over the result rather than a second probe, and `shouldOpenModal(checkForSchemaUsing:)` stays honest, so an action whose only declared modal content is an empty schema does not acquire a modal it has nothing to put in.
+This is Filament's own behavior (`is_array($modifiedSchema) && (! count($modifiedSchema))`), written here as `$modifiedSchema === []`, and two things downstream depend on it: [`mountedActionHasSchema()`](has-actions.md) is a `count(getComponents())` over the result rather than a second probe, and `shouldOpenModal(checkForSchemaUsing:)` stays honest, so an action whose only declared modal content is an empty schema does not acquire a modal it has nothing to put in.
 
 ### The `$schema` property is one member wider than its setter
 

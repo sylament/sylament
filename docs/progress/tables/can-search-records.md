@@ -124,12 +124,12 @@ Vendor's `.fi-input-wrp` is a bare `flex`, so its `align-items` stays `stretch`;
 [`search-field.css`](../../../packages/tables/assets/src/styles/components/search-field.css)'s `.sy-ta-search-field` is `flex items-center`: the class that ports the wrapper carries it, and the prefix class has no port, because the element it styles is not emitted.
 
 The lift keeps the icon where Filament draws it.
-Vendor centres the icon inside a prefix box that stretches to the field's full height.
+Vendor centers the icon inside a prefix box that stretches to the field's full height.
 With the prefix flattened away the icon is a direct child of the wrapper, where `stretch` degrades to `flex-start` for an item with a definite cross size, and the icon has one, `.sy-icon`'s `size-5`, 1.25rem against a field 2.25rem tall (the input's `leading-6` plus its `py-1.5`).
 Without the lift the magnifying glass renders 0.5rem above vendor's.
 
 The input is the one element the two arrangements can place differently, and they do not while it is the tallest thing in the field, since it sets the height.
-Vendor's stretches inside `.fi-input-wrp-content-ctn` and ours is centred as a direct child, so they part only if the field is given a height of its own or a taller sibling.
+Vendor's stretches inside `.fi-input-wrp-content-ctn` and ours is centered as a direct child, so they part only if the field is given a height of its own or a taller sibling.
 Nothing sets either, and the divergence closes if the field renders through the input-wrapper component.
 
 ### The search input adds an `outline-none` vendor does not have

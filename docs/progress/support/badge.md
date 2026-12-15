@@ -1,5 +1,5 @@
 ---
-description: The `<twig:SylamentSupport:Badge>` anonymous component, Filament's status pill with its icon, colour map and delete button.
+description: The `<twig:SylamentSupport:Badge>` anonymous component, Filament's status pill with its icon, color map and delete button.
 ports:
   - vendor/filament/support/resources/views/components/badge.blade.php
   - vendor/filament/support/src/View/Components/BadgeComponent.php
@@ -10,8 +10,8 @@ owns:
 ---
 # Badge (support)
 
-[`Badge/index.html.twig`](../../../packages/support/templates/components/Badge/index.html.twig) ports Filament's `<x-filament::badge>`: a short status pill, a `<span>` by default or a `<button>` or `<a>` when the caller switches the tag, carrying a label, an optional icon before or after it, an optional delete button, and a size and colour pair that selects the visual treatment.
-Filament splits it between the Blade view and the `BadgeComponent` colour map; the port's map is [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), and the stylesheet is [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css).
+[`Badge/index.html.twig`](../../../packages/support/templates/components/Badge/index.html.twig) ports Filament's `<x-filament::badge>`: a short status pill, a `<span>` by default or a `<button>` or `<a>` when the caller switches the tag, carrying a label, an optional icon before or after it, an optional delete button, and a size and color pair that selects the visual treatment.
+Filament splits it between the Blade view and the `BadgeComponent` color map; the port's map is [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), and the stylesheet is [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css).
 
 ## Surface
 
@@ -60,7 +60,7 @@ A render case finds the label inside its container span by selector, so the fold
 
 ### The color map resolves the text shade, not the ring or the background
 
-The template calls `sy_color_attributes(BadgeComponent::class, color)`, which runs [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), Filament's map verbatim, and emits `sy-color`, `sy-color-<name>` and the two resolved shade classes, or the inline `--sy-color-*` palette when the colour is handed over as an array.
+The template calls `sy_color_attributes(BadgeComponent::class, color)`, which runs [`BadgeComponent`](../../../packages/support/src/Colors/Components/BadgeComponent.php), Filament's map verbatim, and emits `sy-color`, `sy-color-<name>` and the two resolved shade classes, or the inline `--sy-color-*` palette when the color is handed over as an array.
 Gray and empty emit nothing, because the policy implements `HasDefaultGrayColor`, so the `:not(.sy-color)` branch of [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) paints them.
 
 The policy resolves **two** slots, `text` and `dark:text`, and nothing else: the badge's background (`bg-color-50`, `dark:bg-color-400/10`) and ring (`ring-color-600/10`, `dark:ring-color-400/30`) stay hardcoded shades in the stylesheet.
@@ -72,7 +72,7 @@ Every catalog palette's text slot is pinned at 4.5:1 or above against its surfac
 ### `labelSrOnly` is a Sylament addition
 
 Filament's `badge.blade.php` has no hidden-label mode, because its `Action::toBadgeHtml()` passes no `isLabelSrOnly`, so a badge action ignores `hiddenLabel()`.
-This port honours `hiddenLabel()` on badge actions ([`Action/Badge.html.twig`](../../../packages/actions/templates/partials/Action/Badge.html.twig) passes `labelSrOnly`), so the primitive has to express it, and mirroring the prop Filament's sibling [`link.blade.php`](../../../vendor/filament/support/resources/views/components/link.blade.php) carries is smaller than either alternative: gating the label spans on empty content makes the primitive silently drop structure, and having the caller hand-build the `aria-label` leaves a pair of empty label spans behind.
+This port honors `hiddenLabel()` on badge actions ([`Action/Badge.html.twig`](../../../packages/actions/templates/partials/Action/Badge.html.twig) passes `labelSrOnly`), so the primitive has to express it, and mirroring the prop Filament's sibling [`link.blade.php`](../../../vendor/filament/support/resources/views/components/link.blade.php) carries is smaller than either alternative: gating the label spans on empty content makes the primitive silently drop structure, and having the caller hand-build the `aria-label` leaves a pair of empty label spans behind.
 
 The hidden label is the content rendered in a visually hidden `<span class="sy-sr-only">` inside the badge, where the label spans would be, the same `fi-sr-only` span Filament's badge uses for its delete button's label, where Filament's link names itself with an `aria-label` instead.
 The badge takes no `aria-label` for it: the default root is a `<span>`, a generic element whose name ARIA prohibits, so a screen reader may ignore a name written there, while the text of a child is always read.
@@ -101,12 +101,12 @@ Forms' select builds the same span into the chips it creates in the browser, as 
 
 Two smaller shifts ride with it.
 The accessible name is an `aria-label` on the button rather than Filament's `fi-sr-only` span, matching [`IconButton`](icon-button.md), and the escaped-on-output caveat recorded on [icon-button.md](icon-button.md#a-string-labels-entities-stay-written-out-in-the-aria-label-where-filament-decodes-them) applies here too.
-And the glyph colour on a coloured badge reads the policy's `--sy-text` and `--sy-dark-text` slots at 50 % where Filament's stylesheet sets `text-color-700/50` and `text-color-300/50`: the slots are the shades `BadgeComponent` resolved for this palette, so reading them keeps the one contrast decision in the policy instead of re-fixing a shade in the stylesheet, [the policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) of the styling contract; an uncoloured badge keeps Filament's `text-gray-700/50` and `text-gray-300/50`.
+And the glyph color on a colored badge reads the policy's `--sy-text` and `--sy-dark-text` slots at 50 % where Filament's stylesheet sets `text-color-700/50` and `text-color-300/50`: the slots are the shades `BadgeComponent` resolved for this palette, so reading them keeps the one contrast decision in the policy instead of re-fixing a shade in the stylesheet, [the policy layer](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet) of the styling contract; an uncolored badge keeps Filament's `text-gray-700/50` and `text-gray-300/50`.
 
-The hover and focus states hang off the button, not the glyph: Filament writes them as `hover:` / `focus-visible:` utilities on `.fi-badge-delete-btn-icon`, pseudo-classes on the glyph `<span>`, where ours reads `.sy-badge-delete-btn:hover > .sy-badge-delete-btn-icon` and its `:focus-visible` twin, recolouring the glyph to 75 %.
+The hover and focus states hang off the button, not the glyph: Filament writes them as `hover:` / `focus-visible:` utilities on `.fi-badge-delete-btn-icon`, pseudo-classes on the glyph `<span>`, where ours reads `.sy-badge-delete-btn:hover > .sy-badge-delete-btn-icon` and its `:focus-visible` twin, recoloring the glyph to 75 %.
 The glyph is not focusable, so Filament's `focus-visible` variant can never match: keyboard focus lands on the button, and the glyph inside it is never the `:focus-visible` element.
-Filament's uncoloured branch also has no light-mode `hover:` (it ships `focus-visible:text-gray-700/75` beside `dark:hover:` and `dark:focus-visible:`), which the selector shift fills as a side effect rather than as a second decision.
+Filament's uncolored branch also has no light-mode `hover:` (it ships `focus-visible:text-gray-700/75` beside `dark:hover:` and `dark:focus-visible:`), which the selector shift fills as a side effect rather than as a second decision.
 
-One hazard rides along, and it is Filament's too: the delete button renders *inside* `<{{ tag }}>`, so a badge built with `tag="button"` or `tag="a"` nests interactive content inside interactive content, which is invalid HTML with the nested control's behaviour left to the browser.
+One hazard rides along, and it is Filament's too: the delete button renders *inside* `<{{ tag }}>`, so a badge built with `tag="button"` or `tag="a"` nests interactive content inside interactive content, which is invalid HTML with the nested control's behavior left to the browser.
 Filament's blade has the identical shape (`tag` defaults to `span`, the `<button>` sits inside it), so this is inherited rather than introduced, and no shipped call site reaches it: the `deletable` callers, tables' [filter indicator chip](../../../packages/tables/templates/partials/Table/index.html.twig) and forms' [tags-input chip](../../../packages/forms/templates/partials/TagsInput/Chip.html.twig), leave `tag` at its `span` default, and the only `tag="button"` / `tag="a"` caller is actions' badge-variant trigger, which never sets `deletable`.
 It is recorded because the props make the combination reachable in one line of userland Twig.

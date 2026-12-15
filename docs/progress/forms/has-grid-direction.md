@@ -37,6 +37,6 @@ Filament does the same, and the failure is deliberately soft because the value o
 ### An empty direction string answers null where Filament's getter fatals
 
 Filament gates the coercion on `filled($direction) && ! ($direction instanceof GridDirection)`, so the **empty** string skips `tryFrom()` and is returned straight out of a `?GridDirection` signature — a `TypeError` naming the getter rather than the `gridDirection('')` that caused it.
-The port gates on `is_string()` instead, so `''` takes the same `tryFrom()` path as any other unrecognised string, answers `null`, and lands on the field's default.
+The port gates on `is_string()` instead, so `''` takes the same `tryFrom()` path as any other unrecognized string, answers `null`, and lands on the field's default.
 
-One branch instead of two, every string coerced the same way, and the only input whose behaviour differs is one Filament could never return.
+One branch instead of two, every string coerced the same way, and the only input whose behavior differs is one Filament could never return.

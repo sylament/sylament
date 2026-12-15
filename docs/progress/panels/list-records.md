@@ -126,7 +126,7 @@ The four label setters are Filament's `configureTable()` stamp, arriving here ra
 What they buy is the whole [record-title chain](../actions/action.md#a-table-bound-action-titles-and-labels-through-its-table) for row actions — a `ViewAction`'s heading reads the record, and the empty state reads *"No articles"* rather than *"No records"*.
 The rest of `configureTable()`'s stamp, `authorizeReorder()`, is resource metadata whose table-side authorization arm is unported.
 
-The query is a `Closure` rather than the builder, so `getRecordQuery()` runs at the table's first `getBaseQuery()` — after configuration, memoised for the request — instead of at page construction.
+The query is a `Closure` rather than the builder, so `getRecordQuery()` runs at the table's first `getBaseQuery()` — after configuration, memoized for the request — instead of at page construction.
 
 The consequence for a subclass: a `ListRecords` that overrides `table()` **must** call `parent::table($table)`, because that statement is the only place the query stamp and the resource's own `table()` are applied.
 Filament's `table()` is a passthrough its `makeTable()` ignores, so overriding it there costs nothing; overriding it here without the `parent::` call yields a table with no data source and none of the resource's columns or actions.

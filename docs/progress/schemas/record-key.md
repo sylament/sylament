@@ -13,7 +13,7 @@ Eloquent has no composite-key vocabulary at all: `Model::getKeyName()` is one st
 That is the whole stance, and it is what these three classes exist to make true: the codec turns a record — or a raw identifier tuple read back off a result row — into one string and back again, and the predicate builder replaces every single-column comparison with its per-field form so a query can be narrowed, correlated, projected, grouped and ordered by an identifier of any width.
 Both are **static, with the entity manager passed per call**, in [`SearchConstraint`](search-constraint.md)'s shape: no service, no trait, no DI, so a component, a table host, a resource and a bulk action all reach them the same way.
 
-**Both flavours, every role, parity by capability.**
+**Both flavors, every role, parity by capability.**
 A composite identifier is either several scalar `#[Id]` fields or a **derived identity** — `#[Id]` on one or more to-one associations, alone or beside scalar fields — and a record keyed either way works wherever a single-`id` entity does: a table row with its selection, reorder and bulk delete; a resource record, its `{record}` URL and global search; a relation target and a relation owner; and the create and edit paths.
 The bar is capability, not a feature list: every feature that works for a single-identifier entity, and is possible for a composite one, works for a composite one, and what Doctrine itself makes impossible is recorded as a divergence in the file of the thing it constrains — [below](#divergences) for the key itself — never worked around and never left as a silent gap.
 There is no Filament surface to mirror and none to break, so every public signature that speaks a record key — `getTableRecordKey(object|array $record): string`, the `{record}` route parameter, an option value — keeps its single-identifier shape, and the composite support lives behind it.
@@ -66,9 +66,9 @@ On the common path they are the same string; they part only for the unmapped-sub
 ### The row side and the record side mint one string, and only the codec may
 
 `KeySelection`'s readers and `RecordKey::of()` must produce the same string for the same row, or a store filled under row keys is read by cells asking for record keys and every cell quietly renders its default.
-They are the same function by construction: a reader normalises its row's values and hands them to `IdentifierFields::toKey()`, which is the one print step `RecordKey::fromValues()` calls too — so `of()` reaches it after flattening, and neither side owns a copy.
+They are the same function by construction: a reader normalizes its row's values and hands them to `IdentifierFields::toKey()`, which is the one print step `RecordKey::fromValues()` calls too — so `of()` reaches it after flattening, and neither side owns a copy.
 
-The normalisation is where a hand-rolled copy would go wrong, and the rule is **one rule, not a table of special cases**: every value the row hands back still raw is run through its field's own DBAL type, once, before it is printed.
+The normalization is where a hand-rolled copy would go wrong, and the rule is **one rule, not a table of special cases**: every value the row hands back still raw is run through its field's own DBAL type, once, before it is printed.
 Which values are raw is the hydrator's answer, and **no hydrator converts every key column and the hydrators disagree about which ones they do**.
 The scalar hydrator converts *none* — an aliased select is `isScalar`, and `AbstractHydrator::gatherScalarRow()` skips both the DBAL type and `enumType` for those under a documented `// WARNING: BC break!` decision (`vendor/doctrine/orm/src/Internal/Hydration/AbstractHydrator.php`).
 The array hydrator converts a *field path* but not an `IDENTITY()` expression, which `SqlWalker` registers as a plain `'string'` (`SqlWalker::walkSelectExpression()` in `vendor/doctrine/orm/src/Query/SqlWalker.php`, against its field-path arm).
@@ -105,7 +105,7 @@ This is pinned by asserting the refusal — that no statement was executed — r
 
 ### The batch is a balanced OR tree because SQLite counts expression depth, not terms
 
-`in()` over K composite keys emits K parenthesised AND groups, nested as a **balanced binary tree** rather than chained left to right.
+`in()` over K composite keys emits K parenthesized AND groups, nested as a **balanced binary tree** rather than chained left to right.
 A flat chain is an expression nested K levels deep, and SQLite's `MAX_EXPR_DEPTH` is 1 000, so it refuses at ~997 terms regardless of how many fields each key has — long before any bind-parameter limit is in sight.
 Nesting makes the depth `log2(K)`, and 1 501 keys execute.
 The tree is invisible to the planner on every platform measured and costs nothing; the reason it looks over-engineered is that the constraint it answers is not the one a reader assumes.
@@ -122,7 +122,7 @@ Two defects follow, and neither depends on the key's width — a **single** assi
 Both remedies at the call site were measured and lost: `refresh()` registers a **second** managed instance and leaves the key where it was, and `detach()` plus `find()` costs a `SELECT` and detaches the record the page just created.
 
 A loaded record's key does not move — it already holds `convertToPHPValue()` of its row, and the round trip is idempotent for a well-behaved type — which is pinned over a raw-bytes uuid, a cipher, a decimal and a boolean.
-A **new** record's key is normalised through its type: an integer half typed `'0007'` mints `…~7`, the key its row will answer to, through `of()` and `find()` alike.
+A **new** record's key is normalized through its type: an integer half typed `'0007'` mints `…~7`, the key its row will answer to, through `of()` and `find()` alike.
 `fromValues()` converts nothing — it prints what it is handed, values already in their PHP form — and `toIdentifier()` decodes no spelling the type would rewrite.
 And a blank component is no key at all: `find()` reads it **before** its type converts it and answers `null`, and `asStored()` hands a blank component — whitespace alone, or a `Stringable` printing that — back unconverted, so `of()` refuses it with its documented *"… is not a printable value."*.
 That pass-through is load-bearing rather than tidy: a type's reader may assert what it reads — DBAL's `BigIntType` asserts a numeric value — and an unguarded round trip would turn `of()`'s refusal of a blank `bigint` half into an `AssertionError`, or a `TypeError` with assertions off.
@@ -136,7 +136,7 @@ No fixture property can hold such a value, so no test reaches it.
 ### The shapes the fixtures pin
 
 Every identifier shape the codec supports by construction has a fixture and runs through the battery on SQLite, MySQL and PostgreSQL.
-The battery covers the mint, the decode, `equals()`, `in()`, `correlate()`, the key selection with `keyOf()`, group-by and order-by; the reference — which costs no statement for a scalar-keyed shape and one load for a key with an association, [the reader's route](association-reader.md#getreference-decodes-first-and-then-picks-its-route) — the taken key on create and the changed key on edit are pinned on the reader over the key flavours rather than over every shape.
+The battery covers the mint, the decode, `equals()`, `in()`, `correlate()`, the key selection with `keyOf()`, group-by and order-by; the reference — which costs no statement for a scalar-keyed shape and one load for a key with an association, [the reader's route](association-reader.md#getreference-decodes-first-and-then-picks-its-route) — the taken key on create and the changed key on edit are pinned on the reader over the key flavors rather than over every shape.
 
 - **Three scalar fields.**
   Chunked at 500, the same as two.
@@ -205,15 +205,15 @@ That second one only appears **once the target is managed**, which a row read fr
 A suite that keys its fixtures before flushing stays green over it, which is exactly the defect class this trail exists to catch.
 
 `RecordKey::flatten()` therefore recurses itself, in one private method that also subsumes the completeness count and needs no unit of work.
-Either way **no consumer branches on the identifier flavour.**
+Either way **no consumer branches on the identifier flavor.**
 
 ### `getReference()` on a derived identity is state-dependent, so the codec never mints one
 
 `EntityManager::getReference()` works on a scalar composite identifier — a reordered map included — but wherever **any** identifier field is an association it succeeds only while the record is already managed and throws a `TypeError` against a cold identity map, because `ProxyFactory` assigns the scalar identifier component directly to the typed association property.
-That is **three of the five flavours**: a derived identity, a join entity, and a **single derived identity**, which reports `isIdentifierComposite === false` and which a width test therefore misses.
+That is **three of the five flavors**: a derived identity, a join entity, and a **single derived identity**, which reports `isIdentifierComposite === false` and which a width test therefore misses.
 Both outcomes were reproduced in a single process, by `clear()`ing between them.
 That is precisely the defect a green suite hides: a test that seeds and then references passes, and production fails on the first cold request.
-`RecordKey` therefore offers no reference-by-key at all, and the reader's `getReference()` routes those three flavours through `find()` — which works in every state, at one statement — on the predicate `array_any($metadata->identifier, $metadata->hasAssociation(...))`, never on `isIdentifierComposite`.
+`RecordKey` therefore offers no reference-by-key at all, and the reader's `getReference()` routes those three flavors through `find()` — which works in every state, at one statement — on the predicate `array_any($metadata->identifier, $metadata->hasAssociation(...))`, never on `isIdentifierComposite`.
 The scalar route keeps the reference's zero statements.
 
 ### Bare `IDENTITY(path)` on a multi-column association answers only the first column
@@ -232,7 +232,7 @@ Doctrine's parser resolves an identification variable in a comparison to a singl
 `MEMBER OF` fails the same way from the other end: `outer MEMBER OF alias.<collection>` compares every inverse join column of the association against the target's **first** identifier column, and returns nothing at all.
 
 So `correlate()` exists, and it is the only correlation the toolkit writes.
-It emits one `AND`ed equality per identifier field — `i.id = o.id` for a single-`id` class — and every consumer that needs two aliases of one class compared uses it: tables' relation search ([has-query.md](../tables/has-query.md#a-composite-identifier-root-correlates-and-groups-by-every-key-field)) and the relationship query's many-to-many arm ([relationship.md](relationship.md#the-relationship-query-is-rooted-at-the-target-and-needs-no-inverse-mapping)), whose `MEMBER OF` alternative this closes for good rather than parking as an optimisation.
+It emits one `AND`ed equality per identifier field — `i.id = o.id` for a single-`id` class — and every consumer that needs two aliases of one class compared uses it: tables' relation search ([has-query.md](../tables/has-query.md#a-composite-identifier-root-correlates-and-groups-by-every-key-field)) and the relationship query's many-to-many arm ([relationship.md](relationship.md#the-relationship-query-is-rooted-at-the-target-and-needs-no-inverse-mapping)), whose `MEMBER OF` alternative this closes for good rather than parking as an optimization.
 
 DQL the application writes itself is outside that guarantee.
 An association path to a target keyed by several fields, or a comparison of two aliases, inside a builder the application hands over — a table's `query()`, a query modifier — is the application's to join and correlate, through the public `correlate()` if it likes; the toolkit neither rewrites nor refuses it.
@@ -314,7 +314,7 @@ The writer takes spellings the printed form is not — uppercase, thirty-two hex
 Neither step catches more than `ConversionException`: a custom type whose writer throws anything else for a forged component breaks DBAL's contract, and that exception surfaces from the decode — a forged `{record}` against such a type is a 500, not a 404.
 Catching `Throwable` would turn a genuine bug inside a type into *this key names no record*, which is a catch-and-ignore; `ramsey/uuid-doctrine` wraps every failure into a `ConversionException` on both sides, so it loses nothing.
 The writer is reached for **every** non-canonical spelling of a type whose reader answers without refusing — `05` for an `integer` half, `FF` for a hex one — so a writer that raises anything but a `ConversionException`, or a PHP deprecation (`hexdec()` raises one for `+ff`), surfaces there, where a decode without the writer would answer `null`.
-DBAL's own boolean writer is the one built-in that does, on PostgreSQL, with an `UnexpectedValueException` for an unrecognised literal, which is why [the decode](record-key-contract.md#parameter-naming-and-what-an-empty-or-malformed-key-means) shape-checks a boolean component as `0` or `1` before any conversion; every other built-in either passes the string through its writer or refuses it with a `ConversionException`.
+DBAL's own boolean writer is the one built-in that does, on PostgreSQL, with an `UnexpectedValueException` for an unrecognized literal, which is why [the decode](record-key-contract.md#parameter-naming-and-what-an-empty-or-malformed-key-means) shape-checks a boolean component as `0` or `1` before any conversion; every other built-in either passes the string through its writer or refuses it with a `ConversionException`.
 
 The fallback touches the decode alone: `toDatabaseValues()`, the split, the shape checks and `printable()` do not reach it, and a type that reads its printed form back as itself never reaches it either, so such a type answers as a strict decode would — `SkuType`'s `not-a-sku` included, its writer taking a `Sku` and nothing else.
 One shape widens further than the rest: where a type's **writer** takes any string at all — DBAL's four JSON types, `json`, `jsonb`, `json_object` and `jsonb_object`, whose writer is `json_encode()` — every well-formed component decodes, each to the string it spells, so a **forged** key of such a field costs one statement that finds nothing.
@@ -340,7 +340,7 @@ Treat the order of `#[Id]` declarations as part of the schema, like a column nam
 
 ### A type extending a shape-checked family is checked as that family
 
-The shape check reaches `BigIntType`, `DecimalType`, `GuidType` and `BooleanType` by class, so a type registered under a name of its own is checked as the family it extends — which is the point, since such a type inherits the conversion that hands a malformed string back untouched — or, for `BooleanType`, whose PostgreSQL writer refuses an unrecognised literal with no `ConversionException`, the reason that arm exists once the decode offers a component to the writer.
+The shape check reaches `BigIntType`, `DecimalType`, `GuidType` and `BooleanType` by class, so a type registered under a name of its own is checked as the family it extends — which is the point, since such a type inherits the conversion that hands a malformed string back untouched — or, for `BooleanType`, whose PostgreSQL writer refuses an unrecognized literal with no `ConversionException`, the reason that arm exists once the decode offers a component to the writer.
 The cost is a subclass whose PHP value prints **outside** its parent's shape — a `BigIntType` whose reader answers a `T-123` value object, or a `BooleanType` whose value is not a bool — whose every key the decode refuses.
 No such type is known, and the way out is not to extend a family whose shape it does not print.
 Pinned over `SubtypedVoucher`, whose guid, bigint, decimal and boolean halves each extend DBAL's own type under a name of its own.

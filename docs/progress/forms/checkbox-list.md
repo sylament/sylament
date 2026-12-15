@@ -13,7 +13,7 @@ owns:
 `Sylament\Forms\Components\CheckboxList` extends [`Field`](field.md) and casts state through schemas' [`OptionsArrayStateCast`](../../../packages/schemas/src/State/Casts/OptionsArrayStateCast.php).
 It is the option field that is **inherently multiple**, so it takes the to-many arm of the [relationship trait](#the-to-many-relationship-arm-serves-this-field-unchanged) `Select::multiple()` also uses without declaring anything.
 Its two bulk-toggle actions are [registered but inert](#the-bulk-toggle-actions-render-but-never-dispatch): the click lives on the markup around them.
-The template renders every option and every target server side, and [`checkbox_list_controller`](#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) supplies the search filtering and the bulk toggle on top of it.
+The template renders every option and every target server side, and [`checkbox_list_controller`](#the-controller-is-the-only-behavior-and-no-test-in-this-repo-runs-it) supplies the search filtering and the bulk toggle on top of it.
 
 ## Surface
 
@@ -41,7 +41,7 @@ The template renders every option and every target server side, and [`checkbox_l
 | [`HasGridDirection`](../../../packages/forms/src/Components/Concerns/HasGridDirection.php) | [`Concerns/HasGridDirection.php`](../../../vendor/filament/forms/src/Components/Concerns/HasGridDirection.php) | done | — | [has-grid-direction.md](has-grid-direction.md) |
 | [`HasExtraInputAttributes`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php) | [`Concerns/HasExtraInputAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php) | done | — | [has-extra-input-attributes.md](has-extra-input-attributes.md) |
 | [`CanAllowHtml`](../../../packages/forms/src/Components/Concerns/CanAllowHtml.php) | [`Concerns/CanAllowHtml.php`](../../../vendor/filament/forms/src/Components/Concerns/CanAllowHtml.php) | done | — | [semantics](can-allow-html.md#the-switch-opens-exactly-one-hole-per-field) |
-| [`CanBeSearchable`](../../../packages/forms/src/Components/Concerns/CanBeSearchable.php) — the markup, the debounce override and the client-side filter | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](can-be-searchable.md#the-checkbox-list-search-is-client-side-only-and-mostly-select-only) · [diverges](#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) |
+| [`CanBeSearchable`](../../../packages/forms/src/Components/Concerns/CanBeSearchable.php) — the markup, the debounce override and the client-side filter | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](can-be-searchable.md#the-checkbox-list-search-is-client-side-only-and-mostly-select-only) · [diverges](#the-controller-is-the-only-behavior-and-no-test-in-this-repo-runs-it) |
 | [`CanLimitItemsCount`](../../../packages/forms/src/Components/Concerns/CanLimitItemsCount.php) — `minItems()` / `maxItems()` as a `Count` | [`Concerns/CanLimitItemsCount.php`](../../../vendor/filament/forms/src/Components/Concerns/CanLimitItemsCount.php) | done | — | [can-limit-items-count.md](can-limit-items-count.md) · [semantics](#the-three-server-side-guards-are-ordered-so-they-never-collide) |
 | The search field's magnifying-glass icon and its [input wrapper](../support/input-wrapper.md) prefix slot | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](#the-search-box-opens-its-own-input-wrapper-as-vendors-does) |
 | `HasPivotData` — `pivotData()` on the save arm | [`Concerns/HasPivotData.php`](../../../vendor/filament/forms/src/Components/Concerns/HasPivotData.php) | skipped | — | [diverges](has-relationship.md#the-save-arm-writes-a-desired-list-not-attachdetach) |
@@ -157,7 +157,7 @@ The state compared is the cast one, so `OptionsArrayStateCast` (or the enum cast
 A state that is not a list, which a custom cast answering a string yields, checks nothing: it is never compared as one member.
 
 It also means the bulk-toggle's "are they all checked?" question is answerable from the DOM on the controller's first frame.
-Vendor defers that read to `$nextTick` because Livewire has not hydrated the checkboxes yet when the Alpine component initialises; here they are already correct in the HTML.
+Vendor defers that read to `$nextTick` because Livewire has not hydrated the checkboxes yet when the Alpine component initializes; here they are already correct in the HTML.
 The template spends that immediacy: it hardcodes the two action spans' initial visibility (select-all shown, deselect-all `hidden`), so a list rendered fully selected paints the wrong link for one frame, and the controller's `connect()`-time refresh — the same pass that runs on every search keystroke and every option change — is what reconciles it against the real state.
 
 ### Every checkbox carries the same `data-model`
@@ -179,13 +179,13 @@ This is not a CheckboxList decision — it is the translation [`Radio`](radio.md
 
 ### The bulk-toggle actions render but never dispatch
 
-Filament builds both actions with `->livewireClickHandlerEnabled(false)` and wraps each in `<span x-on:click="toggleAllCheckboxes()">`, so the rendered `<a class="fi-link">` carries no handler of its own and the span supplies the only behaviour.
+Filament builds both actions with `->livewireClickHandlerEnabled(false)` and wraps each in `<span x-on:click="toggleAllCheckboxes()">`, so the rendered `<a class="fi-link">` carries no handler of its own and the span supplies the only behavior.
 The `Action` objects exist so `label()`, `size()`, `icon()`, `color()` and the user's `selectAllAction(fn (Action $action) => …)` all work.
 
 The port reproduces that mode with `liveComponentClickHandlerEnabled(false)`, the [click gate](../actions/has-action.md#the-click-gate-is-what-keeps-a-form-submit-from-mounting-a-second-action) under the `Livewire` → `LiveComponent` [idiom translation](../translations.md#idiom), so the action partial emits no `stimulus_action('live', 'action', …)` mount binding and a click costs no server round-trip.
 The click then lives on the markup, as vendor's does: each action sits inside a `<span>` carrying `data-sylament--forms--checkbox-list-target="selectAllWrap"` (or `deselectAllWrap`, which starts `hidden`) and `data-action="click->sylament--forms--checkbox-list#toggleAll"`.
 
-### The controller is the only behaviour, and no test in this repo runs it
+### The controller is the only behavior, and no test in this repo runs it
 
 [`checkbox_list_controller`](../../../packages/forms/assets/src/controllers/checkbox_list_controller.ts) ports vendor's Alpine component and ships in the [`@sylament/forms`](../../../packages/forms/assets/package.json) workspace.
 Its filter is vendor's in shape — an empty query shows everything, a non-empty one is a case-insensitive substring of the option's rendered label **or** description `innerText`, never its value — and so is the all-satisfied predicate that flips the two action spans, disabled boxes counting as satisfied.
@@ -212,14 +212,14 @@ Every option the filter hides is an attribute write the server never made, so a 
 ux-live-component prevents exactly that.
 Its `ExternalMutationTracker` ([`live_controller.js`](../../../vendor/symfony/ux-live-component/assets/dist/live_controller.js)) runs a `MutationObserver` with `attributes: true` over the component root the whole time no render is in flight, filing every outside attribute write against the element that took it; `executeMorphdom` then reads that file back in idiomorph's `beforeNodeMorphed` callback — `getChangedElement()` looks the element up and `applyToElement()` runs on the **incoming** node, which replays the recorded attribute changes — so the new markup arrives already carrying the filter's decisions.
 Nothing in the port asks for this and nothing would report it missing: without it a search would silently reset itself on every `live()` update.
-It is also the division of labour behind point 1 above — the observer is for the options a morph **adds or removes**, not for the attributes it would otherwise erase.
+It is also the division of labor behind point 1 above — the observer is for the options a morph **adds or removes**, not for the attributes it would otherwise erase.
 
-One behavioural divergence sits in the empty-filtered-set corner.
+One behavioral divergence sits in the empty-filtered-set corner.
 Vendor compares `visible.length === satisfied.length`, which is vacuously true for an empty set, so a search matching nothing shows **"Deselect all"** over an empty list.
 Ours requires a non-empty set, resting on "Select all" instead.
 Both links are inert there — there is nothing visible to write — so this is a label choice, and the one that does not offer to deselect nothing wins.
 
-There is no JS test rig — no jsdom, no browser driver, nothing that instantiates a Stimulus controller — so the render tests assert the controller's *contract* (identifier, targets, the debounce value, the click actions) and nothing asserts its *behaviour*.
+There is no JS test rig — no jsdom, no browser driver, nothing that instantiates a Stimulus controller — so the render tests assert the controller's *contract* (identifier, targets, the debounce value, the click actions) and nothing asserts its *behavior*.
 The filter, the bulk toggle, the observer and the delegated listener are verified by reasoning against the installed vendor sources and by driving the demo in a browser, never by execution here.
 
 ### `isMultiple()` is port plumbing with no Filament counterpart

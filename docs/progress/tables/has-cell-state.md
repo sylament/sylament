@@ -56,7 +56,7 @@ For the ordinary case — a list of strings pulled off a collection — that is 
 For a path that ends **at** an association, where the values are entities rather than scalars, `==` on two objects of the same class compares their properties one by one, so two distinct objects whose every property is equal collapse into one entry while `===` would have kept both.
 A persisted entity's identifier is one of those properties, so two rows of the database never collapse and the same row reached twice does; only objects with no identifier of their own, such as value objects, collapse on equal fields alone.
 
-It is Filament's behaviour too, by the very same call: `Collection::unique()` with no key and its default `$strict = false` is `array_unique($this->items, SORT_REGULAR)`.
+It is Filament's behavior too, by the very same call: `Collection::unique()` with no key and its default `$strict = false` is `array_unique($this->items, SORT_REGULAR)`.
 So neither codebase dedupes by identity here, and the note exists because the code says `SORT_REGULAR` — a flag that reads like "the default, nothing to see" and is in fact the whole semantics.
 `SORT_STRING` (PHP's actual default for `array_unique()`) would be worse, not stricter: it would stringify the entities first and throw on any that are not `Stringable`.
 
@@ -89,8 +89,8 @@ Filament wraps the whole of `getState()` in `cacheState()`, which works the key 
 Here [`getState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) caches under `getRecordKey()` — the key the table already bound to the column alongside its record — and `resolveState()` holds the body Filament passes to `cacheState()` as a closure.
 Nothing is derived at read time and the host is never called back into — a keyed column reads a given record once however it was reached.
 
-The visible consequence is a column nobody keyed: `getRecordKey()` is null, so `getState()` resolves fresh on every call instead of memoising.
-That is the point of keying off the binding rather than the record — a column built by hand and handed one record after another (what every unit test does, and what a column used outside a table is) must see each one, where a derived key would have memoised the first read against a record the caller has since replaced.
+The visible consequence is a column nobody keyed: `getRecordKey()` is null, so `getState()` resolves fresh on every call instead of memoizing.
+That is the point of keying off the binding rather than the record — a column built by hand and handed one record after another (what every unit test does, and what a column used outside a table is) must see each one, where a derived key would have memoized the first read against a record the caller has since replaced.
 Inside a table the case cannot arise: the row loop binds record and key together, so every rendered cell is keyed.
 
 Two of Filament's guards are not ported with it.
@@ -135,7 +135,7 @@ What differs is one level down: `getStateFromRecord()` returns `''` where Filame
 ### The list shape follows each row's walk, where Filament's is cached off the first row
 
 Whether a cell answers a scalar or a list must not depend on which row rendered first — a column rendering `Alice` on one row and `[Alice]` on the next breaks any formatter that type-tests, and `TextColumn` badges a list where it prints a scalar.
-Filament decides it per column with `hasMultipleRelationship()`, which walks the relationship values of the record **in hand** and memoises the answer: whichever row is rendered first decides the shape for the whole table.
+Filament decides it per column with `hasMultipleRelationship()`, which walks the relationship values of the record **in hand** and memoizes the answer: whichever row is rendered first decides the shape for the whole table.
 That is row-order-dependent by construction — a first row whose to-one hop is `null` never reaches the collection behind it, so `false` is cached and every later row is asked for a single value.
 
 Here each row's own walk decides, and nothing is cached off a row.

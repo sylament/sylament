@@ -185,7 +185,7 @@ Actions' [`ActionModal`](../actions/action.md) binds that event to `unmountActio
 
 Filament sources four modal defaults from static properties on `ModalComponent` (`$hasCloseButton`, `$isClosedByClickingAway`, `$isClosedByEscaping`, `$isAutofocused`), so an app can change them kit-wide in a service provider.
 Sylament resolves to the *same values* (close button on, click-away on, ESC on, autofocus on) but as literals: `{% props %}` defaults in the template and `?? true` fallbacks in `CanOpenModal`'s getters.
-The observable per-modal behaviour matches Filament's out-of-the-box behaviour; what is missing is only the global override seam, tracked as its own [todo row](#modalcomponents-global-defaults-wait-on-its-statics).
+The observable per-modal behavior matches Filament's out-of-the-box behavior; what is missing is only the global override seam, tracked as its own [todo row](#modalcomponents-global-defaults-wait-on-its-statics).
 
 Sylament's header-rendering condition (`hasIcon or hasHeading or hasDescription`) is a superset of Filament's (`$heading || $header`): an icon-only or description-only modal renders a header, and therefore a close button, in Sylament where Filament renders neither.
 
@@ -210,9 +210,9 @@ Filament also skips restoration for a click-through modal (`shouldRestoreFocus: 
 
 ### The header icon drops Filament's background wrapper
 
-Filament wraps the header icon in a `fi-modal-icon-ctn > div.fi-modal-icon-bg` whose background colour comes from `ComponentAttributeBag->color(IconComponent::class, $iconColor)`.
-Sylament renders `sy-modal-icon-ctn` directly around the icon SVG and applies the colour as `sy-color sy-color-<name>` classes on the icon itself (via `sy_generate_icon_html`), with no coloured background element.
-The colour still resolves through the [`ModalComponent\IconComponent`](../../../packages/support/src/Colors/Components/ModalComponent/IconComponent.php) policy Filament names, so a palette handed over inline as an array yields `sy-color` plus the `--sy-color-*` style variables; only an empty `iconColor`, or gray by name, suppresses both, because the policy implements `HasDefaultGrayColor`.
+Filament wraps the header icon in a `fi-modal-icon-ctn > div.fi-modal-icon-bg` whose background color comes from `ComponentAttributeBag->color(IconComponent::class, $iconColor)`.
+Sylament renders `sy-modal-icon-ctn` directly around the icon SVG and applies the color as `sy-color sy-color-<name>` classes on the icon itself (via `sy_generate_icon_html`), with no colored background element.
+The color still resolves through the [`ModalComponent\IconComponent`](../../../packages/support/src/Colors/Components/ModalComponent/IconComponent.php) policy Filament names, so a palette handed over inline as an array yields `sy-color` plus the `--sy-color-*` style variables; only an empty `iconColor`, or gray by name, suppresses both, because the policy implements `HasDefaultGrayColor`.
 Filament's header stamps only `fi-modal-header` on the `<header>`; the port wraps the heading and the description in a Sylament-only `sy-modal-header-text-ctn` (`flex-1`, so the text takes the room the icon and the close button leave), which a rule restyling the header's text selects.
 
 ### The default width is `md`, not `sm`

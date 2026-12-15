@@ -210,7 +210,7 @@ A listener that must not run twice guards itself; the controller does not try to
 **Close is deliberately not handled here.**
 `data-sy-action-close` is a neutral marker meaning *this action closes its context*, and only the context knows what closing means: a toast removes itself, a modal dismisses.
 So the close arm stays with whoever owns the click context, and this controller reads the attribute nowhere.
-The split is the one the [payload attributes](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) were designed around: templates stamp payload, context owners deliver behaviour, and dispatch is the one behaviour that has no context.
+The split is the one the [payload attributes](can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding) were designed around: templates stamp payload, context owners deliver behavior, and dispatch is the one behavior that has no context.
 
 Only one context reads the marker, and the asymmetry is worth stating rather than assuming from the design.
 The toast root's controller is its only reader in the repo; support's modal is served instead by the explicit `data-action="sylament--support--modal#dismiss"` token that every closing trigger carries beside the marker, whatever else it wires (an icon button drawn disabled carries neither), which is Filament's shape of a close handler on each trigger.

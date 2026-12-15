@@ -23,7 +23,7 @@ owns:
 The abstract [`Sylament\Forms\Components\BaseFileUpload`](../../../packages/forms/src/Components/BaseFileUpload.php) carries the whole upload lifecycle, and the shipped field [`Sylament\Forms\Components\FileUpload`](../../../packages/forms/src/Components/FileUpload.php) adds only what FilePond needs.
 Filament splits the two the same way, putting the storage, validation and state work on the base and the render on the subclass, which is why most divergences below are properties of the lifecycle rather than of the control.
 
-Neighbours own the pieces this file leans on.
+Neighbors own the pieces this file leans on.
 The bytes live on [`TemporaryUploads`](temporary-uploads.md) between the upload and the save, and the token in raw state is what stands in for them; the minimum-size constraint Symfony has no counterpart for is [`MinFileSize`](can-be-validated.md), filed with the other first-party constraints.
 The storage seam itself is support's [`FilesystemRegistry`](../support/filesystem-registry.md), and the browser reaches the field through schemas' [`uploadSchemaComponentFile()`](../schemas/interacts-with-schemas.md).
 
@@ -40,7 +40,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`getUploadedFile(string $file, string\|array\|null $storedFileNames): ?array`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | — |
 | [`getUploadedFileUrl(string $file): ?string`](../../../packages/forms/src/Components/BaseFileUpload.php) | inline in [`getUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#visibility-defers-to-the-storage-and-a-private-file-never-falls-through-to-a-public-url) |
 | [`removeUploadedFile(string $fileKey)`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`removeUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-tampering-gate-excludes-our-own-tokens) |
-| [`deleteUploadedFile(string $fileKey): void`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`deleteUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-three-exposed-mutators-return-what-the-seam-can-serialise) |
+| [`deleteUploadedFile(string $fileKey): void`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`deleteUploadedFile()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-three-exposed-mutators-return-what-the-seam-can-serialize) |
 | [`reorderUploadedFiles(array $fileKeys): void`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`reorderUploadedFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#two-filament-defects-in-the-store-pass-are-not-ported) |
 | [`getUploadedFileConstraints(): list<Constraint>`](../../../packages/forms/src/Components/BaseFileUpload.php) | part of [`getValidationRules()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
 | [`buildValidationConstraints(): list<Constraint>`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getValidationRules()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
@@ -80,7 +80,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [The partial](../../../packages/forms/templates/partials/FileUpload/index.html.twig) and its Stimulus values | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | [semantics](#the-dom-contract-is-the-controllers-only-input) · [diverges](#the-user-facing-text-is-catalogue-messages) · [diverges](#the-fields-description-reaches-fileponds-browse-input-through-a-stimulus-value) |
-| [`getExtraTemplateData()`](../../../packages/forms/src/Components/FileUpload.php) | the `toEmbeddedHtml()` preamble | done | — | [diverges](#the-three-maps-are-object-cast-so-an-empty-one-serialises-as-) |
+| [`getExtraTemplateData()`](../../../packages/forms/src/Components/FileUpload.php) | the `toEmbeddedHtml()` preamble | done | — | [diverges](#the-three-maps-are-object-cast-so-an-empty-one-serializes-as-) |
 | [`avatar()` / `isAvatar()`](../../../packages/forms/src/Components/FileUpload.php) | [`avatar()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
 | [`image()`](../../../packages/forms/src/Components/FileUpload.php) | [`image()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
 | [`appendFiles()` / `shouldAppendFiles()`](../../../packages/forms/src/Components/FileUpload.php) | [`appendFiles()`](../../../vendor/filament/forms/src/Components/FileUpload.php) | done | — | — |
@@ -100,10 +100,10 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | `HasExtraAlpineAttributes` | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `idleLabel()` / `imageCropAspectRatio()` / `imageResizeMode()` / `imageResizeTargetHeight()` / `imageResizeTargetWidth()` / `imageResizeUpscale()` / `orientImageFromExif()` / `imageEditorAspectRatios()` and their deprecated getters | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | skipped | — | [diverges](#deprecated-filament-members-are-not-ported) |
 | `$publishedViewOverrideCheckPath` | [`FileUpload`](../../../vendor/filament/forms/src/Components/FileUpload.php) | skipped | — | [diverges](../support/view-component.md#render-returns-a-string-the-htmlable--embedded-view-machinery-is-dropped) |
-| [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-colour-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) · [diverges](#the-drop-label-keeps-one-important-the-opacity-filepond-writes-inline) |
+| [`file-upload.css`](../../../packages/forms/assets/src/styles/components/file-upload.css) — the field and editor-dialog skin | [`components/file-upload.css`](../../../vendor/filament/forms/resources/css/components/file-upload.css) | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) · [diverges](#filepond--label-action-takes-the-link-color-policy-not-vendors-hardcoded-shade) · [diverges](#the-download-and-open-action-anchors-are-the-ports-own) · [diverges](#the-dark-backdrop-arm-sits-in-an-variant-dark-block) · [diverges](#the-drop-label-keeps-one-important-the-opacity-filepond-writes-inline) |
 | [`filepond.generated.css`](../../../packages/forms/assets/src/styles/filepond.generated.css) — FilePond's sheets, scoped by the build | [`index.js`](../../../vendor/filament/forms/resources/js/index.js), which imports them | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
 | [`cropper.generated.css`](../../../packages/forms/assets/src/styles/cropper.generated.css) — Cropper.js's sheet, scoped by the build | [`index.js`](../../../vendor/filament/forms/resources/js/index.js), which imports it | done | — | [diverges](#the-filepond-base-stylesheet-is-redistributed-scoped-by-the-build) |
-| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) · [`utilities/field-accessibility.js`](../../../vendor/filament/forms/resources/js/utilities/field-accessibility.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labelled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) · [semantics](#without-a-live-host-the-controller-stays-inert) |
+| [`sylament--forms--file-upload`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | [`components/file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) · [`utilities/field-accessibility.js`](../../../vendor/filament/forms/resources/js/utilities/field-accessibility.js) | in progress | — | [detail](#the-browse-input-filepond-builds-is-not-labeled-by-the-field) · [diverges](#the-file-upload-controller-imports-filepond-and-is-the-only-lazy-controller) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) · [semantics](#without-a-live-host-the-controller-stays-inert) |
 | [The lifecycle events `sy:file-upload-init`, `sy:file-upload-pre-connect` and `sy:file-upload-connect`](../../../packages/forms/assets/src/controllers/file_upload_controller.ts) | — (Filament's component has none; Symfony UX Chart.js's `chartjs:pre-connect` and `chartjs:connect`) | done | — | [semantics](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) · [semantics](#the-lazy-controller-adds-no-preload-step-because-fileponds-graph-is-flat) |
 | FilePond's interface text in the request's locale | [`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js) (`locales[locale]`) | todo | — | [detail](#filepond-speaks-english-in-every-locale) |
 
@@ -139,7 +139,7 @@ Filament spreads FilePond's locale file for the application's locale, falling ba
 The port configures no FilePond locale ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so FilePond's built-in interface stays English unless a placeholder replaces its idle label.
 **Next step:** import FilePond's locale files in the controller and pass the one for the request's locale, falling back to English, as Filament's `locales[locale] ?? locales['en']` does.
 
-### The browse input FilePond builds is not labelled by the field
+### The browse input FilePond builds is not labeled by the field
 
 Filament's `file-upload.js` reads the field input's `aria-labelledby` before `FilePond.create()` replaces it, and once FilePond has built its browse input it copies that value onto `.filepond--browser` ([`file-upload.js`](../../../vendor/filament/forms/resources/js/components/file-upload.js), in its `init()`), so the input is named by the field's label.
 The port's template renders `aria-labelledby` on the field's input ([FileUpload partial](../../../packages/forms/templates/partials/FileUpload/index.html.twig)), and the controller's `#applyAccessibility()` writes only `aria-describedby` and `aria-invalid` onto `.filepond--browser` ([controller](../../../packages/forms/assets/src/controllers/file_upload_controller.ts)), so a screen reader names the browse input by FilePond's drop label instead of the field's.
@@ -187,7 +187,7 @@ That is Filament parity, and it is why a storage quota, not `maxFiles()`, is wha
 
 It runs from `callAfterStateHydrated()`, so it only sees state that came off the record at form load; a path a live request later writes into the bag never passes through it.
 Its job is to drop blanks and paths the storage does not hold (`fetchFileInformation(false)` skips the round trip), so a deleted file does not render as a broken item.
-What authorises a *submitted* path is [`preventFilePathTampering()`](#the-tampering-gate-reads-the-records-current-value), and nothing else.
+What authorizes a *submitted* path is [`preventFilePathTampering()`](#the-tampering-gate-reads-the-records-current-value), and nothing else.
 Filament carries the same warning at the same place.
 
 ### The store step moves on one storage and streams across two
@@ -296,7 +296,7 @@ Ours is [`file_upload_controller.ts`](../../../packages/forms/assets/src/control
 - **No `mime` package.**
   Ours resolves `mimeTypeMap[extension] || detectedType` and stops there ([diverges](#the-controller-carries-no-mime-database)).
 - **Upload is one live round trip, so there is no byte progress and no true abort.**
-  `uploadSchemaComponentFile()` posts the file as a multipart part of a live action; `fetch()` reports no upload progress, so `progress(false, 0, 0)` puts FilePond's indicator in indeterminate mode, and FilePond's abort can only mark the key cancelled: when the request lands, the controller calls `removeUploadedFile` and *then* aborts the item.
+  `uploadSchemaComponentFile()` posts the file as a multipart part of a live action; `fetch()` reports no upload progress, so `progress(false, 0, 0)` puts FilePond's indicator in indeterminate mode, and FilePond's abort can only mark the key canceled: when the request lands, the controller calls `removeUploadedFile` and *then* aborts the item.
 - **The state is reconciled by hand.**
   Filament entangles `state` through Alpine and re-reads the server on every change; our pond subtree is `data-live-ignore`, so the controller re-reads the `state` and `uploadedFiles` Stimulus values after each morph and rebuilds `pond.files` only when the state JSON changed and holds no `sylament-file:` token.
   That is the twin of Filament's `$watch('state')`, keeping its token and last-state guards and adding two of its own: no upload in flight and no editor swap pending.
@@ -315,7 +315,7 @@ Two shipped-type gaps are worked around in the file and will bite anyone upgradi
 The `error` event's first argument is `{main, sub}` for a validation failure and `{type, code, body}` for a transport one, so the message is composed defensively rather than rendered as Filament's `undefined: undefined`.
 
 The following details in the same file are worth reading as a set, because each is a shape that reappears whenever a seam call or a FilePond option is added.
-A cancelled upload's key is consumed on **both** settle arms and the item is `abort()`ed rather than `error()`ed, so the cancelled set cannot leak and a cancelled item leaves no error chrome behind.
+A canceled upload's key is consumed on **both** settle arms and the item is `abort()`ed rather than `error()`ed, so the canceled set cannot leak and a canceled item leaves no error chrome behind.
 The two `void` seam calls carry rejection arms: a failed `reorderUploadedFiles` surfaces `The files could not be reordered.` and clears `#lastState`, the reconcile memo, so the next morph rebuilds the list in the server's order, and the cancel-time `removeUploadedFile` surfaces `The file could not be removed.`.
 `FilePond.create()` runs inside `try/finally` so the `#initializing` re-entrance flag cannot stick after a throw, `maxFileSize` is passed only under `hasMaxFileSizeValue` (an absent value is not a zero ceiling), and `resolveLiveHost()`'s rejection, except `NoLiveHostError`, surfaces through the error banner instead of an unhandled promise rejection.
 `#detectType` resolves `mimeTypeMap[extension] || detectedType` with `||`, not `??`, so a map entry deliberately set to the empty string falls through to the browser's detected type: that is Filament's operator, and the reason an empty entry is a "let the browser decide" instruction rather than a hard "no type".
@@ -354,7 +354,7 @@ Overriding the getter would render `RequiredValue` twice and skip the message la
 
 Filament reads Eloquent's `getOriginal()`.
 There is no Doctrine twin worth reaching for, and none is needed: `Schema::getData()` calls `getState()` — and therefore `validate()`, where the gate's `Callback` runs — *before* it writes anything onto the record, so the record's **current** value is its original at gate time.
-`getOriginalFilePaths()` has three arms, matching `getRecord(): object|array|null`: an object reads through schemas' `PropertyAccessor::getFromRecord()`, an **array record** is read by key (an array record supplies state and cannot be mapped, so its seed values are its originals), and anything else — no record, no such property, or an uninitialized one raising `AccessException` — authorises **nothing**.
+`getOriginalFilePaths()` has three arms, matching `getRecord(): object|array|null`: an object reads through schemas' `PropertyAccessor::getFromRecord()`, an **array record** is read by key (an array record supplies state and cannot be mapped, so its seed values are its originals), and anything else — no record, no such property, or an uninitialized one raising `AccessException` — authorizes **nothing**.
 The gate fails closed exactly as Filament's does for a non-model.
 
 It stays opt-in, with Filament's warning: without it, a stored path in the bag is client-controlled and is passed through to the storage untouched.
@@ -365,11 +365,11 @@ Filament's predicate in `removeUploadedFile()` is a bare `is_string($file)`, bec
 Ours are token **strings**, and a freshly minted token is never among the record's original paths — so the unexcluded gate would refuse the user's own just-uploaded file: the pond would revert the item and the temporary file would leak until the sweep.
 Both the mutator and the save-time `Callback` therefore skip `TemporaryUploads::isToken()` entries, which is safe because a token already proves this field validated this file.
 
-### The three exposed mutators return what the seam can serialise
+### The three exposed mutators return what the seam can serialize
 
 `removeUploadedFile()`, `deleteUploadedFile()` and `reorderUploadedFiles()` are `#[Exposed]`.
 Our seam puts a method's result straight into a browser-event payload, so `deleteUploadedFile()` returns `void` where Filament returns `static` — a component object has no business travelling there.
-`removeUploadedFile()` keeps its `string|TemporaryUploadedFile|null`, because the value object is `JsonSerializable` and serialises to its token.
+`removeUploadedFile()` keeps its `string|TemporaryUploadedFile|null`, because the value object is `JsonSerializable` and serializes to its token.
 
 ### The payload is rendered, not fetched, so `getUploadedFiles()` is not browser-callable
 
@@ -394,7 +394,7 @@ No serving route ships, which is a recorded gap: a private file on a local stora
 
 `disk('public.storage')` names a storage service directly, through support's [`FilesystemRegistry`](../support/filesystem-registry.md); an unnamed disk falls back to `sylament.default_filesystem_disk`.
 Filament's extra arm — a `default_filesystem_disk` of `'public'` with a `visibility('private')` field silently becoming the `'local'` disk — is Laravel-only and is not ported.
-The storage is memoised per resolved **name** rather than per instance, since `disk()` may name a closure.
+The storage is memoized per resolved **name** rather than per instance, since `disk()` may name a closure.
 
 ### The client-side size ceiling is the minimum of the field's and PHP's
 
@@ -424,7 +424,7 @@ The vocabulary is fixed — `editorSetDragMode {mode}`, `editorZoom {ratio}`, `e
 `icon` is an icon name for the nine heroicons and a `Twig\Markup` for the four SVGs Filament ships as files of its own (`arrows-move`, `crop`, `flip-horizontal`, `flip-vertical`), inlined here as private constants because no bundle registers an icon set with ux-icons; `sy_generate_icon_html()` renders the `Markup` arm raw.
 
 `getImageEditorAspectRatioOptionsForJs()` carries two deltas of its own.
-It normalises each ratio before calculating it, so `16/9` and `1.5` are accepted where Filament's — which calculates straight off the raw `x:y` string — drops them; the label keeps Filament's `str_replace('/', ':', …)` form, computed from the raw value.
+It normalizes each ratio before calculating it, so `16/9` and `1.5` are accepted where Filament's — which calculates straight off the raw `x:y` string — drops them; the label keeps Filament's `str_replace('/', ':', …)` form, computed from the raw value.
 And a numeric-only entry such as `'2'` becomes an **integer** array key at runtime, in this port and in Filament alike, which the declared `array<string, float|string>` does not say; it renders identically, so the docblock keeps Filament's shape rather than widening to `array-key`.
 
 ### The editor is a `<dialog>` island, not an overlay
@@ -448,7 +448,7 @@ Filament reaches that point with a 200 ms `setTimeout` instead, which the port d
 One case degrades: a file the browser reports no type for, whose extension is not in the map, is handed to `fileValidateTypeDetectType` with nothing to go on.
 The server-side `File(mimeTypes:)` constraint still refuses it, so the failure mode is a server-side refusal rather than a client-side one.
 
-### The three maps are `(object)`-cast so an empty one serialises as `{}`
+### The three maps are `(object)`-cast so an empty one serializes as `{}`
 
 `getExtraTemplateData()` returns `uploadedFiles`, `stateMap` and `mimeTypeMap` cast to `stdClass`.
 `StimulusAttributes::getFormattedValue()` JSON-encodes a non-scalar value, and PHP cannot tell an empty map from an empty list — so a bare `[]` would hand the controller's `Object` value an array.
@@ -570,16 +570,16 @@ About the script:
 - Every rule takes the **descendant** variant only (`:where(.sy-fo-file-upload) .filepond--root`), not preflight's self+descendant pair: FilePond builds inside the wrapper we render, so the wrapper is always an ancestor and the self variant would double the output for nothing.
 - The `@keyframes` (prefixed and unprefixed) are renamed `sy-fo-file-upload-*`, and the shorthand `animation:` / `-webkit-animation:` declarations that reference them are rewritten to match.
   Rules *inside* a `@keyframes` are left alone — a percentage selector is not an element selector, and scoping one produces invalid CSS the browser drops silently.
-- The file is committed beside the stylesheets that import it, because a custom theme compiles forms' source from an install that has no `node_modules` to regenerate it from, and it carries a generated-file banner plus one MIT notice per source package, composed by the script's own `licenseBanner()` from each installed package's `package.json` and licence file.
+- The file is committed beside the stylesheets that import it, because a custom theme compiles forms' source from an install that has no `node_modules` to regenerate it from, and it carries a generated-file banner plus one MIT notice per source package, composed by the script's own `licenseBanner()` from each installed package's `package.json` and license file.
   CI's byte-stable build gate rebuilds it with support's committed `dist/styles/index.css` and fails on any difference.
 
 The selector walker is a shared `scope-css.mjs` that `scope-preflight.mjs` uses too; preflight's two adaptations (map the `html, :host` rule onto the scope root with its `font-*` declarations dropped, drop `body`) are options to it rather than a second copy.
 
 Cropper.js's stylesheet is the second generated vendor sheet: `scope-vendor-css.mjs` rewrites `cropperjs/dist/cropper.css` as forms' committed `cropper.generated.css`, every rule scoped under `.sy-fo-file-upload-editor` — the dialog's class rather than the field's, since Cropper's DOM only ever lives inside it.
 
-### `.filepond--label-action` takes the link colour policy, not vendor's hardcoded shade
+### `.filepond--label-action` takes the link color policy, not vendor's hardcoded shade
 
-`.filepond--label-action` — FilePond's "Browse" link — is `text-(--sy-text) hover:opacity-80 dark:text-(--sy-dark-text)` where vendor hardcodes `text-primary-700 hover:text-primary-600 …`; the link colour policy sits on the pond container and supplies the slots, per [the colour policies](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet).
+`.filepond--label-action` — FilePond's "Browse" link — is `text-(--sy-text) hover:opacity-80 dark:text-(--sy-dark-text)` where vendor hardcodes `text-primary-700 hover:text-primary-600 …`; the link color policy sits on the pond container and supplies the slots, per [the color policies](../../internals/styling.md#why-does-a-policy-pick-the-shade-instead-of-the-stylesheet).
 
 ### The download and open action anchors are the port's own
 
@@ -588,14 +588,14 @@ Their mask-image payloads are copied verbatim from vendor (`file-upload.css`'s `
 
 ### The drop label keeps one `!important`, the opacity FilePond writes inline
 
-Filament's skin forces the drop label's height, padding, colours and opacity, and its label's padding, with Tailwind's `!` modifier, and the port keeps only `opacity-100!` on `.filepond--drop-label`, the one property FilePond's JavaScript writes inline during its fade, which no selector or layer can beat.
-The label's padding, the drop label's height and padding, and both colours win without it: FilePond's own rules on them are of lower specificity or come earlier in the same layer.
+Filament's skin forces the drop label's height, padding, colors and opacity, and its label's padding, with Tailwind's `!` modifier, and the port keeps only `opacity-100!` on `.filepond--drop-label`, the one property FilePond's JavaScript writes inline during its fade, which no selector or layer can beat.
+The label's padding, the drop label's height and padding, and both colors win without it: FilePond's own rules on them are of lower specificity or come earlier in the same layer.
 The disabled field's label, which FilePond dims through `.filepond--root[data-disabled] .filepond--drop-label label`, gets an `opacity-100` rule under the field's own class instead, which wins by that class: FilePond's selector sits inside `:where()`, so the port's rule outranks it by one class.
 The kept modifier is the exception `css.md` allows, and [stability.md](../../internals/stability.md#layers-and-the-importants-that-stay) lists it.
 
 ### The dark backdrop arm sits in an `@variant dark` block
 
 The editor dialog's `::backdrop` takes its light shade inline (`bg-gray-950/50`) and its dark one from an `@variant dark` block one nesting level up, rather than from a `dark:` prefix beside it.
-Written inline, the dark variant compiles to a `:where()` compound sitting next to the pseudo-element, and the optimiser Tailwind runs over the compiled sheet mangles that pairing into `::backdrop:where()` — a selector that matches nothing, with no error anywhere.
+Written inline, the dark variant compiles to a `:where()` compound sitting next to the pseudo-element, and the optimizer Tailwind runs over the compiled sheet mangles that pairing into `::backdrop:where()` — a selector that matches nothing, with no error anywhere.
 Hoisting the arm one level up keeps the two rules apart through the build, and support's committed `dist/styles/index.css` carries both (50 % light, 75 % under `.dark`).
 It is the only `@variant dark` block in the forms tree, and it is there for the build rather than for the design.

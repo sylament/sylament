@@ -30,7 +30,7 @@ Filament's class is `class ViewColumn extends Column {}`; the port adds the fail
 [`ViewField`](../forms/view-field.md#the-wrapper-is-the-templates-to-open)'s template has to open its own field wrapper, because a form field's chrome is the field's.
 A column's chrome is the **table's**: the `<td class="sy-ta-cell">` and the `<div class="sy-ta-col">` inside it are assembled by the [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) for every column alike, as Filament's table view assembles `fi-ta-col`, and a `ViewColumn` template renders inside them without doing anything.
 So the two escape hatches read the same and behave differently at their edges: a `ViewField` template that opens nothing renders naked on the page, while a `ViewColumn` template that opens nothing still lands in an aligned, padded, responsive cell.
-What the template does *not* get for free is the per-column presentation the other columns' partials each apply themselves: `getAlignmentClass`, `isInline`, `getExtraAttributes`, the placeholder branch and the tooltips are all readable off `component`, and all the template's to honour or ignore.
+What the template does *not* get for free is the per-column presentation the other columns' partials each apply themselves: `getAlignmentClass`, `isInline`, `getExtraAttributes`, the placeholder branch and the tooltips are all readable off `component`, and all the template's to honor or ignore.
 
 ### The template receives the row's record as `record`, and no `state`
 

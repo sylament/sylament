@@ -38,13 +38,13 @@ The controller is printed on every panel page with `enabled` set to `hasSpaMode(
 Connected with `enabled` false it sets `Turbo.session.drive = false`, and cancels every `turbo:before-visit` that still starts (a live redirect after a save, `Turbo.visit()`, a `data-turbo="true"` link or form) into `window.location.assign(url)`, so a dirty page leaves through the one `beforeunload` prompt a full load gives, whichever way the visit started.
 Drive off alone would let those visits through, and `data-turbo="false"` on `<body>` would turn the `<turbo-frame>` links and self-targeting frame forms of a custom or plugin page into full loads of a bare fragment.
 So a frame on such a page works as its author wrote it, and every page visit is a full load.
-The cost is a `data-turbo="true"` form: Turbo fetches its redirect target once as a visit, and the cancelled visit loads it again.
+The cost is a `data-turbo="true"` form: Turbo fetches its redirect target once as a visit, and the canceled visit loads it again.
 Back and Forward within a page are Turbo's restoration visit, which fires `turbo:visit` with the action `restore` and no request, no dialog and no `beforeunload`, and Turbo would put its snapshot of the page back over a dirty form: the skip link then Back is the case, since the link adds a history entry on the same page.
-So the controller turns a restoration visit into `window.location.reload()` and never resumes that visit's `turbo:before-render`, so the render cannot replace a dirty form before the prompt is answered, and the [unsaved-changes alert](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)'s `beforeunload` prompts on a dirty form: cancelling keeps the page and its edits, and accepting or a clean form reloads.
-The reload starts at `turbo:visit`, not at `turbo:before-render`, because a cancelled prompt would otherwise leave a paused render that swallows the next restoration's `turbo:before-render`, and a second Back or Forward would do nothing at all.
-The pause holds only the restoration's own render: the first `turbo:before-render` after it clears the controller's flag, so after a cancelled prompt the 4xx or 5xx page a `data-turbo="true"` form answers with still renders.
+So the controller turns a restoration visit into `window.location.reload()` and never resumes that visit's `turbo:before-render`, so the render cannot replace a dirty form before the prompt is answered, and the [unsaved-changes alert](unsaved-changes-alert.md#the-spa-arm-guards-a-drive-visit-and-leaves-back-and-forward-to-turbo)'s `beforeunload` prompts on a dirty form: canceling keeps the page and its edits, and accepting or a clean form reloads.
+The reload starts at `turbo:visit`, not at `turbo:before-render`, because a canceled prompt would otherwise leave a paused render that swallows the next restoration's `turbo:before-render`, and a second Back or Forward would do nothing at all.
+The pause holds only the restoration's own render: the first `turbo:before-render` after it clears the controller's flag, so after a canceled prompt the 4xx or 5xx page a `data-turbo="true"` form answers with still renders.
 A frame link with a `data-turbo-action` never reaches a restoration visit in such a panel: `turbo:before-visit` turns it into a full load first.
-After a same-page history entry (the skip link), a dirty edit and Back, cancelling the `beforeunload` prompt keeps the edit, but the address bar shows the earlier entry, because the browser has already moved history (`popstate`) before the prompt and Turbo fires no cancelable event for a restoration.
+After a same-page history entry (the skip link), a dirty edit and Back, canceling the `beforeunload` prompt keeps the edit, but the address bar shows the earlier entry, because the browser has already moved history (`popstate`) before the prompt and Turbo fires no cancelable event for a restoration.
 A restoration with no snapshot in Turbo's cache sends one extra fetch before the reload, because Turbo's `Visit.start()` has its adapter issue the request for the page it has no snapshot of before it fires `turbo:visit`, where the controller reloads.
 
 ### An application with `ux-turbo` loses Drive in every panel until it calls `spa()`
@@ -59,7 +59,7 @@ An application without `ux-turbo` sees no change.
 The Document prints `sylament--panels--spa` as the last source of `<body>`'s attributes, after the page's `getExtraBodyAttributes()`.
 A page cannot undo the switch with its own `data-controller` or value attributes, since later sources win in `sy_attrs()` and a controller token is appended; printed first, a page's `enabled` value would have won and silently undone the mode.
 The controller is `fetch: eager` for a reason beyond the house rule: a visit that starts before `connect()` ran escapes the switch, and an eager controller leaves no such window.
-An application that leaves panels' block out of its `assets/controllers.json`, or disables `spa`, gets no switch: with `symfony/ux-turbo` installed, every panel keeps Turbo Drive whether or not it calls `spa()`, and its exceptions are ignored, with no error in the page or the log; [`sylament:check` names the omission](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour).
+An application that leaves panels' block out of its `assets/controllers.json`, or disables `spa`, gets no switch: with `symfony/ux-turbo` installed, every panel keeps Turbo Drive whether or not it calls `spa()`, and its exceptions are ignored, with no error in the page or the log; [`sylament:check` names the omission](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior).
 A page's own `data-turbo="false"` on `<body>` in a `spa()` panel turns its links into full loads, which is an explicit per-page opt-out and stays available.
 
 ### An exception is a glob matched against the absolute URL and the path with its query
@@ -67,8 +67,8 @@ A page's own `data-turbo="false"` on `<body>` in a `spa()` panel turns its links
 `spaUrlExceptions()` replaces the list, as Filament's panel setter, and `getSpaUrlExceptions()` evaluates it.
 Each entry is Filament's `Str::is` pattern: anchored, `*` matches anything, every other character is literal.
 The controller tests it against the absolute URL and against the path plus query, so `/admin/settings*` and `*/admin/settings*` both match, and a pattern written with the host does too.
-A click on a matching link is left to the browser (`turbo:click` is prevented), a matching prefetch is cancelled, and a matching visit that still starts becomes `window.location.assign()`.
-The match runs only in a `spa()` panel; a panel that is not has every visit cancelled already.
+A click on a matching link is left to the browser (`turbo:click` is prevented), a matching prefetch is canceled, and a matching visit that still starts becomes `window.location.assign()`.
+The match runs only in a `spa()` panel; a panel that is not has every visit canceled already.
 
 ### Prefetching is off unless the panel asks for it
 

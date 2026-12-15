@@ -48,7 +48,7 @@ Asking the leaf instead puts the answer where the state casts are — [`Checkbox
 
 A branch that [owns its record subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree) asks none of that: it judges its own whole slice through `isBlankStateValue()` and never enumerates a leaf, and the enumeration skips every leaf sitting under an owner for the same reason.
 That is a correctness requirement, not a shortcut.
-At mapping time an owner's slice has already been rewritten by its own dehydration — [the `Repeater` positionalises](../forms/repeater.md#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) its uuid-keyed items — while the leaves it declares still carry the uuid paths, so enumeration would find every one of them absent, judge a branch that holds items vacuously blank, and null it.
+At mapping time an owner's slice has already been rewritten by its own dehydration — [the `Repeater` positionalizes](../forms/repeater.md#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) its uuid-keyed items — while the leaves it declares still carry the uuid paths, so enumeration would find every one of them absent, judge a branch that holds items vacuously blank, and null it.
 One all-blank item is the exact case: by value it is an item, by leaves it is nothing, and the two answers differ by a whole list.
 An owner nested inside an ordinary branch is answered the same way — the outer branch reads the owner's value, not the owner's leaves.
 
@@ -88,7 +88,7 @@ That is [the two-bag hazard](#a-nullwhenblank-closure-sees-two-different-bags), 
 
 ### A branch the record cannot null is refused loudly
 
-`nullWhenBlank()` on a property the record declares non-nullable — `private Author $author` rather than `?Author` — is a declaration that can never be honoured.
+`nullWhenBlank()` on a property the record declares non-nullable — `private Author $author` rather than `?Author` — is a declaration that can never be honored.
 Unguarded, it would reach `setOnRecord($record, 'author', null)` and surface as Symfony's `InvalidTypeException`: a 500 whose message names neither `nullWhenBlank()` nor the fix, from a mapper whose [documented contract](belongs-to-record.md#reads-are-lenient-writes-are-strict) is that its failures spell the fix out.
 The pass asks [`acceptsNullOnRecord()`](property-accessor.md#the-nullability-probe-lives-here-because-the-type-reader-does) first and throws a `LogicException` naming the path, the record and the declaration.
 
@@ -155,11 +155,11 @@ The sort's callback hints `int|string`; `getData()` maps the path map's keys thr
 A branch that [owns its record subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree) takes three narrower arms of the same pass, all following from its having no mapped leaf beneath it.
 Presence is read at the branch's **own** path rather than through a leaf it does not have; the blank test short-circuits to the value arm; and nulling records the branch path exactly as well as by prefix, because an owner *is* a mapped path where an ordinary branch never is — without the exact skip the leaf walk would immediately write the owner's wholesale value back over the `null` the pass just wrote, and the declaration would silently do nothing.
 
-There is no Filament counterpart and the near neighbour has opposite polarity — `relationship(condition:)` says *save when true* and ships no blank test, so a Filament user writes the emptiness check by hand every time.
+There is no Filament counterpart and the near neighbor has opposite polarity — `relationship(condition:)` says *save when true* and ships no blank test, so a Filament user writes the emptiness check by hand every time.
 The name is recorded as a Sylament invention rather than a rename in the [rename table](../translations.md#names-with-no-filament-source).
 
 Two consequences worth stating.
-**An undeclared branch is not nulled**, it is constructed: leave `nullWhenBlank()` off and a blank nested object still gets built, then fails validation on its first non-nullable leaf — which is the behaviour that makes the declaration opt-in rather than a default.
+**An undeclared branch is not nulled**, it is constructed: leave `nullWhenBlank()` off and a blank nested object still gets built, then fails validation on its first non-nullable leaf — which is the behavior that makes the declaration opt-in rather than a default.
 And **nulling does not relax validation**: an explicitly `required()` leaf inside a blank nullable branch still fails, because branch-nulling runs after `getState()`.
 That is not an oversight — the seam that lets a blank optional branch submit is [derived requirement](../forms/can-be-validated.md#requirement-is-derived-from-the-records-write-side-types), which suppresses itself under a blank nullable branch; an explicit declaration staying strict is the correct half of that pair.
 

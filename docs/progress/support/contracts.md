@@ -1,5 +1,5 @@
 ---
-description: The state contracts a user's enum implements to give its cases a colour, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
+description: The state contracts a user's enum implements to give its cases a color, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
 ports:
   - vendor/filament/support/src/Contracts/Collapsible.php
   - vendor/filament/support/src/Contracts/HasColor.php
@@ -30,10 +30,10 @@ Each contract ported from Filament declares the methods Filament's does, with `T
 
 ### Three support symbols are named `HasColor`, and this one is the state contract
 
-[`Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php) is implemented by a user's enum, so that a field or a column can colour an option or a cell from its value.
+[`Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php) is implemented by a user's enum, so that a field or a column can color an option or a cell from its value.
 Forms' [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.php) and tables' [`Columns\Concerns\HasColor`](../../../packages/tables/src/Columns/Concerns/HasColor.php) read it.
 [`Components\Concerns\HasColor`](../../../packages/support/src/Components/Concerns/HasColor.php) is the trait that gives a component `color()`, `defaultColor()`, `getColor()` and `hasColor()`.
-[`Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php) is the contract every colour policy implements, declaring `getColorMap()`.
+[`Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php) is the contract every color policy implements, declaring `getColorMap()`.
 Filament has the same clash: its infolists `Concerns\HasColor` trait imports the enum contract `as ColorInterface`, and tables' `Columns\Concerns\HasColor` here imports it `as ColorContract` for the same reason.
 
 ## Divergences

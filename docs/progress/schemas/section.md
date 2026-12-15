@@ -119,7 +119,7 @@ Sylament types the argument `string|Markup|Template|TranslatableInterface|Closur
 ### A hidden label stays in the DOM as screen-reader-only text
 
 Filament's `Section::toEmbeddedHtml()` renders the label whenever it is filled and never reads `isLabelHidden()`, so `hiddenLabel()` has no effect on a Filament section.
-The port honours it: the template classes the label `sy-sc-section-label-hidden`, which [`section.css`](styles.md#section-css-adds-the-sr-only-hidden-label-rule) makes `sr-only`, so the label leaves the layout but stays in the markup for assistive technology.
+The port honors it: the template classes the label `sy-sc-section-label-hidden`, which [`section.css`](styles.md#section-css-adds-the-sr-only-hidden-label-rule) makes `sr-only`, so the label leaves the layout but stays in the markup for assistive technology.
 
 ### `aside()` is extracted into a CanBeAside concern
 

@@ -114,7 +114,7 @@ A registration cannot express a per-page route option Filament would set on the 
 Filament reaches the resource with `static::getResource()::getModel()` and its siblings, a static call on a class-string, throughout `Resources/Pages/`, and a service-backed resource cannot be reached that way.
 `getResourceInstance(): Resource` resolves `static::getResource()` through the [`ResourceRegistry`](resource.md) an `#[Required] setResourceRegistry()` setter injects, and throws a `LogicException` naming container registration when the setter never fired, the fail-fast shape [a `new`-built resource](resource.md#a-new-built-resource-fails-fast-rather-than-degrading) has.
 The name follows schemas' `getRecordInstance()` (class-string in, instance out) rather than inventing a third convention.
-`getResource()` keeps Filament's name and return type, so a migrating user's `static::getResource()` still answers the class-string, and `protected static string $resource` stays uninitialised by default, so a page that forgets it fails on the first read rather than resolving something plausible.
+`getResource()` keeps Filament's name and return type, so a migrating user's `static::getResource()` still answers the class-string, and `protected static string $resource` stays uninitialized by default, so a page that forgets it fails on the first read rather than resolving something plausible.
 
 ### `getBreadcrumb()` widens to `string|Markup`
 
@@ -125,5 +125,5 @@ The trail those crumbs sit in takes [messages as values](page.md#a-breadcrumb-ma
 
 ### The deprecated page-level `getModelLabel()` is not ported
 
-Filament's `Resources\Pages\Page::getModelLabel()` is `@deprecated` in favour of overriding the resource's `getModelLabel()`, which is [`Resource::getRecordLabel()`](resource.md#the-deprecated-label-pair-is-not-ported) here.
+Filament's `Resources\Pages\Page::getModelLabel()` is `@deprecated` in favor of overriding the resource's `getModelLabel()`, which is [`Resource::getRecordLabel()`](resource.md#the-deprecated-label-pair-is-not-ported) here.
 So `getDefaultActionRecordLabel()` answers the resource's label directly, without Filament's `$this->getModelLabel() ??` arm in front of it.

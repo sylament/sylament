@@ -12,7 +12,7 @@ owns:
 
 [`DropdownItem/index.html.twig`](../../../packages/support/templates/components/DropdownItem/index.html.twig) is the anonymous `<twig:SylamentSupport:DropdownItem>` primitive: one row inside a [dropdown](dropdown.md) panel, rendered as a `<button>` or an `<a>` carrying an optional leading icon and a label span.
 It ports Filament's `<x-filament::dropdown.list.item>`, the component `Action`'s `GROUPED_VIEW` points at.
-There is no Sylament PHP class, matching the other trigger primitives: the colour map Filament's `ItemComponent` computes is the [`ItemComponent`](color-policies.md) policy, and the template is the rest of the component.
+There is no Sylament PHP class, matching the other trigger primitives: the color map Filament's `ItemComponent` computes is the [`ItemComponent`](color-policies.md) policy, and the template is the rest of the component.
 
 ## Surface
 
@@ -21,10 +21,10 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 | [Tag + `href`/`target`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`<{{ $tag }}>` + `generate_href_html($href, …)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | — |
 | [`type` / `form` association](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`'type' => match ($tag) …`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | [semantics](#type-is-passed-in-not-derived-from-the-tag) · [diverges](#the-item-takes-a-formid-filaments-does-not) |
 | [`disabled` + `aria-disabled`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`'aria-disabled'`/`'disabled'` merge](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | [diverges](button.md#a-disabled-anchor-drops-its-href) |
-| [`color` → `sy-color*` classes](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`->color(ItemComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/ItemComponent.php) | done | — | [diverges](#the-colour-slots-ride-on-the-row-the-label-reads-them) |
+| [`color` → `sy-color*` classes](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`->color(ItemComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/DropdownComponent/ItemComponent.php) | done | — | [diverges](#the-color-slots-ride-on-the-row-the-label-reads-them) |
 | [Leading icon](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`generate_icon_html($icon, $iconAlias, …)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | — |
 | [Label span](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [`fi-dropdown-list-item-label`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | — |
-| `iconColor` | [`->color(IconComponent::class, $iconColor)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#there-is-no-iconcolor-prop-so-the-icon-inherits-the-rows-colour) |
+| `iconColor` | [`->color(IconComponent::class, $iconColor)`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#there-is-no-iconcolor-prop-so-the-icon-inherits-the-rows-color) |
 | `image` | [`fi-dropdown-list-item-image`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#no-consumer-passes-an-image) |
 | [`badge` / `badgeColor` / `badgeTooltip`](../../../packages/support/templates/components/DropdownItem/index.html.twig) | [badge block + `BadgeComponent`](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | done | — | [semantics](#the-badge-is-a-badge-component-after-the-label-its-tooltip-a-native-title) |
 | Lazy-loaded Alpine badge (`alpineDeferredBadgeData`/`Loading`) | [`x-if` deferred-badge block](../../../vendor/filament/support/resources/views/components/dropdown/list/item.blade.php) | todo | — | [detail](#the-lazy-loaded-badge-is-an-alpine-expression-contract) |
@@ -45,7 +45,7 @@ There is no Sylament PHP class, matching the other trigger primitives: the colou
 
 ## Details
 
-### There is no `iconColor` prop, so the icon inherits the row's colour
+### There is no `iconColor` prop, so the icon inherits the row's color
 
 Filament colors the leading icon independently of the row, defaulting `$iconColor ??= $color` and resolving it through a second color map (`ItemComponent\IconComponent`).
 The port has no `iconColor` prop: the icon inherits whatever the row's own color classes cascade to it.
@@ -65,7 +65,7 @@ It needs a Stimulus-shaped contract in place of the Alpine expressions, and a ca
 ### A tooltip arrives as a native `title`, and the disabled-tooltip handling is unported
 
 The primitive has no `tooltip` prop: callers forward a native `title` attribute, the toolkit's tooltip shape, as `actions`' Grouped template does with `getTooltip`.
-What is missing is the behaviour Filament couples to its `x-tooltip`: it withholds the native `disabled` attribute from a disabled-but-tooltipped control and filters `href`, `x-on:` and `wire:click` off it, so the tooltip stays hoverable.
+What is missing is the behavior Filament couples to its `x-tooltip`: it withholds the native `disabled` attribute from a disabled-but-tooltipped control and filters `href`, `x-on:` and `wire:click` off it, so the tooltip stays hoverable.
 The ported template sets `disabled` on any disabled button, and `item.css`'s `&:not([x-tooltip])` guard on `pointer-events-none` reduces to an unconditional `pointer-events-none`, so a disabled item's `title` never shows.
 
 ### Key bindings, loading indicators and the form wrapper are not built
@@ -84,7 +84,7 @@ The ported template sets `disabled` on any disabled button, and `item.css`'s `&:
 ### The badge is a `Badge` component after the label, its tooltip a native title
 
 A filled `badge` renders support's [`Badge`](badge.md) after the label, in `badgeColor` (`primary` unless given), with `badgeTooltip` as its `title`, a `Markup` tooltip flattened through `sy_plain_text`, since the port has [no tooltip control](has-tooltip.md#a-tooltip-renders-as-a-native-title-attribute); `dropdown-item.css` tightens it inside the row as `item.css` tightens `.fi-badge`.
-Filament renders a bare `fi-badge` span with the badge's colour map, which `Badge` already is; a `0` badge renders, as `filled('0')` does.
+Filament renders a bare `fi-badge` span with the badge's color map, which `Badge` already is; a `0` badge renders, as `filled('0')` does.
 The panels shell's rail and top navigation pass their items' navigation badges; `Action` does not compose support's `HasBadge` yet, so a grouped action passes none.
 
 ### `type` is passed in, not derived from the tag
@@ -107,13 +107,13 @@ So a Filament grouped action can render `type="submit"` with nothing naming the 
 The port takes `formId` and emits `form`, matching the pair the other trigger primitives carry ([`Button`](button.md), [`IconButton`](icon-button.md)), and it is load-bearing for a grouped submit action: a render case pins `type="submit"` together with the `form` the item names.
 Filament's own route to a submitting item, the `tag: 'form'` wrapper, costs a `shouldPostToUrl()` port and solves a different problem: POSTing to a URL, not submitting a named form.
 
-### The colour slots ride on the row, the label reads them
+### The color slots ride on the row, the label reads them
 
 [`ItemComponent`](../../../packages/support/src/Colors/Components/DropdownComponent/ItemComponent.php) is Filament's map verbatim: four text slots, resting and hover, light and dark, each measured against a different surface (white, the palette's own shade 50, and gray-900 or the palette's 950 in dark mode).
 Like the button and icon-button policies it resolves `hover:` slots beside the resting ones, which is what the dropdown row needs: the row's hover background is the palette's shade 50, so the label has to be readable against two surfaces rather than one.
 
 The structural note is where the emitted classes land.
 `sy_color_attributes(ItemComponent::class, color)` is spread onto the row (`.sy-dropdown-item`), because that is what carries the `.sy-color` marker the hover-background rules are gated on, but the slot variables it sets are read one level in, by `.sy-dropdown-item-label`.
-That works because custom properties inherit, and it is deliberate: putting the colour on the label instead would leave the row's `hover:bg-color-50` with no palette.
-A future variant that colours the row and the label differently would have to split them.
-The row also carries the base text colour, `text-gray-700 dark:text-gray-200`, and `text-start`, which Filament puts on the label, and `HasDefaultGrayColor` makes a gray item emit no colour classes, so an uncoloured item renders in that base colour.
+That works because custom properties inherit, and it is deliberate: putting the color on the label instead would leave the row's `hover:bg-color-50` with no palette.
+A future variant that colors the row and the label differently would have to split them.
+The row also carries the base text color, `text-gray-700 dark:text-gray-200`, and `text-start`, which Filament puts on the label, and `HasDefaultGrayColor` makes a gray item emit no color classes, so an uncolored item renders in that base color.

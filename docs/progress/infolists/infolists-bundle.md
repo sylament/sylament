@@ -52,7 +52,7 @@ A ported entry extends schemas' [`Component`](../schemas/component.md) the same 
 ### `TextEntry` shares the column's formatting trait instead of porting the infolists copy
 
 Filament's `TextEntry` composes `Infolists\Components\Concerns\CanFormatState`, a parallel copy of the formatting catalogue tables' `Columns\Concerns\CanFormatState` carries.
-A ported `TextEntry` composes the catalogue [`TextColumn`](../tables/text-column.md) uses (badge, colours, icons, size, weight and font, copyable, date and money, lists, `html()` and `markdown()`) rather than a third copy beside the column's and the summarizer's.
+A ported `TextEntry` composes the catalogue [`TextColumn`](../tables/text-column.md) uses (badge, colors, icons, size, weight and font, copyable, date and money, lists, `html()` and `markdown()`) rather than a third copy beside the column's and the summarizer's.
 
 ### `CodeEntry` waits on a syntax-highlighting vendor
 

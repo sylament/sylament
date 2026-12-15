@@ -170,7 +170,7 @@ It is observable only with both arms on at once (`persistTab()` *and* `persistTa
 
 Filament's `getActiveTab()` compares the query value with `$tab->getId()` — the **absolute** key — while its JavaScript writes `getKey(isAbsolute: false)` into the URL, so whenever a keyed container sits above the tab (a page form's root schema, say) the server arm never matches and the first tab renders until Alpine corrects it.
 Ours compares `getKey(isAbsolute: false)`, the value `data-tab-key` and the URL both carry, so the server renders the right tab on the first paint.
-The read goes through a nullable `RequestStack` injected by the `#[Required]` setter (the `NavigationItem` shape): a component built with `new` has none and skips the read, which costs only that first-paint optimisation because the controller re-reads the query string on connect anyway.
+The read goes through a nullable `RequestStack` injected by the `#[Required]` setter (the `NavigationItem` shape): a component built with `new` has none and skips the read, which costs only that first-paint optimization because the controller re-reads the query string on connect anyway.
 The value is read off `query->all()` rather than `query->get()`: `InputBag::get()` throws on an array-shaped `?tab[]=x`, and a hand-edited URL must not take the whole render down.
 
 ### The query-string arm resets on the first live round trip, and is left that way
@@ -199,7 +199,7 @@ Both are the minimum needed to render the initial state the divergence above des
 `getLazyLoadedTabBadges()` returns Filament's map shape (`badge`, `badgeColorClasses`, `badgeColorStyles`, `badgeIconHtml`, `badgeIconPosition`, `badgeTooltip`) with one change: the map is keyed by `getKey(isAbsolute: false)` rather than the child schema's original array key.
 Filament keys by array key and stamps its client-mode placeholders with a **re-indexed** loop position, so the two desync the moment a hidden tab precedes another or the tabs are declared with string keys.
 Ours stamps `data-tab-key` on every placeholder and looks the entry up by it, which cannot drift.
-The colour arms are the two Filament has — a string colour becomes `ColorManager::getComponentClasses(BadgeComponent::class, …)`, an array palette becomes `sy-color` plus the inline `getComponentCustomStyles()` declarations — and a badge with no colour defaults to `primary`, as the chrome does, where Filament's map leaves the classes empty.
+The color arms are the two Filament has — a string color becomes `ColorManager::getComponentClasses(BadgeComponent::class, …)`, an array palette becomes `sy-color` plus the inline `getComponentCustomStyles()` declarations — and a badge with no color defaults to `primary`, as the chrome does, where Filament's map leaves the classes empty.
 
 ### A lazy-loaded badge on Tabs with no key is refused at render
 

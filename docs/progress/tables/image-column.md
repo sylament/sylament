@@ -103,7 +103,7 @@ Filament's own loop ([`getExtraImgAttributes()`](../../../vendor/filament/tables
 Filament's `getDiskName()` falls back to `config('filament.default_filesystem_disk')` and carries a `'public'`-default-with-`'private'`-visibility → `'local'` swap that only means something against Laravel's disk conventions.
 The port asks [`FilesystemRegistry`](../support/filesystem-registry.md) for the default and ships no name swap, the same choice forms' [`BaseFileUpload`](../forms/file-upload.md#disk-names-a-flysystem-storage-and-there-is-no-publiclocal-swap) makes.
 The registry arrives by `#[Required]` setter, so a column built with `new` rather than through the container has none: the URL-state arms still work, because nothing touches a disk, and the first *path* state throws a `LogicException` naming the column and the fix.
-`getDisk()` memoises per resolved name, not per instance, because `disk()` may name a closure.
+`getDisk()` memoizes per resolved name, not per instance, because `disk()` may name a closure.
 
 ### URL minting is the registry's, and visibility defers to the storage
 
@@ -123,7 +123,7 @@ A `javascript:` state takes the passthrough arm only in a form `filter_var()` ac
 
 Filament computes `$limit && ($stateCount > $limit)`, so `limit(0)` is falsy and slices nothing, and the port's `$limit < 1` gives the same answer.
 A negative limit is truthy there, though: Filament counts `$stateCount - $limit` images over the limit and `array_slice($state, 0, $limit)` drops images off the end, so `limit(-1)` over three images draws two and a `+4` chip.
-The port treats every limit below one as no limit, so every image renders, because a chip counting more images than the cell holds reads as an accident of PHP truthiness rather than a behaviour to keep.
+The port treats every limit below one as no limit, so every image renders, because a chip counting more images than the cell holds reads as an accident of PHP truthiness rather than a behavior to keep.
 
 ### A non-string state value falls to the default image
 

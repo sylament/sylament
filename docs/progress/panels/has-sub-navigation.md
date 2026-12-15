@@ -68,7 +68,7 @@ The dispatcher names each block by the band's position, and `SubNavigationMobile
 
 ### Band groups never collapse, because sidebar collapse state is keyed by label
 
-Every group `getCachedSubNavigation()` returns is stamped `collapsible(false)`, so a labelled band group renders as a plain labelled list.
+Every group `getCachedSubNavigation()` returns is stamped `collapsible(false)`, so a labeled band group renders as a plain labeled list.
 Filament's groups collapse, keyed by a namespaced Alpine store entry; ours would share [`SidebarGroup`'s label-keyed storage](layout-templates.md#sidebar-group-ids-are-positional-not-derived-from-the-label) with the **main** sidebar, so a band group and a sidebar group of the same label would collapse each other.
 The fix is a storage namespace on the sidebar controller, not on the band.
 
@@ -82,10 +82,10 @@ Same exposure as the sidebar and the resource pages themselves; it closes when a
 ### The normalization answers groups only, and the ungrouped bucket comes first
 
 `getCachedSubNavigation()` always answers `array<NavigationGroup>` — the templates never branch on an item-versus-group union.
-Ungrouped items are wrapped in one label-less group placed **first**, each labelled group follows in declaration order, every group's items are filtered by `isVisible()` and sorted by `getSort()`, and the result is memoized for the render.
+Ungrouped items are wrapped in one label-less group placed **first**, each labeled group follows in declaration order, every group's items are filtered by `isVisible()` and sorted by `getSort()`, and the result is memoized for the render.
 
 Two shapes are worth stating because the vendor reaches them from the other direction.
-A **declared** `NavigationGroup` carrying no label folds its items into the ungrouped bucket rather than drawing a second unlabelled group; Filament keys its groups by label — `null` becoming the `''` key — and then folds loose items *into* that declared group, so both codebases end with exactly one label-less group holding both sets.
+A **declared** `NavigationGroup` carrying no label folds its items into the ungrouped bucket rather than drawing a second unlabeled group; Filament keys its groups by label — `null` becoming the `''` key — and then folds loose items *into* that declared group, so both codebases end with exactly one label-less group holding both sets.
 And declared items come before loose ones on a sort tie, again matching, because the fold happens before the bucket is sorted and `usort` is stable.
 
 ### An empty band never resolves a panel
@@ -101,11 +101,11 @@ The chrome reads `this.getCachedSubNavigation` first and only asks for the **pos
 The position ladder ends at the panel, so a plain page with no band would otherwise resolve `CurrentPanel` (and, failing that, the default panel) on every render just to pick a class it then does not emit.
 With the guard, a page with no sub-navigation emits neither root modifier and touches no panel at all — which is also what keeps the trait usable on a page built with `new`, holding no services: it answers `Start` and nothing asks.
 
-[`SimplePage`](simple-page.md)'s own partial is the one page template that draws no band at all: a centred card has no room for one, so it reads neither the navigation nor the position.
+[`SimplePage`](simple-page.md)'s own partial is the one page template that draws no band at all: a centered card has no room for one, so it reads neither the navigation nor the position.
 
 ### The band reuses the sidebar group and prefixes its DOM ids
 
-`SubNavigationSidebar` renders one `<twig:SylamentPanels:SidebarGroup>` per group rather than a band-specific list component — the group's markup is already the label-plus-items shape the band wants, its CSS is not sidebar-scoped, and a non-collapsible group renders as a plain labelled `<div>` with no disclosure semantics and no control to operate.
+`SubNavigationSidebar` renders one `<twig:SylamentPanels:SidebarGroup>` per group rather than a band-specific list component — the group's markup is already the label-plus-items shape the band wants, its CSS is not sidebar-scoped, and a non-collapsible group renders as a plain labeled `<div>` with no disclosure semantics and no control to operate.
 
 The reuse costs one thing, and the template pays it at the call site: `SidebarGroup` builds `id="sy-pa-sidebar-group-items-{groupIndex}"` unconditionally, and a `Start`/`End` band renders on the same document as the panel sidebar, both starting at index 0.
 The band passes `:groupIndex="'sub-' ~ loop.index0"`, so the two id families cannot collide, which is pinned.
@@ -114,7 +114,7 @@ Filament has no such collision because its band is a different component with no
 ### The active tab is selected by `[aria-current="page"]`, because an active group trigger carries `aria-current="true"`
 
 The `Top` band renders support's `Tabs` with `tag="a"` `TabsItem`s carrying `:href` and `:active` — the band is the one renderer of that component's anchor arm.
-A labelled group becomes a dropdown-triggering tab over support's `Dropdown`, which is Filament's shape.
+A labeled group becomes a dropdown-triggering tab over support's `Dropdown`, which is Filament's shape.
 
 `TabsItem` emits `aria-current="page"` on an active anchor and `aria-current="true"` on an active button, and the trigger tab of the group holding the active item is a button.
 So an assertion on the active tab targets `[aria-current="page"]` and never a bare `[aria-current]`, which also matches that group trigger.
@@ -177,7 +177,7 @@ Ours does that for a **resource** page, through [the seam below](#a-resource-pag
 
 The reason is one signature: `Pages\Page::getNavigationItems(Panel $panel)` [takes the panel](page.md#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) where Filament's reaches a facade, and the band has a panel — but calling it would also inherit that method's own URL and active-state closures, which are built for a *sidebar* item (active on the page's route, resolved through the `Invoker` at render time) rather than for a band item that must be active by [page-class identity](#the-active-state-is-page-class-identity-not-a-route-match).
 So the band builds what it needs.
-The two item shapes agree on everything a user declares; a page listed in a band gets its `->group()` exactly as a sidebar item does, which is what lets a labelled band group hold plain pages at all.
+The two item shapes agree on everything a user declares; a page listed in a band gets its `->group()` exactly as a sidebar item does, which is what lets a labeled band group hold plain pages at all.
 
 A page whose panel or URL generator cannot be resolved raises a `LogicException` naming the page rather than rendering an item that links nowhere.
 
@@ -201,7 +201,7 @@ And the band therefore routes *around* the parked static-shape decision rather t
 Filament's item is active when `original_request()->routeIs(<the page's route>)`.
 A route match is wrong here for a reason that only shows up after the first click: our pages **are** live components, so on every live re-render the current route is `ux_live_component` and no band item would match — the band would lose its active tab the moment the page did anything.
 
-`generateNavigationItems()` builds each item with `->activeWhen(fn (): bool => $component === $this->getRegisteredClass())`, evaluated against the page doing the rendering, whose registered class is its own, or for a [page decorator](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) the class it decorates, which the panel and the resource list it under, where `static::class` would name the decorator and leave its own item dark.
+`generateNavigationItems()` builds each item with `->activeWhen(fn (): bool => $component === $this->getRegisteredClass())`, evaluated against the page doing the rendering, whose registered class is its own, or for a [page decorator](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) the class it decorates, which the panel and the resource list it under, where `static::class` would name the decorator and leave its own item dark.
 Deterministic, live-safe, and equivalent for every item the generator builds: an item for page X is active exactly when X is rendering.
 A hand-built `NavigationItem` in `getRecordSubNavigation()` keeps whatever `activeWhen()` it declares.
 
@@ -216,10 +216,10 @@ One component serving both sidebar edges with the DOM order decided by the calle
 
 ### The mobile menu renders no group headers
 
-Filament's `< md` band (`page/sub-navigation/mobile-menu.blade.php`) is a dropdown that emits a `dropdown.header` per labelled group.
-Ours flattens every group's items, each followed by its children, into one list under a trigger labelled by the active item (falling back to the first), and draws no `<twig:SylamentSupport:DropdownHeader>` for a group's label, though support ships one.
+Filament's `< md` band (`page/sub-navigation/mobile-menu.blade.php`) is a dropdown that emits a `dropdown.header` per labeled group.
+Ours flattens every group's items, each followed by its children, into one list under a trigger labeled by the active item (falling back to the first), and draws no `<twig:SylamentSupport:DropdownHeader>` for a group's label, though support ships one.
 Groups are an affordance of the two wide variants only.
-It closes when the menu renders a `DropdownHeader` per labelled group; nothing else about the menu changes with it.
+It closes when the menu renders a `DropdownHeader` per labeled group; nothing else about the menu changes with it.
 
 ### The `Top` modifier is emitted and styled by nothing
 
@@ -227,7 +227,7 @@ It closes when the menu renders a `DropdownHeader` per labelled group; nothing e
 That is deliberate rather than missing: the `Top` band is a `Tabs` component that styles itself and stacks above the content the column layout already produces, so a rule would have nothing to say.
 The class ships because it is the hook a consumer styles a top band through, and because the three modifiers are one family.
 
-The neighbouring divergence narrows with the band: [the page's main container is a flex column](assets.md#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) where vendor gates that on `.fi-page-has-sub-navigation`.
+The neighboring divergence narrows with the band: [the page's main container is a flex column](assets.md#the-pages-main-container-is-a-flex-column-where-v5-gates-that-on-a-full-height-page) where vendor gates that on `.fi-page-has-sub-navigation`.
 The sub-navigation half of that gate behaves identically — the band renders beside the content at `md` and above in both codebases — so what remains deferred there is the `fullHeight` half alone.
 
 ### The cluster arms are not ported, so the resource-page hard override is moot

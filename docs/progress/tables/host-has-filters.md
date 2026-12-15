@@ -21,7 +21,7 @@ It calls `getTableStateMainRequest()`, `isPersistedTableFilterBag()` and `persis
 | [`getTableFiltersForm()` + the `#[PostHydrate(priority: 10)]` re-cache](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters::getTableFiltersForm()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#the-two-filter-bags-round-trip-differently-and-the-difference-is-the-whole-deferredlive-split) · [diverges](#the-filters-form-is-keyed-per-host-while-its-name-stays-for-lookups) · [diverges](#the-filters-form-reaches-its-schema-host-through-a-guard-that-returns-it) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
 | [`mountTableFilters()`, the `#[PostMount]` fill](../../../packages/tables/src/Concerns/HasFilters.php) | [`InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#a-seeded-filter-bag-fills-the-form-instead-of-the-declared-defaults) · [semantics](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) |
 | [`mountTableFiltersFromQueryString()`, the `#[PostMount(priority: 20)]` seed](../../../packages/tables/src/Concerns/HasFilters.php) | [`InteractsWithTable::bootedInteractsWithTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [diverges](#the-filter-bag-seeds-itself-from-the-query-string-because-ux-refuses-to) |
-| [`applyTableFilters()`, `removeTableFilter()`, `removeTableFilters()`, `resetTableFiltersForm()`, `updatedTableFilters()`, `handleTableFilterUpdates()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#filter-mutations-reset-the-page-and-flush-the-record-cache) · [semantics](#updatedtablefilters-fires-for-a-whole-prop-write-never-for-a-field-inside-it) · [diverges](#a-reset-state-that-names-a-field-with-null-is-honoured) · [diverges](#removetablefilter-carries-no-isremovingallfilters-parameter) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
+| [`applyTableFilters()`, `removeTableFilter()`, `removeTableFilters()`, `resetTableFiltersForm()`, `updatedTableFilters()`, `handleTableFilterUpdates()`](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#filter-mutations-reset-the-page-and-flush-the-record-cache) · [semantics](#updatedtablefilters-fires-for-a-whole-prop-write-never-for-a-field-inside-it) · [diverges](#a-reset-state-that-names-a-field-with-null-is-honored) · [diverges](#removetablefilter-carries-no-isremovingallfilters-parameter) · [diverges](#the-live-mode-filter-hook-is-a-per-field-afterstateupdated-not-the-props-onupdated) |
 | `resetTableFiltersForm()`'s disabled and authorization check | [`Concerns\HasFilters::resetTableFiltersForm()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | blocked | `getFiltersResetAction()` ([has-filters.md](has-filters.md#the-resets-are-hand-built-because-getfiltersresetaction-is-not-ported)) | — |
 | `removeTableFilter()`'s two `QueryBuilder` arms | [`Concerns\HasFilters::removeTableFilter()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | blocked | the `QueryBuilder` filter ([README.md](README.md#unported)) | — |
 | [`applyFiltersToTableQuery()`, the base pass and the apply pass](../../../packages/tables/src/Concerns/HasFilters.php) | [`Concerns\HasFilters::applyFiltersToTableQuery()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php) | done | — | [semantics](#record-resolution-skips-a-filter-that-opts-out) · [base-filter.md](base-filter.md#there-is-no-closure-where-group-around-apply) · [has-filters.md](has-filters.md#withappliedfiltersformstate-waits-on-the-querybuilder-filter) |
@@ -32,7 +32,7 @@ It calls `getTableStateMainRequest()`, `isPersistedTableFilterBag()` and `persis
 
 ### Filter mutations reset the page and flush the record cache
 
-Every filter mutation ends in `handleTableFilterUpdates()`: it deselects every record when the table [deselects on filtering](has-filters.md#one-filter-setting-drives-three-selection-behaviours), sets `tablePage = 1`, calls `flushCachedTableRecords()` and writes the bag to the session when the table persists it.
+Every filter mutation ends in `handleTableFilterUpdates()`: it deselects every record when the table [deselects on filtering](has-filters.md#one-filter-setting-drives-three-selection-behaviors), sets `tablePage = 1`, calls `flushCachedTableRecords()` and writes the bag to the session when the table persists it.
 It is the tail of `updatedTableFilters()`, of `removeTableFilter()`, `removeTableFilters()` and `resetTableFiltersForm()` in live mode, and of `applyTableFilters()` in every mode.
 Filament's tail is the same session write, deselection and page reset, without the flush, because a Livewire request starts with a null record cache; the port's cache is one object across the whole request, so the flush is what keeps the page reset from rendering stale rows.
 
@@ -60,7 +60,7 @@ Every other field clears to null, including one whose filter declares no `defaul
 `$tableFilters` carries `onUpdated: 'updatedTableFilters'`, and it is easy to read that as *"any client write under this prop calls the hook"*.
 It does not, and the live-mode page reset turns on the mechanism.
 
-`LiveComponentHydrator::processOnUpdatedHook()` normalises a **string** hook to `[LiveProp::IDENTITY => $method]`, then walks the map.
+`LiveComponentHydrator::processOnUpdatedHook()` normalizes a **string** hook to `[LiveProp::IDENTITY => $method]`, then walks the map.
 The `IDENTITY` branch `continue`s unless `$dehydratedUpdatedProps->hasPropValue('tableFilters')`, and `DehydratedProps::hasPropValue()` is `array_key_exists($propName, $this->propValues)`, an exact key lookup with no prefix matching.
 A client write to a field inside the bag arrives under its own key, `tableFilters.status.value`, which is not `tableFilters`, so the identity hook does not fire.
 The array form of `onUpdated` is what covers nested paths, and it takes **fixed** path strings, which dynamic filter names, keyed by whatever the user called the filter, cannot supply.
@@ -89,17 +89,17 @@ So the page never resets, the draft bag is never mirrored back from the write, a
 
 `mountTableFilters()` branches on whether the bag arrived with something in it, and the branch is Filament's exactly.
 An **empty** bag reaches `fill()` as `null`, which runs `hydrateState(applyDefaults: true)` and seeds every filter's declared default.
-A **non-empty** one, seeded from the query string, read back from the session, or handed in by a parent passing `tableFilters`, is normalised and then passed as `fill($seededFilters)`, which runs `hydrateState(applyDefaults: false)`, so the incoming bag is written as raw state and the schema's own defaults are skipped whole.
+A **non-empty** one, seeded from the query string, read back from the session, or handed in by a parent passing `tableFilters`, is normalized and then passed as `fill($seededFilters)`, which runs `hydrateState(applyDefaults: false)`, so the incoming bag is written as raw state and the schema's own defaults are skipped whole.
 Filament reaches the same two arms from the other side: it nulls an empty bag first (`if (! count($this->tableFilters ?? [])) { $this->tableFilters = null; }`) and `Schema::fill(null)` is what applies its defaults.
 
-The consequence is a **partial** seed dropping its siblings' defaults, and it is Filament-identical rather than a port artefact.
+The consequence is a **partial** seed dropping its siblings' defaults, and it is Filament-identical rather than a port artifact.
 A table declaring a `featured` filter and a `plays` filter defaulted to `'100'` answers `?filters[featured][value]=null` with `plays` at null, not at `'100'`: one named filter in the URL turns the whole defaults pass off.
 A user who wants both writes both into the URL, which is what the URL the table itself writes back always carries.
 
-Normalisation is the second half.
+Normalization is the second half.
 A query string carries no types, so `normalizeTableFilterValuesFromQueryString()` walks the bag recursively and maps the three scalars that arrive as their own names, `'null'` → null, `'false'` → false, `'true'` → true, before the fill, because a `TernaryFilter` reading the **string** `'false'` would take its true arm.
 Filament runs the same pass, in the same place, for the same reason (its `filamentphp/filament#7999` comment).
-The pass runs on the bag whatever filled it, so a **session-restored** bag is normalised too: a text filter the session stored as the literal string `'true'` comes back typed `true`, in both codebases, and a session value round-trips differently from the value that was written.
+The pass runs on the bag whatever filled it, so a **session-restored** bag is normalized too: a text filter the session stored as the literal string `'true'` comes back typed `true`, in both codebases, and a session value round-trips differently from the value that was written.
 
 ### Record resolution skips a filter that opts out
 
@@ -157,7 +157,7 @@ An absent `?filters` is a no-op, so the session is free to seed the bag afterwar
 A **present but malformed** one, `?filters[]=abc`, where the bag is a list rather than filter-name-keyed, is not declined and left alone but assigned `[]`, because UX has *already* written the parameter onto the prop by the time this runs: returning would leave a list in a filter-name-keyed property, which then reads as a non-empty bag and suppresses every filter's declared default.
 Emptying it puts the mount back on the `fill(null)` arm, so a hand-edited URL costs the user their filter *values* and not the table's own defaults.
 
-### A reset state that names a field with `null` is honoured
+### A reset state that names a field with `null` is honored
 
 Filament picks a field's reset value with `$filterResetState[$fieldName] ?? match (…)` in [`Concerns\HasFilters::removeTableFilter()`](../../../vendor/filament/tables/src/Concerns/HasFilters.php), so a reset state that names a field **with a null value** falls through to the type-derived arm.
 The port tests `array_key_exists()`, so the named `null` is written as named.
@@ -207,5 +207,5 @@ Filament's `getTableFiltersForm()` calls `hasCachedSchema()` and `makeSchema()` 
 [`HasFilters`](../../../packages/tables/src/Concerns/HasFilters.php) may be composed by a host that implements only `InteractsWithTable`, so `getTableFiltersForm()` throws a `LogicException` naming the missing contract and trait, and the re-cache after hydration returns without building the form.
 
 Each guard returns the host typed as `InteractsWithSchemas` (`getTableFiltersSchemaHost()` throws, `getTableFiltersSchemaHostOrNull()` answers null) and the code goes on through that value, never through `$this` after an inline `$this instanceof InteractsWithSchemas`.
-PHPStan analyses a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
-A guard that returns the host lifts that, so a final host that holds no schemas analyses clean at level max.
+PHPStan analyzes a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
+A guard that returns the host lifts that, so a final host that holds no schemas analyzes clean at level max.

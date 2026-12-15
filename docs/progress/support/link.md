@@ -1,5 +1,5 @@
 ---
-description: The `<twig:SylamentSupport:Link>` anonymous component, Filament's inline text link or button with its icon, size, weight and colour map.
+description: The `<twig:SylamentSupport:Link>` anonymous component, Filament's inline text link or button with its icon, size, weight and color map.
 ports:
   - vendor/filament/support/resources/views/components/link.blade.php
   - vendor/filament/support/src/View/Components/LinkComponent.php
@@ -10,8 +10,8 @@ owns:
 ---
 # Link (support)
 
-[`Link/index.html.twig`](../../../packages/support/templates/components/Link/index.html.twig) ports Filament's `<x-filament::link>`: an `<a>` or `<button>` styled as inline text, a label span flanked by an optional icon, with a size, a font weight and a colour.
-Filament splits it between the Blade view and the `LinkComponent` colour map; the port's map is [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php).
+[`Link/index.html.twig`](../../../packages/support/templates/components/Link/index.html.twig) ports Filament's `<x-filament::link>`: an `<a>` or `<button>` styled as inline text, a label span flanked by an optional icon, with a size, a font weight and a color.
+Filament splits it between the Blade view and the `LinkComponent` color map; the port's map is [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php).
 The rows it shares with [`IconButton`](icon-button.md) link that file's entries.
 
 ## Surface
@@ -49,7 +49,7 @@ The icon's block is captured once before the root element (`{% set iconHtml %}â€
 
 The focus arm in [`link.css`](../../../packages/support/assets/src/styles/components/link.css) applies `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current` without Filament's `focus-visible:outline-solid`.
 Tailwind 4's `outline-2` sets `outline-style: var(--tw-outline-style)`, and the base rule's `outline-none` pins `--tw-outline-style: none`, so the keyboard focus outline resolves to no outline at all; Filament's [`link.css`](../../../vendor/filament/support/resources/css/components/link.css) carries a comment above the same arm saying exactly that.
-The rest of the stylesheet is Filament's, prefix-rewritten, except the colour branch below and the `.fi-link-badge-ctn` rule, which goes with the badge row.
+The rest of the stylesheet is Filament's, prefix-rewritten, except the color branch below and the `.fi-link-badge-ctn` rule, which goes with the badge row.
 
 ## Semantics
 
@@ -58,17 +58,17 @@ The rest of the stylesheet is Filament's, prefix-rewritten, except the colour br
 The template writes `form: formId ?: false` with no tag guard, so a `formId` passed to an `<a>`-tagged link renders a `form` attribute that does nothing.
 Its sibling [`Badge`](badge.md) guards the same attribute with `tag == 'button'`.
 The asymmetry is carried from Filament on both sides: `link.blade.php` merges `'form' => $formId` unconditionally while `badge.blade.php` merges `'form' => $tag === 'button' ? $formId : null`.
-Normalising the two to agree would be the divergence, so the difference stays.
+Normalizing the two to agree would be the divergence, so the difference stays.
 
 ## Divergences
 
 ### The gray shades sit in a `:not(.sy-color)` branch, not on the base rule
 
-The colour map is Filament's verbatim: [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php) resolves `text` against gray-50 and `dark:text` against gray-700, and the template hands `color` to `sy_color_attributes()`, which emits the marker, the swap class and the two shade classes, or the inline palette for an array colour.
+The color map is Filament's verbatim: [`LinkComponent`](../../../packages/support/src/Colors/Components/LinkComponent.php) resolves `text` against gray-50 and `dark:text` against gray-700, and the template hands `color` to `sy_color_attributes()`, which emits the marker, the swap class and the two shade classes, or the inline palette for an array color.
 
-The structural difference is where the *uncoloured* link's grays live.
-Filament puts `text-gray-700 dark:text-gray-200` on the base `.fi-link` rule and lets the colour variables override them; `link.css` puts them in an explicit `&:not(.sy-color)` branch and the resolved slots in `&.sy-color`.
-Both render the same thing, because `HasDefaultGrayColor` means a gray or empty colour emits no `sy-color` marker at all, so the two branches are exclusive by construction rather than by cascade order.
+The structural difference is where the *uncolored* link's grays live.
+Filament puts `text-gray-700 dark:text-gray-200` on the base `.fi-link` rule and lets the color variables override them; `link.css` puts them in an explicit `&:not(.sy-color)` branch and the resolved slots in `&.sy-color`.
+Both render the same thing, because `HasDefaultGrayColor` means a gray or empty color emits no `sy-color` marker at all, so the two branches are exclusive by construction rather than by cascade order.
 
-It is worth keeping rather than normalising: the branch states the rule the marker class already encodes, so a reader cannot mistake the grays for a default that a slot variable is expected to beat.
+It is worth keeping rather than normalizing: the branch states the rule the marker class already encodes, so a reader cannot mistake the grays for a default that a slot variable is expected to beat.
 [`Badge`](badge.md) uses the same shape; [`IconButton`](icon-button.md) keeps Filament's, with its grays on the base rule.

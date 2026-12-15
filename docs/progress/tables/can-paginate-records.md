@@ -52,7 +52,7 @@ The enum is Filament's verbatim, three pure cases in declaration order; the gett
 ### The ten-per-page default is matched strictly
 
 `getDefaultPaginationPageOption()` prefers `10` when the page options contain it, and Filament tests that with a loose `in_array(10, $options)` where this port passes `strict: true`.
-The two disagree on one input: `paginationPageOptions(['10', 25])` yields the **string** `'10'` here (the loose match having failed, the first option wins) and the **int** `10` in Filament — a value that is not in the option list at all, which the host's [validating getter](host-can-paginate-records.md#per-page-is-validated-in-the-getter-on-every-read) would then reject in favour of… this same method.
+The two disagree on one input: `paginationPageOptions(['10', 25])` yields the **string** `'10'` here (the loose match having failed, the first option wins) and the **int** `10` in Filament — a value that is not in the option list at all, which the host's [validating getter](host-can-paginate-records.md#per-page-is-validated-in-the-getter-on-every-read) would then reject in favor of… this same method.
 
 Strict is the arm to keep: the returned value is compared against the option list again on every read, so a default that is not literally one of the options is a loop.
 It is also the house rule — `in_array()` without `strict: true` is a PHPStan-flagged smell at level max — and the input that distinguishes them (numeric strings mixed with ints in one option list) has no reason to exist.

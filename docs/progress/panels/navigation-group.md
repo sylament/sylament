@@ -33,7 +33,7 @@ The translated label is what the [sidebar persists a group's collapsed state und
 
 ### `fromEnum()` reads a case's label, icon and collapsed state off its contracts
 
-`NavigationGroup::fromEnum($case)` labels the group by support's `HasLabel::getLabel()` (a string, a `Markup` or a message), icons it by `HasIcon::getIcon()`, and sets `collapsed()` and `collapsible()` from the `Collapsible` contract, as Filament's does; a case implementing none of them is labelled by its name.
+`NavigationGroup::fromEnum($case)` labels the group by support's `HasLabel::getLabel()` (a string, a `Markup` or a message), icons it by `HasIcon::getIcon()`, and sets `collapsed()` and `collapsible()` from the `Collapsible` contract, as Filament's does; a case implementing none of them is labeled by its name.
 The panel's [`navigationGroups(MyGroup::class)`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) registers one such group per case, keyed by the case name; an enum case an item names without that registration gets its label and icon but not its collapsed state, as in Filament.
 Both read the label and icon through the group's `@internal` `labelAndIconFromEnum()`, so the two arms cannot drift; only `fromEnum()` adds the `Collapsible` arm.
 
@@ -45,7 +45,7 @@ Both read the label and icon through the group's `@internal` `labelAndIconFromEn
 ### A group's topbar attributes print on its top-navigation entry
 
 The group composes Filament's `HasExtraTopbarAttributes` beside `HasExtraSidebarAttributes`, so a group carries both sets from one definition.
-[`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) prints the topbar set on the `<li>` that holds a labelled group's dropdown under [top navigation](layout-templates.md#top-navigation-draws-labelled-groups-as-dropdowns-and-loose-items-as-links), where Filament hands it to the dropdown's root; a label-less group renders its items as links and prints none, as Filament's does.
+[`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) prints the topbar set on the `<li>` that holds a labeled group's dropdown under [top navigation](layout-templates.md#top-navigation-draws-labeled-groups-as-dropdowns-and-loose-items-as-links), where Filament hands it to the dropdown's root; a label-less group renders its items as links and prints none, as Filament's does.
 
 ### A group with an icon refuses items with icons of their own
 
@@ -58,7 +58,7 @@ Where the group opens as a dropdown, on a collapsible rail or under top navigati
 ### `collapsed()` does not also make the group collapsible
 
 Filament's `collapsed()` calls `collapsible()` as a side effect, so `collapsed(false)` — the natural way to say *start expanded* — silently turns the group non-collapsible and the user loses the toggle.
-Ours only records the state, and the gate lives in the reader instead: `isCollapsed()` returns `false` whenever `isCollapsible()` is false, which is the behaviour the coupling was reaching for without the surprise on the `false` arm.
+Ours only records the state, and the gate lives in the reader instead: `isCollapsed()` returns `false` whenever `isCollapsible()` is false, which is the behavior the coupling was reaching for without the surprise on the `false` arm.
 
 ### An enum case that is a message labels its group by its translation
 

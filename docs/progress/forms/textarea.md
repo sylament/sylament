@@ -106,7 +106,7 @@ It stays deliberate on that smaller ground: every shipped arm drives the field f
 
 ### The control keeps the `sy-input` class, Filament's textarea carries none
 
-Filament's `<textarea>` is the one text control with **no** `fi-input` class on it: its typography, padding and placeholder colours come from a `.fi-fo-textarea textarea` descendant rule in [`textarea.css`](../../../vendor/filament/forms/resources/css/components/textarea.css), which restates most of `input.fi-input` a second time.
+Filament's `<textarea>` is the one text control with **no** `fi-input` class on it: its typography, padding and placeholder colors come from a `.fi-fo-textarea textarea` descendant rule in [`textarea.css`](../../../vendor/filament/forms/resources/css/components/textarea.css), which restates most of `input.fi-input` a second time.
 Ours keeps `class="sy-input"` on the control and lets the shared rule paint it, so the declarations exist once.
 What the wrapper class carries here is only what is genuinely the wrapper's: `.sy-fo-textarea { overflow-hidden }`, vendor's own first declaration, without which the control's square corners spill past the wrapper's `rounded-lg`.
 

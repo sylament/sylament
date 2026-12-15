@@ -62,7 +62,7 @@ Filament makes a non-interactive affix focus the control: the wrapper dispatches
 The whole mechanism is Alpine (`$dispatch` on the wrapper and a listener the field binds), and the guard around it (`$canClickPrefixAffix`) exists only to avoid stealing clicks from affix actions.
 
 Ours has no JS at all, so the affixes are inert.
-It is **todo**, not skipped: the behaviour is worth having and the Stimulus shape is obvious (a controller on the wrapper forwarding a click to the control it contains, ignoring clicks that originated inside `.sy-input-wrp-actions`).
+It is **todo**, not skipped: the behavior is worth having and the Stimulus shape is obvious (a controller on the wrapper forwarding a click to the control it contains, ignoring clicks that originated inside `.sy-input-wrp-actions`).
 
 ## Semantics
 
@@ -111,7 +111,7 @@ A consumer that needs client-side repainting can write the classes itself, becau
 
 Filament's `.fi-input-wrp` has no `:hover` rule: it goes straight from the resting ring to `focus-within`.
 Ours carries `hover:ring-gray-950/20 dark:hover:ring-white/20`, so a text field, a select and every other wrapped control share one hover.
-It paints only the ring colour, and the invalid arm, a later rule of equal specificity, keeps the danger ring on a hovered invalid field.
+It paints only the ring color, and the invalid arm, a later rule of equal specificity, keeps the danger ring on a hovered invalid field.
 Only the light half does anything: `dark:hover:ring-white/20` is the same value as the resting `dark:ring-white/20`, so the dark hover is inert, and it is kept so both halves of the pair stay visible where a reviewer reads them.
 Deepening the dark shade is not a fix; it would invent a dark hover Filament has no counterpart for.
 Reverses by deleting the two declarations if Filament parity on hover is wanted.

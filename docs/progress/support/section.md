@@ -46,7 +46,7 @@ What application JavaScript touches; the Stimulus values, targets and actions ar
 | --- | --- |
 | Identifier | `sylament--support--section`, on the `<section>` of a collapsible section only (the `collapsible` prop, a schemas Section's `collapsible()`) |
 | `sy:collapse-section` | `{ id }`, dispatched on `window`: the matching section collapses |
-| `sy:expand-section`, `sy:open-section` | `{ id }`, dispatched on `window`: the matching section expands; the two names are Filament's pair for one behaviour |
+| `sy:expand-section`, `sy:open-section` | `{ id }`, dispatched on `window`: the matching section expands; the two names are Filament's pair for one behavior |
 | `sy:toggle-section` | `{ id }`, dispatched on `window`: the matching section flips its state |
 | Matching | `id` is compared as a string with the `collapseId` prop, or with the element's own `id` when that prop is empty; a schemas Section passes the DOM id its key gives it, which `->key()` pins ([section.md](../schemas/section.md#a-translated-heading-keys-the-component-as-in-filament)) |
 

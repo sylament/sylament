@@ -25,7 +25,7 @@ Filament composes it on one more, `OneTimeCodeInput`, which has no port.
 
 `readOnly()` is the sibling of schemas' [`disabled()`](../schemas/can-be-disabled.md) and the two look interchangeable at the call site, but only one touches state.
 `disabled()` couples to `saved()`, so a disabled field drops out of `getState()` and never reaches the record; `readOnly()` sets a flag the template reads and nothing else, so a read-only field is submitted, validated and mapped exactly like a writable one.
-That is Filament's behaviour too, and it is the useful half of the pair: a field the user must not edit but whose value still has to round-trip wants `readOnly()`, not `disabled()`.
+That is Filament's behavior too, and it is the useful half of the pair: a field the user must not edit but whose value still has to round-trip wants `readOnly()`, not `disabled()`.
 
 Neither attribute is authorization.
 Filament's [security note on `disabled()`](../schemas/can-be-disabled.md) applies here word for word: a client can strip either one, so the server decides what may be written.

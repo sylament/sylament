@@ -1,5 +1,5 @@
 ---
-description: The icon column, one coloured icon per state value with a screen-reader name, and a boolean mode that renders a check or a cross.
+description: The icon column, one colored icon per state value with a screen-reader name, and a boolean mode that renders a check or a cross.
 ports:
   - vendor/filament/tables/src/Columns/IconColumn.php
   - vendor/filament/tables/src/View/Components/Columns/IconColumnComponent/IconComponent.php
@@ -12,7 +12,7 @@ owns:
 ---
 # IconColumn (tables)
 
-[`Sylament\Tables\Columns\IconColumn`](../../../packages/tables/src/Columns/IconColumn.php) is a [`Column`](column.md) whose cell is icons: one per state value, coloured through a policy of its own and named for assistive technology by a screen-reader-only span.
+[`Sylament\Tables\Columns\IconColumn`](../../../packages/tables/src/Columns/IconColumn.php) is a [`Column`](column.md) whose cell is icons: one per state value, colored through a policy of its own and named for assistive technology by a screen-reader-only span.
 Everything [`Column`](column.md) carries, from the name and the state read to the placeholder, the tooltips, the per-item links and the closure injections, is tracked there.
 
 ## Surface
@@ -24,7 +24,7 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 | [`false()` / `falseIcon()` / `falseColor()` and their getters](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::false()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
 | [The boolean defaults — the two icon aliases and `success` / `danger`](../../../packages/tables/src/Twig/TablesIconAlias.php) | [`IconColumn::getTrueIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#the-alias-is-resolved-in-php-and-only-the-icons-have-one) |
 | [`getIcon()` / `getColor()` — the base getters with the boolean arm under them](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::getIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#a-null-state-is-not-false) |
-| [`icon()` / `icons()` / `iconPosition()` / `color()` / `colors()` — the per-state maps and the state contracts](../../../packages/tables/src/Columns/Concerns/HasIcon.php) | [`Concerns\HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php) | done | — | [text-column.md](text-column.md#the-colour-and-icon-maps-resolve-last-match-wins-and-false-suppresses-the-state-contract-fallback) · [diverges](text-column.md#an-explicit-true-colour-or-icon-throws-where-filament-lets-it-through-and-crashes) · [semantics](#iconposition-is-composed-with-hasicon-and-read-only-by-textcolumn) |
+| [`icon()` / `icons()` / `iconPosition()` / `color()` / `colors()` — the per-state maps and the state contracts](../../../packages/tables/src/Columns/Concerns/HasIcon.php) | [`Concerns\HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php) | done | — | [text-column.md](text-column.md#the-color-and-icon-maps-resolve-last-match-wins-and-false-suppresses-the-state-contract-fallback) · [diverges](text-column.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes) · [semantics](#iconposition-is-composed-with-hasicon-and-read-only-by-textcolumn) |
 | [`size()` / `getSize()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::size()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#base-is-a-size-that-means-no-size-and-the-default-is-large) · [diverges](#a-size-string-that-names-no-iconsize-case-draws-a-medium-icon) |
 | [`listWithLineBreaks()` / `isListWithLineBreaks()`](../../../packages/tables/src/Columns/IconColumn.php) | [`IconColumn::listWithLineBreaks()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | — |
 | [`wrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | — |
@@ -54,7 +54,7 @@ Each block wraps its region inside the region's condition.
 `trueIcon()`, `trueColor()`, `falseIcon()` and `falseColor()` each open with `$this->boolean()`, so `->trueIcon('heroicons:star')` alone is enough to put the column in boolean mode — and `true()` / `false()`, which are pairs of those two setters, turn it boolean even when both arguments are `null`.
 That is Filament's own shape; without it a column that configures a boolean icon renders nothing at all, because `getIcon()` falls through to `null` whenever `isBoolean()` is false.
 
-`boolean()` itself writes `$isBoolean`, a different property from `icon()`'s, so `->boolean(true)` and `->icon(true)` look alike and mean opposite things: the second [throws](text-column.md#an-explicit-true-colour-or-icon-throws-where-filament-lets-it-through-and-crashes).
+`boolean()` itself writes `$isBoolean`, a different property from `icon()`'s, so `->boolean(true)` and `->icon(true)` look alike and mean opposite things: the second [throws](text-column.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
 
 ### A `null` state is not `false`
 
@@ -80,7 +80,7 @@ The setter stands so code written for Filament runs, and the row stays done.
 ### The alias is resolved in PHP, and only the icons have one
 
 `getTrueIcon()` and `getFalseIcon()` ask [`IconManager`](../support/icon-manager.md) for `TablesIconAlias::COLUMNS_ICON_COLUMN_TRUE` / `_FALSE` before falling back to `heroicons:check-circle` / `heroicons:x-circle`, as Filament's getters ask `FilamentIcon::resolve()`, so a consumer's `sylament.icons` override is visible to a closure and to a test reading the getter, not only to the rendered markup that resolving the alias through `sy_generate_icon_html()`'s `alias` argument would reach.
-The **colours** have no alias arm at all: `getTrueColor()` and `getFalseColor()` are a literal `'success'` and `'danger'`, exactly as upstream.
+The **colors** have no alias arm at all: `getTrueColor()` and `getFalseColor()` are a literal `'success'` and `'danger'`, exactly as upstream.
 
 The manager arrives through support's [`HasIconManager`](../support/icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) trait, the shape [`Repeater`](../forms/repeater.md) and [`Select`](../forms/select.md) use, so the current panel's `icons()` reach the getters too, and a column built with `new` outside the container throws a `LogicException` naming the setter rather than answering the shipped glyph.
 
@@ -88,7 +88,7 @@ The manager arrives through support's [`HasIconManager`](../support/icon-manager
 
 `getStateItems()` returns one entry per state value, and an entry whose icon resolves blank carries nothing but its `state`; the partial filters those out before rendering.
 So a list column whose `icons()` map covers three of five values renders three icons and, deliberately, three text alternatives: the name is built only for an item that has a glyph to name.
-A five-value cell can therefore announce fewer values than it holds, which is Filament's behaviour and worth knowing before reading the markup as a bug.
+A five-value cell can therefore announce fewer values than it holds, which is Filament's behavior and worth knowing before reading the markup as a bug.
 
 Keeping the dropped entries in the list rather than filtering them in PHP is what makes `items is empty` in the partial mean exactly *the state was blank*, so the placeholder branch and the empty-icon case stay distinguishable.
 
@@ -103,7 +103,7 @@ The result is stripped of tags and trimmed, so a `Markup` tooltip names the icon
 
 `IconColumnComponent\IconComponent` implements **both** `HasColor` and `HasDefaultGrayColor` and returns a non-empty map, a shape neither of the text column's policies has.
 `HasDefaultGrayColor` means `->color('gray')` emits nothing at all, so `icon-column.css`'s own `text-gray-400 dark:text-gray-500` stands; every other palette emits the two carriers plus the shade classes that set `--sy-text` and `--sy-dark-text`, which the `&.sy-color` branch reads.
-Contrast that with the text column, where [`gray` is a visible colour on the item and the absence of one on the icon](text-column.md#gray-is-a-colour-on-the-item-and-the-absence-of-one-on-the-icon): there the both-contracts policy resolves an *empty* map, because the stylesheet picks the shade off the palette swap.
+Contrast that with the text column, where [`gray` is a visible color on the item and the absence of one on the icon](text-column.md#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon): there the both-contracts policy resolves an *empty* map, because the stylesheet picks the shade off the palette swap.
 Here the shade is resolved, because the icons are the cell's only content and owe their surface a measured ratio.
 
 ## Divergences
@@ -111,14 +111,14 @@ Here the shade is resolved, because the icons are the cell's only content and ow
 ### The boolean auto-detect reads Doctrine metadata off the table's record class
 
 Filament's `isBoolean()` probes the **bound record** (`$record instanceof Model && $record->hasCast($name, ['bool', 'boolean'])`) and assigns the answer back onto `$this->isBoolean`, the same property `boolean()` writes.
-Eloquent's `$casts` map has no Doctrine twin at the attribute level, so the port asks the mapping instead: `ClassMetadata::getTypeOfField($name) === 'boolean'` over [`Table::getRecordClass()`](table.md) and `getQueryEntityManager()`, memoised in a private field rather than over the configuration property.
+Eloquent's `$casts` map has no Doctrine twin at the attribute level, so the port asks the mapping instead: `ClassMetadata::getTypeOfField($name) === 'boolean'` over [`Table::getRecordClass()`](table.md) and `getQueryEntityManager()`, memoized in a private field rather than over the configuration property.
 
 The probe reads `$this->table` rather than [`getTable()`](column.md#gettable-refuses-without-filaments-three-source-chain), because the getter throws for an unmounted column and `isBoolean()` has to *answer* for one: `IconColumn::make('flag')` built outside a table is not boolean, and it is not an error.
 
 Three consequences.
 The answer is a property of the **column**, not of the first row that happened to render, so a heterogeneous record set cannot make one row decide for the rest.
 An explicit `boolean(false)` still wins, because the detection runs only when `$isBoolean` is blank and `false` is not blank.
-And on the `records()` lane there is no mapping to ask, so the detection answers `false` and `boolean()` becomes explicit, which is Filament's own behaviour for a record that is not a `Model`.
+And on the `records()` lane there is no mapping to ask, so the detection answers `false` and `boolean()` becomes explicit, which is Filament's own behavior for a record that is not a `Model`.
 
 The probe reads a **field** name, so a dotted path (`author.isActive`) is not auto-detected; call `boolean()` for one.
 Filament's `hasCast()` has the same limit for the same reason.

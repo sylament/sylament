@@ -69,7 +69,7 @@ So the partial passes an explicit `id`, which both the attributes creator and [`
 The public API stays `key()`, Filament's vocabulary, but a keyless embed is a **`LogicException`**, not a silent fallback: Filament's keyless branch keys by component name, which gives two embeds of the same child one identity, and here that is not a cosmetic collision but two live components sharing a DOM id.
 The throw covers a keyless embed *under* a live host too, not only a hostless one: `getLiveComponentKey()` answers `null` on an empty key, matching [Filament's own `blank($key)` guard](../../../vendor/filament/schemas/src/Components/Concerns/HasKey.php), so `sy-live-{host id}-` can never be handed out as an id.
 
-The sanitiser is lossy, and deliberately so: it maps every character outside `[A-Za-z0-9_~=-]` to `-`, so two keys differing only in a separator (`a.b` and `a-b`) collapse onto one id.
+The sanitizer is lossy, and deliberately so: it maps every character outside `[A-Za-z0-9_~=-]` to `-`, so two keys differing only in a separator (`a.b` and `a-b`) collapse onto one id.
 Keys are author-written and scoped to one host, so the collision needs two embeds keyed on purpose to differ only there, but the group arm keys an embed `"{class}-{group key}"` (`"{class}-{tab key}-{group key}"` inside a tab) off a backslash-heavy class-string, which is exactly the shape where separators carry the meaning.
 Reach for a hash-style disambiguator if that ever bites.
 

@@ -1,5 +1,5 @@
 ---
-description: The `<twig:SylamentSupport:IconButton>` anonymous component, Filament's icon-only button with its size-derived icon, accessible name and colour map.
+description: The `<twig:SylamentSupport:IconButton>` anonymous component, Filament's icon-only button with its size-derived icon, accessible name and color map.
 ports:
   - vendor/filament/support/resources/views/components/icon-button.blade.php
   - vendor/filament/support/src/View/Components/IconButtonComponent.php
@@ -11,7 +11,7 @@ owns:
 # Icon button (support)
 
 [`IconButton/index.html.twig`](../../../packages/support/templates/components/IconButton/index.html.twig) ports Filament's `<x-filament::icon-button>`: a `<button>` or `<a>` whose sole content is an icon, deriving the icon size from the button size and exposing its `label` only as the accessible name.
-Filament splits it between the Blade view and the `IconButtonComponent` colour map; the port's map is [`IconButtonComponent`](../../../packages/support/src/Colors/Components/IconButtonComponent.php).
+Filament splits it between the Blade view and the `IconButtonComponent` color map; the port's map is [`IconButtonComponent`](../../../packages/support/src/Colors/Components/IconButtonComponent.php).
 The `## Details` entries below also serve the same rows on [`Badge`](badge.md) and [`Link`](link.md), whose templates share each gap.
 
 ## Surface
@@ -24,7 +24,7 @@ The `## Details` entries below also serve the same rows on [`Badge`](badge.md) a
 | [`disabled` / `aria-disabled`](../../../packages/support/templates/components/IconButton/index.html.twig) | [`disabled`/`aria-disabled` merge](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | done | — | [diverges](#the-disabled-attribute-is-emitted-only-on-button) · [diverges](button.md#a-disabled-anchor-drops-its-href) |
 | [Link `href` / `target`](../../../packages/support/templates/components/IconButton/index.html.twig) | [`generate_href_html(…)`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | done | — | — |
 | [`type` / `form` association](../../../packages/support/templates/components/IconButton/index.html.twig) | [`type`/`form` merge](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | done | — | — |
-| [Color (gray-default + semantic + resolved shades)](../../../packages/support/templates/components/IconButton/index.html.twig) | [`->color(IconButtonComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/IconButtonComponent.php) | done | — | [color-policies.md](color-policies.md#the-icon-button-map-steps-to-the-neighbouring-shade-not-by-100) |
+| [Color (gray-default + semantic + resolved shades)](../../../packages/support/templates/components/IconButton/index.html.twig) | [`->color(IconButtonComponent::class, $color)`](../../../vendor/filament/support/src/View/Components/IconButtonComponent.php) | done | — | [color-policies.md](color-policies.md#the-icon-button-map-steps-to-the-neighboring-shade-not-by-100) |
 | [`icon-button.css`](../../../packages/support/assets/src/styles/components/icon-button.css) | [`components/icon-button.css`](../../../vendor/filament/support/resources/css/components/icon-button.css) | done | — | — |
 | `:has(+ .fi-btn.fi-labeled-from-*)` arms | [`components/icon-button.css`](../../../vendor/filament/support/resources/css/components/icon-button.css) | todo | — | [button.md](button.md#details) |
 | Loading indicator | [`generate_loading_indicator_html(…)` + `wire:*`](../../../vendor/filament/support/resources/views/components/icon-button.blade.php) | todo | — | [detail](#the-loading-indicator-is-unwritten-though-its-live-equivalent-ships) |
@@ -63,7 +63,7 @@ The port has no shared Stimulus controller for it; panels' [`global_search_contr
 
 ### The tooltip waits on a Stimulus tooltip controller, and callers pass a native `title` instead
 
-The `x-tooltip` block and its coupled disabled-with-tooltip behaviour (an anchor gains `tabindex="0"`, and `href`, `x-on:` and `wire:click` are filtered off a disabled control that has a tooltip) need a tooltip controller the port does not have.
+The `x-tooltip` block and its coupled disabled-with-tooltip behavior (an anchor gains `tabindex="0"`, and `href`, `x-on:` and `wire:click` are filtered off a disabled control that has a tooltip) need a tooltip controller the port does not have.
 Callers render a tooltip as a native `title` attribute instead: actions' trigger templates (for example [`Action/IconButton.html.twig`](../../../packages/actions/templates/partials/Action/IconButton.html.twig)) spread `{title: component.getTooltip}` onto the primitive.
 Because the primitive takes no `tooltip`, Filament's `$disabled && blank($tooltip)` reduces to `$disabled`, which is what the template assumes, and the stylesheets apply `pointer-events-none` to every disabled control where Filament's exempt one carrying `[x-tooltip]`.
 

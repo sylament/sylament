@@ -26,7 +26,7 @@ The entries below record the shapes it settled: the [resolution order](#a-dotted
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [The `query()` lane — `query()` / `getQuery()` / `modifyQueryUsing()` / `applyQueryScopes()` / `getQueryEntityManager()`](../../../packages/tables/src/Table/Concerns/HasQuery.php) | [`Table\Concerns\HasQuery`](../../../vendor/filament/tables/src/Table/Concerns/HasQuery.php) | done | — | [semantics](#every-read-clones-a-memoised-base-query) |
+| [The `query()` lane — `query()` / `getQuery()` / `modifyQueryUsing()` / `applyQueryScopes()` / `getQueryEntityManager()`](../../../packages/tables/src/Table/Concerns/HasQuery.php) | [`Table\Concerns\HasQuery`](../../../vendor/filament/tables/src/Table/Concerns/HasQuery.php) | done | — | [semantics](#every-read-clones-a-memoized-base-query) |
 | [`hasQuery()`](../../../packages/tables/src/Table/Concerns/HasRecords.php) | [`HasRecords::hasQuery()`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) | done | — | [semantics](#the-query-lane-is-on-exactly-while-no-records-closure-is-set) |
 | [`getRecordClass()`](../../../packages/tables/src/Table/Concerns/HasRecords.php) | [`HasRecords::getModel()`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) | done | — | [rename](../renames.md#renames) · [semantics](#the-record-class-is-read-off-the-base-querys-root-entity) |
 | [The relation-scoped table — `relationship()` / `getRelationship()` / `getRelationshipQuery()` / `isRelationshipBaseQuery()`](../../../packages/tables/src/Table/Concerns/HasQuery.php) | [`Table\Concerns\HasQuery`](../../../vendor/filament/tables/src/Table/Concerns/HasQuery.php) | done | — | [semantics](#the-relationship-query-is-the-base-query-rooted-at-the-target) · [semantics](#the-mappings-order-is-the-relation-scoped-tables-default-sort) |
@@ -48,15 +48,15 @@ So the predicate asks the escape hatch, not the default.
 The corollary is that "on the query lane" does not mean "has a query": a bare `Table` answers `true` and `getQuery()` answers `null`.
 Anything assembling a query has to handle that null itself, and cannot read `hasQuery()` as a guarantee.
 
-### Every read clones a memoised base query
+### Every read clones a memoized base query
 
 `getQuery()` never hands out the stored builder.
-It resolves the *base* query once — `getBaseQuery()` memoises into `$cachedBaseQuery`, so a `query(Closure)` declaration that yields a builder is evaluated on the first read and not again — then returns `applyQueryScopes(clone $baseQuery, …)`, a fresh clone per read.
+It resolves the *base* query once — `getBaseQuery()` memoizes into `$cachedBaseQuery`, so a `query(Closure)` declaration that yields a builder is evaluated on the first read and not again — then returns `applyQueryScopes(clone $baseQuery, …)`, a fresh clone per read.
 A caller may therefore mutate what it gets back (paginate it, sort it, add a `where`) without the next reader seeing any of it, and `modifyQueryUsing()` scopes run against that private copy rather than accumulating on a shared one.
 
 Both halves are load-bearing and neither is obvious from the signature.
 Doctrine's `QueryBuilder::__clone()` deep-clones the DQL parts and the parameter collection, so the clone is genuinely independent — but the builder is mutable and every `->andWhere()` returns `$this`, so without the clone a single `getQuery()` call site would permanently narrow the table.
-And without the memoisation a closure declaration would be re-run per read: the record class, the paginator's count query and the page query are three reads of the same table, and a closure doing real work — a repository call, an ACL scope — would run three times.
+And without the memoization a closure declaration would be re-run per read: the record class, the paginator's count query and the page query are three reads of the same table, and a closure doing real work — a repository call, an ACL scope — would run three times.
 `query()` resets both the base cache and the record-class cache, so a re-declared query re-evaluates.
 
 The memo holds a builder and never a `null`, so a declaration evaluating to null — no `query()` at all, or a closure that returns one — is re-evaluated on every read.
@@ -64,8 +64,8 @@ It is a branch rather than a `??=` because the read has a second job: it records
 That is exactly the case the value-plus-flag pair [`getRecordClass()` keeps](#the-record-class-is-read-off-the-base-querys-root-entity) exists to cover on its side, and it is deliberately not kept here, because the null means *this table has no query*: every reader branches on it at once and none of them re-enters this getter, so the repeat costs one closure call rather than a getter per row.
 The shape to know about is a closure doing real work before returning null — it pays that call per read.
 
-Filament clones too (`$query->clone()`) but memoises nothing: its `getQuery()` calls `$this->evaluate($this->query)` on every read, and `getModel()` keeps a cache of its own.
-The port memoises one level lower, which subsumes that cache and covers the other readers with it.
+Filament clones too (`$query->clone()`) but memoizes nothing: its `getQuery()` calls `$this->evaluate($this->query)` on every read, and `getModel()` keeps a cache of its own.
+The port memoizes one level lower, which subsumes that cache and covers the other readers with it.
 
 Two members carry the rest of the lane.
 `applyQueryScopes()` is public and takes the builder to scope, so a caller that built its own query — a count query, a relation-scoped one — can put the table's scopes on it; scopes run in registration order, and one returning nothing (a `void` closure mutating in place) leaves the query it was handed, which is what makes both closure shapes valid.
@@ -94,8 +94,8 @@ It is also Filament's own precedence, arrived at differently: their `hasRelation
 The result is a `ResolvedRelationPath` — a list of hops and the field remainder — with **zero** hops for the embeddable case (rendered `{rootAlias}.{fieldPath}`) and one or more for a real relation path.
 
 A path that runs out of segments standing **on** an association — `sortable(['artist'])`, where `artist` is the relation itself and no field follows — is the one resolution the two entry points answer differently, and the split is deliberate.
-`analyseQueryPath()` **throws**, naming the missing field segment, because sorting or searching *by an entity* is undefined and a silent no-op there would read as a broken sort.
-`tryAnalyseQueryPath()` returns null, and eager loading uses that one: a column named after an association is a perfectly good display column (the cell renders the entity, or a `formatStateUsing()` closure turns it into something), so the fetch-join arm has no business refusing what the render will happily do.
+`analyzeQueryPath()` **throws**, naming the missing field segment, because sorting or searching *by an entity* is undefined and a silent no-op there would read as a broken sort.
+`tryAnalyzeQueryPath()` returns null, and eager loading uses that one: a column named after an association is a perfectly good display column (the cell renders the entity, or a `formatStateUsing()` closure turns it into something), so the fetch-join arm has no business refusing what the render will happily do.
 The failure contract is therefore **strict on the query seams and lenient on the display seam**, drawn at exactly one call site rather than at a `catch`.
 
 ### A relation search is a correlated `EXISTS` at every cardinality
@@ -152,7 +152,7 @@ Everything downstream picks the lane up with no change of its own, which is the 
 `getRecordClass()` reads the first root entity and the root is the **target**, always — the many-to-many arm narrows by a subselect over the owner's own association rather than by joining back through an inverse side, and the one-to-many arm narrows by the target's `mappedBy` field — so the record class is `Genre` for `Song.genres`, `getQueryEntityManager()` answers the reader's manager, columns resolve their paths from the target, and search, sort, pagination, the aggregate batch and the selection lane compose over the constraint instead of around it.
 `getTableRecord($key)` is scoped for free and no ownership check exists anywhere: the constraint lives in the base query, which record resolution narrows *further* by key, so a key outside the owner's collection resolves to `null` — which is also what makes a smuggled key harmless on the two by-key bulk arms.
 
-The relationship closure is evaluated **once** per table instance and memoised behind a `hasCachedRelationship` flag, because it usually resolves the owner and that is a database read; `relationship()` resets that memo along with the base query and the record-class memo, so re-declaring the lane re-reads it.
+The relationship closure is evaluated **once** per table instance and memoized behind a `hasCachedRelationship` flag, because it usually resolves the owner and that is a database read; `relationship()` resets that memo along with the base query and the record-class memo, so re-declaring the lane re-reads it.
 A closure answering `null` leaves the table with no base query at all, and that is not a quieter empty state: `hasQuery()` is still true — no `records()` closure is set — so the render reaches the three-lane refusal, `Table [...] must have [records()], [query()] or [relationship()]`.
 A host whose owner may be missing therefore declares a `records()` fallback of its own (`->records(fn (): array => [])`) rather than relying on the relationship closure answering `null`.
 
@@ -187,7 +187,7 @@ The search subselect keeps [one projected column](#a-relation-search-is-a-correl
 
 Paging is the third mechanism that correlates by identifier, and it is not here: a query joining a collection cannot be windowed by rows at all, so a keyed root takes [a two-step read of its own](host-can-paginate-records.md#a-keyed-root-that-joins-a-collection-pages-in-two-statements-because-doctrines-walkers-key-by-one-column).
 On the schemas side, `relationship()` lists a composite **target** as readily as a composite root: its many-to-many arm is a correlated `EXISTS` built on the same predicate builder, per identifier field ([relationship.md](../schemas/relationship.md#the-relationship-query-is-rooted-at-the-target-and-needs-no-inverse-mapping)).
-A composite **owner** of either arm is handled by the same mechanism rather than a second one: both arms narrow to such an owner through a correlated `EXISTS` over the owner's **own** collection, so a relation-scoped table rooted at a scalar-pair, derived-identity or join-entity owner lists, keys, selects, sorts, searches, aggregates, summarises, groups and pages exactly as one rooted at a single-`id` owner does, and the builder this lane is handed still carries one root, no join and no extra alias ([the owner route](../schemas/relationship.md#an-owner-of-any-width-is-scoped-through-its-own-collection-rather-than-through-a-mapped-by-path)).
+A composite **owner** of either arm is handled by the same mechanism rather than a second one: both arms narrow to such an owner through a correlated `EXISTS` over the owner's **own** collection, so a relation-scoped table rooted at a scalar-pair, derived-identity or join-entity owner lists, keys, selects, sorts, searches, aggregates, summarizes, groups and pages exactly as one rooted at a single-`id` owner does, and the builder this lane is handed still carries one root, no join and no extra alias ([the owner route](../schemas/relationship.md#an-owner-of-any-width-is-scoped-through-its-own-collection-rather-than-through-a-mapped-by-path)).
 Two costs ride with it, and both are the reader's rather than this lane's: the subselect reaches the target **through** the owner's table, which [PostgreSQL does not flatten](../schemas/relationship.md#the-owner-scope-joins-through-the-owners-table-and-pays-a-self-join-postgresql-does-not-remove), and a **chained** derived-identity owner's one-to-many is Doctrine's own refusal to hydrate the child at all.
 One asymmetry rides along and is deliberate: `getAllSelectableTableRecordKeys()` plucks off the **filtered** query, which carries no ordering at all, so a select-all over a relation-scoped table enumerates keys in whatever order the database returns them while the rows render in the mapping's `#[OrderBy]` order.
 The selection is a set and is read as one; no assertion on it may depend on the rendered order, or on the order one platform happens to give.
@@ -241,7 +241,7 @@ Three consequences worth knowing:
   A false positive — the token is a field or a parameter name rather than an alias — costs one `_2` suffix and nothing else.
 
 A **to-many** hop anywhere in the chain is refused with a `LogicException` naming both ways out (`sortable(query:)`, or an aggregate column).
-That is Filament's own behaviour, not a limitation of this port: their `RelationshipOrderer::validateRelationshipType()` throws an `InvalidArgumentException` for anything that is not `BelongsTo`, `HasOne`, `MorphOne`, `BelongsToThrough` or `HasOneThrough`.
+That is Filament's own behavior, not a limitation of this port: their `RelationshipOrderer::validateRelationshipType()` throws an `InvalidArgumentException` for anything that is not `BelongsTo`, `HasOne`, `MorphOne`, `BelongsToThrough` or `HasOneThrough`.
 Ours is a `LogicException` for consistency with the lane's other refusals, and it fires **before** anything is joined, so a refused sort leaves the query untouched.
 
 ### An aggregate is a batched side query and a HIDDEN subselect, never a select on the page query
@@ -261,7 +261,7 @@ A scope calling `select()` replaces the key projection, and that one refuses lou
 
 A third contract: the batch is **chunked**.
 The scope closure runs once on the pristine builder, and each chunk of [`IdentifierConstraint::chunk()`](../schemas/record-key-contract.md#the-chunk-rule) narrows a **clone** of it under the one parameter base — a copy because a second predicate ANDed onto the first answers nothing, and one base because a base carrying a chunk index of its own is refused.
-The per-chunk maps merge with `+` rather than `array_merge()`, which would renumber the integer array key a numeric record key becomes, handing every cell its neighbour's figure.
+The per-chunk maps merge with `+` rather than `array_merge()`, which would renumber the integer array key a numeric record key becomes, handing every cell its neighbor's figure.
 A single-identifier page of at most two thousand keys is one chunk, so it is one statement.
 
 **Sorting** cannot use the store, since the database has to do the ordering, so it takes a third shape: the same aggregate as a correlated subselect added to the sorted clone `AS HIDDEN sy_agg{n}`, with `addOrderBy()` naming that alias.

@@ -97,7 +97,7 @@ Both default to the same string for every native variant, which is why the disti
 
 ### The wire format uses a space and the browser answers with a `T`
 
-`getInternalFormat()` returns `'Y-m-d H:i:s'`, with a space, while the browser normalises a `datetime-local` value to `2026-08-18T14:30`, with a `T` and often without the seconds.
+`getInternalFormat()` returns `'Y-m-d H:i:s'`, with a space, while the browser normalizes a `datetime-local` value to `2026-08-18T14:30`, with a `T` and often without the seconds.
 So the string the server renders into `value` and the string the client sends back are different spellings of the same instant, on every request.
 This is Filament's format verbatim, and it works for the same reason it works there: the cast's parse is [strict first and lenient second](../schemas/date-time-state-cast.md), so the `T` form and the dropped seconds both land on the lenient arm rather than on the `null` a failed parse would produce.
 Do not "fix" the format to `Y-m-d\TH:i`: the round trip is designed around the lenient arm, and a stricter format would only move which of the two spellings needs it.
@@ -135,7 +135,7 @@ Filament raises there too: `getDateLimitForInput()` reads `Carbon::parse($date)`
 Swallowing the parse failure to a `null` would render no `min` attribute while the constraint half is silent too (below), so a typo in a bound would produce a picker with no bound, no error and no log entry.
 
 The constraint half stays silent whatever the bound: `minDate()` registers an `afterOrEqual()` boundary, whose builder tests the string with `strtotime()` and routes anything it cannot read to [the field-name arm](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings), which resolves nothing and [drops the constraint](date-comparison.md#a-blank-sibling-skips-the-comparison-where-laravels-verdict-depends-on-the-operator).
-That skip is the designed behaviour for a sibling reference and is not narrowed here, so the attribute path is where a bad literal surfaces, and the skip is reachable only through validation without a render.
+That skip is the designed behavior for a sibling reference and is not narrowed here, so the attribute path is where a bad literal surfaces, and the skip is reachable only through validation without a render.
 
 ### A time-only control compares clocks, whatever the bound's date
 

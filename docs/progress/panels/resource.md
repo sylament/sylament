@@ -34,7 +34,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | `$label` / `getLabel()` / `$pluralLabel` / `getPluralLabel()` (deprecated) | [`HasLabels.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php) | skipped | — | [diverges](#the-deprecated-label-pair-is-not-ported) |
 | `$hasTitleCaseModelLabel` / `titleCaseModelLabel()` / `hasTitleCaseModelLabel()` | [`HasLabels.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php) | todo | — | [detail](#the-title-case-toggle-is-unported-so-a-record-label-always-title-cases) |
 | [`$recordTitleAttribute` / `getRecordTitleAttribute()` / `hasRecordTitle()` / `getRecordTitle()`](../../../packages/panels/src/Resources/Resource.php) | [`HasLabels.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasLabels.php) | done | — | [diverges](#getrecordtitle-returns-a-plain-string) |
-| [`$slug` / `getSlug()`](../../../packages/panels/src/Resources/Resource.php) | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | done | — | [diverges](#the-slug-has-no-namespace-path-arm) · [diverges](#nothing-is-memoised-in-a-static) |
+| [`$slug` / `getSlug()`](../../../packages/panels/src/Resources/Resource.php) | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | done | — | [diverges](#the-slug-has-no-namespace-path-arm) · [diverges](#nothing-is-memoized-in-a-static) |
 | [`getPages()` / `hasPage()`](../../../packages/panels/src/Resources/Resource.php) | [`HasPages.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasPages.php) | done | — | [diverges](#resource-keeps-its-ported-concerns-in-one-class-body) |
 | [`getRecordQuery()`](../../../packages/panels/src/Resources/Resource.php) | `Resource.php` `getEloquentQuery()` | done | — | [renames.md](../renames.md#renames) · [diverges](#a-record-is-resolved-through-the-resources-own-query) · [semantics](#the-entity-manager-is-the-one-that-maps-the-record-class) |
 | `getRecordRouteBindingEloquentQuery()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | skipped | — | [renames.md](../renames.md#renames) |
@@ -46,7 +46,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | [`getUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) · [diverges](#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
 | [`getPanel()`](../../../packages/panels/src/Resources/Resource.php) | `Filament::getCurrentOrDefaultPanel()` through the facade | done | — | [semantics](#getpanel-answers-the-current-panel-else-the-default-one) |
 | [`getIndexUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [semantics](#a-parentless-resource-with-no-index-page-throws-from-its-first-breadcrumb) · [nested-resources.md](nested-resources.md#the-parent-arms-carry-no-relation-parameter) |
-| [`getNavigationItems(Panel)`](../../../packages/panels/src/Resources/Resource.php) with the label, icon, active-icon, group, sort, badge and badge-colour getters and `shouldRegisterNavigation()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | done | — | [diverges](#active-state-is-a-route-name-prefix-match) · [diverges](#a-resources-navigation-getters-return-messages-and-its-labels-stay-strings) · [panel.md](panel.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
+| [`getNavigationItems(Panel)`](../../../packages/panels/src/Resources/Resource.php) with the label, icon, active-icon, group, sort, badge and badge-color getters and `shouldRegisterNavigation()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | done | — | [diverges](#active-state-is-a-route-name-prefix-match) · [diverges](#a-resources-navigation-getters-return-messages-and-its-labels-stay-strings) · [panel.md](panel.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | `getNavigationItemActiveRoutePattern()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | skipped | — | [diverges](#active-state-is-a-route-name-prefix-match) |
 | `registerNavigationItems()` | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | skipped | — | [panel.md](panel.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) |
 | [The static setters `navigationGroup()` / `navigationParentItem()` / `navigationIcon()` / `navigationLabel()` / `navigationSort()`](../../../packages/panels/src/Resources/Resource.php) | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) | done | — | [semantics](#a-navigation-setter-is-static-and-writes-the-statics-the-instance-getters-read) · [diverges](page.md#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) · [panel.md](panel.md#a-page-or-resource-you-do-not-own-is-tweaked-by-its-setters-the-builder-or-a-decorator) |
@@ -92,7 +92,7 @@ It reads the panels, so a provider's `panel()` or a plugin's `register()` callin
 
 Every resource page heads its trail with the resource's `getIndexUrl()` ([the trail](resource-pages.md)), and `getIndexUrl()` throws Filament's verbatim `LogicException` — *The resource [X] does not have an [index] page. Define [getIndexUrl()] for alternative routing.* — when the resource has no `index` page and no parent arm answers.
 So such a resource throws the moment any of its pages renders, where its only other symptom is contributing no navigation item.
-That is Filament's behaviour too: its trail reaches the same throw through `getResourceUrl()` → `getUrl(null)` → `getIndexUrl()` ([`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php)).
+That is Filament's behavior too: its trail reaches the same throw through `getResourceUrl()` → `getUrl(null)` → `getIndexUrl()` ([`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php)).
 A **nested** resource's index is its parent's page, so `getIndexUrl()` answers from [the parent arms](nested-resources.md#the-parent-arms-carry-no-relation-parameter) before it tests `hasPage('index')`, and a nested resource registering only `create` and `edit` never reaches the throw.
 
 ### The modifier may answer with a different query, and refuses anything else
@@ -126,7 +126,7 @@ An application replaces a resource everywhere by decorating its service id, `#[A
 The slug derives from the class name unless `$slug` is declared, so a decorator that declares none would move every route, route name and URL of the resource to a slug of its own name, silently, since every reader agrees on it.
 `ResourcePass` refuses such a decorator while the container compiles, naming the slug to declare: it reads `getSlug()` off an instance of the decorator and of the original built without their constructors, because the slug is an instance method no compiler pass otherwise reaches, and refuses only when the two differ while the decorator's `$slug` is blank and neither class overrides `getSlug()`, since an override may read a service such an instance lacks.
 A decorator that declares a `$slug` or overrides `getSlug()` moves the resource on purpose, and keeps the slug it names; one that extends `Resource` rather than the original is checked like a subclass, since the registry answers it all the same.
-A [page decorator](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) is refused for any slug that differs, because the panel routes a page by the class `pages()` names, so a page decorator's own slug would name a route that does not exist.
+A [page decorator](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) is refused for any slug that differs, because the panel routes a page by the class `pages()` names, so a page decorator's own slug would name a route that does not exist.
 
 ## Divergences
 
@@ -170,7 +170,7 @@ A page's [static getters follow the same split](page.md#a-static-getter-returns-
 
 The slug and the plural record label pluralize through support's [`plural()`](../support/helpers.md#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded), which takes the last of `EnglishInflector`'s candidates and has no locale gate, so `StatusResource` slugs to `statuses` and a `Person` record's plural label is `people`.
 The two inflectors are different engines and their candidate sets diverge for exotic nouns; `$slug` and `$pluralRecordLabel` are the overrides when one does.
-A record label a user translates is not pluralised for them: `getPluralRecordLabel()` is the override that supplies the plural, because `plural()` inflects English only.
+A record label a user translates is not pluralized for them: `getPluralRecordLabel()` is the override that supplies the plural, because `plural()` inflects English only.
 Symfony's inflector also pluralizes an already-plural word (`Articles` → `Articless`), so a resource class whose basename is already plural and does not end with `Resource` needs an explicit `$slug`.
 
 ### The route base name is composed in one place
@@ -180,7 +180,7 @@ Ours composes `$panel->generateRouteName('resources.' . …)` once, in `getRoute
 So `routes()`, `registerRoutes()`, `getRelativeRouteName()` and `getRoutePrefix()` have no member: the loader builds every resource route from `getRouteBaseName()`, `getSlug()` and `getPages()`, because a Symfony loader returns a route collection rather than registering into an ambient router.
 The `Panel $panel` parameter is explicit rather than defaulted from a facade, matching [`Page::getRouteName()`](page.md#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade).
 
-### Nothing is memoised in a static
+### Nothing is memoized in a static
 
 Filament caches two pure derivations in `protected static` arrays keyed by class-string, `HasRoutes::$cachedDefaultSlugs` and `Resources\Pages\Page::$cachedResourcePageNames`.
 Under a long-lived worker (FrankenPHP, Swoole, RoadRunner) such an array lives for the worker's whole life, which is safe only because the derivations are deterministic.
@@ -191,7 +191,7 @@ The port keeps no such state: every derivation recomputes, which keeps the [work
 `resolveRecordRouteBinding()` clones `getRecordQuery()` and adds the identifier constraint, rather than calling `EntityManager::find()`.
 This is the security property Filament's `getEloquentQuery()` comment describes: a resource that scopes its base query to the current user's rows must yield a **404** for a row outside that scope, not the row.
 Going through `find()` would bypass the scope and leak by primary key, invisibly: the list page would look correctly filtered while the edit URL served anything.
-The clone is there for the override: the shipped `getRecordQuery()` mints a fresh builder every call, but a subclass may return a memoised one, and adding a `WHERE` to a builder the list page also reads would poison it.
+The clone is there for the override: the shipped `getRecordQuery()` mints a fresh builder every call, but a subclass may return a memoized one, and adding a `WHERE` to a builder the list page also reads would poison it.
 Under a parent every nested read starts from the same clone and only narrows it ([the composition](nested-resources.md#the-parent-scope-is-the-readers-narrowing-of-the-resources-own-query-not-a-predicate-we-write)), so an override hides its rows on every nested page at every depth.
 
 The root alias is read off the builder (`getRootAliases()[0]`, a `LogicException` when there is none), so an override naming its own alias still works, and the predicate is [`IdentifierConstraint::equals()`](../schemas/record-key-contract.md#the-operations-and-their-dql), so an identifier of any width narrows the same query in the same place.
@@ -224,7 +224,7 @@ A record title is text: an override may only narrow the `string` return type, so
 The fallback follows Filament: the un-title-cased `getRecordLabel()`, not `getTitleCaseRecordLabel()`.
 
 The read needs a `catch` Filament does not: `$record?->getAttribute($attr)` answers `null` for an attribute an Eloquent model does not have, while schemas' `PropertyAccessor::getFromRecord()` propagates Symfony's `AccessException` for a property with no accessor or an uninitialized one.
-Catching it and falling back to the label reproduces Filament's behaviour, so a mis-declared `$recordTitleAttribute` degrades to the label rather than fataling a list page.
+Catching it and falling back to the label reproduces Filament's behavior, so a mis-declared `$recordTitleAttribute` degrades to the label rather than fataling a list page.
 It is the only swallowed exception on the class; `getRecordRouteKey()` lets the same failure through, because a route key that cannot be read is a broken URL, not a cosmetic default.
 
 The value is tested where Filament tests only an enum: a `Stringable` is cast, a `Markup` to its markup ([table.md](../tables/table.md#a-markup-record-title-reaches-its-readers-as-its-markup)), anything else non-scalar becomes `null`, a scalar is cast to a string, and a result that is not `filled()` falls back to the label.
@@ -278,5 +278,5 @@ Revisit when the authorization cluster lands, since that is what would push the 
 
 ### The deprecated label pair is not ported
 
-Filament's `$label` / `getLabel()` and `$pluralLabel` / `getPluralLabel()` are `@deprecated` in favour of `getModelLabel()` and `getPluralModelLabel()`, which are `getRecordLabel()` and `getPluralRecordLabel()` here ([renames.md](../renames.md#the-model-vocabulary-collapses-onto-record)).
+Filament's `$label` / `getLabel()` and `$pluralLabel` / `getPluralLabel()` are `@deprecated` in favor of `getModelLabel()` and `getPluralModelLabel()`, which are `getRecordLabel()` and `getPluralRecordLabel()` here ([renames.md](../renames.md#the-model-vocabulary-collapses-onto-record)).
 The replacements read `$recordLabel` and `$pluralRecordLabel`, so a migrating resource renames the static.

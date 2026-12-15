@@ -8,7 +8,7 @@ owns:
 # HasDescriptions (forms)
 
 `Sylament\Forms\Components\Concerns\HasDescriptions` — the per-option description map: the secondary line of text an option carries beneath its label, configured as a literal array keyed by option value, as a closure, or derived from the field's [enum](has-enum.md) through support's [`HasDescription`](../../../packages/support/src/Contracts/HasDescription.php) contract.
-The map is memoised per field instance, and `descriptions()` is what clears it.
+The map is memoized per field instance, and `descriptions()` is what clears it.
 A description given as a message is translated when the map is built, so the memo holds the text of the locale that built it, which is the request's.
 
 Two fields compose it, `Radio` and `CheckboxList` — `ToggleButtons` does not, in Filament or here, since a button's extra text is its tooltip.
@@ -30,9 +30,9 @@ The enum fallback filters on [`filled()`](../support/helpers.md): a case whose `
 `hasDescription()` is `array_key_exists()` over that map, so it answers `false` for such a case and the render site emits no description element at all, instead of an empty one.
 A description that is a message is translated before the test ([contracts](../support/contracts.md#text-a-contract-answers-may-be-a-message-which-its-reader-translates)), so `filled()` reads the text, where the message object itself would always count as filled.
 
-This is Filament's behaviour, and it is the one asymmetry among the enum-backed map concerns: `HasColors` and `HasIcons` add **every** case, including the ones answering `null`, so their maps carry null values and their `getColor()` / `getIcon()` lookups lean on `?? null` instead.
+This is Filament's behavior, and it is the one asymmetry among the enum-backed map concerns: `HasColors` and `HasIcons` add **every** case, including the ones answering `null`, so their maps carry null values and their `getColor()` / `getIcon()` lookups lean on `?? null` instead.
 Only descriptions filter.
-The asymmetry is inherited deliberately — the two lookups have different questions to answer, since a null colour still means "this option is styled by the default" while a null description means "this option has nothing to say" — and the colours/icons half is written up with its consumer in [`toggle-buttons.md`](toggle-buttons.md).
+The asymmetry is inherited deliberately — the two lookups have different questions to answer, since a null color still means "this option is styled by the default" while a null description means "this option has nothing to say" — and the colors/icons half is written up with its consumer in [`toggle-buttons.md`](toggle-buttons.md).
 
 Note that the filter is on the **enum-derived** map only.
 A literal `descriptions()` array is stored as given, so an author who writes `['draft' => '']` gets a key that `hasDescription()` answers `true` for.

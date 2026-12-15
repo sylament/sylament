@@ -40,4 +40,4 @@ A record-class-first precedence would be the other half-wrong (a query-lane tabl
 Filament's `DB::beginTransaction()` always opens on the default connection, because an Eloquent model's own connection is not consulted.
 A Doctrine class may belong to a manager other than the default, so a write inside a transaction on the default connection would not be covered by it.
 [`getDatabaseTransactionConnection()`](../../../packages/actions/src/Concerns/CanUseDatabaseTransactions.php) therefore resolves in this order: the table's query manager, else the manager [`RecordManager::find()`](../schemas/association-reader.md#the-lookup-answers-the-manager-that-maps-a-class-or-none) answers for `getRecordClass()`, else the default manager.
-An action with no record class, or one no manager maps (a DTO), keeps the default connection, which is Filament's behaviour.
+An action with no record class, or one no manager maps (a DTO), keeps the default connection, which is Filament's behavior.

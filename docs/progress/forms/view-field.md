@@ -88,4 +88,4 @@ public function getTemplate(): string
 
 The return type narrows to `string`, so a caller does not null-check what cannot be null.
 `static::class` names the subclass, so a user's own `ViewField` descendant reports itself rather than this class.
-The behaviour a consumer sees is Filament's — a loud failure naming the class and the fix — reached from the opposite direction, and the alternative was a field that renders as an empty string with no error anywhere, which is the failure mode the house rule against silent fallbacks exists to prevent.
+The behavior a consumer sees is Filament's — a loud failure naming the class and the fix — reached from the opposite direction, and the alternative was a field that renders as an empty string with no error anywhere, which is the failure mode the house rule against silent fallbacks exists to prevent.

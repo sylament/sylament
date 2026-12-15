@@ -23,7 +23,7 @@ It is a **record filter**, not a layout: the tabs hold no components, only a que
 | --- | --- | --- | --- | --- |
 | [`$activeTab`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) and its `modifyActiveTabProp()` modifier | [`HasTabs::$activeTab`](../../../vendor/filament/filament/src/Resources/Concerns/HasTabs.php) and the `#[Url(as: 'tab')]` redeclaration on the pages | done | — | [diverges](#the-url-binding-moves-off-the-page-and-onto-the-props-modifier) |
 | [`getTabs()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | `HasTabs::getTabs()` | done | — | [diverges](#tab-keys-are-strings-where-filaments-may-be-integers) · [translations.md](../translations.md#gettabs-and-getsteps-mean-something-else-on-filaments-page-tier) |
-| [`getCachedTabs()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | `HasTabs::getCachedTabs()` | done | — | [semantics](#the-cache-is-nullable-because-a-typed-uninitialised-property-cannot-be-asked) |
+| [`getCachedTabs()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | `HasTabs::getCachedTabs()` | done | — | [semantics](#the-cache-is-nullable-because-a-typed-uninitialized-property-cannot-be-asked) |
 | [`getDefaultActiveTab()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | `HasTabs::getDefaultActiveTab()` | done | — | [diverges](#tab-keys-are-strings-where-filaments-may-be-integers) |
 | [`loadDefaultActiveTab()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php), a `#[PostMount(priority: 30)]` hook | `HasTabs::loadDefaultActiveTab()`, called from each host's `mount()` | done | — | [diverges](#the-default-loads-from-a-post-mount-hook-and-again-at-render) |
 | [`generateTabLabel()`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | `HasTabs::generateTabLabel()` | done | — | [semantics](#the-label-generator-is-two-replaces-because-symfonystring-takes-one-needle) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
@@ -42,15 +42,15 @@ Tables ships both members ([`HasColumnManager`](../../../packages/tables/src/Con
 
 ## Semantics
 
-### The cache is nullable because a typed uninitialised property cannot be asked
+### The cache is nullable because a typed uninitialized property cannot be asked
 
-Filament declares `protected array $cachedTabs;` with no initialiser and reads it through `??=`, which is legal — `??` and `??=` use `isset()` semantics and do not throw on an uninitialised typed property.
+Filament declares `protected array $cachedTabs;` with no initializer and reads it through `??=`, which is legal — `??` and `??=` use `isset()` semantics and do not throw on an uninitialized typed property.
 The port declares `protected ?array $cachedTabs = null` and branches on `!== null` instead.
-The behaviour is identical; what changes is that nothing can be surprised by the property.
-An uninitialised typed property throws for any *direct* read — `ReflectionProperty::getValue()`, `var_dump()`, a debugger, a `PropertyAccessor` walk — and this trait is composed onto **live components**, which are reflected over more than an ordinary object is.
+The behavior is identical; what changes is that nothing can be surprised by the property.
+An uninitialized typed property throws for any *direct* read — `ReflectionProperty::getValue()`, `var_dump()`, a debugger, a `PropertyAccessor` walk — and this trait is composed onto **live components**, which are reflected over more than an ordinary object is.
 The explicit null is also the house shape for a memo field (`HasTable`'s `protected ?Table $cachedTable = null` is the same line one package over), so the two reasons agree.
 
-The memoisation itself is load-bearing rather than an optimisation.
+The memoization itself is load-bearing rather than an optimization.
 `getCachedTabs()` **mutates** the tabs it caches — it stamps a generated label onto every tab that declares none — so a second, uncached build would re-run `getTabs()` and hand back objects the strip and the query-scope arm disagree about.
 Filament caches for the same reason.
 
@@ -66,11 +66,11 @@ Both separators are pinned by a test precisely because the two-call form is wher
 All three are Filament's, and the middle one is the load-bearing one: a bookmarked `?tab=drafts` on a listing that has dropped its Drafts tab narrows nothing rather than throwing, so the page serves every record.
 That is a **silent** degradation by design; the loud alternative would 404 a link a user saved months ago.
 
-Here it is a fence rather than the user-visible behaviour, because [the mount hook resets a stale key](#the-default-loads-from-a-post-mount-hook-and-again-at-render) before the query is ever built — the arm answers only for a query assembled ahead of a heal, and for the paths (a `records()` closure, a directly-called scope) that reach it without one.
+Here it is a fence rather than the user-visible behavior, because [the mount hook resets a stale key](#the-default-loads-from-a-post-mount-hook-and-again-at-render) before the query is ever built — the arm answers only for a query assembled ahead of a heal, and for the paths (a `records()` closure, a directly-called scope) that reach it without one.
 Filament, whose mount does not reset, leans on this arm as the whole of its answer.
 
 The third arm is the one that reads oddly.
-A tab's scope normally applies to the single-record lookup too, so a row action cannot reach a record the active tab filtered out; `excludeQueryWhenResolvingRecord()` on a `Tab` turns that off for tabs whose scope is presentational rather than authorisation-shaped.
+A tab's scope normally applies to the single-record lookup too, so a row action cannot reach a record the active tab filtered out; `excludeQueryWhenResolvingRecord()` on a `Tab` turns that off for tabs whose scope is presentational rather than authorization-shaped.
 Both arms are pinned.
 
 ### HasTabs filters nothing by itself
@@ -105,7 +105,7 @@ The port cannot: ux-twig-component's `ComponentFactory::mountFromObject()` assig
 The load is therefore a `#[PostMount(priority: 30)]`, which runs after every property is in place and above the table's own post-mount hooks, so anything they reach reads a resolved tab.
 
 Priority 30 also puts it *below* UX's query-string seeding, which is a listener on the same event at priority 256 — and every listener runs before the first `#[PostMount]` method.
-So a `?tab=` naming a tab the host declares wins here, and the two ways it can fail are both healed rather than honoured.
+So a `?tab=` naming a tab the host declares wins here, and the two ways it can fail are both healed rather than honored.
 An **empty** `?tab=` is the first: the seeding writes `''` over whatever the mount left, `filled()` is false, and the default is loaded on top.
 That much is Filament-identical, reached from the other end — over there `?tab=` seeds before `mount()` runs, and `filled()` rejects the empty string just the same.
 

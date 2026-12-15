@@ -46,7 +46,7 @@ What the makers share with the component makers of forms, tables and schemas, th
 | [`make:sylament-panel [id]`](../../../packages/panels/src/Commands/MakePanelCommand.php) | [`MakePanelCommand.php`](../../../vendor/filament/filament/src/Commands/MakePanelCommand.php) | done | — | [diverges](#make-panel-fails-where-install-skips) |
 | [`make:sylament-theme [panel]`](../../../packages/panels/src/Commands/MakeThemeCommand.php) | [`MakeThemeCommand.php`](../../../vendor/filament/filament/src/Commands/MakeThemeCommand.php) | done | — | [semantics](#the-theme-source-sits-outside-assetmappers-paths-unless-tailwind-bundle-compiles-it) · [diverges](#the-theme-maker-installs-nothing-builds-nothing-and-edits-no-provider) |
 | `HasPanel`, the panel and the location of what a maker writes | [`Concerns/HasPanel.php`](../../../vendor/filament/support/src/Commands/Concerns/HasPanel.php), [`HasResourcesLocation.php`](../../../vendor/filament/support/src/Commands/Concerns/HasResourcesLocation.php) | done | — | [semantics](#the-panel-is-the-argument-the-only-panel-or-the-default-one) |
-| `RecordSchemaGenerator` | [`CanReadModelSchemas.php`](../../../vendor/filament/support/src/Commands/Concerns/CanReadModelSchemas.php) and the model-schema generators of forms, tables and infolists | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) · [diverges](#a-timestamp-field-is-recognised-by-a-wider-name-set-than-filaments-three) |
+| `RecordSchemaGenerator` | [`CanReadModelSchemas.php`](../../../vendor/filament/support/src/Commands/Concerns/CanReadModelSchemas.php) and the model-schema generators of forms, tables and infolists | done | — | [semantics](#generation-reads-the-doctrine-mapping-through-orms-class-metadata) · [diverges](#a-timestamp-field-is-recognized-by-a-wider-name-set-than-filaments-three) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Semantics
@@ -155,7 +155,7 @@ Each is an unknown option, not a silent no-op.
 
 Filament 5 writes `Schemas/PostForm.php` and `Tables/PostsTable.php` and calls them from static `form()` and `table()`; a Sylament resource is a service whose `form()` and `table()` are instance methods, so the only layout is the embedded one and `--embed-schemas`, `--embed-table` and `--not-embedded` do not exist.
 
-### A timestamp field is recognised by a wider name set than Filament's three
+### A timestamp field is recognized by a wider name set than Filament's three
 
 Filament skips `created_at`, `updated_at` and `deleted_at` in a form and hides them by default in a table, matching those three names exactly.
 `RecordSchemaGenerator::isTimestamp()` snake-cases the field name and accepts `created`, `updated` or `deleted`, bare or with an `_at`, `_on`, `_date` or `_time` suffix, so `createdAt`, `updated_on` and `deleted` match too, and only on a field whose mapped type is a date, a date-time or a time.

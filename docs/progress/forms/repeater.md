@@ -109,7 +109,7 @@ One list, two shapes, and the boundary between them is dehydration.
 In the live bag items are keyed by per-request v4 uuids (`symfony/uid`'s `Uuid::v4()`, the `Str::uuid()` idiom translation, a dependency `forms` declares), minted at hydration (`hydrateItems()` re-keys whatever `fill()` read) and by every add/clone — so a structural mutation never renumbers a sibling's state path mid-edit, which is what keeps validation errors, morph anchors and in-flight input attached to the right item.
 Everything that runs before dehydration sees uuid keys: absolute state paths, the constraint collector, the error bag, `getRawState()`.
 `dehydrateItems()` then `array_values()`es the map, so everything after — `getState()`, `getData()`, the record property — sees a positional list, and the uuids never persist.
-Two consequences: the same field shows a *different* absolute path on every mount (never key an assertion or a morph anchor on a literal uuid), and under `Repeater::fake()` (uuid generation disabled, the test idiom) items are positionally keyed end to end, which the record walks survive through their `strval()` normalisations.
+Two consequences: the same field shows a *different* absolute path on every mount (never key an assertion or a morph anchor on a literal uuid), and under `Repeater::fake()` (uuid generation disabled, the test idiom) items are positionally keyed end to end, which the record walks survive through their `strval()` normalizations.
 `fake()` is a `configureUsing()`, so made before or after boot it lasts as long as any other `configureUsing()` does ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)).
 
 ### The item pipeline runs children-first, and before the null-fill pass
@@ -119,7 +119,7 @@ Two orderings are load-bearing, and schemas' root [`HasState`](../schemas/schema
 **Hooks run before `fillStateWithNull()`**: an item's raw value is a scalar in simple mode (`['x', 'y']`), and the null-fill pass writes null at every unset leaf path — `tags.0.value` — which clobbers the scalar the wrap step was about to read, so a record fill would land two empty items.
 **Hooks run children-first**, each descent re-reading `getChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
 Filament reaches both orderings for free — it hydrates recursively and fires each component's hooks at the end of its own descent — where the port fires the hooks in a pass of its own after the hydration walk, so it states the order explicitly.
-Dehydration runs inner-first (a component's `mutateDehydratedState` applies after its children's), which is why a nested repeater positionalises inner-first and the shapes compose.
+Dehydration runs inner-first (a component's `mutateDehydratedState` applies after its children's), which is why a nested repeater positionalizes inner-first and the shapes compose.
 
 ### A defaults fill gives each item its fields' own defaults, under the declared one
 
@@ -144,14 +144,14 @@ It fires exactly once per action, including at a reorder edge where the item map
 ### The blank test judges a repeater by its own value
 
 A `nullWhenBlank()` repeater — and any repeater sitting inside another nullable branch — is judged by `isBlankStateValue()` over its own slice (`blank([])`: an empty list is blank, one item is not, even an all-empty item), **never** by the leaf-enumeration arm the other branches use.
-That is not a shortcut but a correctness requirement: at mapping time the slice has already been positionalised while the declared leaves still carry uuid paths, so enumerating leaves would find every one absent, judge the branch vacuously blank, and null a repeater that has items — silent data loss.
+That is not a shortcut but a correctness requirement: at mapping time the slice has already been positionalized while the declared leaves still carry uuid paths, so enumerating leaves would find every one absent, judge the branch vacuously blank, and null a repeater that has items — silent data loss.
 Judging by value answers the same question in both bags (raw uuid-keyed at validation, positional at mapping), so the [two-bag hazard](../schemas/has-nullable-branch.md#a-nullwhenblank-closure-sees-two-different-bags) does not widen here.
 The default stays Filament's: an untouched empty repeater dehydrates `[]` and writes `[]`; `nullWhenBlank()` is the opt-in that turns that into SQL `NULL` on a nullable `?array` column, and a non-nullable target meets the [existing loud refusal](../schemas/has-nullable-branch.md#a-branch-the-record-cannot-null-is-refused-loudly).
 
 ### An item field derives no requirement from the record
 
 This is the **plain-array** repeater, and it is where the heading holds.
-[Derived requirement](can-be-validated.md#requirement-is-derived-from-the-records-write-side-types) reads the record's write-side type at the field's record path, and at `tags.{uuid}.name` there is nothing to read: the walk stops at `tags` (a plain `array` declares no element type — PHP has none to declare, and [docblock generics are invisible by design](../schemas/record-type-reader.md#docblock-generics-are-invisible-and-that-is-the-point)), `describe()` answers null, and null means [keep the pre-types behaviour](../schemas/record-type-reader.md#a-null-recordtarget-means-no-type-answer-not-no-such-property).
+[Derived requirement](can-be-validated.md#requirement-is-derived-from-the-records-write-side-types) reads the record's write-side type at the field's record path, and at `tags.{uuid}.name` there is nothing to read: the walk stops at `tags` (a plain `array` declares no element type — PHP has none to declare, and [docblock generics are invisible by design](../schemas/record-type-reader.md#docblock-generics-are-invisible-and-that-is-the-point)), `describe()` answers null, and null means [keep the pre-types behavior](../schemas/record-type-reader.md#a-null-recordtarget-means-no-type-answer-not-no-such-property).
 So such item fields are never auto-required and never auto-suppressed — one that must be filled says `required()` out loud, which validates per item through the ordinary collector.
 The repeater itself also derives nothing, by the `isCollection` skip.
 This is acceptance, not a gap to close: teaching `describe()` to see through an item segment would need element types that do not exist in the language.
@@ -233,7 +233,7 @@ The label is the fallback for the gap, not a companion to the button.
 
 A third consequence, narrower and vendor's own, lives in the action body: the positional arm only appends.
 `getAddBetweenAction()` walks the raw state rebuilding it key by key and, when `generateUuid()` answers `null`, inserts with `$items[] = []` — which under integer keys takes the next free index, the one the following iteration overwrites with its own item.
-So a mid-list insert into positionally keyed state loses the new item and `fill()`s the neighbour that took its key; an insert after the last item is unaffected.
+So a mid-list insert into positionally keyed state loses the new item and `fill()`s the neighbor that took its key; an insert after the last item is unaffected.
 The collision is shared with Filament's own `getAddBetweenAction()`, line for line, and it sits off every default path — uuid keying is on unless the null-uuid mode is chosen, whether by [`Repeater::fake()`](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) or by a consumer's own `generateUuidUsing(false)` — so it is recorded here as a vendor-parity edge rather than fixed.
 Hardening it (rebuilding the list positionally, which every dehydrate renumbers anyway) is a known gap, left open.
 
@@ -308,7 +308,7 @@ Filament registers `hydrateItems()` and `dehydrateItems()` in `setUp()` as the f
 The port registers nothing in the slots and overrides `callAfterStateHydrated()`, `mutateDehydratedState()` and `mutatesDehydratedState()` instead, the way Filament's `TextInput::mutateStateForValidation()` carries its own work around the slot, so the slots belong to the application.
 On hydration the application's closure runs first and `hydrateItems()` after it, so a `formatStateUsing()` result is keyed like a record's value.
 On dehydration `dehydrateItems()` runs first, so the application's closure receives the list the record will hold.
-A relationship repeater keeps running `hydrateItems()` and `dehydrateItems()` through the same overrides, and both return before they re-key or positionalise it, as [its identity keys](repeater-relationship.md#a-relationship-repeater-keys-its-items-by-identity-and-diffs-the-collection) require.
+A relationship repeater keeps running `hydrateItems()` and `dehydrateItems()` through the same overrides, and both return before they re-key or positionalize it, as [its identity keys](repeater-relationship.md#a-relationship-repeater-keys-its-items-by-identity-and-diffs-the-collection) require.
 
 ### Object collections stay refused until a relationship supplies the identity
 
@@ -336,10 +336,10 @@ One refusal rides along: a path-bearing component declared *outside* the owner's
 
 Filament has no value-object item mode to diverge from — its answer to object-shaped repeater state is `relationship()`, identity-keyed Eloquent mapping, [the surface this excludes](#object-collections-stay-refused-until-a-relationship-supplies-the-identity) — so `itemsAs()` diverges by existing at all.
 Inside the port it diverges a second time, from the generic state-cast seam: the cast object reuses the `StateCast` contract but is **not** registered into `$stateCasts`, because that seam's four firing points are each wrong for a container and two of them corrupt nested repeaters.
-Get-ward at `getStateToDehydrate()` would construct the outer DTOs while a plain inner repeater's uuid map still sits inside them — the inner's positionalisation runs later, in the mutate pass, whose `setInArray()` would then vivify phantom uuid paths beside the already-built DTO list.
+Get-ward at `getStateToDehydrate()` would construct the outer DTOs while a plain inner repeater's uuid map still sits inside them — the inner's positionalization runs later, in the mutate pass, whose `setInArray()` would then vivify phantom uuid paths beside the already-built DTO list.
 Set-ward anywhere in the hook phase is the mirror image: the hydrated hooks run children-first, so an inner repeater would read through outer items that are still DTOs, meet a non-array mid-path, and the write-back would clobber the DTO wholesale under `setInArray()`'s documented contract.
 
-So the repeater applies the cast itself, at the two item-pipeline boundaries where the directionality is already correct: **set-ward in its `hydrateState()` position** (the hydration walk visits a component before it descends into its child schemas and runs before every hook, so record-read DTOs are deconstructed to arrays — keys preserved — before any inner component or the `hydrateItems()` re-key looks at them), and **get-ward at the tail of `dehydrateItems()`** (the mutate pass runs children-first, so an outer cast constructs from items whose inner repeaters are already positionalised — and already objects, when the inner declares a cast of its own, so nesting composes in both directions).
+So the repeater applies the cast itself, at the two item-pipeline boundaries where the directionality is already correct: **set-ward in its `hydrateState()` position** (the hydration walk visits a component before it descends into its child schemas and runs before every hook, so record-read DTOs are deconstructed to arrays — keys preserved — before any inner component or the `hydrateItems()` re-key looks at them), and **get-ward at the tail of `dehydrateItems()`** (the mutate pass runs children-first, so an outer cast constructs from items whose inner repeaters are already positionalized — and already objects, when the inner declares a cast of its own, so nesting composes in both directions).
 `array_values()` therefore always runs over arrays, and construction always follows it.
 All four nesting quadrants are pinned by tests.
 
@@ -402,9 +402,9 @@ Here it is a configureUsing() on a manager that every reboot replaces ([semantic
 ### The move helpers correct two vendor edge defects
 
 `Sylament\Forms\array_move_before()` / `array_move_after()` port Filament's forms helpers with two edges fixed rather than copied, both proven by probe against the vendor bodies.
-An **unknown key** returns the array unchanged — Filament's after-arm runs `array_search()`'s `false` through `+ 1`, indexing a neighbour that may not exist and corrupting the array with a `key => null` entry under an "Undefined array key" warning.
-And the **neighbour guard** is `=== null` rather than `blank()`, so an empty-string key is a movable neighbour here where Filament aborts the swap — `''` is a legal array key, and refusing to move past it was the helper leaking value semantics into key mechanics.
-Key matching is strict over `strval()`-normalised keys, the same normalisation the record walks use, so a client-sent `'2'` matches a fake-mode integer key without the loose comparison Rector rejects.
+An **unknown key** returns the array unchanged — Filament's after-arm runs `array_search()`'s `false` through `+ 1`, indexing a neighbor that may not exist and corrupting the array with a `key => null` entry under an "Undefined array key" warning.
+And the **neighbor guard** is `=== null` rather than `blank()`, so an empty-string key is a movable neighbor here where Filament aborts the swap — `''` is a legal array key, and refusing to move past it was the helper leaking value semantics into key mechanics.
+Key matching is strict over `strval()`-normalized keys, the same normalization the record walks use, so a client-sent `'2'` matches a fake-mode integer key without the loose comparison Rector rejects.
 
 ### The repeater item owns its collapse state, unlike the Section
 

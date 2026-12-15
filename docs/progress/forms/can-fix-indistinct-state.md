@@ -34,11 +34,11 @@ So a pick takes its values off every sibling holding them and stops there, whate
 Vendor filters a sibling in three steps, in this order: skip `=== false`, skip `blank()`, keep `=== $state`.
 The order is load-bearing upstream because `blank(false)` is `false` here too, so without the first step an unticked sibling would reach the equality test against an unticked subject and be written over.
 
-The port keeps the order, and no test separates the two: the only fields whose state can be `false` are `Checkbox` and `Toggle`, and their non-nullable `BooleanStateCast` normalises a written `null` straight back to `false`, so both orderings leave the same bag.
+The port keeps the order, and no test separates the two: the only fields whose state can be `false` are `Checkbox` and `Toggle`, and their non-nullable `BooleanStateCast` normalizes a written `null` straight back to `false`, so both orderings leave the same bag.
 The step is kept for vendor fidelity and for the day a boolean-valued field ships without that cast.
 
 The hook's opening `blank()` return is unobservable in exactly the same way, and for a plainer reason: every sibling that reaches the equality test is filled, so a blank subject matches none of them, and the array arm intersects against an empty picked list.
-It is a short-circuit, not a behaviour — the test named after it asserts what a reader can actually see, that clearing a value leaves the sibling which held it alone.
+It is a short-circuit, not a behavior — the test named after it asserts what a reader can actually see, that clearing a value leaves the sibling which held it alone.
 
 ### An option value that is not a scalar takes no part in the subtraction
 

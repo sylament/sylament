@@ -96,7 +96,7 @@ A column the user cannot see was never offered by a rendered page, so a name pos
 The gate reads the **column's own** hidden state — the `hidden()` / `visible()` closures [`CanBeHidden`](column.md) evaluates against this host — never a client-supplied column set and never the column manager's applied state.
 A column toggled off through the manager is `isToggledHidden()`, which is a different question and deliberately not asked: the user chose to stop looking at it, which is not the same as being forbidden it.
 Refusing their own writes on the strength of a preference they set for themselves would protect nobody, and [`Column::isToggleable()`](../../../packages/tables/src/Columns/Concerns/CanBeToggled.php) asks `isHidden()` on its way to answering, so a gate that folded the toggle back in would ask itself.
-The rendered set — the one [`Table::getVisibleColumns()`](table.md) memoises — is the intersection of the two, and it is what the partial walks; the gate is not.
+The rendered set — the one [`Table::getVisibleColumns()`](table.md) memoizes — is the intersection of the two, and it is what the partial walks; the gate is not.
 A gate that grows an `|| $column->isToggledHidden()` is a plausible-looking change and the wrong one.
 
 Position is vendor's in both, and the two differ because the cheap check comes first in each.
@@ -124,7 +124,7 @@ A record of the `records()` lane is written through [`RecordManager`](../schemas
 One consequence has no Eloquent counterpart: a `<select>` and a text input post **strings**, and the record's declared PHP type is what receives them.
 Symfony's accessor is compiled without `strict_types`, so a *numeric* string reaches an `int` or `float` property coerced and silent, but any other string raises its `InvalidTypeException` (`Expected argument of type "?int", "string" given`), and an object-typed property (`DateTimeImmutable`, a backed enum) has no coercion to reach at all.
 Neither raise reaches the browser as a 500: the column seeds a `Type` constraint from the record's own declared type, and what no seed can catch the write seam files against the cell — see [the type seed](#a-record-type-the-input-cannot-hold-seeds-a-type-constraint-and-the-write-refuses-the-rest).
-`CanUpdateState` therefore declares `getStateCasts()` — `[]` by default, which is the truth for every control whose values are the record's own — and `updateState()` runs each cast's `get()` over the posted value *after* the blank normalisation and *before* the before-hook and the write, with `getClientState()` running `set()` back in reverse order over the record's own state so the control still speaks the wire vocabulary; a *refused* input is echoed as it was posted, being that vocabulary already.
+`CanUpdateState` therefore declares `getStateCasts()` — `[]` by default, which is the truth for every control whose values are the record's own — and `updateState()` runs each cast's `get()` over the posted value *after* the blank normalization and *before* the before-hook and the write, with `getClientState()` running `set()` back in reverse order over the record's own state so the control still speaks the wire vocabulary; a *refused* input is echoed as it was posted, being that vocabulary already.
 [`SelectColumn`](select-column.md#the-only-state-cast-a-column-carries-is-the-enum-arms) alone overrides it, seeding a schemas `EnumStateCast` for an enum option map over a property not typed `string` or `int`, which is where Filament would have leaned on an Eloquent cast.
 Order is what keeps validation honest: the host validates the **wire** value, so a `Choice` seeded from string option keys still judges the string the browser sent.
 A column over any other object-typed property still takes an `updateStateUsing()` closure to cast.
@@ -136,7 +136,7 @@ The boolean columns are unaffected, because the controller posts a JSON boolean 
 The key half reaches no *shipped* consumer inside the trait: the error bag is keyed by the `$record` argument, and the partial's key comes from the row loop.
 
 After the write the trait invalidates two caches, and they are not equally load-bearing.
-`clearCachedState()` matters: `getState()` memoises per record key, so a hook that read the old state — the natural shape of a `beforeStateUpdated()` comparing old against new — would leave the re-render painting the value the user just replaced.
+`clearCachedState()` matters: `getState()` memoizes per record key, so a hook that read the old state — the natural shape of a `beforeStateUpdated()` comparing old against new — would leave the re-render painting the value the user just replaced.
 `flushCachedTableRecords()` is **defensive**: on the query lane the cached page holds the very entities Doctrine's identity map just mutated, so re-reading them changes nothing, and nothing in a live request resolves the record page *before* the action runs.
 It stays because the host is a public seam — an application calling `getTableRecords()` earlier in the request, or a lane whose records are not identity-mapped, is exactly the case it covers — and because the alternative to a cheap null-assignment is a stale page nobody would think to look for.
 

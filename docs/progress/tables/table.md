@@ -73,7 +73,7 @@ It declares *how* records are reached — a `records()` closure, or a Doctrine `
 | [Morph-stable row and cell keys](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasRecords.php`'s `wire:key` stamps](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php), [`Column.php`'s `wire:key` stamps](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | [diverges](#the-morph-key-is-an-id-attribute-not-wirekey) · [semantics](#the-row-and-cell-morph-keys-disagree-on-record-vs-records) |
 | The pivot surface — `hasPivotRecordKeys()`, `allowDuplicates()` / `allowsDuplicates()`, `selectPivotDataInQuery()` | [`HasRecords`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php), [`Table\Concerns\HasQuery`](../../../vendor/filament/tables/src/Table/Concerns/HasQuery.php) | skipped | — | [diverges](#the-pivot-surface-is-skipped-because-a-doctrine-association-table-with-payload-is-an-entity) |
 | `resolveSelectedRecordsUsing()` / `getResolveSelectedRecordsCallback()` | [`HasRecords`](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) | todo | — | — |
-| [`columns()` / `getColumns()` / `getColumn()` / `getVisibleColumns()` / `flushCachedVisibleColumns()`](../../../packages/tables/src/Table/Concerns/HasColumns.php) | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | in progress | — | [column.md](column.md) · [detail](#columns-takes-columns-only-and-does-not-push) · [semantics](#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again) · [diverges](#columns-refuses-two-columns-of-one-name-where-filaments-keyed-write-keeps-the-last) |
+| [`columns()` / `getColumns()` / `getColumn()` / `getVisibleColumns()` / `flushCachedVisibleColumns()`](../../../packages/tables/src/Table/Concerns/HasColumns.php) | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | in progress | — | [column.md](column.md) · [detail](#columns-takes-columns-only-and-does-not-push) · [semantics](#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again) · [diverges](#columns-refuses-two-columns-of-one-name-where-filaments-keyed-write-keeps-the-last) |
 | Column groups and layouts — `pushColumns()`, `getColumnGroups()` / `getColumnGroup()` / `hasColumnGroups()`, `getColumnsLayout()` / `getCollapsibleColumnsLayout()` / `hasColumnsLayout()` | [`Table\Concerns\HasColumns`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | todo | — | [detail](#columns-takes-columns-only-and-does-not-push) |
 | [`queryStringIdentifier()` / `getQueryStringIdentifier()`](../../../packages/tables/src/Table/Concerns/HasQueryStringIdentifier.php) | [`HasQueryStringIdentifier`](../../../vendor/filament/tables/src/Table/Concerns/HasQueryStringIdentifier.php) | done | — | [has-table.md](has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) |
 | [`recordUrl()` / `openRecordUrlInNewTab()` / `hasCustomRecordUrl()` / `getRecordUrl()` / `shouldOpenRecordUrlInNewTab()` / `extraRecordLinkAttributes()` / `getExtraRecordLinkAttributes()`](../../../packages/tables/src/Table/Concerns/HasRecordUrl.php) | [`HasRecordUrl`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordUrl.php) | in progress | — | [detail](#the-record-link-attribute-setter-registers-a-repeated-array-twice) · [semantics](#the-record-anchor-spreads-its-extra-attributes-first-so-the-derived-pair-wins) · [diverges](#the-record-link-attributes-are-read-once-per-record-where-filament-reads-them-per-cell) |
@@ -189,12 +189,12 @@ Delete this entry when the row lands.
 
 ## Semantics
 
-### The visible set asks each column twice, and is memoised until `columns()` is called again
+### The visible set asks each column twice, and is memoized until `columns()` is called again
 
 `getVisibleColumns()` filters on `isVisible() && !isToggledHidden()`, and the second half reaches `isToggleable()`, which asks `isHidden()` again — so one walk evaluates a column's `visible()` closure **twice**, as Filament's does.
 A closure with a side effect (a counter, a log line, a query) therefore fires twice per walk, which is the reason to keep such closures pure.
 
-The walk itself is memoised on `$cachedVisibleColumns`, because the header, the row loop and the eager-loading pass each read it and the toggle half hops Column → Table → host → the applied column state on every column.
+The walk itself is memoized on `$cachedVisibleColumns`, because the header, the row loop and the eager-loading pass each read it and the toggle half hops Column → Table → host → the applied column state on every column.
 Two things clear it: `flushCachedVisibleColumns()`, the seam a host takes after writing new column state within one request, and `columns()` itself, because re-declaring the columns mid-request is how a reorder lands.
 Nothing else invalidates it — a column mutated in place after the first read keeps its old verdict for the rest of the request.
 
@@ -233,7 +233,7 @@ A second `columns()` call evicts the replaced set's actions through `removeCache
 ### `getRecords()` delegates to the host and fetches nothing
 
 `Table::getRecords()` reads `$this->getLiveComponent()->getTableRecords()`, and that is Filament's shape too, not a stub.
-The `Table` owns the *declaration* (`records()` stores a closure) while the host owns the *resolution*: it evaluates the closure, normalises the result, and caches it for the request.
+The `Table` owns the *declaration* (`records()` stores a closure) while the host owns the *resolution*: it evaluates the closure, normalizes the result, and caches it for the request.
 Reading `getRecords()` as the fetch point and adding caching or evaluation here would duplicate — and diverge from — the host's copy in [`HasTable::getTableRecords()`](has-table.md).
 The direction of the call is the thing to keep: table → host, never the reverse.
 
@@ -313,7 +313,7 @@ Filament's content header (the page checkbox and the sorting selects) and its su
 
 ### The header and the record labels may be messages, translated in the getter
 
-`heading()`, `description()`, `recordLabel()`, `pluralRecordLabel()` and `recordTitle()` take a message, and each getter translates it through the table's translator before anything tests, casts or pluralises it, so `getRecordLabel()` and `getPluralRecordLabel()` still answer plain strings.
+`heading()`, `description()`, `recordLabel()`, `pluralRecordLabel()` and `recordTitle()` take a message, and each getter translates it through the table's translator before anything tests, casts or pluralizes it, so `getRecordLabel()` and `getPluralRecordLabel()` still answer plain strings.
 With no record label and no record class, `getRecordLabel()` answers the translated `table.default_model_label` message.
 `plural()` stays English, so a translated singular `recordLabel()` needs its own `pluralRecordLabel()`: without one, the plural is derived from the translated singular by English rules.
 
@@ -365,7 +365,7 @@ Ours stamps [`sylament--support--sortable`](../support/sortable.md) on the `<tbo
 
 The reason is what a Stimulus controller costs across a morph.
 UX re-renders the table into the same DOM, so an always-mounted control would have to survive idiomorph rewriting the rows underneath it — and SortableJS binds listeners to the child elements it was given.
-It would then need either a `data-live-ignore` island (which would freeze the rows the server is trying to update) or a re-initialisation on every morph, and the reward for either is an instance that can do nothing, because there are no `[data-sortable-item]` children to drag until the mode is on.
+It would then need either a `data-live-ignore` island (which would freeze the rows the server is trying to update) or a re-initialization on every morph, and the reward for either is an instance that can do nothing, because there are no `[data-sortable-item]` children to drag until the mode is on.
 Mounting per mode makes `connect()` and `disconnect()` line up exactly with the window in which dragging is legal, and it is the same reason the poll attribute is dropped rather than ignored while reordering ([the timer is ours](can-be-lazy-loaded.md#the-poll-interval-parses-strictly-and-carries-no-livewire-modifiers)).
 
 The animation duration stays Filament's: it is [support's shared `HasReorderAnimationDuration`](../../../packages/support/src/Components/Concerns/HasReorderAnimationDuration.php), composed by the table's `CanReorderRecords` exactly as Filament's composes its own `Support\Concerns\HasReorderAnimationDuration`.
@@ -429,7 +429,7 @@ In Doctrine an association table carrying payload is an entity of its own rather
 ### The table controller absorbs four jobs Livewire does with attributes
 
 Filament's `filamentTable` Alpine data ([`table.js`](../../../vendor/filament/tables/resources/js/components/table.js)) carries selection, group collapse and the filters-dropdown positioning.
-[`table_controller.ts`](../../../packages/tables/assets/src/controllers/table_controller.ts) (`sylament--tables--table`) carries selection, the grouping half ([grouping.md](grouping.md#collapse-is-keyed-by-title-and-so-is-the-group-break)) and the [reorder announcements](#a-move-is-announced-once-its-own-request-lands-from-a-token-message), leaves the dropdown to support's `Dropdown`, and adds four behaviours that are attributes over there: `wire:poll` for the interval, `x-intersect.once` for the lazy-loaded second request, `x-on:end` for the drag write, and an `x-bind:class` for the selected-row tint.
+[`table_controller.ts`](../../../packages/tables/assets/src/controllers/table_controller.ts) (`sylament--tables--table`) carries selection, the grouping half ([grouping.md](grouping.md#collapse-is-keyed-by-title-and-so-is-the-group-break)) and the [reorder announcements](#a-move-is-announced-once-its-own-request-lands-from-a-token-message), leaves the dropdown to support's `Dropdown`, and adds four behaviors that are attributes over there: `wire:poll` for the interval, `x-intersect.once` for the lazy-loaded second request, `x-on:end` for the drag write, and an `x-bind:class` for the selected-row tint.
 None of those has a UX LiveComponent counterpart that reads a **table** rather than a page, so each lands in the one controller the table already mounts.
 
 The **selected-row tint**: `#repaint()` toggles `sy-selected` on each checkbox's closest `.sy-ta-row`, the same class Filament's Alpine binds, because the server cannot keep it in step once a tick costs no request.
@@ -446,7 +446,7 @@ A new responsibility widens the gate rather than adding a second `data-controlle
 The selection half of [`table_controller.ts`](../../../packages/tables/assets/src/controllers/table_controller.ts) ports Filament's `filamentTable` data ([`table.js`](../../../vendor/filament/tables/resources/js/components/table.js)) line for line, minus the arms the port answers elsewhere: the filters-dropdown positioning (support's `Dropdown` owns that here), the two props no caller sets (`maxSelectableRecords` and the entangled `currentSelectionLivewireProperty`), the `mountAction` wrapper that pushed the three models just before mounting — every tick already pushes them, so there is nothing left to flush — the `scrollToTopOfTable` listener, and the `deselectAllTableRecords` browser event the host broadcasts to clear a selection, which lands as a re-render the repaint reads instead.
 The controller writes selection through `component.set(model, value, false)` and reads it back through `component.getData(model)`, so a tick costs **zero** requests and the next action carries the whole selection — the reason a JS half exists at all, alongside the tri-state header checkbox, whose `indeterminate` is an IDL-only property no markup can carry.
 It re-asserts that state onto the DOM on `connect()` and on the host's `render:finished` hook, because the store — not the server-rendered `checked` attribute — is what wins after the first morph.
-These four divergences are behavioural, and all four are deliberate.
+These four divergences are behavioral, and all four are deliberate.
 
 **The shift-click range excludes the clicked checkbox.**
 Filament's `handleCheckboxClick` pushes every value between the anchor and the clicked box *inclusive*, because there the box's own toggle is an inline Alpine `click` handler that has already run by the time the range is applied.

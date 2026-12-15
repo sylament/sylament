@@ -200,7 +200,7 @@ The `content` block holds the page, as both shipped layouts read it.
 
 ### A page scopes its render hooks to its class
 
-`Page::getRenderHookScopes()` returns `[static::class]`, and for a [decorated page](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) also the class it decorates, so a hook scoped to the class the panel lists renders on the decorator, and one scoped to the decorator itself still does, where Filament's `BasePage` has no decorator and answers its own class alone; a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
+`Page::getRenderHookScopes()` returns `[static::class]`, and for a [decorated page](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) also the class it decorates, so a hook scoped to the class the panel lists renders on the decorator, and one scoped to the decorator itself still does, where Filament's `BasePage` has no decorator and answers its own class alone; a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
 `PageController` reads the page's scopes and passes them to the Document and its layout as `renderHookScopes`, so a hook registered with `scopes: EditPost::class` renders in that page's document and shell and nowhere else, and one scoped to a resource renders on each of its pages.
 
 ### The page chrome renders Filament's page positions with the page's scopes
@@ -298,7 +298,7 @@ UX LiveComponent has no `booted*()`/`cache*()` trait hook to hang that on, so [`
 [`InteractsWithFormActions`](form-actions.md) carries the identical walk for the form row one list over.
 
 `getCachedHeaderActions()` is that walk.
-It memoises into a `?array $cachedHeaderActions`, set to `[]` *before* `getHeaderActions()` is called so a declaration that itself reaches `getAction()` cannot recurse, stamps every `ActionGroup` with `liveComponent($this)` (which propagates to its members) and `cacheAction()`s every plain entry and every `getFlatActions()` member of a group, then keeps and returns the declared list.
+It memoizes into a `?array $cachedHeaderActions`, set to `[]` *before* `getHeaderActions()` is called so a declaration that itself reaches `getAction()` cannot recurse, stamps every `ActionGroup` with `liveComponent($this)` (which propagates to its members) and `cacheAction()`s every plain entry and every `getFlatActions()` member of a group, then keeps and returns the declared list.
 `cacheAction()` does both halves in one call: it stamps `liveComponent($this)` *and* registers the action under its own name.
 
 The two reads are the two directions, and each needs a different half:
@@ -315,7 +315,7 @@ A table **record** action needs none of this either way: `BelongsToLiveComponent
 
 The walk also stamps `dropdownPlacement('bottom-end')` on an `ActionGroup` whose placement is null, Filament's own default, so a bare header group opens under the end of its trigger rather than wherever the component default put it.
 
-The residue is the memoisation's scope.
+The residue is the memoization's scope.
 Filament's cache is per boot and ours is per request object, which is the same thing for a page, but a `getHeaderActions()` that returns a *different* list depending on state read after the first call would be read once and frozen, where Filament would have frozen it at boot instead.
 Both are caches of a declaration, and a declaration that varies mid-request is out of contract in either framework.
 

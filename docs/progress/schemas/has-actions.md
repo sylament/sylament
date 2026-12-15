@@ -35,7 +35,7 @@ Composed onto the base [`Component`](component.md), so every schemas component g
 
 Filament types both [`HasAffixActions`](../../../vendor/filament/schemas/src/Components/Contracts/HasAffixActions.php) getters `@return array<Action>`, which reads as a list; the port declares `@return array<string, Action>`.
 The splice is a spread (`[...$this->cachedActions, ...$this->getPrefixActions(), ...]`) and PHP renumbers integer keys on spread, so a list-returning implementation lands the actions under `0`, `1`, … and `getAction()` by the action's name misses silently, because the cache is still populated and `hasAction()` merely reports false.
-Filament's own implementations return name-keyed maps, so the stricter type describes what already has to be true rather than diverging in behaviour; it makes an implementer's mistake a static-analysis failure instead of a runtime miss.
+Filament's own implementations return name-keyed maps, so the stricter type describes what already has to be true rather than diverging in behavior; it makes an implementer's mistake a static-analysis failure instead of a runtime miss.
 The forms [`HasAffixes`](../../../packages/forms/src/Components/Contracts/HasAffixes.php) contract extends it.
 
 The splice also carries an obligation the signature cannot: it spreads the two maps in as-is, without running `prepareAction()` over them, exactly as Filament does — so an implementer's getters own the `schemaComponent()` stamping (and any affix-specific defaults) themselves, and returning raw `Action`s leaves them unstamped.

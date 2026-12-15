@@ -91,7 +91,7 @@ Three consequences, all inherited from the date family and all deliberate.
 
 **A field with no live host emits no cross-field constraint.**
 A unit-built field, or a schema rendered without a host, has nothing to read, so the arm returns nothing rather than guessing.
-Only a direct `resolveSiblingRawState()` call throws, and its message names the field by `getName()` — the absolute path would walk an uninitialised container and fatal first.
+Only a direct `resolveSiblingRawState()` call throws, and its message names the field by `getName()` — the absolute path would walk an uninitialized container and fatal first.
 
 **The sibling is re-read on every build.**
 The sticky `#[PostHydrate(-20)]` pass rebuilds the constraint list per request, so an arm tracks a partner the user is still typing into.
@@ -240,7 +240,7 @@ Symfony's `IdenticalTo` and `NotIdenticalTo` cannot serve, and the reason is a t
 
 So the three arms emit [`MatchesField`](../../../packages/forms/src/Validation/MatchesField.php) `(value:, other:, match:)`, holding the resolved sibling value, the sibling's plain-text label and the polarity.
 It compares with `===`/`!==` (Laravel's `same`/`different`), returns on a blank **own** value, and compares a blank or null **partner** rather than skipping it — the one place the cross-field arms part company with the ordering ones.
-`other` is the partner component's label, read through `getComponentByStatePath()` and `strip_tags()`-ed, a `Markup` one with its entities decoded after, falling back to the path's last segment humanised.
+`other` is the partner component's label, read through `getComponentByStatePath()` and `strip_tags()`-ed, a `Markup` one with its entities decoded after, falling back to the path's last segment humanized.
 
 Two things this buys that the stock classes could not: its own `validationMessages()` class key, so `same()` does not share `IdenticalTo::class` with a user's escape-hatch constraint; and messages that **name** the partner instead of printing it — `'This value must match {{ other }}.'` rather than a confirmed password landing in the DOM.
 
@@ -337,8 +337,8 @@ Consumers: [`Select`](select.md), [`CheckboxList`](checkbox-list.md), [`ToggleBu
 [`FusedGroup`](fused-group.md)'s `.*` error-collection arm is [skipped there](fused-group.md#the-error-collection-keeps-the-first-failing-field-and-nothing-else).
 For a file field the `All` is a non-`File` constraint and so stays on the collection set at save.
 
-Messages reach the nested members, which is a divergence in our favour: the post-pass recurses through each composite's public `$constraints` and writes the rebuilt list back, cloning at each level; not through `Composite::getNestedConstraints()`, which Symfony marks `@internal` and which answers a `When`'s `$otherwise` members as well, so the rebuilt list would check both branches.
-Filament has no working per-element message customisation.
+Messages reach the nested members, which is a divergence in our favor: the post-pass recurses through each composite's public `$constraints` and writes the rebuilt list back, cloning at each level; not through `Composite::getNestedConstraints()`, which Symfony marks `@internal` and which answers a `When`'s `$otherwise` members as well, so the rebuilt list would check both branches.
+Filament has no working per-element message customization.
 Two lists the recursion does not reach are recorded rather than handled — `When::$otherwise` and `Collection::$fields`; no arm emits either.
 The four composite classes it recurses into (`All`, `AtLeastOneOf`, `Sequentially` and `When`) are named explicitly rather than matched on `Composite`, which declares no property of its own: the name of the one holding the members is a `protected` hook each subclass answers.
 
@@ -365,7 +365,7 @@ The signature widens to carry it: `required(bool|Closure|null $condition = true)
 **`required(null)` is a new public arm** and it is not the same as `required(false)` — it *undeclares*, handing the decision back to the record, which is the only way to get derivation back after a conditional call has set the flag.
 `required(false)` remains a declaration and still suppresses.
 
-Two behaviours make this safe to have on by default, and both are load-bearing:
+Two behaviors make this safe to have on by default, and both are load-bearing:
 
 - **It suppresses itself under a blank nullable branch.**
   `hasBlankNullableBranchAncestor()` walks the container chain, and derivation gives up as soon as an ancestor declaring [`nullWhenBlank()`](../schemas/has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) is currently blank.
@@ -406,7 +406,7 @@ Two shape changes ride along, and together they make the port's messages reach *
 **Keys are constraint class-strings, not Laravel rule names.**
 Filament keys by rule name (`required`, `max`, `email`); a port of that vocabulary would be a set of strings with nothing behind them in Symfony, discoverable only by grepping our source.
 `validationMessages()` instead takes `array<class-string<Constraint>, string|TranslatableInterface|Closure|array<string, string|TranslatableInterface|Closure>>`: a string value sets the constraint's `message` option, and an option map sets named ones (any public property named `message` or ending in `Message`) for the constraints carrying several (`Length` has `maxMessage` / `minMessage` / `exactMessage` / `charsetMessage` and no plain `message`; `Choice` has four).
-The key is IDE-completable and the option names are the constraint's own properties, so nothing has to be memorised.
+The key is IDE-completable and the option names are the constraint's own properties, so nothing has to be memorized.
 Recorded in the [rename table](../renames.md#laravel-rule-vocabulary-becomes-symfony-constraint-vocabulary).
 
 **Messages apply in one post-pass, not at construction.**
@@ -415,14 +415,14 @@ This is why an escape-hatch `->constraint(new Regex('/…/'))` is messageable, w
 Cloning happens only on write, so a user-supplied constraint instance — which `->constraint()` stores and reuses across every call — is never mutated, while an untouched one keeps its identity.
 A message given as a `TranslatableInterface` is translated here, when the constraints are built, in the request's locale; the translated text then re-enters the validator as the message id, which the `validators` domain does not hold, and the constraint's own `{{ parameters }}` are filled into it, so an ICU catalogue message writes them quoted (`'{{ limit }}'`).
 
-Two behaviours worth stating because they are asymmetric on purpose.
+Two behaviors worth stating because they are asymmetric on purpose.
 A key matching no constraint the field built is **silently ignored**: `required(false)` and a false `constraint()` condition both legitimately un-emit, so this cannot throw.
 An unknown option name **throws** `LogicException` naming the constraint and listing its real options — always a mistake, and worth catching loudly since these are public properties and an unchecked name would rewrite `Length::$max` rather than a message.
 That message names the field's state path, so the `LogicException` is what a **wired** field raises; on a field never attached to a schema the state-path read fails first — a direct-call and test scenario only, since every validation path reaches the field through `dehydrateValidationConstraints()`, whose own unguarded state-path read already makes wiring the precondition.
 A key that is not a constraint class needs no runtime arm: PHPStan at level max rejects it at the call site.
 
 A stock constraint's message is an id that Symfony's validator translates through its `validators` catalogue, so the English a user reads is that catalogue's: `Ip`'s *This is not a valid IP address.* renders *This value is not a valid IP address.*
-`getValidationMessages()` keeps Filament's evaluation semantics — values run through `evaluate()`, the result is `array_filter`ed, and the string shorthand normalises onto the `message` key.
+`getValidationMessages()` keeps Filament's evaluation semantics — values run through `evaluate()`, the result is `array_filter`ed, and the string shorthand normalizes onto the `message` key.
 Permanent while Symfony owns the message.
 
 A leaf may be text or a message, and a closure may answer either; each is translated and cast to a string, so a leaf resolving to `null` or `''` is filtered out and the constraint keeps its own default.
@@ -463,7 +463,7 @@ Four things follow.
 - **`0` and `'0'` stay present**, as under `NotBlank`, which carves them out with its `'0' != $value` clause and `filled()` never counted them blank, so the `boolean()` arms of [`Radio`](radio.md) and [`Select`](select.md) behave the same under either.
 - **A whitespace-only string is absent.**
   `blank()` trims with `mb_trim` where `NotBlank` tests truthiness, so `'   '` violates `required()` where `NotBlank` lets it pass.
-  That is Laravel's behaviour and the only widening beyond the boolean case.
+  That is Laravel's behavior and the only widening beyond the boolean case.
 - **It is implicit.**
   `RequiredValue` implements schemas' [`ImplicitConstraint`](../schemas/presence-gate.md) marker, without which the presence gate would drop it for exactly the blank string it exists to reject.
 
@@ -489,7 +489,7 @@ Under class keying that is the rule with no exception rather than a special case
 ### The remaining comparison rule-string builders have no port
 
 `fieldComparisonRule()`, `multiFieldComparisonRule()` and `multiFieldValueComparisonRule()` exist to *assemble Laravel rule strings* — `"gt:{$statePath}"`, `"required_with:{$paths}"`.
-They are string plumbing for an engine this port does not use; the behaviour they enable is on the value-comparison and conditional-required rows above, which build `Constraint` objects directly.
+They are string plumbing for an engine this port does not use; the behavior they enable is on the value-comparison and conditional-required rows above, which build `Constraint` objects directly.
 **Skipped** as API surface, permanently.
 Their sibling `dateComparisonRule()` is the exception and is [**ported**](date-comparison.md#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) — not as a string builder, but as the shared registration point its four public callers route through, which is worth keeping because a user's own `dateComparisonRule()` call is part of the migrating surface.
 

@@ -37,7 +37,7 @@ That holds for the array-shaped raw state this paragraph is about; a raw state t
 ### Blank state is a constructor switch rather than a fixed empty list
 
 Filament always returns `[]` for a blank state, on both sides.
-The port takes `__construct(bool $isNullable = false)`, mirroring [`OptionStateCast`](option-state-cast.md)'s: the default keeps Filament's behaviour, and `isNullable: true` returns `null` instead, which is what a nullable column or an emptied to-many association has to write to be cleared.
+The port takes `__construct(bool $isNullable = false)`, mirroring [`OptionStateCast`](option-state-cast.md)'s: the default keeps Filament's behavior, and `isNullable: true` returns `null` instead, which is what a nullable column or an emptied to-many association has to write to be cleared.
 An empty array and `null` are different values to Doctrine, and only the field knows which one its target takes, so the choice belongs on the cast, not in it.
 No shipped field passes `isNullable: true`: `CheckboxList`, `Select` and `ToggleButtons` all build the default.
 

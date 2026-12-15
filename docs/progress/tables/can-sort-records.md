@@ -43,7 +43,7 @@ It is the only transformation on this side of the family.
 
 `getDefaultSort()` is declared to return `string|QueryBuilder|null` — wider than the `string|Closure|null` property behind it, because the closure arm may hand back a builder to sort **and replace** the query with, which is the one way a default sort can also filter.
 The declaration is the contract the host branches on, and it needs no evaluation seam: PHPStan reads the declared return, not the narrower type `evaluate()` infers from the property.
-Filament widens the same return and then cannot use it — every caller of `applySortingToTableQuery()` discards the builder the arm produces — so *replacing* the query is the one behaviour on this row that is [ours rather than the original's](host-can-sort-records.md#a-default-sort-closures-replacement-builder-reaches-the-caller-where-filaments-is-discarded).
+Filament widens the same return and then cannot use it — every caller of `applySortingToTableQuery()` discards the builder the arm produces — so *replacing* the query is the one behavior on this row that is [ours rather than the original's](host-can-sort-records.md#a-default-sort-closures-replacement-builder-reaches-the-caller-where-filaments-is-discarded).
 
 ### Sorting skips a hidden or toggled-off column, global search only a hidden one
 

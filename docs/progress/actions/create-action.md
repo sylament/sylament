@@ -118,7 +118,7 @@ The reader the record check and the blank-key read go through is the mounted sch
 A `new AssociationReader($manager)` built there instead would never reach a subclassed or decorated reader service.
 Pinned for create, edit and replicate on a table whose query runs on a second manager over the same database: a spy reader the schema holds records that it is rebound to that manager, not the registry's.
 The relationship arm's `attach()`, `detach()` and `describeRelationship()` go through the action's **own** reader, the container's, on its default manager, and that is recorded rather than changed: they read the owner's mapping and write the object graph through the property accessor, touching no unit of work but the `contains()` an attach's identifier guard asks, and a relation-scoped table's base query was built through that same default reader, so a second manager over the same mapping reads the same answer.
-Moving them onto the rebound reader would be a behaviour change no case needs.
+Moving them onto the rebound reader would be a behavior change no case needs.
 
 ### `setUp()`'s `record(null)` clears only a `configureUsing()`-bound record
 
@@ -183,11 +183,11 @@ Only the array form is checked, since a closure receives data, not names.
 
 ### Two create-another members are not ported
 
-`forceRenderAfterCreateAnother()` and its reader defeat a Livewire partial-render optimisation: Livewire can skip re-rendering a component whose props did not change, and a create-another run that resets the form back to the values it started with can look unchanged.
-UX LiveComponent has no such optimisation (every action call re-renders), so the setter would be a no-op that reads as meaningful, which is the shape the repo's rules forbid.
+`forceRenderAfterCreateAnother()` and its reader defeat a Livewire partial-render optimization: Livewire can skip re-rendering a component whose props did not change, and a create-another run that resets the form back to the values it started with can look unchanged.
+UX LiveComponent has no such optimization (every action call re-renders), so the setter would be a no-op that reads as meaningful, which is the shape the repo's rules forbid.
 It is **skipped**, not blocked: nothing will make it necessary.
 
-`disableCreateAnother()` is `@deprecated` upstream in favour of `createAnother(false)`, and the port ships no deprecated surface.
+`disableCreateAnother()` is `@deprecated` upstream in favor of `createAnother(false)`, and the port ships no deprecated surface.
 
 ### The texts are catalogue messages under Filament's keys
 

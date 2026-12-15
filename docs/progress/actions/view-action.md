@@ -8,7 +8,7 @@ owns:
 ---
 # ViewAction (actions)
 
-[`Sylament\Actions\ViewAction`](../../../packages/actions/src/ViewAction.php) is the prebuilt per-record read-only action: a grey eye trigger that opens a modal, fills a schema from the bound record, disables it and offers a single **Close** button.
+[`Sylament\Actions\ViewAction`](../../../packages/actions/src/ViewAction.php) is the prebuilt per-record read-only action: a gray eye trigger that opens a modal, fills a schema from the bound record, disables it and offers a single **Close** button.
 "Cannot submit" is the *absence* of a submit button and of an `action()` body, not a guard, as in Filament.
 
 The URL arm lives on the panels side rather than on this class: [`Resources\Pages\Page::getDefaultActionUrl()`](../../../packages/panels/src/Resources/Pages/Page.php) answers `$resource->getUrl('view', …)` for a `ViewAction` on a resource whose `hasPage('view')`.

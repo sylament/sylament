@@ -62,7 +62,7 @@ Ours throws before the first write and offers `--force`, because MakerBundle's c
 
 ### A skeleton is a stub in the package's stubs directory, and an application cannot replace it
 
-MakerBundle's skeletons are `.tpl.php` files read by its `generateClass()`; a `.tpl.php` under `src/` fails PHPStan, which analyses it, and `generateClass()` resolves its paths through `@internal` classes and offers no `--force`.
+MakerBundle's skeletons are `.tpl.php` files read by its `generateClass()`; a `.tpl.php` under `src/` fails PHPStan, which analyzes it, and `generateClass()` resolves its paths through `@internal` classes and offers no `--force`.
 A maker's skeleton is therefore a `.stub` in its package's `stubs/` directory, where Filament keeps its own, read by `renderStub()` and filled with `strtr()` on `{{ name }}` placeholders, the way [`PanelProvider.stub`](../../../packages/panels/stubs/PanelProvider.stub) is.
 Filament lets an application put its own stub under `stubs/filament/` and the maker reads it first; nothing here does, since no application has asked for it and a stub's placeholders are not a promise.
 `escapeCssString()` and `reportSkippedColumns()` serve Filament's Vite and column generators and have no use here, and its `normalizePath()` and `getRelativePath()` are ported for the paths a maker prints and writes into a theme.

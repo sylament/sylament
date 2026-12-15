@@ -1,5 +1,5 @@
 ---
-description: One chip in the active-filters row — its label, colour, removability and removal field — and the carrier pairing it with its removal action.
+description: One chip in the active-filters row — its label, color, removability and removal field — and the carrier pairing it with its removal action.
 ports:
   - vendor/filament/tables/src/Filters/Indicator.php
 owns:

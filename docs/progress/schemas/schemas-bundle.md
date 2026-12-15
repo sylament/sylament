@@ -15,7 +15,7 @@ owns:
 # SylamentSchemasBundle (schemas)
 
 [`Sylament\Schemas\SylamentSchemasBundle`](../../../packages/schemas/src/SylamentSchemasBundle.php) ports Filament's [`SchemasServiceProvider`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) (recorded rename `SchemasServiceProvider` → `SylamentSchemasBundle`; Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` via [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php)).
-It registers the components and `Schema` as autowired services, the two colour policies, the [`SchemaExtension`](schema-extension.md) Twig extension, the state [`PropertyAccessor`](property-accessor.md), the [`RecordTypeReader`](record-type-reader.md), the [`AssociationReader`](association-reader.md) and, only when MakerBundle is in the kernel, the [`make:sylament-component`](makers.md) maker, maps the built JS under `@sylament/schemas`, and inherits the `@SylamentSchemas` Twig namespace by AbstractBundle/TwigBundle convention.
+It registers the components and `Schema` as autowired services, the two color policies, the [`SchemaExtension`](schema-extension.md) Twig extension, the state [`PropertyAccessor`](property-accessor.md), the [`RecordTypeReader`](record-type-reader.md), the [`AssociationReader`](association-reader.md) and, only when MakerBundle is in the kernel, the [`make:sylament-component`](makers.md) maker, maps the built JS under `@sylament/schemas`, and inherits the `@SylamentSchemas` Twig namespace by AbstractBundle/TwigBundle convention.
 The reader rows live in their own files.
 
 ## Surface
@@ -31,7 +31,7 @@ The reader rows live in their own files.
 | [`sylament--schemas--schema`](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — the root schema's validation-error reveal and client-state reset | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (`filamentSchema`) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [template protocol](#template-protocol) · [semantics](#the-syexpand-walk-and-the-two-window-events-either-side-of-it) |
 | [The document `invalid` listener](../../../packages/schemas/assets/src/controllers/schema_controller.ts) — a hidden invalid control reveals its containers | [`resources/js/index.js`](../../../vendor/filament/schemas/resources/js/index.js) (the capture-phase `invalid` listener) | done | — | [semantics](#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) · [semantics](#no-test-in-this-repo-runs-the-controllers) |
 | [`sylament--schemas--tabs`](../../../packages/schemas/assets/src/controllers/tabs_controller.ts) — the active tab, the overflow dropdown, the lazy-loaded badges | [`resources/js/components/tabs.js`](../../../vendor/filament/schemas/resources/js/components/tabs.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [template protocol](#template-protocol) |
-| [`sylament--schemas--wizard`](../../../packages/schemas/assets/src/controllers/wizard_controller.ts) — the active step, per-step validation on next | [`resources/js/components/wizard.js`](../../../vendor/filament/schemas/resources/js/components/wizard.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [diverges](#two-deliberate-deltas-from-vendors-runtime-behaviour) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [template protocol](#template-protocol) · [semantics](#a-morph-reverts-the-wizards-per-step-status-text) |
+| [`sylament--schemas--wizard`](../../../packages/schemas/assets/src/controllers/wizard_controller.ts) — the active step, per-step validation on next | [`resources/js/components/wizard.js`](../../../vendor/filament/schemas/resources/js/components/wizard.js) | done | — | [diverges](#the-controllers-are-the-alpine-data-objects-rewritten-as-stimulus) · [diverges](#two-deliberate-deltas-from-vendors-runtime-behavior) · [semantics](#no-test-in-this-repo-runs-the-controllers) · [template protocol](#template-protocol) · [semantics](#a-morph-reverts-the-wizards-per-step-status-text) |
 | `actions` AlpineComponent (the sticky actions row) | [`resources/js/components/actions.js`](../../../vendor/filament/schemas/resources/js/components/actions.js) | todo | — | [actions.md](actions.md#sticky-mode-is-not-ported) |
 | [`SchemasIconAlias`](../../../packages/schemas/src/Twig/SchemasIconAlias.php): `COMPONENTS_TABS_DROPDOWN_TRIGGER_BUTTON`, `COMPONENTS_TABS_MORE_TABS_BUTTON`, `COMPONENTS_WIZARD_COMPLETED_STEP` | [`View/SchemasIconAlias.php`](../../../vendor/filament/schemas/src/View/SchemasIconAlias.php) | done | — | [diverges](#the-icon-alias-values-drop-filaments-schema-prefix) |
 | `SchemasIconAlias::COMPONENTS_CALLOUT_DANGER` / `_INFO` / `_SUCCESS` / `_WARNING` | [`View/SchemasIconAlias.php`](../../../vendor/filament/schemas/src/View/SchemasIconAlias.php) | blocked | the unported `Callout` component | — |
@@ -100,7 +100,7 @@ A component hidden on the client by `visibleJs()` or `hiddenJs()` cannot be reve
 
 ### No test in this repo runs the controllers
 
-The [`checkbox-list` note](../forms/checkbox-list.md#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) applies verbatim: there is no JS test rig, so the controllers' verification is a reviewer's method-by-method diff against vendor's `tabs.js`, `wizard.js` and `index.js`, plus the demo's browser pass.
+The [`checkbox-list` note](../forms/checkbox-list.md#the-controller-is-the-only-behavior-and-no-test-in-this-repo-runs-it) applies verbatim: there is no JS test rig, so the controllers' verification is a reviewer's method-by-method diff against vendor's `tabs.js`, `wizard.js` and `index.js`, plus the demo's browser pass.
 What *is* pinned from PHP is everything either side of them — the DOM contract the templates emit (the Tabs, Wizard and Schema render tests) and the AssetMapper path the built files resolve through.
 
 ### A morph reverts the wizard's per-step status text
@@ -156,14 +156,14 @@ Filament's equivalent JS ships from `filament/schemas` too, so the placement is 
 ### The controllers are the Alpine data objects rewritten as Stimulus
 
 Filament's schemas JS is four Alpine pieces: the `filamentSchema` root data in `index.js`, and the `tabs`/`wizard`/`actions` `AlpineComponent`s.
-The first three are ported here, method by method (with [two named deltas](#two-deliberate-deltas-from-vendors-runtime-behaviour)), keeping vendor's names wherever a name survives the translation (`updateTabsWithinDropdown`, `findOverflowIndex`, `calculateAvailableWidth`/`ContainerGap`/`DropdownIconWidth`/`TabItemGap`/`TabItemPadding`, `isDropdownButtonVisible`, `getStepIndex` → `#stepIndex`, `isStepAccessible`, `goToNextStep`/`goToPreviousStep`/`goToStep`, `updateQueryString`, `autofocusFields` → `#autofocus`).
+The first three are ported here, method by method (with [two named deltas](#two-deliberate-deltas-from-vendors-runtime-behavior)), keeping vendor's names wherever a name survives the translation (`updateTabsWithinDropdown`, `findOverflowIndex`, `calculateAvailableWidth`/`ContainerGap`/`DropdownIconWidth`/`TabItemGap`/`TabItemPadding`, `isDropdownButtonVisible`, `getStepIndex` → `#stepIndex`, `isStepAccessible`, `goToNextStep`/`goToPreviousStep`/`goToStep`, `updateQueryString`, `autofocusFields` → `#autofocus`).
 The systematic translations:
 
 - **`x-data` state becomes private fields, `x-bind`/`x-show` become imperative writes.**
   Alpine re-evaluates its bindings when `tab`/`step` changes; Stimulus has no reactivity, so `#apply()` is the single place that writes every class, ARIA attribute and inline `display` for the current state.
   It is called from `connect()`, from every setter, and from the target-connected callbacks.
 - **`$watch('tab')` / `$watch('step')` become the setter's own tail.**
-  `#setTab()` is `#apply()` + `#updateQueryString()` + `#persistTab()` + `#autofocus()`; `#setStep()` is `#apply()` + `#updateQueryString()` + `#autofocus()` + `#scroll()` — the last of those being one of the [two deltas](#two-deliberate-deltas-from-vendors-runtime-behaviour), since vendor scrolls from its `goTo*` paths rather than from the assignment.
+  `#setTab()` is `#apply()` + `#updateQueryString()` + `#persistTab()` + `#autofocus()`; `#setStep()` is `#apply()` + `#updateQueryString()` + `#autofocus()` + `#scroll()` — the last of those being one of the [two deltas](#two-deliberate-deltas-from-vendors-runtime-behavior), since vendor scrolls from its `goTo*` paths rather than from the assignment.
 - **`$nextTick` becomes `queueMicrotask`** in the places vendor defers (the autofocus scan, the wizard's header scroll, the root controller's two handlers).
 - **`Livewire.interceptMessage` becomes the target callbacks.**
   `tabTargetConnected`/`Disconnected` and `stepTargetConnected`/`Disconnected` re-validate the remembered key against what the server just rendered and fall back to `activeTab`/`startStep`, which is vendor's post-message hook without a message hook; `panelTargetConnected` and `headerStepTargetConnected` re-assert the state onto elements the morph *replaced* rather than morphed (UX Live's `ExternalMutationTracker` replays a client class/attribute change only onto a node it morphs in place).
@@ -176,7 +176,7 @@ The systematic translations:
 Three details worth naming:
 
 - **The lazy-loaded badge DOM is built by hand, then frozen.**
-  The tabs controller calls `getLazyLoadedTabBadges` once on connect through [`callSchemaComponentMethod`](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module), and for each `badgePlaceholder` target replaces the loading indicator with support's Badge markup (`sy sy-badge sy-size-sm` + the server's colour classes and inline styles, `sy-badge-label-ctn`/`sy-badge-label` inside) — the badge text through `textContent`, only the server-generated `badgeIconHtml` through `insertAdjacentHTML`.
+  The tabs controller calls `getLazyLoadedTabBadges` once on connect through [`callSchemaComponentMethod`](../support/javascript-module.md#the-schema-component-method-helpers-live-in-supports-shared-module), and for each `badgePlaceholder` target replaces the loading indicator with support's Badge markup (`sy sy-badge sy-size-sm` + the server's color classes and inline styles, `sy-badge-label-ctn`/`sy-badge-label` inside) — the badge text through `textContent`, only the server-generated `badgeIconHtml` through `insertAdjacentHTML`.
   The placeholder is then stamped `data-live-ignore` so later morphs leave the client-built DOM alone; an appended sibling would be duplicated instead, since UX Live inserts the server's node *after* a client-added one.
   A placeholder the morph replaces re-applies from the cached map through `badgePlaceholderTargetConnected`, and a rejected call empties every placeholder instead of leaving it spinning, which is what the `finally` in vendor's inline `x-data` does.
   `disconnect()` bumps a `#generation` counter so an in-flight answer to a disconnected controller is dropped.
@@ -186,12 +186,12 @@ Three details worth naming:
   Everything else is vendor's: force every inline tab visible, read `offsetHeight` for the reflow, compute the four widths, walk `findOverflowIndex`, restore the original `display` strings, and debounce the window `resize` by 150 ms.
   It is skipped entirely without a `nav` and a `moreButton` target (i.e. under the default `scrollable(true)`), and the `nav` carries `sy-invisible` from `connect()` until the first measurement completes — added by the controller, never by the server, so a no-JS page keeps a visible nav.
 - **Enter advances a wizard step.**
-  Filament gets this from `alpineSubmitHandler()`/`formWrapper()`, which wrap a step in its own `<form>`; a nested `<form>` inside the host's is invalid HTML, so the behaviour is the controller's instead: a `keydown` Enter from an `<input>` whose `type` is in an allowlist (`text`, `email`, `number`, `password`, `search`, `tel`, `url`, `date`, `datetime-local`, `month`, `time`, `week`), inside the active step, on a non-last step, `preventDefault()`s and calls `requestNextStep()`.
+  Filament gets this from `alpineSubmitHandler()`/`formWrapper()`, which wrap a step in its own `<form>`; a nested `<form>` inside the host's is invalid HTML, so the behavior is the controller's instead: a `keydown` Enter from an `<input>` whose `type` is in an allowlist (`text`, `email`, `number`, `password`, `search`, `tel`, `url`, `date`, `datetime-local`, `month`, `time`, `week`), inside the active step, on a non-last step, `preventDefault()`s and calls `requestNextStep()`.
   Textareas, buttons, checkboxes and `defaultPrevented`/`isComposing` events are left alone, and the last step falls through to the enclosing form's implicit submission.
 
-### Two deliberate deltas from vendor's runtime behaviour
+### Two deliberate deltas from vendor's runtime behavior
 
-The controllers are otherwise method-by-method ports, so the places where the behaviour differs are worth naming rather than leaving to a diff:
+The controllers are otherwise method-by-method ports, so the places where the behavior differs are worth naming rather than leaving to a diff:
 
 1. **A client-state reset scrolls the wizard header.**
    `#scroll()` sits in `#setStep()`, so every step change scrolls the header `li` into view, the reset included; vendor's reset handler assigns `step` without scrolling, and only its `goTo*` paths scroll.

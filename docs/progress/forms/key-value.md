@@ -31,8 +31,8 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | `default([])` and [`getDefaultStateCasts()`](../../../packages/forms/src/Components/KeyValue.php) | [`KeyValue::getDefaultStateCasts()`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | — |
 | [`KeyValueStateCast`](../../../packages/schemas/src/State/Casts/KeyValueStateCast.php): rows to map, `''` keys dropped, last duplicate wins | [`StateCasts/KeyValueStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/KeyValueStateCast.php) | done | — | [semantics](#the-cast-reads-only-a-list-of-arrays-as-rows-so-a-map-of-maps-stays-a-map) · [diverges](#the-cast-fails-fast-on-a-state-it-cannot-read) |
 | [`getAddAction()`](../../../packages/forms/src/Components/KeyValue.php) with `addAction()`, `getAddActionName()`, `addActionLabel()`, `getAddActionLabel()`, `addable()`, `isAddable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [semantics](#a-structural-action-fires-the-fields-afterstateupdated-hooks-itself) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
-| [`getDeleteAction()`](../../../packages/forms/src/Components/KeyValue.php) with `deleteAction()`, `getDeleteActionName()`, `deleteActionLabel()`, `getDeleteActionLabel()`, `deletable()`, `isDeletable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honoured-where-filament-ignores-its-own-setters) · [semantics](#a-trigger-argument-is-re-validated-against-the-rows-the-server-rendered) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
-| [`getReorderAction()`](../../../packages/forms/src/Components/KeyValue.php) with `reorderAction()`, `getReorderActionName()`, `reorderActionLabel()`, `getReorderActionLabel()`, `reorderable()`, `isReorderable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honoured-where-filament-ignores-its-own-setters) · [semantics](#the-reorder-order-is-hardened-and-the-indexes-it-names-are-sound) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
+| [`getDeleteAction()`](../../../packages/forms/src/Components/KeyValue.php) with `deleteAction()`, `getDeleteActionName()`, `deleteActionLabel()`, `getDeleteActionLabel()`, `deletable()`, `isDeletable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honored-where-filament-ignores-its-own-setters) · [semantics](#a-trigger-argument-is-re-validated-against-the-rows-the-server-rendered) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
+| [`getReorderAction()`](../../../packages/forms/src/Components/KeyValue.php) with `reorderAction()`, `getReorderActionName()`, `reorderActionLabel()`, `getReorderActionLabel()`, `reorderable()`, `isReorderable()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [diverges](#the-delete-and-reorder-labels-are-honored-where-filament-ignores-its-own-setters) · [semantics](#the-reorder-order-is-hardened-and-the-indexes-it-names-are-sound) · [diverges](#a-disabled-field-has-no-structural-actions-at-all) |
 | [`editableKeys()`](../../../packages/forms/src/Components/KeyValue.php) / `canEditKeys()` / `editableValues()` / `canEditValues()` | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [semantics](#every-cell-binds-by-row-index-and-a-disabled-cell-keeps-its-binding) |
 | [`keyLabel()`](../../../packages/forms/src/Components/KeyValue.php), `valueLabel()`, `keyPlaceholder()`, `valuePlaceholder()` and their getters | [`KeyValue.php`](../../../vendor/filament/forms/src/Components/KeyValue.php) | done | — | [semantics](#the-fields-texts-are-catalogue-messages) |
 | [`HasReorderAnimationDuration`](../../../packages/support/src/Components/Concerns/HasReorderAnimationDuration.php), the drag control's duration | [`support/…/HasReorderAnimationDuration.php`](../../../vendor/filament/support/src/Concerns/HasReorderAnimationDuration.php) | done | — | [sortable.md](../support/sortable.md) |
@@ -79,7 +79,7 @@ Next step: the sortable pause those entries name, taken by this controller aroun
 
 ### The input wrapper is the group the label names and the description describes
 
-The input wrapper around the table is a `role="group"` labelled by the field's label and described by the field's `aria-describedby`, as Filament's (`KeyValue::toEmbeddedHtml()`), and the `<table>` keeps the field's id and the same label, as Filament's does, so a screen reader reads the helper text and the error list when it enters the group.
+The input wrapper around the table is a `role="group"` labeled by the field's label and described by the field's `aria-describedby`, as Filament's (`KeyValue::toEmbeddedHtml()`), and the `<table>` keeps the field's id and the same label, as Filament's does, so a screen reader reads the helper text and the error list when it enters the group.
 Both `aria-labelledby` attributes are left out while the field has no label, where Filament's are unconditional; `getLabel()` falls back to the generated label, so only `name(null)` reaches that.
 
 ### The raw bag is never empty and never sparse
@@ -90,7 +90,7 @@ The hydration pass therefore runs `hydrateRows()`, which pads an empty list with
 The invariant is kept at two kinds of place, and knowing which matters: `fill()`, the only path that runs the state casts and the hydration hooks, and the three actions.
 **Neither the casts nor the hydration pass run on a live request**, so a code path that writes the bag directly (a client `set()`, a new action) pads it itself or the invariant is gone.
 What is lost with it is a row, not a binding: the template renders no row and no cell for an empty bag, so the user sees an empty table and adds a row with Add (with `addable(false)`, never), and no input exists to write a path the store lacks.
-`hydrateRows()` also normalises: whatever the bag held becomes a list of `key`/`value` pairs, so an index is always a position and a row always answers both cells.
+`hydrateRows()` also normalizes: whatever the bag held becomes a list of `key`/`value` pairs, so an index is always a position and a row always answers both cells.
 
 `hydrateRows()` runs from `callAfterStateHydrated()`, after the field's own `afterStateHydrated()` closure, so an application's closure or `formatStateUsing()` never removes the blank row, as in Filament, whose client pushes it whatever the hook.
 
@@ -191,7 +191,7 @@ The buttons reach the description through `aria-describedby` either way, but a s
 ### The controller is a reorder bridge and a focus guard, not a row store
 
 `key-value.js` is the whole field in Filament: it owns the row list, adds, deletes and reorders it client-side, prunes blank keys out of the state, and re-derives its rows from a `$watch` on the entangled value.
-None of that has anywhere to live here, because the server owns the rows, so [`key_value_controller.ts`](../../../packages/forms/assets/src/controllers/key_value_controller.ts) keeps two behaviours.
+None of that has anywhere to live here, because the server owns the rows, so [`key_value_controller.ts`](../../../packages/forms/assets/src/controllers/key_value_controller.ts) keeps two behaviors.
 
 `reorder(event)` turns support's `sy:sortable-end` event into the host's `reorder` action, as the repeater's controller does; the binding rides the same element as the sortable controller because that event does not bubble.
 `move(event)` does the same for a hidden move button, and both announce the landed move ([above](#a-move-button-mounts-the-reorder-action-and-names-the-moved-row-by-the-index-it-lands-at)).
@@ -201,7 +201,7 @@ WebKit does not focus a clicked `<button>`, so the caret stays in the cell the u
 Blurring the active element before the click reaches any button inside the table removes the carry-over.
 Chromium and Firefox focus the button and never hit it, so the listener costs nothing there.
 
-### The delete and reorder labels are honoured where Filament ignores its own setters
+### The delete and reorder labels are honored where Filament ignores its own setters
 
 `deleteActionLabel()` and `reorderActionLabel()` exist in Filament and are readable through `getDeleteActionLabel()` / `getReorderActionLabel()`, but the two actions are built with the translated literal inlined, so the getters are never consulted and the setters do nothing to the rendered button.
 That is a vendor defect rather than a design, and the port labels both actions through the getters, so all three setters work.

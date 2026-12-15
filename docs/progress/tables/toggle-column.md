@@ -20,7 +20,7 @@ It ports Filament's [`Filament\Tables\Columns\ToggleColumn`](../../../vendor/fil
 | --- | --- | --- | --- | --- |
 | [`Editable` — `validate()` + `updateState()`](../../../packages/tables/src/Columns/Contracts/Editable.php) | [`Contracts\Editable`](../../../vendor/filament/tables/src/Columns/Contracts/Editable.php) | done | — | [has-columns.md](has-columns.md#surface) |
 | [`setUp()` — `disabledClick()` and the boolean seed](../../../packages/tables/src/Columns/ToggleColumn.php) | [`ToggleColumn::setUp()`](../../../vendor/filament/tables/src/Columns/ToggleColumn.php) | done | — | [diverges](#the-boolean-rule-becomes-a-type-constraint) |
-| [`onColor()` / `offColor()` / `getOnColor()` / `getOffColor()`](../../../packages/forms/src/Components/Concerns/HasToggleColors.php) | [`Forms\Concerns\HasToggleColors`](../../../vendor/filament/forms/src/Components/Concerns/HasToggleColors.php) | done | — | [semantics](#the-colour-defaults-live-in-the-partial-not-in-the-getters) |
+| [`onColor()` / `offColor()` / `getOnColor()` / `getOffColor()`](../../../packages/forms/src/Components/Concerns/HasToggleColors.php) | [`Forms\Concerns\HasToggleColors`](../../../vendor/filament/forms/src/Components/Concerns/HasToggleColors.php) | done | — | [semantics](#the-color-defaults-live-in-the-partial-not-in-the-getters) |
 | [`onIcon()` / `offIcon()` / `getOnIcon()` / `getOffIcon()` / `hasOnIcon()` / `hasOffIcon()`](../../../packages/forms/src/Components/Concerns/HasToggleIcons.php) | [`Forms\Concerns\HasToggleIcons`](../../../vendor/filament/forms/src/Components/Concerns/HasToggleIcons.php) | done | — | — |
 | [`$template`](../../../packages/tables/src/Columns/ToggleColumn.php) + [the partial it names](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | [`ToggleColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ToggleColumn.php) | done | — | [diverges](#the-switch-is-a-native-checkbox-so-nothing-binds-a-tabindex) |
 | [`getClientState()` on the root + the `sylament--tables--editable-cell` controller](../../../packages/tables/templates/partials/ToggleColumn/index.html.twig) | [`toggle.js`](../../../vendor/filament/tables/resources/js/components/columns/toggle.js) | done | — | [has-columns.md](has-columns.md#the-cell-repaints-from-the-root-because-a-touched-control-is-pinned-through-every-morph) |
@@ -42,10 +42,10 @@ Each block wraps its region inside the region's condition.
 
 ## Semantics
 
-### The colour defaults live in the partial, not in the getters
+### The color defaults live in the partial, not in the getters
 
 `getOnColor()` and `getOffColor()` answer `null` until they are set, as forms' trait does, and the partial supplies `primary` / `gray` at render, exactly as Filament's `toEmbeddedHtml()` does.
-Reading the getters is therefore not the way to ask what colour a cell will paint.
+Reading the getters is therefore not the way to ask what color a cell will paint.
 
 ## Divergences
 
@@ -65,7 +65,7 @@ The port renders support's toggle skin instead, `label.sy-toggle > input[type="c
 
 Filament marks the cell root `wire:ignore.self`, so Livewire leaves the root's own attributes alone, and hands its Alpine component the server's state through a hidden `x-ref="serverState"` input.
 The port's root has to morph, because it carries the authoritative `state` value the [controller repaints the control from](has-columns.md#the-cell-repaints-from-the-root-because-a-touched-control-is-pinned-through-every-morph), so it takes no ignore marker and needs no hidden copy of the state.
-Filament's toggle also renders an `x-cloak` duplicate of the switch in its on state, to paint the on colour before Alpine boots; the port's switch is a server-rendered checkbox whose colours are CSS from the first paint, so there is nothing to cloak.
+Filament's toggle also renders an `x-cloak` duplicate of the switch in its on state, to paint the on color before Alpine boots; the port's switch is a server-rendered checkbox whose colors are CSS from the first paint, so there is nothing to cloak.
 The checkbox and text-input partials skip the same `wire:ignore.self` and `x-ref="serverState"` pair for the same reason.
 
 ### The in-flight affordance is the controller's, not a loading attribute

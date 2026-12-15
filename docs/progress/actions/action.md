@@ -171,8 +171,8 @@ The record-keyed cache can key on `getRecord()` and `hasTable()` as they stand.
 It is a trait here because that is where this port files a single-purpose member group, as it does for `CanClose`; the surface is identical either way.
 Both flags round-trip through [`toArray()`/`fromArray()`](#the-serialized-key-list-drops-alpineclickhandler-and-shouldposttourl), which a notification action needs: it declares `->markAsRead()` on the sending side, and the flag has to survive the flash bag.
 
-**Out:** the behaviour.
-Filament reads the pair in `getAlpineClickHandler()`, which emits the literal `markAsRead()` / `markAsUnread()` Alpine expressions against the database-notifications panel's Livewire component, and its `has*()` getters join the no-customisation test in `canRenderOptimizedLink()` and `canRenderOptimizedGrouped()`.
+**Out:** the behavior.
+Filament reads the pair in `getAlpineClickHandler()`, which emits the literal `markAsRead()` / `markAsUnread()` Alpine expressions against the database-notifications panel's Livewire component, and its `has*()` getters join the no-customization test in `canRenderOptimizedLink()` and `canRenderOptimizedGrouped()`.
 Neither exists here: there is no database-notifications panel to mark anything read in, and the port's click wiring is the trigger templates' precedence rather than a resolved handler expression ([diverges](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side)).
 So `->markAsRead()` changes nothing a user can see.
 
@@ -239,7 +239,7 @@ The port's translation of a custom click handler is a **live action name bound t
 Every other key is present, with vendor's `view` named `template` (the Blade → Twig translation in [`translations.md`](../translations.md)), though present is not the same as identical: four of them carry a different **value shape** than Filament writes ([diverges](#the-serialized-enum-values-flatten-to-scalars-and-a-scalableicon-crosses-unflattened)).
 
 Nothing closure-bearing is written either, and that *is* Filament-exact rather than a port decision: `action`, the modal configuration, the lifecycle hooks and the visibility closures are absent from both key lists, because a `Closure` does not survive a session.
-An action restored from an array is the **trigger** (label, colour, icon, url, dispatch, template), not the behaviour behind it.
+An action restored from an array is the **trigger** (label, color, icon, url, dispatch, template), not the behavior behind it.
 The label is written as `getLabel()` answers it, already translated, and `fromArray()` restores a string or a `Markup`, while `shouldTranslateLabel` is not written, so a persisted action keeps its label in the locale it was serialized in.
 
 ### `fromArray()` restores only the five built-in templates
@@ -263,11 +263,11 @@ Pinned by a serialization case, over a restored payload that names no component.
 ### An uncolored badge or link action renders primary, not gray
 
 `getColor()` is `null` for an action nobody called `->color()` on, and the `Badge`, `Button`, `IconButton` and `Link` triggers pass it as `:color="component.getColor ?? 'primary'"`.
-The fallback is load-bearing: `{% props %}` compiles to `array_key_exists('color', $context['__props'])` ([`PropsNode.php`](../../../vendor/symfony/ux-twig-component/src/Twig/PropsNode.php)), so an explicitly passed `null` **replaces** the primitive's `'primary'` default rather than falling back to it, and a bare getter would render every uncolored action with no colour classes at all.
+The fallback is load-bearing: `{% props %}` compiles to `array_key_exists('color', $context['__props'])` ([`PropsNode.php`](../../../vendor/symfony/ux-twig-component/src/Twig/PropsNode.php)), so an explicitly passed `null` **replaces** the primitive's `'primary'` default rather than falling back to it, and a bare getter would render every uncolored action with no color classes at all.
 An uncolored badge or link action therefore emits `sy-color sy-color-primary` and renders through the primitive's `.sy-color` branch; `:not(.sy-color)` is unreachable from these triggers.
 
-That is Filament's behaviour, not a divergence: `badge.blade.php` and `link.blade.php` both default `'color' => 'primary'`.
-The one trigger where the gray branch *is* reachable is `Grouped`, which passes the bare getter on purpose: [`DropdownItem`](../support/dropdown-item.md) defaults to `'gray'`, matching `dropdown/list/item.blade.php`, and its colour policy emits nothing for either `gray` or `null`, so the two render the same.
+That is Filament's behavior, not a divergence: `badge.blade.php` and `link.blade.php` both default `'color' => 'primary'`.
+The one trigger where the gray branch *is* reachable is `Grouped`, which passes the bare getter on purpose: [`DropdownItem`](../support/dropdown-item.md) defaults to `'gray'`, matching `dropdown/list/item.blade.php`, and its color policy emits nothing for either `gray` or `null`, so the two render the same.
 
 ### A disabled url action renders its link without an href
 
@@ -484,8 +484,8 @@ Permanent: a Twig-side call syntax would require a helper function anyway, which
 ### `getName()` tightens its return type to non-nullable `string`
 
 Filament types `getName(): ?string` even though the method throws `LogicException` before returning when the name is `blank()`, so the nullable signature never surfaces a `null`.
-The port's [`getName()`](../../../packages/actions/src/Concerns/HasName.php) declares `: string`, matching the trait's real behaviour rather than Filament's vestigial nullability.
-A type-signature tightening with no behavioural change (both throw on a blank name); reverse by widening back to `?string` if a caller needs to distinguish "no name" from "threw" without a try/catch.
+The port's [`getName()`](../../../packages/actions/src/Concerns/HasName.php) declares `: string`, matching the trait's real behavior rather than Filament's vestigial nullability.
+A type-signature tightening with no behavioral change (both throw on a blank name); reverse by widening back to `?string` if a caller needs to distinguish "no name" from "threw" without a try/catch.
 
 ### HasSize drops the optimized-render fast-path helper
 
@@ -510,7 +510,7 @@ Pinned by a host whose default success URL is `/home` and whose action's closure
 
 ### The deprecated `hold()` and `withAttributes()` aliases are not ported
 
-Filament marks `hold()` `@deprecated` in favour of `halt()`, and `withAttributes()` in favour of `extraAttributes()`.
+Filament marks `hold()` `@deprecated` in favor of `halt()`, and `withAttributes()` in favor of `extraAttributes()`.
 The port ships both replacements and neither alias, as it does for [`disableLabel()`](#the-deprecated-disablelabel-alias-is-not-ported).
 
 ### An unknown icon position string throws

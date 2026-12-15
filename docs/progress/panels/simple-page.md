@@ -1,5 +1,5 @@
 ---
-description: 'SimplePage, the panel page rendered as a centred card with no sidebar, and the width vocabulary: the Width enum, the sy-width ladder and the panel knobs.'
+description: 'SimplePage, the panel page rendered as a centered card with no sidebar, and the width vocabulary: the Width enum, the sy-width ladder and the panel knobs.'
 ports:
   - vendor/filament/filament/src/Pages/SimplePage.php
   - vendor/filament/filament/src/Pages/Concerns/HasTopbar.php
@@ -19,7 +19,7 @@ owns:
 ---
 # SimplePage and the width vocabulary (panels)
 
-[`SimplePage`](../../../packages/panels/src/Pages/SimplePage.php) renders as a centred card on an empty ground: no sidebar, no navigation, an optional top strip holding the user menu, and a header of logo, heading and subheading above whatever the page's `content()` returns.
+[`SimplePage`](../../../packages/panels/src/Pages/SimplePage.php) renders as a centered card on an empty ground: no sidebar, no navigation, an optional top strip holding the user menu, and a header of logo, heading and subheading above whatever the page's `content()` returns.
 It picks that shell through the [`getLayout()` seam](custom-pages.md#every-layout-takes-one-five-prop-contract).
 
 This file is also the home of the width vocabulary: support's [`Width`](../../../packages/support/src/Enums/Width.php) enum, the `sy-width-<token>` ladder both `<main>` elements read, the page-level `$maxContentWidth`, and the two panel knobs [`maxContentWidth()`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) and `simplePageMaxContentWidth()`.

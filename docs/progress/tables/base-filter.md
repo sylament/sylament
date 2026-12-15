@@ -85,7 +85,7 @@ The indicator default runs the opposite polarity (`$state['isActive'] ?? false`)
 
 The three guards run in a different **order** than Filament's, which checks `isHidden()` first and the callback second.
 Ours probes for the callback first, so a filter that declares none never evaluates its visibility closure.
-The outcome is identical either way — all three arms return the untouched builder — so the order is a cheapness choice, not a behavioural one.
+The outcome is identical either way — all three arms return the untouched builder — so the order is a cheapness choice, not a behavioral one.
 
 ### A label is a string, a Markup or a message, translated in the getter
 
@@ -113,7 +113,7 @@ The defaults of that filter belong on the `default()` of the fields of its form.
 So both are `method_exists()`-guarded and throw a `LogicException` naming [`HasTable`](has-table.md) when absent.
 That is not defensive padding — `InteractsWithTable` is implementable by hand, and the alternative failure is a table that silently filters nothing.
 PHPStan narrows the guarded call to `mixed`, which a private normalizer turns back into `array<string, mixed>`, so shipped source carries no inline ignore.
-That last part is a **static** claim rather than a runtime guarantee: the normalizer casts each key with `(string)`, and PHP canonicalises a numeric string key straight back to an integer, so a bag that arrives keyed `0` stays keyed `0`.
+That last part is a **static** claim rather than a runtime guarantee: the normalizer casts each key with `(string)`, and PHP canonicalizes a numeric string key straight back to an integer, so a bag that arrives keyed `0` stays keyed `0`.
 The shipped host never produces that case — [`getTableFilterState()`](host-has-filters.md#one-filter-slice-is-a-plain-array-read-not-a-propertyaccessor-walk) reads a slice that is not field-keyed as `null`, so the normalizer sees `[]` — leaving the cast live only for a host that answers these methods by hand.
 Nothing downstream reads a filter slice positionally — every key is a field name a schema wrote — so the declared shape is the one every consumer needs and the residue is unreachable in practice.
 

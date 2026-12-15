@@ -32,7 +32,7 @@ Consumers build against this, and application markup may carry the controller on
 
 | Piece | Value |
 | --- | --- |
-| Identifier | `sylament--support--clipboard`, on the element that *is* the copy control: the text item, the badge pill, the colour swatch |
+| Identifier | `sylament--support--clipboard`, on the element that *is* the copy control: the text item, the badge pill, the color swatch |
 | Values | `text` (String, the string written to the clipboard); `message` (String, no default: the server always passes the translated confirmation); `failureMessage` (String, no default: the translated `components.copyable.messages.failed`); `duration` (Number, default `2000`) |
 | Actions | `copy`, bound explicitly to `click`, `keydown.enter` and `keydown.space`, because the element is a `span` and Stimulus binds no default event on one |
 | Element contract | the template renders `role="button"` and the class `sy-copyable`; `tabindex="0"` is not server-rendered, the controller stamps it at `connect()` |
@@ -47,7 +47,7 @@ The controller dispatches no event and listens to none but the three its `copy` 
 
 `navigator.clipboard` is undefined outside a secure context (plain `http://` on anything but `localhost`), so `writeText()` throws inside the controller's `try`, exactly as Filament's `copy()` does, and a rejected `writeText()` (the permission denied, the document not focused) takes the same path.
 Both show `components.copyable.messages.failed` (*Could not copy*, in `sylament`) the way the confirmation is shown: the chip attribute, the shared live region and the same `duration`, cleared by the same reset.
-The server passes it as the `failureMessage` value from the text and colour columns' templates, since the controller holds no English default.
+The server passes it as the `failureMessage` value from the text and color columns' templates, since the controller holds no English default.
 Confirmation therefore means the write happened, which is the property the `aria-live` announcement rests on, and a user is never left with a control that does nothing.
 
 ### The live region is one element for the whole page

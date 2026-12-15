@@ -20,7 +20,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Construction and rendering: the unbound text box, the chip list, the delete button and the live region | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-text-box-is-scratch-state-and-carries-no-data-model) · [semantics](#the-chip-list-is-client-owned-after-the-first-paint) · [semantics](#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) · [diverges](#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [diverges](#an-empty-list-keeps-the-container-and-drops-its-chrome) · [diverges](#a-non-string-tag-is-read-and-rewritten-as-a-string) · [semantics](#the-input-wrapper-is-a-group-named-by-the-text-of-the-label-and-described-as-the-box-is) |
+| Construction and rendering: the unbound text box, the chip list, the delete button and the live region | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-text-box-is-scratch-state-and-carries-no-data-model) · [semantics](#the-chip-list-is-client-owned-after-the-first-paint) · [semantics](#the-controller-is-the-only-behavior-and-no-test-in-this-repo-runs-it) · [diverges](#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [diverges](#an-empty-list-keeps-the-container-and-drops-its-chrome) · [diverges](#a-non-string-tag-is-read-and-rewritten-as-a-string) · [semantics](#the-input-wrapper-is-a-group-named-by-the-text-of-the-label-and-described-as-the-box-is) |
 | [`sylament--forms--tags-input`](../../../packages/forms/assets/src/controllers/tags_input_controller.ts), the client-owned chip list | [`resources/js/components/tags-input.js`](../../../vendor/filament/forms/resources/js/components/tags-input.js) | done | — | [diverges](#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [semantics](#every-controller-action-no-ops-while-the-input-is-disabled) · [semantics](#the-binding-modifiers-reach-the-controller-as-a-string-and-only-two-of-them-are-read) |
 | `setUp()`: `default([])`, the `array` rule, the placeholder and the 100 ms reorder animation | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | in progress | — | [detail](#a-non-array-raw-state-passes-validation) · [semantics](#an-emptied-separator-field-dehydrates-to-an-empty-string) · [semantics](#the-chips-are-cloned-from-a-server-rendered-template-and-the-tag-parameter-is-not-called-tag) · [semantics](#nullwhenblank-is-inert-on-this-field-as-on-every-array-valued-leaf) |
 | `hydrateTags()`: the non-array state, the `explode()` and the single-blank collapse | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#hydratetags-runs-in-the-hydration-pass-so-only-a-fill-explodes-the-string) · [diverges](#three-lines-are-retyped-for-strict-types) |
@@ -33,7 +33,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | `getDefaultStateCasts()`: the array-aware `StripCharactersStateCast` | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-trim-and-strip-hooks-map-over-the-list) |
 | `mutateDehydratedState()` / `mutatesDehydratedState()`: the per-element trim | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-trim-and-strip-hooks-map-over-the-list) |
 | `mutateStateForValidation()` / `mutatesStateForValidation()`: the per-element strip then trim | [`Components/TagsInput.php`](../../../vendor/filament/forms/src/Components/TagsInput.php) | done | — | [semantics](#the-trim-and-strip-hooks-map-over-the-list) · [semantics](textarea.md#trim-reaches-the-saved-value-strip-reaches-it-through-a-cast-neither-reaches-the-raw-bag) |
-| Colour: `color()` through the badge policy | [`support/Concerns/HasColor.php`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | [color-policies.md](../support/color-policies.md) |
+| Color: `color()` through the badge policy | [`support/Concerns/HasColor.php`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | [color-policies.md](../support/color-policies.md) |
 | Affixes: the prefix and suffix props through `InputWrapper` | [`Concerns/HasAffixes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasAffixes.php) | done | — | [has-affixes.md](has-affixes.md) |
 | Nested recursive constraints: one `All` over the list | [`Concerns/HasNestedRecursiveValidationRules.php`](../../../vendor/filament/forms/src/Components/Concerns/HasNestedRecursiveValidationRules.php) | done | — | [can-be-validated.md](can-be-validated.md) |
 | `required()` on an empty list | [`Concerns/CanBeValidated.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | — |
@@ -69,10 +69,10 @@ The port's `setUp()` registers no type constraint and `TagsInput` overrides no `
 The input wrapper around the box and the chips is a `role="group"` whose `aria-label` is the field's label read as its text (a `Markup` one through `sy_plain_text`, tags stripped and entities decoded) and whose `aria-describedby` is the field's, the same three attributes Filament gives it (`TagsInput::toEmbeddedHtml()`).
 The box carries the same `aria-describedby`, so a screen reader reads the helper text and the error list both when it enters the group and when it focuses the box, as in Filament.
 
-### The controller is the only behaviour, and no test in this repo runs it
+### The controller is the only behavior, and no test in this repo runs it
 
 Creating a tag, splitting a paste, deleting, reordering, rebuilding the datalist, announcing into the live region and every repaint of the chip list live in [`tags_input_controller`](../../../packages/forms/assets/src/controllers/tags_input_controller.ts) alone.
-The PHP suites cover the server's first paint, the state layer and the live round trip; none of them runs a line of the controller, the same gap [`CheckboxList`](checkbox-list.md#the-controller-is-the-only-behaviour-and-no-test-in-this-repo-runs-it) records.
+The PHP suites cover the server's first paint, the state layer and the live round trip; none of them runs a line of the controller, the same gap [`CheckboxList`](checkbox-list.md#the-controller-is-the-only-behavior-and-no-test-in-this-repo-runs-it) records.
 The rows' client halves are `done` on the strength of a browser pass, not a test.
 
 ### The text box is scratch state and carries no `data-model`
@@ -97,7 +97,7 @@ That is deliberate rather than an oversight: the write is not a DOM event on a b
 
 `div.sy-fo-tags-input-tags-ctn` carries `data-live-ignore`, so the morph never descends into it, and the controller is what keeps it in step: on `connect()` and on every `render:finished` it re-reads `valueStore.get(statePath)` and reconciles the chips against that list whenever it differs from the `data-value`s on screen.
 Reconciles, not rebuilds: a chip whose value is still in the list keeps its node and moves only if its position changed, and only a value with no node left to claim is cloned from the `<template>`.
-That reuse is load-bearing rather than an optimisation — the delete button lives on the chip, and a repaint that removed it between `mousedown` and `mouseup` dispatches the `click` at the container instead, losing the delete silently.
+That reuse is load-bearing rather than an optimization — the delete button lives on the chip, and a repaint that removed it between `mousedown` and `mouseup` dispatches the `click` at the container instead, losing the delete silently.
 A chip clicked while half-typed text sits in the box sets exactly that up, since the blur fires `createTag()` first.
 Alpine's keyed `x-for` gives Filament the same reuse.
 Its `id` is `{fieldId}-tags` — a **constant**, and it has to be: idiomorph runs its id-mismatch branch *before* the ignore branch, so an id that moved with the state (a hash of the tags, say) would blow the client-owned subtree away on the first render after any change.
@@ -106,7 +106,7 @@ The server still renders the initial chips into it, so with JavaScript off the t
 
 ### The chips are cloned from a server-rendered `<template>`, and the tag parameter is not called `tag`
 
-Both the initial chips and the blueprint the controller clones come from one Twig `{% macro chip(value, color, prefix, suffix, reorderable, delete_attributes, tag_token) %}`, so the delete glyph stays support's `sy-badge-delete-btn-icon` span and the chip colour stays on the badge policy rather than being retyped as markup in JavaScript.
+Both the initial chips and the blueprint the controller clones come from one Twig `{% macro chip(value, color, prefix, suffix, reorderable, delete_attributes, tag_token) %}`, so the delete glyph stays support's `sy-badge-delete-btn-icon` span and the chip color stays on the badge policy rather than being retyped as markup in JavaScript.
 The macro lives in its own file ([`TagsInput/Chip.html.twig`](../../../packages/forms/templates/partials/TagsInput/Chip.html.twig)) because `_self` inside a `<twig:>` block resolves to the *embedded* component template, which carries none of the outer template's macros.
 Its first parameter is `value`, not `tag`: the chip is a `<twig:SylamentSupport:Badge>` in block form, whose content block inherits the component's context, and the Badge declares a `tag` prop of its own (defaulting to `'span'`) — so a macro parameter named `tag` renders the string `span` inside the label and nothing warns.
 The delete button's label is the port-added `components.tags_input.actions.delete_tag.label`, `Delete: {tag}`, one message with the tag as an argument, beside Filament's unused `components.tags_input.actions.delete.label`, which Filament joins with the tag in its template.
@@ -127,8 +127,8 @@ The record path is the one that matters, and it hydrates.
 ### An emptied separator field dehydrates to an empty string
 
 With `separator()` set, clearing every tag saves `''`, not `null`.
-The `''` → null normalisation runs *before* the join in `mutateDehydratedState()`, so the join receives `[]` and `implode()` returns `''` after the normalisation has already passed.
-This is Filament's exact behaviour and it is kept; a column that must go null needs a `dehydrateStateUsing()` of its own on top.
+The `''` → null normalization runs *before* the join in `mutateDehydratedState()`, so the join receives `[]` and `implode()` returns `''` after the normalization has already passed.
+This is Filament's exact behavior and it is kept; a column that must go null needs a `dehydrateStateUsing()` of its own on top.
 
 ### A duplicate tag is refused on entry, but a seeded one renders twice
 
@@ -164,7 +164,7 @@ On dehydration the application's `dehydrateStateUsing()` closure sees the list, 
 ### The Alpine data object becomes a Stimulus controller over a cloned Twig chip
 
 Filament renders the chips with `x-for` over an `$entangle`d array inside a `wire:ignore`, and hardcodes the delete button's SVG into the Alpine template.
-The port keeps the same division of labour, a server-rendered first paint and a client-owned list thereafter, with two mechanisms the toolkit already has: one `sylament--forms--tags-input` Stimulus controller writing through the live component's value store, and one Twig macro emitting the chip for both the initial render and the `<template>` the controller clones.
+The port keeps the same division of labor, a server-rendered first paint and a client-owned list thereafter, with two mechanisms the toolkit already has: one `sylament--forms--tags-input` Stimulus controller writing through the live component's value store, and one Twig macro emitting the chip for both the initial render and the `<template>` the controller clones.
 Two consequences follow: the reorder is support's shared `sylament--support--sortable` control rather than a `x-sortable` directive, and the vendor stylesheet's `& > template { hidden }` rule is dropped because the blueprint sits outside the chip container (a `<template>` is `display: none` by the UA stylesheet anyway).
 
 ### An empty list keeps the container and drops its chrome
@@ -196,7 +196,7 @@ A closure returning an array covers every case that arm did.
 
 ### Three lines are retyped for strict types
 
-Filament's loose-typed lines do not compile under `declare(strict_types=1)` at PHPStan level max, and each is retyped without changing the behaviour of any state that reaches it.
-`hydrateTags()` normalises a non-string state to `null` before `explode()` — Filament's `explode($separator, $state ?? '')` coerces an `int` silently and `TypeError`s on an object, so a non-string, non-array raw state hydrates to `[]` here.
+Filament's loose-typed lines do not compile under `declare(strict_types=1)` at PHPStan level max, and each is retyped without changing the behavior of any state that reaches it.
+`hydrateTags()` normalizes a non-string state to `null` before `explode()` — Filament's `explode($separator, $state ?? '')` coerces an `int` silently and `TypeError`s on an object, so a non-string, non-array raw state hydrates to `[]` here.
 The single-blank collapse reads the pre-`explode()` value (`count($tags) === 1 && blank($state)`) rather than `blank($state[0])` — provably the same value, since one element means the text held no separator — and it is written that way because support's `blank()` carries a `@phpstan-assert-if-false !null`, which level max reads bidirectionally and reports as `function.impossibleType` against the statically non-null element of an `explode()` result.
 And the separator join in `mutateDehydratedState()` guards `is_array($state)` and casts each element (`is_scalar($tag) || $tag instanceof Stringable`) before `implode()`, the shape [`Select`](select.md) and `HasRelationship` already use; Filament's bare `implode($separator, $state)` would fatal on a null state.

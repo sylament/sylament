@@ -51,7 +51,7 @@ The one thing the narrow shape fixes in place is placement: the managers render 
 
 ### The registrations are read once per request and filtered by the record
 
-`getAllRelationManagers()` reads the resource's `getRelations()`; `getRelationManagers()` filters it, asking each manager class `canViewForRecord($record, static::class)` and each `RelationGroup` whether it still names any manager once the owner and the page are set on it; `getCachedRelationManagers()` memoises the filtered list for the request and answers `[]` outright while the page holds no record.
+`getAllRelationManagers()` reads the resource's `getRelations()`; `getRelationManagers()` filters it, asking each manager class `canViewForRecord($record, static::class)` and each `RelationGroup` whether it still names any manager once the owner and the page are set on it; `getCachedRelationManagers()` memoizes the filtered list for the request and answers `[]` outright while the page holds no record.
 That is Filament's shape unchanged — including the `array_filter()` that **preserves keys**, which the builder below depends on.
 
 The `canViewForRecord()` answer is `true` for every manager until authorization lands ([relation-manager.md](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands)), so the only registration a *shipped* manager ever loses to the filter is an empty group.
@@ -63,7 +63,7 @@ The other branch is real all the same: a consumer overriding the hook gets it.
 `getRelationManagersContentComponent()` answers exactly one component, so the page template needs no emptiness branch:
 
 - **more than one registration** — a `Tabs` keyed `relationManagerTabs`, carrying `liveComponentProperty('activeRelationManager')` and `contained(false)`.
-  Each entry becomes a tab: a manager class through its own `getTabComponent($record, static::class)` (label, icon, badge, badge colour and tooltip, all off the manager's statics), a `RelationGroup` through the group's `getTabComponent()`.
+  Each entry becomes a tab: a manager class through its own `getTabComponent($record, static::class)` (label, icon, badge, badge color and tooltip, all off the manager's statics), a `RelationGroup` through the group's `getTabComponent()`.
 - **no registrations** — a hidden `Group`.
 - **one `RelationGroup`** — a plain `Group` holding one embed per manager the group names.
 - **one manager** — the embed alone, with no tab bar around it.
@@ -93,7 +93,7 @@ The tab's own id (`content.relationManagerTabs.<key>-tab`) and the manager's liv
 Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
-A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-are-not-ported-yet), and nothing here memoises a badge in a static.
+A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-are-not-ported-yet), and nothing here memoizes a badge in a static.
 
 ### The `relation` binding is the toolkit's only static `url:` mapping
 

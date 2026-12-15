@@ -27,13 +27,13 @@ The client half, the `sylament--support--clipboard` Stimulus controller a templa
 
 `hasCopyable()` is `$this->isCopyable !== false`, so a **closure** condition answers true even while it evaluates false, and an explicit `copyable(false)` answers false.
 The two questions differ: `hasCopyable()` asks whether copying is configured on the component at all, and `isCopyable($state)` asks whether one rendered item gets the control.
-Filament's `TextColumn` asks `hasCopyable()` before taking its optimised-HTML render path, and a closure must count there because it may answer true for some row.
-No Sylament code calls `hasCopyable()`: the text and colour column templates ask `isCopyable()` per item.
+Filament's `TextColumn` asks `hasCopyable()` before taking its optimized-HTML render path, and a closure must count there because it may answer true for some row.
+No Sylament code calls `hasCopyable()`: the text and color column templates ask `isCopyable()` per item.
 
 ### A null copyable state means "copy what the cell rendered"
 
 `getCopyableState()` returns `null` until someone calls `copyableState()`, and that `null` is not "copy nothing": the consumer falls back to its own value.
-The fallback lives in the consuming column rather than here, exactly as Filament arranges it: [the text column's](../tables/text-column.md#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) and [the colour column's](../tables/color-column.md#the-copy-values-are-resolved-only-for-a-copyable-swatch).
+The fallback lives in the consuming column rather than here, exactly as Filament arranges it: [the text column's](../tables/text-column.md#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) and [the color column's](../tables/color-column.md#the-copy-values-are-resolved-only-for-a-copyable-swatch).
 
 ### The confirmation is translated before the template reads it
 

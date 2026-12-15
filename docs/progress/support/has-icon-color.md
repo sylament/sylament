@@ -1,5 +1,5 @@
 ---
-description: The shared concern that gives a component an icon colour separate from its own colour.
+description: The shared concern that gives a component an icon color separate from its own color.
 ports:
   - vendor/filament/support/src/Concerns/HasIconColor.php
 owns:

@@ -43,8 +43,8 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [Per-step validation on the way forward](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [can-be-validated.md](can-be-validated.md#a-components-child-schema-is-keyed-by-that-component-not-by-the-root) |
 | [Rendering (`Wizard/index.html.twig`)](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | [`Wizard::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#the-server-renders-the-start-step-alpines-x-show-pairs-become-state-classes-and-css) |
 | [Styling (`wizard.css`)](../../../packages/schemas/assets/src/styles/components/wizard.css) | [`components/wizard.css`](../../../vendor/filament/schemas/resources/css/components/wizard.css) | done | — | [diverges](#wizard-css-writes-the-x-show-pairs-as-real-rules) |
-| Enter inside a non-last step advances instead of submitting | [`Wizard::getAlpineSubmitHandler()` + `Step::formWrapper()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#alpinesubmithandler-and-formwrapper-are-skipped-their-behaviour-is-a-controller-keydown) |
-| `alpineSubmitHandler()` / `getAlpineSubmitHandler()` | [`Wizard::alpineSubmitHandler()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#alpinesubmithandler-and-formwrapper-are-skipped-their-behaviour-is-a-controller-keydown) |
+| Enter inside a non-last step advances instead of submitting | [`Wizard::getAlpineSubmitHandler()` + `Step::formWrapper()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#alpinesubmithandler-and-formwrapper-are-skipped-their-behavior-is-a-controller-keydown) |
+| `alpineSubmitHandler()` / `getAlpineSubmitHandler()` | [`Wizard::alpineSubmitHandler()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#alpinesubmithandler-and-formwrapper-are-skipped-their-behavior-is-a-controller-keydown) |
 | Extra Alpine attributes (`HasExtraAlpineAttributes`) | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](#extra-alpine-attribute-passthrough-is-not-ported) · [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
 | `wire:ignore.self` on the root | [`Wizard::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#the-server-renders-the-start-step-alpines-x-show-pairs-become-state-classes-and-css) |
 | The `x-ref="stepsData"` hidden input | [`Wizard::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | skipped | — | [diverges](#the-server-renders-the-start-step-alpines-x-show-pairs-become-state-classes-and-css) |
@@ -79,7 +79,7 @@ Ours is the same, kept for API parity: the Stimulus controller likewise walks ba
 ### The key keeps Filament's state-path segment, which Section drops
 
 `Wizard` and [`Step`](step.md) both build their key as Filament does — `{statePath}::wizard` / `slug(label)::{statePath}::wizard-step` — so a wizard in a `statePath('data')` form is keyed `data::wizard`.
-`Section`'s key [drops that segment](section.md#the-heading-derived-key-omits-the-state-path-segment); the wizard does not follow it, because the segment is what keeps two same-labelled wizards at different state paths from colliding.
+`Section`'s key [drops that segment](section.md#the-heading-derived-key-omits-the-state-path-segment); the wizard does not follow it, because the segment is what keeps two same-labeled wizards at different state paths from colliding.
 
 ### The default Back and Next labels and the step status texts come from the catalogue
 
@@ -104,13 +104,13 @@ The index, key, range and disabled-Next guards are Filament's; Filament also tak
 
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
-Filament keys two unlabelled, unkeyed wizards under one state path alike (`data::wizard`), so `getComponent()` resolves both to the first and its wizard JS advances both on one `next-wizard-step`.
+Filament keys two unlabeled, unkeyed wizards under one state path alike (`data::wizard`), so `getComponent()` resolves both to the first and its wizard JS advances both on one `next-wizard-step`.
 Here the default key closure keeps that key for the first such wizard and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
 "Earlier" is read up the wizard's ancestors: at each level, the components before it in its container and everything under them, and each ancestor that is a wizard, so a wizard inside a keyless `Grid` beside one in the schema is numbered too, and two wizards that differ by a keyed layout or a repeater item between them already differ in key and are left alone.
 The count runs over every earlier wizard, hidden ones included, so a wizard's key never shifts when another's visibility changes.
 It walks up the wizard's own ancestors rather than down from the root, because a slot filled by a closure (`belowContent(fn () => [...])`) builds fresh wizards on every walk, and a walk from the root would meet one of those, whose own key would walk again without end.
 For the same reason it never searches an ancestor's other child schemas: a slot schema is rebuilt on every call, so the walk cannot tell which of them comes before the one it climbed from, and two same-keyed wizards in two child schemas of one component (a `Section`'s body and its `footer()`, a field's `aboveContent()` and `belowContent()`) still collide.
-Each wizard's step keys are left as they are, so two wizards with same-labelled steps still share those steps' keys and ids.
+Each wizard's step keys are left as they are, so two wizards with same-labeled steps still share those steps' keys and ids.
 
 ### A wizard step event moves only the wizards of the host that dispatched it
 
@@ -144,7 +144,7 @@ The server read is the only read: the controller adopts the server's `startStep`
 
 ### The query-string arm resets on the first live round trip, and is left that way
 
-Filament's `wizard.js` reads the URL itself when it initialises, so the step the URL names survives a round trip there.
+Filament's `wizard.js` reads the URL itself when it initializes, so the step the URL names survives a round trip there.
 The port's controller never reads the URL: the server's read goes through `RequestStack::getMainRequest()`, which on a live round trip is the live route's request and carries no `step` key, so the server renders the declared start step.
 When the user has not moved since the load, the controller has recorded no change of its own for the morph to keep, because its first paint matched the server's markup, so the first live round trip after a `?step=` load can show the declared start step again; a step the user picked since is a recorded change and survives.
 It is recorded rather than fixed for the reason [`Tabs`](tabs.md#the-query-string-arm-resets-on-the-first-live-round-trip-and-is-left-that-way) gives: a bound host property, or a controller that re-asserts the step on `render:finished`, is the fix when a consumer wants it.
@@ -183,11 +183,11 @@ Three consequences:
 
 A header button is `disabled` for the current step too, not only for later ones — `isStepAccessible()` is `skippable || index < current` on both sides, and Filament's `x-bind:disabled` reads it the same way.
 
-### alpineSubmitHandler() and formWrapper() are skipped; their behaviour is a controller keydown
+### alpineSubmitHandler() and formWrapper() are skipped; their behavior is a controller keydown
 
 `alpineSubmitHandler(string $handler)` takes a raw Alpine expression, which has no Stimulus twin, and `Step::formWrapper()` exists only to decide whether that handler gets a `<form>` to hang `x-on:submit.prevent` on — a nested `<form>` inside the host's form is invalid HTML regardless.
 Both are **skipped**.
-What they buy the user — Enter inside a step advancing rather than submitting the whole form — is kept as controller behaviour instead: a `keydown` Enter from a text-like `<input>` inside the active step calls `requestNextStep()` unless the step is the last, where the enclosing form's implicit submission proceeds.
+What they buy the user — Enter inside a step advancing rather than submitting the whole form — is kept as controller behavior instead: a `keydown` Enter from a text-like `<input>` inside the active step calls `requestNextStep()` unless the step is the last, where the enclosing form's implicit submission proceeds.
 This is a **divergence in reach**, not only in mechanism: Filament wires the handler only in its page and modal wizards, so a Wizard inside a custom Filament form submits the whole form on Enter, while every Wizard here advances.
 
 ### Extra Alpine attribute passthrough is not ported

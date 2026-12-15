@@ -12,7 +12,7 @@ owns:
 ---
 # Form actions (panels)
 
-[`InteractsWithFormActions`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) is the row of buttons below a page's form: the declaration hook, the bound and memoised list, the one `Actions` component that carries it, the named `formActions` page schema the template renders it through, the submit method name both the `<form>` element and the submit action read, and the process-global alignment statics.
+[`InteractsWithFormActions`](../../../packages/panels/src/Pages/Concerns/InteractsWithFormActions.php) is the row of buttons below a page's form: the declaration hook, the bound and memoized list, the one `Actions` component that carries it, the named `formActions` page schema the template renders it through, the submit method name both the `<form>` element and the submit action read, and the process-global alignment statics.
 Beside it sit the two template variants the concern exists for, [`partials/Page/form.html.twig`](../../../packages/panels/templates/partials/Page/form.html.twig) and [`partials/Page/table.html.twig`](../../../packages/panels/templates/partials/Page/table.html.twig), and the create and edit pages' own `getFormActions()`, which declare the Save, Create and Cancel buttons the toolkit ships.
 
 It ports [`Pages/Concerns/InteractsWithFormActions.php`](../../../vendor/filament/filament/src/Pages/Concerns/InteractsWithFormActions.php) by name only: nothing in Filament composes that trait (it carries `@phpstan-ignore trait.unused`), and every real consumer hand-rolls its own protected `getFormActions()` and helpers, so the port keeps the name and fills it with the shape those consumers share.
@@ -120,7 +120,7 @@ Filament's, called on a page that does not redeclare `$formActionsAlignment`, wr
 Filament v5 gives its create and edit pages no view at all: `content()` returns a schema holding a [`Form`](../../../vendor/filament/schemas/src/Components/Form.php) component wrapping an `EmbeddedSchema` and the form `Actions`, and the `<form>` element is that component's own markup, with `livewireSubmitHandler()` naming the action.
 `Form` is [todo in schemas](../schemas/README.md), so the `<form>` here is written in Twig, in one variant the record pages share.
 
-The variant is a strict subset rather than a different design: the regions a `Form` component would expose (the error list, the schema, the button row and what follows the form) are [named blocks](#blocks), so a page customising one keeps that override when the component lands and the template's inner half is replaced.
+The variant is a strict subset rather than a different design: the regions a `Form` component would expose (the error list, the schema, the button row and what follows the form) are [named blocks](#blocks), so a page customizing one keeps that override when the component lands and the template's inner half is replaced.
 The record-level error outlet in `page_form_errors` is required rather than decorative — a class-level violation that names no field folds onto the schema's own state path, which belongs to no input, so without it a refused submit appears to do nothing.
 
 ### The cancel action links to the index where Filament goes back in history
@@ -129,7 +129,7 @@ Filament's `getCancelFormAction()` is `alpineClickHandler('document.referrer ? w
 The port has no seam for an inline JS click handler on an action, so both record pages hand the cancel action a plain `url($this->getResourceInstance()->getIndexUrl([...$this->parentRecords]))` instead: an ordinary `<a>` to the resource's index URL, parent keys threaded, so a nested page lands where [`getIndexUrl()`'s parent arms](nested-resources.md#the-parent-arms-carry-no-relation-parameter) point: a page of its parent when the parent registers one, else the resource's own index under its parent.
 Filament's `previousUrl` prop, the other half of the same idea, [is not ported anywhere](manage-related-records.md#previousurl-is-not-ported-anywhere-in-the-port).
 
-The visible consequence is narrow: cancelling from a create page reached through a modal or a deep link goes to the listing rather than back one step.
+The visible consequence is narrow: canceling from a create page reached through a modal or a deep link goes to the listing rather than back one step.
 It is also what makes the button a link rather than a button, so middle-click and open-in-new-tab work where Filament's do not.
 
 **The default cancel URL fails fast on a resource that registers no index page.**

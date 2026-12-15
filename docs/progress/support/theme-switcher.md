@@ -75,7 +75,7 @@ Otherwise the stored choice wins, then `defaultMode`, which the script reads fro
 The script sets the class with `classList.toggle('dark', …)`, so it removes a `dark` the resolved mode does not call for as well as adding one.
 
 On a page with the partial a connecting controller takes [the mode the partial last applied](#the-partial-applies-every-valid-theme-event-and-registers-once-per-window), so the two never disagree about which button is pressed.
-On a page without it the controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognised value falling to its `defaultMode` value, then to `system`.
+On a page without it the controller resolves the mode by the same rule, a stored `light`, `dark` or `system` winning and an absent key, unreadable storage or an unrecognized value falling to its `defaultMode` value, then to `system`.
 Both storage reads are `try`-guarded, so a browser refusing storage falls to the default rather than throwing before the stylesheet loads.
 The switcher's `defaultMode` prop is Filament's panel-default fallback passed in rather than read from a global; on a page with the partial the applied mode already carries it, as Filament's head script does, so it decides only on a page without the partial.
 Under Turbo Drive the partial's window state outlives a visit, so a switcher on a later page without the partial presses the mode last applied, which is also the mode `<html>` still shows.

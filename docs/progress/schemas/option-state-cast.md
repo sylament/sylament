@@ -8,7 +8,7 @@ owns:
 # OptionStateCast (schemas)
 
 [`Sylament\Schemas\State\Casts\OptionStateCast`](../../../packages/schemas/src/State/Casts/OptionStateCast.php) is the state cast behind single-value option fields.
-It normalises whatever a request delivers into the one shape an option value can take: a digit-string becomes an `int` so it compares identically to a PHP array key, a `BackedEnum` or `Stringable` is unwrapped, and anything that is not a scalar fails closed to `null`.
+It normalizes whatever a request delivers into the one shape an option value can take: a digit-string becomes an `int` so it compares identically to a PHP array key, a `BackedEnum` or `Stringable` is unwrapped, and anything that is not a scalar fails closed to `null`.
 
 Forms' [`Select`](../forms/select.md), `Radio` and `ToggleButtons` use it, and so does [`OptionsArrayStateCast`](options-array-state-cast.md) for each element.
 In `Select` the int narrowing is load-bearing twice over: it is what makes `options([1 => 'One'])` round-trip, and what lets the auto-added `Choice(strict: true)` constraint match an integer option key.

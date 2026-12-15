@@ -12,7 +12,7 @@ owns:
 `Action` holds a nullable reference to one through [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) (`liveComponent()` / `getLiveComponent()`), typing the callback target abstractly instead of against a concrete class.
 It is a bare interface: no default methods, nothing composed.
 The names are swapped against Filament's: this **interface** ports Filament's `Contracts\HasActions` **interface**, while Sylament's `HasActions` **trait** ([has-actions.md](has-actions.md)) ports Filament's `Concerns\InteractsWithActions` **trait**, as recorded in [renames.md](../renames.md).
-This file covers the contract's method inventory and signatures; the behaviour of the mount and call pipeline belongs to the trait.
+This file covers the contract's method inventory and signatures; the behavior of the mount and call pipeline belongs to the trait.
 
 ## Surface
 
@@ -85,7 +85,7 @@ The default the trait ships returns `null`, so the trap is reachable only by a h
 Filament's `Contracts\HasActions` does **not** declare `callMountedAction()`, `unmountAction()`, `getMountedAction()`, or `getMountedActions()`: they exist only on the `Concerns\InteractsWithActions` trait, callable on the concrete Livewire component but never through the abstract contract.
 Sylament's interface promotes all four, because the package's templates call back into the host by name regardless of its concrete class, and because [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) types `Action`'s host reference as the interface, not a concrete class.
 [`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig) wires `live_action('unmountAction', {cancelParentActions: …})` on its wrapper and names `callMountedAction` as the form's `submitHandler` (through `getLiveComponentCallMountedActionName()`), and the trigger partials such as [`Action/Button.html.twig`](../../../packages/actions/templates/partials/Action/Button.html.twig) pass `action: 'mountAction'` to `stimulus_action('live', 'action', …)`.
-Naming the behaviour on the contract keeps that reference meaningful.
+Naming the behavior on the contract keeps that reference meaningful.
 
 The host-side [`<twig:SylamentActions:Modals />`](../../../packages/actions/templates/components/Modals/index.html.twig) renderer reads its host through this interface, so the methods it calls are promoted by the same rule: `mountedActionShouldOpenModal(?Action $mountedAction = null): bool`, `getMountedModalId(?int $actionNestingIndex = null): string`, `isMountedActionModalOpen(int $actionNestingIndex): bool`, `getMountedActionSchema(?int, ?Action): ?Schema` and `mountedActionHasSchema(?Action): bool`.
 Without them the contract would under-declare what the package's own template requires, and a host implementing only the interface would render a modal-less page with no compile- or run-time signal until the `<dialog>` failed to appear.
@@ -109,5 +109,5 @@ It returns if a caller outside the trait needs the name.
 
 Filament's `getAction(string | array $actions, bool $isMounting = true): ?Action` is a thin wrapper: it normalizes its argument to a list of descriptors and returns `Arr::last($this->resolveActions($actions, $isMounting))`, so the array form is how a caller reaches a *nested* action by path, and `$isMounting` threads through to the per-frame schema caching.
 Sylament splits the two responsibilities instead: [`getAction(string $name): ?Action`](../../../packages/actions/src/Concerns/HasActions.php) is only the host-method-discovery arm (cache lookup, `"{$name}Action"` preferred over the bare `"{$name}"` method behind a reflection gate that refuses a method with a required parameter or without an `Action` return type, a mismatched action answered uncached, and a thrown [`ActionNotResolvableException`](../../../packages/actions/src/Exceptions/ActionNotResolvableException.php) for a factory whose runtime value is not an `Action`; see [has-actions.md](has-actions.md#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name)), while the descriptor walk lives on its own [`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php).
-So the nesting Filament reaches *through* `getAction()` is fully ported; what this contract signature lacks is the by-path lookup shorthand and the `$isMounting` flag, and an unknown name returns `null` silently, the mounting-flow behaviour.
+So the nesting Filament reaches *through* `getAction()` is fully ported; what this contract signature lacks is the by-path lookup shorthand and the `$isMounting` flag, and an unknown name returns `null` silently, the mounting-flow behavior.
 It reverses by widening the parameter to `string|array` and delegating to `resolveActions()`, the moment a caller needs to fetch a nested action without mounting it.

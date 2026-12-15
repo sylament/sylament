@@ -21,7 +21,7 @@ owns:
 ---
 # Column manager (tables)
 
-The **developer**'s half of visibility is a different feature: [`hidden()` / `visible()`](column.md#surface) and the responsive [`hiddenFrom()` / `visibleFrom()`](column.md#surface) are the column's own, and [`Table::getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again) is what folds both halves into the one set the partial and the query loops read.
+The **developer**'s half of visibility is a different feature: [`hidden()` / `visible()`](column.md#surface) and the responsive [`hiddenFrom()` / `visibleFrom()`](column.md#surface) are the column's own, and [`Table::getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again) is what folds both halves into the one set the partial and the query loops read.
 This file is only the manager: the state a user's choices live in, and the panel that edits it.
 
 Two traits of the same short name are in play here, [`Table\Concerns\HasColumnManager`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) and [`Concerns\HasColumnManager`](../../../packages/tables/src/Concerns/HasColumnManager.php), and [two more](has-columns.md) elsewhere in the package: read the **import**, never the bare `use HasColumnManager;`.
@@ -32,7 +32,7 @@ Two traits of the same short name are in play here, [`Table\Concerns\HasColumnMa
 | --- | --- | --- | --- | --- |
 | [`columnManager()` / `hasColumnManager()` — an explicit answer, else derived from what there is to edit](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php) | done | — | [semantics](#the-column-state-is-re-derived-against-the-definition-on-every-read) · [diverges](#an-explicit-columnmanagertrue-over-nothing-editable-lists-no-rows-where-filaments-lists-every-column) |
 | [`deferColumnManager()` / `hasDeferredColumnManager()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php) | done | — | — |
-| [`reorderableColumns()` / `hasReorderableColumns()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php) | done | — | [semantics](#the-order-is-followed-only-while-columns-are-reorderable) · [diverges](#the-reorderable-answer-is-asked-at-each-use-where-filament-memoises-it-per-host) |
+| [`reorderableColumns()` / `hasReorderableColumns()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php) | done | — | [semantics](#the-order-is-followed-only-while-columns-are-reorderable) · [diverges](#the-reorderable-answer-is-asked-at-each-use-where-filament-memoizes-it-per-host) |
 | [`persistColumnsInSession()` / `persistsColumnsInSession()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php) | done | — | [can-persist-table-state.md](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) · [diverges](#the-session-is-written-at-the-end-of-every-mutation-rather-than-once-per-request) |
 | [`columnManagerLayout()` / `getColumnManagerLayout()` / `hasColumnManagerDropdown()` / `hasColumnManagerModal()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) + [`ColumnManagerLayout`](../../../packages/tables/src/Enums/ColumnManagerLayout.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php), [`Enums/ColumnManagerLayout`](../../../vendor/filament/tables/src/Enums/ColumnManagerLayout.php) | done | — | [diverges](#the-modal-layout-renders-one-reset-wherever-the-setting-puts-it) |
 | [`columnManagerResetActionPosition()` / `getColumnManagerResetActionPosition()`](../../../packages/tables/src/Table/Concerns/HasColumnManager.php) + [`ColumnManagerResetActionPosition`](../../../packages/tables/src/Enums/ColumnManagerResetActionPosition.php) | [`Table\Concerns\HasColumnManager`](../../../vendor/filament/tables/src/Table/Concerns/HasColumnManager.php), [`Enums/ColumnManagerResetActionPosition`](../../../vendor/filament/tables/src/Enums/ColumnManagerResetActionPosition.php) | done | — | [diverges](#the-modal-layout-renders-one-reset-wherever-the-setting-puts-it) |
@@ -118,7 +118,7 @@ Everything arriving from outside goes through `normalizeTableColumnState()` firs
 It refuses a non-list or an item without a string `type` and `name` **whole**, and the caller then falls back to the definition's own state rather than to a partially-trusted one; a non-boolean toggle reads as on.
 Any string `type` passes, so a stored state carrying Filament's `group` items still loads rather than being refused whole; nothing here produces one.
 
-The state exists for any column the manager could toggle or move, whether or not the chrome that edits it is rendered: `hasColumnManager()` gates the trigger alone, so `columnManager(false)` over toggleable columns still honours their declared `toggledHiddenByDefault()`.
+The state exists for any column the manager could toggle or move, whether or not the chrome that edits it is rendered: `hasColumnManager()` gates the trigger alone, so `columnManager(false)` over toggleable columns still honors their declared `toggledHiddenByDefault()`.
 
 The mount gate walks **every** column's `isToggleable()` closure, as Filament's does, because `hasToggleableColumns()` is `array_any()` over the declared set.
 
@@ -153,9 +153,9 @@ Turning reordering off therefore restores the declared order immediately, and th
 The stored order stays in the session only until the next mount, apply or reset writes the state back in the declared order; Filament's, which writes the state back on every request, loses it on the first.
 
 `updateTableColumns()` reads `getDefaultTableColumnState()` **before** it re-columns the table.
-The ordering is what keeps the method correct on its own: the default state is memoised on first read, so reading it after the table has been re-columned in the stored order would memoise the *stored* order as the declared one and leave Reset with nothing to restore.
+The ordering is what keeps the method correct on its own: the default state is memoized on first read, so reading it after the table has been re-columned in the stored order would memoize the *stored* order as the declared one and leave Reset with nothing to restore.
 It is defensive rather than load-bearing: the sole caller is `syncTableColumnState()`, whose preceding statement runs `syncTableColumnStateItems()`, and *that* method's first line reads the default.
-The memo is therefore always warm by the time the re-columning happens, and deleting the priming read changes no behaviour and fails no test.
+The memo is therefore always warm by the time the re-columning happens, and deleting the priming read changes no behavior and fails no test.
 It is kept so that a second caller, a direct `updateTableColumns()` on a cold memo, cannot silently invert Reset.
 
 ### A bare integer column count is support's shorthand, and the table tier hands it through untouched
@@ -191,11 +191,11 @@ The table's concerns share that one `#[Required] setIconManager()` rather than e
 ### An explicit `columnManager(true)` over nothing editable lists no rows, where Filament's lists every column
 
 `hasTableColumnState()` asks only whether a column could be toggled or moved, so an explicit `columnManager(true)` over columns that are neither seeds no state and lists no rows — a manager over nothing editable is an empty panel here, where Filament's `initTableColumnManager()` returns early only for a table with a columns layout and would list every column with its toggle off.
-Widening the gate to `hasColumnManager()` would cost every **plain** table two extra walks of `isToggleable()` over every column, on both hooks, which is the O(N) closure cost the [visible set](table.md#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again) already pays twice; the chrome guards on the row count instead.
+Widening the gate to `hasColumnManager()` would cost every **plain** table two extra walks of `isToggleable()` over every column, on both hooks, which is the O(N) closure cost the [visible set](table.md#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again) already pays twice; the chrome guards on the row count instead.
 
-### The reorderable answer is asked at each use, where Filament memoises it per host
+### The reorderable answer is asked at each use, where Filament memoizes it per host
 
-Filament memoises its reorderable answer once per host (`hasReorderableTableColumns()`, a `??=` on a host property); the port asks `Table::hasReorderableColumns()` afresh at each of its four sites, one of them inside the per-column default-state build, so a `reorderableColumns(fn () => …)` closure is evaluated O(N) times per request instead of once.
+Filament memoizes its reorderable answer once per host (`hasReorderableTableColumns()`, a `??=` on a host property); the port asks `Table::hasReorderableColumns()` afresh at each of its four sites, one of them inside the per-column default-state build, so a `reorderableColumns(fn () => …)` closure is evaluated O(N) times per request instead of once.
 The memo is droppable because it has no invalidation seam of its own and the table is built once per request; the cost is recorded here rather than paid for with a second uninvalidated memo beside the two `setTableColumns()` already drops.
 
 ### The trigger drops vendor's modal-footer machinery, because the chrome is the partial's
@@ -219,7 +219,7 @@ Vendor stores them because its manager is an Alpine component reading a client-s
 Here [the list is built on the server](#the-item-list-is-server-rendered-where-vendors-is-an-alpine-x-for), so those three are read fresh off the column each render and never round-trip.
 
 The gain is not brevity.
-A stored `label` is a stale copy the moment a label changes; a stored `isHidden`/`isToggleable` is a **client-supplied claim about the definition**, and the draft is writable, so honouring it would let a forged draft say a column is toggleable when it is not.
+A stored `label` is a stale copy the moment a label changes; a stored `isHidden`/`isToggleable` is a **client-supplied claim about the definition**, and the draft is writable, so honoring it would let a forged draft say a column is toggleable when it is not.
 The four keys that remain are exactly the ones the client is allowed an opinion about (which column, in what order, toggled or not), and even those are re-derived against the definition on every read.
 
 `isToggledHiddenByDefault` stays despite being derivable, because it is not read as a fact about the current definition but as a **sentinel about the stored one**: `null` means *this column was not toggleable when this state was written*, which is what lets a column that has become toggleable since be re-seeded from its declared default rather than left at a stale choice.
@@ -232,11 +232,11 @@ With `persistColumnsInSession()` on, its default, vendor **latches** it: `persis
 The latch's other half is the **client's**: it never reads the stored value back into the write, so what keeps the entry `true` over an order the test would call unreordered is `$wasReordered`, the Alpine component's own `hasReordered`, set on any drag (`reorderColumns()` and the drag-end handler) and cleared after a successful apply or when the draft is reset to the applied columns (`resetDeferredColumns()`).
 An apply that carries `false` over a restored order therefore writes `false || false` and lowers it again.
 
-Here the same test is `isReorderedTableColumnState()`, parameterised over a state so it can be asked of the draft as well as of the applied bag, and it is asked afresh at each sync.
+Here the same test is `isReorderedTableColumnState()`, parameterized over a state so it can be asked of the draft as well as of the applied bag, and it is asked afresh at each sync.
 That removes three things at once: the second session key, the write that maintains it, and the `$wasReordered` parameter, which is a **client's claim about what the client did** rather than a value.
 A draft could assert it without having reordered anything, so dropping it is a small hardening as well as a simplification.
 
-The behaviour difference is the latch.
+The behavior difference is the latch.
 A user who drags a column, drags it back and applies stays in reordered mode upstream: the client still claims a drag, so the entry is written `true` over an order that is the declared one again, and it stays that way until some later apply carries `false`.
 Here the same apply re-derives the answer from the state, which matches the default again, so it reads as unreordered at once.
 Both render the declared order that day; what the stale claim costs upstream is the *next* definition change, because reordered mode appends a newly declared column at the end of the stored order where the unreordered path re-derives it into its declared position.
@@ -277,7 +277,7 @@ It is a fix rather than a translation, and it is recorded here rather than in th
 
 ### The modal layout renders one Reset, wherever the setting puts it
 
-`ColumnManagerResetActionPosition` ships whole and is honoured whole in the **dropdown** layout: `Header` puts a `Link` beside the heading, `Footer` puts a `Button` in the actions row.
+`ColumnManagerResetActionPosition` ships whole and is honored whole in the **dropdown** layout: `Header` puts a `Link` beside the heading, `Footer` puts a `Button` in the actions row.
 In the **modal** layout the partial renders the panel's items alone (`ColumnManagerContent`, not `ColumnManager`) and puts Apply and an unconditional Reset `Button` in the modal's own footer, so the setting has no effect there.
 
 This is the filters modal's shape one component over, and deliberately so: a modal already has a footer, and a heading-row Reset inside a dialog whose own footer is empty reads as a mistake.

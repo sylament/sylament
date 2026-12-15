@@ -23,14 +23,14 @@ owns:
 
 ### The form component is a class-string, not an instance
 
-`formComponent()` takes a `class-string<Field>` and `getFormField()` calls `::make('isActive')` on it, so the field is rebuilt on every call and a swap after the fact is honoured.
+`formComponent()` takes a `class-string<Field>` and `getFormField()` calls `::make('isActive')` on it, so the field is rebuilt on every call and a swap after the fact is honored.
 The property is typed `string` natively with the class-string carried in PHPDoc — the same shape Filament uses, minus Laravel's container resolution, since our `Field::make()` already routes through `ComponentResolver`.
 
 ### A `false` default does reach the field, because `filled(false)` is true
 
 `getFormField()` pushes the filter's default onto the field only `if (filled($defaultState))`, and [`filled()`](../support/helpers.md) — like Laravel's — reports `false` as **filled**.
 So `default(false)` sets a field default of `false`, and only `null`, `''`, `[]` and whitespace-only strings are skipped.
-This reads like a bug and is not one; it is Filament's behaviour exactly, and it matters because `Checkbox::setUp()` already defaults to `false`, so the two arms are observationally identical for that one value.
+This reads like a bug and is not one; it is Filament's behavior exactly, and it matters because `Checkbox::setUp()` already defaults to `false`, so the two arms are observationally identical for that one value.
 
 ### A schema-less filter ignores `resetState()` outright
 

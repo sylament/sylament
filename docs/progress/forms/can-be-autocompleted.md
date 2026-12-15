@@ -30,7 +30,7 @@ Neither `autocomplete` nor `autocapitalize` is guarded by an `{% if %}` in the t
 
 Both getters hoist `evaluate()` into a variable rather than assigning inside the `match` subject the way Filament's `match ($autocomplete = $this->evaluate(…))` does.
 PHPStan does not carry a type through an assignment made in a match condition: it reads the `default` arm as `mixed` and rejects the `?string` return at level max, so the inline spelling does not survive the gate.
-Behaviour is identical, and no other `match` in the port assigns in its subject either.
+Behavior is identical, and no other `match` in the port assigns in its subject either.
 
 ## Divergences
 

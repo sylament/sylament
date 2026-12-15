@@ -130,7 +130,7 @@ That matters because the closure will use it as a `LIMIT`.
 Two consequences, both intended.
 On the **first** render the prop is `null` and the getter seeds from the table's default without writing, which is what the select renders as its selected option.
 From the second request on the property holds the option string the client sent back, because that is what [the wire bridge](#the-writable-props-dehydrate-in-their-elements-wire-vocabulary) puts on the wire and hydration writes straight onto it, a narrower claim than "until the user picks something", and one the getter is indifferent to, because it re-derives its answer either way.
-And the type is `?string` rather than Filament's `int | string | null`, because that is what a `<select>` posts; the normalisation is the cast, and it lives in one place.
+And the type is `?string` rather than Filament's `int | string | null`, because that is what a `<select>` posts; the normalization is the cast, and it lives in one place.
 
 `updatedTableRecordsPerPage()` and `updatedTableSearch()` are kept as `onUpdated` hooks anyway, for the half validation cannot do: resetting to page 1 and flushing the record cache when the user changes either.
 Filament's same-named methods are Livewire's magic `updated<Property>` hooks; here the binding is explicit in the attribute, which is the ordinary Livewire → UX translation.
@@ -143,7 +143,7 @@ Unbridged, the wire would carry `getTableRecordsPerPage()`'s resolved option, th
 
 A model that disagrees with its element is permanently dirty.
 `live_controller`'s `SetValueOntoModelFieldsPlugin` runs on attach and after every render, and for a non-multiple `<select>` it writes the element's value back into the store, where `ValueStore.set()` short-circuits on `===` and otherwise records a **dirty** prop.
-String `"10"` against `int` `10` is not `===`, so every subsequent request would carry `updated: {tableRecordsPerPage: "10"}` (a sort click, a page click, cancelling a row action's modal), which calls `updatedTableRecordsPerPage()` and resets the table to page 1: opening a row's Delete modal on page 2 and cancelling it would snap the table back to page 1.
+String `"10"` against `int` `10` is not `===`, so every subsequent request would carry `updated: {tableRecordsPerPage: "10"}` (a sort click, a page click, canceling a row action's modal), which calls `updatedTableRecordsPerPage()` and resets the table to page 1: opening a row's Delete modal on page 2 and canceling it would snap the table back to page 1.
 
 Both props therefore declare a `dehydrateWith:` bridge, and each puts on the wire the value its **element** speaks.
 `dehydrateTableRecordsPerPage()` string-casts the resolved option the pass hands it, so the model is exactly the `value` of the `<option>` the footer rendered as selected (`5 → "5"`, `'all' → "all"`; `null`, an unpaginated table or a paginated one with empty page options, stays null and renders no select at all).
@@ -186,7 +186,7 @@ The hint is read off the **built** `Query` rather than off the builder, because 
 
 What the refusal leaves alone is longer than what it refuses, and deliberately so.
 A **single-scalar-identifier** table is untouched: both predicates answer null for it, so the guard returns before it can fire.
-A keyed root that joins **no** collection reads its page through a plain windowed query, which honours the user's walker, in default and simple mode alike; only a **total** behind that window can still refuse.
+A keyed root that joins **no** collection reads its page through a plain windowed query, which honors the user's walker, in default and simple mode alike; only a **total** behind that window can still refuse.
 A **single derived identity** (one association as the whole key) totals through `CountWalker`, which does resolve an association identifier as a path, so it is untouched wherever it is counted.
 Simple mode's page asks for no total at all.
 What that leaves is one shape the refusal does reach with no join in the query: a **composite** root's total, `paginateTableQuery()`'s in default mode, where the window is read first and the refusal then throws in front of the total, so no page reaches the caller, and `getAllTableRecordsCount()`'s, which asks the same question whether the table pages or not.

@@ -58,7 +58,7 @@ The `Go to page {page}` label takes `page` untyped for the same reason: it names
 ### The component renders one of Filament's two layouts
 
 Filament's view emits **two** presentations at once and lets CSS choose: a pair of standalone previous/next `<x-filament::button>`s (the mobile and simple-paginator layout) *and* the numbered `<ol>`; likewise two per-page `<label>`s, one compact and one prefixed, differing only in how the select is wrapped.
-Sylament's component emits one of each: the numbered list and a single labelled select, a bare `<select class="sy-pagination-per-page-select">`.
+Sylament's component emits one of each: the numbered list and a single labeled select, a bare `<select class="sy-pagination-per-page-select">`.
 
 Nothing is dropped in principle.
 The second per-page label is a [`fi-compact`](../../internals/styling.md#why-do-templates-carry-only-semantic-classes) responsive variant: an input wrapper carrying a `prefix` around a plain `<select>`.
@@ -68,7 +68,7 @@ The standalone previous/next buttons are the **simple paginator's** whole UI in 
 ### The select's compact twin is the last unported arm
 
 Filament renders the per-page control **twice** inside its container — a `fi-compact` label and a prefixed one — and `pagination.css` swaps them at a breakpoint: `:not(.fi-compact)` is `hidden` at the top level and `@md:inline` / `sm:inline` inside the two `@supports` blocks, against `.fi-compact`'s `@md:hidden` / `sm:hidden`.
-This port renders one labelled `<select>`, so all five arms are unported.
+This port renders one labeled `<select>`, so all five arms are unported.
 
 What is missing is the markup, not the rules.
 The prefixed label is an [`InputWrapper`](input-wrapper.md) carrying a `prefix` around a `<select>`, which nothing blocks ([the component's layout row](#the-component-renders-one-of-filaments-two-layouts) owns that second label), so this row flips with that one.
@@ -192,7 +192,7 @@ The port's second arm is a [port-added key](#the-copy-is-read-from-the-sylament-
 The **item list** stays because the port renders [one of Filament's two layouts](#the-component-renders-one-of-filaments-two-layouts): the standalone buttons simple mode falls back to are the layout we do not emit, so dropping the `<ol>` would leave a simple footer with no way to change page at all.
 Its prev/next items already key off `onFirstPage()` / `hasMorePages()`, the two predicates a carrier answers without a total, so the branch skips the window and nothing else and both shapes share one markup and one stylesheet path.
 
-The cost is that a simple footer here is heavier than Filament's, an overview and a list where Filament has two buttons, and that its controls are chevrons carrying `aria-label`s where Filament's are labelled "Previous" and "Next".
+The cost is that a simple footer here is heavier than Filament's, an overview and a list where Filament has two buttons, and that its controls are chevrons carrying `aria-label`s where Filament's are labeled "Previous" and "Next".
 It reverses if the standalone pair is ever built for the mobile breakpoint: simple mode should then render *that*, and this branch becomes its desktop half.
 
 ### The item styles collapse Filament's three elements onto one
@@ -200,8 +200,8 @@ It reverses if the standalone pair is ever built for the mobile breakpoint: simp
 Filament's item is three nested elements, `<li class="fi-pagination-item">` wrapping `<button class="fi-pagination-item-btn">` wrapping `<span class="fi-pagination-item-label">`, and `pagination.css` styles each of them.
 Ours is a bare `<li>` around a single `<button class="sy-pagination-item">` (a `<span>` for the gap) holding the page number as its own text, so three selectors' declarations land on one: the `li`'s `border-x-[0.5px] border-gray-200 dark:border-white/10`, the button's `relative flex overflow-hidden p-2 transition duration-75 outline-none` with its `:enabled` and `:hover` arms, and the label's `text-sm font-semibold text-gray-700 dark:text-gray-200`.
 `items-center` is the one declaration added rather than carried, and the `:enabled` arm's focus layer is `z-10` where vendor's is `z-1`.
-The active pair collapses the same way (Filament's `fi-active` puts a background on the button and a colour on the label, ours puts both on `.sy-pagination-item-active`), and so does `fi-disabled`, which Filament sets for exactly one item, the ellipsis, so its `text-gray-500 dark:text-gray-400` arm is `.sy-pagination-gap`.
-One behavioural delta rides in the markup rather than the stylesheet: the active page button is emitted `disabled`, which drops it out of the `:enabled` hover and focus arms Filament's active item stays in.
+The active pair collapses the same way (Filament's `fi-active` puts a background on the button and a color on the label, ours puts both on `.sy-pagination-item-active`), and so does `fi-disabled`, which Filament sets for exactly one item, the ellipsis, so its `text-gray-500 dark:text-gray-400` arm is `.sy-pagination-gap`.
+One behavioral delta rides in the markup rather than the stylesheet: the active page button is emitted `disabled`, which drops it out of the `:enabled` hover and focus arms Filament's active item stays in.
 
 The edge arms cannot collapse with the rest, because they are the one thing the `li` is still needed for.
 They reach through the list, `.sy-pagination-items > li:first-of-type .sy-pagination-item` and its `:last-of-type` twin, since `.sy-pagination-item` is its `<li>`'s only child and `:first-of-type` on it would therefore match **every** item.
@@ -224,10 +224,10 @@ The port collapses those three elements onto one `<button class="sy-pagination-i
 ### The per-page select carries the input wrapper's chrome because it has no wrapper
 
 Filament's select is an `input.select` inside an `input.wrapper`, and the two split the work: the wrapper paints the surface (`rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20`) and owns the focus ring through `focus-within:ring-2`, while `select.fi-select-input` is `border-none bg-transparent w-full` with `focus:ring-0 focus:outline-none` so it defers to it.
-Support ships the wrapper ([input-wrapper.md](input-wrapper.md)) and no `Select` input component ([skipped](input-wrapper.md#support-ships-no-select-input-component-because-forms-select-emits-filaments-pair-inside-this-wrapper)), and this footer does not render the wrapper, so it emits a bare `<select class="sy-pagination-per-page-select">` and that one element carries both halves: the wrapper's surface, the select's own `block appearance-none py-1.5 ps-3 pe-8 text-sm leading-6 text-gray-950 dark:text-white` with the chevron data URI and the `[&_option]` colours, and the wrapper's focus ring re-expressed as `focus:ring-2 focus:ring-primary-600 dark:focus:ring-primary-500`, because `focus-within` on an ancestor becomes plain `focus` once the styled element is itself the focus target.
+Support ships the wrapper ([input-wrapper.md](input-wrapper.md)) and no `Select` input component ([skipped](input-wrapper.md#support-ships-no-select-input-component-because-forms-select-emits-filaments-pair-inside-this-wrapper)), and this footer does not render the wrapper, so it emits a bare `<select class="sy-pagination-per-page-select">` and that one element carries both halves: the wrapper's surface, the select's own `block appearance-none py-1.5 ps-3 pe-8 text-sm leading-6 text-gray-950 dark:text-white` with the chevron data URI and the `[&_option]` colors, and the wrapper's focus ring re-expressed as `focus:ring-2 focus:ring-primary-600 dark:focus:ring-primary-500`, because `focus-within` on an ancestor becomes plain `focus` once the styled element is itself the focus target.
 
 What does not come across is what only made sense inside a wrapper: `w-full`, `border-none bg-transparent`, the `focus:ring-0` that existed to leave the ring to the wrapper, and `fi-select-input-has-inline-prefix`'s `ps-0`, which zeroes the start padding only when a wrapper prefix already supplies it.
-Two more arms are dropped because the footer's select never reaches them (it is never disabled and renders no groups), so the `disabled:` colours and `[&_optgroup]` go with them, and the `@variant rtl` background-position goes with [the rest of the RTL work](#the-footer-has-no-rtl-branch).
+Two more arms are dropped because the footer's select never reaches them (it is never disabled and renders no groups), so the `disabled:` colors and `[&_optgroup]` go with them, and the `@variant rtl` background-position goes with [the rest of the RTL work](#the-footer-has-no-rtl-branch).
 
 The `<label>` around it and its text have no Filament counterpart to port, because Filament's inline label is the wrapper's `prefix`, rendered as `.fi-input-wrp-prefix` with `.fi-input-wrp-label` inside it, rather than an element of the pagination footer.
 `.sy-pagination-per-page` is that label and takes the two positioning declarations of `.fi-pagination-records-per-page-select-ctn` (`col-start-2` and `justify-self-center`, which is all that container has, so the element is gone but nothing it did is) plus `flex items-center gap-x-2`, standing in for the wrapper's flex row and its prefix's spacing rather than reproducing them declaration for declaration.

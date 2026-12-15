@@ -30,7 +30,7 @@ owns:
 Filament's `set()` resolves its input through `get()` first and answers `null` when no case matches, so only the string spelling of a case's backing value leaves the dehydrate direction ([`EnumStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/EnumStateCast.php)).
 The port's `set()` unwraps a `BackedEnum` and returns anything else untouched ([`EnumStateCast.php`](../../../packages/schemas/src/State/Casts/EnumStateCast.php)), so a raw string, an int or an array that names no case is written as it arrived.
 The array cast inherits the gap: [`EnumArrayStateCast`](enum-array-state-cast.md) drops a non-scalar element but keeps a scalar that names no case, where Filament's drops every element its element cast answers `null` for.
-Next step: resolve through `get()` as Filament does, so a case's spelling is normalised and anything else answers `null`, and pin both casts' miss with a test.
+Next step: resolve through `get()` as Filament does, so a case's spelling is normalized and anything else answers `null`, and pin both casts' miss with a test.
 
 ## Divergences
 
@@ -63,11 +63,11 @@ The subset is where the two part company, and it is worth naming because it is n
 
 For an **int-backed** enum, weak mode coerces any numeric string to the case, while the scan matches only the canonical decimal spelling.
 So `'01'`, `' 1'`, `'1 '`, `'+1'`, `'1.0'` and `'1e0'` all resolve to case `1` under weak-mode `tryFrom()` and all resolve to `null` here.
-None is a spelling a browser or a column produces for an option value, and the leading-zero arm in particular is the same spelling [`OptionStateCast`](option-state-cast.md) declines to normalise to an int.
+None is a spelling a browser or a column produces for an option value, and the leading-zero arm in particular is the same spelling [`OptionStateCast`](option-state-cast.md) declines to normalize to an int.
 A **string-backed** enum has no such gap for an int or a string: weak mode only stringifies the incoming value, which is what the scan compares.
 The two also part company for a non-numeric string against an int-backed enum (`'draft'`), where weak mode raises a `TypeError` and the scan returns `null`.
 
-One smaller consequence: the scan is linear in the number of cases rather than a hash lookup, which is not worth optimising for enums of realistic size.
+One smaller consequence: the scan is linear in the number of cases rather than a hash lookup, which is not worth optimizing for enums of realistic size.
 
 Reverses only if PHP grows a total, backing-type-agnostic lookup.
 

@@ -1,5 +1,5 @@
 ---
-description: The option field whose controls are buttons, a hidden input under a `sy-btn` label per option, and the colour, icon and tooltip maps only it composes.
+description: The option field whose controls are buttons, a hidden input under a `sy-btn` label per option, and the color, icon and tooltip maps only it composes.
 ports:
   - vendor/filament/forms/src/Components/ToggleButtons.php
   - vendor/filament/forms/src/Components/Concerns/HasColors.php
@@ -23,10 +23,10 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Construction &amp; rendering — the hidden input, the button label, the icon and the option colour | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](#the-selected-state-is-painted-from-the-sibling-input-in-both-variants) · [diverges](#the-checked-attribute-is-rendered-server-side) · [diverges](#the-dead-disabled-on-a-label-is-not-ported) · [diverges](#a-single-non-required-fields-inputs-carry-aria-invalid-where-filaments-deselectable-buttons-carry-none) · [diverges](#extraattributes-stays-on-the-field-wrapper) |
+| Construction &amp; rendering — the hidden input, the button label, the icon and the option color | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](#the-selected-state-is-painted-from-the-sibling-input-in-both-variants) · [diverges](#the-checked-attribute-is-rendered-server-side) · [diverges](#the-dead-disabled-on-a-label-is-not-ported) · [diverges](#a-single-non-required-fields-inputs-carry-aria-invalid-where-filaments-deselectable-buttons-carry-none) · [diverges](#extraattributes-stays-on-the-field-wrapper) |
 | `grouped()` / `isGrouped()` and the grouped tree | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](#the-grouped-variant-is-a-second-template-picked-by-gettemplate) · [semantics](#the-grouped-labels-must-stay-direct-children-of-the-group) |
 | `multiple()` / `isMultiple()` — `role`, `type` and the dropped `name` | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](#the-multiple-arm-needs-a-model-that-rests-at-an-array) |
-| `boolean()` — the `1`/`0` pair, its colours, its icons and the int-backed cast | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [diverges](#the-boolean-icons-resolve-their-alias-at-render-not-at-call-time) · [semantics](radio.md#the-cast-chain-collapses-to-whatever-boolean-installs) · [semantics](#the-boolean-labels-are-catalogue-messages) |
+| `boolean()` — the `1`/`0` pair, its colors, its icons and the int-backed cast | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [diverges](#the-boolean-icons-resolve-their-alias-at-render-not-at-call-time) · [semantics](radio.md#the-cast-chain-collapses-to-whatever-boolean-installs) · [semantics](#the-boolean-labels-are-catalogue-messages) |
 | `inline()` / `isInline()` | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](#inline-is-this-fields-own-property-not-the-canbeinline-trait) |
 | `size()` / `getSize()` — the button size and the icon size it implies | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | todo | — | [detail](#size-and-fullwidth-are-not-ported) |
 | `fullWidth()` / `isFullWidth()` | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | todo | — | [detail](#size-and-fullwidth-are-not-ported) |
@@ -39,15 +39,15 @@ It ships no JavaScript: the controls are real radios and checkboxes bound with `
 | `getInValidationConstraintValues()` / `hasInValidationOnMultipleValues()` → `buildValidationConstraints()`, replaced by a user `in()` list | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](select.md#the-choice-constraint-is-the-fields-only-server-side-guard) · [semantics](can-disable-options.md#the-choice-choices-cover-both-forms-the-raw-state-can-take) · [semantics](can-be-validated.md#a-user-in-list-is-emitted-in-both-spellings-and-replaces-the-derived-check) |
 | `required()` — the standard `RequiredValue`, in both multiplicities | [`Concerns/CanBeValidated.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [semantics](#required-means-at-least-one-answer-in-both-multiplicities) · [field.md](field.md#the-native-required-attribute-follows-ismarkedasrequired-not-filaments-isrequired) |
 | [`required` renders inside a container that can hide it, a single choice only, in both trees](../../../packages/forms/templates/partials/ToggleButtons/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [schemas-bundle.md](../schemas/schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
-| Tooltips — the per-option hover text | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [diverges](#a-tooltip-renders-as-a-native-title) · [semantics](#a-tooltip-may-be-a-message-which-the-memoised-map-holds-translated) |
+| Tooltips — the per-option hover text | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [diverges](#a-tooltip-renders-as-a-native-title) · [semantics](#a-tooltip-may-be-a-message-which-the-memoized-map-holds-translated) |
 | The grid, and its `Column` default | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | done | — | [semantics](has-grid-direction.md#the-column-default-belongs-to-the-field-not-to-this-getter) |
 | [`HasOptions`](../../../packages/forms/src/Components/Concerns/HasOptions.php) | [`Concerns/HasOptions.php`](../../../vendor/filament/forms/src/Components/Concerns/HasOptions.php) | done | — | [has-options.md](has-options.md) |
 | [`CanDisableOptions`](../../../packages/forms/src/Components/Concerns/CanDisableOptions.php) + [contract](../../../packages/forms/src/Components/Contracts/CanDisableOptions.php) | [`Concerns/CanDisableOptions.php`](../../../vendor/filament/forms/src/Components/Concerns/CanDisableOptions.php) | done | — | [can-disable-options.md](can-disable-options.md) |
 | [`HasGridDirection`](../../../packages/forms/src/Components/Concerns/HasGridDirection.php) | [`Concerns/HasGridDirection.php`](../../../vendor/filament/forms/src/Components/Concerns/HasGridDirection.php) | done | — | [has-grid-direction.md](has-grid-direction.md) |
 | [`HasExtraInputAttributes`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php) | [`Concerns/HasExtraInputAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php) | done | — | [has-extra-input-attributes.md](has-extra-input-attributes.md) · [diverges](#the-extra-input-attributes-win-where-filaments-lose-by-going-last) · [diverges](#extraattributes-stays-on-the-field-wrapper) |
-| [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.php) | [`Concerns/HasColors.php`](../../../vendor/filament/forms/src/Components/Concerns/HasColors.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#the-arrayable-arm-is-dropped-from-the-colour-and-icon-maps) |
-| [`HasIcons`](../../../packages/forms/src/Components/Concerns/HasIcons.php) | [`Concerns/HasIcons.php`](../../../vendor/filament/forms/src/Components/Concerns/HasIcons.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#the-arrayable-arm-is-dropped-from-the-colour-and-icon-maps) |
-| [`HasTooltips`](../../../packages/forms/src/Components/Concerns/HasTooltips.php) | [`Concerns/HasTooltips.php`](../../../vendor/filament/forms/src/Components/Concerns/HasTooltips.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#gettooltips-return-is-narrowed) · [semantics](#a-tooltip-may-be-a-message-which-the-memoised-map-holds-translated) |
+| [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.php) | [`Concerns/HasColors.php`](../../../vendor/filament/forms/src/Components/Concerns/HasColors.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#the-arrayable-arm-is-dropped-from-the-color-and-icon-maps) |
+| [`HasIcons`](../../../packages/forms/src/Components/Concerns/HasIcons.php) | [`Concerns/HasIcons.php`](../../../vendor/filament/forms/src/Components/Concerns/HasIcons.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#the-arrayable-arm-is-dropped-from-the-color-and-icon-maps) |
+| [`HasTooltips`](../../../packages/forms/src/Components/Concerns/HasTooltips.php) | [`Concerns/HasTooltips.php`](../../../vendor/filament/forms/src/Components/Concerns/HasTooltips.php) | done | — | [semantics](#hascolors-hasicons-and-hastooltips-are-this-fields-alone) · [diverges](#gettooltips-return-is-narrowed) · [semantics](#a-tooltip-may-be-a-message-which-the-memoized-map-holds-translated) |
 | [`HasNestedRecursiveValidationConstraints`](../../../packages/forms/src/Components/Concerns/HasNestedRecursiveValidationConstraints.php) | [`Concerns/HasNestedRecursiveValidationRules.php`](../../../vendor/filament/forms/src/Components/Concerns/HasNestedRecursiveValidationRules.php) | done | — | [diverges](#the-nested-recursive-rules-trait-is-dead-api-in-filaments-own-class) |
 | `getPublishedViewOverrideCheckPath()` | [`Components/ToggleButtons.php`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) | skipped | — | [diverges](#there-is-nothing-to-publish-a-view-override-against) |
 | [`CanFixIndistinctState`](../../../packages/forms/src/Components/Concerns/CanFixIndistinctState.php) | [`Concerns/CanFixIndistinctState.php`](../../../vendor/filament/forms/src/Components/Concerns/CanFixIndistinctState.php) | done | — | [can-fix-indistinct-state.md](can-fix-indistinct-state.md) |
@@ -83,7 +83,7 @@ Porting it needs a Stimulus controller that owns the pressed state and writes th
 
 ### `HasColors`, `HasIcons` and `HasTooltips` are this field's alone
 
-All three are per-option maps keyed the way `getOptions()` is, all three memoise (`$cachedX` + `$hasCachedX`, reset by the setter), and all three are read once per option by the two templates.
+All three are per-option maps keyed the way `getOptions()` is, all three memoize (`$cachedX` + `$hasCachedX`, reset by the setter), and all three are read once per option by the two templates.
 `ToggleButtons` is the only forms field in Filament that composes any of them, which is why this file documents them rather than three files of their own.
 They split on one axis:
 
@@ -97,12 +97,12 @@ The enum fallback fires only when the explicit map is blank *and* the field's [`
 
 Two asymmetries inside that family look like port slips and are not.
 First, `HasTooltips` has **no** enum fallback in Filament either — there is no `HasTooltip` contract to derive from — so a tooltip is always explicit.
-Second, colours and icons keep **every** case as a key, including one whose contract method answers `null`, where [`HasDescriptions`](has-descriptions.md#only-a-described-case-reaches-the-map) filters those out; the difference is vendor's and it is harmless, because `getColor()` / `getIcon()` return `null` for a missing key and for a key held against `null` alike.
+Second, colors and icons keep **every** case as a key, including one whose contract method answers `null`, where [`HasDescriptions`](has-descriptions.md#only-a-described-case-reaches-the-map) filters those out; the difference is vendor's and it is harmless, because `getColor()` / `getIcon()` return `null` for a missing key and for a key held against `null` alike.
 
 `getColors()` and `getIcons()` return `array`, `getTooltips()` returns `?array` — also vendor's split, and the reason nothing reads `getTooltips()` directly: the templates ask per value.
 
 One name is overloaded across two packages.
-The enum contract above is [`Sylament\Support\Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php), whose method answers *"what colour is this case"*; the class-string the templates hand `sy_color_attributes()` is a **policy** implementing [`Sylament\Support\Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php), whose method answers *"which shades of that colour does a button use"*.
+The enum contract above is [`Sylament\Support\Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php), whose method answers *"what color is this case"*; the class-string the templates hand `sy_color_attributes()` is a **policy** implementing [`Sylament\Support\Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php), whose method answers *"which shades of that color does a button use"*.
 Both are called `HasColor`, both are read on the same line of the same template, and neither has anything to do with the other.
 Filament has the same collision.
 
@@ -190,15 +190,15 @@ Reading the raw state is what keeps that carve-out to genuinely empty fields: a 
 ### The selected state is painted from the sibling input, in both variants
 
 Nothing on the `<label>` says it is selected: the `checked` attribute is on the `<input>` the label covers, and the field emits the same classes either way.
-The *only* thing that can tell a chosen option from an unchosen one is CSS reading across the sibling — support's [`input:checked + label.sy-btn` arms](../support/button.md#the-label-buttons-paint-their-colour-only-while-checked).
+The *only* thing that can tell a chosen option from an unchosen one is CSS reading across the sibling — support's [`input:checked + label.sy-btn` arms](../support/button.md#the-label-buttons-paint-their-color-only-while-checked).
 
 Both templates emit the tree that needs — `<input>` immediately followed by `<label class="sy-btn">`, inside a `div.sy-fo-toggle-buttons-btn-ctn` by default and directly under the group when [`grouped()`](#the-grouped-labels-must-stay-direct-children-of-the-group).
 The **adjacency** is what is load-bearing and it is invisible: putting anything between the two, or moving the input after the label the way a plain checkbox row does, leaves every option painted identically with nothing failing anywhere.
 A case pins the input directly followed by its label in both variants for exactly that reason, beside the direct-child assertion the group arm needs.
 
-### A tooltip may be a message, which the memoised map holds translated
+### A tooltip may be a message, which the memoized map holds translated
 
-`tooltips()` takes a map whose values may also be messages, and `getTooltips()` translates each message value before it memoises the map, so the memo holds the request locale's text and `getTooltip()` keeps returning `string|Markup|null`.
+`tooltips()` takes a map whose values may also be messages, and `getTooltips()` translates each message value before it memoizes the map, so the memo holds the request locale's text and `getTooltip()` keeps returning `string|Markup|null`.
 
 ### The boolean labels are catalogue messages
 
@@ -220,7 +220,7 @@ Reading the shape rather than the flag also keeps a `multiple()` field whose cus
 ### The dead `disabled` on a `<label>` is not ported
 
 Filament writes `disabled` onto the option's `<label>`, conditional on `blank($tooltip)`.
-`disabled` is not a valid attribute on a `<label>` and does nothing in any browser — the functional disable comes from the `disabled` on the `<input>`, which both codebases emit, and the greying from the `fi-disabled` class beside it.
+`disabled` is not a valid attribute on a `<label>` and does nothing in any browser — the functional disable comes from the `disabled` on the `<input>`, which both codebases emit, and the graying from the `fi-disabled` class beside it.
 The port emits the input's `disabled`, `aria-disabled="true"` and `sy-disabled` on the label, and drops the inert attribute.
 
 Dropping it also drops the tooltip carve-out, which only keeps a disabled button's tooltip working around an attribute that does nothing — the port's [native `title`](#a-tooltip-renders-as-a-native-title) shows on a disabled label regardless.
@@ -231,7 +231,7 @@ Nothing observable changes; the markup is one attribute shorter.
 Filament renders `tooltips()` through its global Tippy directive — `x-tooltip="{ content: …, theme: $store.theme, allowHTML: … }"` — which gives a styled, themed, HTML-capable popup.
 The port has no tooltip primitive anywhere — support ships none, and actions' [`Action::tooltip()`](../actions/action.md) renders the same native attribute from its trigger partials — so a tooltip renders as `title="…"`.
 
-The map has Filament's shape, and a value may also be a [message](#a-tooltip-may-be-a-message-which-the-memoised-map-holds-translated) — and the behaviour is the browser's: no theming, no HTML, a delay the user's OS picks.
+The map has Filament's shape, and a value may also be a [message](#a-tooltip-may-be-a-message-which-the-memoized-map-holds-translated) — and the behavior is the browser's: no theming, no HTML, a delay the user's OS picks.
 A `Markup` tooltip is the visible cost: an attribute value is text, so its tags reach the reader as literal `<b>…</b>` characters where Filament's `allowHTML` arm would render them.
 Nothing strips or rewrites them — silently discarding the caller's content would hide the gap rather than show it — and a case characterizes the literal output so a tooltip primitive has something to change against.
 **Reversible** as a whole: when that primitive lands, this field and actions' button trigger switch together, and neither public surface moves.
@@ -240,7 +240,7 @@ Nothing strips or rewrites them — silently discarding the caller's content wou
 
 Filament spreads the field's `aria-describedby` from `getAccessibilityAttributes()` on every input, button and container, and its `aria-invalid` on the inputs of its checkbox and radio arms, leaving the deselectable arm's buttons unmarked (`ToggleButtons::toEmbeddedHtml()` and `toGroupedEmbeddedHtml()`: `$isToggleButton ? null : …`).
 It marks the container `aria-invalid` only in the single-required arm, which is also the `radiogroup` one, and `aria-required="true"` there while the field is enabled (in both of those methods); every other container is a `role="group"` carrying neither.
-Neither tree emits a `fi-valid` / `fi-invalid` class pair, and vendor's `toggle-buttons.css` has no invalid arm (the buttons carry a colour, not a ring).
+Neither tree emits a `fi-valid` / `fi-invalid` class pair, and vendor's `toggle-buttons.css` has no invalid arm (the buttons carry a color, not a ring).
 
 The port gives the container the same three attributes under the same gates, in both trees, and its `aria-labelledby` only while the field has a label, as Filament's `filled($this->getLabel())` gates it, and spreads the whole pair on every input it renders, its `aria-invalid` being the attribute the port's other option fields emit in place of their vendor class pair ([`Radio`](radio.md#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid)); no stylesheet keys off it.
 A single, non-required field renders as radios here, because the [deselectable arm](#a-non-required-single-choice-renders-as-deselectable-toggle-buttons) is not built, so its inputs carry `aria-invalid` where Filament's buttons carry none, and its container stays a `role="radiogroup"` around those radios where Filament's, holding buttons, is a `group`; like Filament's, it carries no `aria-invalid` or `aria-required`.
@@ -279,16 +279,16 @@ The port resolves aliases at **render**, through the [`Icon`](../support/icon-ma
 That getter is the port's own addition: render-time resolution needs the field to say which of its icons is an overridable default, where eager resolution does not.
 Only `boolean()` fills the map, so `getIconAlias()` is `null` for every option of every other configuration and the `Icon` tag falls back to the mapped icon.
 
-The one behavioural delta is the ordering: calling `icons([…])` *after* `boolean()` replaces the icons but not the alias map, so a registered override for `components.toggle-buttons.boolean.true` would still win over the caller's own icon on the `1` option, where Filament's eager resolution lets the later `icons()` win.
+The one behavioral delta is the ordering: calling `icons([…])` *after* `boolean()` replaces the icons but not the alias map, so a registered override for `components.toggle-buttons.boolean.true` would still win over the caller's own icon on the `1` option, where Filament's eager resolution lets the later `icons()` win.
 It needs both an application-level alias registration and a `boolean()`-then-`icons()` sequence to observe, and reversing it would mean clearing the map from the `HasIcons` setter; it is recorded rather than fixed.
 
-### The `Arrayable` arm is dropped from the colour and icon maps
+### The `Arrayable` arm is dropped from the color and icon maps
 
 Filament types `colors()` and `icons()` as `array<…> | Arrayable | Closure | null` and unwraps an `Illuminate\Contracts\Support\Arrayable` with `->toArray()` before use; `tooltips()` takes no `Arrayable` in Filament either.
 The port types both `array|Closure|null`.
 
 `Arrayable` is a Laravel contract with no Symfony equivalent, and the closure arm already covers the case it exists for — `colors(fn () => $collection->toArray())` is one call longer and needs no interface.
-Identical to the decision recorded for [`HasDescriptions`](has-descriptions.md#the-arrayable-arm-is-dropped), and it returns the same way: if a Doctrine-flavoured collection contract ever earns a port, every such setter widens together.
+Identical to the decision recorded for [`HasDescriptions`](has-descriptions.md#the-arrayable-arm-is-dropped), and it returns the same way: if a Doctrine-flavored collection contract ever earns a port, every such setter widens together.
 
 ### `getTooltip()`'s return is narrowed
 

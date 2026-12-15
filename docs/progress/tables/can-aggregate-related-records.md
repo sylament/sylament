@@ -22,7 +22,7 @@ Filament's aggregate value arrives as a **model attribute**: `withCount('songs')
 The name is therefore not a choice — it is Laravel's derived alias, and a column named `track_total` reading `counts('songs')` displays nothing at all, with no error to say why.
 
 Here the value never touches the record: it is fetched into a [side store](has-query.md#an-aggregate-is-a-batched-side-query-and-a-hidden-subselect-never-a-select-on-the-page-query) keyed by the column's own name, so `TextColumn::make('track_total')->counts('songs')` works, and the name is free.
-The derivation is still ported, because the **array** form declares several aggregates through one call and something has to say which of them fills this cell: there, an entry whose alias matches the column name wins, with `'relationship as alias'` honoured exactly as Laravel honours it.
+The derivation is still ported, because the **array** form declares several aggregates through one call and something has to say which of them fills this cell: there, an entry whose alias matches the column name wins, with `'relationship as alias'` honored exactly as Laravel honors it.
 
 The derivation differs from Laravel's in two ways, both because `UnicodeString::snake()` stands in for `Str::snake()` over a string Laravel pre-mangles.
 Laravel strips every character that is not alphanumeric, space or underscore *before* snaking, so a dotted path loses its dot: `artist.label` derives `artistlabel_count` there and `artist_label_count` here.

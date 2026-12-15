@@ -1,5 +1,5 @@
 ---
-description: The schemas content component that renders a piece of styled text in a span, with a size, a weight, a font family and a colour.
+description: The schemas content component that renders a piece of styled text in a span, with a size, a weight, a font family and a color.
 ports:
   - vendor/filament/schemas/src/Components/Text.php
   - vendor/filament/schemas/src/View/Components/TextComponent.php
@@ -26,7 +26,7 @@ It ports Filament's schema [`Text`](../../../vendor/filament/schemas/src/Compone
 | [`HasWeight` weight/getWeight/getWeightClass](../../../packages/support/src/Components/Concerns/HasWeight.php) | [`HasWeight`](../../../vendor/filament/support/src/Concerns/HasWeight.php) | done | — | [has-weight.md](../support/has-weight.md) |
 | [`HasFontFamily` fontFamily/getFontFamily/getFontFamilyClass](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | [`HasFontFamily`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php) | done | — | [has-font-family.md](../support/has-font-family.md) |
 | [Twig span render: `sy`/`sy-sc-text` classes, escaping, raw `Markup`, extra attrs](../../../packages/schemas/templates/partials/Text/index.html.twig) | [`Text::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Text.php) | done | — | — |
-| [`Colors\Components\TextComponent`](../../../packages/schemas/src/Colors/Components/TextComponent.php) — the text's colour policy | [`View/Components/TextComponent.php`](../../../vendor/filament/schemas/src/View/Components/TextComponent.php) | done | — | [diverges](#the-default-gray-color-lives-in-the-color-policy-not-setup) |
+| [`Colors\Components\TextComponent`](../../../packages/schemas/src/Colors/Components/TextComponent.php) — the text's color policy | [`View/Components/TextComponent.php`](../../../vendor/filament/schemas/src/View/Components/TextComponent.php) | done | — | [diverges](#the-default-gray-color-lives-in-the-color-policy-not-setup) |
 | `badge()` / `isBadge()` badge mode | [`Text::badge()`](../../../vendor/filament/schemas/src/Components/Text.php) | todo | — | [detail](#badge-mode) |
 | `CanBeCopied` (copyable + copy interaction) | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | todo | — | [detail](#copyable) |
 | `HasIcon` (`icon()`/`getIcon()`) | [`HasIcon`](../../../vendor/filament/support/src/Concerns/HasIcon.php) | todo | — | [detail](#icon-support) |
@@ -41,7 +41,7 @@ It ports Filament's schema [`Text`](../../../vendor/filament/schemas/src/Compone
 
 ### Badge mode
 
-Filament's `badge()` / `isBadge()` switch the root from a `<span>` to a badge (a `<button>` when copyable), coloured through `BadgeComponent` with a `primary` default, wrapping the label in badge containers and defaulting the size to `Size::Medium`.
+Filament's `badge()` / `isBadge()` switch the root from a `<span>` to a badge (a `<button>` when copyable), colored through `BadgeComponent` with a `primary` default, wrapping the label in badge containers and defaulting the size to `Size::Medium`.
 The port's `Text` has no badge flag, and its template has no badge branch; support's [`Badge`](../support/badge.md) component is the markup such a branch would render through.
 
 ### Copyable

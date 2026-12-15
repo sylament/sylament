@@ -36,7 +36,7 @@ The clauses that differ per field — why an unresolvable relationship is fatal 
 - **`loadStateFromRelationshipsUsing()`** — the association value's record key (null when unset), or the list of keys for a to-many.
   This is the [hook pair](../schemas/belongs-to-record.md) `fill()` consults instead of the ordinary record read, which would have skipped the path entirely: an object-valued leaf is skipped by `readStateFromRecord()`, and a collection is refused by `setOnRecord()`.
 - **`saveRelationshipsUsing()`** — the reverse, through [`AssociationReader::getReference()`](../schemas/association-reader.md#getreference-decodes-first-and-then-picks-its-route), so `getData()` writes managed references without loading the target rows — except where an identifier field is itself an association, which cannot be referenced without a load and costs one `SELECT` per key.
-  The to-one arm is pinned across three flavours by *writes a single composite selection back onto its record*, and that case also records what the cost is **not**: by the time a to-one write resolves its reference, `getData()`'s validation pass has already enumerated the options and hydrated the chosen row, so a forms-level write never takes the reader's cold route.
+  The to-one arm is pinned across three flavors by *writes a single composite selection back onto its record*, and that case also records what the cost is **not**: by the time a to-one write resolves its reference, `getData()`'s validation pass has already enumerated the options and hydrated the chosen row, so a forms-level write never takes the reader's cold route.
   The cold route is the reader's own, and is pinned on the reader.
 
 Every one of them resolves the record class and the reader **at evaluation time**, never at `relationship()` time — the same lazy shape [`Repeater::refuseObjectCollectionRecord()`](repeater.md) uses, and what lets `relationship()` be declared before the component is attached to a schema.
@@ -72,7 +72,7 @@ Because `isSearchable()` [defaults to `isMultiple()`](select.md#multiple-forces-
 An `ignoreRecord:` select is on the probe arm too, searchable or not, because its map leaves out the bound record that a stored self-reference still names ([why](#ignorerecord-narrows-the-two-option-arms-and-neither-label-arm)).
 
 One consequence worth stating: on either arm the save hook receives an identifier that has already been checked against the target table — through the map or through the probe — by the time it runs.
-Its own "not an identifier" throw is therefore a belt-and-braces guard for a state that reached `getData()` without validation, not the primary defence.
+Its own "not an identifier" throw is therefore a belt-and-braces guard for a state that reached `getData()` without validation, not the primary defense.
 
 ### The relationship search arm runs a `LIKE` per column over the scoped option query
 
@@ -110,7 +110,7 @@ Narrowing the choke point instead would be one line shorter and corrupting.
 For the same reason the flag sends the field to the label probe even when it does not search: a `Choice` over the narrowed map would reject the untouched value too, so `hasFullOptionMap()` is false whenever the flag is on.
 The probe accepts any row the scoped query admits, so a submitted value naming the bound record itself validates as well, exactly as on Filament, whose select always probes; the flag narrows what the control offers, not what validation accepts.
 
-The option memo is bypassed whenever the flag is on, for the same reason a `modifyQueryUsing()` one is: the map is record-dependent, and [`getClone()`](../schemas/component.md) is a shallow clone, so a memoised map would be served to every repeater item that cloned the field.
+The option memo is bypassed whenever the flag is on, for the same reason a `modifyQueryUsing()` one is: the map is record-dependent, and [`getClone()`](../schemas/component.md) is a shallow clone, so a memoized map would be served to every repeater item that cloned the field.
 
 The bypass is written twice — the read is guarded and so is the write — and each half is redundant on its own: an instance that never writes the memo has none to read, and one that never reads it does not serve a stale map either.
 Only the pair is pinned by a test, because no public call sequence can populate the memo while the flag is on.

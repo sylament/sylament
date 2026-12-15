@@ -50,6 +50,6 @@ Divergence is not a status: it is orthogonal, and any row can carry one.
 A row ported differently from Filament stays **done** and links its reasoning from _Detail_; a row that is never ported is **skipped** and links a divergence saying so.
 Nothing that has no code is ever **done**, since that would tell a migrating user the API exists here.
 
-The repository runs no JavaScript tests, so a Stimulus controller's behaviour counts as covered when a render test pins its wiring: the controller, its targets, values and actions.
+The repository runs no JavaScript tests, so a Stimulus controller's behavior counts as covered when a render test pins its wiring: the controller, its targets, values and actions.
 
 A file's and a package's status are rollups of their rows, rendered into the indexes by `composer docs:index`; the rollup is in [docs/internals/trail.md](../internals/trail.md#status-is-written-once).

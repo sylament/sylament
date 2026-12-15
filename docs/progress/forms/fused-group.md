@@ -101,7 +101,7 @@ Filament ships `Filament\Schemas\Components\FusedGroup`, and that class imports 
 Filament can host it in schemas because its packages are installed together: `filament/filament` requires every one of them, while `filament/schemas` itself requires only `actions` and `support`.
 That is the upward import from schemas into forms this port cannot reproduce: `forms` depends on `schemas`, and the CI split publishes each package standalone, so a `sylament/schemas` reaching a forms symbol breaks the moment it is installed alone.
 Nothing it needs can move down with it, so the lowest package that reaches all of it is `forms` and the class goes **up**, where [`CanBeMarkedAsRequired` goes down](../translations.md#canbemarkedasrequired-moves-down-into-schemas) by the same criterion.
-Recorded in [translations.md](../translations.md#fusedgroup-moves-up-into-forms); the class name, its methods and its behaviour are unchanged, and the CSS class follows the package (`fi-sc-fused-group` → `sy-fo-fused-group`) rather than keeping a `-sc-` segment naming a package that does not hold it.
+Recorded in [translations.md](../translations.md#fusedgroup-moves-up-into-forms); the class name, its methods and its behavior are unchanged, and the CSS class follows the package (`fi-sc-fused-group` → `sy-fo-fused-group`) rather than keeping a `-sc-` segment naming a package that does not hold it.
 Every class the stylesheet's rules reach into keeps the code of the package it belongs to, and support's carry none: `.sy-sc`, `.sy-sc-component` and `.sy-sc-actions` from schemas, `.sy-input-wrp` and `.sy-input` from support, `.sy-fo-field` from forms.
 
 ### The group renders through `FieldWrapper` instead of a second copy of it

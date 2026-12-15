@@ -30,7 +30,7 @@ owns:
 
 `getSortColumns()` and `getSearchColumns()` read the same way — `$this->sortColumns ?? [$this->getName()]` — but their properties start differently: `$sortColumns` is `[]` and `$searchColumns` is `null`.
 So a column that never called `sortable()` answers `[]` and one that never called `searchable()` answers `[$this->getName()]`, and only the second falls through to the name.
-That asymmetry is Filament's, property initialiser for property initialiser, and it is invisible in the getter that looks symmetric.
+That asymmetry is Filament's, property initializer for property initializer, and it is invisible in the getter that looks symmetric.
 
 It is also harmless where a table reaches these getters, because it never reaches them on a column that declared nothing: a sort resolves its column through [`Table::getSortableVisibleColumn()`](can-sort-records.md#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one), which returns nothing for a column that is not sortable, and a search reaches only the columns that answer `isGloballySearchable()` — or, one input at a time, `isIndividuallySearchable()`.
 Where it shows is a column asked directly — a hand-built `Column` in a test, or a caller reaching past the table — where `applySort()` adds no `ORDER BY` at all rather than ordering by the column's own name.
@@ -45,7 +45,7 @@ Only [`applyColumnSearchesToTableQuery()`](host-can-search-records.md#search-is-
 ### A to-many relation stays lazy, where Filament eager-loads every cardinality
 
 Filament's `applyEagerLoading()` calls `$query->with([$relationshipName])` for any relationship prefix, to-many included: Eloquent's eager load is a **second query** matched onto the parents afterwards, so cardinality costs it nothing and two collection columns are two extra queries.
-Doctrine's equivalent is a fetch join on the same query, where two collection columns are a cartesian product of their rows — so this port fetch-joins **to-one chains only** and lets a collection column initialise its `PersistentCollection` per row.
+Doctrine's equivalent is a fetch join on the same query, where two collection columns are a cartesian product of their rows — so this port fetch-joins **to-one chains only** and lets a collection column initialize its `PersistentCollection` per row.
 
 That is one query per row per collection column.
 The alternatives were weighed and both are worse: an unconditional collection fetch join goes cartesian the moment a second to-many column is added, and a fetch-join-when-exactly-one rule makes the query shape flip on an unrelated column being declared.
@@ -59,7 +59,7 @@ Doctrine has no public API that primes a `PersistentCollection` from rows the ca
 Filament walks the same list through `array_reverse()` (`foreach (array_reverse($this->getSortColumns($query->getModel())) as $sortColumn)`) onto Eloquent's `orderBy()`, which **appends** to `$this->orders` exactly as `addOrderBy()` appends to the DQL `orderBy` part.
 Reversing the input to an appending sink inverts the priority: the same declaration sorts by *title* first over there, and `sortable(['first_name', 'last_name'])` — the natural way to write *sort people by name* — sorts by last name.
 
-The reversal is the vendor's behaviour verified in its own source rather than an inference from ours, and nothing around it reads as intent: no comment, no compensating reversal at the call site, and Filament's own sibling `Filters` and `Summarizers` copies of `InteractsWithTableQuery` have no such loop to compare against (nor does [the port's summarizer copy](summarizer.md), which sorts nothing).
+The reversal is the vendor's behavior verified in its own source rather than an inference from ours, and nothing around it reads as intent: no comment, no compensating reversal at the call site, and Filament's own sibling `Filters` and `Summarizers` copies of `InteractsWithTableQuery` have no such loop to compare against (nor does [the port's summarizer copy](summarizer.md), which sorts nothing).
 A user's list is written in the order they want it applied, so we apply it as written.
 The cost is the one that matters and it is small and visible: a migrating table with a multi-column `sortable()` gets its tie-break priority the other way round on the first click.
 
@@ -70,7 +70,7 @@ An aggregate column is the one shape that never reaches the loop: it claims the 
 ### A search closure returns its expression, where Filament's mutates an `orWhere` group
 
 Filament hands `searchable(query:)` a **nested builder**: it calls `$query->where(...)` for the first searchable column and `$query->orWhere(...)` for the rest, passing a closure that runs `$this->evaluate($this->searchQuery, …)` inside.
-Eloquent opens a parenthesised sub-clause for that callback, so the user's closure adds `where`s to a group that is already `OR`-ed into the outer query, and its return value is discarded.
+Eloquent opens a parenthesized sub-clause for that callback, so the user's closure adds `where`s to a group that is already `OR`-ed into the outer query, and its return value is discarded.
 
 Doctrine has no equivalent shape.
 `QueryBuilder::orWhere()` takes expressions rather than a callback, and no object exists that *is* one arm of a predicate being assembled.

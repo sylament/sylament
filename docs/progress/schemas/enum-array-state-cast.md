@@ -31,7 +31,7 @@ It is the plural of [`EnumStateCast`](enum-state-cast.md): the whole selection i
 That matches Filament, which has none either; the sibling [`OptionsArrayStateCast`](options-array-state-cast.md#blank-state-is-a-constructor-switch-rather-than-a-fixed-empty-list) is the outlier, with a flag for a nullable column or an emptied to-many association.
 The flag lands here when a field needs `null` written rather than `[]`, because adding it speculatively would put a second unexercised arm on every consumer.
 
-The behaviour needs no guard of its own: [`wrap()`](../support/helpers.md) maps `null` to `[]`, and every other blank spelling survives wrapping only to be dropped by the element cast, so the empty result falls out of the composition.
+The behavior needs no guard of its own: [`wrap()`](../support/helpers.md) maps `null` to `[]`, and every other blank spelling survives wrapping only to be dropped by the element cast, so the empty result falls out of the composition.
 
 ### An unresolvable element is dropped, and validation still sees it
 
@@ -50,7 +50,7 @@ A blank element comes back from the element cast as `null`, which is the filter 
 
 Filament builds its element cast with `app(EnumStateCast::class, ['enum' => $enum])` (`EnumArrayStateCast`'s constructor), so an application that rebinds `EnumStateCast` in Laravel's container changes the array cast's elements too.
 The port calls `new EnumStateCast($enum)`: the enum class is a runtime argument Symfony's container cannot pass to a service, and reaching the container from a value object is the service locator the port's first principle refuses.
-The fields build the array cast with `new` too ([`Select::getEnumDefaultStateCast()`](../../../packages/forms/src/Components/Select.php), `CheckboxList`'s and `ToggleButtons`'), where Filament resolves it with `app()`, so an application that wants other element behaviour subclasses `EnumArrayStateCast`, sets its own `$enumStateCast`, and reaches a field only by overriding that field's `getEnumDefaultStateCast()`; a `stateCast()` runs after the default casts and cannot replace it.
+The fields build the array cast with `new` too ([`Select::getEnumDefaultStateCast()`](../../../packages/forms/src/Components/Select.php), `CheckboxList`'s and `ToggleButtons`'), where Filament resolves it with `app()`, so an application that wants other element behavior subclasses `EnumArrayStateCast`, sets its own `$enumStateCast`, and reaches a field only by overriding that field's `getEnumDefaultStateCast()`; a `stateCast()` runs after the default casts and cannot replace it.
 
 ### The JSON-string arm is not ported
 

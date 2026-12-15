@@ -131,7 +131,7 @@ Both hosts take the trait's override over `HasTable`'s with an `insteadof` claus
 
 That is forced rather than preferred.
 Both hosts read the prefix while composing the `page` URL mapping, and a mapping is composed inside a `LiveProp` **modifier** — which UX runs inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`.
-A modifier that built the table to read `getQueryStringIdentifier()` off it would memoise that table before the request has finished hydrating.
+A modifier that built the table to read `getQueryStringIdentifier()` off it would memoize that table before the request has finished hydrating.
 So the identifier has to be readable without a table, and a host method answering from its own class name is.
 
 The `Table` setter still ships as parity surface, and the consequence of the two halves swapping roles is [recorded on the tables side](../tables/has-table.md#the-query-string-identifier-is-live-on-the-table-and-dead-in-the-modifiers): calling `->queryStringIdentifier('foo')` inside a `table()` body changes what `getIdentifiedTableQueryStringPropertyNameFor()` answers and does **not** change the query-string parameter, because the mapping was resolved before the table existed.

@@ -1,5 +1,5 @@
 ---
-description: 'The notification builder: its concerns, the array round trip, `send()`, the toast markup, its colour policies, stylesheet and Stimulus controller.'
+description: 'The notification builder: its concerns, the array round trip, `send()`, the toast markup, its color policies, stylesheet and Stimulus controller.'
 ports:
   - vendor/filament/notifications/src/Notification.php
   - vendor/filament/notifications/src/Concerns/CanBeInline.php
@@ -30,7 +30,7 @@ owns:
 It ports Filament's [`Filament\Notifications\Notification`](../../../vendor/filament/notifications/src/Notification.php), a `ViewComponent` subclass that sits at `src/` root the way actions' [`Action`](../actions/action.md) does.
 
 Each ported concern has this class as its one consumer, so its rows sit in the table below per [one row per file](../../internals/trail.md#one-file-per-piece-of-code-one-row-per-feature).
-Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view, so its port, [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig), is documented here too, together with the toast's colour policies, its stylesheet and its Stimulus controller, which port `resources/css/notification.css` and the Alpine `notificationComponent` in `resources/js/components/notification.js`.
+Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view, so its port, [`partials/Notification/index.html.twig`](../../../packages/notifications/templates/partials/Notification/index.html.twig), is documented here too, together with the toast's color policies, its stylesheet and its Stimulus controller, which port `resources/css/notification.css` and the Alpine `notificationComponent` in `resources/js/components/notification.js`.
 
 ## Surface
 
@@ -41,11 +41,11 @@ Filament's toast markup lives in `toEmbeddedHtml()` rather than in a Blade view,
 | [`body()` (`HasBody`)](../../../packages/notifications/src/Concerns/HasBody.php) | [`Concerns/HasBody.php`](../../../vendor/filament/notifications/src/Concerns/HasBody.php) | done | — | [semantics](#a-title-or-body-message-is-translated-at-send-and-flashed-as-text) |
 | [`status()` + `success()`/`info()`/`warning()`/`danger()` (`HasStatus`)](../../../packages/notifications/src/Concerns/HasStatus.php) | [`Concerns/HasStatus.php`](../../../vendor/filament/notifications/src/Concerns/HasStatus.php) | done | — | — |
 | [`duration()` / `seconds()` / `persistent()` (`HasDuration`)](../../../packages/notifications/src/Concerns/HasDuration.php) | [`Concerns/HasDuration.php`](../../../vendor/filament/notifications/src/Concerns/HasDuration.php) | done | — | [diverges](#a-closure-duration-evaluating-to-null-throws-where-filament-falls-back-to-persistent) |
-| [`icon()` / `iconSize()` + the status icon fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIcon.php`](../../../vendor/filament/notifications/src/Concerns/HasIcon.php), support's `HasIcon`/`HasIconSize` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-colour-live-in-the-template) |
-| [`iconColor()` + the status colour fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIconColor.php`](../../../vendor/filament/notifications/src/Concerns/HasIconColor.php), support's `HasIconColor` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-colour-live-in-the-template) |
+| [`icon()` / `iconSize()` + the status icon fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIcon.php`](../../../vendor/filament/notifications/src/Concerns/HasIcon.php), support's `HasIcon`/`HasIconSize` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-color-live-in-the-template) |
+| [`iconColor()` + the status color fallback](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`Concerns/HasIconColor.php`](../../../vendor/filament/notifications/src/Concerns/HasIconColor.php), support's `HasIconColor` | done | — | [diverges](#the-status-fallbacks-for-icon-and-icon-color-live-in-the-template) |
 | [`color()` (support `HasColor`)](../../../packages/notifications/src/Notification.php) | [`Filament\Support\Concerns\HasColor`](../../../vendor/filament/support/src/Concerns/HasColor.php) | done | — | — |
-| [`Colors\Components\NotificationComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent.php) — the toast's colour policy | [`View/Components/NotificationComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
-| [`Colors\Components\NotificationComponent\IconComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent/IconComponent.php) — the toast icon's colour policy | [`View/Components/NotificationComponent/IconComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent/IconComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
+| [`Colors\Components\NotificationComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent.php) — the toast's color policy | [`View/Components/NotificationComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
+| [`Colors\Components\NotificationComponent\IconComponent`](../../../packages/notifications/src/Colors/Components/NotificationComponent/IconComponent.php) — the toast icon's color policy | [`View/Components/NotificationComponent/IconComponent.php`](../../../vendor/filament/notifications/src/View/Components/NotificationComponent/IconComponent.php) | done | — | [color-policies.md](../support/color-policies.md#an-empty-map-is-a-real-answer-not-a-missing-one) |
 | [`toArray()` / `fromArray()`](../../../packages/notifications/src/Notification.php) | [`toArray()` / `fromArray()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [diverges](#fromarray-drops-a-value-it-cannot-type-where-filaments-typed-setters-throw) · [diverges](#a-scalableicon-crosses-the-session-unflattened-and-resolves-at-render-size) · [diverges](#the-actions-key-is-a-list-on-both-sides-of-the-hop) |
 | [`send()` → the session flash bag](../../../packages/notifications/src/Notification.php) | [`send()`](../../../vendor/filament/notifications/src/Notification.php) | done | — | [semantics](#a-sent-notification-is-rebuilt-as-the-bound-class-so-a-subclass-keeps-only-what-its-payload-carries) · [diverges](#send-always-writes-the-flash-bag-and-the-live-arm-decides-late) · [diverges](notifications-bundle.md#a-send-during-the-acting-components-own-render-waits-for-the-next-request) |
 | [The toast markup — chrome, icon, title, body, actions, close button](../../../packages/notifications/templates/partials/Notification/index.html.twig) | [`toEmbeddedHtml()`](../../../vendor/filament/notifications/src/Notification.php) | in progress | — | [detail](#the-toast-markup-is-missing-the-date-and-inline-arms) · [semantics](#the-close-buttons-label-is-translated-where-the-toast-is-displayed) |
@@ -122,7 +122,7 @@ The event keeps Filament's name `close-notification` behind the [`sy:` prefix](.
 ### `markAsRead()` and `markAsUnread()` belong to the database panel
 
 Filament's Alpine `notificationComponent` carries more than the transition and FLIP machinery that the [transition divergence](#the-toast-trades-alpines-transition-classes-for-css-and-a-stimulus-controller) replaces wholesale.
-[`notification_controller.ts`](../../../packages/notifications/assets/src/controllers/notification_controller.ts) ports the auto-dismiss timer, a hover pause, `close()` and `handleActionClick()`; the keyboard and focus behaviours are [a gap of their own](#the-toast-does-not-pause-on-focus-or-close-on-escape).
+[`notification_controller.ts`](../../../packages/notifications/assets/src/controllers/notification_controller.ts) ports the auto-dismiss timer, a hover pause, `close()` and `handleActionClick()`; the keyboard and focus behaviors are [a gap of their own](#the-toast-does-not-pause-on-focus-or-close-on-escape).
 `markAsRead()` and `markAsUnread()` dispatch `markedNotificationAsRead` / `markedNotificationAsUnread` window events that only the `DatabaseNotifications` Livewire component listens for, and nothing in the port listens for them.
 
 **Next step:** port both with the database-notifications panel, in the same change that gives them a listener.
@@ -197,7 +197,7 @@ The message is translated when `send()` calls `toArray()`, in the sending reques
 A redirecting action's toast therefore shows its title in the sender's locale on the page it lands on, and [`fromArray()`](#fromarray-drops-a-value-it-cannot-type-where-filaments-typed-setters-throw) restores plain strings that are never translated a second time.
 Filament does the same, since its `toArray()` calls the same getters on a string; the port cannot defer translation to the display, because the payload's contract is text: `toArray()` types the title and the body `?string`, and `fromArray()` keeps them only when they are strings, so a message would be dropped on the far side.
 
-The toast template runs title and body through `sanitize_html` ([i18n.md](../../internals/i18n.md#a-message-renders-exactly-as-the-string-it-becomes)), so a parameter carrying user data is sanitised there, not escaped, and a caller who wants it escaped escapes it before passing it.
+The toast template runs title and body through `sanitize_html` ([i18n.md](../../internals/i18n.md#a-message-renders-exactly-as-the-string-it-becomes)), so a parameter carrying user data is sanitized there, not escaped, and a caller who wants it escaped escapes it before passing it.
 
 ### The close button's label is translated where the toast is displayed
 
@@ -263,10 +263,10 @@ Two consequences belong to `send()` itself.
 It needs the container-built instance: `SessionNotifications` reaches the object through the `#[Required]` `setSessionNotifications()` setter, so `send()` on a `new Notification()` throws a `LogicException` naming the fix rather than silently dropping the notification.
 And an out-of-request `send()` (console command, worker) fails fast on the missing session: a toast is a browser artifact, and the delivery arms that work without a browser are the database and broadcast ones, both deferred above.
 
-### The status fallbacks for icon and icon colour live in the template
+### The status fallbacks for icon and icon color live in the template
 
 Filament overrides two support concerns on the notification: `Concerns\HasIcon` aliases the base getter and falls back by status to `FilamentIcon::resolve(NotificationsIconAlias::NOTIFICATION_*) ?? Heroicon::Outlined*`, and `Concerns\HasIconColor` falls back to the status string.
-Sylament composes support's [`HasIcon`](../../../packages/support/src/Components/Concerns/HasIcon.php) and [`HasIconColor`](../../../packages/support/src/Components/Concerns/HasIconColor.php) unchanged and resolves both fallbacks in [the toast template](../../../packages/notifications/templates/partials/Notification/index.html.twig) instead: a `statusIcons` map keyed by status, the matching [`NotificationsIconAlias`](notifications-icon-alias.md) constant passed as the alias argument (only when the user set no icon of their own, so an explicit icon is never re-aliased), and `component.getIconColor ?? status` for the colour.
+Sylament composes support's [`HasIcon`](../../../packages/support/src/Components/Concerns/HasIcon.php) and [`HasIconColor`](../../../packages/support/src/Components/Concerns/HasIconColor.php) unchanged and resolves both fallbacks in [the toast template](../../../packages/notifications/templates/partials/Notification/index.html.twig) instead: a `statusIcons` map keyed by status, the matching [`NotificationsIconAlias`](notifications-icon-alias.md) constant passed as the alias argument (only when the user set no icon of their own, so an explicit icon is never re-aliased), and `component.getIconColor ?? status` for the color.
 
 The shape is the one tables ships: its [table partial](../../../packages/tables/templates/partials/Table/index.html.twig) writes the empty-state icon as `:icon="emptyStateIcon ?? 'heroicons:x-mark'"` with `:alias="emptyStateIcon ? null : constant('…::EMPTY_STATE')"`, which is this template's expression with one status instead of four.
 The rendered result is identical and the setters are untouched: `icon()` and `iconColor()` take the same arguments as Filament's.
@@ -322,7 +322,7 @@ That is the same read-time-then-serialize order the template and size take.
 
 ### The toast root owns the click, and the dispatch arm carries only payload
 
-Filament wires each toast action's behaviour onto the trigger itself: [`getAlpineClickHandler()`](../../../vendor/filament/actions/src/Action.php) emits one `x-on:click` per action (`$dispatch(…)`, or `close()` when the action closes), so the handler and its data sit on the same element.
+Filament wires each toast action's behavior onto the trigger itself: [`getAlpineClickHandler()`](../../../vendor/filament/actions/src/Action.php) emits one `x-on:click` per action (`$dispatch(…)`, or `close()` when the action closes), so the handler and its data sit on the same element.
 Sylament splits them on the arm a toast action takes: a dispatching action's trigger carries the `data-sy-action-*` payload attributes and no delivery handler (a closing one also carries the inert modal dismiss token) ([can-dispatch-event.md](../actions/can-dispatch-event.md#a-dispatch-action-renders-payload-attributes-not-a-click-binding), which also lists every arm of the trigger's click wiring), and the toast root carries the one delegated click action, written by the same `stimulus_controller(…)|stimulus_action(…)` hash that carries the duration value, so the root keeps exactly one `data-action` writer.
 
 Delegation follows from where the trigger templates ship.

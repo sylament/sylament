@@ -22,7 +22,7 @@ owns:
 
 ### The selection memos key on the fetch flag alone and survive a record flush
 
-Filament's `getSelectedTableRecords()` memoises against the selected keys, the deselected keys, the tracking flag, `$shouldFetchSelectedRecords` and `$chunkSize`, and re-resolves when any of them differs ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)); `flushCachedTableRecords()` clears it ([`HasRecords.php`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
+Filament's `getSelectedTableRecords()` memoizes against the selected keys, the deselected keys, the tracking flag, `$shouldFetchSelectedRecords` and `$chunkSize`, and re-resolves when any of them differs ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)); `flushCachedTableRecords()` clears it ([`HasRecords.php`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
 The port keeps two memos, `$cachedSelectedTableRecords` for a fetching read and `$cachedSelectedTableRecordKeys` for a read of the keys, each returned whenever it is set.
 Only `selectAllTableRecords()` and `deselectAllTableRecords()` clear them, and `flushCachedTableRecords()` leaves both ([`HasTable::flushCachedTableRecords()`](../../../packages/tables/src/Concerns/HasTable.php)).
 So a read of the keys never hands a fetching read its shape, or the reverse, and a read after a write that flushed the page returns the selection resolved before it.
@@ -30,7 +30,7 @@ Next step: key each memo on the three selection props, clear both in `flushCache
 
 ### Selectability by one query waits on the table's `selectableRecordsQuery()` setting
 
-Filament's host answers selectability with one query when the table has a `selectableRecordsQuery()`: `isTableRecordSelectableUsingQuery()` runs the filtered, constrained query over the page's keys once and memoises the answer per key in `$cachedTableRecordSelectabilityUsingQuery` ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)), which `flushCachedTableRecords()` clears ([`HasRecords.php`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)), and `Table::isRecordSelectable()` asks it before the callback ([`Table/Concerns/HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php)).
+Filament's host answers selectability with one query when the table has a `selectableRecordsQuery()`: `isTableRecordSelectableUsingQuery()` runs the filtered, constrained query over the page's keys once and memoizes the answer per key in `$cachedTableRecordSelectabilityUsingQuery` ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)), which `flushCachedTableRecords()` clears ([`HasRecords.php`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)), and `Table::isRecordSelectable()` asks it before the callback ([`Table/Concerns/HasBulkActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasBulkActions.php)).
 `shouldCheckIndividualTableRecordSelectability()` and `isTableRecordSelectable()` ask only the callback of a record read off a query that already carries the constraint ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)), because every selection read applies `modifySelectableRecordsQuery()`, and `getAllSelectableTableRecordsCount()` counts the constrained set with one `COUNT` ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php)).
 The port has none of these: its count knows only the callback arm ([`HasBulkActions.php`](../../../packages/tables/src/Concerns/HasBulkActions.php)), and the table has no `selectableRecordsQuery()` to read ([has-actions.md](has-actions.md)).
 `Table::isRecordSelectable()` calling the member makes it a contract member, so it lands on `Contracts\InteractsWithTable` when it is ported ([the contract rule](interacts-with-table.md#a-member-is-on-the-contract-when-something-outside-the-host-trait-calls-it)).
@@ -71,7 +71,7 @@ Every read re-derives:
   The props are typed `list<string>` because that is what they are *meant* to hold; the normalizer is what makes the type true of client input.
 - `isTableRecordSelected()` and `hasSelectedTableRecords()` are tracking-aware: while tracking, the answer inverts and reads the deselection bag, and "something is selected" is true by definition — an inverted empty exclusion set means *everything*.
 - `getSelectedTableRecords()` re-applies the table's filters and search to the query it builds, and re-applies `checkIfRecordIsSelectableUsing()` to whatever comes back, in both universes.
-  The [filter half is conditional](has-filters.md#one-filter-setting-drives-three-selection-behaviours); the selectability half never is.
+  The [filter half is conditional](has-filters.md#one-filter-setting-drives-three-selection-behaviors); the selectability half never is.
 - `tracksDeselectedTableRecords()` re-derives the **flag** itself, which is the one client value whose forgery *widens* the reach: an inverted selection with an empty exclusion bag means every row, so a `true` posted onto a table whose UI never offers tracking would resolve a bulk write to the whole filtered set — or, where `deselectAllRecordsWhenFiltered(false)` also turns the filter re-application off, to the whole unfiltered base query.
   The controller offers the inverted selection only when `canTrackDeselectedRecords()` and not `selectsCurrentPageOnly()`, and the reader is that same gate on the server: a table that cannot track at all, and a **query-lane** table that confines selection to its page, both read a forged flag as no tracking and fall back to the selected-keys bag.
   A `records()` table is page-only by construction and is deliberately left alone — its tracking arm resolves off the page collection the user was shown, so there is nothing to widen.
@@ -92,7 +92,7 @@ Laravel gives Filament that for free — its grammar compiles `whereKeyNot([])` 
 Because that arm never hydrates, the selectability callback has nowhere to run afterwards, so it runs **first**: the query is cloned, walked, filtered through `isRecordSelectable()`, and the surviving keys are added as a second `IN (…)`.
 Filament's `constrainQueryToSelectableTableRecords()` does the same, and without it a DQL bulk delete would happily delete rows the table refuses to let the user select — the client is the only source of keys on that path.
 
-The resolved set is memoised for the rest of the request, a fetching read in `$cachedSelectedTableRecords` and a read of the keys in `$cachedSelectedTableRecordKeys`, and the two mutators (`selectAllTableRecords()`, `deselectAllTableRecords()`) null both, so a same-request read after a clear sees the clear.
+The resolved set is memoized for the rest of the request, a fetching read in `$cachedSelectedTableRecords` and a read of the keys in `$cachedSelectedTableRecordKeys`, and the two mutators (`selectAllTableRecords()`, `deselectAllTableRecords()`) null both, so a same-request read after a clear sees the clear.
 Filament's memo is keyed on the selection props, the fetch flag and the chunk size, and `flushCachedTableRecords()` clears it ([`HasBulkActions.php`](../../../vendor/filament/tables/src/Concerns/HasBulkActions.php), [`HasRecords.php`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)).
 The port's memos are keyed on the fetch flag alone, so a read of the keys, such as the count a bulk action takes of its selection, never fills the memo a fetching read returns ([detail](#the-selection-memos-key-on-the-fetch-flag-alone-and-survive-a-record-flush)).
 
@@ -138,7 +138,7 @@ The Alpine component clears *its* sets and the emptied selection reaches the ser
 So anything reading `$selectedTableRecords` later in the same request — after the deselect-on-completion hook of a bulk action, say — sees a selection that has just been cleared.
 
 Ours writes the three props to their empty defaults and nulls the resolution cache.
-There is no browser event and no listener, because there is nothing for one to do: every call site is already inside a live request (the filter and search update tails, and an action's deselect-after-completion), so the response's re-render carries the cleared props, the client store reinitialises from them, and the table controller repaints from that.
+There is no browser event and no listener, because there is nothing for one to do: every call site is already inside a live request (the filter and search update tails, and an action's deselect-after-completion), so the response's re-render carries the cleared props, the client store reinitializes from them, and the table controller repaints from that.
 This is the selection's central architectural divergence stated at its smallest: Filament's selection is client-authoritative with the server reading a copy, ours is server-canonical with the client holding a working copy.
 
 ### Select-all across pages is a state-writing live action, not an answered call
@@ -153,7 +153,7 @@ The action must end in an ordinary re-render for the client to see the result; s
 
 The cheap select-all path does not come here at all.
 With deselect-tracking available (the default) the client flips `isTrackingDeselectedTableRecords` and empties both lists through the value store — three deferred writes, **no request** — so "all 999 999 selected" costs nothing and no key list ever crosses the wire.
-This action is the fallback for the two cases tracking is off in: `trackDeselectedRecords(false)` (or `deselectAllRecordsWhenFiltered(false)`, which [forces it](has-filters.md#one-filter-setting-drives-three-selection-behaviours)), and `selectCurrentPageOnly()`, where the enumeration is the page's keys anyway.
+This action is the fallback for the two cases tracking is off in: `trackDeselectedRecords(false)` (or `deselectAllRecordsWhenFiltered(false)`, which [forces it](has-filters.md#one-filter-setting-drives-three-selection-behaviors)), and `selectCurrentPageOnly()`, where the enumeration is the page's keys anyway.
 
 One Filament caution ports with it: that enumeration has **no limit and no chunking**.
 On a filtered set of a million rows it returns a million strings and puts them all in a prop.

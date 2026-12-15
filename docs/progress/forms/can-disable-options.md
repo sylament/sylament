@@ -61,6 +61,6 @@ Its only consumer is [`CanDisableOptionsWhenSelectedInSiblingRepeaterItems`](../
 The [port of that concern](can-disable-options-when-selected-in-sibling-repeater-items.md) calls no setter on the component it is handed: its predicate reads `resolveRepeaterSiblingContext()` and [`normalizeOptionComparisonValue()`](has-options.md), both public, so the intersection hint Filament needs the write side for has no counterpart here.
 
 The port's [interface](../../../packages/forms/src/Components/Contracts/CanDisableOptions.php) declares the *read* side instead: `isOptionDisabled()`, which each implementor's template calls per option to render `disabled`, and `getEnabledOptions()`, which [`getEnabledOptionValues()`](../../../packages/forms/src/Components/Concerns/CanDisableOptions.php) walks to build the `Choice` choices.
-Neither is reached through an `instanceof`: the implementors call the two methods directly, so the interface names what an implementor has to honour rather than what Filament's consumer needed.
+Neither is reached through an `instanceof`: the implementors call the two methods directly, so the interface names what an implementor has to honor rather than what Filament's consumer needed.
 `disableOptionWhen()` ships on the [trait](../../../packages/forms/src/Components/Concerns/CanDisableOptions.php), so the public API is unchanged, and widening the interface is additive.
 Same narrowing and same reasoning as [`CanBeLengthConstrained`](can-be-length-constrained.md#the-contract-declares-only-the-constraint-builder).

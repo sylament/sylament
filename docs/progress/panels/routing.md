@@ -44,7 +44,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | The document's panel head: the favicon, the panel marker, `sylament_styles(theme:, assets:)`, the font preloads and provider HTML, the `:root` style, the panel's entries and the `sy-panel-<id>` body class | `base.blade.php`'s favicon, theme, font and `:root` lines and its `fi-panel-<id>` class | done | — | [panel.md](panel.md#the-document-prints-the-panels-favicon-fonts-and-sidebar-width-in-its-head) · [panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app) |
 | The document's Turbo tracking of the panel head | no Filament counterpart: Livewire's `wire:navigate` replaces Turbo Drive | done | — | [semantics](#a-panel-head-is-tracked-for-turbo-and-an-application-page-is-not) |
 | The document's regions, `document_head` and `document_body`, and its four inner blocks | no Filament counterpart: a Blade layout has no blocks | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) |
-| The document's `@stack('styles')` and `@stack('scripts')` and its `x-cloak` style | `base.blade.php`'s stacks and `[x-cloak]` rules | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [support-bundle.md](../support/support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-colour-scheme-rules) |
+| The document's `@stack('styles')` and `@stack('scripts')` and its `x-cloak` style | `base.blade.php`'s stacks and `[x-cloak]` rules | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [support-bundle.md](../support/support-bundle.md#the-base-layer-is-scoped-to-sy-and-adds-the-cloak-and-color-scheme-rules) |
 | The document's render-hook positions, scoped to the page | `base.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-document-is-six-region-blocks-around-its-render-hook-positions) · [diverges](#the-scripts-hooks-sit-around-the-importmap-in-head) |
 | The document's layout dispatch over `layoutProps` | Livewire's `->layout($this->getLayout(), …)` | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | The document's `<html>` attributes from `getExtraHtmlAttributes()` | no Filament counterpart | done | — | [page.md](page.md#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) |
@@ -212,7 +212,7 @@ img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form
 
 - `script-src` needs `'strict-dynamic'`: AssetMapper's `<link rel="modulepreload">` tags carry no nonce, so under `'self' 'nonce-…'` without it the preloaded `controllers.js` imports the `data:` loader of `live.min.css`, the one stylesheet a controller still autoimports, with no nonce, the module graph fails and no controller connects; under a nonce alone every preload link is reported once and the graph still loads through the nonced module script.
 - A font provider other than the local one links a stylesheet on its own origin (`fonts.bunny.net`, `fonts.googleapis.com` with its files on `fonts.gstatic.com`), which `style-src` and `font-src` must then allow.
-- `style-src-attr 'unsafe-inline'` stays: per-instance colours, grid columns and widths are inline `style` attributes, as in Filament, and the tabs and notifications controllers write `style` and HTML through `setAttribute()` and `insertAdjacentHTML()`, which a strict `style-src` blocks.
+- `style-src-attr 'unsafe-inline'` stays: per-instance colors, grid columns and widths are inline `style` attributes, as in Filament, and the tabs and notifications controllers write `style` and HTML through `setAttribute()` and `insertAdjacentHTML()`, which a strict `style-src` blocks.
 - `img-src data:` covers the SVG icons inside the shipped stylesheet, and `connect-src 'self'` the live requests.
 - `framework.asset_mapper.importmap_script_attributes` is no nonce lever: it is a constructor argument of the shared importmap renderer, fixed for a worker's process, and a static nonce there is baked into the polyfill loader beside the per-call one.
 
@@ -309,7 +309,7 @@ Filament needs no such guard because a Livewire page *is* its own route action a
 Here the parameter is handed to ux-twig-component, which matches it against `mount()` parameters, then against writable properties, and paints whatever is left onto the live root as an HTML attribute — no exception, no log, and a page that silently shows the wrong record or none at all.
 
 The shipped guard reads placeholders with `/\{([^}]+)\}/`, so a Symfony inline requirement is captured **whole**: a path written `/{record<\d+>}` would be checked for a parameter literally named `record<\d+>` and refused.
-Nothing in the toolkit or the demo writes one — a page path is a slug and a bare `{record}` — so the shape is recorded rather than worked around; normalising the capture is a one-line change if a consumer ever wants inline requirements.
+Nothing in the toolkit or the demo writes one — a page path is a slug and a bare `{record}` — so the shape is recorded rather than worked around; normalizing the capture is a one-line change if a consumer ever wants inline requirements.
 
 ### The loader narrows a record placeholder a separator follows, because the compiler's default excludes it
 

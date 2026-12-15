@@ -201,7 +201,7 @@ The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packa
 Filament puts this on `FilamentManager`, which delegates every other question here to the current panel anyway.
 There is no manager in this port — a panel is reached through `PanelRegistry`/`CurrentPanel` — so the method sits on `Panel` under its Filament name: false when the provider is switched off, otherwise true as soon as one registered resource `canGloballySearch()`.
 A provider of the application's own, which is any class that is not a `DefaultGlobalSearchProvider`, skips the resource check and shows the field whatever the resources, since it answers without them; Filament asks the resources whatever the provider.
-Filament memoises the answer per request because each resource's check runs an authorization policy; ours only asks whether a resource named searchable attributes, so it re-reads them instead.
+Filament memoizes the answer per request because each resource's check runs an authorization policy; ours only asks whether a resource named searchable attributes, so it re-reads them instead.
 
 ### Nothing dispatches an open event; the response to a keystroke reopens the panel
 
@@ -237,8 +237,8 @@ The seam that matters is the **provider** — `GlobalSearchProvider` is a contra
 
 ### `hasDetailLabels()` is a per-result check
 
-Filament's `global-search.blade.php` decides once per render whether details carry labels, memoising `Arr::isAssoc()` over the first result it sees.
-We put the question on the result itself (`$this->details !== [] && ! array_is_list($this->details)`), so two results in one search may legitimately disagree — a list of values renders label-less beside a labelled map.
+Filament's `global-search.blade.php` decides once per render whether details carry labels, memoizing `Arr::isAssoc()` over the first result it sees.
+We put the question on the result itself (`$this->details !== [] && ! array_is_list($this->details)`), so two results in one search may legitimately disagree — a list of values renders label-less beside a labeled map.
 The name has no Filament source; the [renames trail](../renames.md) carries it.
 
 ### `getGlobalSearchEloquentQuery()` is `getGlobalSearchRecordQuery()`
@@ -305,7 +305,7 @@ Two search inputs in the same shell answering the same keystrokes differently wo
 
 Filament binds ⌘K through `x-mousetrap.global`, which fires wherever focus is — including inside an open modal, where the shortcut pulls focus out of a dialog the user is still answering and past the modal's own focus trap.
 The `sylament--panels--global-search` controller takes the first displayed match of `dialog:modal, [aria-modal="true"]` before it takes the keystroke, and does nothing when that one does not contain the search field.
-That is a deliberate behaviour difference rather than a mechanism translation, and it is the reason the binding is a bare `keydown` listener with a hand-written modifier test rather than Stimulus' own key filters: those demand an exact modifier match, so one `mod+k` binding covering both platforms cannot be expressed as a descriptor — the same call [`sidebar_controller.ts`](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) already makes for its Escape handler.
+That is a deliberate behavior difference rather than a mechanism translation, and it is the reason the binding is a bare `keydown` listener with a hand-written modifier test rather than Stimulus' own key filters: those demand an exact modifier match, so one `mod+k` binding covering both platforms cannot be expressed as a descriptor — the same call [`sidebar_controller.ts`](../../../packages/panels/assets/src/controllers/sidebar_controller.ts) already makes for its Escape handler.
 A binding is modifiers plus one key, which is the part of Filament's mousetrap-style combos the controller reads: a sequence (`g s`) and a Mousetrap name that is no `event.key` value (`space`, `up`, `esc`, `del`) never match, since the key is compared with the pressed key's lowercased `event.key`.
 A symbol such as `?` matches the press that types it whatever Shift, because the key already spells it and a browser reports `shiftKey` for it; letters, named keys and a binding with an explicit `shift+` part keep the exact test.
 

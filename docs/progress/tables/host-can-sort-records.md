@@ -41,7 +41,7 @@ On the records lane none of this runs at all: the `sortColumn` / `sortDirection`
 
 ### The tiebreaker reads its key off the builder in hand
 
-Both halves of the qualified key are read off the builder **actually in hand** — its root entity, its root alias, and the `EntityManager` the metadata comes from — never the table's memoised [record class](has-query.md#the-record-class-is-read-off-the-base-querys-root-entity) or its declared query.
+Both halves of the qualified key are read off the builder **actually in hand** — its root entity, its root alias, and the `EntityManager` the metadata comes from — never the table's memoized [record class](has-query.md#the-record-class-is-read-off-the-base-querys-root-entity) or its declared query.
 That is Filament's reading too (`$query->getModel()->getQualifiedKeyName()`), and it is what a replacement builder needs: a default-sort closure returning a builder over a different entity would otherwise get that entity's alias carrying the *declared* entity's identifier field — `book.id` for a `Book` keyed by `code` — which composes cleanly and fails only when Doctrine parses it.
 
 That is one rule across the lane rather than two habits.
@@ -100,7 +100,7 @@ The divergence is in the **call sites**.
 This one returns the builder and [`getFilteredSortedTableQuery()`](../../../packages/tables/src/Concerns/HasTable.php) consumes the return (`return $this->applySortingToTableQuery($this->applyGroupingToTableQuery($query));`), so the replacement really becomes the table's query.
 All four of Filament's callers invoke the method as a bare statement and then use the builder they passed in — `Concerns\HasRecords::getFilteredSortedTableQuery()` and `getTableQueryForExport()`, and two sites in `Concerns\HasBulkActions` — so over there `$query = $defaultSort` rebinds a local and nothing more.
 The replacement never leaves the method; what it does do is redirect the rest of it, so `getQualifiedKeyName()` and the tiebreaker are read off and appended to the builder that is about to be thrown away.
-Filament's observable behaviour for a `defaultSort()` closure returning a builder is therefore *the original query, still carrying the user's sort, with no identifier tiebreaker* — the replacement contributes nothing at all.
+Filament's observable behavior for a `defaultSort()` closure returning a builder is therefore *the original query, still carrying the user's sort, with no identifier tiebreaker* — the replacement contributes nothing at all.
 
 The reach is narrow.
 A closure written the ordinary way orders the builder it was handed and returns `$this` or nothing, so `$defaultSort` is either that same builder or not a builder, and both codebases behave identically on every such input.
@@ -122,5 +122,5 @@ The reason is who can produce the ordering being tested.
 Without the relation arm an `artist.id` ordering could only come from a user who had written the join *and* named that column, which is the case the heuristic is charitable about.
 The relation arm makes the same ordering something the **table** produces on its own: a user clicks a sortable `artist.id` column, the arm joins and orders by it, and the loose comparison would then read the port's own join as the user's chosen tiebreaker and drop the root key — leaving the page boundary unstable between rows sharing an artist, which is precisely the failure `defaultKeySort()` exists to prevent, and one that only shows up as rows repeating or vanishing across a page change.
 
-It restores Filament's *outcome* rather than departing from it, which is why this counts as a tightening and not a behaviour change to migrate: their tiebreak scan only ever meets orderings a user wrote, since their relation sort orders by a correlated **subquery** object rather than by a dotted string — so a Filament table sorted by a relation is never suppressed either.
+It restores Filament's *outcome* rather than departing from it, which is why this counts as a tightening and not a behavior change to migrate: their tiebreak scan only ever meets orderings a user wrote, since their relation sort orders by a correlated **subquery** object rather than by a dotted string — so a Filament table sorted by a relation is never suppressed either.
 The narrow case that does change is a user who hand-wrote `orderBy('artist.id')` and relied on the root key dropping out; they get one extra `ORDER BY` term, which cannot change the row order they already had.

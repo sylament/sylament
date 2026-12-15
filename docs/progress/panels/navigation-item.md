@@ -18,12 +18,12 @@ owns:
 | [`icon()` / `getIcon()`](../../../packages/support/src/Components/Concerns/HasIcon.php) through `HasIcon` | the icon pair | done | — | — |
 | [`activeIcon()` / `getActiveIcon()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the active-icon pair | done | — | — |
 | [`url()` / `getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) / `openUrlInNewTab()` / `shouldOpenUrlInNewTab()` | the url and new-tab pairs | done | — | [diverges](#a-navigation-url-outside-http-https-mailto-and-tel-is-dropped) |
-| [`badge()` / `getBadge()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge pair | done | — | [diverges](#badge-preserves-a-badge-colour-set-before-it) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
-| [`badgeColor()` / `getBadgeColor()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge-colour pair | done | — | — |
+| [`badge()` / `getBadge()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge pair | done | — | [diverges](#badge-preserves-a-badge-color-set-before-it) · [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) |
+| [`badgeColor()` / `getBadgeColor()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the badge-color pair | done | — | — |
 | [`group()` / `getGroup()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the group pair | done | — | [semantics](#a-label-a-badge-or-a-group-may-be-a-message-translated-in-its-getter) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | [`sort()` / `getSort()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the sort pair | done | — | — |
 | [`visible()` / `hidden()` / `isVisible()` / `isHidden()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the visibility pairs, hidden winning | done | — | — |
-| [`activeWhen()` / `isActive()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the memoising active-state pair | done | — | [panel.md](panel.md#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) |
+| [`activeWhen()` / `isActive()`](../../../packages/panels/src/Navigation/NavigationItem.php) | the memoizing active-state pair | done | — | [panel.md](panel.md#navigation-is-assembled-on-the-panel-not-by-a-navigationmanager) |
 | [`setEvaluationServices()`](../../../packages/panels/src/Navigation/NavigationItem.php) and its closure seam | `app()->make()` inside Filament's closure evaluation | done | — | [diverges](#the-item-hands-its-own-services-to-evaluated-closures) · [semantics](#the-evaluation-services-are-a-container-build-requirement) |
 | [`parentItem()` / `getParentItem()` / `childItems()` / `getChildItems()` / `hasActiveChildItems()`](../../../packages/panels/src/Navigation/NavigationItem.php), and `getIcon()`'s parent-without-icon refusal | the nesting arm | done | — | [semantics](#a-parent-item-must-carry-an-icon-and-a-hidden-child-it-is-given-still-renders) · [diverges](#getchilditems-evaluates-a-closure-where-filament-accepts-an-arrayable) · [panel.md](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets) |
 | `isChildItemsActive()` | the nesting arm | skipped | — | [deprecated for `hasActiveChildItems()`](../README.md#statuses) |
@@ -35,7 +35,7 @@ owns:
 
 ### `make()` without a label leaves `getLabel()` fatal
 
-`NavigationItem::$label` is typed `string|Markup|Template|TranslatableInterface|Closure` with no default and no constructor assignment, so it is a typed-but-uninitialised property.
+`NavigationItem::$label` is typed `string|Markup|Template|TranslatableInterface|Closure` with no default and no constructor assignment, so it is a typed-but-uninitialized property.
 `NavigationItem::make()` only calls `label()` when a label is `filled()`, which means `NavigationItem::make()->getLabel()` throws `Error: Typed property … must not be accessed before initialization` rather than returning `null`.
 That is Filament's shape exactly — its constructor guards the same `label()` call with `filled()` over the same undefaulted property — and it is deliberate: a navigation item with no label is not a valid item, and the fatal names the missing call.
 The reason it reads like a bug is the nullable parameter on `make()`, which exists so a `Closure` label can be passed positionally; nothing else about it says the label is optional.
@@ -79,18 +79,18 @@ Filament types `childItems(array | Arrayable $items)` and returns the value unto
 `Arrayable` is a Laravel contract with no Symfony counterpart, so the arm is translated as [the group's `items()`](navigation-group.md#getitems-evaluates-a-closure-where-filament-accepts-an-arrayable) is: `childItems()` takes `array<NavigationItem> | Closure` and `getChildItems()` evaluates it through the `Invoker`, so a child list can be built lazily and reach container services.
 An `Arrayable` object passed here is simply an unsupported type.
 
-### `badge()` preserves a badge colour set before it
+### `badge()` preserves a badge color set before it
 
-Filament's `badge($badge, $color = null)` assigns `$this->badgeColor = $color` unconditionally, so `->badgeColor('danger')->badge('12')` silently clears the colour back to `null`.
-Ours writes the colour only when one is passed, so the earlier `badgeColor()` survives and the two setters compose in either order.
-The cost is that `badge()` cannot clear a colour; `badgeColor(null)` does that, which is the explicit spelling anyway.
+Filament's `badge($badge, $color = null)` assigns `$this->badgeColor = $color` unconditionally, so `->badgeColor('danger')->badge('12')` silently clears the color back to `null`.
+Ours writes the color only when one is passed, so the earlier `badgeColor()` survives and the two setters compose in either order.
+The cost is that `badge()` cannot clear a color; `badgeColor(null)` does that, which is the explicit spelling anyway.
 
 ### A navigation URL outside http, https, mailto and tel is dropped
 
 Filament's `url()` carries a `// Security:` comment telling the caller to validate a URL derived from user input, or a `javascript:` URL becomes XSS when rendered into an `href`, and validates nothing.
 [`getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) runs the URL through [`sanitize_url()`](../../../packages/support/src/helpers.php) against `http`, `https`, `mailto` and `tel`, held in a private constant of the class; a [column's url](../tables/column.md#a-column-url-is-sanitized-where-filament-only-warns) is sanitized the same way.
 A relative URL has no scheme and passes, and a refused URL answers `null`, so the item renders as one without a URL: a link with no `href`, and no entry at all when it has no children either.
-The one check covers every template that prints `item.getUrl`: `SidebarItem`, `SidebarGroup`, `Topbar` (its entries and the dropdown of a labelled group), `SubNavigationTabs` and `SubNavigationMobileMenu`.
+The one check covers every template that prints `item.getUrl`: `SidebarItem`, `SidebarGroup`, `Topbar` (its entries and the dropdown of a labeled group), `SubNavigationTabs` and `SubNavigationMobileMenu`.
 
 ### The item hands its own services to evaluated closures
 

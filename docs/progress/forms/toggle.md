@@ -1,5 +1,5 @@
 ---
-description: The boolean switch field, a styled native checkbox, with the on/off icon and colour concerns it shares with ToggleColumn.
+description: The boolean switch field, a styled native checkbox, with the on/off icon and color concerns it shares with ToggleColumn.
 ports:
   - vendor/filament/forms/src/Components/Toggle.php
   - vendor/filament/forms/src/Components/Concerns/HasToggleColors.php
@@ -14,7 +14,7 @@ owns:
 
 `Sylament\Forms\Components\Toggle` is the boolean switch field.
 It extends [`Field`](field.md), whose shared surface is tracked in that file, defaults its state to `false`, casts it to a non-nullable `bool`, and renders a real `<input type="checkbox" role="switch">` that CSS replaces with a track and a thumb.
-It composes the shared boolean concerns [`CanBeInline`](can-be-inline.md) and [`CanBeAccepted`](can-be-accepted.md), and the on/off icon and colour concerns it shares with tables' [`ToggleColumn`](../tables/toggle-column.md).
+It composes the shared boolean concerns [`CanBeInline`](can-be-inline.md) and [`CanBeAccepted`](can-be-accepted.md), and the on/off icon and color concerns it shares with tables' [`ToggleColumn`](../tables/toggle-column.md).
 The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudited-table-says-so) because every member of the vendor class and its toggle concerns has a row.
 
 ## Surface
@@ -31,7 +31,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | `required()`: no attribute, and a `NotNull` constraint | [`Components/Toggle.php`](../../../vendor/filament/forms/src/Components/Toggle.php) | done | — | [diverges](#required-means-presence-not-truth) |
 | [`isBlankStateValue()`](../../../packages/forms/src/Components/Toggle.php): an untouched switch reads blank | — | done | — | [semantics](../schemas/has-nullable-branch.md#the-built-in-blank-test-asks-the-branchs-own-leaves) |
 | [`isRequiredByRecord()`](../../../packages/forms/src/Components/Toggle.php): no requirement derived from a non-nullable `bool` target | — | done | — | [diverges](can-be-validated.md#requirement-is-derived-from-the-records-write-side-types) |
-| [`HasToggleColors`](../../../packages/forms/src/Components/Concerns/HasToggleColors.php) (`onColor()` / `offColor()`) | [`Concerns/HasToggleColors.php`](../../../vendor/filament/forms/src/Components/Concerns/HasToggleColors.php) | done | — | [diverges](#the-two-colours-ride-on-two-elements) · [diverges](#oncolor-and-offcolor-accept-an-array-palette) |
+| [`HasToggleColors`](../../../packages/forms/src/Components/Concerns/HasToggleColors.php) (`onColor()` / `offColor()`) | [`Concerns/HasToggleColors.php`](../../../vendor/filament/forms/src/Components/Concerns/HasToggleColors.php) | done | — | [diverges](#the-two-colors-ride-on-two-elements) · [diverges](#oncolor-and-offcolor-accept-an-array-palette) |
 | `CanFixIndistinctState` (`fixIndistinctState()`) | [`Concerns/CanFixIndistinctState.php`](../../../vendor/filament/forms/src/Components/Concerns/CanFixIndistinctState.php) | done | — | [can-fix-indistinct-state.md](can-fix-indistinct-state.md) |
 | [`HasExtraInputAttributes`](../../../packages/forms/src/Components/Concerns/HasExtraInputAttributes.php) | [`Concerns/HasExtraInputAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraInputAttributes.php) | done | — | [has-extra-input-attributes.md](has-extra-input-attributes.md) · [diverges](#the-toggle-carries-extra-input-attributes-filaments-does-not) |
 | Extra Alpine attributes (`HasExtraAlpineAttributes`) | [`support/Concerns/HasExtraAlpineAttributes.php`](../../../vendor/filament/support/src/Concerns/HasExtraAlpineAttributes.php) | skipped | — | [diverges](../support/component-attribute-bag.md#extra-alpine-attributes-are-not-ported) |
@@ -49,7 +49,7 @@ An application overrides a block in `templates/bundles/SylamentFormsBundle/parti
 
 ### The toggle is a styled checkbox, not a button
 
-Filament renders `<button role="switch" type="button">` with an Alpine `x-data="{ state: … }"` holding the on/off value, `x-on:click` flipping it, `x-bind:class` swapping the colour classes, and an extra `x-cloak` placeholder element to avoid a flash before Alpine boots.
+Filament renders `<button role="switch" type="button">` with an Alpine `x-data="{ state: … }"` holding the on/off value, `x-on:click` flipping it, `x-bind:class` swapping the color classes, and an extra `x-cloak` placeholder element to avoid a flash before Alpine boots.
 The port renders a real `<input type="checkbox" role="switch">` that CSS visually replaces with a track and a thumb; every state transition is a sibling selector (`:checked ~`, `:focus-visible ~`, `:disabled ~`).
 The on/off icon cross-fade is Filament's own CSS unchanged: Alpine only toggles the `fi-toggle-on` / `fi-toggle-off` class there, and `:checked ~` replaces that class one for one, so the stacked `absolute inset-0` icons and their opacity/duration pairs port verbatim.
 Only the two selectors that pick the icons out change, and [that substitution is load-bearing](#the-icon-rules-select-by-name-where-filament-selects-by-position).
@@ -69,7 +69,7 @@ The consequence worth stating plainly: **this field ships no JavaScript.**
 There is no Stimulus controller for it.
 
 The input is `sr-only`, **not** `display: none`.
-The latter would remove it from the tab order and from form submission, which is precisely the platform behaviour the divergence exists to keep.
+The latter would remove it from the tab order and from form submission, which is precisely the platform behavior the divergence exists to keep.
 
 The public API — `inline()`, `accepted()`, `declined()`, `onIcon()`, `offIcon()`, the `false` default, the boolean cast — is unchanged, so this is a rendering divergence only.
 
@@ -107,19 +107,19 @@ Withholding the concern would therefore leave the toggle the one field whose con
 The extras merge onto `.sy-toggle-input`, not the `.sy-toggle` root that CSS paints the track from.
 The input is the element every other field's extras land on, so `extraInputAttributes()` means the same thing on every field: it addresses the form control.
 
-### The two colours ride on two elements
+### The two colors ride on two elements
 
-Filament resolves both colours in PHP and hands Alpine the two class lists, which `x-bind:class="state ? onClasses : offClasses"` swaps on the single `<button>`.
-This field ships no JavaScript, so both lists have to be in the markup at once — and they cannot share an element, because [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) names the same slot variables (`--sy-bg`, `--sy-dark-bg`, `--sy-text`) whichever colour it resolved, so the second set would overwrite the first.
+Filament resolves both colors in PHP and hands Alpine the two class lists, which `x-bind:class="state ? onClasses : offClasses"` swaps on the single `<button>`.
+This field ships no JavaScript, so both lists have to be in the markup at once — and they cannot share an element, because [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) names the same slot variables (`--sy-bg`, `--sy-dark-bg`, `--sy-text`) whichever color it resolved, so the second set would overwrite the first.
 
-The off colour therefore lands on the control root (`.sy-toggle`) and the on colour on the track inside it.
-Every rule in [`toggle.css`](../../../packages/support/assets/src/styles/components/toggle.css) that paints a *configured* colour is gated on the `.sy-color` marker of the element carrying its own — what the ungated rules paint (the base track, the thumb, the focus and invalid rings, the disabled state, the icon swap) neither setter can reach.
+The off color therefore lands on the control root (`.sy-toggle`) and the on color on the track inside it.
+Every rule in [`toggle.css`](../../../packages/support/assets/src/styles/components/toggle.css) that paints a *configured* color is gated on the `.sy-color` marker of the element carrying its own — what the ungated rules paint (the base track, the thumb, the focus and invalid rings, the disabled state, the icon swap) neither setter can reach.
 
-Gating on the marker is necessary but not sufficient, because slot *variables* inherit where classes do not, and a colour name the registry does not know still gets the marker: [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns `.sy-color` plus the swap class and stops there, so the element degrades to inheriting rather than silently rendering primary.
+Gating on the marker is necessary but not sufficient, because slot *variables* inherit where classes do not, and a color name the registry does not know still gets the marker: [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns `.sy-color` plus the swap class and stops there, so the element degrades to inheriting rather than silently rendering primary.
 Two declarations close that gap.
 The root's slots are aliased once into `--_sy-off-*`, which nothing below redeclares, so the unchecked rules can read them off the track.
-And the track clears the three slots it reads, so one marked `.sy-color` by an unknown name resolves them to the guaranteed-invalid value rather than to whatever the off colour set on the root — without the clear, `->offColor('danger')->onColor('nonsense')` paints the *off* colour on the checked track.
-The clear cannot swallow a real on colour, because support's [`components.css`](../../../packages/support/assets/src/styles/components.css) imports this stylesheet into the `components` layer and support's [`core.css`](../../../packages/support/assets/src/styles/core.css) orders that below the `utilities` layer holding `sy-bg-color-*`; an array palette arrives as an inline style and outranks both.
+And the track clears the three slots it reads, so one marked `.sy-color` by an unknown name resolves them to the guaranteed-invalid value rather than to whatever the off color set on the root — without the clear, `->offColor('danger')->onColor('nonsense')` paints the *off* color on the checked track.
+The clear cannot swallow a real on color, because support's [`components.css`](../../../packages/support/assets/src/styles/components.css) imports this stylesheet into the `components` layer and support's [`core.css`](../../../packages/support/assets/src/styles/core.css) orders that below the `utilities` layer holding `sy-bg-color-*`; an array palette arrives as an inline style and outranks both.
 
 Both getters return `null` when unset, as Filament's do; the template supplies Filament's `'gray'` off and `'primary'` on fallbacks at the point Filament's `toEmbeddedHtml()` does.
 Gray resolves to no classes at all ([`ToggleComponent`](../../../packages/support/src/Colors/Components/ToggleComponent.php) implements `HasDefaultGrayColor`), so the unchecked track keeps the stylesheet's `bg-gray-200`, the checked track is painted by primary's resolved slots, and an explicit `onColor('gray')` renders a gray switch, as Filament's does.
@@ -132,7 +132,7 @@ Laravel's `boolean` rule also accepts `0`, `1`, `"0"` and `"1"`; Symfony's `Type
 
 The narrowing is tolerable because of what reaches validation, and it is worth being precise about the mechanism: the host validates the **raw** state property ([`HasSchemas::validateSchema()`](../../../packages/schemas/src/Concerns/HasSchemas.php) reads `getPropertyAccessor()->get($this, $path)`), so the state casts are *not* in front of validation — `get()` runs on read and `set()` only in `hydrateState()`, which a live round trip never reaches.
 What guarantees a real `bool` is the client: `live_controller` sends `element.checked` for a checkbox carrying no `value` attribute, so the value written into the state bag is a JSON boolean, and the mount-time `hydrateState()` pass seeds the same shape from the `false` default.
-A payload that says otherwise is a tampered one, and the `Type` constraint failing closed on it is the behaviour we want.
+A payload that says otherwise is a tampered one, and the `Type` constraint failing closed on it is the behavior we want.
 
 The constraint is a plain instance, and a message keys it as `validationMessages([Type::class => …])`.
 Call order does not matter: the [post-pass](can-be-validated.md#validation-messages-apply-after-the-constraints-are-built) applies messages over the finished list, so a call made after construction still lands.
@@ -169,7 +169,7 @@ An empty icon name is a caller bug either way; hiding it behind a truthiness tes
 
 ### `onColor()` and `offColor()` accept an array palette
 
-Filament's `HasToggleColors` types both properties and setters `string | Closure | null` and both getters `?string`, a colour name only; the setter names, the `null` default and the getters' evaluation are otherwise identical.
-The port types the properties and setters `string|array<string>|Closure|null` and the getters `string|array<string>|null`, the shape Filament's own support `HasColor` takes, so a toggle accepts the inline palette every other colour setter in the port accepts.
-The template hands both getters to `sy_color_attributes()`, which renders an array palette as the `.sy-color` marker plus inline `--sy-color-*` declarations, and the [two-element split](#the-two-colours-ride-on-two-elements) above keeps the two palettes apart.
+Filament's `HasToggleColors` types both properties and setters `string | Closure | null` and both getters `?string`, a color name only; the setter names, the `null` default and the getters' evaluation are otherwise identical.
+The port types the properties and setters `string|array<string>|Closure|null` and the getters `string|array<string>|null`, the shape Filament's own support `HasColor` takes, so a toggle accepts the inline palette every other color setter in the port accepts.
+The template hands both getters to `sy_color_attributes()`, which renders an array palette as the `.sy-color` marker plus inline `--sy-color-*` declarations, and the [two-element split](#the-two-colors-ride-on-two-elements) above keeps the two palettes apart.
 `ToggleColumn` composes the same trait, so the widening reaches it too.

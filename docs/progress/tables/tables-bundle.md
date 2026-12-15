@@ -111,7 +111,7 @@ Symfony's container cannot do that, so [`loadExtension()`](../../../packages/tab
 [`PluralSamples`](../../../packages/tables/src/Translation/PluralSamples.php) is a plain `->set()`, since it has no dependency to autowire and is no component; it is registered because `Table`'s `#[Required]` `setTablePluralSamples()` takes it for the selection banner's plural map ([has-actions.md](has-actions.md#the-selection-count-is-rendered-once-per-plural-category-of-the-catalogues-locale)).
 
 Two more registrations ride along on the same mechanism for a different reason: the `Colors/Components/` globs — `*/*.php` and `*/*/*.php`, one per directory level the policies nest to, since [`TextColumnComponent\ItemComponent\IconComponent`](../translations.md#namespace-segments) sits a level below its item — are `autowire()` + **`public()`**, not `autoconfigure()`.
-A colour policy is not a component and wants no `sylament.component` tag; what it needs is to survive `Container::get()`, because [`ColorManager`](../support/color-manager.md) resolves a policy from the container by the class-string a template names, and a private service is not reachable that way.
+A color policy is not a component and wants no `sylament.component` tag; what it needs is to survive `Container::get()`, because [`ColorManager`](../support/color-manager.md) resolves a policy from the container by the class-string a template names, and a private service is not reachable that way.
 Same rule and same comment as schemas' policy glob.
 
 That is what makes three things work, and each of them is silently wrong without it:

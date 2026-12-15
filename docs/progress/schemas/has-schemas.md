@@ -110,7 +110,7 @@ Sylament's `getSchema()` ports the **method-name half** — it tries the bare na
 A method that resolves but does not return a `Schema` still fails on the post-call `instanceof` check rather than being skipped by reflection.
 
 `discoveredSchemaNames` in particular is skipped, not deferred.
-It is a `#[Locked]` Livewire property memoising names the *view* resolved, and it works only because Livewire dehydrates **after** render.
+It is a `#[Locked]` Livewire property memoizing names the *view* resolved, and it works only because Livewire dehydrates **after** render.
 UX LiveComponent dehydrates in [`AddLiveAttributesSubscriber::onPreRender()`](../../../vendor/symfony/ux-live-component/src/EventListener/AddLiveAttributesSubscriber.php), **before** the template body runs, so a name first resolved by `{{ sy_render_schema('article') }}` would be appended after the props are already frozen and would never reach the next request.
 That is a correctness hole, not an inefficiency: `callAfterSchemaStateUpdated()` is `#[PostHydrate]` and iterates `getCachedSchemas()`, so a template-only schema would silently miss its `afterStateUpdated` hooks.
 Names resolved before dehydration — in `mount()`, in `#[PostHydrate]`, or in a `#[LiveAction]` — would persist, but the partial guarantee is worse than none.

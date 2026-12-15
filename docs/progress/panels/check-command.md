@@ -26,7 +26,7 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `ImportmapEntrypointCheck`: each panel's entrypoints in `importmap.php` | no counterpart | done | — | [semantics](#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) |
 | `LiveComponentRouteCheck`: the `ux_live_component` route | no counterpart | done | — | [semantics](#a-missing-live-component-route-is-an-error-because-every-panel-page-is-live) |
 | `CatalogueFormatCheck`: an application catalogue overriding an ICU domain without `+intl-icu` | no counterpart | done | — | [semantics](#an-override-of-an-icu-domain-without-intl-icu-prints-its-placeholders-as-written) |
-| `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks or sets to `enabled: false` | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) |
+| `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks or sets to `enabled: false` | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
 | `PackageImportCheck`: the `path:` entries a `sylament/*` package declares, `@sylament/support` among them | no counterpart | done | — | [semantics](#a-path-entry-a-sylament-package-declares-must-be-in-importmapphp-and-resolve) |
 | `LiveComponentImportmapCheck`: the `path:` entries `symfony/ux-live-component` declares, `@symfony/ux-live-component` among them | no counterpart | done | — | [semantics](#the-entry-ux-livecomponent-declares-must-be-in-importmapphp-because-support-imports-it) |
@@ -66,8 +66,8 @@ A missing `ux_live_component` route is therefore an error, because every live re
 
 ### A source that cannot be read is one error naming the checks it skipped
 
-The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoises each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles, environment and debug flag.
-A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON; a `package.json` is the exception below) is memoised as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
+The [`CheckContext`](../../../packages/panels/src/Checks/CheckContext.php) memoizes each source a run reads: the panels, the routes, `importmap.php`'s entries, the installed packages, `assets/controllers.json`, a package's `symfony` section, and the kernel's bundles, environment and debug flag.
+A source that fails (a provider whose `panel()` throws, a `controllers.json` that is no JSON; a `package.json` is the exception below) is memoized as a failure: the first check to read it is told so, every later one is skipped, and the runner prints one error, `<subject>: <cause>`, whose repair names the checks that did not run.
 A cause is therefore reported once, where reading each source in each check would report a throwing provider twice, once as the panels and again as the router's loading failure; the routes are read through the panels first for that reason.
 A check that throws for any other reason becomes an error `The <subject> check failed: <message>`, and the checks after it still run.
 The subject is `Check::getSubject()`, the first column of Installation's table of checks, because the table names no class and the classes are `@internal`; the repair of a failed source lists the skipped checks by it too.
@@ -116,7 +116,7 @@ It scans names, never loads a catalogue, because a catalogue diff goes silent wi
 An override of a Sylament domain is an error; an override of a plugin's domain is a warning.
 The repair renames the file to `<domain>+intl-icu.<locale>.<format>`.
 
-### A controller a package declares and controllers.json lacks renders without behaviour
+### A controller a package declares and controllers.json lacks renders without behavior
 
 `ControllerRegistrationCheck` reads each package's `symfony.controllers` from its `assets/package.json`, found where Flex looks (`assets/`, `Resources/assets/`, `src/Resources/assets/`), and compares the enabled ones with `assets/controllers.json`, because StimulusBundle skips a controller the file does not list without a message ([why](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application)).
 Its scope is each `sylament/*` package and the two UX packages `sylament:install` synchronizes, `symfony/stimulus-bundle` and `symfony/ux-live-component`, whose missing controller is an error, and each plugin, whose missing controller is a warning, since `sylament:install` does not read plugins.

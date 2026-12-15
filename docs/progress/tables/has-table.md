@@ -24,7 +24,7 @@ A host can mix it in beside [`HasSchemas`](../schemas/has-schemas.md) and [`HasA
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`table(Table $table): Table`, the identity default a host overrides](../../../packages/tables/src/Concerns/HasTable.php) | [`InteractsWithTable::table()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#a-host-trait-is-analysed-only-through-a-class-that-composes-it) · [semantics](#private-trait-methods-are-called-across-the-traits-hastable-composes) |
+| [`table(Table $table): Table`, the identity default a host overrides](../../../packages/tables/src/Concerns/HasTable.php) | [`InteractsWithTable::table()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [semantics](#a-host-trait-is-analyzed-only-through-a-class-that-composes-it) · [semantics](#private-trait-methods-are-called-across-the-traits-hastable-composes) |
 | [`getTable(): Table`, build once and cache](../../../packages/tables/src/Concerns/HasTable.php) | [`InteractsWithTable::getTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [diverges](#the-table-is-built-lazily-on-first-gettable-not-in-a-booted-hook) |
 | [`makeTable(): Table`](../../../packages/tables/src/Concerns/HasTable.php) | [`InteractsWithTable::makeTable()`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | done | — | [diverges](#maketable-seeds-nothing-from-deprecated-host-getters) |
 | `bootedInteractsWithTable()` / `mountInteractsWithTable()` | [`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php) | skipped | — | [diverges](#the-table-is-built-lazily-on-first-gettable-not-in-a-booted-hook) · [can-persist-table-state.md](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) |
@@ -60,7 +60,7 @@ No export action or exporter exists in `packages/`, the same surface [`ExportCol
 
 The body is `applySearchToTableQuery($this->applyFiltersToTableQuery($query))`: filters first, then [the search](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column), Filament's order.
 `applyFiltersToTableQuery()` runs two passes over the one builder, every filter's `applyToBaseQuery()` before every filter's `apply()`, and returns the same builder both times.
-`getFilteredTableQuery()` reads [`Table::getQuery()`](has-query.md#every-read-clones-a-memoised-base-query), a scoped clone the caller may mutate, [gated on the lane](#the-filtered-query-seam-is-gated-on-the-lane-not-on-the-presence-of-a-builder), and hands it to `filterTableQuery()`; `getFilteredSortedTableQuery()` wraps that in `applySortingToTableQuery($this->applyGroupingToTableQuery($query))`, so the group order is appended first and every sort after it [breaks ties inside a group](grouping.md#the-group-order-is-appended-first-so-every-later-sort-breaks-ties-inside-a-group).
+`getFilteredTableQuery()` reads [`Table::getQuery()`](has-query.md#every-read-clones-a-memoized-base-query), a scoped clone the caller may mutate, [gated on the lane](#the-filtered-query-seam-is-gated-on-the-lane-not-on-the-presence-of-a-builder), and hands it to `filterTableQuery()`; `getFilteredSortedTableQuery()` wraps that in `applySortingToTableQuery($this->applyGroupingToTableQuery($query))`, so the group order is appended first and every sort after it [breaks ties inside a group](grouping.md#the-group-order-is-appended-first-so-every-later-sort-breaks-ties-inside-a-group).
 
 Record resolution takes the filters and not the rest: `resolveQueryTableRecord()` runs `applyFiltersToTableQuery($query, isResolvingRecord: true)` before narrowing on the identifier, so a row action cannot reach a record outside the filtered set.
 The `isResolvingRecord` flag skips the apply pass of any filter that called `excludeWhenResolvingRecord()`, never the base pass, which is where a filter's joins live.
@@ -95,10 +95,10 @@ A closure that returns a plain array on a paginated table therefore renders with
 On the query lane the two answers agree, because [`paginateTableQuery()`](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-offsetpaginator-and-only-a-collection-join-switches-it-to-identifiers-first) builds a carrier exactly when `isPaginated()` is true, so one footer condition serves both lanes.
 Both methods read the same `$cachedTableRecords`, so asking for the paginator before the row loop fetches nothing twice.
 
-### A host trait is analysed only through a class that composes it
+### A host trait is analyzed only through a class that composes it
 
-PHPStan skips a trait no analysed class uses, and the repo ignores `trait.unused` globally, so the skip is silent: a host trait carries no static-analysis coverage of its own and inherits whatever its consumers give it.
-Only a class inside an analysed path turns it on, and [`phpstan.neon.dist`](../../../phpstan.neon.dist) analyses `packages/*/src` and the root suite's fixtures, so panels' `ListRecords`, `ManageRelatedRecords` and `RelationManager` and the table hosts under `tests/Fixtures/src/Tables/` are what analyse this trait.
+PHPStan skips a trait no analyzed class uses, and the repo ignores `trait.unused` globally, so the skip is silent: a host trait carries no static-analysis coverage of its own and inherits whatever its consumers give it.
+Only a class inside an analyzed path turns it on, and [`phpstan.neon.dist`](../../../phpstan.neon.dist) analyzes `packages/*/src` and the root suite's fixtures, so panels' `ListRecords`, `ManageRelatedRecords` and `RelationManager` and the table hosts under `tests/Fixtures/src/Tables/` are what analyze this trait.
 A scoped run over the package that owns the trait cannot see errors that exist only in a using class's context, so only the unscoped `composer test:static` sees them.
 
 ### Private trait methods are called across the traits `HasTable` composes
@@ -106,7 +106,7 @@ A scoped run over the package that owns the trait cannot see errors that exist o
 A private trait method is callable from any other trait the same class uses, and the table host relies on that.
 `CanReorderRecords` calls `HasBulkActions::resolveTableRecordKeyTarget()`; `CanSummarizeRecords` calls `CanPaginateRecords::readTableRecordWindow()`; `HasTable` calls `CanPaginateRecords::getCompositeTableRecordClass()` and `::assertTableQueryCarriesNoOutputWalker()`; `CanPaginateRecords` calls `HasTable::keyTableRecords()`; and `HasFilters` calls `CanPersistTableState::isPersistedTableFilterBag()`, a private static reached through `self::`.
 Each call is legal only because `HasTable` composes every one of those traits into one host.
-Neither file shows the coupling, so renaming, re-scoping or moving one of these methods breaks the other trait, and the break surfaces only through a class that composes both, which takes [the unscoped static analysis](#a-host-trait-is-analysed-only-through-a-class-that-composes-it) to see.
+Neither file shows the coupling, so renaming, re-scoping or moving one of these methods breaks the other trait, and the break surfaces only through a class that composes both, which takes [the unscoped static analysis](#a-host-trait-is-analyzed-only-through-a-class-that-composes-it) to see.
 
 ### An overridden `getTableRecordKey()` keys the rows, and the query lane reads keys back through the codec
 
@@ -152,7 +152,7 @@ If UX exposes a server-readable component id, this becomes a one-line delegate a
 Filament assigns `$this->table = $this->table($this->makeTable())` inside `bootedInteractsWithTable()`, a Livewire hook that fires on every request before anything else, and `getTable()` is then a plain property read.
 UX LiveComponent has no `booted*()` counterpart: `#[PostHydrate]` and `#[PreDehydrate]` fire only on the hydration path, so a first render, where the component is constructed rather than hydrated, would leave the property unassigned.
 
-`getTable()` therefore builds on first call and memoises into a nullable `$cachedTable`, the lazy shape [`HasSchemas`](../schemas/has-schemas.md) uses for its schemas.
+`getTable()` therefore builds on first call and memoizes into a nullable `$cachedTable`, the lazy shape [`HasSchemas`](../schemas/has-schemas.md) uses for its schemas.
 A mounted host builds its table regardless, because the `#[PostMount]` hook `mountTableFilters()` calls `getTable()` unconditionally; a host reached outside the mount path, a plain `new` or a hydration-only request that touches nothing, never builds it.
 What is lost is Filament's guaranteed build order: anything that needs the table calls `getTable()` and gets it built on the spot.
 The mount-only half that `mountInteractsWithTable()`'s flag gates in `bootedInteractsWithTable()`, the session reads and the state seeding, becomes `#[PostMount]` hooks on the concerns that own each piece, beside `#[PostHydrate]` hooks such as the column manager's.
@@ -177,7 +177,7 @@ Filament evaluates the data source with eight named injections, `columnSearches`
 Three types differ: `filters` is typed `array` where Filament's is `?array`, because the prop is [an array and never null](host-has-filters.md#the-filter-bags-are-arrays-never-null-and-carry-no-getters); `page` is `int` where Filament's is `int|string`; and `recordsPerPage` is [nullable](host-can-paginate-records.md#the-recordsperpage-injection-is-nullable) where Filament's is `int|string`.
 A migrating `fn (?array $filters)` still matches.
 `filters` holds one entry per visible declared filter, read through `getTableFilterState()` as the query lane reads it, so an unknown name is dropped and a slice that is not a field-keyed map reads as `[]`; the field values inside are the client's.
-The two are not guarded alike: `filters` is normalised on read, while `sort` and `sortColumn` hand over the stored `$tableSort` split at the colon, which `sortTable()` validated against the sortable visible columns when it wrote it, so a value that reached the property another way arrives as it was written.
+The two are not guarded alike: `filters` is normalized on read, while `sort` and `sortColumn` hand over the stored `$tableSort` split at the colon, which `sortTable()` validated against the sortable visible columns when it wrote it, so a value that reached the property another way arrives as it was written.
 
 Everything else the evaluation resolves without a named injection: `$table`, by the parameter name that is `Table`'s `$evaluationIdentifier` or by a `Table` type hint, `$liveComponent` by name through [`Table`'s resolver override](table.md), any explicit named or typed injection a caller passes to `evaluate()`, and a public container service [by type](#a-records-closure-resolves-public-container-services-by-type).
 
@@ -200,12 +200,12 @@ Six names ship, `page` (identifier-prefixed), `sort`, `search`, `filters`, `tab`
 
 The lever is `modifier:`, not `fieldName:`.
 Each URL-candidate `LiveProp` names a two-line modifier, `modifyTablePageProp()`, `modifyTableSortProp()`, `modifyTableSearchProp()`, `modifyTableColumnSearchesProp()`, `modifyTableFiltersProp()`, `modifyTableGroupingProp()` and `HasTabs`' `modifyActiveTabProp()`, each asking the host's `getTableUrlMapping(string $prop): ?UrlMapping` and calling `$liveProp->withUrl($mapping)` when it answers one.
-`withUrl()` clones the attribute, `LiveComponentMetadata` re-runs modifiers on every metadata read, and the seed, the write and the client-attribute paths all honour the result, so the binding is decided per host at runtime, which an attribute cannot express.
+`withUrl()` clones the attribute, `LiveComponentMetadata` re-runs modifiers on every metadata read, and the seed, the write and the client-attribute paths all honor the result, so the binding is decided per host at runtime, which an attribute cannot express.
 The default is null, so a showcase card and a modal-hosted table bind nothing, `ListRecords` and `ManageRelatedRecords` override it for all six names, and a [relation manager](../panels/relation-manager.md#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) overrides it for `page` alone.
 `fieldName:` would not do, because it is also the wire name: renaming `tableSearch` would rename it under every template binding at once.
 
 Two rules bind an override.
-It stays cheap and side-effect-free, because modifiers run inside `LiveComponentHydrator::hydrate()`; and no modifier may call `getTable()`, because UX runs a modifier inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`, so a table built there is memoised before the request has finished hydrating.
+It stays cheap and side-effect-free, because modifiers run inside `LiveComponentHydrator::hydrate()`; and no modifier may call `getTable()`, because UX runs a modifier inside the prop loop, before the props after it are set and before any `onUpdated` hook or `#[PostHydrate]`, so a table built there is memoized before the request has finished hydrating.
 That is why the page-parameter prefix comes from `getTableQueryStringIdentifier()`, a host hook a page answers from a static value, rather than from [`Table::queryStringIdentifier()`](table.md#surface), which [the next entry](#the-query-string-identifier-is-live-on-the-table-and-dead-in-the-modifiers) covers.
 
 Four constraints of UX's URL writing are accepted rather than worked around, and the binding ships no JavaScript.
@@ -235,7 +235,7 @@ Ours inverts that.
 The host hook is the live half: `InteractsWithRelationshipTable` overrides it with the host class's basename, lower-cased at the first letter, and both routed pages compose the `page` mapping from it, so a plain `ListRecords`, answering null, binds a bare `?page=` and only a tier reached through another takes a prefix.
 `getIdentifiedTableQueryStringPropertyNameFor()` reads the `Table` setter first and the host hook second, and has no production caller: Filament's one caller is `getTablePaginationPageName()`, which feeds Livewire's `WithPagination` and has no counterpart here.
 
-The cause is the rule above, that a `LiveProp` modifier cannot build a table, and the consequence is behavioural: `->queryStringIdentifier('foo')` inside `table()` changes what `getIdentifiedTableQueryStringPropertyNameFor()` answers and not the `?page=` parameter the page binds, because the mapping is resolved before the table exists.
+The cause is the rule above, that a `LiveProp` modifier cannot build a table, and the consequence is behavioral: `->queryStringIdentifier('foo')` inside `table()` changes what `getIdentifiedTableQueryStringPropertyNameFor()` answers and not the `?page=` parameter the page binds, because the mapping is resolved before the table exists.
 A page wanting a different prefix overrides `getTableQueryStringIdentifier()`.
 
 ### `getTableRecords()` returns a keyed array or a `Paginator`, never a `Collection`
@@ -243,7 +243,7 @@ A page wanting a different prefix overrides `getTableQueryStringIdentifier()`.
 Filament returns a `Collection | Paginator | CursorPaginator`.
 Sylament returns `array<array-key, object|array<string, mixed>> | Paginator`, where `Paginator` is support's [own carrier](../support/pagination.md).
 
-The keying is Filament's `mapWithKeys()` contract: each entry is re-keyed by the record key, and an array record's `__key` entry is synthesised from the source array's own key when absent and put through the same printable-key rule the object arm uses, so `$records[$key]` is the lookup a row-scoped action needs.
+The keying is Filament's `mapWithKeys()` contract: each entry is re-keyed by the record key, and an array record's `__key` entry is synthesized from the source array's own key when absent and put through the same printable-key rule the object arm uses, so `$records[$key]` is the lookup a row-scoped action needs.
 A returned `Paginator` is re-keyed too, through `withRecords()`, so the carrier that comes back is a clone of the closure's with the counts untouched, and `getTableRecord()` unwraps it before the lookup.
 
 There is no `Collection` to return, since the Laravel collection pipeline has no port and nothing in the package consumes one, and no `CursorPaginator`, since the closure lane has nothing to build a cursor from.
@@ -285,7 +285,7 @@ For the outbound half, `Action::getContext()`'s `recordKey` for a row-scoped act
 
 Filament lets a host override `getTableRecordKey()` on an Eloquent table and then reads every key back through `find()`, `whereKey()` and `whereKeyNot()`, which never ask it, so an override answering anything but the model key resolves no record, selects nothing, and after a select-all with a row unticked acts on the unticked row too, all without an error.
 The port would fail the same way and in three places more ([the semantics](#an-overridden-gettablerecordkey-keys-the-rows-and-the-query-lane-reads-keys-back-through-the-codec)), and one shared failure deletes rows the user deselected, so the query lane refuses such an override by name at the first render.
-It takes nothing a migrating user could rely on, since no read-back honours the override there.
+It takes nothing a migrating user could rely on, since no read-back honors the override there.
 The `records()` lane keeps Filament's freedom, since it reads keys back through the method itself.
 Reverse it only if the query lane grows a host-side decode that pairs with the override.
 
@@ -300,7 +300,7 @@ The price is one extra data-source evaluation per action round trip, which is wh
 Permanent: this diverges from a Filament lane read as defective.
 
 The query lane resolves fresh every time.
-`resolveQueryTableRecord()` takes the branch on [`hasQuery()`](has-query.md#the-query-lane-is-on-exactly-while-no-records-closure-is-set) before the cache is read, and runs `Table::getQuery(isResolvingRecord: true)`, the base query with its [scopes](has-query.md#every-read-clones-a-memoised-base-query) applied under that flag so a scope can tell a row lookup from a render, narrowed by [`IdentifierConstraint::equals()`](../schemas/record-key-contract.md#the-operations-and-their-dql) under `sylament_record_key`.
+`resolveQueryTableRecord()` takes the branch on [`hasQuery()`](has-query.md#the-query-lane-is-on-exactly-while-no-records-closure-is-set) before the cache is read, and runs `Table::getQuery(isResolvingRecord: true)`, the base query with its [scopes](has-query.md#every-read-clones-a-memoized-base-query) applied under that flag so a scope can tell a row lookup from a render, narrowed by [`IdentifierConstraint::equals()`](../schemas/record-key-contract.md#the-operations-and-their-dql) under `sylament_record_key`.
 Every field name is read off the mapping metadata, and every value is bound typed by its field's DBAL type, because an untyped `'abc'` against an integer column is a driver error on PostgreSQL.
 A key malformed for the class, of the wrong arity, with a non-canonical escape or with a component its field's type cannot hold, answers null without running a query; that is what a row action, a column's own `action()` and an editable cell, the method's three call sites, get from it.
 Selection, the reorder write and the by-key delete never call it: they narrow through [`IdentifierConstraint::in()`](../schemas/record-key-contract.md#parameter-naming-and-what-an-empty-or-malformed-key-means), where a malformed key is dropped from the list and a statement still runs.
@@ -344,7 +344,7 @@ Its one caller here is `HasBulkActions::getAllSelectableTableRecordsCount()`, wh
 
 ### Eager loading runs over the visible columns, on the page clone alone
 
-Eager loading is a loop over [`$table->getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again), calling [`applyEagerLoading()`](interacts-with-table-query.md#a-to-many-relation-stays-lazy-where-filament-eager-loads-every-cardinality) on each, after `getFilteredSortedTableQuery()` returns and before the query is paginated.
+Eager loading is a loop over [`$table->getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again), calling [`applyEagerLoading()`](interacts-with-table-query.md#a-to-many-relation-stays-lazy-where-filament-eager-loads-every-cardinality) on each, after `getFilteredSortedTableQuery()` returns and before the query is paginated.
 Filament loops over the same visible set, and skips the loop under `groupsOnly()` as the port does ([grouping.md](grouping.md#three-php-gates-of-groupsonly-are-unconditional-where-the-templates-are-not)), so a to-one column the developer hid or the user toggled off costs no `LEFT JOIN` in either, and the [global search loop](can-sort-records.md#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one) skips a hidden column the same way.
 
 The delta is the clone.

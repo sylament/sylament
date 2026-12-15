@@ -48,7 +48,7 @@ The one exception is a `format` spelling an epoch (`U`), which names a moment an
 
 ### The internal format is a spelling, not a grammar
 
-`internalFormat` is what the field *renders*, and a native control does not promise to hand it back verbatim: browsers normalise a `datetime-local` value to the `T` separator, and one with a seconds step emits seconds a `Y-m-d H:i` internal format never asked for.
+`internalFormat` is what the field *renders*, and a native control does not promise to hand it back verbatim: browsers normalize a `datetime-local` value to the `T` separator, and one with a seconds step emits seconds a `Y-m-d H:i` internal format never asked for.
 Both are legal values of the same control, so the strict `createFromFormat()` pass is followed by a lenient `new DateTimeImmutable()` one, which accepts every ISO-ish variant of the same moment.
 
 Trailing data is an *error* to `createFromFormat()` rather than a warning, so the seconds variant fails the strict pass and reaches the lenient one with its seconds intact: a value more precise than the field's format keeps its precision instead of being silently truncated.
@@ -81,7 +81,7 @@ Parsing it strictly first is what makes `internalFormat` a parse contract rather
 Filament's `get()` converts **both** arms: the parse is guarded by `if (! $state instanceof CarbonInterface)`, but the two conversion lines — `shiftTimezone($this->timezone)` then `setTimezone(config('app.timezone'))` — run unconditionally after that block.
 `shiftTimezone()` keeps the clock reading and swaps the zone behind it (`Date::shiftTimezone()` in `vendor/nesbot/carbon/src/Carbon/Traits/Date.php`), so an object handed straight in is re-read as though its wall time had always been the field's.
 
-The port converts the string arm only, and normalises the object arm's PHP type without touching its zone.
+The port converts the string arm only, and normalizes the object arm's PHP type without touching its zone.
 The arm is defensive in both: `state()`, `Set` and hydration pass every value through `set()`, which stores the wire string, so an object reaches `get()` only from a raw-state write or a direct call.
 Such an object was built by application code, not typed into the field's zone, so its moment is already the one the application means: shifting it does not correct a zone, it moves the moment.
 An object holding 14:30 UTC under a field declaring `timezone('Europe/Bratislava')` would come back as 12:30 UTC, two hours off a value that was never on the wire; the cast is pinned to normalize an already-typed value without reinterpreting its wall time.

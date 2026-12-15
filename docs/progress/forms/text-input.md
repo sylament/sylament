@@ -181,14 +181,14 @@ Pinned for a custom tel regex and for tel and url arms whose closure condition r
 The default pattern is Filament's, one token apart: the leading `[0-9]{1,4}` is spelled `\d{1,4}`, so a diff against Filament shows a difference that is not one.
 PHP's PCRE leaves `\d` ASCII-only without the `u` modifier, which the pattern does not carry, so the match set is identical — including that neither form accepts Eastern Arabic digits.
 
-What guards that claim is a **behavioural** test, not a string comparison: a case validates samples through the field (`+420 123 456 789`, `(123)456-7890`, `1234567890` accepted; `abc` rejected), so it survives a respelling of the pattern while failing if anyone changes what the default *means*.
+What guards that claim is a **behavioral** test, not a string comparison: a case validates samples through the field (`+420 123 456 789`, `(123)456-7890`, `1234567890` accepted; `abc` rejected), so it survives a respelling of the pattern while failing if anyone changes what the default *means*.
 Asserting the literal against `getTelRegex()` would be a tautology, because both sides read the same getter.
 
 ### `tel()` writes the shared regex slot
 
 `tel()` appends no `Regex` of its own in the override.
 It writes the same single `$regexPattern` slot [`regex()`](can-be-validated.md) writes, as a closure answering the tel pattern while `isTel()` holds — so `->tel()->regex('/…/')` keeps the later call and `->regex('/…/')->tel()` keeps the tel pattern, yielding exactly **one** `Regex` either way.
-That is Filament's own behaviour.
+That is Filament's own behavior.
 
 So the tel pattern lands where the regex slot sits, after the `in` `Choice` and before the escape-hatch pairs, rather than among the type arms at the tail of the override, and the pinned message order holds it there.
 Message order is the only thing a consumer can see of that position.
@@ -217,7 +217,7 @@ The pattern spells its digit class `\d`, which matches the same ASCII digits as 
 
 Two edges where the regex and the rule it ports disagree, both accepted.
 The pattern is the stricter on whitespace — `filter_var` trims, so Laravel accepts `" 5 "` and the anchored pattern does not — and the looser on magnitude, since `filter_var` rejects a digit run past `PHP_INT_MAX` and the pattern takes any length.
-Neither is worth a normaliser: the strings a `type="number"` input submits carry no padding, and a value that overflows `int` is a state-cast problem rather than a validation one.
+Neither is worth a normalizer: the strings a `type="number"` input submits carry no padding, and a value that overflows `int` is a state-cast problem rather than a validation one.
 A decimal string is rejected by both.
 
 Worth revisiting if a state cast ever converts the field's state to a real `int` before validation runs — a `Type('integer')` arm would then say what it means, though the regex keeps working either way, since `RegexValidator` stringifies a scalar before matching.

@@ -73,7 +73,7 @@ An owner swallows the paths beneath it, so a hook down there can only fire if th
 `getNestedRelationshipHooks()` on the root tier is the walk behind both halves — the owner answers the vouch from it and routes from it — which is what keeps a vouch from outliving the routing it promises.
 Why the vouch is pulled by the mapper rather than handed over when the map is built is [stated with the hooks](#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk): at `fill()` a relationship repeater has no item schemas to hand over.
 
-Three rules decide which component a delegation reaches, and each is the reason a neighbouring shape still refuses.
+Three rules decide which component a delegation reaches, and each is the reason a neighboring shape still refuses.
 
 **The nearest owner is asked, never the outermost.**
 `$owners` is walked in flat order, outer before inner, so an outer owner's pass drops an inner owner's descendants before the inner owner's pass ever sees them — [`isInsideOwnerTree()`](#a-component-can-own-its-whole-record-subtree) answers "any ancestor", which cannot tell the two apart.
@@ -168,7 +168,7 @@ Three reasons, judged against the [rename criterion](../renames.md):
 
 Because any object binds, `record(SomeDto::class)` or `record($someDto)` is also the typed boundary between a schema and the object behind it, so no Sylament-only `dataClass()` sits beside it.
 It also converges with the codebase: actions' `InteractsWithRecord` ships record-only, and schemas' `BelongsTo*` family (`BelongsToContainer`, `BelongsToLiveComponent`, `BelongsToParentComponent`) absorbs `BelongsToRecord` naturally.
-**Migration cost, stated:** Filament code calling `->model(...)` or type-hinting `fn ($model)` breaks loudly — a missing method or an unresolvable closure parameter, never a silent behaviour change.
+**Migration cost, stated:** Filament code calling `->model(...)` or type-hinting `fn ($model)` breaks loudly — a missing method or an unresolvable closure parameter, never a silent behavior change.
 The rename set is recorded in the [rename table](../renames.md).
 
 ### `fill($object)` reads only the paths the schema declares
@@ -247,7 +247,7 @@ Three consequences are deliberate:
 - **A missing singular intermediate is constructed; an object collection is refused.**
   A null or uninitialized intermediate whose declared type names a constructible class is built and assigned, so a nested object path needs no hand-written vivifying getter.
   [The grounds](#a-missing-singular-intermediate-is-constructed-from-its-declared-type) are stated below.
-  What still throws: a declared class needing constructor arguments, an object collection at any segment — recognised from the declared type (an adder resolves the property to a `list<Tag>`, not to a `Traversable`) and again from the collection instance met on the walk — and an array remainder a typed property rejects.
+  What still throws: a declared class needing constructor arguments, an object collection at any segment — recognized from the declared type (an adder resolves the property to a `list<Tag>`, not to a `Traversable`) and again from the collection instance met on the walk — and an array remainder a typed property rejects.
 - **Scope: plain nested objects and embeddable-shaped value objects.**
   The walk will mechanically traverse a loaded Doctrine association and mutate the associated entity in place — almost never what a form edit means, and undetectable here (this walk is handed no `EntityManager`, so it reads declared PHP types and no mapping metadata, even though `schemas` ships [`AssociationReader`](association-reader.md) for the component tier).
   Associations are declared instead — `relationship()` on the owning component, routed through that reader — and this note is the warning, not a guard.
@@ -315,7 +315,7 @@ A handoff would also park mutable state on the owner between map builds, and the
 That translator is untouched by the delegation, deliberately — and it reaches beneath an owner by another route, the last paragraph of this section.
 
 Filament's own recursion is **not** limited to newly created items, which is easy to misread.
-`Repeater::saveToRelationship()` re-runs `$item->model($record)->saveRelationships()` only for the items it just created, which is true of that method read alone — but `Schema::saveRelationships()`, the tree walk it sits inside, descends children-first over **every** item's schema before the item's own save runs, so the behaviour recurses for updated items too.
+`Repeater::saveToRelationship()` re-runs `$item->model($record)->saveRelationships()` only for the items it just created, which is true of that method read alone — but `Schema::saveRelationships()`, the tree walk it sits inside, descends children-first over **every** item's schema before the item's own save runs, so the behavior recurses for updated items too.
 Read the walk, not the method.
 
 **The translator is handed what the map drops beneath an owner.**
@@ -341,7 +341,7 @@ With the reload the second save writes nothing and a generated id keeps its valu
 
 Four costs, all enumerated: a relation-backed component's `afterStateHydrated` hooks run once more per save; a host that flushes itself, outside `EditRecord`, has no reload until it adds the one call after its flush — the demo's `Articles:ArticleForm` does; UI-only state inside a relationship is reset; and a relationship repeater item saved on a blank key fails the save itself.
 The reload hands a relationship repeater's items and a singular relationship's group back as the record gives them, so a `dehydrated(false)` field there — state the save never wrote — reads what the record gives, `null` where the record holds no such property, after every successful save, rather than keeping what the user typed.
-That third cost is Filament's own behaviour, since its reload runs inside the `getState()` its save makes, and it is accepted rather than worked around.
+That third cost is Filament's own behavior, since its reload runs inside the `getState()` its save makes, and it is accepted rather than worked around.
 The fourth is the reload's mint.
 A relationship repeater item keyed by a single natural string key that no `prePersist` fills, under a key field the form does not `required()`, can be saved blank: a blank component is incomplete to both key rules, so the flush inserts the `''` row.
 The reload then keys the item through `RecordKey::of()`, which refuses the blank component with a `LogicException` after the commit — so the save's own response is the 500, where without the reload it would answer *Saved* and the next request's fill would be the 500, the row written either way.

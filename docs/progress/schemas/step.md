@@ -28,7 +28,7 @@ It extends the schemas base [`Component`](component.md).
 | [`HasLabel`](../../../packages/schemas/src/Components/Concerns/HasLabel.php) (incl. `hiddenLabel()`) | [`Concerns/HasLabel.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasLabel.php) | done | — | [diverges](#a-hidden-step-label-stays-in-the-dom-as-screen-reader-only-text) |
 | [`getWizard(): Wizard`](../../../packages/schemas/src/Components/Wizard/Step.php) | [`Step::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard/Step.php) (inline `$wizard`) | done | — | [diverges](#the-owning-wizard-is-a-method-that-throws-rather-than-a-docblock-assertion) |
 | [Rendering](../../../packages/schemas/templates/partials/Step/index.html.twig) (`Step/index.html.twig`) | [`Step::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard/Step.php) | done | — | [semantics](#the-panel-is-a-group-named-by-its-header-button-never-a-tabpanel) · [diverges](#the-panel-is-always-a-div-and-its-tabindex-is-fixed-at-0) |
-| `formWrapper()` / `hasFormWrapper()` | [`Step::formWrapper()`](../../../vendor/filament/schemas/src/Components/Wizard/Step.php) | skipped | — | [diverges](wizard.md#alpinesubmithandler-and-formwrapper-are-skipped-their-behaviour-is-a-controller-keydown) |
+| `formWrapper()` / `hasFormWrapper()` | [`Step::formWrapper()`](../../../vendor/filament/schemas/src/Components/Wizard/Step.php) | skipped | — | [diverges](wizard.md#alpinesubmithandler-and-formwrapper-are-skipped-their-behavior-is-a-controller-keydown) |
 | The `x-ref="step-{key}"` reference | [`Step::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Wizard/Step.php) | skipped | — | [diverges](wizard.md#the-server-renders-the-start-step-alpines-x-show-pairs-become-state-classes-and-css) |
 
 ## Semantics
@@ -54,7 +54,7 @@ Filament's `toEmbeddedHtml()` opens with `/** @var Wizard $wizard */ $wizard = $
 
 ### The panel is always a div, and its tabindex is fixed at 0
 
-Filament emits `<form>` instead of `<div>` when the step has a form wrapper and an Alpine submit handler is set — both [skipped](wizard.md#alpinesubmithandler-and-formwrapper-are-skipped-their-behaviour-is-a-controller-keydown) — so the tag is always a `div`, and the trailing `<input type="submit" hidden />` that pairs with the form is not rendered.
+Filament emits `<form>` instead of `<div>` when the step has a form wrapper and an Alpine submit handler is set — both [skipped](wizard.md#alpinesubmithandler-and-formwrapper-are-skipped-their-behavior-is-a-controller-keydown) — so the tag is always a `div`, and the trailing `<input type="submit" hidden />` that pairs with the form is not rendered.
 Filament also binds `x-bind:tabindex="$el.querySelector('[autofocus]') ? '-1' : '0'"`; the server renders `tabindex="0"` and the wizard controller applies the `-1` arm when it re-asserts step state, so the initial markup is the common case and the autofocus case corrects on connect.
 
 ### A hidden step label stays in the DOM as screen-reader-only text

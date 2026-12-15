@@ -54,14 +54,14 @@ Grouping — which record starts a group, which one ends it, and the collapse th
 | [`getState()` / `getSelectedState()` / `hasSelectedState()` / `selectedState()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [semantics](#the-batch-short-circuit-asks-whether-the-alias-was-there-not-whether-the-value-is-filled) |
 | [`summarize()` / `getSelectStatements()`](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizers\Summarizer`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) | done | — | [semantics](#emitting-no-select-statement-is-how-a-summarizer-opts-out-of-the-batch) |
 | [`getExtraTemplateData()` — the formatted state, read once](../../../packages/tables/src/Columns/Summarizers/Summarizer.php) | [`Summarizer::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php)'s local | done | — | [semantics](#the-list-summary-formats-per-entry-where-the-range-formats-its-pair-whole) |
-| [`Sum`](../../../packages/tables/src/Columns/Summarizers/Sum.php) / [`Average`](../../../packages/tables/src/Columns/Summarizers/Average.php) | [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) | done | — | [semantics](#every-numeric-figure-is-normalised-once-at-the-summarizer-boundary) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
+| [`Sum`](../../../packages/tables/src/Columns/Summarizers/Sum.php) / [`Average`](../../../packages/tables/src/Columns/Summarizers/Average.php) | [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) | done | — | [semantics](#every-numeric-figure-is-normalized-once-at-the-summarizer-boundary) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
 | [`Count`](../../../packages/tables/src/Columns/Summarizers/Count.php) | [`Count`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php) | done | — | [diverges](#count-counts-the-column-on-both-paths-where-vendors-single-query-counts-rows) · [diverges](#a-using-closure-takes-a-summarizer-out-of-the-batch-so-it-runs-on-every-summarizer-class) |
 | [`Range` — `summarize()`, `excludeNull()` / `shouldExcludeNull()`, `minimalDateTimeDifference()`, `minimalTextualDifference()`](../../../packages/tables/src/Columns/Summarizers/Range.php) | [`Range`](../../../vendor/filament/tables/src/Columns/Summarizers/Range.php) | done | — | [semantics](#the-list-summary-formats-per-entry-where-the-range-formats-its-pair-whole) · [semantics](#excludenull-never-changes-a-range-because-min-and-max-skip-null-so-excludenullfalse-puts-no-null-in-it) · [has-default-data-formatting-settings.md](../support/has-default-data-formatting-settings.md) |
 | [`Values` — `summarize()`, `bulleted()` / `isBulleted()`](../../../packages/tables/src/Columns/Summarizers/Values.php) | [`Values`](../../../vendor/filament/tables/src/Columns/Summarizers/Values.php) | done | — | [semantics](#a-list-summary-shows-the-drivers-own-values) · [diverges](#values-overrides-the-template-state-step-not-the-template-data) |
 | [`Concerns\BelongsToColumn` — `column()` / `getColumn()` / `getTable()` / `getLiveComponent()`](../../../packages/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | [`Summarizers\Concerns\BelongsToColumn`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/BelongsToColumn.php) | done | — | — |
 | [`Concerns\CanBeHidden` — `hidden()` / `visible()` / `hiddenOn()` / `visibleOn()` / `isHidden()` / `isVisible()`](../../../packages/tables/src/Columns/Summarizers/Concerns/CanBeHidden.php) | [`Summarizers\Concerns\CanBeHidden`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/CanBeHidden.php) | done | — | [semantics](#the-visibility-cache-is-keyed-by-the-query-with-a-doctrine-key) |
 | [`Concerns\CanFormatState` — `formatStateUsing()`, `limit()`, `prefix()` / `suffix()`, `placeholder()`, `money()`, `numeric()`, `html()`, `markdown()`, `formatState()` and their getters](../../../packages/tables/src/Columns/Summarizers/Concerns/CanFormatState.php) | [`Summarizers\Concerns\CanFormatState`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/CanFormatState.php) | done | — | [diverges](#the-formatting-trait-is-a-copy-of-the-columns-and-the-hoist-is-owed) · [diverges](#a-blank-figure-shows-the-placeholder-before-any-affix) · [text-column.md](text-column.md#formatstateusing-accepts-a-literal-where-filament-accepts-only-a-closure) · [diverges](#a-range-prints-its-raw-ends-under-a-scalar-formatter-where-filament-throws) · [text-column.md](text-column.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through) |
-| [`Concerns\HasLabel` — `label()` / `getLabel()` / `getDefaultLabel()` / `hiddenLabel()` / `isLabelHidden()`](../../../packages/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | [`Summarizers\Concerns\HasLabel`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | done | — | [diverges](#hiddenlabel-is-honoured-in-all-three-markups-where-vendor-honours-it-in-one) |
+| [`Concerns\HasLabel` — `label()` / `getLabel()` / `getDefaultLabel()` / `hiddenLabel()` / `isLabelHidden()`](../../../packages/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | [`Summarizers\Concerns\HasLabel`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | done | — | [diverges](#hiddenlabel-is-honored-in-all-three-markups-where-vendor-honors-it-in-one) |
 | [`translateLabel()` / `shouldTranslateLabel`](../../../packages/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | [`Summarizers\Concerns\HasLabel`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/HasLabel.php) | done | — | [diverges](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) |
 | [`Concerns\InteractsWithTableQuery` — `query()` / `getQuery()` / `hasQueryModificationCallback()`](../../../packages/tables/src/Columns/Summarizers/Concerns/InteractsWithTableQuery.php) | [`Summarizers\Concerns\InteractsWithTableQuery`](../../../vendor/filament/tables/src/Columns/Summarizers/Concerns/InteractsWithTableQuery.php) | done | — | [semantics](#one-query-setter-carries-two-slots-told-apart-by-type) |
 | [`Concerns\HasSelectAlias`](../../../packages/tables/src/Columns/Summarizers/Concerns/HasSelectAlias.php) + [`Contracts\HasSelectAlias`](../../../packages/tables/src/Columns/Summarizers/Contracts/HasSelectAlias.php) | the alias trio in [`Sum`](../../../vendor/filament/tables/src/Columns/Summarizers/Sum.php), [`Average`](../../../vendor/filament/tables/src/Columns/Summarizers/Average.php) and [`Count`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php) | done | — | [diverges](#the-alias-trio-is-one-trait-behind-a-marker-interface-where-filament-copies-it-three-times) |
@@ -75,10 +75,10 @@ Grouping — which record starts a group, which one ends it, and the collapse th
 | [`Query\SummaryQuery::readRow()` / `readDistinct()` / `qualifyAttribute()`](../../../packages/tables/src/Query/SummaryQuery.php) | [the `->select()` / `->get()` calls inside](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) each summarizer | done | — | [semantics](#every-summary-read-is-one-clone-with-the-order-reset-and-the-paging-cleared) · [diverges](#a-to-many-join-on-the-summarized-query-is-refused-where-filament-inflates-in-silence) · [translations.md](../translations.md#namespaces-with-no-filament-source) |
 | [`Summary` — the band's header row and the two rows under it](../../../packages/tables/templates/components/Summary/index.html.twig) | [`views/components/summary/index.blade.php`](../../../vendor/filament/tables/resources/views/components/summary/index.blade.php) | done | — | [diverges](#the-band-is-handed-the-real-all-table-query-even-when-the-all-table-row-is-off) · [semantics](#the-placeholder-cells-follow-the-record-rows-order-not-vendors) · [diverges](#the-table-partial-drops-the-grouped-column-before-it-calls-summary) |
 | [`SummaryRow` — one row: a band row or a group boundary's](../../../packages/tables/templates/components/SummaryRow/index.html.twig) | [`views/components/summary/row.blade.php`](../../../vendor/filament/tables/resources/views/components/summary/row.blade.php) | in progress | — | [detail](#the-summary-heading-has-no-responsive-arms) · [diverges](#a-summary-placeholder-cell-carries-sy-ta-cell-where-vendors-is-a-bare-td) · [semantics](#the-heading-cell-spans-to-the-first-summarized-column-and-drops-a-summarizer-on-the-first-one) |
-| [The three summarizer bodies — `index`, `range`, `values`](../../../packages/tables/templates/partials/Summarizer) + [`summary.css`](../../../packages/tables/assets/src/styles/components/summary.css) | [`Summarizer::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) and its two overrides, [`columns/summaries/`](../../../vendor/filament/tables/resources/css/columns/summaries) | done | — | [diverges](#hiddenlabel-is-honoured-in-all-three-markups-where-vendor-honours-it-in-one) |
+| [The three summarizer bodies — `index`, `range`, `values`](../../../packages/tables/templates/partials/Summarizer) + [`summary.css`](../../../packages/tables/assets/src/styles/components/summary.css) | [`Summarizer::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) and its two overrides, [`columns/summaries/`](../../../vendor/filament/tables/resources/css/columns/summaries) | done | — | [diverges](#hiddenlabel-is-honored-in-all-three-markups-where-vendor-honors-it-in-one) |
 | A `Range` summarizer's date range in the request's locale | [`Range.php`](../../../vendor/filament/tables/src/Columns/Summarizers/Range.php) (`translatedFormat()`) | blocked | locale-aware formatting | [text-column.md](text-column.md#dates-and-relative-times-read-in-english-only) |
 | [The band's placement — inside `<tbody>`, after the record loop, gated on the summary and on the mode](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasRecords.php`'s `generateSummaryHtml()` call](../../../vendor/filament/tables/src/Table/Concerns/HasRecords.php) | done | — | [semantics](#the-page-row-is-what-the-query-proves-not-what-the-paginator-claims) · [semantics](#a-group-with-no-heading-closes-with-no-summary-row-except-under-groupsonly) · [diverges](#every-row-of-the-band-carries-a-host-scoped-id) |
-| `Count::icons()`'s per-icon counts, its template and its colour policy | [`Count::summarize()`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php)'s icon arm | todo | — | [detail](#counticons-ships-as-api-and-refuses-to-summarize) |
+| `Count::icons()`'s per-icon counts, its template and its color policy | [`Count::summarize()`](../../../vendor/filament/tables/src/Columns/Summarizers/Count.php)'s icon arm | todo | — | [detail](#counticons-ships-as-api-and-refuses-to-summarize) |
 | A summary over a `records()` table | [`Summarizer::getState()`](../../../vendor/filament/tables/src/Columns/Summarizers/Summarizer.php) (which fatals there) | skipped | — | [diverges](#the-records-lane-is-refused-loudly-where-filaments-fatals-deep-in-summarize) |
 | The batched `GROUP BY` for per-group figures | [`CanSummarizeRecords.php`'s `getRenderGroupedSummarySelectedState()`](../../../vendor/filament/tables/src/Table/Concerns/CanSummarizeRecords.php) | skipped | — | [diverges](#the-per-group-figure-is-one-scoped-query-per-group-not-one-group-by) |
 | The summary rows' stacked-on-mobile variants | [`columns/summaries/`](../../../vendor/filament/tables/resources/css/columns/summaries) | blocked | the layout columns (`Columns\Layout`) | [color-column.md](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) · [table.md](table.md#the-card-layout-settings-wait-on-the-layout-columns) |
@@ -105,11 +105,11 @@ Each block wraps its region inside the region's condition.
 ### `Count::icons()` ships as API and refuses to summarize
 
 `icons()` and `hasIcons()` are on `Count` with Filament's signatures, and a counting `Count` behaves exactly as upstream.
-What an icon count *does* is not built: vendor runs one `COUNT` per distinct icon an [`IconColumn`](icon-column.md) would render, renders them through an `icon-count` view with a colour policy of its own, and pays `1 + N` queries for it.
+What an icon count *does* is not built: vendor runs one `COUNT` per distinct icon an [`IconColumn`](icon-column.md) would render, renders them through an `icon-count` view with a color policy of its own, and pays `1 + N` queries for it.
 `summarize()` therefore throws a `LogicException` naming `IconColumn` and `Summarizer::using()`, and `getSelectStatements()` returns `[]` so the batch skips it rather than aliasing a figure nothing will read.
 
-The column is not what holds it back: [`IconColumn`](icon-column.md) and its colour policy ship.
-What is missing is the `icon-count` template, a second colour policy under `Colors/Components/` for it, and the per-icon query fan-out.
+The column is not what holds it back: [`IconColumn`](icon-column.md) and its color policy ship.
+What is missing is the `icon-count` template, a second color policy under `Colors/Components/` for it, and the per-icon query fan-out.
 
 ### The summary heading has no responsive arms
 
@@ -124,7 +124,7 @@ Next step: port the span break, the responsive heading-cell class, the `data-sum
 ### `hasSummary()` walks every column while the batch walks the visible ones
 
 `Table::hasSummary()` reads `getColumns()` — every declared column, whether or not the user toggled it off — so a hidden summarized column keeps the band on screen.
-`getTableSummarySelectedState()` reads [`getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoised-until-columns-is-called-again), so the hidden column contributes no aggregate and gets no cell.
+`getTableSummarySelectedState()` reads [`getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again), so the hidden column contributes no aggregate and gets no cell.
 Both are vendor's own sets, at vendor's own call sites, and the asymmetry is deliberate rather than an oversight to reconcile: the band's *existence* is a property of the table, and its *cells* are a property of what is on screen.
 The band derives its columns from the partial's visible list, so a column hidden by the [column manager](column-manager.md) disappears from the summary rows exactly as it does from the record rows.
 
@@ -159,7 +159,7 @@ The counter advances once per summarizer **pushed**, not once per statement emit
 
 What it counts is the **declared** summarizers of every visible column, not the ones this particular query batches — the two gates that skip an ordinal (`HasSelectAlias`, `hasQueryModificationCallback()`) are properties of the summarizer, and the one that does not (`isVisible()`) is a property of the query.
 That distinction is the whole of it, because one render fires several batches: the partial computes the page and all-table states in its preamble, the record loop then fires one batch per group on the page, and only afterwards does the band draw the page and all-table rows from the states it computed first.
-A `hidden(fn ($query) => …)` summarizer — a supported, documented predicate — is visible in one of those batches and not in another, so an ordinal counted over the visible set alone would re-mint a later batch's aliases onto the names an earlier batch's row is about to read, and a labelled cell would publish its neighbour's figure.
+A `hidden(fn ($query) => …)` summarizer — a supported, documented predicate — is visible in one of those batches and not in another, so an ordinal counted over the visible set alone would re-mint a later batch's aliases onto the names an earlier batch's row is about to read, and a labeled cell would publish its neighbor's figure.
 Filament cannot hit this because its alias is `$this->selectAlias ??= Str::random()`, minted once per instance; the port's answer is the same identity by construction rather than by chance.
 The all-table row's figures under exactly that configuration are what pin it.
 
@@ -212,10 +212,10 @@ Reading the paginator alone there would render a page row whose every summarizer
 
 The band as a whole is gated `not isReordering` in exactly one place — the `hasSummary` flag every read and every row derives from — so a drag renders no row and, more to the point, asks for no figure.
 
-### Every numeric figure is normalised once, at the summarizer boundary
+### Every numeric figure is normalized once, at the summarizer boundary
 
 DQL types `SUM`/`AVG`/`MIN`/`MAX` as `'string'` and converts none of them — `COUNT` is the only aggregate it casts — so PostgreSQL hands back `"82.5000000000000000"` where SQLite hands back `82.5`.
-`Sum`, `Average`, `Count` and `Range`'s numeric ends run one normalisation: an integral numeric string becomes an `int`, anything else numeric a `float`.
+`Sum`, `Average`, `Count` and `Range`'s numeric ends run one normalization: an integral numeric string becomes an `int`, anything else numeric a `float`.
 A `Range` over dates keeps the driver's own string and parses it in `minimalDateTimeDifference()`.
 
 The caveat that comes with `float` is worth stating: a `decimal` sum beyond about fifteen significant digits loses precision at that cast.
@@ -236,7 +236,7 @@ That is parity rather than a shortcut: Filament plucks through the base query bu
 Typed hydration was measured and rejected for this row — it would hand the template `bool`s, `DateTimeImmutable`s and enum cases with no formatter that renders an object.
 `formatStateUsing()` is the hook, and it sees one entry at a time.
 
-The distinct result carries no order of its own, which is upstream's behaviour too; a test comparing lists sorts them first.
+The distinct result carries no order of its own, which is upstream's behavior too; a test comparing lists sorts them first.
 
 ### The visibility cache is keyed by the query, with a Doctrine key
 
@@ -249,7 +249,7 @@ Conservative in the only direction that is safe: the cache can never answer a st
 
 `shouldRenderTrailingGroupedTableSummary()` decides whether the page's last record closes its group or the group continues onto the next page — where a summary row would put a partial figure under a heading naming the whole group.
 Four shapes answer without touching the database, in Filament's own order: no record; no next page (which covers an unpaginated table, the last page, and a page holding everything); nothing grouped; or no query to look ahead in.
-Only what is left pays, and it pays once — the boundary map that calls it is [memoised](grouping.md#the-group-boundaries-are-one-php-map-rather-than-loop-carried-template-state), and on an unsummarized table it is never called at all.
+Only what is left pays, and it pays once — the boundary map that calls it is [memoized](grouping.md#the-group-boundaries-are-one-php-map-rather-than-loop-carried-template-state), and on an unsummarized table it is never called at all.
 
 The look-ahead hydrates the **record** at `page × perPage` and compares `getStringKey()` on both sides.
 A scalar key probe was considered and not built: the key may be a `getKeyFromRecordUsing()` closure's answer, and that closure needs a record.
@@ -287,7 +287,7 @@ The row's leading `<th scope="row">` spans from the first column up to the first
 That is vendor's arithmetic for columns with no breakpoint, and it is worth knowing before writing a fixture: a `Range` on column one shows nothing until the row has a heading cell of its own (which `groupsOnly()` and the content layout's `extraHeadingColumn` give it).
 Vendor also stops the span before a responsive column, which the port does not ([detail](#the-summary-heading-has-no-responsive-arms)).
 
-`<th scope="row">` is on the heading cell and `<th scope="col">` only on *labelled* header cells; an empty placeholder in the header row stays a `<td>` so a screen reader announces no blank column header.
+`<th scope="row">` is on the heading cell and `<th scope="col">` only on *labeled* header cells; an empty placeholder in the header row stays a `<td>` so a screen reader announces no blank column header.
 Both are vendor's own a11y notes, ported with their reasons.
 
 ## Divergences
@@ -304,7 +304,7 @@ Filament computes every group's figures in a single `GROUP BY` batch, re-rooted 
 The port runs `getGroupedTableSummaryQuery($record)` per group instead — a fresh clone of the all-table query, scoped by `Group::scopeQuery()` — which costs `G − 1` more statements for a page of `G` groups (and `G` is bounded by the page size).
 
 The batch was measured and refused on three counts, not on taste: the SQL group key would have to string-equal `Group::getStringKey()` for five different kinds of group and does not, a `date()` group needs the `DATE()` DQL has not got, and a relationship group needs join-splicing the batch has no place for.
-The per-group query has none of those problems and honours `scopeQueryUsing()` on the same path the [group header](grouping.md) resolved its own key with, so the figure and the heading over it cannot disagree.
+The per-group query has none of those problems and honors `scopeQueryUsing()` on the same path the [group header](grouping.md) resolved its own key with, so the figure and the heading over it cannot disagree.
 The batched shape returns if a consuming application configures a `DATE()` DQL function; `getTableSummarySelectedState()`'s `$modifyQueryUsing` parameter is skipped with it, because the batch is its only caller upstream.
 
 ### A to-many join on the summarized query is refused where Filament inflates in silence
@@ -327,7 +327,7 @@ So the alternative to refusing is a page row that is right sitting beside an all
 A `records()` table's rows were never queried, so there is no dataset to aggregate.
 Filament's summarizer reaches a `TypeError` several frames down; `getState()` throws a `LogicException` here that names the lane, the column and the two ways out (`query()` / `relationship()`, or dropping the summarizer).
 
-A PHP fold over the loaded rows is not built: it doubles the tier — every summarizer would need a second implementation — and it cannot honour `query(Closure)` or `using()`, both of which are defined in terms of a query builder.
+A PHP fold over the loaded rows is not built: it doubles the tier — every summarizer would need a second implementation — and it cannot honor `query(Closure)` or `using()`, both of which are defined in terms of a query builder.
 
 ### `Count` counts the column on both paths where vendor's single query counts rows
 
@@ -390,7 +390,7 @@ The debt this creates is Sylament's own rather than Filament's: the toolkit ship
 `formatState()` tests the formatted state for blank before it affixes, so a `prefix()` or `suffix()` on a figure over nothing never keeps `placeholder()` from showing.
 Filament's summarizer affixes first and tests the affixed text, which an affix makes non-blank, so its placeholder never shows beside one; its `TextColumn` does not.
 
-### `hiddenLabel()` is honoured in all three markups where vendor honours it in one
+### `hiddenLabel()` is honored in all three markups where vendor honors it in one
 
 Vendor's `hiddenLabel()` lives on the shared `HasLabel` trait and is read only by the text summarizer's view — a range or a list renders its label whatever the flag says.
 All three bodies here wrap the label in `sy-sr-only` when the flag is set, which is what a shared API implies.
@@ -405,8 +405,8 @@ They exist because the rows are morph identity: whether a page row renders chang
 ### The band is handed the real all-table query even when the all-table row is off
 
 Under `summaries(allTableCondition: false)` vendor passes `null` as the band's all-table query, so `getSummarizers(null)` returns every summarizer unfiltered — hidden ones included — and the header row labels a column whose cell will never render.
-The port passes the real query either way and lets the visibility filter run, so a `hidden()` summarizer stops labelling its column.
-It is the consistent answer, and the only place the two behaviours are visible is that header row.
+The port passes the real query either way and lets the visibility filter run, so a `hidden()` summarizer stops labeling its column.
+It is the consistent answer, and the only place the two behaviors are visible is that header row.
 
 ### A summary placeholder cell carries `sy-ta-cell`, where vendor's is a bare `<td>`
 

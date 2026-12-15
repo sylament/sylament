@@ -8,7 +8,7 @@ owns:
 # PresenceGate (schemas)
 
 [`Sylament\Schemas\Validation\PresenceGate`](../../../packages/schemas/src/Validation/PresenceGate.php) and the [`ImplicitConstraint`](../../../packages/schemas/src/Validation/Contracts/ImplicitConstraint.php) marker interface it consults — a port of **Laravel's** presence check, not of anything in Filament.
-Filament has no counterpart because it never needed one: its rules run through Laravel's validator, which gates them centrally, so the behaviour arrives for free and is invisible in Filament's own source.
+Filament has no counterpart because it never needed one: its rules run through Laravel's validator, which gates them centrally, so the behavior arrives for free and is invisible in Filament's own source.
 
 It exists because Symfony's validators disagree about the empty string: handed `''`, some return before comparing anything and some compare it.
 Without this gate, an **optional** field a user typed into and then cleared would report *"This value should be greater than or equal to 1"* from `minValue(1)` while `maxValue(10)` beside it stayed quiet, and `numeric()` would say the value was not numeric — one field, three arms, no agreement.
@@ -63,7 +63,7 @@ The general rule stands on its own regardless — matching Laravel's `$implicitR
 ### null is deliberately not gated, and neither is anything blank that is not a string
 
 Laravel's second branch treats a present-but-`null` value as present and runs the rules; the port does the same, and the test is `is_string()` first for exactly that reason.
-Nothing is lost by it — every constraint in the ported subset already returns without a violation on `null`, which is what [`nullable()`'s promise](../forms/can-be-validated.md#nullable-removes-the-required-constraint-and-nothing-else) rests on — and gating `null` would change behaviour nobody asked to change: `NotNull` is in the implicit set, so it would survive, but a consumer's own non-implicit constraint that *wants* to see `null` would stop being run.
+Nothing is lost by it — every constraint in the ported subset already returns without a violation on `null`, which is what [`nullable()`'s promise](../forms/can-be-validated.md#nullable-removes-the-required-constraint-and-nothing-else) rests on — and gating `null` would change behavior nobody asked to change: `NotNull` is in the implicit set, so it would survive, but a consumer's own non-implicit constraint that *wants* to see `null` would stop being run.
 
 The house helper [`blank()`](../support/helpers.md) is deliberately **not** used here, despite being the codebase's shape for this test.
 It is broader: it counts an empty array and an empty `Countable` as blank, so a `Count(min: 1)` on an empty collection — a constraint about presence in every sense that matters, and one Laravel runs — would be filtered out.
@@ -106,7 +106,7 @@ The `Email` / `Regex` / `Url` row lands on the no-violation side for an unrelate
 It is not: `mb_strlen('')` is `0`, which clears any `max`, and `''` compared against a stringified bound sorts before every non-empty one, so `LessThanOrEqual` passes for **any** bound — `10`, `0`, `-5`, `1.5` alike — while `GreaterThanOrEqual` violates for all four.
 
 Two things the table is **not**.
-It is not the `"abc"` behaviour of a comparison arm, which is a separate consequence of comparing an unconverted string ([there](../forms/text-input.md#the-value-bounds-are-comparison-constraints-not-laravels-min-and-max)) and is untouched by the gate — `"abc"` is present, so every constraint still runs.
+It is not the `"abc"` behavior of a comparison arm, which is a separate consequence of comparing an unconverted string ([there](../forms/text-input.md#the-value-bounds-are-comparison-constraints-not-laravels-min-and-max)) and is untouched by the gate — `"abc"` is present, so every constraint still runs.
 And it is not something a state cast could fix: Laravel does not reach a converted value here, it declines to run the rule at all, which is what the gate does too.
 
 ## Divergences
@@ -114,13 +114,13 @@ And it is not something a state cast could fix: Laravel does not reach a convert
 ### The gate sits in front of the runner, not inside the validator
 
 Laravel's check lives *inside* the validator, on the rule-by-rule loop (`isValidatable()` is consulted per attribute-rule pair).
-Symfony's `ValidatorInterface` has no equivalent seam — the decision to skip is each `ConstraintValidator`'s own, which is precisely why they disagree — and wrapping or decorating the container's validator would change behaviour for every Symfony consumer in the application, not just for schema state.
+Symfony's `ValidatorInterface` has no equivalent seam — the decision to skip is each `ConstraintValidator`'s own, which is precisely why they disagree — and wrapping or decorating the container's validator would change behavior for every Symfony consumer in the application, not just for schema state.
 
 So the port filters the **constraint list** instead, in the one place that owns the per-path run.
 `getValidationConstraints()` returns `array<string, list<Constraint>>` and the component is already out of scope by then, which is not a loss: Laravel's gate works from the same three things (`$rule`, `$attribute`, `$value`), so nothing the check needs is missing.
 
 The alternative — a blank guard repeated inside each field's [`buildValidationConstraints()`](../forms/can-be-validated.md#the-subclass-seam-is-a-protected-builder-not-the-public-getter) — is **rejected**.
-It is the shape `Select` happens to have (for its own reason: it cannot enumerate choices for a value that is not there), and generalising it would mean every current and future arm re-deriving the same rule, with the failure mode of forgetting being a wrong violation on a user's screen.
+It is the shape `Select` happens to have (for its own reason: it cannot enumerate choices for a value that is not there), and generalizing it would mean every current and future arm re-deriving the same rule, with the failure mode of forgetting being a wrong violation on a user's screen.
 One filter in front of the runner is also what makes a consumer's escape-hatch `->constraint(new Regex('/…/'))` gate without the consumer doing anything.
 
 Permanent while validation runs per state path.

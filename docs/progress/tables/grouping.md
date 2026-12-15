@@ -47,7 +47,7 @@ Read the **import**, never the bare `use`.
 | [`getDescriptionFromRecordUsing()` / `getDescription()`](../../../packages/tables/src/Grouping/Group.php) | [`Grouping\Group::getDescription()`](../../../vendor/filament/tables/src/Grouping/Group.php) | done | — | [diverges](#a-groups-label-title-and-description-may-be-messages-and-the-boundaries-compare-the-translated-titles) |
 | `getDescriptionUsing()` | [`Grouping\Group`](../../../vendor/filament/tables/src/Grouping/Group.php) | skipped | — | [deprecated for `getDescriptionFromRecordUsing()`](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`orderQuery()` / `orderQueryUsing()`](../../../packages/tables/src/Grouping/Group.php) | [`Grouping\Group`](../../../vendor/filament/tables/src/Grouping/Group.php) | done | — | [semantics](#the-group-order-is-appended-first-so-every-later-sort-breaks-ties-inside-a-group) · [semantics](#a-to-many-group-path-is-refused-when-the-groups-are-ordered) · [has-query.md](has-query.md#a-relation-sort-joins-where-filaments-orders-by-a-correlated-subquery) |
-| [`scopeQuery()` / `scopeQueryUsing()` / `scopeQueryByKey()` / `scopeQueryByKeyUsing()`](../../../packages/tables/src/Grouping/Group.php) | [`Grouping\Group`](../../../vendor/filament/tables/src/Grouping/Group.php) | done | — | [semantics](#the-blank-key-is-one-is-null-over-the-left-join-the-set-filaments-orwheredoesnthave-pair-selects) · [semantics](#a-blank-string-groups-with-null-and-the-groups-query-selects-only-the-nulls) · [diverges](#a-scopequerybykeyusing-return-is-honoured-on-both-paths-where-filament-drops-it-through-scopequery) · [diverges](#a-computed-key-the-default-scope-cannot-find-is-refused-where-the-scope-runs) · [semantics](#a-date-group-is-a-half-open-day-range-bound-with-the-fields-own-type) |
+| [`scopeQuery()` / `scopeQueryUsing()` / `scopeQueryByKey()` / `scopeQueryByKeyUsing()`](../../../packages/tables/src/Grouping/Group.php) | [`Grouping\Group`](../../../vendor/filament/tables/src/Grouping/Group.php) | done | — | [semantics](#the-blank-key-is-one-is-null-over-the-left-join-the-set-filaments-orwheredoesnthave-pair-selects) · [semantics](#a-blank-string-groups-with-null-and-the-groups-query-selects-only-the-nulls) · [diverges](#a-scopequerybykeyusing-return-is-honored-on-both-paths-where-filament-drops-it-through-scopequery) · [diverges](#a-computed-key-the-default-scope-cannot-find-is-refused-where-the-scope-runs) · [semantics](#a-date-group-is-a-half-open-day-range-bound-with-the-fields-own-type) |
 | [`applyEagerLoading()`](../../../packages/tables/src/Grouping/Group.php) | [`Grouping\Group::applyEagerLoading()`](../../../vendor/filament/tables/src/Grouping/Group.php) | done | — | [interacts-with-table-query.md](interacts-with-table-query.md#surface) |
 | `groupQuery()` / `groupQueryUsing()` | [`Grouping\Group::groupQuery()`](../../../vendor/filament/tables/src/Grouping/Group.php) | skipped | — | [diverges](#groupquery-is-superseded-by-the-per-group-scoped-query) |
 | `getRelationship()` / `getRelationshipName()` / `getRelationshipAttribute()` | [`Grouping\Group`](../../../vendor/filament/tables/src/Grouping/Group.php) | skipped | — | [diverges](column.md#relationship-traversal-ships-as-a-value-walk-a-side-store-and-one-kept-member) |
@@ -102,7 +102,7 @@ That asymmetry is Filament's published API shape rather than an oversight here, 
 
 ### The title cache is keyed by string key and bypassed under a title closure
 
-`getTitle()` memoises per string key, the blank key sharing the `''` slot (`array_key_exists(null, …)` coerces the same way upstream), because a page renders one heading per group and the read behind it can be a relation hop.
+`getTitle()` memoizes per string key, the blank key sharing the `''` slot (`array_key_exists(null, …)` coerces the same way upstream), because a page renders one heading per group and the read behind it can be a relation hop.
 The memo is skipped entirely when `getTitleFromRecordUsing()` is set: that closure is handed the record and is free to answer differently for two records of one group, so caching its first answer would be wrong.
 Both halves are Filament's.
 
@@ -120,7 +120,7 @@ The message is the column's with the group's remedy, which names the closures th
 
 ### The blank key is one `IS NULL` over the left join, the set Filament's `orWhereDoesntHave` pair selects
 
-For a blank key on a relation path, Filament nests `whereHas($relationship, fn ($q) => $q->where($attribute, null))->orWhereDoesntHave($relationship)` inside one `where()` closure ([`Group::scopeQueryByKey()`](../../../vendor/filament/tables/src/Grouping/Group.php)), so the pair is parenthesised and stays inside the query's other predicates.
+For a blank key on a relation path, Filament nests `whereHas($relationship, fn ($q) => $q->where($attribute, null))->orWhereDoesntHave($relationship)` inside one `where()` closure ([`Group::scopeQueryByKey()`](../../../vendor/filament/tables/src/Grouping/Group.php)), so the pair is parenthesized and stays inside the query's other predicates.
 The port narrows with a single `andWhere("{$path} IS NULL")` over the left join the relation path mints, which selects the same rows: a row with no related row has a null there too.
 Every scope this class adds is `andWhere`, and every parameter is `sylament_group_<n>`, counter-suffixed, because `setParameter()` overwrites a same-named parameter in silence.
 
@@ -133,7 +133,7 @@ The query arm narrows by `IS NULL`, as Filament's `where($column, null)` does, s
 ### A `date()` group is a half-open day range bound with the field's own type
 
 `scopeQueryByKey()` under `date()` parses the key with `DateTimeImmutable::createFromFormat('!Y-m-d', $key)` and narrows with `>= :from AND < :to` over that day: no `DATE()`, which DQL does not have, and no native SQL.
-The two parameters are bound **with the resolved field's DBAL type**, read off `ClassMetadata::getTypeOfField()`: an untyped `DateTimeImmutable` bound against a `date_immutable` column compares as text on SQLite and answers the neighbouring day.
+The two parameters are bound **with the resolved field's DBAL type**, read off `ClassMetadata::getTypeOfField()`: an untyped `DateTimeImmutable` bound against a `date_immutable` column compares as text on SQLite and answers the neighboring day.
 An unparsable key scopes to `1 = 0` rather than to everything.
 Ordering under `date()` is by the raw column, so ties inside a day resolve by time.
 
@@ -165,7 +165,7 @@ A Twig lookup by string key resolves either way; `array_keys()` does not, which 
 
 `getGroupedSelectableTableRecordKeys()` has two arms, both keyed through `Group::getStringKey()`.
 Where selection is page-only, which includes every `records()` table, since `selectsCurrentPageOnly()` is true without a query, it filters the page collection in PHP and costs nothing.
-Otherwise it scopes the filtered query by the group's key and plucks (or hydrates and filters, when a selectability callback is set), which is **one statement per group header on the page**, memoised per group for the length of the request.
+Otherwise it scopes the filtered query by the group's key and plucks (or hydrates and filters, when a selectability callback is set), which is **one statement per group header on the page**, memoized per group for the length of the request.
 That is the same trade the ungrouped enumeration makes, no limit and no chunking, and it is what buys a zero-request group tick on the client, since the keys are written into the checkbox's `data-sy-group-keys` before the page is sent.
 
 ### Collapse is keyed by title, and so is the group break
@@ -226,7 +226,7 @@ So an id holding a colon would resolve to the fragment before it, a group the ta
 
 ### An unmounted group names itself in a `LogicException`
 
-Filament's `Grouping\Concerns\BelongsToTable` declares `protected Table $table;` and reads it bare, so a group read before `table()` raises PHP's uninitialised-property `Error`.
+Filament's `Grouping\Concerns\BelongsToTable` declares `protected Table $table;` and reads it bare, so a group read before `table()` raises PHP's uninitialized-property `Error`.
 The port's [`getTable()`](../../../packages/tables/src/Grouping/Concerns/BelongsToTable.php) throws a `LogicException` naming the group id instead, for the reason the [column twin](column.md#gettable-refuses-without-filaments-three-source-chain) gives: a closure reaching the table on an unmounted group is a real path, and the `Error` names nothing useful.
 
 ### A value that cannot name a group answers null rather than failing
@@ -285,8 +285,8 @@ The flush is the port's own, because the record cache here lives for the whole r
 Filament tracks `$previousRecordGroupKey` / `$previousRecordGroupTitle` across its Blade loop and compares each row against the last one it drew.
 The port builds `getTableRecordGroupBoundaries()` once per render (key, title, description, `isFirstOfGroup`, `isLastOfGroup` and `indexInGroup` per record key) and the partial does one lookup per row; the stripe restarts off `indexInGroup` rather than off a flag reset after each header.
 
-The Twig tracker pattern would have worked (a `{% set %}` before the loop survives `strict_variables`; only an unguarded first read of an uninitialised variable throws), so the map is chosen for what it buys rather than for what it avoids: it is asserted in Unit without rendering anything, it is where the [trailing-summary probe](summarizer.md#the-trailing-group-is-followed-past-the-page-break-with-a-record-not-a-scalar) folds in, and it is the shape `recordActionsByKey` hands the same loop.
-It is memoised for the request and invalidated with `cachedTableRecords`, because on a summarized table building it costs a statement, and a caller beyond the partial's one read would pay it again.
+The Twig tracker pattern would have worked (a `{% set %}` before the loop survives `strict_variables`; only an unguarded first read of an uninitialized variable throws), so the map is chosen for what it buys rather than for what it avoids: it is asserted in Unit without rendering anything, it is where the [trailing-summary probe](summarizer.md#the-trailing-group-is-followed-past-the-page-break-with-a-record-not-a-scalar) folds in, and it is the shape `recordActionsByKey` hands the same loop.
+It is memoized for the request and invalidated with `cachedTableRecords`, because on a summarized table building it costs a statement, and a caller beyond the partial's one read would pay it again.
 
 ### The trigger drops vendor's force-enabled stamp
 
@@ -303,13 +303,13 @@ A table built outside the container throws a `LogicException` naming the setter 
 The port [runs one scoped query per group instead](summarizer.md#the-per-group-figure-is-one-scoped-query-per-group-not-one-group-by), because DQL has no `DATE()` and no `FROM`-subquery and the string equality a `GROUP BY` key needs cannot be made to agree with `getStringKey()` for five of the group kinds, so the hook has nothing left to hook into.
 `scopeQueryUsing()` is the seam that survives, and it answers on the same path the fallback does.
 
-### A `scopeQueryByKeyUsing()` return is honoured on both paths, where Filament drops it through `scopeQuery()`
+### A `scopeQueryByKeyUsing()` return is honored on both paths, where Filament drops it through `scopeQuery()`
 
 All three closure seams, `orderQueryUsing()`, `scopeQueryUsing()` and `scopeQueryByKeyUsing()`, hand the closure the builder in `namedInjections` and then **coalesce**: the builder the closure returned wins, and the one it was handed stands where it returned nothing, which is what a closure that mutates in place does.
 That is Filament's `return $this->evaluate(…) ?? $query;` ([`Group::orderQuery()`](../../../vendor/filament/tables/src/Grouping/Group.php), `scopeQuery()` and `scopeQueryByKey()`), typed rather than loose: the coalesce is `instanceof QueryBuilder`, so a closure answering something that is not a builder is treated as one that answered nothing.
 
 Vendor is not consistent about it, and the port is.
-`scopeQuery()`'s **no-closure** arm upstream calls `$this->scopeQueryByKey($query, …)` and then returns `$query`, so a `scopeQueryByKeyUsing()` closure's returned builder is honoured when the method is called directly and dropped when it is reached through `scopeQuery()`, the per-group summary path.
+`scopeQuery()`'s **no-closure** arm upstream calls `$this->scopeQueryByKey($query, …)` and then returns `$query`, so a `scopeQueryByKeyUsing()` closure's returned builder is honored when the method is called directly and dropped when it is reached through `scopeQuery()`, the per-group summary path.
 The port returns what `scopeQueryByKey()` answered, so one closure behaves the same way on both paths.
 
 ### Both selection lanes key through `getStringKey()` where Filament's records lane reads the column raw

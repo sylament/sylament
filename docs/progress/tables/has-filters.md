@@ -38,7 +38,7 @@ owns:
 | The filters form seam — `getFiltersForm()` / `filtersFormSchema()` | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | todo | — | — |
 | `withAppliedFiltersFormState()` | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | blocked | the `QueryBuilder` filter | [detail](#withappliedfiltersformstate-waits-on-the-querybuilder-filter) |
 | [`persistFiltersInSession()` / `persistsFiltersInSession()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [can-persist-table-state.md](can-persist-table-state.md#the-session-key-is-the-host-class-so-two-instances-of-one-page-share-it) |
-| [`deselectAllRecordsWhenFiltered()` / `shouldDeselectAllRecordsWhenFiltered()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [semantics](#one-filter-setting-drives-three-selection-behaviours) |
+| [`deselectAllRecordsWhenFiltered()` / `shouldDeselectAllRecordsWhenFiltered()`](../../../packages/tables/src/Table/Concerns/HasFilters.php) | [`Table\Concerns\HasFilters`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [semantics](#one-filter-setting-drives-three-selection-behaviors) |
 
 ## Blocks
 
@@ -56,7 +56,7 @@ Each block wraps its region inside the region's condition.
 
 [`FiltersLayout`](../../../packages/tables/src/Enums/FiltersLayout.php) ships all ten of Filament's cases, and the chrome consumes six.
 `Dropdown` puts the filters form behind the toolbar's trigger; `Modal` behind a trigger that opens support's `Modal`; `AboveContent` and `AboveContentCollapsible` render a panel between the indicator row and the table, the collapsible one inside a `<details>`; `BelowContent` renders it after the table and before the pagination; and `Hidden` renders no filter chrome at all while the filters themselves still constrain the query, nothing in the application path consulting the layout.
-The other four — `BeforeContent`, `BeforeContentCollapsible`, `AfterContent`, `AfterContentCollapsible` — need chrome the toolkit has not built: vendor's is a sidebar from `lg` up and a floating-ui dropdown below it, one hybrid over two behaviours.
+The other four — `BeforeContent`, `BeforeContentCollapsible`, `AfterContent`, `AfterContentCollapsible` — need chrome the toolkit has not built: vendor's is a sidebar from `lg` up and a floating-ui dropdown below it, one hybrid over two behaviors.
 
 The enum ships whole rather than trimmed, because the case *names* are the API a migrating user greps for and a missing case is a fatal `Error: undefined constant` at the call site with nothing to explain it.
 What the port refuses instead is the *consumption*, and it does so in `getConsumableFiltersLayout()` — the private probe every layout question in `HasFilters` runs through, and the toolbar reaches at least one of them for any filterable table — with a `LogicException` naming the case and the six that work.
@@ -79,9 +79,9 @@ The same deferral is recorded on [the modal's own ladder](../support/modal.md#th
 
 ### The resets are hand-built because `getFiltersResetAction()` is not ported
 
-Filament renders both resets from one action object: `getFiltersResetAction()` builds a `resetFilters` action (`->action('resetTableFiltersForm')`, colour `danger`) behind a `filtersResetAction(?Closure)` seam, and `HasFilters::generateFiltersHtml()` takes it as `resetAction`, rendering it as a link in the header and as a button in the footer, each only when it `isVisible()` ([`HasFilters.php`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php), in `generateFiltersHtml()`), as the published-override copy `filters.blade.php` does.
+Filament renders both resets from one action object: `getFiltersResetAction()` builds a `resetFilters` action (`->action('resetTableFiltersForm')`, color `danger`) behind a `filtersResetAction(?Closure)` seam, and `HasFilters::generateFiltersHtml()` takes it as `resetAction`, rendering it as a link in the header and as a button in the footer, each only when it `isVisible()` ([`HasFilters.php`](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php), in `generateFiltersHtml()`), as the published-override copy `filters.blade.php` does.
 The port has neither method: the panel's header `Link`, its footer `Button` and the modal footer's `Button` are each wired by hand to `stimulus_action('live', 'action', parameters: {action: 'resetTableFiltersForm'})` ([`Filters/index.html.twig`](../../../packages/tables/templates/components/Filters/index.html.twig), [`partials/Table/index.html.twig`](../../../packages/tables/templates/partials/Table/index.html.twig)).
-So a caller cannot relabel, recolour or hide the reset: it renders wherever `getFiltersResetActionPosition()` puts it.
+So a caller cannot relabel, recolor or hide the reset: it renders wherever `getFiltersResetActionPosition()` puts it.
 
 ### `withAppliedFiltersFormState()` waits on the `QueryBuilder` filter
 
@@ -97,7 +97,7 @@ Next step: add `role="list"` to the container and pass `role="listitem"` through
 
 ## Semantics
 
-### One filter setting drives three selection behaviours
+### One filter setting drives three selection behaviors
 
 `deselectAllRecordsWhenFiltered()` reads as a filter setting and files with the filters, Filament's placement kept — but nothing in filtering consults it.
 Its three readers are all selection, and only the first is the one the name suggests: the host clears the selection from the filter and search [update tails](host-has-bulk-actions.md#the-selection-is-server-canonical-and-re-derived-on-every-read); `getSelectedTableRecordsQuery()` re-applies the filters and the search to the selected-records query **only while it is on**; and `canTrackDeselectedRecords()` returns false outright when it is off.
@@ -154,7 +154,7 @@ The chip therefore keeps its [composition](#the-trigger-badge-is-composed-in-the
 
 The **apply action is sized**, and vendor's is not.
 `defaultSize(Size::Small)` is stamped on both the apply and the remove-all buttons here, where Filament sizes the remove-all alone and leaves apply at the default; the modal footer's hand-built Reset `Button` takes an explicit `size="sm"` for the same reason.
-That is an addition rather than a port: the three sit two to a footer, and one rendering a size larger than its neighbour read as a mistake in the panel.
+That is an addition rather than a port: the three sit two to a footer, and one rendering a size larger than its neighbor read as a mistake in the panel.
 `defaultSize()` is the [non-destructive setter](../actions/action.md), so a caller's own `size()` through `filtersApplyAction()` still wins — which is what keeps an addition from being a restriction.
 
 The icons resolve through the table's `resolveIcon()`, as the [column manager's trigger](column-manager.md#the-tables-icon-manager-arrives-through-the-shared-icon-trait) does, so the current panel's `icons()` and `sylament.icons` reach them, and a table built outside the container throws rather than answering the fallback glyph.
@@ -227,7 +227,7 @@ And the header's `.sy-ta-filters-header-actions` wrapper is a named hook carryin
 
 ### The chip is one `Badge`, and the delete affordance is support's
 
-Each chip is a single `<twig:SylamentSupport:Badge>` carrying the indicator's label and colour, with the remove control rendered **inside** it through support's `Badge` [delete button](../support/badge.md#the-delete-button-is-three-props-not-an-attribute-carrying-slot) — Filament's shape exactly.
+Each chip is a single `<twig:SylamentSupport:Badge>` carrying the indicator's label and color, with the remove control rendered **inside** it through support's `Badge` [delete button](../support/badge.md#the-delete-button-is-three-props-not-an-attribute-carrying-slot) — Filament's shape exactly.
 The one translation is where the payload rides: Blade's `<x-slot name="deleteButton" :wire:click="…">` carries its attributes on the slot, a Twig block carries none, so the chip passes `:deletable`, `deleteLabel` and `:deleteAttributes` instead — and what it puts in that bag is `stimulus_action('live', 'action', parameters: …)` built from the [`FilterIndicator` carrier](indicator.md#removal-is-structured-not-a-click-handler-string), where Filament interpolates a `removeLivewireClickHandler()` expression string.
 The X is Filament's mask-painted `sy-badge-delete-btn-icon` span, restyled through that class rather than swapped through an icon alias ([badge.md](../support/badge.md#the-delete-button-is-three-props-not-an-attribute-carrying-slot)).
 

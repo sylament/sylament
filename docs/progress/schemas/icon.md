@@ -1,5 +1,5 @@
 ---
-description: The schemas content component that renders a single icon with a size, a colour and a tooltip.
+description: The schemas content component that renders a single icon with a size, a color and a tooltip.
 ports:
   - vendor/filament/schemas/src/Components/Icon.php
   - vendor/filament/schemas/src/View/Components/IconComponent.php
@@ -24,7 +24,7 @@ Its template is [`partials/Icon/index.html.twig`](../../../packages/schemas/temp
 | [`tooltip()` / `getTooltip()` (HasTooltip)](../../../packages/schemas/src/Components/Icon.php) | [`Concerns/HasTooltip.php`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | [has-tooltip.md](../support/has-tooltip.md) · [diverges](#the-tooltip-renders-as-a-native-title) |
 | [`isVisible()` / `hidden()` (base `CanBeHidden`)](../../../packages/schemas/src/Components/Icon.php) | [`Concerns/CanBeHidden.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanBeHidden.php) | done | — | [can-be-hidden.md](can-be-hidden.md) |
 | [Twig render (template + `sy_generate_icon_html`)](../../../packages/schemas/templates/partials/Icon/index.html.twig) | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
-| [`Colors\Components\IconComponent`](../../../packages/schemas/src/Colors/Components/IconComponent.php) — the icon's colour policy | [`View/Components/IconComponent.php`](../../../vendor/filament/schemas/src/View/Components/IconComponent.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
+| [`Colors\Components\IconComponent`](../../../packages/schemas/src/Colors/Components/IconComponent.php) — the icon's color policy | [`View/Components/IconComponent.php`](../../../vendor/filament/schemas/src/View/Components/IconComponent.php) | done | — | [diverges](#the-default-icon-color-is-gray-with-no-color-class-not-filaments-primary) |
 | Accessibility: sr-only text alternative + `aria-label` reconciliation | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | todo | — | [detail](#the-accessible-text-alternative-is-not-rendered) |
 | `extraAttributes` forwarding into the icon markup | [`Icon::toEmbeddedHtml()`](../../../vendor/filament/schemas/src/Components/Icon.php) | todo | — | [detail](#extraattributes-are-not-forwarded-into-the-icon) |
 
@@ -39,7 +39,7 @@ The row waits on a decision: accept the `title` attribute as the accessible-name
 ### `extraAttributes` are not forwarded into the icon
 
 Filament merges `getExtraAttributes()` onto the icon's attribute bag before `generate_icon_html()`.
-The port's template emits only the class, the colour style and an optional `title`, so per-instance `extraAttributes()` do not reach the icon markup.
+The port's template emits only the class, the color style and an optional `title`, so per-instance `extraAttributes()` do not reach the icon markup.
 Forwarding them meets the `aria-label` handling above, which Filament reads from the same bag.
 
 ## Divergences

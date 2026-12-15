@@ -23,7 +23,7 @@ What the port adds on top of the provider's responsibilities is container wiring
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`Notification`, the delivery pair, the colour policies and the Twig component as services](../../../packages/notifications/src/SylamentNotificationsBundle.php) | — (Sylament-only; Filament's provider binds no services) | done | — | [diverges](#the-bundle-registers-container-services-which-filaments-provider-has-no-counterpart-for) |
+| [`Notification`, the delivery pair, the color policies and the Twig component as services](../../../packages/notifications/src/SylamentNotificationsBundle.php) | — (Sylament-only; Filament's provider binds no services) | done | — | [diverges](#the-bundle-registers-container-services-which-filaments-provider-has-no-counterpart-for) |
 | [`SessionNotifications` — the `sylament_notifications` flash bag](../../../packages/notifications/src/Delivery/SessionNotifications.php) | [`NotificationMailbox::push()` / `pull()`](../../../vendor/filament/notifications/src/NotificationMailbox.php) | done | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) · [semantics](#reading-skips-a-new-session-as-appflashes-does) · [semantics](#a-stateless-route-renders-an-empty-stack) |
 | [`NotificationsSessionFactory` — registers the bag on every session](../../../packages/notifications/src/Delivery/NotificationsSessionFactory.php) | — (Sylament-only; Filament's mailbox needs no session bag) | done | — | [diverges](#a-flash-bag-of-its-own-replaces-filaments-notification-mailbox-and-owns-the-key) |
 | [`LiveDeliverySubscriber` — the live arm](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) | [`PublishNotifications`](../../../vendor/filament/notifications/src/Http/Middleware/PublishNotifications.php) | done | — | [diverges](#the-live-delivery-decision-point-is-a-prerenderevent-subscriber-not-a-publishing-middleware) · [diverges](#there-is-no-follow-up-pull-because-the-toast-travels-in-the-same-response) · [diverges](#a-send-during-the-acting-components-own-render-waits-for-the-next-request) · [semantics](#a-redirecting-live-action-keeps-its-toast-for-the-destination-page-for-free) · [semantics](#the-subscriber-is-a-scoped-listener-so-only-a-live-components-render-dispatches-to-it) · [semantics](#a-live-notification-on-a-page-without-the-stack-is-lost) |
@@ -94,7 +94,7 @@ A pending notification is not read, so it waits for the next stateful page that 
 The bundle tags [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) with `ux.twig_component.scoped_listener` and `metadata: live`, so ux-twig-component dispatches `PreRenderEvent` only for a component whose metadata carries `live`, the components the subscriber's own metadata guard lets through.
 With `kernel.debug` off, a panel page's 31 `PreRenderEvent` dispatches fall to the 2 of its live components.
 With `kernel.debug` on, ux-twig-component's own component logger listener subscribes to `PreRenderEvent` unscoped, so every render still dispatches, and the subscriber's guard still returns early for a component that is not live.
-An application's own `PreRenderEvent` listener without the tag turns the scope off the same way, which loses the saving and changes no behaviour.
+An application's own `PreRenderEvent` listener without the tag turns the scope off the same way, which loses the saving and changes no behavior.
 No test pins the tag: a pin needs a kernel booted with debug off, which the suite's "leave debug on" rule ([test-infrastructure.md](../../internals/test-infrastructure.md)) keeps out, for a saving no rendered output shows.
 
 ### The catalogue is found by the bundle's translations directory and holds the close label alone
@@ -115,7 +115,7 @@ Symfony's container cannot do that, so [`loadExtension()`](../../../packages/not
 
 Each one is load-bearing.
 The `Notification` registration is what makes `make()` return a container-built, non-shared instance, which is in turn what lets the `#[Required]` `setSessionNotifications()` setter reach the real service; without it `send()` throws by design rather than writing nowhere.
-The colour globs carry `->public()`, because `ColorManager` resolves a policy from the container **by class-string** and a private service is unreachable through `Container::get()`.
+The color globs carry `->public()`, because `ColorManager` resolves a policy from the container **by class-string** and a private service is unreachable through `Container::get()`.
 The `Delivery\` services are `autoconfigure()`d, which is what tags `LiveDeliverySubscriber` as an event subscriber; the bundle nowhere mentions `kernel.event_subscriber`, and the subscriber's one explicit tag is `ux.twig_component.scoped_listener` ([semantics](#the-subscriber-is-a-scoped-listener-so-only-a-live-components-render-dispatches-to-it)).
 
 Permanent: the registration is the Symfony-idiom replacement for Laravel's reflective container, filed as a provider row because the provider is where the responsibility would sit if Laravel needed one, which is why the row's _Ports_ cell names no Filament source.
@@ -126,9 +126,9 @@ Filament's `send()` pushes onto a request-scoped `NotificationMailbox`, which ho
 Sylament routes the write and the read through one class, [`SessionNotifications`](../../../packages/notifications/src/Delivery/SessionNotifications.php), whose `BAG_NAME` (`sylament_notifications`) names the session bag and whose consumers are `send()`, the subscriber and the stack component.
 [`NotificationsSessionFactory`](../../../packages/notifications/src/Delivery/NotificationsSessionFactory.php) decorates `session.factory`, so every session the application creates carries a second `FlashBag`, registered under that name, and the notifications live under its `notifications` key.
 
-The store is a **flash bag**, not a cache store, and that is the substantive part: a flash entry is read-once by definition, so `pull()` is a `get()` and the "drain on read" behaviour both readers rely on is the bag's, not ours.
+The store is a **flash bag**, not a cache store, and that is the substantive part: a flash entry is read-once by definition, so `pull()` is a `get()` and the "drain on read" behavior both readers rely on is the bag's, not ours.
 The bag is one of its own because `app.flashes` reads only the default bag: kept there, an untyped `{% for type, messages in app.flashes %}` loop before the tag drained the notifications and, in debug, failed the page with an array-to-string conversion.
-The bag lives in the session, so the port keeps no scope of its own to initialise or rotate.
+The bag lives in the session, so the port keeps no scope of its own to initialize or rotate.
 Symfony Security's default `session_fixation_strategy: migrate` (`SessionAuthenticationStrategy`) regenerates the session id and keeps its data, so a pending toast survives a login.
 Its default `logout.invalidate_session: true` (`SessionLogoutListener`) clears every bag, so a toast sent before a logout is lost where Filament's `rotateScope(shouldPreservePublishedNotifications: true)` carries it over.
 An application keeps it by setting `invalidate_session: false`.

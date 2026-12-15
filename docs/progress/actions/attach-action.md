@@ -63,8 +63,8 @@ A submission carrying **no** key at all is refused, with a `LogicException` nami
 Filament's attach has no equivalent guard: its `->first()` hands `null` to `$relationship->attach(null)`, which parses to no ids and inserts nothing, so the action reports success.
 The select's `required()` gates the ordinary browser path either way; the guard is for a `using()` or direct-call consumer that bypasses the schema.
 
-In practice the select's own validation refuses first: an unlabelled value fails `Select`'s label probe, so the ordinary browser path answers with a validation error rather than an exception.
-The re-resolution is what refuses a key that reaches the action body with the schema bypassed, or through a `recordSelect()` that reshapes the labelling.
+In practice the select's own validation refuses first: an unlabeled value fails `Select`'s label probe, so the ordinary browser path answers with a validation error rather than an exception.
+The re-resolution is what refuses a key that reaches the action body with the schema bypassed, or through a `recordSelect()` that reshapes the labeling.
 
 The fetch runs one statement per batch of `IdentifierConstraint::batch()`: the whole submission for a single identifier, and at most 500 keys a statement for a composite one.
 A forged `multiple()` submission therefore costs time linear in its length.
@@ -106,7 +106,7 @@ With no columns declared, the title attribute is the searched column; with neith
 ### The "another" arm refills the schema and halts
 
 `attachAnother` is a second submit action in the modal footer carrying `['another' => true]`.
-The arm is five statements, `callAfter()`, `sendSuccessNotification()`, `record(null)`, `$schema->fill()`, `halt()`, and deliberately *not* `CreateAction`'s full create-another block: there is no `preserveFormDataWhenCreatingAnother()` counterpart to honour and no client-side state reset to dispatch, because the modal holds exactly one field and refilling it is the whole reset.
+The arm is five statements, `callAfter()`, `sendSuccessNotification()`, `record(null)`, `$schema->fill()`, `halt()`, and deliberately *not* `CreateAction`'s full create-another block: there is no `preserveFormDataWhenCreatingAnother()` counterpart to honor and no client-side state reset to dispatch, because the modal holds exactly one field and refilling it is the whole reset.
 
 ## Divergences
 

@@ -80,7 +80,7 @@ An application overrides a block from `templates/bundles/SylamentActionsBundle/p
 ### The grouped trigger drops the badge and Filament's default ellipsis icon
 
 [`GroupedTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/GroupedTrigger.html.twig) is the shape a nested group takes as a row inside its parent's dropdown panel, the port of Filament's `toGroupedTriggerHtml()`.
-It composes support's [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) with the icon (`group.getIcon(group.getGroupedIcon)`), the icon size, the colour, the tooltip as `title`, the label and the extra-attribute bag, classed `sy-ac`, the same composition the sibling [`Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) uses for a plain action, so a submenu row and an action row line up.
+It composes support's [`DropdownItem`](../../../packages/support/templates/components/DropdownItem/index.html.twig) with the icon (`group.getIcon(group.getGroupedIcon)`), the icon size, the color, the tooltip as `title`, the label and the extra-attribute bag, classed `sy-ac`, the same composition the sibling [`Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) uses for a plain action, so a submenu row and an action row line up.
 
 What is missing is the badge.
 Filament threads `badge` / `badgeColor` / `badgeTooltip` through `generateDropdownItemHtml()` from the group's `HasBadge` and `HasBadgeTooltip`; support ships both concerns ([`HasBadge.php`](../../../packages/support/src/Components/Concerns/HasBadge.php)), but `ActionGroup` composes neither, so there is no badge to pass.
@@ -201,7 +201,7 @@ Filament's `Action` and `ActionGroup` both implement Laravel's `Illuminate\Contr
 Two shapes on the restore side are load-bearing and read as noise.
 The nested group recurses through `self::fromArray()` where Filament writes `ActionGroup::fromArray()`, not by choice: PHP-CS-Fixer's `self_accessor` rule rewrites the class name inside its own class, and the consequence is that the call **forwards** late static binding (a subclass restores nested groups as itself, where Filament's non-forwarding call resets them to the base).
 And each child payload passes through `array_filter($action, is_string(...), ARRAY_FILTER_USE_KEY)` before the discriminator reads it: `$data['actions']` is `mixed`, so its entries narrow only to `array<int|string, mixed>`, and dropping the non-string keys is what proves the declared `array<string, mixed>` at level max.
-It is lossless, because every read inside `fromArray()` is by string key, so removing it would trade a silent behaviour change for a static-analysis failure.
+It is lossless, because every read inside `fromArray()` is by string key, so removing it would trade a silent behavior change for a static-analysis failure.
 
 ## Divergences
 
@@ -278,17 +278,17 @@ That matters here, because the flat map is what a host resolves a mounted action
 
 The port clones the children once and re-runs the [`actions()`](../../../packages/actions/src/ActionGroup.php) setter over the result: `actions()` re-parents each member (`$action->group($this)`) and rebuilds the flat map with the recursion into nested groups that `make()` performs, so the clone's map is built *from* its own children and the two agree by construction.
 A nested group deep-clones through the same `getClone()`, so its own map is rebuilt from its own clones one level down.
-Filament's public shape does not move, because `getClone()` and the protected `cloneActions()` keep their names and signatures, and the two-pass version is not reproduced because it has no behaviour worth preserving.
+Filament's public shape does not move, because `getClone()` and the protected `cloneActions()` keep their names and signatures, and the two-pass version is not reproduced because it has no behavior worth preserving.
 
 ### Trigger defaults diverge from Filament: gray over primary, and the ellipsis icon is per-template
 
 Two defaults baked into the trigger templates depart from Filament's `ActionGroup` on purpose.
 
-**Colour.**
-Filament's [`CanGenerateButtonHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateButtonHtml.php) and [`CanGenerateIconButtonHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateIconButtonHtml.php) both coerce an unset colour to `'primary'` (`$color ??= 'primary';`), so an unconfigured Filament trigger renders primary-coloured.
+**Color.**
+Filament's [`CanGenerateButtonHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateButtonHtml.php) and [`CanGenerateIconButtonHtml`](../../../vendor/filament/support/src/View/Concerns/CanGenerateIconButtonHtml.php) both coerce an unset color to `'primary'` (`$color ??= 'primary';`), so an unconfigured Filament trigger renders primary-colored.
 The port's [`IconButtonTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/IconButtonTrigger.html.twig), [`ButtonTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/ButtonTrigger.html.twig) and [`LinkTrigger.html.twig`](../../../packages/actions/templates/partials/ActionGroup/LinkTrigger.html.twig) pass `group.getColor ?? 'gray'` instead, overriding those components' own `color = 'primary'` prop default.
-`'gray'` renders no colour class: the colour policies of support's `IconButton`, `Button` and `Link` implement `HasDefaultGrayColor`, for which [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns an empty list.
-The convention is the group's own: `Action`'s [`Action/Button.html.twig`](../../../packages/actions/templates/partials/Action/Button.html.twig) passes `component.getColor ?? 'primary'`, as Filament does, while [`Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) and the group's `GroupedTrigger.html.twig` pass the colour bare to `DropdownItem`.
+`'gray'` renders no color class: the color policies of support's `IconButton`, `Button` and `Link` implement `HasDefaultGrayColor`, for which [`ColorManager::getComponentClasses()`](../../../packages/support/src/Colors/ColorManager.php) returns an empty list.
+The convention is the group's own: `Action`'s [`Action/Button.html.twig`](../../../packages/actions/templates/partials/Action/Button.html.twig) passes `component.getColor ?? 'primary'`, as Filament does, while [`Action/Grouped.html.twig`](../../../packages/actions/templates/partials/Action/Grouped.html.twig) and the group's `GroupedTrigger.html.twig` pass the color bare to `DropdownItem`.
 
 **Icon.**
 Filament's [`ActionGroup::getIcon()`](../../../vendor/filament/actions/src/ActionGroup.php) overrides `HasIcon::getIcon` (aliased `getBaseIcon`) unconditionally, `$this->getBaseIcon() ?? FilamentIcon::resolve(...) ?? Heroicon::EllipsisVertical`, so every one of its `to*TriggerHtml()` methods, the plain button trigger included, renders some icon.

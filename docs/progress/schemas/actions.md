@@ -73,4 +73,4 @@ Nothing reverses this while `sy-ac` stays the trigger marker.
 ### A hidden label stays in the DOM as screen-reader-only text
 
 Filament's `Actions::toEmbeddedHtml()` renders the label whenever it is filled and never reads `isLabelHidden()`, so `hiddenLabel()` has no effect on a Filament actions row.
-The port honours it, as [`Section`](section.md#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text) does: the template classes the label container `sy-sc-actions-label-hidden`, which [`actions.css`](styles.md#actions-css-folds-in-the-actions-package-row-stylesheet-and-drops-the-sticky-and-vertical-alignment-variants) makes `sr-only`, so the label leaves the layout but stays in the markup for assistive technology.
+The port honors it, as [`Section`](section.md#a-hidden-label-stays-in-the-dom-as-screen-reader-only-text) does: the template classes the label container `sy-sc-actions-label-hidden`, which [`actions.css`](styles.md#actions-css-folds-in-the-actions-package-row-stylesheet-and-drops-the-sticky-and-vertical-alignment-variants) makes `sr-only`, so the label leaves the layout but stays in the markup for assistive technology.

@@ -38,7 +38,7 @@ On the [date pickers](date-time-picker.md) the trait is ported verbatim — the 
 `getType()` throws a `LogicException` naming the field and pointing at `docs/progress/forms/date-time-picker.md` when the flag is false.
 
 The alternative was to ignore the flag and render the native control anyway.
-That is worse in the way silent fallbacks are always worse: `native(false)` is the one call whose *entire meaning* is "do not render the native control", so honouring the signature while ignoring the intent hands the user a form that looks configured and is not.
+That is worse in the way silent fallbacks are always worse: `native(false)` is the one call whose *entire meaning* is "do not render the native control", so honoring the signature while ignoring the intent hands the user a form that looks configured and is not.
 The throw is reached the moment the field renders and names `native(false)`, so the failure explains itself.
 
 `getType()` is the throw site because it is the one member of the native branch that has no meaning at all for the JS control — the panel renders a button and a hidden model, not a typed input.

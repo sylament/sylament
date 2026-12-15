@@ -33,7 +33,7 @@ The resource half is `BelongsToParent`, the page half `InteractsWithParentRecord
 | [`asParent()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | [`BelongsToParent.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToParent.php) | done | — | [diverges](#asparent-takes-the-child-resource-because-there-is-no-stack-to-read-it-off) |
 | [`getParentResourceRegistration()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | [`BelongsToParent.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToParent.php) | done | — | [semantics](#the-registration-and-the-derived-name-are-memoized-on-the-resource-service) |
 | [`getParentRelationshipName()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | the registration's inflected `$relationshipName` | done | — | [diverges](#the-relationship-name-is-read-off-doctrines-mapping-never-inflected) |
-| [`getParentRouteParameterName()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | `ParentResourceRegistration::getParentRouteParameterName()` | done | — | [diverges](#the-route-parameter-is-the-mappings-completing-field-and-is-not-singularised) |
+| [`getParentRouteParameterName()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | `ParentResourceRegistration::getParentRouteParameterName()` | done | — | [diverges](#the-route-parameter-is-the-mappings-completing-field-and-is-not-singularized) |
 | [`getParentScopedRecordQuery()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | `BelongsToParent::scopeEloquentQueryToParent()` | done | — | [diverges](#the-parent-scope-is-the-readers-narrowing-of-the-resources-own-query-not-a-predicate-we-write) · [semantics](#a-parent-of-any-width-is-scoped-by-the-reader-with-no-width-check-of-panels-own) |
 | [`attachRecordToParent()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php) | [`CreateRecord::associateRecordWithParent()`](../../../vendor/filament/filament/src/Resources/Pages/CreateRecord.php) | done | — | [renamed](../renames.md#renames) · [diverges](#the-attach-lands-on-the-resource-and-writes-the-owning-side-in-memory) |
 | [`getRouteBaseName()`](../../../packages/panels/src/Resources/Resource.php)'s nested arm | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | done | — | [semantics](#a-nested-route-name-lights-the-parents-sidebar-item-for-free) |
@@ -131,7 +131,7 @@ A nested resource still answers `shouldRegisterNavigation()` **true** and still 
 
 Every nested read narrows through [the reader's scope of the resource's own record query](#the-parent-scope-is-the-readers-narrowing-of-the-resources-own-query-not-a-predicate-we-write), which scopes an owner of any width [through the owner's own collection](../schemas/relationship.md#an-owner-of-any-width-is-scoped-through-its-own-collection-rather-than-through-a-mapped-by-path), and panels adds no predicate beyond it and the codec's `RecordKey` / `IdentifierConstraint`.
 So the whole nested tier works under a parent of any width: the record page, the nested listing, a mounted action's scope, the routed create page's write, a modal `CreateAction` joining through `getDefaultActionRelationship()`, and the three ancestor route-key mints (`Resource::getUrl()`, `guessAncestorParameters()` and `Page::getResourceBreadcrumbs()`).
-Panels' cases pin parents keyed by two scalars, by an association plus a scalar, and by a single derived identity; the join-entity flavour, whose whole identifier is two associations, is pinned one tier down at the reader.
+Panels' cases pin parents keyed by two scalars, by an association plus a scalar, and by a single derived identity; the join-entity flavor, whose whole identifier is two associations, is pinned one tier down at the reader.
 A parent placeholder needs no pattern of its own: `PanelRouteLoader` always follows one with `/`, so the compiler's default pattern is enough, and only `{record}` is ever given `[^/]+`.
 
 ## Divergences
@@ -184,12 +184,12 @@ Ours reads the **parent record class's** metadata and collects every to-many ass
 The demo's child entity is `ArticleSection` while the association on `Article` is `sections`; inflection would derive `articleSections`, and the route segment, the page key, every attach and every scoped query would be built on a name the mapping does not have.
 Reading the mapping discovers the forward name rather than checking it, which lets a resource declare nothing but `$parentResource` in the common case; the price is the refusal when two associations from the parent target the child, where Filament would silently pick the inflected one.
 
-### The route parameter is the mapping's completing field, and is not singularised
+### The route parameter is the mapping's completing field, and is not singularized
 
 Filament derives `{category}` as `snake(singular($inverseRelationshipName))`, inflection over an inflected name.
 Ours reads the mapping: the forward association's `mappedBy` (a bidirectional one-to-many names the child's own field, so `article` → `{article}`), else an owning-side many-to-many's `inversedBy`, else the parent record class's snake-cased basename.
 That gives Filament's answer in every ordinary case, from the mapping rather than from a guess.
-**Nothing is singularised**: where the completing field is plural — the `inversedBy` arm of a many-to-many, whose child field names a collection — the parameter is plural too, `{collections}` where Filament would spell `{collection}`, because singularising a field name the mapping states would invent a name no metadata carries.
+**Nothing is singularized**: where the completing field is plural — the `inversedBy` arm of a many-to-many, whose child field names a collection — the parameter is plural too, `{collections}` where Filament would spell `{collection}`, because singularizing a field name the mapping states would invent a name no metadata carries.
 
 ### The inverse relationship is never a name we hold
 
@@ -206,7 +206,7 @@ Every nested read consumes that one method: the record binding, the nested list,
 
 Porting the mutator would copy the reader's one-to-many predicate and many-to-many subselect into panels, a second opinion that can disagree with the first.
 The method does not answer the reader's own freshly built relationship query either, because that would skip an overridden `getRecordQuery()`, at the resource and at every intermediate ancestor.
-The clone is there for the reason [the binding clones](resource.md#a-record-is-resolved-through-the-resources-own-query): an override may return a memoised builder.
+The clone is there for the reason [the binding clones](resource.md#a-record-is-resolved-through-the-resources-own-query): an override may return a memoized builder.
 A record query rooted at an alias other than `record` is narrowed under that alias, and one naming no root alias is refused by name.
 Composing onto a builder the resource wrote has two consequences: the narrowing claims the reader's parameter names and subselect aliases (`sylament_relationship_owner`, `sy_owner`, `sy_related`), so an override must not use them, and an override that fetch-joins a collection meets the binding's single-result read over a correlated `EXISTS`, an exposure Filament carries too.
 Filament's morph arm has no counterpart: morphs have no Doctrine referent, the skip the tables tier records, so a polymorphic parent is not a shape this port has.

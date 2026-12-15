@@ -19,7 +19,7 @@ The PHP surface is Filament's name for name; the JavaScript is not, because the 
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`$savedDataHash`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) | `#[Locked] public string $savedDataHash` | done | — | [diverges](#the-prop-is-a-nullable-liveprop-where-filaments-is-an-uninitialised-locked-string) |
+| [`$savedDataHash`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) | `#[Locked] public string $savedDataHash` | done | — | [diverges](#the-prop-is-a-nullable-liveprop-where-filaments-is-an-uninitialized-locked-string) |
 | [`rememberData()`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) | the same | done | — | [semantics](#the-alert-is-armed-by-explicit-rememberdata-calls-because-ux-has-no-mounttrait-hook) |
 | [`hasUnsavedDataChangesAlert()`](../../../packages/panels/src/Pages/Concerns/HasUnsavedDataChangesAlert.php) + `$hasUnsavedDataChangesAlert` on the trait, and the `false` default on [`Pages\Page`](../../../packages/panels/src/Pages/Page.php) | the trait's method and property | done | — | [semantics](#a-page-overrides-the-method-never-the-property) · [diverges](#hasunsaveddatachangesalert-is-public-because-the-partials-read-it) |
 | [`Panel::unsavedChangesAlerts()`](../../../packages/panels/src/Panel/Concerns/HasUnsavedChangesAlerts.php) + `hasUnsavedChangesAlerts()` | the same pair | done | — | — |
@@ -81,7 +81,7 @@ The controller only ever **reads** (`getData()`, `valueStore.getDirtyProps()`, `
 `savedDataHash` is not writable, so a write would surface as a `HydrationException` on the next request rather than as anything visible in the browser.
 
 The host is resolved once in `connect()` through `resolveLiveHost()` under a `#generation` guard, with the same silent `catch { return; }` tables' column manager uses: with no live host there is no state to guard, and staying inert is better than prompting on every navigation against an empty baseline.
-The `beforeunload` prompt itself is browser behaviour, verified in a browser pass rather than by a test.
+The `beforeunload` prompt itself is browser behavior, verified in a browser pass rather than by a test.
 
 ### `savedHash` is a re-arm trigger, not the comparand
 
@@ -108,8 +108,8 @@ The phantom `""` is still sent to the server on every request, where the server 
 
 The `turbo:before-visit` listener runs after the [`spa` controller](spa-mode.md#a-panel-without-spa-makes-every-page-visit-a-full-load)'s, which listens in the capture phase, and does nothing for a visit that is already prevented (an excepted URL sent to the browser) or that a live redirect started (`#navigating`, set by `render:started` before UX calls `Turbo.visit()`).
 For any other visit it asks `confirm(message)` when the form data is dirty and prevents the visit on cancel, so the page, the edits and an open modal stay.
-An accepted confirm sets `#leaving`, which `beforeunload` honours: Turbo turns a visit into a full reload when the tracked head differs (a visit into another panel or out of the panel), and the browser would otherwise ask a second time.
-`#leaving` clears on the next task when no `turbo:visit` followed, so a visit some other listener cancelled after the confirm leaves `beforeunload` armed.
+An accepted confirm sets `#leaving`, which `beforeunload` honors: Turbo turns a visit into a full reload when the tracked head differs (a visit into another panel or out of the panel), and the browser would otherwise ask a second time.
+`#leaving` clears on the next task when no `turbo:visit` followed, so a visit some other listener canceled after the confirm leaves `beforeunload` armed.
 
 ## Divergences
 
@@ -126,9 +126,9 @@ The port catches a case Filament misses, a typed-but-unsent edit, through the di
 And it is coarser in one: an edit typed and then typed back to its original value leaves the prop dirty, so the port prompts where Filament's hash comparison would not.
 Prompting on a no-op edit is the safe side of that error.
 
-### The prop is a nullable `LiveProp` where Filament's is an uninitialised `#[Locked]` string
+### The prop is a nullable `LiveProp` where Filament's is an uninitialized `#[Locked]` string
 
-Filament declares `#[Locked] public string $savedDataHash` with no initialiser and fills it at mount.
+Filament declares `#[Locked] public string $savedDataHash` with no initializer and fills it at mount.
 Read before `rememberData()` ran, that is a typed-property access error in PHP, harmless there because the mount hook always runs first.
 Here `mount()` is the page's own and the trait cannot guarantee it, and the partial reads the prop on every render, so it is `#[LiveProp] public ?string $savedDataHash = null`: a page under a panel that guards nothing renders `null` and the template falls back to `''`.
 
@@ -154,7 +154,7 @@ A head script ahead of Turbo's `popstate` listener could stop a restore, and it 
 
 Filament re-reads `$wire.data` on each `beforeunload`, so a page restored from the back/forward cache compares whatever the restored `$wire` holds.
 Ours takes its baseline in `connect()`, and a bfcache restore does **not** reconnect the controller: the baseline taken before the page was frozen survives, the dirty state survives with it, and the guard stays armed.
-So navigating away from a restored page with unsaved edits still prompts, which is the behaviour the guard exists for.
+So navigating away from a restored page with unsaved edits still prompts, which is the behavior the guard exists for.
 
 Recorded because the opposite is the natural prediction (a restore re-baselining and therefore *not* prompting); the browser pass is what confirms which of the two the user sees.
 
@@ -162,4 +162,4 @@ Recorded because the opposite is the natural prediction (a restore re-baselining
 
 The `unsaved-changes` block is declared `fetch: eager`, like the package's other controllers, and for a sharper reason: a guard that arms late is absent exactly when it matters.
 It shares their failure mode, though: a consuming application that leaves the block out of its `assets/controllers.json` navigates away from unsaved edits with no prompt and no error in the page or the log.
-The page still renders and still saves, so the omission is degraded rather than broken, which is why [`sylament:check` names it](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behaviour) and it is recorded here and in [the asset notes](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application) rather than guarded by the toolkit.
+The page still renders and still saves, so the omission is degraded rather than broken, which is why [`sylament:check` names it](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior) and it is recorded here and in [the asset notes](../../internals/assets.md#how-does-a-controller-reach-a-consuming-application) rather than guarded by the toolkit.

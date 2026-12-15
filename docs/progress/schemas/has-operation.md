@@ -40,5 +40,5 @@ The component tier's record fallbacks in [`BelongsToRecord`](../../../packages/s
 ### The deprecated `context()` setter is not ported
 
 Filament keeps `context(?string $context)` as an `@deprecated` forwarder to `operation()`, and injects both `$context` and `$operation` as closure parameter names.
-The *injection* names are both ported, so a migrating user's closures keep working, but the setter is not: Filament deprecates it in favour of `operation()`, so shipping it would only reintroduce the ambiguity the deprecation is retiring.
+The *injection* names are both ported, so a migrating user's closures keep working, but the setter is not: Filament deprecates it in favor of `operation()`, so shipping it would only reintroduce the ambiguity the deprecation is retiring.
 Same call as the deprecated [`name()`/`getName()` aliases](schema.md#the-deprecated-name-getname-and-clearcacheddefaultchildschemas-aliases-are-not-ported).

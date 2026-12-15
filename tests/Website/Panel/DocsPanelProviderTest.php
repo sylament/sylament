@@ -41,6 +41,13 @@ it('gives each docs panel the head contract importmap', function (): void {
         ->toBe(array_intersect_key($head, array_flip(['@hotwired/stimulus', '@symfony/ux-live-component', '@sylament/support'])));
 });
 
+it("links the site's favicon in each docs panel, which the browser would otherwise request as /favicon.ico", function (): void {
+    $icon = $this->visit('/docs-preview/panels/pages/notes/notes')->filter('link[rel="icon"]');
+
+    expect($icon->count())->toBe(1)
+        ->and($icon->attr('href'))->toBe('/favicon.svg');
+});
+
 it("serves each page example in a panel of its own, whose sidebar lists only its file's pages", function (): void {
     expect(array_unique(($this->links)('/docs-preview/panels/pages/notes/notes')))->toBe(['/docs-preview/panels/pages/notes/notes'])
         ->and(array_values(array_unique(($this->links)('/docs-preview/panels/pages/nesting/child'))))->toEqualCanonicalizing(['/docs-preview/panels/pages/nesting/parent', '/docs-preview/panels/pages/nesting/child']);

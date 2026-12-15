@@ -23,6 +23,11 @@ final class DocsPanelProvider extends PanelProvider
     public const string BOOTSTRAP = '/sylament/bootstrap.js';
 
     /**
+     * The site's own icon, which the shell's `sync.mjs` copies from `brand/favicon/` to the root the Worker serves.
+     */
+    public const string FAVICON = '/favicon.svg';
+
+    /**
      * @param string                       $example   the example's name, as its `<Example>` tag writes it
      * @param list<class-string<Page>>     $pages
      * @param list<class-string<Resource>> $resources
@@ -49,6 +54,7 @@ final class DocsPanelProvider extends PanelProvider
             ->path(self::PATH . '/' . $this->example)
             ->pages($this->pages)
             ->resources($this->resources)
+            ->favicon(self::FAVICON)
             ->importmap([self::BOOTSTRAP]);
     }
 }

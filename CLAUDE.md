@@ -47,13 +47,13 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 | Task | Command |
 | --- | --- |
-| everything on SQLite: the root suite, the docs check and the testing pages' tests, PHP-CS-Fixer and Rector dry-runs, PHPStan, Twig lint, dependencies | `composer test` |
+| everything on SQLite: the root suite, the docs check and the testing pages' tests, PHP-CS-Fixer and Rector dry-runs, PHPStan, Twig lint, dependencies, `composer validate --strict` of every manifest | `composer test` |
 | the root suite in parallel, in one process; one package of it, one file of it | `composer test:pest`, `XDEBUG_MODE=off vendor/bin/pest`; `vendor/bin/pest tests/Packages/<Pkg>`, `vendor/bin/pest tests/Packages/<Pkg>/<path>Test.php` |
 | MySQL, PostgreSQL: `composer test:pest` on a server | `composer test:mysql`, `composer test:postgresql` (skill: `server-gates`) |
-| one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig` |
+| one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig`, `test:validate` (manifests) |
 | apply Rector, PHP-CS-Fixer and Twig-CS-Fixer | `composer format` |
 | regenerate the port-trail indexes | `composer docs:index` |
-| compile or check the public docs, run the testing pages' tests; build the site; run it locally | `composer docs:compile`, `docs:check`, `docs:test`; `pnpm --dir apps/website build`, `pnpm --dir apps/website exec wrangler dev` (setup: `website-server.md`) |
+| compile or check the public docs, run the testing pages' tests; build the site; type-check and bundle its Worker; run it locally | `composer docs:compile`, `docs:check`, `docs:test`; `pnpm --dir apps/website build`; `pnpm --dir apps/website test:types`, `test:bundle` (after the build); `pnpm --dir apps/website exec wrangler dev` (setup: `website-server.md`) |
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 

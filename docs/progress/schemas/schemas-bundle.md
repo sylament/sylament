@@ -38,7 +38,7 @@ The reader rows live in their own files.
 | `composer.json` requires `sylament/actions` | — | done | — | — |
 | [`make:sylament-component`, registered behind `hasKernelBundle()`](../../../packages/schemas/src/SylamentSchemasBundle.php) | [`configurePackage()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) — `hasCommands([MakeComponentCommand])` | done | — | [makers.md](makers.md) |
 | `MakeSchemaCommand`, `MakeLivewireSchemaCommand` | [`configurePackage()` / `packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | todo | — | [detail](#the-remaining-make-commands-are-not-ported) |
-| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
+| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 | [Translations (`hasTranslations`)](../../../packages/schemas/translations) | [`configurePackage()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | done | — | [semantics](#the-catalogue-holds-only-the-keys-schemas-code-reads) |
 | `validate` / `validateOnly` call abort (`on('call')`) | [`packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 | File-upload restriction hook (`on('call')` abort) | [`packageBooted()`](../../../vendor/filament/schemas/src/SchemasServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
@@ -49,7 +49,7 @@ The reader rows live in their own files.
 ### The remaining `Make*` commands are not ported
 
 `MakeSchemaCommand` and `MakeLivewireSchemaCommand`, and the `stubs/` publishing loop, have no counterpart.
-Only [`make:sylament-component`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it).
+Only [`make:sylament-component`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it).
 Next step: port the schema maker with the rest of the `Commands/` subtree.
 
 ## Semantics

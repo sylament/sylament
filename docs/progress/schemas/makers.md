@@ -4,8 +4,6 @@ ports:
   - vendor/filament/schemas/src/Commands/MakeComponentCommand.php
   - vendor/filament/schemas/src/Commands/FileGenerators/ComponentClassGenerator.php
 owns:
-  - packages/schemas/src/Commands/Component.stub
-  - packages/schemas/src/Commands/ComponentTemplate.stub
   - packages/schemas/src/Commands/MakeComponentCommand.php
 ---
 # The component maker (schemas)

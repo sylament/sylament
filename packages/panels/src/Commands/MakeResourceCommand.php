@@ -152,7 +152,7 @@ class MakeResourceCommand extends AbstractMaker
         };
 
         $files = [
-            "{$directory}/{$resource}.php" => $this->renderStub(__DIR__ . '/Resource.stub', [
+            "{$directory}/{$resource}.php" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/Resource.stub', [
                 '{{ namespace }}' => $namespace,
                 '{{ uses }}' => $this->renderUses([
                     $class,
@@ -182,7 +182,7 @@ class MakeResourceCommand extends AbstractMaker
             'create' => ['ResourceCreateRecordPage', [CreateRecord::class]],
             'edit' => ['ResourceEditRecordPage', [EditRecord::class, DeleteAction::class]],
         ] as $page => [$stub, $pageUses]) {
-            $files["{$directory}/Pages/{$pages[$page]}.php"] = $this->renderStub(__DIR__ . "/{$stub}.stub", [
+            $files["{$directory}/Pages/{$pages[$page]}.php"] = $this->renderStub(dirname(__DIR__, 2) . "/stubs/{$stub}.stub", [
                 '{{ namespace }}' => "{$namespace}\\Pages",
                 '{{ uses }}' => $this->renderUses(["{$namespace}\\{$resource}", AsLiveComponent::class, ...$pageUses]),
                 '{{ class }}' => $pages[$page],

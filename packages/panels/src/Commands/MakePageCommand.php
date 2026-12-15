@@ -180,13 +180,13 @@ class MakePageCommand extends AbstractMaker
         $template = $this->getTemplateName("{$namespace}\\{$name}", $generator->getRootNamespace());
 
         $this->writeFiles($generator, [
-            "{$directory}/{$name}.php" => $this->renderStub(__DIR__ . '/Page.stub', [
+            "{$directory}/{$name}.php" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/Page.stub', [
                 '{{ namespace }}' => $namespace,
                 '{{ uses }}' => $this->renderUses([Page::class, AsLiveComponent::class]),
                 '{{ class }}' => $name,
                 '{{ template }}' => $template,
             ]),
-            mb_rtrim($this->templatesDirectory, '/') . "/{$template}" => $this->renderStub(__DIR__ . '/PageTemplate.stub', []),
+            mb_rtrim($this->templatesDirectory, '/') . "/{$template}" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/PageTemplate.stub', []),
         ], $isForced);
 
         $this->writeSuccessMessage($io);
@@ -227,12 +227,12 @@ class MakePageCommand extends AbstractMaker
             $template = $this->getTemplateName("{$namespace}\\{$name}", $generator->getRootNamespace());
 
             $this->writeFiles($generator, [
-                "{$directory}/{$name}.php" => $this->renderStub(__DIR__ . '/ResourcePage.stub', [
+                "{$directory}/{$name}.php" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/ResourcePage.stub', [
                     ...$replacements,
                     '{{ uses }}' => $this->renderUses([$resource, ResourcePage::class, InteractsWithRecord::class, AsLiveComponent::class]),
                     '{{ template }}' => $template,
                 ]),
-                mb_rtrim($this->templatesDirectory, '/') . "/{$template}" => $this->renderStub(__DIR__ . '/PageTemplate.stub', []),
+                mb_rtrim($this->templatesDirectory, '/') . "/{$template}" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/PageTemplate.stub', []),
             ], $isForced);
         } elseif ($type === self::MANAGE_RELATED) {
             if (($relationship === null) || ($titleAttribute === null)) {
@@ -244,7 +244,7 @@ class MakePageCommand extends AbstractMaker
             ['replacements' => $related, 'uses' => $uses, 'notes' => $notes] = $this->getRelationshipReplacements($recordClass, $mapping, $relationship, $titleAttribute, $this->isAttach(false, false, $io, $mapping, $relationship), false);
 
             $this->writeFiles($generator, [
-                "{$directory}/{$name}.php" => $this->renderStub(__DIR__ . '/ResourceManageRelatedRecordsPage.stub', [
+                "{$directory}/{$name}.php" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/ResourceManageRelatedRecordsPage.stub', [
                     ...$replacements,
                     ...$related,
                     '{{ uses }}' => $this->renderUses([$resource, ManageRelatedRecords::class, AsLiveComponent::class, ...$uses]),
@@ -260,7 +260,7 @@ class MakePageCommand extends AbstractMaker
                 : ['ResourceEditRecordPage', [EditRecord::class, DeleteAction::class]];
 
             $this->writeFiles($generator, [
-                "{$directory}/{$name}.php" => $this->renderStub(__DIR__ . "/{$stub}.stub", [
+                "{$directory}/{$name}.php" => $this->renderStub(dirname(__DIR__, 2) . "/stubs/{$stub}.stub", [
                     ...$replacements,
                     '{{ uses }}' => $this->renderUses([$resource, AsLiveComponent::class, ...$uses]),
                 ]),

@@ -35,7 +35,7 @@ owns:
 | `FakerProvider` and its registration | [`packageRegistered()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) + [`FakerProvider.php`](../../../vendor/filament/forms/src/FakerProvider.php) | blocked | the MarkdownEditor and RichEditor fakers | [detail](#the-faker-provider-returns-the-markdown-and-rich-content-fakers) |
 | [`make:sylament-field`, registered behind `hasKernelBundle()`](../../../packages/forms/src/SylamentFormsBundle.php) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) — `hasCommands([MakeFieldCommand])` | done | — | [makers.md](makers.md) |
 | `MakeFormCommand`, `MakeLivewireFormCommand`, `MakeRichContentCustomBlockCommand` | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php), [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | todo | — | [detail](#the-remaining-make-commands-are-not-ported) |
-| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it) |
+| The `stubs/` publishing into the app's `stubs/filament/` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | skipped | — | [diverges](../support/makers.md#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 | [Translations (`hasTranslations`)](../../../packages/forms/translations) | [`configurePackage()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | done | — | [diverges](#the-catalogue-holds-the-keys-forms-code-reads) |
 | `Livewire::component('table-select', …)` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | blocked | the TableSelect field | [detail](#the-table-select-registration-waits-on-the-tableselect-field) |
 | `Testable::mixin(new TestsForms)` / `TestsFormComponentActions` | [`packageBooted()`](../../../vendor/filament/forms/src/FormsServiceProvider.php) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
@@ -45,7 +45,7 @@ owns:
 ### The remaining `Make*` commands are not ported
 
 `MakeFormCommand` and `MakeLivewireFormCommand` generate a form class and a Livewire form component, and `MakeRichContentCustomBlockCommand` a rich-content block, each from Filament's [`stubs/`](../../../vendor/filament/forms/stubs), which `packageBooted()` also publishes into the app's `stubs/filament/`.
-Only [`make:sylament-field`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-beside-its-maker-and-an-application-cannot-replace-it); the rest are Unported rows of [the README](README.md#unported).
+Only [`make:sylament-field`](makers.md) is ported, and the app-level stub override is [skipped project-wide](../support/makers.md#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it); the rest are Unported rows of [the README](README.md#unported).
 
 ### The Faker provider returns the markdown and rich content fakers
 

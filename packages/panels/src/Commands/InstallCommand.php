@@ -115,7 +115,7 @@ class InstallCommand extends Command
         $isDefault = $this->isDefaultPanel($id);
         $components = $isDefault ? '' : $studly;
 
-        $this->writeFile($io, $relativePath, strtr($this->read(__DIR__ . '/PanelProvider.stub'), [
+        $this->writeFile($io, $relativePath, strtr($this->read(dirname(__DIR__, 2) . '/stubs/PanelProvider.stub'), [
             '{{ namespace }}' => 'App\\Panels',
             '{{ class }}' => $class,
             '{{ id }}' => $id,

@@ -4,8 +4,6 @@ ports:
   - vendor/filament/forms/src/Commands/MakeFieldCommand.php
   - vendor/filament/forms/src/Commands/FileGenerators/FieldClassGenerator.php
 owns:
-  - packages/forms/src/Commands/Field.stub
-  - packages/forms/src/Commands/FieldTemplate.stub
   - packages/forms/src/Commands/MakeFieldCommand.php
 ---
 # The field maker (forms)

@@ -4,8 +4,6 @@ ports:
   - vendor/filament/tables/src/Commands/MakeColumnCommand.php
   - vendor/filament/tables/src/Commands/FileGenerators/ColumnClassGenerator.php
 owns:
-  - packages/tables/src/Commands/Column.stub
-  - packages/tables/src/Commands/ColumnTemplate.stub
   - packages/tables/src/Commands/MakeColumnCommand.php
 ---
 # The column maker (tables)

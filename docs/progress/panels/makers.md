@@ -18,21 +18,11 @@ owns:
   - packages/panels/src/Commands/MakeRelationManagerCommand.php
   - packages/panels/src/Commands/MakeResourceCommand.php
   - packages/panels/src/Commands/MakeThemeCommand.php
-  - packages/panels/src/Commands/Page.stub
-  - packages/panels/src/Commands/PageTemplate.stub
-  - packages/panels/src/Commands/RelationManager.stub
-  - packages/panels/src/Commands/Resource.stub
-  - packages/panels/src/Commands/ResourceCreateRecordPage.stub
-  - packages/panels/src/Commands/ResourceEditRecordPage.stub
-  - packages/panels/src/Commands/ResourceListRecordsPage.stub
-  - packages/panels/src/Commands/ResourceManageRelatedRecordsPage.stub
-  - packages/panels/src/Commands/ResourcePage.stub
-  - packages/panels/src/Commands/ThemeCss.stub
 ---
 # The panel makers (panels)
 
 `make:sylament-panel`, `make:sylament-resource`, `make:sylament-page`, `make:sylament-relation-manager` and `make:sylament-theme` are the counterparts of Filament's `make:filament-*` commands, written as [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) makers (`AbstractMaker`) and registered only in a kernel that runs MakerBundle.
-Each is `@internal`, with its `Concerns/` and `FileGenerators/` classes and its `.stub` skeletons, and keeps Filament's class name and option names; the commands' names, arguments and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), as `sylament:install`'s are.
+Each is `@internal`, with its `Concerns/` and `FileGenerators/` classes and its skeletons in `stubs/`, and keeps Filament's class name and option names; the commands' names, arguments and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), as `sylament:install`'s are.
 What the makers share with the component makers of forms, tables and schemas, the file writer and the guard, is in [support's makers.md](../support/makers.md).
 
 ## Surface

@@ -104,7 +104,7 @@ class MakeRelationManagerCommand extends AbstractMaker
         ['replacements' => $replacements, 'uses' => $uses, 'notes' => $notes] = $this->getRelationshipReplacements($recordClass, $mapping, $relationship, $titleAttribute, $isAttach, (bool) $input->getOption('generate'));
 
         $this->writeFiles($generator, [
-            "{$directory}/{$class}.php" => $this->renderStub(__DIR__ . '/RelationManager.stub', [
+            "{$directory}/{$class}.php" => $this->renderStub(dirname(__DIR__, 2) . '/stubs/RelationManager.stub', [
                 ...$replacements,
                 '{{ namespace }}' => $namespace,
                 '{{ uses }}' => $this->renderUses([AsLiveComponent::class, RelationManager::class, ...$uses]),

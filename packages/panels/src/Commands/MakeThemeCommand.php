@@ -89,7 +89,7 @@ class MakeThemeCommand extends AbstractMaker
         $directory = dirname($absoluteSourcePath);
 
         $this->writeFiles($generator, [
-            $absoluteSourcePath => $this->renderStub(__DIR__ . '/ThemeCss.stub', [
+            $absoluteSourcePath => $this->renderStub(dirname(__DIR__, 2) . '/stubs/ThemeCss.stub', [
                 '{{ source_entry }}' => $this->getRelativePath(mb_rtrim($supportPath, '/') . '/assets/src/styles/index.css', $directory),
                 '{{ classes }}' => $this->getRelativePath("{$project}/src", $directory),
                 '{{ templates }}' => $this->getRelativePath(mb_rtrim($this->templatesDirectory, '/'), $directory),

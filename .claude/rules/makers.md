@@ -1,6 +1,7 @@
 ---
 paths:
   - "packages/*/src/Commands/**"
+  - "packages/*/stubs/**"
 description: How a maker keeps its runs apart, what its stubs may call and how it refuses an unported option.
 ---
 # Maker rules

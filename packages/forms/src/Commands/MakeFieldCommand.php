@@ -38,12 +38,12 @@ class MakeFieldCommand extends MakeViewComponentCommand
 
     protected function getClassStubPath(): string
     {
-        return __DIR__ . '/Field.stub';
+        return dirname(__DIR__, 2) . '/stubs/Field.stub';
     }
 
     protected function getTemplateStubPath(): string
     {
-        return __DIR__ . '/FieldTemplate.stub';
+        return dirname(__DIR__, 2) . '/stubs/FieldTemplate.stub';
     }
 
     protected function getNextSteps(string $class, string $template): array

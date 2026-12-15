@@ -9,6 +9,7 @@ A component's status is its row in the port trail; what to build next is decided
 | Path | Holds |
 | --- | --- |
 | `packages/<pkg>/src/` | `Sylament\<Pkg>\` (PSR-4) |
+| `packages/<pkg>/stubs/` | the maker skeletons (`*.stub`), as in Filament |
 | `packages/<pkg>/templates/` | Twig: `components/` are `<twig:>` tags, `partials/` are rendered from PHP |
 | `packages/<pkg>/assets/` | pnpm workspace `@sylament/<pkg>`; `dist/` is committed |
 | `packages/<pkg>/translations/` | its catalogues: `<domain>+intl-icu.en.yaml` under Filament's keys |

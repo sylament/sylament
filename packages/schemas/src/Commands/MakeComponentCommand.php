@@ -38,12 +38,12 @@ class MakeComponentCommand extends MakeViewComponentCommand
 
     protected function getClassStubPath(): string
     {
-        return __DIR__ . '/Component.stub';
+        return dirname(__DIR__, 2) . '/stubs/Component.stub';
     }
 
     protected function getTemplateStubPath(): string
     {
-        return __DIR__ . '/ComponentTemplate.stub';
+        return dirname(__DIR__, 2) . '/stubs/ComponentTemplate.stub';
     }
 
     protected function getNextSteps(string $class, string $template): array

@@ -7,7 +7,6 @@ namespace Sylament\Website\Example;
 use Closure;
 use LogicException;
 use Sylament\Actions\Action;
-use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
@@ -18,16 +17,12 @@ use Sylament\Website\CompileError;
 use Sylament\Website\Database\FixtureDatabase;
 use Sylament\Website\Panel\DocsPanelProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\Icons\Exception\IconNotFoundException;
-use Symfony\UX\LiveComponent\LiveComponentHydrator;
-use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
-use Symfony\UX\LiveComponent\Test\TestLiveComponent;
-use Symfony\UX\TwigComponent\ComponentFactory;
+use Symfony\UX\TwigComponent\ComponentRendererInterface;
 use Throwable;
 use Twig\Environment;
 
@@ -41,12 +36,7 @@ final readonly class ExampleRenderer
      */
     public function __construct(
         private Environment $twig,
-        #[Autowire(service: 'ux.twig_component.component_factory')]
-        private ComponentFactory $componentFactory,
-        #[Autowire(service: 'ux.live_component.component_hydrator')]
-        private LiveComponentHydrator $hydrator,
-        #[Autowire(service: 'ux.live_component.metadata_factory')]
-        private LiveComponentMetadataFactory $metadataFactory,
+        private ComponentRendererInterface $componentRenderer,
         private UrlGeneratorInterface $router,
         #[AutowireServiceClosure('test.client')]
         private Closure $client,
@@ -74,11 +64,11 @@ final readonly class ExampleRenderer
 
         try {
             $html = match ($example->kind) {
-                ExampleKind::Schema => $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? ''])->render()->toString(),
+                ExampleKind::Schema => $this->renderLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key, 'submit' => $submit, 'record' => $record ?? '']),
                 ExampleKind::Resource => $page === null
-                    ? $this->createLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])->render()->toString()
+                    ? $this->renderLiveComponent('Docs:SchemaExample', $example, $key, ['key' => $key])
                     : $this->renderResourcePage($example, $page),
-                ExampleKind::Table => $this->createLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'relationship' => $relationship ?? '', 'tableHostId' => $key])->render()->toString(),
+                ExampleKind::Table => $this->renderLiveComponent('Docs:TableExample', $example, $key, ['record' => $record ?? '', 'relationship' => $relationship ?? '', 'tableHostId' => $key]),
                 ExampleKind::Action => $this->renderAction($example, $key),
                 ExampleKind::Page => $this->renderPage($example),
                 ExampleKind::Twig => '<div class="sy-docs-row">' . $this->twig->createTemplate($this->stringValue($example), $example->name)->render() . '</div>',
@@ -138,7 +128,7 @@ final readonly class ExampleRenderer
             throw new LogicException(sprintf('The action example %s returns no action.', $example->name));
         }
 
-        return $this->createLiveComponent('Docs:ActionExample', $example, $key)->render()->toString();
+        return $this->renderLiveComponent('Docs:ActionExample', $example, $key);
     }
 
     private function renderPage(Example $example): string
@@ -215,25 +205,19 @@ final readonly class ExampleRenderer
     }
 
     /**
-     * Mounts the host on the example by its name, with the live root's id set, since the
-     * tester's placeholder id is the same for every root, and the actions and schemas host ids
-     * every docs host has.
+     * Mounts the host on the example by its name, with the live root's id set and the actions and schemas host
+     * ids every docs host has.
      *
      * @param array<string, mixed> $props further live props of the host
      */
-    private function createLiveComponent(string $name, Example $example, string $key, array $props = []): Testable
+    private function renderLiveComponent(string $name, Example $example, string $key, array $props = []): string
     {
-        $client = $this->newClient();
-
-        return new Testable(new TestLiveComponent(
-            $this->componentFactory->metadataFor($name),
-            ['example' => $example->name, 'attributes' => ['id' => $key], 'actionsHostId' => $key, 'schemasHostId' => $key, ...$props],
-            $this->componentFactory,
-            $client,
-            $this->hydrator,
-            $this->metadataFactory,
-            $this->router,
-        ), $client);
+        try {
+            return $this->componentRenderer->createAndRender($name, ['example' => $example->name, 'attributes' => ['id' => $key], 'actionsHostId' => $key, 'schemasHostId' => $key, ...$props]);
+        } finally {
+            // The render ran in this process, where no request's end closes the database it opened.
+            $this->fixtureDatabase->reset();
+        }
     }
 
     /**

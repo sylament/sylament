@@ -54,12 +54,12 @@ Without it, "audited, nothing left to add" and "nobody has looked" are the same 
 Each divergence is a `###` heading phrased as a statement, never a bullet, so a row can link it by anchor and `grep '^### '` lists every decision in the tree.
 A divergence lives in the file of the code it constrains, not the file that discovered it; otherwise knowing the rule depends on having read an unrelated file.
 
-## Faithful-but-subtle behaviour goes under Semantics
+## Faithful-but-subtle behavior goes under Semantics
 
 `## Details` is deleted when its row is done, and `## Divergences` is for deviations.
-Behaviour that is a faithful port yet easy to misread has neither home, so it goes under `## Semantics`, in the same shape as Divergences.
+Behavior that is a faithful port yet easy to misread has neither home, so it goes under `## Semantics`, in the same shape as Divergences.
 The bar is narrow, or the section becomes restated code.
-Both must hold: a reader re-deriving the behaviour from the source would plausibly get it wrong, and the note stays true once the row is done.
+Both must hold: a reader re-deriving the behavior from the source would plausibly get it wrong, and the note stays true once the row is done.
 "What the method does" is not a note; "why the obvious reading of it is wrong" is.
 
 ## Cells hold links

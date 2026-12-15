@@ -1,6 +1,6 @@
 #!/bin/sh
 # Turns a generated Sylli image into a page-ready one. Usage: prepare-pose.sh <generated.png> <out.png>
-# 1. Shifts the dungarees' purple to Plum: only pixels in the generator's magenta-purple hue range are turned, so the fur, the wood and the pencil's eraser keep their colour.
+# 1. Shifts the dungarees' purple to Plum: only pixels in the generator's magenta-purple hue range are turned, so the fur, the wood and the pencil's eraser keep their color.
 # 2. Finds her among the ink (everything that is not white). The generator draws a black line round its own white border, about as thick as her outline
 #    but never filled, and it can run straight through a prop that sticks out (the nail). So thickness decides, not position:
 #    her body is what survives an opening wide enough to erase that line; ink beside the body is hers when it touches it (the tips of her fur),

@@ -12,7 +12,7 @@ A subagent's first request does not read its parent's prompt cache. In practice,
 
 These facts were verified with live probes on Claude Code 2.1.291, the Bash and hook facts on 2.1.293, and the Bash output limit on 2.1.325. Each probe was a `claude -p` session in a scratch git repository, and every load was attributed through the `attachment` entries of the session transcripts.
 
-**`@path` imports** in `CLAUDE.md` are expanded at launch. They organise a file but save nothing.
+**`@path` imports** in `CLAUDE.md` are expanded at launch. They organize a file but save nothing.
 
 **`.claude/rules/**/*.md`** is discovered recursively.
 - A rule without `paths:` frontmatter loads at launch, like `CLAUDE.md`.
@@ -75,11 +75,11 @@ Not probed: the Workflow `agent()` option list and "an agent cannot be started i
 - Each of those is a silent off-switch, and everything else in this design is specific to Claude Code anyway.
 - Should another tool ever join, the documented interop is cheap: make `AGENTS.md` the real file and leave a `CLAUDE.md` containing only `@AGENTS.md`.
 
-**Rules as real files in `.claude/rules/`.** That is the only directory Claude Code reads rules from. A symlinked directory works when its target sits inside the working directory. A target outside it is treated as an external import, and only its unscoped rules load. Keeping the files there also leaves the `docs/` tree free to be reorganised without switching the rules off.
+**Rules as real files in `.claude/rules/`.** That is the only directory Claude Code reads rules from. A symlinked directory works when its target sits inside the working directory. A target outside it is treated as an external import, and only its unscoped rules load. Keeping the files there also leaves the `docs/` tree free to be reorganized without switching the rules off.
 
 **A rule splits by paths, or by the step that reads a part.** A split by paths is the one that saves context, since a file outside the narrower set loads fewer lines. A rule that nears the hook's 9,900 characters with no narrower set of files has a second seam: a part that one step of a skill reads on its own. The public docs' homes are read at the `docs-section` skill's step 2, when a name is placed, and the rest of the writing rule at steps 1, 3 and 4, when the owed names are listed and the prose is written and checked, so `public-docs-homes.md` holds them under the same paths, and step 2 reads one file whole. A split by size alone cuts where the bytes run out, so an agent needs both halves to apply either.
 
-**A rule, then one clause of why.** A bare rule gets applied literally and misapplied at its edges, while the clause lets a reader generalise. The backstory matters only when changing a rule, so it lives here or in the port trail.
+**A rule, then one clause of why.** A bare rule gets applied literally and misapplied at its edges, while the clause lets a reader generalize. The backstory matters only when changing a rule, so it lives here or in the port trail.
 
 **No history in instruction files.** Milestone tags, dates, hashes and inventories of what shipped cannot be acted on and bury the rules. Git and `docs/progress/` hold them.
 

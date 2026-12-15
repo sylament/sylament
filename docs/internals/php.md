@@ -11,14 +11,14 @@ Almost every configurable value in the API is either a literal or a closure, as 
 `Sylament\Support\Evaluation\Invoker::call()` reflects the callable and fills each parameter from the first source that answers:
 
 1. `$namedInjections`, by parameter name.
-2. `$typedInjections`, by class-string. A `self` or `parent` hint is normalised against the declaring class.
+2. `$typedInjections`, by class-string. A `self` or `parent` hint is normalized against the declaring class.
 3. The resolver callback, which returns a `ClosureParameter` or `null` to pass.
 4. The container, only when `has()` knows the type.
 5. A refusal, when the type is the id of a private alias of a service or of a private service the container builds, never of a `Component` subclass, an entity, an enum or a class nothing uses: a `LogicException` naming the constructor route, whether the parameter is required, nullable or defaulted ([component.md](../progress/support/component.md#closure-resolution-lives-in-a-service)).
 6. The declared default.
 7. `null`, when the parameter is optional or nullable.
 
-Otherwise it throws. A `Closure` given as a named or typed injection *value* is called with no arguments and its result is injected, which is Laravel's `value()` behaviour.
+Otherwise it throws. A `Closure` given as a named or typed injection *value* is called with no arguments and its result is injected, which is Laravel's `value()` behavior.
 
 A variadic parameter still takes an explicit named, typed or resolver injection. When none applies it is skipped, leaving `...$x = []`, instead of being filled from the container, a default or `null`. Filament passes a spurious `null` there.
 
@@ -208,7 +208,7 @@ Three refinements bound it:
 
 - Where a valid value or a legitimate setup produces the shape, the port makes it work instead of refusing it: it styles a valid size, and merges the results of resources that share a label.
 - A throw that depends on record data is allowed only where the silent alternative is a wrong result, such as wrong figures or a wrong selection; a control that would merely be dead gets a check on its configuration alone.
-- A base-class setting that a broad `configureUsing()` legitimately spreads onto members that cannot honour it is never refused, because the global call is right for the members that can.
+- A base-class setting that a broad `configureUsing()` legitimately spreads onto members that cannot honor it is never refused, because the global call is right for the members that can.
 
 The makers apply the same line to console options: an unported option is refused, never accepted and ignored (`.claude/rules/makers.md`).
 
@@ -248,7 +248,7 @@ In the root suite the second manager's connection reaches the same database as t
 ## No inline PHPStan ignores
 
 PHPStan runs at level max over every `src/`, with `trait.unused` as the only global ignore, and `reportUnmatchedIgnoredErrors` is on (its default), so a stale ignore fails the run.
-It analyses for the whole PHP range `composer.json` allows (`phpVersion` from 8.5 to 8.6), because PHPStan otherwise takes the version of the PHP running it, and a run on a newer local PHP would then check different code than CI's; a new PHP minor the constraint admits raises the range's `max`.
+It analyzes for the whole PHP range `composer.json` allows (`phpVersion` from 8.5 to 8.6), because PHPStan otherwise takes the version of the PHP running it, and a run on a newer local PHP would then check different code than CI's; a new PHP minor the constraint admits raises the range's `max`.
 PHP-CS-Fixer may run on a PHP newer than the newest it supports (`setUnsupportedPhpVersionAllowed()`), because the code it reads keeps to the syntax of the constraint's floor, which it does support, and CI runs it on that floor.
 The suite itself also runs on the newest minor the constraint admits (the `php` job's 8.6 leg, a gate like the rest), because what a new runtime changes shows only when code runs.
 It also turns on the optional checks that level max leaves off where the code already meets them (benevolent unions, `@var` tags against native types, dynamic properties and the rest `phpstan.neon.dist` lists), and leaves off the ones that fight a deliberate choice: callable signatures, which the closure-typing convention forbids; uninitialized properties, which every `#[Required]` setter would trip; too-wide return types, which Filament's signatures are on purpose; `#[Override]` attributes, which neither Filament nor Symfony writes, and which Rector's PHP 8.5 set would add to overridden properties, so `rector.php` skips that rule; and possibly missing array offsets, which flag hundreds of reads that are not bugs.
@@ -263,4 +263,4 @@ A comment stays only when it states something the code cannot. Type-carrying PHP
 
 Even these yield to the port trail. Once a trail file explains a swallow, the comment is a duplicate, as happened to `StaticInstancePass`'s `catch (Throwable)`.
 
-Provenance is no defence: a comment that Filament or Laravel also carries is judged on the same terms, because comment style is idiom, translated like Blade → Twig, not API. When removing a comment, never delete reasoning that has no home in the trail; write it there first.
+Provenance is no defense: a comment that Filament or Laravel also carries is judged on the same terms, because comment style is idiom, translated like Blade → Twig, not API. When removing a comment, never delete reasoning that has no home in the trail; write it there first.

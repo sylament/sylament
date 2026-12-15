@@ -21,7 +21,7 @@ This folder holds her sources. A page-ready image made from them is committed wh
 - She belongs on the website (the coming-soon page, error pages, empty states), on the repository's README banner and social preview, and on talks and stickers.
 - The banner and the social preview (`brand/png/sylament-banner-light.png`, `brand/png/sylament-banner-dark.png`, `brand/png/sylament-social-preview.png`) show the master's left figure from the belt up. It is the one place she is cut, and only because the card's edge and the picture's edge hide the cut.
 - She never appears on a docs page, never inside the panel, which is the users' own application, and never in place of the logo, the favicon or the avatar.
-- Keep her whole: never recolour, stretch or redraw her, never crop through her face, and keep her white rim, which is what holds her on a dark ground.
+- Keep her whole: never recolor, stretch or redraw her, never crop through her face, and keep her white rim, which is what holds her on a dark ground.
 - Her head reads down to 64 px. The coming-soon sign needs about 300 px of width for its words to read.
 - The sign's words are part of the coming-soon pose, so give that image an alt text that says them: "Sylli the beaver nailing up a wooden sign that reads Coming soon".
 
@@ -38,9 +38,9 @@ She never wears a hard hat or a hi-vis vest, and nothing on her is lime or orang
 3. Describe the pose between the two fixed parts of this prompt:
 
     ```text
-    Use the attached character sheet as the exact reference for this character and this drawing style: the same face, proportions, colours, outfit and outline, with the pencil behind her ear as on the sheet. Draw her once, <the view, what she is doing, her expression>.
+    Use the attached character sheet as the exact reference for this character and this drawing style: the same face, proportions, colors, outfit and outline, with the pencil behind her ear as on the sheet. Draw her once, <the view, what she is doing, her expression>.
 
-    Plain white background, a plain white border around the whole drawing with a clear margin on every side, flat colour fills, no gradients, no texture, no ground shadow. No text, letters, numbers or logo anywhere.
+    Plain white background, a plain white border around the whole drawing with a clear margin on every side, flat color fills, no gradients, no texture, no ground shadow. No text, letters, numbers or logo anywhere.
     ```
 
 4. Check the result against the master: the same face, eyelashes, tuft and outfit, a thumb and three fingers on each hand, two front teeth, no hard hat, no stray lettering. Check any words letter by letter.

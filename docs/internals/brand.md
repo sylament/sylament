@@ -1,8 +1,8 @@
 # The brand
 
-Why the logo, the colours, the typefaces, the website's look and the mascot are what they are, and what was tried and turned down. A later design, such as the landing page, a new pose or a redraw, can then start from the reasons instead of reopening them.
+Why the logo, the colors, the typefaces, the website's look and the mascot are what they are, and what was tried and turned down. A later design, such as the landing page, a new pose or a redraw, can then start from the reasons instead of reopening them.
 The files are in `brand/`: the logo in `svg/`, `png/` and `favicon/`, and Sylli in `mascot/`, whose `README.md` holds the rules for using her and the recipe for a new pose.
-How the website takes the brand is in [website.md](website.md#why-the-look-is-tokens-variables-and-a-few-rules); why the panel's default primary colour is Plum is in the trail ([color.md](../progress/support/color.md#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26)).
+How the website takes the brand is in [website.md](website.md#why-the-look-is-tokens-variables-and-a-few-rules); why the panel's default primary color is Plum is in the trail ([color.md](../progress/support/color.md#plum-is-a-palette-of-sylaments-own-listed-beside-filaments-26)).
 
 ## What the brand has to say
 
@@ -21,16 +21,16 @@ The logo stays as drawn: there is no designer, so the drawn files are the final 
 The wordmark is "Sylament" with a capital S, because a lowercase "sylament" echoes Symfony's lowercase "symfony".
 It is set in Quicksand Bold (OFL 1.1), whose rounded stroke endings stay friendly down to a favicon.
 The y's vertical stem continues down into a tail that runs back under the S as an underline with a round end.
-The tail leaves the stem at the stem's width (120 font units) and thins through its curve to 110, the thickness of Quicksand's own hook, and it takes the letters' colour, since an accent colour on it was tried and dropped.
+The tail leaves the stem at the stem's width (120 font units) and thins through its curve to 110, the thickness of Quicksand's own hook, and it takes the letters' color, since an accent color on it was tried and dropped.
 The symbol is "Sy" with the same tail.
 The icon is the white symbol on a Plum rounded square whose corner is 22.5% of the side (116 of 512), the app-icon proportion; the corner belongs to the icon only.
 The avatar is the same square without a corner, because GitHub, Slack and X round avatars themselves.
-Black in every file is `#18181b`, the panel's near-black text, never `#000`, and every file names its colour.
+Black in every file is `#18181b`, the panel's near-black text, never `#000`, and every file names its color.
 
 The code SVGs (`brand/svg/*-currentcolor.svg`) use top-down coordinates and `fill="currentColor"`, with one path per letter: `.sy-logo-s`, `.sy-logo-y`, `.sy-logo-tail`, and a `.sy-logo-lament` group of `.sy-logo-l`, `-a`, `-m`, `-e`, `-n` and `-t`.
-The tail is drawn under the y, whose stem ends just below the baseline, so one colour shows no seam and two colours meet there.
-Each code file has a centre line with `pathLength="1"` (`#sy-wordmark-tail-line`, `#sy-symbol-tail-line`, distinct so both can be inlined on one page): stroke it in a mask and run `stroke-dashoffset` from 1 to 0 to draw the tail in, on the path itself, since `pathLength` does not reach through a `<use>`.
-The static colour SVGs merge the y and its tail into one outline, because two touching shapes of one colour show an anti-aliasing seam at large sizes.
+The tail is drawn under the y, whose stem ends just below the baseline, so one color shows no seam and two colors meet there.
+Each code file has a center line with `pathLength="1"` (`#sy-wordmark-tail-line`, `#sy-symbol-tail-line`, distinct so both can be inlined on one page): stroke it in a mask and run `stroke-dashoffset` from 1 to 0 to draw the tail in, on the path itself, since `pathLength` does not reach through a `<use>`.
+The static color SVGs merge the y and its tail into one outline, because two touching shapes of one color show an anti-aliasing seam at large sizes.
 
 A redraw has to match Quicksand Bold's geometry.
 The em is 1000 units and the stems are 120.
@@ -51,8 +51,8 @@ Turned down:
 
 ## Why Plum
 
-The brand colour is Plum, an eleven-step OKLCH scale of Sylament's own (`Color::Plum`), whose 600, `#8e42a5`, is the brand shade.
-It had to work as the panel's default primary colour, and the panel's filled button keeps white text only when white reaches 4.5:1 on both its 600 background and its 500 hover; otherwise `ButtonComponentColorMap` falls back to a pale 400 with dark text, as it does for Filament's amber.
+The brand color is Plum, an eleven-step OKLCH scale of Sylament's own (`Color::Plum`), whose 600, `#8e42a5`, is the brand shade.
+It had to work as the panel's default primary color, and the panel's filled button keeps white text only when white reaches 4.5:1 on both its 600 background and its 500 hover; otherwise `ButtonComponentColorMap` falls back to a pale 400 with dark text, as it does for Filament's amber.
 Plum keeps white on 600 at 6.07:1 in both modes, and its badge (600 text on 50) and its links (600 at 5.83:1, and 300 at 5.47:1 in dark mode) pass as well.
 Blue-greens read brighter, so their scales would have to sit darker to carry white text.
 
@@ -67,7 +67,7 @@ Turned down:
 Headings are Rubik ExtraBold, body text is Inter, the panel's own font, and code is JetBrains Mono.
 Quicksand is the logo's face only and sets no heading.
 Luckiest Guy is never page text: it is only the template for lettering painted into Sylli's images.
-Luckiest Guy is under the Apache 2.0 licence, and Rubik, Inter, JetBrains Mono and Quicksand under the OFL 1.1.
+Luckiest Guy is under the Apache 2.0 license, and Rubik, Inter, JetBrains Mono and Quicksand under the OFL 1.1.
 
 Turned down:
 - Manrope, Sora and Instrument Sans, which have no rounded endings;
@@ -86,11 +86,11 @@ What they share is thick dark outlines, flat bright fills and a page that lets t
 
 - **Accent:** yellow `#fed835` beside Plum, as a fill only and always under ink text.
   Its hue, 95°, sits 25° from FrankenPHP's lime and 27° from Beaver Builder's amber, the closest call of the accents tried, and it was kept after a side-by-side with both.
-  Sylli's pencil keeps its own `#f0c11e`, so there are two yellows, because one would mean recolouring her.
+  Sylli's pencil keeps its own `#f0c11e`, so there are two yellows, because one would mean recoloring her.
 - **Cartoon level:** 3 px outlines; hard offset shadows with no blur, 3 to 10 px; her bite marks cut into one card or section edge, as a signature and never a pattern; a yellow block behind a headline's key words; badges as tilted pills.
 - **Layout:** asymmetric; on the coming-soon page she stands left and her sign is nailed onto the edge of the text card.
 - **Light:** a Plum 100 ground on the coming-soon page and the landing hero, a Plum 100 header band on the docs, ink outlines and ink shadows, and a Plum 600 primary button with white text.
-- **Dark, "Night plum":** greys with a Plum cast (ground `#19151b`, header and sidebar `#231d25`, card `#2c242f`, chip `#433746`, hairline `#392e3c`, structural line `#513c58`, at OKLCH hue 318 and chroma 0.012 to 0.055), Plum 300 outlines, Plum 600 shadows, and a Plum 300 shadow under the Plum button.
+- **Dark, "Night plum":** grays with a Plum cast (ground `#19151b`, header and sidebar `#231d25`, card `#2c242f`, chip `#433746`, hairline `#392e3c`, structural line `#513c58`, at OKLCH hue 318 and chroma 0.012 to 0.055), Plum 300 outlines, Plum 600 shadows, and a Plum 300 shadow under the Plum button.
   There are no white lines: only Sylli keeps her white rim.
 
 Measured contrast of the look: white on Plum 600 6.05:1; ink on yellow 12.7:1; body text (zinc 300) on the dark ground 12.2:1; muted text (zinc 400) on a dark card 5.85:1; the Plum 300 outline on the dark ground 9.0:1.
@@ -139,7 +139,7 @@ Turned down as her name: Hazel (Helm's hedgehog mascot), Damsel (it means helple
 The README banner and the GitHub social preview (`brand/png/sylament-banner-light.png`, `sylament-banner-dark.png` and `sylament-social-preview.png`) are one composition.
 Sylli stands left facing the text, then comes the drawn wordmark with the tagline "Admin panels for Symfony, in plain PHP." under it in Rubik ExtraBold, its last line on the yellow block.
 The banner is one sticker card on the site's ground (Plum 100, or Night plum in dark) with the outline, the hard shadow and two bites in the top edge, her head rising over that edge; the social preview is the same arrangement on a full ground, with the tagline on three lines.
-Her image is the master sheet's left figure cut at the belt, the one place she is cut; generating that pose from the belt up, which the rule against cropping her would ask for, was turned down in favour of the cut.
+Her image is the master sheet's left figure cut at the belt, the one place she is cut; generating that pose from the belt up, which the rule against cropping her would ask for, was turned down in favor of the cut.
 The banners are 2560 × 800 PNG files, transparent outside the card: lossless WebP would hold the same pixels in about 40% less, but it needed a folder of its own, and lossy WebP blurs her line.
 The social preview is 1280 × 640, the size GitHub recommends, opaque and under GitHub's 1 MB limit, since a link card shows it at 600 px or less, so a 2x file buys nothing.
 GitHub shows the README column 838 px wide on a 1440 px desktop and 309 px on a 390 px phone, so the banner's drawn parts are larger than the site's (outline 4, shadow 12, corner 32 in a 1280-wide design) and its headline is 52 px (62 in the social preview).

@@ -91,7 +91,7 @@ no rename to record because the Laravel side is simply absent.
 | `config()` | bundle configuration and injected parameters |
 
 The table is not exhaustive, and an unmapped case is a decision waiting to be
-made rather than a licence to reach for the Laravel shape. Validation was the
+made rather than a license to reach for the Laravel shape. Validation was the
 open one, and it is settled: Filament emits Laravel rule strings, which have
 no Symfony analogue, so
 [`rule()` and `rules()` became `constraint()` and `constraints()` over Symfony `Constraint` objects](../progress/forms/can-be-validated.md#rule-and-rules-become-constraint-and-constraints-over-symfony-constraint-objects).
@@ -101,7 +101,7 @@ no Symfony analogue, so
 Symfony's ecosystem is a reason to choose Symfony, so Sylament uses it rather
 than routing around it: `symfony/ux-icons` renders icons,
 `symfony/ux-twig-component` renders components, `symfony/stimulus-bundle` wires
-behaviour. When something we need already exists there, adopting it is the
+behavior. When something we need already exists there, adopting it is the
 default and building our own is the case that has to be argued.
 
 ### Four rungs, not two

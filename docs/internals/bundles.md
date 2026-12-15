@@ -1,6 +1,6 @@
 # Bundles
 
-How a Sylament bundle class is put together, and why the wiring rules in `.claude/rules/bundles.md` and `.claude/rules/colors.md` are shaped the way they are. Component behaviour (how `make()` resolves, the static-instance pattern, closure evaluation) is in `.claude/rules/php.md` and the port trail; this page covers only the container side.
+How a Sylament bundle class is put together, and why the wiring rules in `.claude/rules/bundles.md` and `.claude/rules/colors.md` are shaped the way they are. Component behavior (how `make()` resolves, the static-instance pattern, closure evaluation) is in `.claude/rules/php.md` and the port trail; this page covers only the container side.
 
 ## Why does every bundle prepend its assets unconditionally?
 
@@ -20,7 +20,7 @@ Settings the whole toolkit shares need one root, and `support` is the package wh
 
 The five nodes split into three kinds:
 
-- `colors` and `icons` are maps registered onto a manager with `->call('register', [$config])`: `ColorManager::register()` and `IconManager::register()`. `colors` is a `variablePrototype()`, because a value is either a colour string to generate a palette from or an explicit shade map; `icons` is a `scalarPrototype()`.
+- `colors` and `icons` are maps registered onto a manager with `->call('register', [$config])`: `ColorManager::register()` and `IconManager::register()`. `colors` is a `variablePrototype()`, because a value is either a color string to generate a palette from or an explicit shade map; `icons` is a `scalarPrototype()`.
 - `stylesheets` is a map keyed by package, then by id, of a path or `false`, handed to `ColorExtension` as a constructor argument, since `sylament_styles()` prints it; a `false` entry is unset while the node is processed, and any other non-string value or a numeric key fails the build. See `docs/progress/support/assets.md`.
 - `default_filesystem_disk` (default null) and `temporary_file_url_expiry_minutes` (integer, at least 1, default 30) are scalars passed straight into `FilesystemRegistry`'s constructor. See `docs/progress/support/filesystem-registry.md`.
 
@@ -38,7 +38,7 @@ The realistic claimant is our own: a concrete bundle named `SylamentBundle` deri
 
 ## Why `normalizeKeys(false)`?
 
-`ArrayNode::preNormalize()` rewrites any key that contains a dash and no underscore, unless the underscored form is already present. An icon alias such as `modal.close-button` would become `modal.close_button` and match nothing, with no error anywhere, and a stylesheet package such as `acme/studio-theme` would never meet the application's entry that replaces or drops its sheet. `SylamentSupportBundleTest` configures a dashed palette name, a dashed icon alias and a dashed stylesheet package and id, and finds each as written, and the palette under its underscored form nowhere. The colour node's reasoning is also in `docs/progress/support/color-manager.md`, section "The config node is a variable prototype with key normalisation off".
+`ArrayNode::preNormalize()` rewrites any key that contains a dash and no underscore, unless the underscored form is already present. An icon alias such as `modal.close-button` would become `modal.close_button` and match nothing, with no error anywhere, and a stylesheet package such as `acme/studio-theme` would never meet the application's entry that replaces or drops its sheet. `SylamentSupportBundleTest` configures a dashed palette name, a dashed icon alias and a dashed stylesheet package and id, and finds each as written, and the palette under its underscored form nowhere. The color node's reasoning is also in `docs/progress/support/color-manager.md`, section "The config node is a variable prototype with key normalization off".
 
 ## How do components reach the container?
 
@@ -83,6 +83,6 @@ Why app-wide defaults run from this hook and not from the kernel's `boot()` is i
 A class that extends an optional bundle's class, as each `make:sylament-*` maker extends MakerBundle's `AbstractMaker`, is registered in the bundle's `loadExtension()` only when `SylamentBundle::hasKernelBundle($container, MakerBundle::class)` finds that bundle among the values of `kernel.bundles`.
 Why the guard reads the kernel's bundles and not `ContainerBuilder::willBeAvailable()`, and why each maker gets a dotted id, are in [the guard's reasoning](../progress/support/support-bundle.md#a-class-that-extends-an-optional-bundles-class-is-registered-only-when-the-kernel-runs-that-bundle); which bundles guard it and what pins each guard are in [the guard table](dependencies.md#the-guarded-optionals-and-their-pins).
 
-## Why are colour policies public?
+## Why are color policies public?
 
 `ColorManager::resolveComponent()` fetches a policy with `$container->get($class)`, and a private service is unreachable that way. So every `Colors/Components/` glob carries `->public()`, which breaks the repository's private-by-default habit on purpose. Policies nest by directory, and each glob covers one level, so a package declares one glob per level its policies use: `support` three, `tables` two (its policies all nest), `notifications` two and `schemas` one. See `docs/progress/support/color-policies.md`, section "A policy is a public container service, resolved by class-string".

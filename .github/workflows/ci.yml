@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 # A newer push to a pull request cancels its older run; every push and tag run gets a group of
-# its own, so none is ever cancelled or replaced.
+# its own, so none is ever canceled or replaced.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 15
 
     # The floor runs every check; the newest minor the constraint admits runs only the suite, since
-    # PHPStan already analyses the whole range and the code keeps to the floor's syntax.
+    # PHPStan already analyzes the whole range and the code keeps to the floor's syntax.
     strategy:
       fail-fast: false
       matrix:

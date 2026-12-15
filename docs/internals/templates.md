@@ -42,7 +42,7 @@ The pre-lexer compiles a self-closing `<twig:X />` to `{{ component('X', {…}) 
 - a prop with a default is reset to the default whenever `__context` carries its name, and `__context` is the caller's context minus the attributes the tag passed, so an inherited same-named variable never wins over a default while an explicit `:name=` still does;
 - a prop without a default that is not in the context throws `Prop "<name>" should be defined.`
 
-So the leak is exactly a defaultless prop under the block form: it is silently filled from a same-named caller variable. Under the self-closing form the same prop throws. A prop holding the object a template cannot render without (a field wrapper's `field`, an action modal's `action`, a pagination's `paginator`) stays defaultless on purpose: a default would only move the failure to the template's first read of it, while the bare prop's throw names the prop the call forgot. And a nullable getter passed explicitly (`:color="component.getColor"`) replaces `color = 'primary'` with `null`, which renders uncoloured; the call site passes the default itself (`?? 'primary'`, `?? 'md'`).
+So the leak is exactly a defaultless prop under the block form: it is silently filled from a same-named caller variable. Under the self-closing form the same prop throws. A prop holding the object a template cannot render without (a field wrapper's `field`, an action modal's `action`, a pagination's `paginator`) stays defaultless on purpose: a default would only move the failure to the template's first read of it, while the bare prop's throw names the prop the call forgot. And a nullable getter passed explicitly (`:color="component.getColor"`) replaces `color = 'primary'` with `null`, which renders uncolored; the call site passes the default itself (`?? 'primary'`, `?? 'md'`).
 
 ## Why are bare attributes on a `<twig:>` tag strings?
 
@@ -69,7 +69,7 @@ Two shapes the bag cannot infer. An attribute guarded on truthiness needs `?: fa
 
 ## Why is `style` merged by hand in a component tag?
 
-`ComponentAttributes::defaults()` concatenates only `class`, `data-controller` and `data-action`; every other key, `style` included, is replaced by the caller's value. (It merges any key whose value implements `twig/html-extra`'s `MergeableInterface`, but `sy_styles()` returns a plain string, so that path never applies here.) A component emitting an inline colour palette through `defaults()` would have the whole palette wiped by any caller `style`, while `sy-color` stayed on the element, so nothing looks broken until the colour is wrong. Support's `Button`, `Badge`, `Link`, `IconButton` and `DropdownItem` merge it as `attributes.without('style').defaults({style: sy_styles(ours, attributes.all.style ?? null)})`, ours first so a caller's declaration still wins per property; `Modal` merges its `extraOverlayAttributes` style the same way, since both land on the dialog.
+`ComponentAttributes::defaults()` concatenates only `class`, `data-controller` and `data-action`; every other key, `style` included, is replaced by the caller's value. (It merges any key whose value implements `twig/html-extra`'s `MergeableInterface`, but `sy_styles()` returns a plain string, so that path never applies here.) A component emitting an inline color palette through `defaults()` would have the whole palette wiped by any caller `style`, while `sy-color` stayed on the element, so nothing looks broken until the color is wrong. Support's `Button`, `Badge`, `Link`, `IconButton` and `DropdownItem` merge it as `attributes.without('style').defaults({style: sy_styles(ours, attributes.all.style ?? null)})`, ours first so a caller's declaration still wins per property; `Modal` merges its `extraOverlayAttributes` style the same way, since both land on the dialog.
 
 ## Why are `twig/html-extra`'s helpers banned when the package is installed?
 
@@ -77,7 +77,7 @@ ux-twig-component requires `twig/html-extra` to render its own bag, so the packa
 
 ## Why order props by meaning?
 
-Alphabetical order scrambles names whose order is their meaning, such as `FieldWrapper`'s child schemas `above`, `below`, `before`, `after`, and splits pairs such as `stickyHeader` and `stickyFooter`. Grouping by the order the markup renders them (identity, state, header, content, footer, layout, behaviour, passthrough) lets a reader find a prop from the markup. No formatter touches Twig, so the order is judgment; it pays on long lists such as `Section`'s and `Modal`'s.
+Alphabetical order scrambles names whose order is their meaning, such as `FieldWrapper`'s child schemas `above`, `below`, `before`, `after`, and splits pairs such as `stickyHeader` and `stickyFooter`. Grouping by the order the markup renders them (identity, state, header, content, footer, layout, behavior, passthrough) lets a reader find a prop from the markup. No formatter touches Twig, so the order is judgment; it pays on long lists such as `Section`'s and `Modal`'s.
 
 ## Why is a block named `<template>_<region>`?
 

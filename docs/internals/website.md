@@ -17,7 +17,7 @@ A new page whose subject is such a term (a resource, a panel) is linked from the
 A comparison with Filament teaches that developer nothing, and a sentence that explains a feature by its difference from Filament can only be read by someone who knows the other side.
 The projects that serve readers arriving from another tool keep that material on a page of its own, as Astro's migration guides and Pest's guide for PHPUnit users do, so Filament is named on one page, and a developer who comes from it finds everything in one place.
 That page is not a section of the introduction, because the introduction is the page every Symfony developer reads, and a section there would put Filament in front of exactly the developers the pages are written for; one sentence of the introduction links to it instead.
-A page names the real owner of a thing for the same reason: the colour palettes are Tailwind's, and saying so tells a Symfony developer where their values come from.
+A page names the real owner of a thing for the same reason: the color palettes are Tailwind's, and saying so tells a Symfony developer where their values come from.
 
 No page says what Sylament lacks or what is planned.
 Google's developer style guide and GitLab's documentation style guide both rule out writing about future features, because the sentence turns false as soon as the plan changes, and no release exists whose number a note could name.
@@ -70,7 +70,7 @@ Select defines its dropdown control in its opening, because sections from the pl
 ## Why a name has one home, and getters are not owed
 
 A page owes every name an application developer types to build with Sylament, because a name no page shows can only be found by reading the source.
-It owes the name once its trail row is done, because a developer takes a page as a promise and an unfinished behaviour cannot keep one.
+It owes the name once its trail row is done, because a developer takes a page as a promise and an unfinished behavior cannot keep one.
 
 Each name is explained on one page, the page of the class or concept that declares it, and every other page links there.
 Django's guide for documentation writers asks for the same thing, a link to the reference in place of a second copy, because the copy nobody updates is the one that goes stale.
@@ -103,7 +103,7 @@ Which methods an application overrides is the seam definition of the stability r
 The seam test is written for protected methods and leaves a public one undecided, so a public method of such a class is owed on cues the class itself carries: its maker's stub writes it, its docblock or an exception asks for an override, or it reads a property a subclass sets, which an example names beside the property; any other public method, save one an application calls (`getUrl()`), is a framework hook the panel calls (`hasPage()`).
 A component an application subclasses only to change its behavior (a filter's `getDefaultName()`) is overridden, not configured, so those methods go to the customization pages with the other override names.
 `@internal` members carry no promise at all.
-The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customises, and they get pages of their own so that a component page stays the length of what most applications need.
+The names an application uses to restyle or override a component (blocks, partial paths, `sy-` classes, render hooks, controller identifiers, browser events) are promised names with a different reader, the developer who customizes, and they get pages of their own so that a component page stays the length of what most applications need.
 
 ## Why a kind's shared names have one page
 
@@ -126,7 +126,7 @@ Nobody writes the tags: the page names its class in its `component` frontmatter,
 The compiler writes them into the page's frontmatter, and the shell's one component override, Starlight's `PageTitle`, renders them beneath the title and above the title block's rule, where Starlight renders no Markdown; a replaced shell renders the same data its own way or ignores it.
 The Markdown copy carries the same tags as a line of links, because an AI agent reads no HTML.
 A field page keeps both rows, because the tags are the only place it names the constraints it takes: Text input's page never mentions `minLength()` or `minValue()`, which live on Validation, so a row of features alone would hide that a text input has length limits and value bounds.
-The tags take the site's outlined sticker look in the grey of inline code, with the common tag of each row outlined in the link color, so the page keeps one yellow, the current sidebar item.
+The tags take the site's outlined sticker look in the gray of inline code, with the common tag of each row outlined in the link color, so the page keeps one yellow, the current sidebar item.
 A section only some fields have names them in its opening sentence, or, when more fields have it than lack it, names the ones that lack it ("Every Sylament field except `Hidden`, `KeyValue`, `Repeater` and `ViewField`"): the tags say which features a field has, on that field's page, while the opening says whether the developer's field has this one without opening each field page, and "Sylament" keeps it true for a custom field from `make:sylament-field`, which extends `Field` without the trait-composed names.
 The fields a section names are a fact the code also holds, so `tests/Architecture/FieldFeaturesTest.php` derives them from it, and the first trait to gain a composer fails the suite until the section says so.
 `disabled()`, `hidden()`, `visible()` and `default()` are declared by schemas for every component, and still have sections there, because a form developer looks for them among the field's features.
@@ -187,7 +187,7 @@ A Twig example opens a modal with an inline handler calling `window.dispatchEven
 
 ## Why the customization pages list some names and leave others to a tool
 
-The names an application uses to change what Sylament draws (blocks and partial paths, render hooks, `sy-` classes and `--sy-` tokens, controller identifiers and events, catalogue keys, colour policies, a component's overridable methods) have a group of their own, a page per mechanism across the packages, because a developer who restyles or overrides learns one mechanism and then needs its names from every package, while a component's page serves a developer who builds with it.
+The names an application uses to change what Sylament draws (blocks and partial paths, render hooks, `sy-` classes and `--sy-` tokens, controller identifiers and events, catalogue keys, color policies, a component's overridable methods) have a group of their own, a page per mechanism across the packages, because a developer who restyles or overrides learns one mechanism and then needs its names from every package, while a component's page serves a developer who builds with it.
 Each page explains its mechanism in task sections, then lists its names in reference sections, a noun `##` per package or region whose opening sentence states what holds for every row, because the scope a render hook receives or the variables a block sees is one fact for a whole table, which a column would repeat on every row.
 A kind is listed whole when no tool on an installed application shows both the name and where it applies: no command lists the render-hook positions, and an empty position is invisible; `debug:twig` names a template's file but not its blocks, and the table partial runs past a thousand lines.
 A kind a tool shows is taught by its scheme and a selection: the browser's inspector shows every element's `sy-` classes, and `debug:translation` lists every catalogue key with its English, so the classes page names each component's root classes, the state and scoping classes, and the translations page the domains and the texts most applications change; a full list would have added some 900 table lines, a third of them English text the stability promise keeps Internal.
@@ -260,7 +260,7 @@ The compiler writes every page a second time as Markdown, with each example's co
 The copy holds no preview, so "the preview below" points at nothing there, and a sentence that tells the developer to try something without saying what happens leaves an agent, and a developer who only reads, without the result.
 The sentence before an example therefore says what the example shows and what the user sees, in words that survive without the preview, and no sentence uses "below", "above" or "as shown".
 Cloudflare's style guide for AI consumption asks for the same thing: the answer belongs in the main flow of the text.
-The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a stored upload or a signed-in user, or for what its host sets without showing it, such as the fixture entity a `record` attribute binds; a developer would otherwise take the preview's no-op or its host's setup for the behaviour.
+The word "preview" itself is not banned, since a page must still say where a preview differs from an application, for lack of a stored upload or a signed-in user, or for what its host sets without showing it, such as the fixture entity a `record` attribute binds; a developer would otherwise take the preview's no-op or its host's setup for the behavior.
 A section opens with a sentence that names its subject for the same reason: read alone, "it" has nothing to refer to.
 
 ## Why examples are written as they are
@@ -300,10 +300,10 @@ The spelling is American because Symfony's documentation standards and Google's 
 "For example" and "that is" replace the Latin abbreviations, as Google's guide asks.
 A minimum version is written `PHP 8.5+`, the form developers expect, because the packages' caret constraints exclude the next major, which Composer then reports itself.
 The voice greps skip text in double quotes, because a page quotes the application's messages verbatim ("This value should not be blank."), and a hit there was a false finding on every run.
-Contractions are left out entirely: Google's guide recommends them and Symfony's standards allow them, and "none" was chosen because it needs no judgement about which ones are allowed.
+Contractions are left out entirely: Google's guide recommends them and Symfony's standards allow them, and "none" was chosen because it needs no judgment about which ones are allowed.
 A passage gives each feature, step or fact a paragraph of its own, because a developer scans a section for where the next explanation starts, and five facts in one block read as one; the sentence that introduces an example stays in the paragraph of the feature it shows.
 A sentence is split at about 25 words, the length at which GOV.UK's content guidance finds sentences become hard to follow, and each sentence has a line of its own, as the Semantic Line Breaks specification asks, so a diff shows one changed line for one changed sentence.
-Rules that need judgement, such as avoiding the passive voice, are left to review, because no pattern decides them.
+Rules that need judgment, such as avoiding the passive voice, are left to review, because no pattern decides them.
 
 ## Why a PHP compiler and a replaceable shell
 
@@ -426,14 +426,14 @@ A tag with `extras` lists the method's own names first and heads its table with 
 The site form is an HTML `<details>` holding an HTML `<table>` with no blank line inside, because Markdown inside a `<details>` renders as plain text unless a blank line precedes it, and a blank line would end the HTML block.
 In the Markdown copy a name and a type stay in code spans with every `|` escaped, because a row splits at a bare pipe before it reads the span, and `object|array|null` would otherwise become three cells.
 A title and a description in the Markdown copy backslash-escape every character Markdown reads inside a cell (`\`, `` ` ``, `*`, `_`, `[`, `]`, `<`, `>`, `|`), because the data file holds plain text and the copy must show it as written, while the site form escapes it as HTML.
-A test asks the context's real resolver for each listed name and checks the value against the listed type, because the invoker hands `null` to a nullable or optional parameter that nothing resolves, so running a closure with that parameter proves nothing and a misspelt name would pass.
+A test asks the context's real resolver for each listed name and checks the value against the listed type, because the invoker hands `null` to a nullable or optional parameter that nothing resolves, so running a closure with that parameter proves nothing and a misspelled name would pass.
 A set or an extras id with no driver in that test fails it, so a new set cannot be added unchecked.
 An extra that redefines a name of its set (a repeater item's `$state`, the cast value `dehydrateStateUsing()` receives as `$state`) replaces the set's entry in the tag, because one name listed twice with two meanings leaves the developer to guess which one the closure gets.
 The test is one-way: it proves every listed name resolves, but it cannot find a name the resolver accepts and the file lacks, so the file lists the names a developer should write, Filament's where its docs teach one, and leaves out an alias (`$context` for `$operation`, `$selectedRecords` for `$records`); a new name in a resolver still needs its row by hand.
 
 ## Why a preview sits on a tint
 
-A preview and its code are two blocks: the code keeps Expressive Code's outlined frame, and the preview sits on the code frame's background colour, padded and with the same corner, without an outline of its own.
+A preview and its code are two blocks: the code keeps Expressive Code's outlined frame, and the preview sits on the code frame's background color, padded and with the same corner, without an outline of its own.
 Before, a preview's edge depended on its content, so bare fields and buttons stood on the page with nothing marking where the preview began, while a section or a table brought Sylament's card; one card around preview and code together was tried and rejected, since two separate blocks read more cleanly.
 A panel page's frame keeps its hairline and takes the same corner.
 
@@ -549,7 +549,7 @@ The metadata the throwaway manager loads reaches the shared metadata cache, and 
 **What it costs.** Measured in the image, FrankenPHP in classic mode capped to Cloudflare's `basic` instance (¼ vCPU, 1 GiB) on emulated amd64, as medians of 300 requests: registering DoctrineBundle costs nothing a request can measure, a schema re-render takes 4–5 ms and a table's 9–12 ms, seeding adds about 2.5 ms at the probe's 24 posts and 6.3 ms at 120, and replaying 20 writes about 1 ms.
 The p95 of 65–85 ms is the quota's throttling, which `/health` shows too, not Doctrine.
 A fresh container's first Doctrine request costs 300–400 ms once; the wake request touches no database, so the first database interaction after a cold start pays it.
-FrankenPHP's worker mode would keep no write either, since `kernel.reset` drops each request's database before the next request starts; what it would keep is process-wide static state, such as the example values `ExampleClassLoader` memoises, which the smoke does not see, so the smoke's write check proves only that a write does not outlive its request and that replay restores it, and a guard for that state comes with a move to worker mode, not before.
+FrankenPHP's worker mode would keep no write either, since `kernel.reset` drops each request's database before the next request starts; what it would keep is process-wide static state, such as the example values `ExampleClassLoader` memoizes, which the smoke does not see, so the smoke's write check proves only that a write does not outlive its request and that replay restores it, and a guard for that state comes with a move to worker mode, not before.
 
 ## Why previews keep a static first paint
 
@@ -619,9 +619,9 @@ Both are pinned exactly, because Starlight is pre-1.0 and its minor releases bre
 ## Why the look is tokens, variables and a few rules
 
 The website has two kinds of page, Starlight's docs and the standalone page at `/`, and both read one file, `shell/src/styles/tokens.css`: the Plum scale and the `--site-*` roles, light by default and dark under `data-theme="dark"`, inside `@media screen` so that print keeps the light values.
-A value the panel owns (its greys, its radii, its font) is read through the panel's `--sy-*` variable with the same value as the fallback, because the docs load support's stylesheet and the page at `/` does not: linking 360 KB of panel CSS there for five greys was the alternative.
+A value the panel owns (its grays, its radii, its font) is read through the panel's `--sy-*` variable with the same value as the fallback, because the docs load support's stylesheet and the page at `/` does not: linking 360 KB of panel CSS there for five grays was the alternative.
 
-`docs.css` sets Starlight's variables first, since they carry the colours, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height, inline code's corner, the link and copy button of a page's Markdown copy, and the feature tags under a field page's title.
+`docs.css` sets Starlight's variables first, since they carry the colors, both font stacks and the heading sizes without a selector, and adds a rule only where no variable reaches: the heading face, the 3 px structural lines, the search box, the two yellow current items, the card around the table of contents, the wordmark's height, inline code's corner, the link and copy button of a page's Markdown copy, and the feature tags under a field page's title.
 The file is unlayered, as Starlight loads custom CSS, so it beats Starlight's layers without repeating their selectors, and for the same reason it would beat Sylament's own layers inside a preview.
 Every selector therefore starts at a Starlight structure or at an element the compiler or a docs host writes (`sy-docs-`), and none restyles Sylament's markup, placing a notification below the sticky header excepted; a preview keeps the panel's look, and the check for it is a browser one, comparing a preview's computed styles before and after a change to this file.
 A heading size is set only from 50em up, where Starlight raises its own, because an unlayered value would otherwise override Starlight's smaller phone sizes as well.
@@ -634,7 +634,7 @@ Its shadow is set in `customizeTheme`, because Starlight writes that one value i
 A titled block keeps Expressive Code's tab and the bar it sits in, the bar a terminal block draws its dots in, but not the line Starlight draws along the active tab's top, which stacked under the frame's outline as a second stripe; `customizeTheme` turns that line off beside the shadow.
 The tab stays inset from the frame's top, because flush with it the tab paints over the outline, at its top and down its left side.
 Expressive Code's `borderRadius` is the corner inside the border, so the outer corner the design names is that value plus the border's width.
-The syntax colours stay Starlight's.
+The syntax colors stay Starlight's.
 
 The site build runs with `--force`, because Astro's content cache keeps each rendered page's link to the code-block stylesheet, whose file name is a hash of the code-block settings: after a setting changes, a cached page links a stylesheet the build no longer emits, and its code blocks lose their styles.
 CI never has that cache; a local build did.
@@ -644,13 +644,13 @@ Rubik and JetBrains Mono come from their `@fontsource-variable` packages, import
 The logo is not committed a second time: `sync.mjs` copies the wordmarks from `brand/` into the gitignored `shell/src/assets/brand/`, as it copies the favicon.
 Sylli's coming-soon pose is committed in `shell/src/assets/` instead, because it was made for this page: `brand/mascot/` keeps only her sources, and an image made from them lives where it is used ([brand.md](brand.md#why-sylli-is-a-beaver-and-generated)).
 Astro's image service writes the sizes a page needs.
-The image is encoded at quality 90, as AVIF with a WebP fallback, because she is flat colour inside a hard dark line: Astro's default AVIF quality smears that line at the size the page shows her, and lossy WebP halves the colour resolution, which blurs the edge between two saturated fills.
+The image is encoded at quality 90, as AVIF with a WebP fallback, because she is flat color inside a hard dark line: Astro's default AVIF quality smears that line at the size the page shows her, and lossy WebP halves the color resolution, which blurs the edge between two saturated fills.
 Its widths are the page's two layouts at one, two and three device pixels per CSS pixel, and the file's own width for a zoomed or denser screen.
 The docs pages show no mascot; her image is on the page at `/` only.
 
 The page at `/` is not a Starlight page, so it sets `data-theme` itself, from the theme a visitor chose in the docs (`starlight-theme` in local storage) and otherwise from the system's, the same order Starlight applies.
 Its card is one inline SVG behind the text: two rectangles sized in percentages, and the bite marks as paths in a nested `<svg>` anchored to a corner, so the bites keep their size while the card follows its content.
-The bites are drawn as an eraser in the ground colour, the part of the shadow the cut reveals, and the outline along the cut, which is what a single path with a second, offset copy would paint.
+The bites are drawn as an eraser in the ground color, the part of the shadow the cut reveals, and the outline along the cut, which is what a single path with a second, offset copy would paint.
 
 ## Operating the site
 

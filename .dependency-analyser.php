@@ -5,8 +5,8 @@ declare(strict_types=1);
 use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
 use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
-// `composer test:dependencies` analyses one package per run, naming it in SYLAMENT_PACKAGE (docs/internals/dependencies.md).
-$package = getenv('SYLAMENT_PACKAGE') ?: throw new LogicException('Run composer test:dependencies, which names the package to analyse.');
+// `composer test:dependencies` analyzes one package per run, naming it in SYLAMENT_PACKAGE (docs/internals/dependencies.md).
+$package = getenv('SYLAMENT_PACKAGE') ?: throw new LogicException('Run composer test:dependencies, which names the package to analyze.');
 $manifest = json_decode((string) file_get_contents(__DIR__ . "/packages/{$package}/composer.json"), true, flags: JSON_THROW_ON_ERROR);
 
 // The exemptions are rules every package shares, so one a package has no use for is no error.

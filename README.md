@@ -30,7 +30,7 @@ Logic and validation stay in one place, there is no frontend to build, and a new
   <tr><td><a href="https://github.com/sylament/actions"><code>sylament/actions</code></a></td><td>Buttons that open a modal to confirm or fill in a form, then run your code</td></tr>
   <tr><td><a href="https://github.com/sylament/notifications"><code>sylament/notifications</code></a></td><td>Messages that tell users what an action did</td></tr>
   <tr><td><a href="https://github.com/sylament/schemas"><code>sylament/schemas</code></a></td><td>The layouts, such as sections and tabs, that every screen is built from</td></tr>
-  <tr><td><a href="https://github.com/sylament/support"><code>sylament/support</code></a></td><td>The shared base: icons, colours and styling</td></tr>
+  <tr><td><a href="https://github.com/sylament/support"><code>sylament/support</code></a></td><td>The shared base: icons, colors and styling</td></tr>
   <tr><td><a href="https://github.com/sylament/infolists"><code>sylament/infolists</code></a></td><td>Coming soon</td></tr>
   <tr><td><a href="https://github.com/sylament/widgets"><code>sylament/widgets</code></a></td><td>Coming soon</td></tr>
 </table>

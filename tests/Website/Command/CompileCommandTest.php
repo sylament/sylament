@@ -190,6 +190,18 @@ describe('a UtilityInjection tag', function (): void {
     ]);
 });
 
+it('ends a parse error in an example as one path:line message, never a fatal', function (): void {
+    $process = ($this->compile)([
+        'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Example name=\"forms/bad/x\" />\n",
+        'forms/bad/x.php' => "<?php\n\nnamespace App;\n\nclass Broken\n{\n    public function x( {\n}\n",
+    ]);
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getErrorOutput())->toContain('forms/bad/x.php:7: ')
+        ->not->toContain('Fatal error')
+        ->not->toContain('Stack trace');
+});
+
 it('fails naming path and line for an unknown tag', function (): void {
     $process = ($this->compile)([
         'forms/bad.md' => "---\ntitle: Bad\ndescription: A page.\n---\n\n<Exampel name=\"forms/bad/x\" />\n",

@@ -38,6 +38,6 @@ description: TypeScript, the asset workspaces, the JS build, and how controllers
 - **Declare a dependency two workspaces share as `"catalog:"`, with its range once under `catalog:` in `pnpm-workspace.yaml`, never as `overrides`,** so a bump is one line, and an override would also rewrite the exact pins a package sets on its own dependencies.
 - **Commit `pnpm-lock.yaml` with the manifest change;** CI installs with `--frozen-lockfile`.
 - **Pin pnpm as one exact `packageManager` version in both `/package.json` and `apps/website/package.json`, bump both together and run `pnpm install` in each,** because pnpm switches to the pinned version on every machine, CI's `pnpm/action-setup` installs the root's, and each lockfile records the pinned pnpm, so a bump without the install fails CI's `--frozen-lockfile`.
-- **Without a TTY, rebuild with `pnpm build` instead of watching;** Tailwind's `--watch` exits when stdin closes, so the CSS half of `pnpm watch` stops before its first build, inside the workspace too.
+- **Without a TTY, rebuild with `pnpm build` instead of watching;** Tailwind's `--watch` exits (code 0, after one build) when stdin closes, so the CSS half of `pnpm watch` stops watching at once, inside the workspace too.
 
 Background: `docs/internals/assets.md`, `docs/progress/support/javascript-module.md`, `docs/progress/forms/forms-bundle.md`, `docs/progress/tables/has-columns.md`, `docs/progress/panels/spa-mode.md`.

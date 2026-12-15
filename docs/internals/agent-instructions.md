@@ -43,6 +43,18 @@ These facts were verified with live probes on Claude Code 2.1.291, the Bash and 
 
 **`.agents/`** is not read by Claude Code.
 
+## Probes of the claims the rules and skills make
+
+Run 2026-12-15 on macOS (arm64), PHP 8.6.0, in scratch directories under `var/`; none of them involved Claude Code.
+
+- PHPStan's cache (`lane-setup` §6): `vendor/bin/phpstan analyse` with `TMPDIR` pointing at an empty directory wrote `$TMPDIR/phpstan/` (`cache/`, `resultCache.php`), with the repository's `phpstan.neon.dist` as with a bare config. `$TMPDIR/cache/PHPStan` appeared in neither run, so only the first location is confirmed.
+- Tailwind `--watch` (`frontend.md`): `tailwindcss 4.3.5 -i src/styles/index.css -o out.css --watch` in `packages/support/assets` with `</dev/null` exited with code 0 after about 1 s, having written a CSS file as large as the one a run with stdin held open by `sleep 8 |` wrote (422,131 bytes), and that run kept watching until its pipe closed. So the exit on a closed stdin is confirmed; "before its first build" was wrong, since one build completes first.
+- ICU (`catalogues.md`): `MessageFormatter('en', '{total, plural, one {{total} result} other {{total} results}}')` formatted with `['total' => 5000]` failed with `U_ARGUMENT_TYPE_MISMATCH` (65804); the `{total, number}` and `#` variants printed `5,000 results`.
+- An override's `{% props %}` (`test-template-overrides.md`): in a kernel of FrameworkBundle, TwigBundle and TwigComponentBundle, an anonymous `Parent` with `{% props a = 'A-default', b = 'B-default' %}` and a child template `{% extends %}` it with `{% props b = … %}` rendered `a=A-default b=given-b` for `<twig:Child a="given" b="given-b" />`, while a child with no `{% props %}` rendered `a=given b=given-b`. The caller's value for a prop the override does not redeclare is dropped and the parent's default shows.
+- `opcache.revalidate_freq` (the demo notes): `php -i` reports `2 => 2`, PHP's default, and `../demo/php.ini` sets no `opcache.*` directive, so the default applies there.
+
+Not probed: the Workflow `agent()` option list and "an agent cannot be started in another directory" (`lane-setup`), the `InstructionsLoaded` matcher and the settings reload (`settings.json`, `growth-log-setup`), `/skill-doctor` and `/doctor prompt-audit` (`growth-log-audit`), all of which need Claude Code itself; UX keeping touched inputs after a morph (`frontend.md`), which needs a browser; Cloudflare's lack of a container spend cap (`website-server.md`), which needs the Cloudflare account; and the macOS 27 Tailwind kill and the GSSAPI stall (`demo`), which belong to the demo app.
+
 ## Decisions
 
 **Path-scoped rules, with no index in the root file.** A rule that loads when its file is touched needs no judgment from the agent, cannot be skipped, and arrives exactly when it is relevant. An index alone, where the agent must notice a table, judge that its task matches a row and spend a read, misses most often when a change drifts into a new area mid-task. An index of every rule, its globs and its description in the root file would serve planners, who name a lane's rules before any file is touched, and agents about to create a file; it was dropped because it cost about 40% of a file every session and every subagent loads, and both needs are met without it: a planner reads the same globs from the rules' own frontmatter, and an `ls` of the folder a new file goes in loads its rules through the hook, which counts a folder as touching the tracked files under it.

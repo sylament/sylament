@@ -50,7 +50,7 @@ final readonly class PageParser
         }
 
         $file = $sourceRoot . '/' . $relativeFile;
-        $source = file_get_contents($file);
+        $source = is_file($file) && is_readable($file) ? file_get_contents($file) : false;
 
         if ($source === false) {
             throw new LogicException(sprintf('Could not read %s.', $file));

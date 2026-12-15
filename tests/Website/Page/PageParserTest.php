@@ -7,6 +7,7 @@ use Sylament\Forms\Components\Select;
 use Sylament\Schemas\Components\Section;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\CompileError;
+use Sylament\Website\Page\Page;
 use Sylament\Website\Page\PageParser;
 use Sylament\Website\Page\Tag;
 use Symfony\Component\Filesystem\Filesystem;
@@ -27,6 +28,25 @@ it('reads the title and description from frontmatter', function (): void {
         ->and($page->description)->toBe('A single-line field.')
         ->and($page->markdown)->toBe("Body.\n")
         ->and($page->tags)->toBe([]);
+});
+
+it('refuses a missing page file with a LogicException and no PHP warning', function (): void {
+    $this->filesystem->mkdir($this->sourceRoot);
+    $warnings = [];
+    set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+        $warnings[] = $message;
+
+        return true;
+    });
+
+    try {
+        expect(fn(): Page => new PageParser()->parse($this->sourceRoot, 'forms/missing.md'))
+            ->toThrow(LogicException::class, 'Could not read ' . $this->sourceRoot . '/forms/missing.md.');
+    } finally {
+        restore_error_handler();
+    }
+
+    expect($warnings)->toBe([]);
 });
 
 it('collects an Example tag with its attributes and line', function (): void {

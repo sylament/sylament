@@ -10,10 +10,13 @@ use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\Archive\ShelfResour
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\BaseResource;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\HiddenResource;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\LedgerResource;
+use Sylament\Tests\Fixtures\Panels\Resources\ArbourResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\BareResource;
+use Sylament\Tests\Fixtures\Panels\Selectors;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Dumper\PhpDumper;
+use Symfony\Component\Routing\Route;
 
 it('collects every concrete resource tagged as one into the registry, by class', function (): void {
     $container = new ContainerBuilder();
@@ -67,6 +70,20 @@ it('refuses a decorator of a resource whose slug derives from its own class, and
         ->and(fn() => new ResourcePass()->process($container($unrelated::class)))->toThrow(LogicException::class, sprintf('Declare protected static ?string $slug = \'bares\'; on "%s"', $unrelated::class))
         ->and(new ResourcePass()->process($container($kept::class)))->toBeNull()
         ->and(new ResourcePass()->process($container($moved::class)))->toBeNull();
+});
+
+it('moves every route, route name and URL of a resource whose decorator declares another slug, its nested resources with it', function (): void {
+    $this::bootKernel(['environment' => 'decorated_components']);
+    $routes = array_filter($this::getContainer()->get('router')->getRouteCollection()->all(), static fn(Route $route): bool => $route->getDefault('_sylament_panel') === 'decorated-resources');
+    $arbours = $this::getContainer()->get(ResourceRegistry::class)->get(ArbourResource::class);
+
+    expect(array_map(static fn(Route $route): string => $route->getPath(), $routes))->toBe([
+        'sylament.decorated-resources.resources.bowers.index' => '/decorated-resources/bowers',
+        'sylament.decorated-resources.resources.bowers.seedlings.index' => '/decorated-resources/bowers/{garden}/arbour-seedlings',
+        'sylament.decorated-resources.home' => '/decorated-resources',
+    ])
+        ->and($arbours->getUrl('index', isAbsolute: false, panel: 'decorated-resources'))->toBe('/decorated-resources/bowers')
+        ->and($this->visit('/decorated-resources/bowers'))->toContainElement(Selectors::PAGE_HEADING, 'Gardens');
 });
 
 it('hands the discoverable resources to the panels as a sorted list of class names, leaving out an abstract class, an opted-out resource and a class that is no resource', function (): void {

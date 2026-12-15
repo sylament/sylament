@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Navigation\NavigationItem;
+use Sylament\Panels\Panel;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\DomCrawler\Crawler;
@@ -51,4 +54,26 @@ it('serves a resource in a panel of its own only when a tag frames one of its pa
     expect(array_unique(($this->links)('/docs-preview/panels/pages/tags/tags')))->toBe(['/docs-preview/panels/pages/tags/tags'])
         ->and($paths)->not->toContain('/docs-preview/panels/pages/inline-tags/tags')
         ->not->toContain('/docs-preview/panels/pages/inline-tags');
+});
+
+it('adds no route and no navigation item to any docs panel for a resource its file only registers', function (): void {
+    $container = $this::getContainer();
+    $panels = $container->get(PanelRegistry::class);
+    $router = $container->get('router');
+    assert($panels instanceof PanelRegistry && $router instanceof RouterInterface);
+
+    $inline = 'DocsPanelProviderTestInlineTagResource';
+    $framed = 'DocsPanelProviderTestTagResource';
+    $served = array_map(static fn(Panel $panel): string => $panel->getId(), $panels->all());
+    $resourcesOf = static fn(Panel $panel): array => array_map(static fn(string $class): string => (new ReflectionClass($class))->getShortName(), $panel->getResources());
+    $itemUrls = static fn(Panel $panel): array => array_map(static fn(NavigationItem $item): string => (string) $item->getUrl(), $panel->getNavigationItems());
+
+    $registered = array_filter($panels->all(), static fn(Panel $panel): bool => in_array($inline, $resourcesOf($panel), true));
+    $routeNames = array_keys($router->getRouteCollection()->all());
+
+    expect($served)->toContain('panels.pages.tags')
+        ->and($registered)->toBe([])
+        ->and(array_filter($routeNames, static fn(string $name): bool => str_contains($name, 'inline-tags')))->toBe([])
+        ->and(array_filter($panels->all(), static fn(Panel $panel): bool => in_array($framed, $resourcesOf($panel), true)))->toHaveCount(1)
+        ->and(array_merge(...array_map($itemUrls, array_values($panels->all()))))->each->not->toContain('inline-tags');
 });

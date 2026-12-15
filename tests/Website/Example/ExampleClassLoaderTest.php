@@ -200,3 +200,30 @@ it("gives each framed example a panel holding its file's pages, or its resources
 
     expect(ExampleClassLoader::framedExamples())->toBe($framed);
 });
+
+it('keeps the tests of the testing pages out of every list the served kernel registers and never loads them', function (): void {
+    $sourceRoot = dirname(__DIR__, 3) . '/docs/public';
+
+    ExampleClassLoader::reset();
+    ExampleClassLoader::register($sourceRoot);
+
+    $map = ExampleClassLoader::exportMap();
+    $tests = array_keys(array_filter($map, static fn(array $entry): bool => str_contains($entry['file'], '/testing/')));
+    $registered = [
+        ...ExampleClassLoader::pageClasses(),
+        ...ExampleClassLoader::resourceClasses(),
+        ...ExampleClassLoader::resourceComponentClasses(),
+        ...ExampleClassLoader::fixtureServiceClasses(),
+    ];
+
+    foreach (ExampleClassLoader::framedExamples() as $panel) {
+        $registered = [...$registered, ...$panel['pages'], ...$panel['resources']];
+    }
+
+    ExampleClassLoader::reset();
+
+    expect($tests)->not->toBeEmpty()
+        ->and(array_filter($tests, static fn(string $key): bool => ! $map[$key]['codeOnly']))->toBe([])
+        ->and(array_filter($tests, static fn(string $key): bool => in_array($map[$key]['class'], $registered, true)))->toBe([])
+        ->and(array_filter($tests, static fn(string $key): bool => class_exists($map[$key]['class'], autoload: false)))->toBe([]);
+});

@@ -47,7 +47,7 @@ it('reads a subgroup inside a group, in the listed order', function (): void {
 
 it('fails for a group inside a subgroup', function (): void {
     expect(fn(): mixed => ($this->read)("- index\n- label: Forms\n  pages:\n    - forms/text-input\n    - label: Fields\n      pages:\n        - label: Long\n          pages:\n            - forms/textarea\n- label: Tables\n  pages:\n    - tables/columns\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: the group [Long] sits in a subgroup, which holds pages only');
+        ->toThrow(CompileError::class, 'navigation.yaml:7: the group [Long] sits in a subgroup, which holds pages only');
 });
 
 it('fails for a page file the list lacks', function (): void {
@@ -57,27 +57,43 @@ it('fails for a page file the list lacks', function (): void {
 
 it('fails for a listed page with no file', function (): void {
     expect(fn(): mixed => ($this->read)("- index\n- forms/text-input\n- forms/textarea\n- tables/columns\n- tables/rows\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: the page [tables/rows] is listed but has no file');
+        ->toThrow(CompileError::class, 'navigation.yaml:5: the page [tables/rows] is listed but has no file');
 });
 
 it('fails for a page listed twice', function (): void {
-    expect(fn(): mixed => ($this->read)("- index\n- forms/text-input\n- forms/textarea\n- tables/columns\n- label: Again\n  pages:\n    - index\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: the page [index] is listed twice');
+    expect(fn(): mixed => ($this->read)("- index\n- forms/text-input\n- forms/textarea\n- tables/columns\n- label: Again\n  pages:\n    - forms/textarea\n"))
+        ->toThrow(CompileError::class, 'navigation.yaml:7: the page [forms/textarea] is listed twice');
+});
+
+it('fails for two groups with one label', function (): void {
+    expect(fn(): mixed => ($this->read)("- index\n- label: Forms\n  pages:\n    - forms/text-input\n    - forms/textarea\n- label: 'Forms'\n  pages:\n    - tables/columns\n"))
+        ->toThrow(CompileError::class, 'navigation.yaml:6: the label [Forms] is on two groups');
+});
+
+it('lets a subgroup share the label of a group elsewhere', function (): void {
+    $navigation = ($this->read)("- index\n- label: Forms\n  pages:\n    - label: Tables\n      pages:\n        - forms/textarea\n    - forms/text-input\n- label: Tables\n  pages:\n    - tables/columns\n");
+
+    expect($navigation->entries)->toHaveCount(3);
+});
+
+it('fails for the docs home inside a group', function (): void {
+    expect(fn(): mixed => ($this->read)("- label: Forms\n  pages:\n    - forms/text-input\n    - forms/textarea\n    - index\n- label: Tables\n  pages:\n    - tables/columns\n"))
+        ->toThrow(CompileError::class, 'navigation.yaml:5: the page [index] is the docs home and cannot sit in a group');
 });
 
 it('fails for a page listed after a group', function (): void {
     expect(fn(): mixed => ($this->read)("- label: Forms\n  pages:\n    - forms/text-input\n    - forms/textarea\n- index\n- label: Tables\n  pages:\n    - tables/columns\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: the page [index] must be listed before the first group');
+        ->toThrow(CompileError::class, 'navigation.yaml:5: the page [index] must be listed before the first group');
 });
 
 it('fails for a group without pages', function (): void {
     expect(fn(): mixed => ($this->read)("- index\n- label: Forms\n  pages: []\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: the group [Forms] needs a non-empty list of pages');
+        ->toThrow(CompileError::class, 'navigation.yaml:2: the group [Forms] needs a non-empty list of pages');
 });
 
 it('fails for an entry that is neither a page path nor a label with pages', function (): void {
     expect(fn(): mixed => ($this->read)("- index\n- 42\n"))
-        ->toThrow(CompileError::class, 'navigation.yaml:1: an entry must be a page path or a map with a label and pages');
+        ->toThrow(CompileError::class, 'navigation.yaml:2: an entry must be a page path or a map with a label and pages');
     expect(fn(): mixed => ($this->read)("- index\n- label: Forms\n"))
         ->toThrow(CompileError::class, 'navigation.yaml:1: an entry must be a page path or a map with a label and pages');
 });

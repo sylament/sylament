@@ -20,6 +20,8 @@ final readonly class NavigationReader
 
     private const int DEEPEST_GROUP = 1;
 
+    private const string ROOT_PAGE = 'index';
+
     /**
      * @param list<Page> $pages every page the source holds
      */
@@ -53,22 +55,37 @@ final readonly class NavigationReader
             $byPath[$page->path] = $page;
         }
 
+        $lines = preg_split('/\R/', $contents) ?: [];
+        $occurrences = [];
+        $at = static function (string $needle, string $pattern) use ($lines, &$occurrences): int {
+            $occurrences[$needle] = ($occurrences[$needle] ?? 0) + 1;
+
+            return self::lineOf($lines, $pattern, $occurrences[$needle]);
+        };
+
         $seen = [];
-        $page = static function (mixed $path) use ($byPath, &$seen): Page {
+        $page = static function (mixed $path, bool $inGroup = false) use ($byPath, &$seen, $at, $lines): Page {
             if (! is_string($path) || $path === '') {
-                throw new CompileError(self::FILE, 1, self::BAD_ENTRY);
+                throw new CompileError(self::FILE, is_scalar($path) ? self::lineOf($lines, '/^\s*-\s+' . preg_quote(var_export($path, true), '/') . '\s*(#.*)?$/', 1) : 1, self::BAD_ENTRY);
             }
 
+            $line = $at('page ' . $path, self::pagePattern($path));
+
             if (isset($seen[$path])) {
-                throw new CompileError(self::FILE, 1, sprintf('the page [%s] is listed twice', $path));
+                throw new CompileError(self::FILE, $line, sprintf('the page [%s] is listed twice', $path));
+            }
+
+            if ($path === self::ROOT_PAGE && $inGroup) {
+                throw new CompileError(self::FILE, $line, sprintf('the page [%s] is the docs home and cannot sit in a group', $path));
             }
 
             $seen[$path] = true;
 
-            return $byPath[$path] ?? throw new CompileError(self::FILE, 1, sprintf('the page [%s] is listed but has no file', $path));
+            return $byPath[$path] ?? throw new CompileError(self::FILE, $line, sprintf('the page [%s] is listed but has no file', $path));
         };
 
-        $group = static function (array $entry, int $depth) use ($page, &$group): NavigationGroup {
+        $labels = [];
+        $group = static function (array $entry, int $depth, string $parent) use ($page, &$group, $at, &$labels): NavigationGroup {
             $label = $entry['label'] ?? null;
             $paths = $entry['pages'] ?? null;
 
@@ -76,16 +93,24 @@ final readonly class NavigationReader
                 throw new CompileError(self::FILE, 1, self::BAD_ENTRY);
             }
 
+            $line = $at('label ' . $label, self::labelPattern($label));
+
             if ($paths === [] || ! array_is_list($paths)) {
-                throw new CompileError(self::FILE, 1, sprintf('the group [%s] needs a non-empty list of pages', $label));
+                throw new CompileError(self::FILE, $line, sprintf('the group [%s] needs a non-empty list of pages', $label));
             }
 
             if ($depth > self::DEEPEST_GROUP) {
-                throw new CompileError(self::FILE, 1, sprintf('the group [%s] sits in a subgroup, which holds pages only', $label));
+                throw new CompileError(self::FILE, $line, sprintf('the group [%s] sits in a subgroup, which holds pages only', $label));
             }
 
+            if (isset($labels[$parent][$label])) {
+                throw new CompileError(self::FILE, $line, sprintf('the label [%s] is on two groups', $label));
+            }
+
+            $labels[$parent][$label] = true;
+
             return new NavigationGroup($label, array_map(
-                static fn(mixed $item): Page|NavigationGroup => is_array($item) ? $group($item, $depth + 1) : $page($item),
+                static fn(mixed $item): Page|NavigationGroup => is_array($item) ? $group($item, $depth + 1, $label) : $page($item, true),
                 $paths,
             ));
         };
@@ -99,14 +124,14 @@ final readonly class NavigationReader
                 $entries[] = $listed;
 
                 if ($inGroup) {
-                    throw new CompileError(self::FILE, 1, sprintf('the page [%s] must be listed before the first group', $listed->path));
+                    throw new CompileError(self::FILE, self::lineOf($lines, self::pagePattern($listed->path), 1), sprintf('the page [%s] must be listed before the first group', $listed->path));
                 }
 
                 continue;
             }
 
             $inGroup = true;
-            $entries[] = $group($entry, 0);
+            $entries[] = $group($entry, 0, '');
         }
 
         foreach ($byPath as $path => $_) {
@@ -116,5 +141,32 @@ final readonly class NavigationReader
         }
 
         return new Navigation($entries);
+    }
+
+    /**
+     * Symfony's YAML parser gives a valid document no node lines, so an error finds its entry in the raw source:
+     * the line of the nth entry that matches, or line 1 when none does.
+     *
+     * @param list<string> $lines
+     */
+    private static function lineOf(array $lines, string $pattern, int $occurrence): int
+    {
+        foreach ($lines as $index => $line) {
+            if (preg_match($pattern, $line) === 1 && --$occurrence === 0) {
+                return $index + 1;
+            }
+        }
+
+        return 1;
+    }
+
+    private static function pagePattern(string $path): string
+    {
+        return '/^\s*-\s+([\'"]?)' . preg_quote($path, '/') . '\1\s*(#.*)?$/';
+    }
+
+    private static function labelPattern(string $label): string
+    {
+        return '/^\s*(?:-\s+)?label:\s*([\'"]?)' . preg_quote($label, '/') . '\1\s*(#.*)?$/';
     }
 }

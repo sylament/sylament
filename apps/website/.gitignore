@@ -13,3 +13,4 @@
 /shell/public/favicon.svg
 /.wrangler
 /.dev.vars
+/worker/worker-configuration.d.ts

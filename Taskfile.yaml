@@ -177,6 +177,16 @@ tasks:
     cmds:
       - pnpm --dir apps/website preview
 
+  site:test:types:
+    desc: Type-check the Worker against the runtime types wrangler generates
+    cmds:
+      - pnpm --dir apps/website test:types
+
+  site:test:bundle:
+    desc: Bundle the Worker as a dry run, needing no credentials (after site:build)
+    cmds:
+      - pnpm --dir apps/website test:bundle
+
   site:smoke:
     desc: 'Smoke-test a running site: -- <base-url> var/docs/build [--health]'
     cmds:

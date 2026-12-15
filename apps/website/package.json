@@ -10,6 +10,8 @@
     "dev": "node shell/scripts/sync.mjs && astro dev --root shell",
     "build": "node shell/scripts/sync.mjs && astro build --root shell --force",
     "preview": "wrangler dev",
+    "test:types": "wrangler types --include-runtime --path worker/worker-configuration.d.ts && tsc -p worker",
+    "test:bundle": "wrangler deploy --dry-run --containers-rollout none --outdir \"${TMPDIR:-/tmp}/sylament-worker-bundle\"",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -19,6 +21,7 @@
     "astro": "7.4.13"
   },
   "devDependencies": {
+    "typescript": "6.0.3",
     "wrangler": "4.170.0"
   }
 }

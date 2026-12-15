@@ -158,6 +158,10 @@ jobs:
 
       - run: pnpm --dir apps/website build
 
+      - run: pnpm --dir apps/website test:types
+
+      - run: pnpm --dir apps/website test:bundle
+
       - run: docker build -f apps/website/docker/Dockerfile -t sylament-website .
 
       # The image carries a `--no-dev` install, a Caddyfile and a php.ini the compile never sees, so

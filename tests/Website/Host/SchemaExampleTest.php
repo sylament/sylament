@@ -252,6 +252,12 @@ it("answers the smoke's create-option requests", function (): void {
     // The two payloads bin/smoke sends, raw as the testing API's hydrating helpers cannot drive a
     // database-backed host: the mount names the action and the field's context, the call carries the
     // modal's data and the props the mount returned.
+    //
+    // Known gap: the smoke posts them as a raw `multipart/form-data` body whose `data` field holds the
+    // JSON, and this case posts the same JSON as a `data` parameter, since PHP's SAPI decodes a multipart
+    // body into `$_POST` and the kernel client builds its `Request` without it, so no in-process request
+    // can carry the wire encoding. Only a served kernel on a real port sees it: the `bin/smoke` cases
+    // of `ServedKernelTest` run the script itself against one.
     $client = $this::getContainer()->get('test.client');
     $client->disableReboot();
 

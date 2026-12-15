@@ -48,7 +48,7 @@ it('renders at the medium size unless sized, and a size outside the scale as its
         ->toContainElement(SupportSelectors::BADGE . '.huge' . SupportSelectors::UNSIZED, 'Urgent');
 });
 
-it("paints in primary unless coloured, gray uncoloured, and a shade map inline beside the caller's style", function (): void {
+it("paints in primary unless colored, gray uncolored, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Badge', content: 'Urgent')->crawler())
         ->toContainElement(SupportSelectors::BADGE . SupportSelectors::COLORED . SupportSelectors::color('primary') . SupportSelectors::textShades(600, 200), 'Urgent')
         ->and($this->renderTwigComponent('SylamentSupport:Badge', ['color' => 'gray'], content: 'Urgent')->crawler())

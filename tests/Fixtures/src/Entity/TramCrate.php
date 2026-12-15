@@ -7,7 +7,7 @@ namespace Sylament\Tests\Fixtures\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A child of {@see TramDepot::$crates} keyed by two integers, the {@see OrderLine} flavour,
+ * A child of {@see TramDepot::$crates} keyed by two integers, the {@see OrderLine} flavor,
  * with two text fields, so a search can name the one that is not the title.
  */
 #[ORM\Entity]

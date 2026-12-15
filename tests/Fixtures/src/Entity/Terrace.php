@@ -10,7 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * An owner keyed by two scalars, the {@see OrderLine} flavour, with a many-to-many and a
+ * An owner keyed by two scalars, the {@see OrderLine} flavor, with a many-to-many and a
  * one-to-many. The estate is a `bigint`, so an estate held as a string its type would
  * never print (`'.5'`) mints a key that does not decode.
  */

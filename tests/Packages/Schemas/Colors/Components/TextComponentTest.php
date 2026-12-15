@@ -8,14 +8,14 @@ use Sylament\Support\Colors\Color;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
-it('paints a text in a named colour through the shades it picks, and in a palette through its text variables', function (): void {
+it('paints a text in a named color through the shades it picks, and in a palette through its text variables', function (): void {
     expect($this->renderSchemaComponent(Text::make('Total')->color('danger')))
         ->toContainElement(Selectors::TEXT . SupportSelectors::color('danger') . SupportSelectors::textShades(600, 300), 'Total')
         ->and($this->renderSchemaComponent(Text::make('Total')->color(Color::Rose)))
         ->toContainElement(Selectors::TEXT . SupportSelectors::COLORED . SupportSelectors::palette(Color::Rose[500]) . '[style*="--sy-text:"][style*="--sy-dark-text:"]', 'Total');
 });
 
-it('leaves an uncoloured text and a gray one to the gray its stylesheet paints', function (): void {
+it('leaves an uncolored text and a gray one to the gray its stylesheet paints', function (): void {
     expect($this->renderSchemaComponent(Text::make('Total')))
         ->toContainElement(Selectors::TEXT . SupportSelectors::GRAY, 'Total')
         ->and($this->renderSchemaComponent(Text::make('Total')->color('gray')))

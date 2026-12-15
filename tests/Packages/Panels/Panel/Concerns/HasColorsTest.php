@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Sylament\Support\Colors\Color;
 use Sylament\Tests\Fixtures\Panels\Pages\PalettePage;
 
-it("layers a panel's repeated colours() sets, a later one winning per palette, and evaluates a closure set on every request", function (): void {
+it("layers a panel's repeated colors() sets, a later one winning per palette, and evaluates a closure set on every request", function (): void {
     $client = $this::getContainer()->get('test.client');
     $client->disableReboot();
 

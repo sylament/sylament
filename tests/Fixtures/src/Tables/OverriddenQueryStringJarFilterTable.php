@@ -7,7 +7,7 @@ namespace Sylament\Tests\Fixtures\Tables;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * The {@see QueryStringJarFilterTable} overriding Filament's query-string normalisation
+ * The {@see QueryStringJarFilterTable} overriding Filament's query-string normalization
  * with its own reading, in which a `'true'` means `false`, so only an override that runs
  * turns `filters[sealedOn][value]=true` into the unsealed jars.
  */

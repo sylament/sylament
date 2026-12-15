@@ -124,7 +124,7 @@ it("loads support's core controller eagerly, autoimporting no stylesheet", funct
 
 /**
  * The shell's drawer, theme switcher, global search keys and unsaved-changes guard each run only where StimulusBundle
- * loads their controller up front: a missing, lazy or disabled block leaves the page rendering without that behaviour,
+ * loads their controller up front: a missing, lazy or disabled block leaves the page rendering without that behavior,
  * and no error says so.
  */
 it("loads every panels controller eagerly", function (): void {

@@ -177,7 +177,7 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
                 ->getOptionLabelsUsing(static fn(array $values): array => array_fill_keys(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
         }
 
-        foreach (['searchLatin' => ['latinName'], 'searchKeyed' => ['n' => 'latinName'], 'searchUnmapped' => ['colour']] as $variant => $columns) {
+        foreach (['searchLatin' => ['latinName'], 'searchKeyed' => ['n' => 'latinName'], 'searchUnmapped' => ['color']] as $variant => $columns) {
             if ($this->has($variant)) {
                 $action->recordSelectSearchColumns($columns);
             }

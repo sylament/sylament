@@ -6,7 +6,7 @@ use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Notifications\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
-it('shows the icon of its status in the status colour', function (string $status, string $icon): void {
+it('shows the icon of its status in the status color', function (string $status, string $icon): void {
     expect($this->renderViewComponent(Notification::make()->title('Check the feed')->{$status}()))
         ->toContainElement(Selectors::ICON . SupportSelectors::color($status), $icon);
 })->with([

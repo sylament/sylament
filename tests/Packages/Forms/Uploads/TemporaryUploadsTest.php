@@ -145,10 +145,10 @@ describe('prune()', function (): void {
 });
 
 describe('construction', function (): void {
-    it('refuses a directory that normalises to the storage root, and takes one of spaces', function (): void {
+    it('refuses a directory that normalizes to the storage root, and takes one of spaces', function (): void {
         foreach (['', '/', '.'] as $directory) {
             expect(fn(): TemporaryUploads => new TemporaryUploads($this->registry, 'test-secret', directory: $directory))
-                ->toThrow(InvalidArgumentException::class, 'cannot normalise to the storage root');
+                ->toThrow(InvalidArgumentException::class, 'cannot normalize to the storage root');
         }
 
         expect(new TemporaryUploads($this->registry, 'test-secret', directory: '   '))->toBeInstanceOf(TemporaryUploads::class);

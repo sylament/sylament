@@ -70,7 +70,7 @@ it('refuses a registered group that holds items of its own, since the panel fill
 });
 
 describe('enum groups', function (): void {
-    it('registers an enum class as one group per case, labelled, iconed and collapsed as each case says, in case order, and refuses a class that is no enum', function (): void {
+    it('registers an enum class as one group per case, labeled, iconed and collapsed as each case says, in case order, and refuses a class that is no enum', function (): void {
         $navigation = Panel::make()->id('panel-enum')->navigationGroups(ShelfGroup::class)->navigationItems([
             NavigationItem::make('Atlas')->group(ShelfGroup::Maps)->sort(-1)->url('/atlas'),
             NavigationItem::make('Almanac')->group(ShelfGroup::Books)->url('/almanac'),

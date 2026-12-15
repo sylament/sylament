@@ -8,7 +8,7 @@ use Sylament\Notifications\Notification;
 use Symfony\Component\DependencyInjection\Attribute\Exclude;
 
 /**
- * A `Notification` subclass whose setUp() titles and colours it; a test builds it by hand.
+ * A `Notification` subclass whose setUp() titles and colors it; a test builds it by hand.
  */
 #[Exclude]
 final class TitledNotification extends Notification

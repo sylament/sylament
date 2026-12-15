@@ -10,11 +10,11 @@ use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Answers on the localised live route, so its render shows the locale the request
+ * Answers on the localized live route, so its render shows the locale the request
  * carried, and redirects to `/` from its `leave` action.
  */
-#[AsLiveComponent(name: 'Actions:LocalisedHost', template: '@Fixtures/actions/LocalisedHost.html.twig', route: 'sylament_tests_actions_localised_live')]
-class LocalisedHost
+#[AsLiveComponent(name: 'Actions:LocalizedHost', template: '@Fixtures/actions/LocalizedHost.html.twig', route: 'sylament_tests_actions_localized_live')]
+class LocalizedHost
 {
     use DefaultActionTrait;
 

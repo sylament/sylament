@@ -16,7 +16,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A host answering its record hooks with catalogue messages, its record class {@see Product}
- * for every action: `titled` gets a title, `labelled` a label and no title.
+ * for every action: `titled` gets a title, `labeled` a label and no title.
  */
 #[AsLiveComponent(name: 'Actions:TranslatedRecordHost', template: '@Fixtures/actions/RecordDefaultsHost.html.twig')]
 class TranslatedRecordHost implements InteractsWithActions
@@ -29,9 +29,9 @@ class TranslatedRecordHost implements InteractsWithActions
         return DeleteAction::make('titled');
     }
 
-    public function labelledAction(): DeleteAction
+    public function labeledAction(): DeleteAction
     {
-        return DeleteAction::make('labelled');
+        return DeleteAction::make('labeled');
     }
 
     public function getDefaultActionRecordClass(Action $action): string
@@ -41,7 +41,7 @@ class TranslatedRecordHost implements InteractsWithActions
 
     public function getDefaultActionRecordLabel(Action $action): ?TranslatableInterface
     {
-        return $action->getName() === 'labelled' ? new TranslatableMessage('record.label', [], 'fixtures-actions') : null;
+        return $action->getName() === 'labeled' ? new TranslatableMessage('record.label', [], 'fixtures-actions') : null;
     }
 
     public function getDefaultActionRecordTitle(Action $action): ?TranslatableInterface

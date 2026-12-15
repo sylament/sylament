@@ -25,7 +25,7 @@ describe('rendering', function (): void {
             ->toContainElement('input[name="email"][value=""]');
     });
 
-    it('greys out its wrapper and disables its control while disabled', function (): void {
+    it('grays out its wrapper and disables its control while disabled', function (): void {
         expect($this->renderSchemaComponent(TextInput::make('code')->disabled()))
             ->toContainElement('.sy-fo-text-input' . SupportSelectors::DISABLED . ' input[name="code"][disabled]')
             ->and($this->renderSchemaComponent(TextInput::make('code')))

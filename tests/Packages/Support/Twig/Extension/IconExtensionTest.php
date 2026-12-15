@@ -44,10 +44,10 @@ it('draws a named icon at the medium size unless sized, an unknown size drawing 
 });
 
 it('draws the icon an alias resolves to over the given one, and the given one for an unregistered alias', function (): void {
-    $this::getContainer()->get(IconManager::class)->register(['support.favourite' => 'support:heart']);
+    $this::getContainer()->get(IconManager::class)->register(['support.favorite' => 'support:heart']);
     $template = $this::getContainer()->get('twig')->createTemplate('{{ sy_generate_icon_html("support:star", alias) }}');
 
-    expect(new Crawler($template->render(['alias' => ['support.missing', 'support.favourite']])))->toContainElement('svg', 'Heart')
+    expect(new Crawler($template->render(['alias' => ['support.missing', 'support.favorite']])))->toContainElement('svg', 'Heart')
         ->and(new Crawler($template->render(['alias' => 'support.missing'])))->toContainElement('svg', 'Star');
 });
 

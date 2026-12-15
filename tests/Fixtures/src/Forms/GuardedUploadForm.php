@@ -16,7 +16,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A form bound to a record holding `owned.png` as its `document`, in the shape `$recordShape`
- * names: an array, an object, an object whose property is uninitialised, or no record. Its
+ * names: an array, an object, an object whose property is uninitialized, or no record. Its
  * `document` field refuses a stored path the record does not hold, `shared` also admits one
  * under `public/`, and `open` has no gate. `mount()` fills the form with its defaults; `save()`
  * validates it.
@@ -55,7 +55,7 @@ class GuardedUploadForm implements InteractsWithSchemas
             ->record(match ($this->recordShape) {
                 'array' => ['document' => self::OWNED],
                 'object' => new GuardedDocument(self::OWNED),
-                'uninitialised' => new GuardedDocument(),
+                'uninitialized' => new GuardedDocument(),
                 default => null,
             })
             ->components([

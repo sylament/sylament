@@ -23,7 +23,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * A larder's jars, two a page, sortable by label and reordered by position while `locked`
  * is off, recording in the {@see HookLog} the order before and after each reorder as
  * `before <keys>` and `after <keys>`. Each variant configures one thing: the direction
- * (`desc`), the query (`scoped` leaves out the jar labelled `Spare`), the pages while
+ * (`desc`), the query (`scoped` leaves out the jar labeled `Spare`), the pages while
  * reordering (`paginatedWhileReordering`), the filters (`filtered` adds one that keeps the sealed jars), and the rows (`arrayRecords` lists plain arrays).
  */
 #[AsLiveComponent(name: 'Tables:LockableReorderLarderJarTable', template: '@Fixtures/tables/table.html.twig')]

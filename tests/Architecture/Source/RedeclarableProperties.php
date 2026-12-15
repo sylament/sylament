@@ -217,7 +217,7 @@ final class RedeclarableProperties
                 $drift[] = sprintf('%s::$%s is final, so an application cannot redeclare it.', $class, $name);
             } elseif ($property->getDeclaringClass()->getName() !== $class) {
                 $drift[] = sprintf('%s::$%s is declared on %s.', $class, $name, $property->getDeclaringClass()->getName());
-            } elseif (self::normalised($found) !== self::normalised($expected)) {
+            } elseif (self::normalized($found) !== self::normalized($expected)) {
                 $drift[] = sprintf('%s::$%s is %s, pinned as %s.', $class, $name, $found, $expected);
             }
         }
@@ -229,7 +229,7 @@ final class RedeclarableProperties
      * The declaration with its type's members sorted and `?T` read as `T|null`, since reflection may order a union
      * differently from its source.
      */
-    private static function normalised(string $declaration): string
+    private static function normalized(string $declaration): string
     {
         $space = (int) mb_strrpos($declaration, ' ');
         $type = mb_substr($declaration, $space + 1);

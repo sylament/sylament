@@ -9,7 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * An owner keyed by a {@see Garden} and a number, the {@see InvoiceLine} flavour, with a
+ * An owner keyed by a {@see Garden} and a number, the {@see InvoiceLine} flavor, with a
  * many-to-many and a one-to-many.
  */
 #[ORM\Entity]

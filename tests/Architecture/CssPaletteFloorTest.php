@@ -9,7 +9,7 @@ use Sylament\Tests\Architecture\Styles\PaletteCopies;
 
 /**
  * The six shipped palettes are named in five places — `ColorManager::DEFAULT_COLORS` in PHP, and in
- * CSS the `:root` floor that gives a consumer who registers nothing coloured components without
+ * CSS the `:root` floor that gives a consumer who registers nothing colored components without
  * calling `sylament_styles()`, the `@theme inline` bridge that makes `@apply bg-<palette>-600`
  * compile, the `.sy-color-<palette>` swap classes that point the dynamic `color` palette at
  * one of them, and the token bridge an application imports into its own Tailwind entry. This test
@@ -20,11 +20,11 @@ use Sylament\Tests\Architecture\Styles\PaletteCopies;
  * rather than mirroring `src/`.
  */
 
-it('defines a :root palette for exactly the colours DEFAULT_COLORS ships', function (): void {
+it('defines a :root palette for exactly the colors DEFAULT_COLORS ships', function (): void {
     expect(array_keys(PaletteCopies::cssFloor()))->toBe(
         array_keys(PaletteCopies::phpFloor()),
         'core.css and ColorManager::DEFAULT_COLORS disagree on which palettes exist. A palette in '
-        . 'one and not the other renders as either dead CSS or an uncoloured component.',
+        . 'one and not the other renders as either dead CSS or an uncolored component.',
     );
 });
 
@@ -33,7 +33,7 @@ it('matches DEFAULT_COLORS shade for shade', function (string $palette): void {
         PaletteCopies::phpFloor()[$palette],
         "The `{$palette}` palette in core.css no longer matches ColorManager::DEFAULT_COLORS. The "
         . 'PHP copy is what the contrast policies measure against and the CSS copy is what the '
-        . 'browser paints, so any drift means shades are chosen for colours that are not on screen.',
+        . 'browser paints, so any drift means shades are chosen for colors that are not on screen.',
     );
 })->with(array_keys(ColorManager::DEFAULT_COLORS));
 
@@ -58,7 +58,7 @@ it('bridges every palette shade by shade', function (string $palette): void {
     );
 })->with([...array_keys(ColorManager::DEFAULT_COLORS), 'color']);
 
-it("maps an application's Tailwind colour tokens for exactly the floor palettes in the token bridge", function (): void {
+it("maps an application's Tailwind color tokens for exactly the floor palettes in the token bridge", function (): void {
     $expected = array_keys(ColorManager::DEFAULT_COLORS);
     sort($expected);
 
@@ -66,7 +66,7 @@ it("maps an application's Tailwind colour tokens for exactly the floor palettes 
         $expected,
         'The `@theme inline` block in tailwind-bridge.css and ColorManager::DEFAULT_COLORS disagree on '
         . "which palettes exist. Without a mapped token, an application's `bg-<palette>-600` keeps "
-        . "Tailwind's own colour instead of Sylament's palette.",
+        . "Tailwind's own color instead of Sylament's palette.",
     );
 });
 
@@ -83,8 +83,8 @@ it('ships a swap class for exactly the palettes DEFAULT_COLORS defines', functio
         array_keys(PaletteCopies::phpFloor()),
         'The `.sy-color-<palette>` rules in utilities.css and ColorManager::DEFAULT_COLORS disagree '
         . 'on which palettes exist. `getComponentClasses()` emits one of those class names for '
-        . 'every coloured component, and without a rule to match it the dynamic `color` palette '
-        . 'stays unset and the component renders uncoloured.',
+        . 'every colored component, and without a rule to match it the dynamic `color` palette '
+        . 'stays unset and the component renders uncolored.',
     );
 });
 
@@ -92,7 +92,7 @@ it('swaps every palette shade by shade', function (string $palette): void {
     expect(PaletteCopies::swapClasses()[$palette] ?? [])->toBe(
         PaletteCopies::shadeVariables($palette),
         "The `.sy-color-{$palette}` rule in utilities.css no longer points every shade of the grid "
-        . 'at its own `--sy-` property. A shade left out is a shade the resolved colour map can '
+        . 'at its own `--sy-` property. A shade left out is a shade the resolved color map can '
         . 'still choose, and the carrier class reading it then sets its slot to nothing.',
     );
 })->with(array_keys(ColorManager::DEFAULT_COLORS));

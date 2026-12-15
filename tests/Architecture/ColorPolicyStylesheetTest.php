@@ -10,7 +10,7 @@ use Sylament\Tests\Architecture\Styles\PaletteCopies;
 
 /**
  * A shade a policy resolves reaches the page as a class whose `utilities.css` rule sets a `--sy-` slot variable, which
- * the component stylesheet's coloured rules read. Every link fails in silence: a class with no rule sets no variable, a
+ * the component stylesheet's colored rules read. Every link fails in silence: a class with no rule sets no variable, a
  * variable nobody sets makes the declaration reading it invalid at computed-value time, and the element paints the
  * slot's unset default with nothing in the console. The policies come from the container, so a new one is scanned
  * without anyone editing this file.
@@ -41,7 +41,7 @@ it('sets exactly the slot variables its stylesheet reads', function (string $pol
         $policy,
         PaletteCopies::stylesheet($package, $name),
         ColorPolicies::slotsSetBy(ColorPolicies::shadeClasses($policy, $palette)),
-    ))->toBe([], "{$policy} and the coloured rules of {$name} in {$package} disagree on which `--sy-` slot variables carry the resolved shades.");
+    ))->toBe([], "{$policy} and the colored rules of {$name} in {$package} disagree on which `--sy-` slot variables carry the resolved shades.");
 })->with(ColorPolicies::slotResolvingPolicies())->with('adversarial palettes');
 
 it('leaves no stylesheet reading a slot that no policy resolves', function (): void {
@@ -52,6 +52,6 @@ it('reports a slot the stylesheet reads and the policy does not set', function (
     $css = '.sy-link { &.sy-color { @apply text-(--sy-text) bg-(--sy-bg); } &:not(.sy-color) { @apply text-(--sy-dark-text); } }';
 
     expect(ColorPolicies::mismatches(LinkComponent::class, $css, ['--sy-text', '--sy-hover-text']))->toBe([
-        'coloured rules' => ['unset' => ['--sy-bg'], 'unread' => ['--sy-hover-text']],
+        'colored rules' => ['unset' => ['--sy-bg'], 'unread' => ['--sy-hover-text']],
     ]);
 });

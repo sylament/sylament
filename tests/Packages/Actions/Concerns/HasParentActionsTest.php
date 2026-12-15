@@ -14,8 +14,8 @@ it('closes only its own modal once it runs, unless it cancels its parents, every
     $stillMounted === [] ? $tester->assertActionNotMounted() : $tester->assertActionMounted($stillMounted);
 })->with([
     'as it ships' => ['outer.inner', ['outer']],
-    'cancelling every parent' => ['outer.cancelling', []],
-    'cancelling back to a named parent' => ['outer.middle.deep', ['outer']],
+    'canceling every parent' => ['outer.canceling', []],
+    'canceling back to a named parent' => ['outer.middle.deep', ['outer']],
 ]);
 
 it("closes its parent's modal while it is open, unless it overlays it", function (): void {

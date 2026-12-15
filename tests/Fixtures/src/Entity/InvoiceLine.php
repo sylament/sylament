@@ -7,7 +7,7 @@ namespace Sylament\Tests\Fixtures\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A record keyed by an association plus an integer, the second composite flavour
+ * A record keyed by an association plus an integer, the second composite flavor
  * beside {@see OrderLine}; the association cascades a persist, so a seed names
  * only the lines.
  */

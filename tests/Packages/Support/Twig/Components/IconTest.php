@@ -11,9 +11,9 @@ it('draws the named icon at the medium size', function (): void {
 });
 
 it('draws the icon registered for its alias, and its own icon for an alias none registered', function (): void {
-    $this::getContainer()->get(IconManager::class)->register(['support.favourite' => 'support:heart']);
+    $this::getContainer()->get(IconManager::class)->register(['support.favorite' => 'support:heart']);
 
-    expect($this->renderTwigComponent('SylamentSupport:Icon', ['icon' => 'support:star', 'alias' => 'support.favourite'])->crawler())
+    expect($this->renderTwigComponent('SylamentSupport:Icon', ['icon' => 'support:star', 'alias' => 'support.favorite'])->crawler())
         ->toContainElement('svg', 'Heart')
         ->and($this->renderTwigComponent('SylamentSupport:Icon', ['icon' => 'support:star', 'alias' => 'support.missing'])->crawler())
         ->toContainElement('svg', 'Star');
@@ -27,10 +27,10 @@ it('draws the icon at the size it is given', function (): void {
 it("keeps the caller's attributes on the icon beside its own classes", function (): void {
     $icon = $this->renderTwigComponent('SylamentSupport:Icon', [
         'icon' => 'support:star',
-        'class' => 'favourite',
-        'aria-label' => 'Favourite',
+        'class' => 'favorite',
+        'aria-label' => 'Favorite',
         'data-rating' => '5',
     ])->crawler();
 
-    expect($icon)->toContainElement(SupportSelectors::STANDALONE_ROOT . SupportSelectors::ICON . SupportSelectors::MEDIUM . '.favourite[aria-label="Favourite"][data-rating="5"]', 'Star');
+    expect($icon)->toContainElement(SupportSelectors::STANDALONE_ROOT . SupportSelectors::ICON . SupportSelectors::MEDIUM . '.favorite[aria-label="Favorite"][data-rating="5"]', 'Star');
 });

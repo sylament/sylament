@@ -110,7 +110,7 @@ final class Selectors
     public const string ACTIVE_NAVIGATION_ITEM = self::NAVIGATION . ' a[aria-current="page"]';
 
     /**
-     * The label of a labelled navigation group (`SidebarGroup`), in the sidebar or a band: a disclosure button on a collapsible
+     * The label of a labeled navigation group (`SidebarGroup`), in the sidebar or a band: a disclosure button on a collapsible
      * group, a plain element on a static one; its class is its one hook.
      */
     public const string NAVIGATION_GROUP_LABEL = '.sy-pa-sidebar-group-btn';
@@ -203,7 +203,7 @@ final class Selectors
     public const string LIVE_SIDEBAR = self::SIDEBAR . '[data-controller~="live"][data-live-name-value="SylamentPanels:LiveSidebar"]';
 
     /**
-     * Any navigation group (`SidebarGroup`), labelled or not, in the sidebar or a band; its class is its one hook.
+     * Any navigation group (`SidebarGroup`), labeled or not, in the sidebar or a band; its class is its one hook.
      * Unscoped, so compose it under `NAVIGATION` for the sidebar's groups.
      */
     public const string NAVIGATION_GROUP = '.sy-pa-sidebar-group';

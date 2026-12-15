@@ -85,7 +85,7 @@ it('keeps milestone labels out of docs/', function (): void {
         }
     }
 
-    expect($violations)->toBe([], "Milestone labels in docs/ (state the behaviour or the missing capability instead):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Milestone labels in docs/ (state the behavior or the missing capability instead):\n" . implode("\n", $violations));
 });
 
 it('finds a named path that does not exist or differs in case', function (): void {

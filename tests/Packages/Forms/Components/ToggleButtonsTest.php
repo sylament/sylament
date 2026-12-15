@@ -217,7 +217,7 @@ describe('state', function (): void {
 });
 
 describe('boolean()', function (): void {
-    it('offers Yes and No with their colours and icons, or the labels it is given', function (): void {
+    it('offers Yes and No with their colors and icons, or the labels it is given', function (): void {
         expect($this->renderSchemaComponent(ToggleButtons::make('confirmed')->boolean()))
             ->toContainElement('input[value="1"] + label' . SupportSelectors::color('success'), 'check-20-solid Yes')
             ->toContainElement('input[value="0"] + label' . SupportSelectors::color('danger'), 'x-mark-20-solid No')

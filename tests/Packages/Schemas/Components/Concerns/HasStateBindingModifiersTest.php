@@ -32,12 +32,12 @@ it('binds a field that sets no liveness of its own as its container does', funct
 ]);
 
 it('binds each key and value cell at the liveness of the field', function (): void {
-    $crawler = $this->createLiveComponent(LazyKeyValueForm::class, ['data' => ['pairs' => [['key' => 'colour', 'value' => 'red']]]])
+    $crawler = $this->createLiveComponent(LazyKeyValueForm::class, ['data' => ['pairs' => [['key' => 'color', 'value' => 'red']]]])
         ->render()
         ->crawler();
 
     expect($crawler)
-        ->toContainElement(FormsSelectors::KEY_VALUE_KEY . '[data-model="on(change)|data.pairs.0.key"][value="colour"]')
+        ->toContainElement(FormsSelectors::KEY_VALUE_KEY . '[data-model="on(change)|data.pairs.0.key"][value="color"]')
         ->toContainElement(FormsSelectors::KEY_VALUE_VALUE . '[data-model="on(change)|data.pairs.0.value"][value="red"]');
 });
 

@@ -44,7 +44,7 @@ it('draws its icon before its label, after it when positioned after, and the ico
         ->toContainElement('button.sy-tabs-item', 'HeartOrders');
 });
 
-it('shows a scalar badge as a small badge, primary unless coloured, with its icon and its tooltip as a title, and no badge without one', function (): void {
+it('shows a scalar badge as a small badge, primary unless colored, with its icon and its tooltip as a title, and no badge without one', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:TabsItem', ['badge' => 3], content: 'Orders')->crawler())
         ->toContainElement('button.sy-tabs-item ' . SupportSelectors::BADGE . SupportSelectors::size('sm') . SupportSelectors::color('primary') . ':not([title])', '3')
         ->and($this->renderTwigComponent('SylamentSupport:TabsItem', ['badge' => 3, 'badgeColor' => 'danger', 'badgeIcon' => 'support:star', 'badgeIconPosition' => IconPosition::After, 'badgeTooltip' => 'Three new orders'], content: 'Orders')->crawler())

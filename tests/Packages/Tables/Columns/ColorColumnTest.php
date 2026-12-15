@@ -11,7 +11,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
 
 describe('its swatches', function (): void {
-    it('paints one swatch per value of a list or an iterable, each an image named by its colour', function (): void {
+    it('paints one swatch per value of a list or an iterable, each an image named by its color', function (): void {
         $swatches = fn(mixed $state): Crawler => $this->renderViewComponent(ColorColumn::make('paint')->record(['paint' => $state]))->filter('.sy-ta-color-item');
 
         expect($swatches('#4f46e5')->each(static fn(Crawler $swatch): array => [$swatch->attr('role'), $swatch->attr('aria-label'), $swatch->attr('style')]))
@@ -20,7 +20,7 @@ describe('its swatches', function (): void {
             ->and($swatches(new ArrayIterator(['#fff', 'teal'])))->toHaveCount(2);
     });
 
-    it('paints a value only as a CSS colour or a backed enum holding one, and keeps any other in its place as a swatch that paints and names nothing', function (): void {
+    it('paints a value only as a CSS color or a backed enum holding one, and keeps any other in its place as a swatch that paints and names nothing', function (): void {
         $swatches = $this->renderViewComponent(ColorColumn::make('paint')->record(['paint' => ['#fff', 'red;position:fixed', SwatchTone::Indigo, SwatchTone::BrandBlue, 4, new Memo('#4f46e5')]]))
             ->filter('.sy-ta-color-item');
 
@@ -34,7 +34,7 @@ describe('its swatches', function (): void {
         ]);
     });
 
-    it('makes a copyable swatch a button named for its colour, Copy color when it paints none, copying the value as the record holds it on a click, Enter or Space', function (): void {
+    it('makes a copyable swatch a button named for its color, Copy color when it paints none, copying the value as the record holds it on a click, Enter or Space', function (): void {
         $swatches = $this->renderViewComponent(ColorColumn::make('paint')->record(['paint' => ['#fff', 'red;position:fixed']])
             ->copyable()->copyMessage('Paint copied')->copyMessageDuration(500))->filter('.sy-ta-color-item');
 

@@ -54,7 +54,7 @@ describe('options()', function (): void {
 });
 
 describe('enum options', function (): void {
-    it("offers one option per enum case keyed by its backing value and labelled by the enum's HasLabel, a case answering no label by its name and a markup label as markup, and labels an enum without the contract by its case names", function (): void {
+    it("offers one option per enum case keyed by its backing value and labeled by the enum's HasLabel, a case answering no label by its name and a markup label as markup, and labels an enum without the contract by its case names", function (): void {
         $options = fn(string $enum): Crawler => $this->renderSchemaComponent(Radio::make('mode')->options($enum))->filter('label');
         $delivery = $options(DeliveryMode::class);
         $read = static fn(Crawler $option): array => [$option->filter(Selectors::RADIO)->attr('value'), $option->filter(Selectors::RADIO_OPTION_LABEL)->text()];

@@ -11,7 +11,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Twig\Markup;
 
 /**
- * A searched article dressed by every result hook: a marked-up title, details labelled for a title starting `Moon` and
+ * A searched article dressed by every result hook: a marked-up title, details labeled for a title starting `Moon` and
  * a bare list otherwise, an action bound to the hit, one bound to a record of its own and a hidden one; it has a view
  * and an edit page, so a hit links to the view, and sorts after the panel's other resources.
  */

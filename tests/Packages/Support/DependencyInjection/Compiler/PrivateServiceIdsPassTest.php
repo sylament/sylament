@@ -52,7 +52,7 @@ it('hands the invoker every private alias of a service and every private service
     $builder->register(Action::class, Action::class)
         ->addTag(SylamentSupportBundle::COMPONENT_TAG);
     $builder->setAlias('App\Contract\Unused', 'App\Unused');
-    $builder->setAlias('App\Contract\Labelled', 'App\Entity\Article');
+    $builder->setAlias('App\Contract\Labeled', 'App\Entity\Article');
     $builder->setAlias('App\Contract\Shaded', Icon::class);
 
     $builder->compile();

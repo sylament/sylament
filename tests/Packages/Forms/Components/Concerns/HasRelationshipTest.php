@@ -26,7 +26,7 @@ use Symfony\Component\Uid\Uuid;
 use function Symfony\Component\Translation\t;
 
 describe('relationship()', function (): void {
-    it("lists every target row keyed by its identifier and labelled by the title attribute, and fills the keys the record holds, the field's own name naming the association", function (): void {
+    it("lists every target row keyed by its identifier and labeled by the title attribute, and fills the keys the record holds, the field's own name naming the association", function (): void {
         $garden = new Garden('North');
         $garden->addPlant($fern = new Plant('Fern'));
         $this->seed($fern, $moss = new Plant('Moss'), $garden);
@@ -112,7 +112,7 @@ describe('relationship()', function (): void {
         [$list] = new RecordMappingHost()->mapping(CheckboxList::make('plants')->relationship())->record(Garden::class)->getComponents();
         $this->seed(new Plant('Fern'));
 
-        expect(fn(): array => $list->getOptions())->toThrow(LogicException::class, 'The [plants] field declares relationship("plants") without a titleAttribute, so its options have nothing to be labelled by. Pass the property that labels the target entity as relationship()\'s second argument.');
+        expect(fn(): array => $list->getOptions())->toThrow(LogicException::class, 'The [plants] field declares relationship("plants") without a titleAttribute, so its options have nothing to be labeled by. Pass the property that labels the target entity as relationship()\'s second argument.');
     });
 
     it('refuses a field whose multiple() contradicts the association, declared on either side of relationship()', function (Closure $select, string $recordClass, string $message): void {

@@ -10,7 +10,7 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * Reads the agent instruction files (the root CLAUDE.md, the rules under .claude/rules/ and the skills under
- * .claude/skills/) for the scans of their size, scope and content; the loading behaviour the glob helpers mirror is
+ * .claude/skills/) for the scans of their size, scope and content; the loading behavior the glob helpers mirror is
  * recorded in docs/internals/agent-instructions.md.
  */
 final class InstructionFiles

@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A {@see Berth}'s record keyed by two strings the application assigns, the
- * {@see OrderLine} flavour, constructible without arguments.
+ * {@see OrderLine} flavor, constructible without arguments.
  */
 #[ORM\Entity]
 class BerthMooring

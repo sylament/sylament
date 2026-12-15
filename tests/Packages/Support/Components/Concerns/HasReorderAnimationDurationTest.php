@@ -6,7 +6,7 @@ use Sylament\Forms\Components\KeyValue;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 it('hands the sortable controller its duration', function (Closure $field, string $duration): void {
-    $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+    $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'color', 'value' => 'red']]]);
 
     expect($crawler)->toContainElement(SupportSelectors::SORTABLE_CONTROLLER . SupportSelectors::sortableAnimationDuration($duration));
 })->with([

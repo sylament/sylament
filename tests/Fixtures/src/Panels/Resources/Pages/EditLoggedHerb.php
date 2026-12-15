@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 /**
  * Records every fill and save hook, both mutators and the write in the request's {@see HookLog}, and hands its form an
  * application's reader that records its key reads there too. The fill mutator upper-cases the name and the save mutator
- * capitalises it, adding a `status` no field maps for {@see self::UNMAPPED_NAME}; the write sets the Latin name, which
+ * capitalizes it, adding a `status` no field maps for {@see self::UNMAPPED_NAME}; the write sets the Latin name, which
  * the edit form leaves out, from the name already mapped.
  */
 #[AsLiveComponent]

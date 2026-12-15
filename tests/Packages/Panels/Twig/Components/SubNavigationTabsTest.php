@@ -9,7 +9,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
-it('tabs an ungrouped item as a link and a labelled group as a tab opening its items, that tab current while it holds the page shown', function (): void {
+it('tabs an ungrouped item as a link and a labeled group as a tab opening its items, that tab current while it holds the page shown', function (): void {
     $tabs = $this->visit('/navigation-band/top-banded')->filter(Selectors::SUB_NAVIGATION_TABS);
     $overview = $tabs->filter('a[href="/navigation-band/banded"]');
     $reports = $tabs->filter(SupportSelectors::DROPDOWN_TRIGGER . ' button');

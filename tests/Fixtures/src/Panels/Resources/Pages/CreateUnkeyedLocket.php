@@ -10,7 +10,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\UnkeyedLocketResource;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * Keys the locket's clasp with {@see self::CLASP_CODE} before the default write when the locket is labelled
+ * Keys the locket's clasp with {@see self::CLASP_CODE} before the default write when the locket is labeled
  * {@see self::KEYED_LABEL}, and leaves it blank otherwise.
  */
 #[AsLiveComponent]

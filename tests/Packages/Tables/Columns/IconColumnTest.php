@@ -56,7 +56,7 @@ describe('boolean mode', function (): void {
             ->and($icons(IconColumn::make('flagged'), ['flagged' => true]))->toBe([]);
     });
 
-    it('swaps the icon and colour of each arm, each setter alone turning the column boolean, and draws nothing for an arm given false', function (): void {
+    it('swaps the icon and color of each arm, each setter alone turning the column boolean, and draws nothing for an arm given false', function (): void {
         $icons = fn(IconColumn $column): Crawler => $this->renderViewComponent($column->record(['stocked' => [true, false]]))->filter('svg');
 
         expect($icons(IconColumn::make('stocked')->trueIcon('support:star'))->each(static fn(Crawler $icon): string => $icon->text()))->toBe(['Star', 'x-circle'])
@@ -78,7 +78,7 @@ describe('boolean mode', function (): void {
             ->and($icons(IconColumn::make('stocked')->trueIcon('support:star')))->toBe(['Star', 'x-circle']);
     });
 
-    it('lets its own icon and colour win over the boolean arms, falling through to them where they answer nothing', function (): void {
+    it('lets its own icon and color win over the boolean arms, falling through to them where they answer nothing', function (): void {
         $icons = fn(IconColumn $column): array => $this->renderViewComponent($column->record(['stocked' => [true, false]])->boolean())
             ->filter('svg')->each(static fn(Crawler $icon): array => [$icon->text(), $icon->matches(SupportSelectors::color('info'))]);
 

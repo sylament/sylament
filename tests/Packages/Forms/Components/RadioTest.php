@@ -15,7 +15,7 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Validator\Constraints\Choice;
 
 describe('render', function (): void {
-    it('renders a radio group named by the field label, one radio per option named by the field id and bound to its state path, each labelled by its option and described only where the option has a description', function (): void {
+    it('renders a radio group named by the field label, one radio per option named by the field id and bound to its state path, each labeled by its option and described only where the option has a description', function (): void {
         $render = $this->renderSchemaComponent(Radio::make('plan')->options(['basic' => 'Basic', 'pro' => 'Pro'])->descriptions(['pro' => 'For teams']));
         $group = $render->filter(Selectors::RADIO_GROUP);
 

@@ -76,8 +76,8 @@ it('leaves a record placeholder a slash or a second placeholder follows to the d
     $routes = $router->getRouteCollection();
 
     expect($routes->get('sylament.panel-routing.resources.previews.edit')?->getRequirements())->toBe([])
-        ->and($routes->get('sylament.panel-routing.resources.previews.localised')?->getRequirements())->toBe([])
-        ->and($router->match('/panel-routing/previews/5-en-GB'))->toMatchArray(['_route' => 'sylament.panel-routing.resources.previews.localised', 'record' => '5', 'locale' => 'en-GB']);
+        ->and($routes->get('sylament.panel-routing.resources.previews.localized')?->getRequirements())->toBe([])
+        ->and($router->match('/panel-routing/previews/5-en-GB'))->toMatchArray(['_route' => 'sylament.panel-routing.resources.previews.localized', 'record' => '5', 'locale' => 'en-GB']);
 });
 
 it('joins the panel, resource and page paths with exactly one slash, at the site root too', function (): void {

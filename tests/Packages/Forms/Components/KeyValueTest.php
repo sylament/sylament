@@ -19,7 +19,7 @@ use function Symfony\Component\Translation\t;
 
 describe('rendering', function (): void {
     it('renders one row per pair with both cells, under the field label', function (): void {
-        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs'), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs'), ['pairs' => [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
         $table = $crawler->filter('table.sy-fo-key-value-table');
 
         expect($crawler->filter('#' . str_replace('.', '\.', (string) $table->attr('aria-labelledby')))->text())->toBe('Pairs')
@@ -28,13 +28,13 @@ describe('rendering', function (): void {
             ->and($table->filter('tbody tr')->each(static fn(Crawler $row): array => [
                 $row->filter(Selectors::KEY_VALUE_KEY)->attr('value'),
                 $row->filter(Selectors::KEY_VALUE_VALUE)->attr('value'),
-            ]))->toBe([['colour', 'red'], ['size', 'L']])
+            ]))->toBe([['color', 'red'], ['size', 'L']])
             ->and($table->filter('tbody input')->each(static fn(Crawler $input): string => $input->attr('data-model') ?? ''))
             ->toBe(['norender|data.pairs.0.key', 'norender|data.pairs.0.value', 'norender|data.pairs.1.key', 'norender|data.pairs.1.value']);
     });
 
     it('renders the chrome its flags offer', function (Closure $field, array $chromeHeadings, int $handles, int $deleteButtons, array $addLinks): void {
-        $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
+        $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
 
         expect($crawler->filter('thead th.sy-fo-key-value-action-col')->each(static fn(Crawler $heading): string => $heading->text()))->toBe($chromeHeadings)
             ->and($crawler->filter('tbody button' . SupportSelectors::SORTABLE_HANDLE))->toHaveCount($handles)
@@ -48,19 +48,19 @@ describe('rendering', function (): void {
     ]);
 
     it('labels the columns and their cells and places the placeholders', function (): void {
-        $row = ['pairs' => [['key' => 'colour', 'value' => 'red']]];
-        $labelled = $this->renderSchemaComponent(KeyValue::make('pairs')->keyLabel('Property')->valueLabel('Setting')->keyPlaceholder('e.g. colour')->valuePlaceholder('e.g. red'), $row);
+        $row = ['pairs' => [['key' => 'color', 'value' => 'red']]];
+        $labeled = $this->renderSchemaComponent(KeyValue::make('pairs')->keyLabel('Property')->valueLabel('Setting')->keyPlaceholder('e.g. color')->valuePlaceholder('e.g. red'), $row);
         $plain = $this->renderSchemaComponent(KeyValue::make('pairs'), $row);
 
-        expect($labelled->filter('thead th:not(.sy-fo-key-value-action-col)')->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Property', 'Setting'])
-            ->and($labelled->filter('tbody input')->each(static fn(Crawler $input): array => [$input->attr('aria-label'), $input->attr('placeholder')]))
-            ->toBe([['Property', 'e.g. colour'], ['Setting', 'e.g. red']])
+        expect($labeled->filter('thead th:not(.sy-fo-key-value-action-col)')->each(static fn(Crawler $heading): string => $heading->text()))->toBe(['Property', 'Setting'])
+            ->and($labeled->filter('tbody input')->each(static fn(Crawler $input): array => [$input->attr('aria-label'), $input->attr('placeholder')]))
+            ->toBe([['Property', 'e.g. color'], ['Setting', 'e.g. red']])
             ->and($plain->filter('tbody input'))->toHaveCount(2)
             ->and($plain->filter('tbody input[placeholder]'))->toHaveCount(0);
     });
 
     it('disables a column of cells and keeps their binding', function (Closure $field, array $disabled): void {
-        $inputs = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'colour', 'value' => 'red']]])->filter('tbody input');
+        $inputs = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'color', 'value' => 'red']]])->filter('tbody input');
 
         expect($inputs->each(static fn(Crawler $input): array => [$input->attr('aria-label'), $input->attr('disabled') !== null, $input->attr('data-model')]))->toBe([
             ['Key', $disabled[0], 'norender|data.pairs.0.key'],
@@ -75,18 +75,18 @@ describe('rendering', function (): void {
     it('names the delete and reorder buttons by their labels, and each as its deleteAction() or reorderAction() modifier makes it', function (): void {
         $crawler = $this->renderSchemaComponent(
             KeyValue::make('pairs')->reorderable()->deleteActionLabel('Remove pair')->reorderActionLabel('Move pair'),
-            ['pairs' => [['key' => 'colour', 'value' => 'red']]],
+            ['pairs' => [['key' => 'color', 'value' => 'red']]],
         );
 
         expect($crawler)->toContainButtons('tbody button', ['Move pair', 'Move up', 'Move down', 'Remove pair'])
             ->and($this->renderSchemaComponent(
                 KeyValue::make('pairs')->reorderable()->deleteAction(static fn(Action $action): Action => $action->label('Drop pair'))->reorderAction(static fn(Action $action): Action => $action->label('Drag pair')),
-                ['pairs' => [['key' => 'colour', 'value' => 'red']]],
+                ['pairs' => [['key' => 'color', 'value' => 'red']]],
             ))->toContainButtons('tbody button', ['Drag pair', 'Move up', 'Move down', 'Drop pair']);
     });
 
     it('wires its controller and binds the end of a drag to its reorder action', function (): void {
-        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
         $container = $crawler->filter('[data-controller~="sylament--forms--key-value"]');
 
         expect($container->attr('data-sylament--forms--key-value-key-value'))->toBe('schema.pairs')
@@ -100,12 +100,12 @@ describe('rendering', function (): void {
 
 describe('screen-reader reordering', function (): void {
     it('describes each row by its trimmed key, or as a row, with its place, points its hidden move buttons at it, and holds the moved message for an empty status region', function (): void {
-        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => ' colour ', 'value' => 'red'], ['key' => ' ', 'value' => 'L'], ['key' => 'fit', 'value' => 'slim']]]);
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => ' color ', 'value' => 'red'], ['key' => ' ', 'value' => 'L'], ['key' => 'fit', 'value' => 'slim']]]);
         $container = $crawler->filter('[data-controller~="sylament--forms--key-value"]');
         $descriptions = $container->filter('[data-reorder-description]');
 
         expect($descriptions->each(static fn(Crawler $description): array => [$description->text(), $description->attr('data-reorder-label'), $description->attr('data-reorder-description')]))->toBe([
-            ['colour, position 1 of 3', 'colour', '0'],
+            ['color, position 1 of 3', 'color', '0'],
             ['Row, position 2 of 3', 'Row', '1'],
             ['fit, position 3 of 3', 'fit', '2'],
         ])
@@ -133,13 +133,13 @@ describe('screen-reader reordering', function (): void {
     it("hands the announcer a region locale as the tag the browser's Intl accepts", function (): void {
         $this::getContainer()->get('translation.locale_switcher')->setLocale('pt_BR');
 
-        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'color', 'value' => 'red']]]);
 
         expect($crawler->filter('[data-controller~="sylament--forms--key-value"]')->attr('data-sylament--forms--key-value-locale-value'))->toBe('pt-BR');
     });
 
     it('renders no move button, row description or status region while the reorder action cannot run', function (Closure $field): void {
-        $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
+        $crawler = $this->renderSchemaComponent($field(), ['pairs' => [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]);
 
         expect($crawler->filter('tbody tr'))->toHaveCount(2)
             ->and($crawler->filter(SupportSelectors::SORTABLE_CONTROLLER . ', ' . SupportSelectors::SORTABLE_HANDLE . ', [data-reorder-direction], [data-reorder-description], [role="status"]'))->toHaveCount(0)
@@ -152,7 +152,7 @@ describe('screen-reader reordering', function (): void {
     it('holds no moved message while the reorder action opens a modal, so a move goes unannounced', function (): void {
         $crawler = Action::configureUsing(
             static fn(Action $action): Action => $action->requiresConfirmation(),
-            during: fn(): Crawler => $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]),
+            during: fn(): Crawler => $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable(), ['pairs' => [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]]),
         );
 
         expect($crawler->filter('[data-reorder-direction]'))->toHaveCount(4)
@@ -164,9 +164,9 @@ describe('screen-reader reordering', function (): void {
 
         expect($crawler->filter(SupportSelectors::SORTABLE_HANDLE)->each(static fn(Crawler $handle): array => [$handle->attr('aria-hidden'), $handle->attr('tabindex')]))->toBe($hidden);
     })->with([
-        'two rows' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable(), [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']], [['true', '-1'], ['true', '-1']]],
-        'one row, both its moves disabled' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable(), [['key' => 'colour', 'value' => 'red']], [[null, null]]],
-        'a reorderAction() modifier' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable()->reorderAction(static fn(Action $action): Action => $action->color('primary')), [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']], [[null, null], [null, null]]],
+        'two rows' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable(), [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']], [['true', '-1'], ['true', '-1']]],
+        'one row, both its moves disabled' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable(), [['key' => 'color', 'value' => 'red']], [[null, null]]],
+        'a reorderAction() modifier' => [fn(): KeyValue => KeyValue::make('pairs')->reorderable()->reorderAction(static fn(Action $action): Action => $action->color('primary')), [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']], [[null, null], [null, null]]],
     ]);
 });
 
@@ -177,13 +177,13 @@ describe('state', function (): void {
         expect($tester->component()->data['pairs'])->toBe([['key' => '', 'value' => '']])
             ->and($tester->render()->crawler()->filter('input[data-model$="data.pairs.0.key"]')->attr('value'))->toBe('');
 
-        $tester->set('data.pairs.0.key', 'colour');
+        $tester->set('data.pairs.0.key', 'color');
 
-        expect($tester->component()->data['pairs'])->toBe([['key' => 'colour', 'value' => '']])
-            ->and($tester->render()->crawler()->filter('input[data-model$="data.pairs.0.key"]')->attr('value'))->toBe('colour');
+        expect($tester->component()->data['pairs'])->toBe([['key' => 'color', 'value' => '']])
+            ->and($tester->render()->crawler()->filter('input[data-model$="data.pairs.0.key"]')->attr('value'))->toBe('color');
     });
 
-    it('pads an empty fill and normalises a ragged one into a list of pairs', function (array $pairs, array $rows): void {
+    it('pads an empty fill and normalizes a ragged one into a list of pairs', function (array $pairs, array $rows): void {
         $host = new RecordMappingHost();
         $host->mapping(KeyValue::make('pairs'))->fill(['pairs' => $pairs]);
 
@@ -191,18 +191,18 @@ describe('state', function (): void {
     })->with([
         'an empty list' => [[], [['key' => '', 'value' => '']]],
         'rows missing a cell' => [
-            [['key' => 'colour'], ['value' => 'L', 'stray' => true]],
-            [['key' => 'colour', 'value' => null], ['key' => null, 'value' => 'L']],
+            [['key' => 'color'], ['value' => 'L', 'stray' => true]],
+            [['key' => 'color', 'value' => null], ['key' => null, 'value' => 'L']],
         ],
     ]);
 
     it('keeps the pairs of a stored map whose first value is an array', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['dimensions' => ['w' => 1], 'colour' => 'red']]]);
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['dimensions' => ['w' => 1], 'color' => 'red']]]);
         $tester->render();
 
         expect($tester->component()->data['pairs'])->toBe([
             ['key' => 'dimensions', 'value' => ['w' => 1]],
-            ['key' => 'colour', 'value' => 'red'],
+            ['key' => 'color', 'value' => 'red'],
         ]);
     });
 
@@ -237,10 +237,10 @@ describe('state', function (): void {
 
 describe('add', function (): void {
     it('appends one blank row after the rows the field holds', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red']]])
             ->callAction(TestAction::make('add')->schemaComponent('pairs'));
 
-        expect($tester->component()->data['pairs'])->toBe([['key' => 'colour', 'value' => 'red'], ['key' => '', 'value' => '']])
+        expect($tester->component()->data['pairs'])->toBe([['key' => 'color', 'value' => 'red'], ['key' => '', 'value' => '']])
             ->and($tester->render()->crawler()->filter(Selectors::KEY_VALUE_KEY . '[data-model*="data.pairs."]'))->toHaveCount(2);
     });
 
@@ -269,17 +269,17 @@ describe('add', function (): void {
 
 describe('delete', function (): void {
     it('removes the row its trigger names and keeps the list a list', function (int|string $row): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L', 'fit' => 'slim']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L', 'fit' => 'slim']]])
             ->callAction(TestAction::make('delete')->schemaComponent('pairs'), arguments: ['row' => $row]);
 
-        expect($tester->component()->data['pairs'])->toBe([['key' => 'colour', 'value' => 'red'], ['key' => 'fit', 'value' => 'slim']]);
+        expect($tester->component()->data['pairs'])->toBe([['key' => 'color', 'value' => 'red'], ['key' => 'fit', 'value' => 'slim']]);
     })->with([
         'an index' => [1],
         'the string a JSON round trip makes of one' => ['1'],
     ]);
 
     it('deletes the last row down to the blank row', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red']]])
             ->callAction(TestAction::make('delete')->schemaComponent('pairs'), arguments: ['row' => 0]);
 
         expect($tester->component()->data['pairs'])->toBe([['key' => '', 'value' => '']])
@@ -287,46 +287,46 @@ describe('delete', function (): void {
     });
 
     it('keeps a value typed into a later row in the delete request itself, moving it up with its row', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L']]])
             ->submitForm(['data' => ['pairs' => [1 => ['value' => 'XL']]]], 'deleteFirstPair');
 
         expect($tester->component()->data['pairs'])->toBe([['key' => 'size', 'value' => 'XL']]);
     });
 
     it('refuses a row argument that names no row', function (string|int $row): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red']]]);
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red']]]);
 
         expect(fn() => $tester->callAction(TestAction::make('delete')->schemaComponent('pairs'), arguments: ['row' => $row]))
             ->toThrow(LogicException::class, 'The key-value delete action was mounted without a "row" argument naming the row.');
     })->with([
         'an index past the rows' => [9],
-        'a string that is no index' => ['colour'],
+        'a string that is no index' => ['color'],
     ]);
 });
 
 describe('reorder', function (): void {
     it('permutes the rows by the order the drag names, never losing or inventing a row', function (array $items, array $keys): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L', 'fit' => 'slim']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L', 'fit' => 'slim']]])
             ->callAction(TestAction::make('reorder')->schemaComponent('pairs'), arguments: ['items' => $items]);
 
         expect(array_column($tester->component()->data['pairs'], 'key'))->toBe($keys)
             ->and(array_is_list($tester->component()->data['pairs']))->toBeTrue();
     })->with([
-        'every index' => [[2, 0, 1], ['fit', 'colour', 'size']],
-        'indexes as the strings a JSON round trip makes' => [['2', '0', '1'], ['fit', 'colour', 'size']],
-        'an index left out, which follows in its old order' => [[2], ['fit', 'colour', 'size']],
-        'an index the rows do not hold' => [[1, 7, 0], ['size', 'colour', 'fit']],
+        'every index' => [[2, 0, 1], ['fit', 'color', 'size']],
+        'indexes as the strings a JSON round trip makes' => [['2', '0', '1'], ['fit', 'color', 'size']],
+        'an index left out, which follows in its old order' => [[2], ['fit', 'color', 'size']],
+        'an index the rows do not hold' => [[1, 7, 0], ['size', 'color', 'fit']],
     ]);
 
     it('keeps a value typed into a row in the drag request itself, moving it with its row', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L']]])
             ->submitForm(['data' => ['pairs' => [0 => ['value' => 'crimson']]]], 'swapPairs');
 
-        expect($tester->component()->data['pairs'])->toBe([['key' => 'size', 'value' => 'L'], ['key' => 'colour', 'value' => 'crimson']]);
+        expect($tester->component()->data['pairs'])->toBe([['key' => 'size', 'value' => 'L'], ['key' => 'color', 'value' => 'crimson']]);
     });
 
     it('refuses an order that is not a list', function (mixed $items): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L']]]);
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L']]]);
 
         expect(fn() => $tester->callAction(TestAction::make('reorder')->schemaComponent('pairs'), arguments: ['items' => $items]))
             ->toThrow(LogicException::class, 'The key-value reorder action was mounted without an "items" argument listing the row indexes in their new order.');
@@ -338,20 +338,20 @@ describe('reorder', function (): void {
 
 describe('hooks', function (): void {
     it('runs afterStateUpdated once per structural action, handing it the map', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['colour' => 'red', 'size' => 'L']]]);
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['color' => 'red', 'size' => 'L']]]);
         $hooks = fn(): array => $this::getContainer()->get(HookLog::class)->hooks;
 
         $tester->callAction(TestAction::make('add')->schemaComponent('pairs'));
 
-        expect($hooks())->toBe(['pairs: {"colour":"red","size":"L"}']);
+        expect($hooks())->toBe(['pairs: {"color":"red","size":"L"}']);
 
         $tester->callAction(TestAction::make('reorder')->schemaComponent('pairs'), arguments: ['items' => [1, 0]]);
 
-        expect($hooks())->toBe(['pairs: {"size":"L","colour":"red"}']);
+        expect($hooks())->toBe(['pairs: {"size":"L","color":"red"}']);
 
         $tester->callAction(TestAction::make('delete')->schemaComponent('pairs'), arguments: ['row' => 0]);
 
-        expect($hooks())->toBe(['pairs: {"colour":"red"}']);
+        expect($hooks())->toBe(['pairs: {"color":"red"}']);
     });
 });
 
@@ -373,14 +373,14 @@ describe('validation', function (): void {
         });
     })->with([
         'only the blank row' => [[['key' => '', 'value' => '']], 'This value should not be blank.'],
-        'one real row beside the blank one' => [[['key' => 'colour', 'value' => 'red'], ['key' => '', 'value' => '']], 'This collection should contain 2 elements or more.'],
-        'two real rows beside the blank one' => [[['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L'], ['key' => '', 'value' => '']], null],
+        'one real row beside the blank one' => [[['key' => 'color', 'value' => 'red'], ['key' => '', 'value' => '']], 'This collection should contain 2 elements or more.'],
+        'two real rows beside the blank one' => [[['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L'], ['key' => '', 'value' => '']], null],
     ]);
 });
 
 describe('array cells', function (): void {
     it('fails validation for a stored value that is an array', function (): void {
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['dimensions' => ['w' => 1], 'colour' => 'red']]])
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['pairs' => ['dimensions' => ['w' => 1], 'color' => 'red']]])
             ->call('save')
             ->assertHasFormErrors(['pairs' => Type::class]);
 
@@ -390,14 +390,14 @@ describe('array cells', function (): void {
 
 describe('disabled()', function (): void {
     it('offers no structural action and leaves the rows alone under a hand-made call to one', function (): void {
-        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable()->disabled(), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+        $crawler = $this->renderSchemaComponent(KeyValue::make('pairs')->reorderable()->disabled(), ['pairs' => [['key' => 'color', 'value' => 'red']]]);
 
         expect($crawler->filter('tbody input'))->toHaveCount(2)
             ->and($crawler->filter('thead th.sy-fo-key-value-action-col'))->toHaveCount(0)
             ->and($crawler->filter('button'))->toHaveCount(0);
 
-        $rows = [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']];
-        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['locked' => ['colour' => 'red', 'size' => 'L']]]);
+        $rows = [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']];
+        $tester = $this->createLiveComponent(KeyValueRowsHost::class, ['record' => ['locked' => ['color' => 'red', 'size' => 'L']]]);
 
         $tester->mountAction(TestAction::make('add')->schemaComponent('locked'));
         $tester->mountAction(TestAction::make('delete')->schemaComponent('locked'), arguments: ['row' => 0]);
@@ -409,7 +409,7 @@ describe('disabled()', function (): void {
 });
 
 it('translates its labels and placeholders given as messages', function (): void {
-    $row = ['pairs' => [['key' => 'colour', 'value' => 'red']]];
+    $row = ['pairs' => [['key' => 'color', 'value' => 'red']]];
     $field = KeyValue::make('pairs')->reorderable()
         ->addActionLabel(t('keyvalue.add', [], 'fixtures-forms'))
         ->deleteActionLabel(t('keyvalue.delete', [], 'fixtures-forms'))
@@ -430,9 +430,9 @@ it('translates its labels and placeholders given as messages', function (): void
 it("renders an application's override of its rows inside its control", function (): void {
     $this::bootKernel(['environment' => 'template_overrides']);
 
-    $render = $this->renderSchemaComponent(KeyValue::make('pairs'), ['pairs' => [['key' => 'colour', 'value' => 'red']]]);
+    $render = $this->renderSchemaComponent(KeyValue::make('pairs'), ['pairs' => [['key' => 'color', 'value' => 'red']]]);
 
     expect($render)->toContainElement(SupportSelectors::INPUT_WRAPPER . ' p.fixture-key-value-intro', 'One pair per row.')
-        ->toContainElement(SupportSelectors::INPUT_WRAPPER . ' table.sy-fo-key-value-table input[value="colour"]')
+        ->toContainElement(SupportSelectors::INPUT_WRAPPER . ' table.sy-fo-key-value-table input[value="color"]')
         ->and($render->filter('p.fixture-key-value-intro, table.sy-fo-key-value-table')->each(static fn(Crawler $element): string => $element->nodeName()))->toBe(['p', 'table']);
 });

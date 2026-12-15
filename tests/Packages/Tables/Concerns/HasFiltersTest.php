@@ -27,70 +27,70 @@ use Symfony\Component\Process\Process;
 
 describe('the filter bags', function (): void {
     it('holds a field write in the draft while deferring, leaving the rows, the page and the chips to the applied filters until they are applied', function (): void {
-        $this->seed($unlabelled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
+        $this->seed($unlabeled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['paged'], 'tablePage' => 2])
-            ->set('tableDeferredFilters.labelled.isActive', true)
+            ->set('tableDeferredFilters.labeled.isActive', true)
             ->assertCanSeeTableRecords([$bay, $cob])
             ->assertCanNotSeeTableRecords([$apple]);
         $drafted = $tester->render()->crawler();
 
         $tester->call('applyTableFilters')
             ->assertCanSeeTableRecords([$apple, $bay])
-            ->assertCanNotSeeTableRecords([$unlabelled, $cob]);
+            ->assertCanNotSeeTableRecords([$unlabeled, $cob]);
 
-        expect($drafted)->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labelled.isActive') . '[checked]')
+        expect($drafted)->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labeled.isActive') . '[checked]')
             ->and($drafted->filter(Selectors::FILTER_INDICATOR))->toHaveCount(0)
-            ->and($tester->render()->crawler())->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labelled');
+            ->and($tester->render()->crawler())->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labeled');
     });
 
     it('filters on a field write at once while live, from the first page', function (): void {
-        $this->seed($unlabelled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
+        $this->seed($unlabeled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['live', 'paged'], 'tablePage' => 2])
-            ->set('tableFilters.labelled.isActive', true)
+            ->set('tableFilters.labeled.isActive', true)
             ->assertCanSeeTableRecords([$apple, $bay])
-            ->assertCanNotSeeTableRecords([$unlabelled, $cob]);
+            ->assertCanNotSeeTableRecords([$unlabeled, $cob]);
 
-        expect($tester->render()->crawler())->toContainElement('[data-model="tableFilters.labelled.isActive"][checked]')
-            ->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labelled');
+        expect($tester->render()->crawler())->toContainElement('[data-model="tableFilters.labeled.isActive"][checked]')
+            ->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labeled');
     });
 
     it('mirrors a whole applied bag into the draft while deferring and returns to the first page, leaving the page alone for a bag that changes nothing', function (): void {
-        $this->seed($unlabelled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
+        $this->seed($unlabeled = new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), new LarderJar('Date'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['paged'], 'tablePage' => 2]);
         $applied = $tester->component()->tableFilters;
 
         $tester->set('tableFilters', $applied)
             ->assertCanSeeTableRecords([$bay, $cob])
-            ->set('tableFilters', [...$applied, 'labelled' => ['isActive' => true]])
+            ->set('tableFilters', [...$applied, 'labeled' => ['isActive' => true]])
             ->assertCanSeeTableRecords([$apple, $bay])
-            ->assertCanNotSeeTableRecords([$unlabelled, $cob]);
+            ->assertCanNotSeeTableRecords([$unlabeled, $cob]);
 
-        expect($tester->render()->crawler())->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labelled.isActive') . '[checked]');
+        expect($tester->render()->crawler())->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labeled.isActive') . '[checked]');
     });
 
     it('lets a field write aimed at the applied bag of a deferring table through on the same page, missing the draft, so the next apply undoes it', function (): void {
-        $this->seed($unlabelled = new LarderJar(), $apple = new LarderJar('Apple'), new LarderJar('Bay'), $cob = new LarderJar('Cob'), $date = new LarderJar('Date'));
+        $this->seed($unlabeled = new LarderJar(), $apple = new LarderJar('Apple'), new LarderJar('Bay'), $cob = new LarderJar('Cob'), $date = new LarderJar('Date'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['paged'], 'tablePage' => 2])
-            ->set('tableFilters.labelled.isActive', true)
+            ->set('tableFilters.labeled.isActive', true)
             ->assertCanSeeTableRecords([$cob, $date])
             ->assertCanNotSeeTableRecords([$apple]);
 
-        expect($tester->render()->crawler())->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labelled.isActive') . ':not([checked])');
+        expect($tester->render()->crawler())->toContainElement(SchemasSelectors::boundTo('tableDeferredFilters.labeled.isActive') . ':not([checked])');
 
-        $tester->call('applyTableFilters')->assertCanSeeTableRecords([$unlabelled, $apple]);
+        $tester->call('applyTableFilters')->assertCanSeeTableRecords([$unlabeled, $apple]);
     });
 
     it('narrows the rows by a filter a whole bag leaves out, with no chip for it', function (): void {
-        $this->seed($plum = new LarderJar('Plum', seal: JarSeal::Wax), $unlabelled = new LarderJar(seal: JarSeal::Wax));
+        $this->seed($plum = new LarderJar('Plum', seal: JarSeal::Wax), $unlabeled = new LarderJar(seal: JarSeal::Wax));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class)
             ->set('tableFilters', ['seal' => ['value' => null]])
             ->assertCanSeeTableRecords([$plum])
-            ->assertCanNotSeeTableRecords([$unlabelled]);
+            ->assertCanNotSeeTableRecords([$unlabeled]);
 
         expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR))->toHaveCount(0);
     });
@@ -120,7 +120,7 @@ describe('the filters form', function (): void {
             ->toThrow(LogicException::class, 'Table filters need a schema host: ' . SchemalessJarFilterTable::class . ' must implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
     });
 
-    it('analyses clean at level max in the context of a final table host that holds no schemas', function (): void {
+    it('analyzes clean at level max in the context of a final table host that holds no schemas', function (): void {
         $project = WorkerDirectory::path() . '/storage/phpstan-filters';
         $root = dirname(__DIR__, 4);
         new Filesystem()->mkdir($project);
@@ -149,7 +149,7 @@ describe('the filters form', function (): void {
             PHP);
         file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
 
-        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTableHost.php', $root . '/packages/tables/src/Concerns/HasTable.php', $root . '/packages/tables/src/Concerns/HasFilters.php'], $root, timeout: 240);
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyze', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTableHost.php', $root . '/packages/tables/src/Concerns/HasTable.php', $root . '/packages/tables/src/Concerns/HasFilters.php'], $root, timeout: 240);
         $phpstan->run();
 
         expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
@@ -192,22 +192,22 @@ describe('mounting', function (): void {
 
 describe('removing and resetting', function (): void {
     it('applies what else the panel held when one chip is removed from a deferring table', function (): void {
-        $this->seed($plum = new LarderJar('Plum', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw), $unlabelled = new LarderJar(seal: JarSeal::Wax));
+        $this->seed($plum = new LarderJar('Plum', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw), $unlabeled = new LarderJar(seal: JarSeal::Wax));
 
         $this->createLiveComponent(FilterableLarderJarTable::class)
             ->filterTable('seal', JarSeal::Wax)
-            ->set('tableDeferredFilters.labelled.isActive', true)
-            ->assertCanSeeTableRecords([$plum, $unlabelled])
+            ->set('tableDeferredFilters.labeled.isActive', true)
+            ->assertCanSeeTableRecords([$plum, $unlabeled])
             ->removeTableFilter('seal')
             ->assertCanSeeTableRecords([$plum, $fig])
-            ->assertCanNotSeeTableRecords([$unlabelled]);
+            ->assertCanNotSeeTableRecords([$unlabeled]);
     });
 
     it('returns a live table to its first page when a chip is removed or the filters are reset', function (Closure $clear): void {
         $this->seed(new LarderJar(), $apple = new LarderJar('Apple'), $bay = new LarderJar('Bay'), $cob = new LarderJar('Cob'), $date = new LarderJar('Date'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['live', 'paged']])
-            ->filterTable('labelled')
+            ->filterTable('labeled')
             ->call('gotoTablePage', ['page' => 2])
             ->assertCanSeeTableRecords([$cob, $date])
             ->assertCanNotSeeTableRecords([$bay]);
@@ -216,7 +216,7 @@ describe('removing and resetting', function (): void {
             ->assertCanSeeTableRecords([$apple])
             ->assertCanNotSeeTableRecords([$bay, $cob, $date]);
     })->with([
-        'a chip removed' => [static fn(Testable $tester): Testable => $tester->removeTableFilter('labelled')],
+        'a chip removed' => [static fn(Testable $tester): Testable => $tester->removeTableFilter('labeled')],
         'the filters reset' => [static fn(Testable $tester): Testable => $tester->resetTableFilters()],
     ]);
 
@@ -232,7 +232,7 @@ describe('removing and resetting', function (): void {
         $this->seed($plum = new LarderJar('Plum', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw), $unsealed = new LarderJar('Lid'));
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class)
-            ->filterTable('labelled')
+            ->filterTable('labeled')
             ->filterTable('pinned')
             ->searchTable('Plum')
             ->searchTableColumns(['label' => 'Plum'])

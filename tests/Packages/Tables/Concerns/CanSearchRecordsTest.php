@@ -7,7 +7,7 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Seedling;
-use Sylament\Tests\Fixtures\Tables\LocalisedSearchableLarderTable;
+use Sylament\Tests\Fixtures\Tables\LocalizedSearchableLarderTable;
 use Sylament\Tests\Fixtures\Tables\SearchableLarderTable;
 use Sylament\Tests\Fixtures\Tables\SeedlingGardenTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
@@ -243,7 +243,7 @@ describe('the per-column terms', function (): void {
         expect($chips($hidden))->toBe(['Name: Lamp']);
     });
 
-    it('names a markup-labelled column by the text of its label on its search input and its chip', function (): void {
+    it('names a markup-labeled column by the text of its label on its search input and its chip', function (): void {
         $tester = $this->createLiveComponent(SearchableLarderTable::class, ['variants' => ['markupSupplierLabel']])->searchTableColumns(['supplier' => ['name' => 'Acme']]);
 
         expect($tester->render()->crawler())
@@ -305,7 +305,7 @@ describe('the per-column terms', function (): void {
 
 describe('the search indicator', function (): void {
     it('shows a translated search indicator', function (): void {
-        $tester = $this->createLiveComponent(LocalisedSearchableLarderTable::class)->setRouteLocale('sk')->searchTable('lamp');
+        $tester = $this->createLiveComponent(LocalizedSearchableLarderTable::class)->setRouteLocale('sk')->searchTable('lamp');
 
         expect($tester->render()->crawler()->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['Hľadať: lamp']);
     });

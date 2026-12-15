@@ -13,7 +13,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
  * Titled and crumbed by its own statics; its tabs are all, the drafts, the drafts again for a tab whose scope a
- * single record's lookup skips, and two unlabelled keys, one per separator. A page opened `?tabless=1` offers no
+ * single record's lookup skips, and two unlabeled keys, one per separator. A page opened `?tabless=1` offers no
  * tabs until a later request writes the flag false.
  */
 #[AsLiveComponent]

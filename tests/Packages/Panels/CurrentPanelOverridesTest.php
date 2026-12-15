@@ -66,7 +66,7 @@ it("resolves the panel's icons and shades inside every action of a batch", funct
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['support:star-lg', 'sy-color sy-color-primary sy-text-color-500 dark:sy-text-color-300', 'support:star-lg', 'sy-color sy-color-primary sy-text-color-500 dark:sy-text-color-300']);
 });
 
-it('answers app-wide to a provider reading a colour and an icon while the panels build for a request inside a panel', function (): void {
+it('answers app-wide to a provider reading a color and an icon while the panels build for a request inside a panel', function (): void {
     $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'palette-a']));
 
     expect($this::getContainer()->get(CurrentPanel::class)->get()?->getId())->toBe('palette-a')

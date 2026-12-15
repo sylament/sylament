@@ -13,7 +13,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 
-it('renders a strip of the tabs the page declares above its table, in order, each labelled by its own label or one generated from its key', function (): void {
+it('renders a strip of the tabs the page declares above its table, in order, each labeled by its own label or one generated from its key', function (): void {
     $this->seed(new Article('Apple'));
 
     $page = $this->visit('/list-pages/shelf/articles');

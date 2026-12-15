@@ -166,7 +166,7 @@ describe('context', function (): void {
 });
 
 describe('triggers', function (): void {
-    it('names its trigger "Actions" unless it is labelled, as the accessible name of an icon button and the text of a button', function (): void {
+    it('names its trigger "Actions" unless it is labeled, as the accessible name of an icon button and the text of a button', function (): void {
         expect($this->renderViewComponent(ActionGroup::make([Action::make('edit')])))->toContainButtons(SupportSelectors::ICON_BUTTON, ['Actions'])
             ->and($this->renderViewComponent(ActionGroup::make([Action::make('edit')])->label('More')))->toContainButtons(SupportSelectors::ICON_BUTTON, ['More'])
             ->and($this->renderViewComponent(ActionGroup::make([Action::make('edit')])->button()))->toContainElement(SupportSelectors::BUTTON, 'Actions')
@@ -184,7 +184,7 @@ describe('triggers', function (): void {
         'a row' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')])->triggerTemplate(ActionGroup::GROUPED_TEMPLATE), SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER],
     ]);
 
-    it('renders an uncoloured trigger gray, and a coloured one in its colour', function (Closure $group, string $look): void {
+    it('renders an uncolored trigger gray, and a colored one in its color', function (Closure $group, string $look): void {
         expect($this->renderViewComponent($group()))->toContainButtons($look . SupportSelectors::GRAY, ['Actions'])
             ->and($this->renderViewComponent($group()->color('danger')))->toContainButtons($look . SupportSelectors::COLORED . SupportSelectors::color('danger'), ['Actions']);
     })->with([
@@ -274,7 +274,7 @@ describe('triggers', function (): void {
         'neither' => [fn(): ActionGroup => ActionGroup::make([Action::make('edit')]), 'More', 0],
     ]);
 
-    it("colours its row in a parent's dropdown, gray unless it is coloured", function (): void {
+    it("colors its row in a parent's dropdown, gray unless it is colored", function (): void {
         expect($this->renderViewComponent(ActionGroup::make([ActionGroup::make([Action::make('edit')])->label('More')->color('danger')])))
             ->toContainElement(SupportSelectors::DROPDOWN_ITEM . SupportSelectors::color('danger'), 'More')
             ->and($this->renderViewComponent(ActionGroup::make([ActionGroup::make([Action::make('edit')])->label('More')])))

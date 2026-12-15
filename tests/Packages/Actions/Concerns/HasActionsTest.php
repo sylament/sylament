@@ -134,9 +134,9 @@ describe('unmounting', function (): void {
         'false pops the top frame' => ['discardAll', false, ['confirm', 'details']],
         'true clears the stack' => ['notes', true, []],
         "a parent's name pops up to it" => ['notes', 'details', ['confirm']],
-        'an action cancelling every parent' => ['discardAll', null, []],
-        'an action cancelling up to a parent' => ['backToConfirm', null, ['confirm']],
-        'an action cancelling no parent' => ['notes', null, ['confirm', 'details']],
+        'an action canceling every parent' => ['discardAll', null, []],
+        'an action canceling up to a parent' => ['backToConfirm', null, ['confirm']],
+        'an action canceling no parent' => ['notes', null, ['confirm', 'details']],
     ]);
 
     it('keeps a parent open when a non-modal child halts on top of it, unmounting the child', function (): void {
@@ -797,7 +797,7 @@ describe('host defaults', function (): void {
 });
 
 describe('a final host without schemas', function (): void {
-    it('analyses clean at level max in the context of a final action and table host that holds no schemas', function (): void {
+    it('analyzes clean at level max in the context of a final action and table host that holds no schemas', function (): void {
         $project = WorkerDirectory::path() . '/storage/phpstan-actions';
         $root = dirname(__DIR__, 4);
         new Filesystem()->mkdir($project);
@@ -829,14 +829,14 @@ describe('a final host without schemas', function (): void {
             PHP);
         file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
 
-        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyze', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
         $phpstan->run();
 
         expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
             ->and($phpstan->getExitCode())->toBe(0);
     });
 
-    it('analyses clean at level max in the context of a final action host that holds no table either', function (): void {
+    it('analyzes clean at level max in the context of a final action host that holds no table either', function (): void {
         $project = WorkerDirectory::path() . '/storage/phpstan-actions-tableless';
         $root = dirname(__DIR__, 4);
         new Filesystem()->mkdir($project);
@@ -865,7 +865,7 @@ describe('a final host without schemas', function (): void {
             PHP);
         file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
 
-        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTablelessActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyze', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTablelessActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
         $phpstan->run();
 
         expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')

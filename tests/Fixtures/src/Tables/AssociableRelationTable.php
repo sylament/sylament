@@ -178,7 +178,7 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
                 ->getOptionLabelsUsing(static fn(array $values): array => array_fill_keys(array_filter($values, static fn(mixed $value): bool => is_int($value) || is_string($value)), 'Any')));
         }
 
-        foreach (['searchContents' => ['contents'], 'searchContentsKeyed' => ['what' => 'contents'], 'searchUnmapped' => ['colour']] as $variant => $columns) {
+        foreach (['searchContents' => ['contents'], 'searchContentsKeyed' => ['what' => 'contents'], 'searchUnmapped' => ['color']] as $variant => $columns) {
             if ($this->has($variant)) {
                 $action->recordSelectSearchColumns($columns);
             }

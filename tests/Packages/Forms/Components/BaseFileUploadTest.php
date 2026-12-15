@@ -395,7 +395,7 @@ describe('getUploadedFiles()', function (): void {
             ->and(FileUploadFixtures::values($crawler, 'data.private')['uploadedFiles'])->toBe(['0' => ['name' => 'a.png', 'size' => 90, 'type' => 'image/png', 'url' => null]]);
     });
 
-    it('renders what a file-information callback of its own answers, its URL sanitised', function (): void {
+    it('renders what a file-information callback of its own answers, its URL sanitized', function (): void {
         $crawler = $this->createLiveComponent(GalleryForm::class, ['record' => ['described' => ['a' => 'photos/a.png']]])->render()->crawler();
 
         expect(FileUploadFixtures::values($crawler, 'data.described')['uploadedFiles'])->toBe([
@@ -546,7 +546,7 @@ describe('collection constraints', function (): void {
 });
 
 describe('preventFilePathTampering()', function (): void {
-    it("refuses at save a stored path the record's current value does not hold", function (string $recordShape, bool $authorisesOwned): void {
+    it("refuses at save a stored path the record's current value does not hold", function (string $recordShape, bool $authorizesOwned): void {
         $this->createLiveComponent(GuardedUploadForm::class, ['recordShape' => $recordShape])
             ->fillForm(['document' => 'other.png'])
             ->call('save')
@@ -556,17 +556,17 @@ describe('preventFilePathTampering()', function (): void {
             ->fillForm(['document' => GuardedUploadForm::OWNED])
             ->call('save');
 
-        $authorisesOwned
+        $authorizesOwned
             ? $owned->assertHasNoFormErrors()
             : $owned->assertHasFormErrors(['document' => 'The submitted file path is not authorized.']);
     })->with([
         'an array record' => ['array', true],
         'an object record' => ['object', true],
-        'an object record whose property is uninitialised' => ['uninitialised', false],
+        'an object record whose property is uninitialized' => ['uninitialized', false],
         'no record' => ['none', false],
     ]);
 
-    it('authorises nothing for a field the object record has no property for', function (): void {
+    it('authorizes nothing for a field the object record has no property for', function (): void {
         $this->createLiveComponent(GuardedUploadForm::class, ['recordShape' => 'object'])
             ->fillForm(['shared' => GuardedUploadForm::OWNED])
             ->call('save')

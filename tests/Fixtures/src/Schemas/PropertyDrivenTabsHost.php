@@ -16,8 +16,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A host whose writable `activeTab` property opens one tab of a persisted Tabs built from a
- * closure: `open`, unlabelled and named by `generateTabLabel()`, with a lazy-loaded badge,
- * and `closed`, labelled `Archived`, holding a Text keyed `delivered`.
+ * closure: `open`, unlabeled and named by `generateTabLabel()`, with a lazy-loaded badge,
+ * and `closed`, labeled `Archived`, holding a Text keyed `delivered`.
  */
 #[AsLiveComponent(name: 'Schemas:PropertyDrivenTabsHost', template: '@Fixtures/schemas/PropertyDrivenTabsHost.html.twig')]
 class PropertyDrivenTabsHost implements InteractsWithSchemas

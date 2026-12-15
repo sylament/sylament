@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * A custom provider, a service autoconfiguration tags: one `Shelf` category naming the term, nothing at all for
- * the term {@see self::SILENT_TERM}, and for {@see self::CATALOGUE_TERM} a result whose title and one labelled detail
+ * the term {@see self::SILENT_TERM}, and for {@see self::CATALOGUE_TERM} a result whose title and one labeled detail
  * are catalogue messages, beside a detail whose label is a number.
  */
 final class ShelfGlobalSearchProvider implements GlobalSearchProvider

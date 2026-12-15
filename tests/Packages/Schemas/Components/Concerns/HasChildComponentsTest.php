@@ -59,7 +59,7 @@ describe('slots', function (): void {
         'a string' => [static fn(): string => 'Alone'],
     ]);
 
-    it('materialises a named slot afresh on every read, so a slot closure sees what changed since', function (): void {
+    it('materializes a named slot afresh on every read, so a slot closure sees what changed since', function (): void {
         $label = 'First read';
         $section = Section::make('Order')
             ->components([Text::make('a')])

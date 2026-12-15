@@ -20,13 +20,13 @@ use UnexpectedValueException;
 use function Symfony\Component\String\u;
 
 /**
- * Reads both halves of every colour policy's slot contract: the shade classes the policy emits, with the `--sy-` slot
- * variables their `utilities.css` rules set, and the slot variables the coloured rules of its component stylesheet read.
+ * Reads both halves of every color policy's slot contract: the shade classes the policy emits, with the `--sy-` slot
+ * variables their `utilities.css` rules set, and the slot variables the colored rules of its component stylesheet read.
  */
 final class ColorPolicies
 {
     /**
-     * Where a policy's coloured rules sit away from its own package's `components/<kebab name>.css`.
+     * Where a policy's colored rules sit away from its own package's `components/<kebab name>.css`.
      *
      * @var array<class-string<HasColor>, array{string, string}>
      */
@@ -125,7 +125,7 @@ final class ColorPolicies
      * @param array<int, string> $palette
      *
      * @return list<string> the emitted classes with the two carriers `getComponentClasses()` always prepends removed,
-     *                      leaving only what the colour map resolved
+     *                      leaving only what the color map resolved
      */
     public static function shadeClasses(string $policy, array $palette): array
     {
@@ -177,7 +177,7 @@ final class ColorPolicies
     }
 
     /**
-     * The stylesheet holding the policy's coloured rules: an exception above, else the longest run of its path's
+     * The stylesheet holding the policy's colored rules: an exception above, else the longest run of its path's
      * segments under `Colors/Components/` (`Component` dropped, kebab-cased, joined by hyphens) that names a file in its
      * own package's `components/`, so `DropdownComponent\ItemComponent` finds `dropdown-item.css` and
      * `TextColumnComponent\ItemComponent` its parent's `text-column.css`.
@@ -211,7 +211,7 @@ final class ColorPolicies
     }
 
     /**
-     * Each group the policy's coloured rules form, with the slots it reads that `$set` lacks (`unset`: a declaration
+     * Each group the policy's colored rules form, with the slots it reads that `$set` lacks (`unset`: a declaration
      * the browser drops, painting the slot's unset default) and the slots in `$set` it never reads (`unread`: a shade
      * resolved for nothing). A group that agrees is left out, so an agreeing stylesheet yields `[]`.
      *
@@ -240,7 +240,7 @@ final class ColorPolicies
     }
 
     /**
-     * Every component stylesheet whose coloured rules read a slot that no slot-resolving policy claims: the slots are
+     * Every component stylesheet whose colored rules read a slot that no slot-resolving policy claims: the slots are
      * never set, so the stylesheet paints their unset defaults, and a policy whose map went empty is caught here
      * rather than skipped.
      *
@@ -265,7 +265,7 @@ final class ColorPolicies
             $name = 'components/' . basename($path);
             $read = [];
 
-            foreach (self::colouredRules(PaletteCopies::stylesheet($package, $name)) as $rule) {
+            foreach (self::coloredRules(PaletteCopies::stylesheet($package, $name)) as $rule) {
                 $read = [...$read, ...$rule['reads']];
             }
 
@@ -278,10 +278,10 @@ final class ColorPolicies
     }
 
     /**
-     * The slots the policy's coloured rules read, grouped where one stylesheet paints the policy more than once:
+     * The slots the policy's colored rules read, grouped where one stylesheet paints the policy more than once:
      *
      * - the button's stylesheet paints two policies, the outlined one in the arm whose selector carries
-     *   `.sy-outlined` and the filled one in every other coloured rule;
+     *   `.sy-outlined` and the filled one in every other colored rule;
      * - the toggle paints its whole policy once per state, the checked rules reading the slots directly and the
      *   unchecked ones through the wrapper's aliases, so taking the file as one set would let either state hardcode a
      *   shade and still be covered by the other; a rule naming neither state paints in both.
@@ -296,10 +296,10 @@ final class ColorPolicies
             ToggleComponent::class => ['checked', 'unchecked'],
             ButtonComponent::class => ['filled'],
             OutlinedButtonComponent::class => ['outlined'],
-            default => ['coloured rules'],
+            default => ['colored rules'],
         };
 
-        $rules = self::colouredRules($css);
+        $rules = self::coloredRules($css);
         $groups = [];
 
         foreach ($names as $name) {
@@ -320,7 +320,7 @@ final class ColorPolicies
     /**
      * @param class-string<HasColor> $policy
      *
-     * @return list<string> the groups of `slotsReadByGroup()` a coloured rule with this selector paints
+     * @return list<string> the groups of `slotsReadByGroup()` a colored rule with this selector paints
      */
     private static function groupsOf(string $policy, string $selector): array
     {
@@ -332,7 +332,7 @@ final class ColorPolicies
             },
             ButtonComponent::class => self::carries($selector, 'sy-outlined') ? [] : ['filled'],
             OutlinedButtonComponent::class => self::carries($selector, 'sy-outlined') ? ['outlined'] : [],
-            default => ['coloured rules'],
+            default => ['colored rules'],
         };
     }
 
@@ -345,7 +345,7 @@ final class ColorPolicies
      *
      * @return list<array{selector: string, reads: list<string>}>
      */
-    private static function colouredRules(string $css): array
+    private static function coloredRules(string $css): array
     {
         $rules = self::rules($css);
         $aliases = [];
@@ -358,7 +358,7 @@ final class ColorPolicies
             }
         }
 
-        $coloured = [];
+        $colored = [];
 
         foreach ($rules as $rule) {
             if (!self::carries($rule['selector'], 'sy-color')) {
@@ -379,10 +379,10 @@ final class ColorPolicies
                 }
             }
 
-            $coloured[] = ['selector' => $rule['selector'], 'reads' => $reads];
+            $colored[] = ['selector' => $rule['selector'], 'reads' => $reads];
         }
 
-        return $coloured;
+        return $colored;
     }
 
     /**
@@ -458,7 +458,7 @@ final class ColorPolicies
     private static function location(string $policy): array
     {
         if (preg_match('/^Sylament\\\\(?<package>[A-Za-z]+)\\\\Colors\\\\Components\\\\(?<path>.+)$/', $policy, $location) !== 1) {
-            throw new LogicException(sprintf('The colour policy "%s" is not filed under its package\'s Colors/Components/.', $policy));
+            throw new LogicException(sprintf('The color policy "%s" is not filed under its package\'s Colors/Components/.', $policy));
         }
 
         return ['package' => (string) u($location['package'])->kebab(), 'path' => $location['path']];

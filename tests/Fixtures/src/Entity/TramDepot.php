@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  * An owner keyed by one generated integer whose one-to-manys reach a child of every shape a
  * one-column foreign key writes differently or keys differently: the leaf of a single-table
  * hierarchy ({@see TramDialGauge}), the leaf of a joined one whose root declares the foreign
- * key ({@see TramToaster}), and a composite-keyed child of each flavour, two scalars
+ * key ({@see TramToaster}), and a composite-keyed child of each flavor, two scalars
  * ({@see TramCrate}), an association plus a scalar ({@see TramParcel}) and a decimal plus a
  * string that two spellings name ({@see TramTariff}).
  */

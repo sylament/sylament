@@ -20,8 +20,8 @@ use function Symfony\Component\Translation\t;
 /**
  * The {@see HeadedLarderJarTable} with every text it takes a message from the `fixtures-tables` catalogue:
  * its heading, description, search placeholder and record labels, an empty state worded by messages unless
- * `plainEmptyState` leaves the default arm to the translated plural label, a column labelled, titled, described
- * and affixed by messages, a filter labelled and chipping by messages, and a ternary filter worded by them.
+ * `plainEmptyState` leaves the default arm to the translated plural label, a column labeled, titled, described
+ * and affixed by messages, a filter labeled and chipping by messages, and a ternary filter worded by them.
  */
 #[AsLiveComponent(name: 'Tables:TranslatedLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class TranslatedLarderJarTable extends HeadedLarderJarTable implements InteractsWithSchemas

@@ -174,7 +174,7 @@ describe('render', function (): void {
             ->toMatchArray(['maxFilesMessage' => 'The A <b field must not have more than 1 item.']);
     });
 
-    it('carries the link colour policy on the pond container, whose label action reads its text slots', function (): void {
+    it('carries the link color policy on the pond container, whose label action reads its text slots', function (): void {
         expect($this->renderSchemaComponent(FileUpload::make('document')))
             ->toContainElement(Selectors::FILE_UPLOAD_POND . SupportSelectors::COLORED . SupportSelectors::color('primary') . SupportSelectors::textShades(600, 300) . '[data-live-ignore]');
     });

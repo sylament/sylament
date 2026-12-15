@@ -345,7 +345,7 @@ describe('the data file of the docs', function (): void {
         // A key-value field's actions are mounted the same way, on a row that the delete and reorder arguments name.
         $keyValuePairs = function (): array {
             $host = $this->createLiveComponent(KeyValueRowsHost::class)->component();
-            $host->data['pairs'] = [['key' => 'colour', 'value' => 'red']];
+            $host->data['pairs'] = [['key' => 'color', 'value' => 'red']];
 
             return [$host, $host->getSchemaComponent('form.pairs')];
         };

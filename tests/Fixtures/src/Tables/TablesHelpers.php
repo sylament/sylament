@@ -27,7 +27,7 @@ trait TablesHelpers
     }
 
     /**
-     * The table host's tester once it has asserted that the table shows `$records`: PHPStan analyses this call site,
+     * The table host's tester once it has asserted that the table shows `$records`: PHPStan analyzes this call site,
      * so a tester seam whose template no longer reaches the call fails `composer test:static` here.
      *
      * @param iterable<object|array<string, mixed>|string|int> $records

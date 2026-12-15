@@ -7,7 +7,7 @@ namespace Sylament\Tests\Fixtures\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * The embeddable a {@see StowedCrate} is labelled with: a port, and the place on board
+ * The embeddable a {@see StowedCrate} is labeled with: a port, and the place on board
  * as an embeddable nested inside it.
  */
 #[ORM\Embeddable]

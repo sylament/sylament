@@ -73,7 +73,7 @@ class ActionStackHost implements InteractsWithActions
     public function cancelOnMountAction(): Action
     {
         return Action::make('cancelOnMount')
-            ->modalHeading('Cancelled on mount')
+            ->modalHeading('Canceled on mount')
             ->mountUsing(function (Action $action): void {
                 $action->cancel();
             });

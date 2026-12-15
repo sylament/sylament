@@ -16,8 +16,8 @@ use UnexpectedValueException;
 final class TextColumnIconShades
 {
     /**
-     * Each icon pairing that misses the non-text ratio over the shipped palettes: the coloured item icon on every
-     * palette and the uncoloured one against the table chrome's `bg-white dark:bg-gray-900`, and the gray badge's icon
+     * Each icon pairing that misses the non-text ratio over the shipped palettes: the colored item icon on every
+     * palette and the uncolored one against the table chrome's `bg-white dark:bg-gray-900`, and the gray badge's icon
      * against its own light background; the badge's dark background is an alpha overlay this ratio cannot express.
      *
      * @return list<string>
@@ -31,13 +31,13 @@ final class TextColumnIconShades
 
         foreach (ColorManager::DEFAULT_COLORS as $palette => $colors) {
             foreach ($surfaces as $mode => $surface) {
-                $pairings["coloured item icon · {$palette} {$mode}"] = [$surface, $colors[$shades['itemColor']]];
+                $pairings["colored item icon · {$palette} {$mode}"] = [$surface, $colors[$shades['itemColor']]];
             }
         }
 
         [$itemLight, $itemDark] = $shades['itemGray'];
-        $pairings['uncoloured item icon light'] = [$surfaces['light'], $gray[$itemLight]];
-        $pairings['uncoloured item icon dark'] = [$surfaces['dark'], $gray[$itemDark]];
+        $pairings['uncolored item icon light'] = [$surfaces['light'], $gray[$itemLight]];
+        $pairings['uncolored item icon dark'] = [$surfaces['dark'], $gray[$itemDark]];
 
         [$badgeLight] = $shades['badgeGray'];
         $pairings['gray badge icon light'] = [$gray[$shades['badgeSurface']], $gray[$badgeLight]];
@@ -49,7 +49,7 @@ final class TextColumnIconShades
     }
 
     /**
-     * The uncoloured item icon's light and dark gray, the coloured item icon's palette shade, the gray badge's light
+     * The uncolored item icon's light and dark gray, the colored item icon's palette shade, the gray badge's light
      * background and its icon's light and dark gray.
      *
      * @return array{itemGray: array{int, int}, itemColor: int, badgeSurface: int, badgeGray: array{int, int}}
@@ -71,7 +71,7 @@ final class TextColumnIconShades
         }
 
         if (preg_match('/^text-color-(?<shade>\d+)$/', mb_trim($itemColor['utilities']), $itemColorShade) !== 1) {
-            throw new UnexpectedValueException("The coloured item icon applies [{$itemColor['utilities']}] where a single `text-color-<shade>` is measured.");
+            throw new UnexpectedValueException("The colored item icon applies [{$itemColor['utilities']}] where a single `text-color-<shade>` is measured.");
         }
 
         $badge = mb_strstr($badgeCss, '&:not(.sy-color) {');

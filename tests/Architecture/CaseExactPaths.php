@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Whether a path exists as it is spelt: macOS's filesystem ignores case and CI's Linux does not, so file_exists(),
+ * Whether a path exists as it is spelled: macOS's filesystem ignores case and CI's Linux does not, so file_exists(),
  * is_file() and realpath() accept on a Mac a mis-cased link or path that fails on CI. An instance remembers every
  * directory listing it reads, so it lives for one scan, while the files it checks stay put.
  */

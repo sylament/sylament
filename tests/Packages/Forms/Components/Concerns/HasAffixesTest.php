@@ -40,7 +40,7 @@ it('puts an inline suffix inside the border, and pads the control on an inline s
         ->toContainElement('input[name="w"]:not(' . SupportSelectors::INPUT_HAS_INLINE_PREFIX . '):not(' . SupportSelectors::INPUT_HAS_INLINE_SUFFIX . ')');
 });
 
-it('renders an affix icon in gray unless a colour is set', function (): void {
+it('renders an affix icon in gray unless a color is set', function (): void {
     expect($this->renderSchemaComponent(TextInput::make('a')->prefixIcon('forms:envelope')->suffixIcon('forms:check')->suffixIconColor('success')))
         ->toContainElement(SupportSelectors::PREFIX_ICON . SupportSelectors::GRAY)
         ->toContainElement(SupportSelectors::SUFFIX_ICON . SupportSelectors::color('success'))
@@ -62,7 +62,7 @@ it('renders an affix action as a small icon button unless the action says otherw
         ->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::LINK, ['Open']);
 });
 
-it('renders an affix action in its own colour, keyed by its name so a later one of the same name replaces it', function (): void {
+it('renders an affix action in its own color, keyed by its name so a later one of the same name replaces it', function (): void {
     expect($this->renderSchemaComponent(TextInput::make('a')->suffixActions([Action::make('go')->label('First'), Action::make('go')->label('Second')])))
         ->toContainButtons(SupportSelectors::SUFFIX_ACTIONS, ['Second'])
         ->toContainButtons(SupportSelectors::SUFFIX_ACTIONS . SupportSelectors::color('primary'), ['Second']);

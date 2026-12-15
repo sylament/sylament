@@ -49,7 +49,7 @@ it('registers every column, summarizer, filter and group at each level its globs
         ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
-it('registers every colour policy public at both levels they nest to, so ColorManager resolves each by class-string', function (): void {
+it('registers every color policy public at both levels they nest to, so ColorManager resolves each by class-string', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/tables/src/Colors/Components';
     $policies = array_map(
         static fn(string $path): string => 'Sylament\Tables\Colors\Components\\' . str_replace('/', '\\', mb_substr($path, mb_strlen($root) + 1, -4)),

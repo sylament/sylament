@@ -13,7 +13,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use function Symfony\Component\Translation\t;
 
 describe('hint', function (): void {
-    it('shows its text, coloured, its icon with its tooltip, and its actions beside the label', function (): void {
+    it('shows its text, colored, its icon with its tooltip, and its actions beside the label', function (): void {
         $render = $this->renderSchemaComponent(TextInput::make('password')
             ->hint('Forgotten?')
             ->hintColor('danger')

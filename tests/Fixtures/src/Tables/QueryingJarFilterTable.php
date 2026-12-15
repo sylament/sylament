@@ -23,7 +23,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A larder's jars joined to their larder as `larder`, always kept to the shelved ones (a
- * position above 0) by a filter with no `isActive` field, and filtered when set by a labelled
+ * position above 0) by a filter with no `isActive` field, and filtered when set by a labeled
  * base query, a waxed-or-first condition, a filter logging what it was handed, the larder's
  * name and whether the jar or, under labels of its own, its larder has a supplier.
  */
@@ -58,7 +58,7 @@ class QueryingJarFilterTable implements InteractsWithSchemas, InteractsWithTable
                 Filter::make('shelved')
                     ->form([TextInput::make('shelf')])
                     ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.position > 0')),
-                Filter::make('labelled')->baseQuery(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('labeled')->baseQuery(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
                 Filter::make('waxOrFirst')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere($query->expr()->orX("jar.seal = 'wax'", 'jar.position = 1'))),
                 Filter::make('injected')->query(function (Filter $filter, InteractsWithTable $liveComponent, Table $table, QueryBuilder $query): void {
                     $this->hookLog->record(sprintf('%s on %s, %s', $filter->getName(), $liveComponent::class, $table->getLiveComponent() === $liveComponent ? 'its own table' : 'another table'));

@@ -14,7 +14,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A host answering the record hooks per action, its record class {@see Product} for
- * every one: `titled` gets a title, `labelled` a label and no title, `unlabelled`
+ * every one: `titled` gets a title, `labeled` a label and no title, `unlabeled`
  * neither, `untitled` an empty title, and `defaulted` a default record, `Lamp` with
  * id 9, which `getDefaultActionRecord()` answers for it alone.
  */
@@ -29,14 +29,14 @@ class RecordDefaultsHost implements InteractsWithActions
         return DeleteAction::make('titled');
     }
 
-    public function labelledAction(): DeleteAction
+    public function labeledAction(): DeleteAction
     {
-        return DeleteAction::make('labelled');
+        return DeleteAction::make('labeled');
     }
 
-    public function unlabelledAction(): DeleteAction
+    public function unlabeledAction(): DeleteAction
     {
-        return DeleteAction::make('unlabelled');
+        return DeleteAction::make('unlabeled');
     }
 
     public function untitledAction(): DeleteAction
@@ -68,7 +68,7 @@ class RecordDefaultsHost implements InteractsWithActions
 
     public function getDefaultActionRecordLabel(Action $action): ?string
     {
-        return $action->getName() === 'labelled' ? 'stock item' : null;
+        return $action->getName() === 'labeled' ? 'stock item' : null;
     }
 
     public function getDefaultActionRecordTitle(Action $action): ?string

@@ -11,9 +11,9 @@ use Sylament\Panels\Pages\Page;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * A plain page whose band holds every shape the band normalises: itself and a grouped sibling
+ * A plain page whose band holds every shape the band normalizes: itself and a grouped sibling
  * page, loose items sorted, tied, hidden and opening in a new tab, a declared group with no
- * label, a declared labelled group, and a loose item joining the sibling's group.
+ * label, a declared labeled group, and a loose item joining the sibling's group.
  */
 #[AsLiveComponent]
 final class BandedPlainPage extends Page

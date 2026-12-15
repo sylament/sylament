@@ -152,7 +152,7 @@ describe('describe()', function (): void {
         expect($this::getContainer()->get(AssociationReader::class)->describe($class, $property))->toBeNull();
     })->with([
         'a plain column' => [Product::class, 'name'],
-        'a property the mapping does not know' => [Product::class, 'colour'],
+        'a property the mapping does not know' => [Product::class, 'color'],
         'a class that is no entity' => [UnmappedHostPathRedirect::class, 'host'],
         'an anonymous class, whose metadata read would throw' => fn(): array => [new class {
             public ?Product $product = null;

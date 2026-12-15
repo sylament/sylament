@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Error\RuntimeError;
 
-it('keeps a badge colour set before its badge, takes the one given with it, and draws primary once the colour is cleared', function (): void {
+it('keeps a badge color set before its badge, takes the one given with it, and draws primary once the color is cleared', function (): void {
     $badge = fn(NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item->url('/inbox')])->crawler()->filter(SupportSelectors::BADGE);
 
     expect($badge(NavigationItem::make('Inbox')->badgeColor('danger')->badge('12'))->matches(SupportSelectors::color('danger')))->toBeTrue()
@@ -58,7 +58,7 @@ it('hands its closures the router, the request stack and the icon manager when m
         ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Panels\Navigation\NavigationItem], but [$router] was unresolvable.');
 });
 
-it('colours its badge by a closure handed the badge it colours', function (): void {
+it('colors its badge by a closure handed the badge it colors', function (): void {
     $item = NavigationItem::make('Inbox')->url('/inbox')->badge('12')->badgeColor(fn(?string $badge): string => (int) $badge > 10 ? 'danger' : 'gray');
 
     expect($this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item])->crawler()->filter(SupportSelectors::BADGE)->matches(SupportSelectors::color('danger')))->toBeTrue();

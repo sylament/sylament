@@ -21,13 +21,13 @@ it('narrows the rows with its query while ticked, and leaves them alone unticked
 });
 
 it('narrows the rows with its base query while ticked', function (): void {
-    $this->seed($plum = new LarderJar('Plum', position: 1), $unlabelled = new LarderJar(position: 1));
+    $this->seed($plum = new LarderJar('Plum', position: 1), $unlabeled = new LarderJar(position: 1));
 
     $this->createLiveComponent(QueryingJarFilterTable::class)
-        ->assertCanSeeTableRecords([$plum, $unlabelled])
-        ->filterTable('labelled')
+        ->assertCanSeeTableRecords([$plum, $unlabeled])
+        ->filterTable('labeled')
         ->assertCanSeeTableRecords([$plum])
-        ->assertCanNotSeeTableRecords([$unlabelled]);
+        ->assertCanNotSeeTableRecords([$unlabeled]);
 });
 
 it('applies its query with no state when its fields hold no isActive', function (): void {
@@ -43,14 +43,14 @@ it('composes with the other filters set, keeping an or-condition inside its own 
         $plum = new LarderJar('Plum', seal: JarSeal::Wax, position: 3),
         $fig = new LarderJar('Fig', seal: JarSeal::Screw, position: 1),
         $pear = new LarderJar('Pear', seal: JarSeal::Screw, position: 2),
-        $unlabelled = new LarderJar(seal: JarSeal::Wax, position: 2),
+        $unlabeled = new LarderJar(seal: JarSeal::Wax, position: 2),
     );
 
     $this->createLiveComponent(QueryingJarFilterTable::class)
         ->filterTable('waxOrFirst')
-        ->assertCanSeeTableRecords([$plum, $fig, $unlabelled])
+        ->assertCanSeeTableRecords([$plum, $fig, $unlabeled])
         ->assertCanNotSeeTableRecords([$pear])
-        ->filterTable('labelled')
+        ->filterTable('labeled')
         ->assertCanSeeTableRecords([$plum, $fig])
-        ->assertCanNotSeeTableRecords([$pear, $unlabelled]);
+        ->assertCanNotSeeTableRecords([$pear, $unlabeled]);
 });

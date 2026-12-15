@@ -11,7 +11,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 
-it('renders a labelled search field on a controller of its own inside the live root, and no results panel before a term', function (): void {
+it('renders a labeled search field on a controller of its own inside the live root, and no results panel before a term', function (): void {
     $tester = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search']);
     $search = $tester->render()->crawler();
     $input = $search->filter('input' . Selectors::GLOBAL_SEARCH_INPUT);
@@ -64,7 +64,7 @@ it('says a search found nothing in the results panel the controller navigates', 
         ->and($results->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP))->toHaveCount(0);
 });
 
-it('lists each category under its heading, every result a link that closes the panel, with its details labelled or not and its visible actions', function (): void {
+it('lists each category under its heading, every result a link that closes the panel, with its details labeled or not and its visible actions', function (): void {
     $this->seed($landing = new Article('Moon landing'), $harvest = new Article('Harvest moon'));
 
     $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search'])->set('search', 'moon')->render()->crawler();

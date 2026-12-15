@@ -189,7 +189,7 @@ it('writes a resource, its pages and a relation manager that PHPStan accepts at 
     $pages->execute(['name' => 'ManagePigments', '--panel' => 'makers', '--resource' => 'AtelierResource', '--type' => 'managerelated']);
     file_put_contents($this::makerProject() . '/phpstan.neon', "parameters:\n    level: max\n    tmpDir: " . $this::makerProject() . "/phpstan\n    paths:\n        - {$source}\n");
 
-    $phpstan = new Process([PHP_BINARY, dirname(__DIR__, 4) . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $this::makerProject() . '/phpstan.neon'], dirname(__DIR__, 4), timeout: 240);
+    $phpstan = new Process([PHP_BINARY, dirname(__DIR__, 4) . '/vendor/bin/phpstan', 'analyze', '--no-progress', '--memory-limit=2G', '--configuration=' . $this::makerProject() . '/phpstan.neon'], dirname(__DIR__, 4), timeout: 240);
     $phpstan->run();
 
     expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')

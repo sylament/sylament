@@ -69,7 +69,7 @@ describe('render', function (): void {
             ->toBe(['schema.data::wizard', 'schema.name.data.name::wizard', 'schema.name.data.name::wizard-2']);
     });
 
-    it('names its header after its label, and leaves an unlabelled header unnamed', function (): void {
+    it('names its header after its label, and leaves an unlabeled header unnamed', function (): void {
         expect($this->renderSchemaComponent(Wizard::make([Step::make('Account')])->label('Checkout')))
             ->toContainElement('ol[role="list"][aria-label="Checkout"]', 'check 01 Account')
             ->and($this->renderSchemaComponent(Wizard::make([Step::make('Account')])))

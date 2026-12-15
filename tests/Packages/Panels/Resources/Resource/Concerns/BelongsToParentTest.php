@@ -102,7 +102,7 @@ describe('the parent relationship', function (): void {
 });
 
 describe('the route parameter', function (): void {
-    it("carries the parent under the field completing the association, never singularised, else the parent record's snake-cased name", function (string $resource, string $parameter): void {
+    it("carries the parent under the field completing the association, never singularized, else the parent record's snake-cased name", function (string $resource, string $parameter): void {
         expect(($this->resource)($resource)->getParentRouteParameterName())->toBe($parameter);
     })->with([
         "a one-to-many's mapped-by field" => [GardenSeedlingResource::class, 'garden'],

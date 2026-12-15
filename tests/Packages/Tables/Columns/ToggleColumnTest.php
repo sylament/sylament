@@ -63,8 +63,8 @@ it('carries inline and its alignment on its root', function (): void {
         ->and($crawler)->toContainElement(Selectors::cell('north', 'dim') . ' ' . Selectors::TOGGLE_COLUMN . ':not(' . SupportSelectors::INLINE . ')' . SupportSelectors::NO_ALIGN);
 });
 
-describe('colours and icons', function (): void {
-    it('paints its off colour on the switch and its on colour on the track', function (): void {
+describe('colors and icons', function (): void {
+    it('paints its off color on the switch and its on color on the track', function (): void {
         $lit = Selectors::cell('north', 'lit');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
@@ -72,7 +72,7 @@ describe('colours and icons', function (): void {
             ->toContainElement($lit . ' ' . SupportSelectors::TOGGLE_TRACK . SupportSelectors::color('success') . ':not(' . SupportSelectors::color('danger') . ')');
     });
 
-    it('falls back to a gray switch on a primary track while no colour is set', function (): void {
+    it('falls back to a gray switch on a primary track while no color is set', function (): void {
         $dim = Selectors::cell('north', 'dim');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())
@@ -80,7 +80,7 @@ describe('colours and icons', function (): void {
             ->toContainElement($dim . ' ' . SupportSelectors::TOGGLE_TRACK . SupportSelectors::COLORED . SupportSelectors::color('primary'));
     });
 
-    it('paints an array palette as inline declarations on the element it colours', function (): void {
+    it('paints an array palette as inline declarations on the element it colors', function (): void {
         $glow = Selectors::cell('north', 'glow');
 
         expect($this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler())

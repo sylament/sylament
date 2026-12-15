@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A child of {@see TramDepot::$parcels} keyed by an {@see Invoice} plus an integer, the
- * {@see InvoiceLine} flavour; the invoice cascades a persist, so a seed names only the
+ * {@see InvoiceLine} flavor; the invoice cascades a persist, so a seed names only the
  * parcels.
  */
 #[ORM\Entity]

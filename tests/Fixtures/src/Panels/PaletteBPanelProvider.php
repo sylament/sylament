@@ -11,7 +11,7 @@ use Sylament\Tests\Fixtures\Panels\Pages\PalettePage;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * A panel serving the palette page whose colours and icons are each set twice: Lime and a `brand` colour, then a closure answering
+ * A panel serving the palette page whose colors and icons are each set twice: Lime and a `brand` color, then a closure answering
  * Slate for primary, or Teal when the main request asks `?tint=teal`; the small star, then the large one, for {@see PaletteAPanelProvider::ALIAS}.
  */
 final class PaletteBPanelProvider extends PanelProvider

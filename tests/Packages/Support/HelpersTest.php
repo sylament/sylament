@@ -81,13 +81,13 @@ it('returns a relative URL, or an absolute one whose scheme is allowed in any ca
         ->and(sanitize_url('mailto:team@example.test', ['mailto']))->toBe('mailto:team@example.test');
 });
 
-it('answers a CSS colour trimmed, or null when the value could carry anything else', function (?string $color, ?string $sanitized): void {
+it('answers a CSS color trimmed, or null when the value could carry anything else', function (?string $color, ?string $sanitized): void {
     expect(sanitize_css_color($color))->toBe($sanitized);
 })->with([
-    'a hex colour' => ['#0f172a', '#0f172a'],
+    'a hex color' => ['#0f172a', '#0f172a'],
     'a keyword' => ['rebeccapurple', 'rebeccapurple'],
     'a functional notation' => ['oklch(0.5 0.1 20 / 50%)', 'oklch(0.5 0.1 20 / 50%)'],
-    'a colour padded with unicode whitespace' => ["\u{00A0}#fff\u{2003}", '#fff'],
+    'a color padded with unicode whitespace' => ["\u{00A0}#fff\u{2003}", '#fff'],
     'a blank value' => [' ', null],
     'a metacharacter inside the parentheses' => ['rgb(0 0 0; color: red)', null],
     'a declaration after a keyword' => ['red;position:fixed', null],

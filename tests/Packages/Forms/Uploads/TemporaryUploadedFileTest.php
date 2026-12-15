@@ -48,7 +48,7 @@ it('reads, checks and deletes the file it holds, and shrugs at a second delete',
         ->and($this->file->delete())->toBeNull();
 });
 
-it('serialises to its token in JSON and as a string, so raw state holds one string', function (): void {
+it('serializes to its token in JSON and as a string, so raw state holds one string', function (): void {
     expect(json_encode(['k1' => $this->file], JSON_THROW_ON_ERROR))->toBe(json_encode(['k1' => $this->file->getToken()], JSON_THROW_ON_ERROR))
         ->and((string) $this->file)->toBe($this->file->getToken());
 });

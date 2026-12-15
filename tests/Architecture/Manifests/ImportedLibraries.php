@@ -148,7 +148,7 @@ final class ImportedLibraries
     }
 
     /**
-     * @return list<string> each dist JavaScript file that carries a licence banner, relative to the packages directory
+     * @return list<string> each dist JavaScript file that carries a license banner, relative to the packages directory
      */
     public static function bannerCarriers(string $packages): array
     {

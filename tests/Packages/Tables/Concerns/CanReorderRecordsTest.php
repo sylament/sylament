@@ -207,7 +207,7 @@ describe('reorderTable()', function (): void {
 });
 
 describe('moveTableRecord()', function (): void {
-    it('swaps a record with its neighbour in the direction it moves, writing the whole order through reorderTable()', function (string $direction, array $labels): void {
+    it('swaps a record with its neighbor in the direction it moves, writing the whole order through reorderTable()', function (string $direction, array $labels): void {
         $this->seed($apple = new LarderJar('Apple', position: 1), $banana = new LarderJar('Banana', position: 2), $cherry = new LarderJar('Cherry', position: 3));
         $jars = ['Apple' => $apple, 'Banana' => $banana, 'Cherry' => $cherry];
         $order = implode(',', array_map(static fn(string $label): string => (string) $jars[$label]->id, $labels));

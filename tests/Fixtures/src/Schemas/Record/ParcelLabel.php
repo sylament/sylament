@@ -10,7 +10,7 @@ namespace Sylament\Tests\Fixtures\Schemas\Record;
  */
 class ParcelLabel
 {
-    public ?string $colour = null;
+    public ?string $color = null;
 
     public int $weight = 0;
 

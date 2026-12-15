@@ -10,7 +10,7 @@ use Sylament\Tests\Fixtures\Tables\TranslatedLarderJarTable;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
 
-it('heads a column with its label, or with its name humanised from the segment before the last dot', function (): void {
+it('heads a column with its label, or with its name humanized from the segment before the last dot', function (): void {
     $crawler = $this->createLiveComponent(ColumnChromeTable::class)->render()->crawler();
 
     expect($crawler->filter(Selectors::headerCell('released-at'))->text())->toBe('Released at')

@@ -49,7 +49,7 @@ describe('presence', function (): void {
 });
 
 describe('chrome', function (): void {
-    it('heads its modal with its heading, or its label without one, over its description and its icon in its icon colour or its own', function (): void {
+    it('heads its modal with its heading, or its label without one, over its description and its icon in its icon color or its own', function (): void {
         expect(($this->modal)(Action::make('archive')->modalHeading('Archive the order')->modalDescription('It leaves the list.')->modalIcon('support:star')->modalIconColor('danger')))
             ->toContainElement('h2', 'Archive the order')
             ->toContainElement('p', 'It leaves the list.')
@@ -94,7 +94,7 @@ describe('chrome', function (): void {
             ->toContainButtons(SupportSelectors::MODAL_FOOTER . ' ' . SupportSelectors::BUTTON, ['Submit', 'Cancel']);
     });
 
-    it('lays its modal out at the width, alignment and side it is given, a narrow one centred and a slide-over sticking its header and footer unless told otherwise', function (): void {
+    it('lays its modal out at the width, alignment and side it is given, a narrow one centered and a slide-over sticking its header and footer unless told otherwise', function (): void {
         expect(($this->modal)(Action::make('archive')->modalWidth('2xl')->modalAlignment(Alignment::Center)))
             ->toContainElement(SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('2xl') . SupportSelectors::align('center'))
             ->and(($this->modal)(Action::make('archive')->modalWidth('sm')))
@@ -119,7 +119,7 @@ describe('chrome', function (): void {
 });
 
 describe('a confirmation', function (): void {
-    it('asks whether to go on in a medium modal centred under a warning icon, Cancel before Confirm in a centred footer', function (): void {
+    it('asks whether to go on in a medium modal centered under a warning icon, Cancel before Confirm in a centered footer', function (): void {
         $modal = ($this->modal)(Action::make('archive')->requiresConfirmation());
 
         expect($modal)->toContainElement(SupportSelectors::MODAL_WINDOW . SupportSelectors::modalWidth('md') . SupportSelectors::align('center'))
@@ -149,7 +149,7 @@ describe('a confirmation', function (): void {
 });
 
 describe('footer', function (): void {
-    it('renders Submit, then its extra footer actions, then Cancel, under the labels it is given, reversed when centred', function (): void {
+    it('renders Submit, then its extra footer actions, then Cancel, under the labels it is given, reversed when centered', function (): void {
         $action = static fn(): Action => Action::make('archive')
             ->extraModalFooterActions([Action::make('saveDraft')])
             ->modalSubmitActionLabel('Archive')
@@ -176,13 +176,13 @@ describe('footer', function (): void {
             ->toContainElement(SupportSelectors::MODAL_FOOTER . ' button[type="button"]' . SupportSelectors::MODAL_DISMISS, 'Cancel');
     });
 
-    it("paints Submit primary for a gray or uncoloured action and in the action's colour otherwise", function (?string $color, string $submit): void {
+    it("paints Submit primary for a gray or uncolored action and in the action's color otherwise", function (?string $color, string $submit): void {
         expect(($this->modal)(Action::make('archive')->color($color)))
             ->toContainElement(SupportSelectors::MODAL_FOOTER . ' button[type="submit"]' . SupportSelectors::color($submit), 'Submit');
     })->with([
         'gray' => ['gray', 'primary'],
-        'uncoloured' => [null, 'primary'],
-        'another colour' => ['danger', 'danger'],
+        'uncolored' => [null, 'primary'],
+        'another color' => ['danger', 'danger'],
     ]);
 
     it('hands a footer action the record of its parent, unless it has one of its own', function (): void {

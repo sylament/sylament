@@ -11,8 +11,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Twig\Markup;
 
 /**
- * Navigation groups carrying every contract a group reads off a case: a static group labelled by a message under an
- * icon, and a collapsed one labelled by markup.
+ * Navigation groups carrying every contract a group reads off a case: a static group labeled by a message under an
+ * icon, and a collapsed one labeled by markup.
  */
 enum ShelfGroup: string implements Collapsible, HasIcon, HasLabel
 {

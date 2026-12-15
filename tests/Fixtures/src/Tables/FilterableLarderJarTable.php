@@ -57,7 +57,7 @@ class FilterableLarderJarTable implements InteractsWithSchemas, InteractsWithTab
                 SelectFilter::make('seal')->options($seals),
                 SelectFilter::make('seals')->attribute('seal')->multiple()->options($seals),
                 SelectFilter::make('supplier')->options(fn(): array => $this->suppliers()),
-                Filter::make('labelled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('labeled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
             ]);
     }
 

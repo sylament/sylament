@@ -57,7 +57,7 @@ describe('the record label', function (): void {
             ->and($custom->getTitleCaseRecordLabel())->toBe('Front Row Seat');
     });
 
-    it('pluralises the label, unless a custom plural is given, title-casing each word', function (): void {
+    it('pluralizes the label, unless a custom plural is given, title-casing each word', function (): void {
         $byClass = ActionGroup::make()->recordClass(AisleSeat::class);
         $custom = ActionGroup::make()->recordClass(AisleSeat::class)->pluralRecordLabel('seating');
 

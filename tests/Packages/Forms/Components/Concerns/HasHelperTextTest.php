@@ -21,8 +21,8 @@ it('shows its text below the content, and nothing when blank', function (): void
 });
 
 it('describes the control by nothing once another below-content slot replaces it', function (): void {
-    expect($this->renderSchemaComponent(TextInput::make('name')->helperText('As on your passport.')->belowContent('As on your licence.')))
-        ->toContainElement(Selectors::CONTENT_COLUMN . ' ' . SchemasSelectors::TEXT, 'As on your licence.')
+    expect($this->renderSchemaComponent(TextInput::make('name')->helperText('As on your passport.')->belowContent('As on your license.')))
+        ->toContainElement(Selectors::CONTENT_COLUMN . ' ' . SchemasSelectors::TEXT, 'As on your license.')
         ->toContainElement('input[name="name"]:not([aria-describedby])')
         ->not->toContainElement('[id="schema.name-helper-text"]');
 });

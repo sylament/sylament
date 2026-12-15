@@ -20,7 +20,7 @@ it('shows the number a badge closure returns, as it shows a number set directly'
         ->toContainElement(Selectors::TAB . ' ' . SupportSelectors::BADGE, '7');
 });
 
-it('paints a badge in the colour it is given or picks from the badge', function (): void {
+it('paints a badge in the color it is given or picks from the badge', function (): void {
     expect($this->renderSchemaComponent(Tabs::make('Orders')->tabs([
         Tab::make('Open')->badge('3')->badgeColor('success'),
         Tab::make('Late')->badge('0')->badgeColor(fn(string $badge): string => $badge === '0' ? 'warning' : 'danger'),

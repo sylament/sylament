@@ -13,8 +13,8 @@ use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
 
 /**
  * A panel with no brand and no resource, so no global search, whose sidebar holds every group
- * and item shape the shell draws: an unlabelled group, a collapsible group, a collapsed group
- * and a static one; a page with an active icon, badges of `0` and of a colour, and an item
+ * and item shape the shell draws: an unlabeled group, a collapsible group, a collapsed group
+ * and a static one; a page with an active icon, badges of `0` and of a color, and an item
  * opening in a new tab.
  */
 final class ShellPanelProvider extends PanelProvider

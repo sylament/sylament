@@ -46,7 +46,7 @@ it('registers every component, at each level under Components/, and the schema a
         ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 
-it('registers every colour policy public, so ColorManager resolves it by class-string', function (): void {
+it('registers every color policy public, so ColorManager resolves it by class-string', function (): void {
     $policies = array_map(
         static fn(string $path): string => 'Sylament\Schemas\Colors\Components\\' . basename($path, '.php'),
         glob(dirname(__DIR__, 3) . '/packages/schemas/src/Colors/Components/*.php') ?: [],

@@ -49,7 +49,7 @@ it('marks a modal opened over another as overlaid', function (): void {
         ->toContainElement(SupportSelectors::MODAL . ':not(' . SupportSelectors::MODAL_OVERLAID . ')');
 });
 
-it('is labelled by its heading and described by its description when it has an id, and by neither without them', function (): void {
+it('is labeled by its heading and described by its description when it has an id, and by neither without them', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Modal', ['id' => 'delete-order', 'heading' => 'Delete order', 'description' => 'This cannot be undone.'])->crawler())
         ->toContainElement('dialog[aria-labelledby="delete-order-heading"][aria-describedby="delete-order-description"]')
         ->toContainElement('h2#delete-order-heading', 'Delete order')
@@ -77,7 +77,7 @@ it('shows a header with a close button for an icon or a description alone, and n
         ->not->toContainElement(SupportSelectors::MODAL_CLOSE_BUTTON);
 });
 
-it('centres a heading beside an icon vertically when nothing describes it and it is aligned to the start', function (): void {
+it('centers a heading beside an icon vertically when nothing describes it and it is aligned to the start', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Modal', ['heading' => 'Delete order', 'icon' => 'support:star'])->crawler())
         ->toContainElement('header.sy-modal-header' . SupportSelectors::verticalAlign('center') . ' h2', 'Delete order')
         ->and($this->renderTwigComponent('SylamentSupport:Modal', ['heading' => 'Delete order', 'icon' => 'support:star', 'description' => 'This cannot be undone.'])->crawler())
@@ -86,7 +86,7 @@ it('centres a heading beside an icon vertically when nothing describes it and it
         ->toContainElement('header.sy-modal-header:not(' . SupportSelectors::verticalAlign('center') . ') h2', 'Delete order');
 });
 
-it('paints its icon in primary unless coloured, gray and an empty colour uncoloured, and a shade map inline', function (): void {
+it('paints its icon in primary unless colored, gray and an empty color uncolored, and a shade map inline', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Modal', ['icon' => 'support:star'])->crawler())
         ->toContainElement('.sy-modal-icon-ctn ' . SupportSelectors::ICON . SupportSelectors::COLORED . SupportSelectors::color('primary'), 'Star')
         ->and($this->renderTwigComponent('SylamentSupport:Modal', ['icon' => 'support:star', 'iconColor' => 'danger'])->crawler())

@@ -24,7 +24,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
  * Reads and writes the test's database through the current kernel. Nothing here is
- * memoised: after a request the client has rebooted the kernel, and the manager and
+ * memoized: after a request the client has rebooted the kernel, and the manager and
  * the collected statements to read are the new container's.
  */
 trait InteractsWithDatabase

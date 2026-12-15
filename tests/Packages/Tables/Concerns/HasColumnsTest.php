@@ -123,7 +123,7 @@ describe('updateTableColumnState', function (): void {
             ->and($tester->render()->crawler())->toContainElement(Selectors::cell((string) $jar->id, 'label') . ' ' . Selectors::CELL_ERROR, 'This value should not be blank.');
     });
 
-    it("judges the row it was handed, so a disabled() closure locks one row's cell and leaves its neighbour's writable, with nothing to paint", function (): void {
+    it("judges the row it was handed, so a disabled() closure locks one row's cell and leaves its neighbor's writable, with nothing to paint", function (): void {
         $this->seed($waxed = new LarderJar('Fig', seal: JarSeal::Wax, position: 1), $open = new LarderJar('Plum', position: 2));
 
         $tester = $this->createLiveComponent(EditableLarderJarTable::class)

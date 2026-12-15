@@ -24,7 +24,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * `boolean()`, a static map beside a label closure, labels by closure only (single and
  * multiple, each disabling one), none of either (single, and a multiple carrying only the
  * single closure), a required searchable one, a search closure that records what it was
- * handed in the request's {@see HookLog} beside a label closure capitalising the value, a
+ * handed in the request's {@see HookLog} beside a label closure capitalizing the value, a
  * map following a live field, and an `in()` list. A save validates every field, so a case
  * asserts the errors of the field it fills.
  */
@@ -71,11 +71,11 @@ class SelectForm implements InteractsWithSchemas
                 Select::make('enum')->enum(StringBackedLetter::class),
                 Select::make('letters')->multiple()->enum(StringBackedLetter::class),
                 Select::make('boolean')->boolean(),
-                Select::make('labelled')
+                Select::make('labeled')
                     ->getOptionLabelUsing(static fn(mixed $value): ?string => is_string($value) ? ($plants[$value] ?? null) : null)
                     ->disableOptionWhen(static fn(mixed $value): bool => $value === 'moss'),
                 Select::make('mapped')->options($plants)->getOptionLabelUsing(static fn(): string => 'Any plant'),
-                Select::make('labelledMany')
+                Select::make('labeledMany')
                     ->multiple()
                     ->getOptionLabelsUsing(static fn(array $values): array => array_intersect_key([...$plants, 'ivy' => 'Ivy', 'bare' => ''], array_flip(array_filter($values, is_string(...)))))
                     ->disableOptionWhen(static fn(mixed $value): bool => $value === 'ivy'),

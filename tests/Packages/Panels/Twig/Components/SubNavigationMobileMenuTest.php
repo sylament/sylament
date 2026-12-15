@@ -37,7 +37,7 @@ it('labels its trigger with the first item while no item is the page shown', fun
     expect($trigger->innerText())->toBe('Today');
 });
 
-it('lists each item followed by its child items, labelling its trigger with the child shown', function (): void {
+it('lists each item followed by its child items, labeling its trigger with the child shown', function (): void {
     $navigation = [NavigationGroup::make()->items([
         NavigationItem::make('Shelves')->icon('support:star')->url('/shelves')->childItems([NavigationItem::make('Novels')->url('/novels')->activeWhen(fn(): bool => true)]),
         NavigationItem::make('Cellar')->url('/cellar'),

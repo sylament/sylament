@@ -19,14 +19,14 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * message, translated as it runs, into the {@see HookLog}.
  */
 #[AsLiveComponent]
-final class LocalisedPage extends Page
+final class LocalizedPage extends Page
 {
     private TranslatorInterface $translator;
 
     private HookLog $hookLog;
 
     #[Required]
-    public function setLocalisedPageServices(TranslatorInterface $translator, HookLog $hookLog): void
+    public function setLocalizedPageServices(TranslatorInterface $translator, HookLog $hookLog): void
     {
         $this->translator = $translator;
         $this->hookLog = $hookLog;

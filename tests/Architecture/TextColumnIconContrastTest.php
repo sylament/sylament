@@ -18,9 +18,9 @@ it('leaves the icon shades short of the non-text ratio in exactly the light-mode
         PaletteCopies::stylesheet('tables', 'components/text-column.css'),
         PaletteCopies::stylesheet('support', 'components/badge.css'),
     ))->toBe([
-        'coloured item icon · success light',
-        'coloured item icon · warning light',
-        'uncoloured item icon light',
+        'colored item icon · success light',
+        'colored item icon · warning light',
+        'uncolored item icon light',
         'gray badge icon light',
     ]);
 });
@@ -29,5 +29,5 @@ it('reports a dark-mode icon shade that sinks into the dark surface', function (
     $textColumn = '.sy-ta-text-item { & > .sy-icon { @apply inline-block text-gray-400 dark:text-gray-800; &.sy-color { @apply text-color-500; } } }';
     $badge = '.sy-badge { &:not(.sy-color) { @apply bg-gray-50; & .sy-icon { @apply text-gray-400 dark:text-gray-500; } } }';
 
-    expect(TextColumnIconShades::failingPairings($textColumn, $badge))->toContain('uncoloured item icon dark');
+    expect(TextColumnIconShades::failingPairings($textColumn, $badge))->toContain('uncolored item icon dark');
 });

@@ -25,7 +25,7 @@ final class SeparatedPathResource extends Resource
             'dashed' => PreviewSeparatedPath::route('/{record}-preview'),
             'tilded' => PreviewSeparatedPath::route('/{record}~preview'),
             'dotted' => PreviewSeparatedPath::route('/{record}.pdf'),
-            'localised' => PreviewSeparatedPath::route('/{record}-{locale}'),
+            'localized' => PreviewSeparatedPath::route('/{record}-{locale}'),
         ];
     }
 }

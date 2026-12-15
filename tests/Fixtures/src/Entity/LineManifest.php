@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * An owner keyed by one generated integer whose many-to-manys, each owned here and mapped
- * one way, reach a composite-keyed target of every flavour: two scalar fields
+ * one way, reach a composite-keyed target of every flavor: two scalar fields
  * ({@see OrderLine}), an association plus a scalar ({@see InvoiceLine}), and a decimal plus a
  * string, whose decimal half two spellings name ({@see TariffBand}).
  */

@@ -121,7 +121,7 @@ describe('the grouping settings', function (): void {
             ->and($settings->filter(SupportSelectors::dropdownTarget('panel'))->filter(Selectors::GROUP_BY_SELECT))->toHaveCount(1);
     })->with([
         'as shipped' => [[], 'Group'],
-        'modified' => [['relabelledTrigger'], 'Regroup'],
+        'modified' => [['relabeledTrigger'], 'Regroup'],
     ]);
 
     it('selects the group and the direction the user chose in both copies, hiding the direction while the user has chosen no group, under a default they cannot select too', function (array $props, string $group, string $direction): void {

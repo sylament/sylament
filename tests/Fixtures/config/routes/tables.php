@@ -11,7 +11,7 @@ return static function (RoutingConfigurator $routes): void {
         ->methods(['GET'])
         ->requirements(['component' => 'Tables:\w+']);
 
-    $routes->add('sylament_tests_tables_localised_live', '/{_locale}/_components/{_live_component}/{_live_action}')
+    $routes->add('sylament_tests_tables_localized_live', '/{_locale}/_components/{_live_component}/{_live_action}')
         ->defaults(['_locale' => 'en', '_live_action' => 'get'])
         ->requirements(['_locale' => '[a-z]{2}(_[A-Z]{2})?', '_live_component' => 'Tables:[^/]+']);
 };

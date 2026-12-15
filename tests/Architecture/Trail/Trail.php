@@ -618,7 +618,7 @@ final class Trail
     }
 
     /**
-     * Check 10: a link labelled detail, semantics or diverges, in a row or in prose, targets an entry under the section
+     * Check 10: a link labeled detail, semantics or diverges, in a row or in prose, targets an entry under the section
      * its label names: "## Details", "## Semantics" or "## Divergences" respectively; a link to a whole file takes the
      * file's name as its label instead.
      *

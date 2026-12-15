@@ -98,13 +98,13 @@ describe('as a live component', function (): void {
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['table']);
     });
 
-    it('carries the owner of a composite key on the wire, listing and creating under that owner alone', function (string $pageClass, object $owner, object $neighbour, string $side): void {
+    it('carries the owner of a composite key on the wire, listing and creating under that owner alone', function (string $pageClass, object $owner, object $neighbor, string $side): void {
         $mine = new Seedling('Kale');
         $mine->{$side} = $owner;
 
         $theirs = new Seedling('Rhubarb');
-        $theirs->{$side} = $neighbour;
-        $this->seed($owner, $neighbour, $mine, $theirs);
+        $theirs->{$side} = $neighbor;
+        $this->seed($owner, $neighbor, $mine, $theirs);
         $key = RecordKey::of($this->entityManager(), $owner);
 
         $tester = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass])
@@ -390,7 +390,7 @@ describe('its tabs and its title', function (): void {
             ->and($named::getTitle($this->garden, EditGarden::class))->toBe('Planted out');
     });
 
-    it("shows its title, icon and badge on the page's tab, the badge coloured and titled", function (): void {
+    it("shows its title, icon and badge on the page's tab, the badge colored and titled", function (): void {
         $page = $this->visit("/relations/gardens/{$this->garden->id}/edit");
 
         expect($page)->toContainElement(Selectors::relationManagerTab('seedlings'), 'Seedlingscheck-circle Sown')

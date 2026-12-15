@@ -365,7 +365,7 @@ describe('the add action', function (): void {
             ->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add to lines & notes');
     });
 
-    it("renders a button labelled after the field, aligned as asked, and none when the repeater is not addable", function (): void {
+    it("renders a button labeled after the field, aligned as asked, and none when the repeater is not addable", function (): void {
         $items = ['lines' => ['a' => ['name' => 'Ada']]];
 
         expect($this->renderSchemaComponent(Repeater::make('lines')->components([TextInput::make('name')]), $items))
@@ -438,7 +438,7 @@ describe('the clone action', function (): void {
 });
 
 describe('the move actions', function (): void {
-    it('swaps the named item with its neighbour', function (string $action, array $order): void {
+    it('swaps the named item with its neighbor', function (string $action, array $order): void {
         $tester = $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace'], 'c' => ['name' => 'Hedy']]]])
             ->callAction(TestAction::make($action)->schemaComponent('lines'), arguments: ['item' => 'b']);
 
@@ -618,11 +618,11 @@ describe('addBetween', function (): void {
 
     it('shows the label between items where no button shows, and the button instead when both are declared', function (): void {
         $items = ['lines' => ['a' => ['name' => 'Ada'], 'b' => ['name' => 'Grace']]];
-        $labelled = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->components([TextInput::make('name')]), $items);
+        $labeled = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->components([TextInput::make('name')]), $items);
         $both = $this->renderSchemaComponent(Repeater::make('lines')->labelBetweenItems('or')->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items);
 
-        expect($labelled->filter('.sy-fo-repeater-label-between-items')->each(static fn(Crawler $label): string => $label->text()))->toBe(['or'])
-            ->and($labelled->filter(SupportSelectors::SORTABLE_ITEM))->toHaveCount(2)
+        expect($labeled->filter('.sy-fo-repeater-label-between-items')->each(static fn(Crawler $label): string => $label->text()))->toBe(['or'])
+            ->and($labeled->filter(SupportSelectors::SORTABLE_ITEM))->toHaveCount(2)
             ->and($both->filter('.sy-fo-repeater-add-between-items button'))->toHaveCount(1)
             ->and($both->filter('.sy-fo-repeater-label-between-items'))->toHaveCount(0);
     });

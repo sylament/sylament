@@ -8,12 +8,12 @@ use Sylament\Tests\Fixtures\Schemas\Record\ParcelLabel;
 
 it('builds a fresh item from an item array, by constructor parameter and then by writable property', function (): void {
     $cast = new ObjectStateCast(ParcelLabel::class);
-    $item = ['name' => 'box', 'copies' => 2, 'colour' => 'red', 'fragile' => true, 'stack' => true];
+    $item = ['name' => 'box', 'copies' => 2, 'color' => 'red', 'fragile' => true, 'stack' => true];
 
     $label = $cast->get($item);
 
     expect($label)->toBeInstanceOf(ParcelLabel::class)
-        ->and([$label->name, $label->copies, $label->colour, $label->isFragile(), $label->canStack()])->toBe(['box', 2, 'red', true, true])
+        ->and([$label->name, $label->copies, $label->color, $label->isFragile(), $label->canStack()])->toBe(['box', 2, 'red', true, true])
         ->and($cast->get($item))->not->toBe($label);
 });
 
@@ -27,7 +27,7 @@ it('fills a missing key from its default, keeps an explicit null a nullable para
 
 it('deconstructs an item over its constructor parameters, public properties and accessors', function (): void {
     $label = new ParcelLabel('box', copies: 2);
-    $label->colour = 'red';
+    $label->color = 'red';
     $label->setFragile(true);
     $label->setStack(true);
     $label->assignTrackingCode('T-1');
@@ -36,7 +36,7 @@ it('deconstructs an item over its constructor parameters, public properties and 
         'name' => 'box',
         'note' => 'draft',
         'copies' => 2,
-        'colour' => 'red',
+        'color' => 'red',
         'summary' => 'box x2',
         'fragile' => true,
         'tracking' => true,

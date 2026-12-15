@@ -20,7 +20,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
  * type, and an option's label and description; and a file field's controller element by the
  * state path its value map names, the pond container FilePond builds inside and the image
  * editor's dialog. Each is named by the `sy-fo-` class the stylesheet lays out or paints it by,
- * the class being the behaviour, unless a role, a type, an accessible name or a `data-` hook
+ * the class being the behavior, unless a role, a type, an accessible name or a `data-` hook
  * names it. The control looks a table renders too (input, select, toggle, radio) are support's,
  * in `Support\Selectors`.
  */

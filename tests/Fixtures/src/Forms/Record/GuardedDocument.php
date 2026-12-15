@@ -6,7 +6,7 @@ namespace Sylament\Tests\Fixtures\Forms\Record;
 
 /**
  * A record holding one stored file path, or none: built without one, its typed property
- * stays uninitialised.
+ * stays uninitialized.
  */
 final class GuardedDocument
 {

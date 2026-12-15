@@ -9,7 +9,7 @@ use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 describe('colors()', function (): void {
-    it('paints each option in its colour, by name or palette, and an unmapped one primary', function (bool $grouped): void {
+    it('paints each option in its color, by name or palette, and an unmapped one primary', function (bool $grouped): void {
         expect($this->renderSchemaComponent(ToggleButtons::make('level')->options(['low' => 'Low', 'high' => 'High', 'mid' => 'Mid'])->colors(['low' => 'success', 'high' => Color::Rose])->grouped($grouped)))
             ->toContainElement(Selectors::TOGGLE_BUTTONS_OPTION . SupportSelectors::COLORED . SupportSelectors::color('success'), 'Low')
             ->toContainElement(Selectors::TOGGLE_BUTTONS_OPTION . SupportSelectors::COLORED . SupportSelectors::palette(Color::Rose[500]), 'High')
@@ -21,7 +21,7 @@ describe('colors()', function (): void {
 });
 
 describe('enum fallback', function (): void {
-    it('takes its colours from a HasColor enum only while colors() is blank', function (): void {
+    it('takes its colors from a HasColor enum only while colors() is blank', function (): void {
         expect($this->renderSchemaComponent(ToggleButtons::make('level')->enum(ColoredLevel::class)))
             ->toContainElement(Selectors::TOGGLE_BUTTONS_OPTION . SupportSelectors::color('success'), 'Heart Low')
             ->toContainElement(Selectors::TOGGLE_BUTTONS_OPTION . SupportSelectors::color('danger'), 'Star High')

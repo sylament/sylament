@@ -102,6 +102,6 @@ describe('the built dist of every asset workspace', function (): void {
     it('inlines no third-party library', function () use ($packages): void {
         $carriers = ImportedLibraries::bannerCarriers($packages);
 
-        expect($carriers)->toBe([], "A dist file carries a licence banner, so a library is inlined into it, a second module instance the application's importmap never sees:\n" . implode("\n", $carriers));
+        expect($carriers)->toBe([], "A dist file carries a license banner, so a library is inlined into it, a second module instance the application's importmap never sees:\n" . implode("\n", $carriers));
     });
 });

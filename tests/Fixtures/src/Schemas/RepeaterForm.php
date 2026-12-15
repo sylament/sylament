@@ -16,7 +16,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A repeater holding two items, whose field labels itself by the position of the item
- * it repeats in, beside a field outside any repeater labelling itself the same way.
+ * it repeats in, beside a field outside any repeater labeling itself the same way.
  */
 #[AsLiveComponent(name: 'Schemas:RepeaterForm', template: '@Fixtures/schemas/RepeaterForm.html.twig')]
 class RepeaterForm implements InteractsWithSchemas

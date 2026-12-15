@@ -141,10 +141,10 @@ it('strips a palette name to name characters', function (): void {
         ->not->toContain('<');
 });
 
-it('gives a blank colour, an empty palette included, no classes and no styles', function (string|array|null $color): void {
+it('gives a blank color, an empty palette included, no classes and no styles', function (string|array|null $color): void {
     expect($this::getContainer()->get(ColorExtension::class)->colorAttributes(BadgeComponent::class, $color))->toBe(['class' => [], 'style' => []]);
 })->with([
-    'no colour' => [null],
+    'no color' => [null],
     'an empty palette' => [[]],
 ]);
 

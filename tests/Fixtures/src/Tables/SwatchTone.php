@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Tables;
 
 /**
- * A tone backed by the colour a swatch paints: `Indigo` by a hex value, `BrandBlue` by a name
- * no CSS colour syntax admits.
+ * A tone backed by the color a swatch paints: `Indigo` by a hex value, `BrandBlue` by a name
+ * no CSS color syntax admits.
  */
 enum SwatchTone: string
 {

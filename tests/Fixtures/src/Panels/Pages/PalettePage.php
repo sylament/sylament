@@ -18,7 +18,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
  * A page of the two palette panels rendering a primary button, a primary badge and the {@see PaletteAPanelProvider::ALIAS} icon,
- * with a header `stamp` action, labelled Stamp, whose icon resolves that alias when the action is built and which records into the
+ * with a header `stamp` action, labeled Stamp, whose icon resolves that alias when the action is built and which records into the
  * {@see HookLog} the alias and a primary badge's classes as it runs.
  */
 #[AsLiveComponent]

@@ -37,7 +37,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * A larder's jars searchable by label, globally and in its own column, whose `stock` bulk
  * action records the labels it reads in the {@see HookLog}, filtered by whether they are
- * labelled, by their seal, by whether they carry a seal (its chip not removable) and, pushed
+ * labeled, by their seal, by whether they carry a seal (its chip not removable) and, pushed
  * after those, by boolean fields that filter nothing (a boolean select, radio and toggle
  * buttons, a checkbox, a toggle, and a hidden field holding `true` that its reset state
  * clears to `null`). Its filters render in the layout named by `layout`, a `FiltersLayout`
@@ -89,7 +89,7 @@ class ArrangedJarFilterTable implements InteractsWithActions, InteractsWithSchem
                 TextColumn::make('label')->searchable(isIndividual: true),
             ])
             ->filters([
-                Filter::make('labelled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
+                Filter::make('labeled')->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("jar.label <> ''")),
                 SelectFilter::make('seal')->options(['wax' => 'Wax', 'screw' => 'Screw']),
                 Filter::make('pinned')
                     ->query(static fn(QueryBuilder $query): QueryBuilder => $query->andWhere('jar.seal IS NOT NULL'))

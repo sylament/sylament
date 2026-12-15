@@ -36,7 +36,7 @@ describe('existsLike()', function (): void {
 
         $search = function (string $class, string $alias, string $path, string $term): array {
             $query = $this->entityManager()->createQueryBuilder()->select($alias)->from($class, $alias)->orderBy("{$alias}.name");
-            $resolved = RelationPathResolver::analyseQueryPath($query, $path) ?? throw new LogicException("[{$path}] resolves nothing.");
+            $resolved = RelationPathResolver::analyzeQueryPath($query, $path) ?? throw new LogicException("[{$path}] resolves nothing.");
             $query->where(RelationConstraint::existsLike($query, $resolved, $term, forceCaseInsensitive: false));
 
             return [
@@ -62,8 +62,8 @@ describe('existsLike()', function (): void {
 
         $query = $this->entityManager()->createQueryBuilder()->select('garden')->from(Garden::class, 'garden')->orderBy('garden.name');
         $query->where($query->expr()->orX(
-            RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'seedlings.name') ?? throw new LogicException(), 'Oak', forceCaseInsensitive: false),
-            RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'plants.name') ?? throw new LogicException(), 'Moss', forceCaseInsensitive: false),
+            RelationConstraint::existsLike($query, RelationPathResolver::analyzeQueryPath($query, 'seedlings.name') ?? throw new LogicException(), 'Oak', forceCaseInsensitive: false),
+            RelationConstraint::existsLike($query, RelationPathResolver::analyzeQueryPath($query, 'plants.name') ?? throw new LogicException(), 'Moss', forceCaseInsensitive: false),
         ));
 
         expect(array_map(static fn(Garden $garden): string => $garden->name, $query->getQuery()->getResult()))->toBe(['Kew', 'Wisley'])
@@ -85,7 +85,7 @@ describe('existsLike()', function (): void {
         $this->seed(...[...$seeded, $owner, $other, $leek, $kale]);
 
         $query = $this->entityManager()->createQueryBuilder()->select('owner')->from($owner::class, 'owner');
-        $resolved = RelationPathResolver::analyseQueryPath($query, 'seedlings.name') ?? throw new LogicException();
+        $resolved = RelationPathResolver::analyzeQueryPath($query, 'seedlings.name') ?? throw new LogicException();
         $exists = RelationConstraint::existsLike($query, $resolved, 'Leek', forceCaseInsensitive: false);
         $query->where($exists);
 
@@ -124,7 +124,7 @@ describe('a related field holding no character data', function (): void {
         $exists = function (EntityManagerInterface $entityManager): string {
             $query = $entityManager->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
 
-            return RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'garden.id') ?? throw new LogicException(), '1', forceCaseInsensitive: false);
+            return RelationConstraint::existsLike($query, RelationPathResolver::analyzeQueryPath($query, 'garden.id') ?? throw new LogicException(), '1', forceCaseInsensitive: false);
         };
 
         $like = static fn(string $exists): string => mb_substr($exists, mb_strrpos($exists, ' AND ') + 5, -1);
@@ -140,7 +140,7 @@ describe('a related field holding no character data', function (): void {
         $this->seed($oak->garden, $oak, new Seedling('Elm'));
 
         $query = $this->entityManager()->createQueryBuilder()->select('seedling')->from(Seedling::class, 'seedling');
-        $query->where(RelationConstraint::existsLike($query, RelationPathResolver::analyseQueryPath($query, 'garden.id') ?? throw new LogicException(), (string) $oak->garden->id, forceCaseInsensitive: null));
+        $query->where(RelationConstraint::existsLike($query, RelationPathResolver::analyzeQueryPath($query, 'garden.id') ?? throw new LogicException(), (string) $oak->garden->id, forceCaseInsensitive: null));
 
         expect(array_map(static fn(Seedling $seedling): string => $seedling->name, $query->getQuery()->getResult()))->toBe(['Oak']);
     });

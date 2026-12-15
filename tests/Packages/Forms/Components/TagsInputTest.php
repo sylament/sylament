@@ -115,7 +115,7 @@ describe('rendering', function (): void {
         expect($chips->each(static fn(Crawler $chip): string => $chip->attr('data-sortable-item') ?? ''))->toBe(['php', 'php']);
     });
 
-    it('colours its chips through the badge policy', function (Closure $field, string $color): void {
+    it('colors its chips through the badge policy', function (Closure $field, string $color): void {
         $chips = $this->renderSchemaComponent($field(), ['tags' => ['php']]);
 
         expect($chips->filter('#schema\.tags-tags ' . SupportSelectors::BADGE . SupportSelectors::color($color)))->toHaveCount(1);

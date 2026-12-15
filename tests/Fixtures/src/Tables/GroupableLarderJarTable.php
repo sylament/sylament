@@ -33,9 +33,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * what it is handed in the {@see HookLog}; `described` describes the supplier's group from
  * its injections), the default group (`defaultSeal`, one the user can select;
  * `defaultPosition`, one by position the user cannot; `defaultInstance`, a declared one by
- * position labelled `Shelf position`; `defaultShared`, the instance `groups()` holds for the
+ * position labeled `Shelf position`; `defaultShared`, the instance `groups()` holds for the
  * seal), the settings (`settingsHidden`, `directionHidden`, `dropdownOnDesktop`, `collapsed`,
- * `relabelledTrigger`), the mode (`groupsOnly`,
+ * `relabeledTrigger`), the mode (`groupsOnly`,
  * `summarized` counting the labels), and the rest of the table (`paged`, two rows a page;
  * `striped`; `reorderable` by position; `selectable`, with a record action and a bulk
  * action).
@@ -128,7 +128,7 @@ class GroupableLarderJarTable implements InteractsWithActions, InteractsWithTabl
             default => null,
         };
 
-        if ($this->has('relabelledTrigger')) {
+        if ($this->has('relabeledTrigger')) {
             $table->groupRecordsTriggerAction(static fn(Action $action): Action => $action->label('Regroup'));
         }
 

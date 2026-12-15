@@ -107,7 +107,7 @@ it('refuses a temporary file URL expiry under one minute', function (): void {
     );
 });
 
-it('registers every colour policy public, at each depth its globs reach', function (): void {
+it('registers every color policy public, at each depth its globs reach', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/support/src/Colors/Components';
     $policies = [];
 

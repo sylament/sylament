@@ -9,7 +9,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Twig\Error\RuntimeError;
 
-it('draws the navigation in the topbar, a labelled group as a dropdown of its items and a loose item as a link, and keeps the sidebar as the drawer with no collapse', function (): void {
+it('draws the navigation in the topbar, a labeled group as a dropdown of its items and a loose item as a link, and keeps the sidebar as the drawer with no collapse', function (): void {
     $panel = Panel::make()->id('panel-top-shell')->topNavigation()->sidebarCollapsibleOnDesktop()
         ->navigationGroups([NavigationGroup::make('Content')->icon('support:star')->extraTopbarAttributes(['data-group' => 'content'])])
         ->navigationItems([

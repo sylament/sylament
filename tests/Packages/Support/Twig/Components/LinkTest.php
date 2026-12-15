@@ -53,7 +53,7 @@ it('sets its font weight when given one, and a weight outside the scale as its o
         ->toContainElement(SupportSelectors::LINK . SupportSelectors::NO_FONT, 'Orders');
 });
 
-it("paints in primary unless coloured, gray uncoloured, and a shade map inline beside the caller's style", function (): void {
+it("paints in primary unless colored, gray uncolored, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Link', content: 'Orders')->crawler())
         ->toContainElement(SupportSelectors::LINK . SupportSelectors::COLORED . SupportSelectors::color('primary') . SupportSelectors::textShades(600, 300), 'Orders')
         ->and($this->renderTwigComponent('SylamentSupport:Link', ['color' => 'gray'], content: 'Orders')->crawler())

@@ -19,11 +19,11 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use function Symfony\Component\Translation\t;
 
 /**
- * Answers on the localised live route, with one action, `stamp`, opening a modal, registered on a section
+ * Answers on the localized live route, with one action, `stamp`, opening a modal, registered on a section
  * whose key is slugged from a heading the catalogue translates differently per locale.
  */
-#[AsLiveComponent(name: 'Actions:LocalisedSectionHost', template: '@Fixtures/actions/LocalisedSectionHost.html.twig', route: 'sylament_tests_actions_localised_live')]
-class LocalisedSectionHost implements InteractsWithActions, InteractsWithSchemas
+#[AsLiveComponent(name: 'Actions:LocalizedSectionHost', template: '@Fixtures/actions/LocalizedSectionHost.html.twig', route: 'sylament_tests_actions_localized_live')]
+class LocalizedSectionHost implements InteractsWithActions, InteractsWithSchemas
 {
     use DefaultActionTrait;
     use HasActions;

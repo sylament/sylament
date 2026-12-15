@@ -7,7 +7,7 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\AnnouncingHost;
 use Sylament\Tests\Fixtures\Actions\HydrationRefusingHost;
 use Sylament\Tests\Fixtures\Actions\ListeningHost;
-use Sylament\Tests\Fixtures\Actions\LocalisedHost;
+use Sylament\Tests\Fixtures\Actions\LocalizedHost;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Actions\UnavailableHost;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -58,7 +58,7 @@ it('rethrows a 422 raised before UX mounted the component, since only its re-ren
 });
 
 it('mounts the component again on the locale it sets, readable after a redirect, and sends every later request on that locale', function (): void {
-    $tester = $this->createLiveComponent(LocalisedHost::class);
+    $tester = $this->createLiveComponent(LocalizedHost::class);
 
     expect($tester->render()->crawler())->toContainElement('[data-locale]', 'en');
 

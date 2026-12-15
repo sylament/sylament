@@ -21,7 +21,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreatePreserveJar;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditPreserveJar;
 
 /**
- * A larder's jars as a resource nested under the larder's, labelled apart from the association's
+ * A larder's jars as a resource nested under the larder's, labeled apart from the association's
  * name, with a navigation icon of its own: a sortable, searchable label, a table groupable by
  * seal, create and edit pages, and row actions to view, edit (never for the Quince jar) and
  * delete.

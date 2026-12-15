@@ -284,7 +284,7 @@ describe('multiple()', function (): void {
             ->and($this->selectControllerValue($render, 'selectedOptions'))->toBe([['value' => 'b', 'label' => 'Banana'], ['value' => 'a', 'label' => 'Apple']]);
     });
 
-    it('labels a composite selection larger than one statement holds in batches, every selected row labelled', function (): void {
+    it('labels a composite selection larger than one statement holds in batches, every selected row labeled', function (): void {
         $this->seed(new BenchPot('A', '1', 'Basil'));
 
         $host = new RecordMappingHost();
@@ -339,8 +339,8 @@ describe('getOptionLabel()', function (): void {
         'a boolean state' => ['boolean', '1', true, 'Yes'],
         'an unmatched state' => ['single', '9', true, '9'],
         'an unmatched state without a default' => ['single', '9', false, null],
-        'a state the closure labels' => ['labelled', 'fern', true, 'Fern'],
-        'a state the closure does not label' => ['labelled', 'yew', false, null],
+        'a state the closure labels' => ['labeled', 'fern', true, 'Fern'],
+        'a state the closure does not label' => ['labeled', 'yew', false, null],
         'a state inside a group' => ['grouped', 'bracken', true, 'Bracken'],
     ]);
 
@@ -351,16 +351,16 @@ describe('getOptionLabel()', function (): void {
 });
 
 describe('getOptionLabels()', function (): void {
-    it('answers the labels of a list through the map, an unlabelled value as itself', function (): void {
+    it('answers the labels of a list through the map, an unlabeled value as itself', function (): void {
         $render = $this->createLiveComponent(SelectForm::class)->fillForm(['multiple' => ['b', 'zz']])->render()->crawler();
 
         expect($this->selectControllerValue($render->filter('select[name="multiple"]'), 'selectedOptions'))->toBe([['value' => 'b', 'label' => 'Banana'], ['value' => 'zz', 'label' => 'zz']]);
     });
 
     it('answers the labels of a list through the labels closure, a blank label as its value and a value the closure leaves out not at all', function (): void {
-        $render = $this->createLiveComponent(SelectForm::class)->fillForm(['labelledMany' => ['moss', 'bare', 'yew']])->render()->crawler();
+        $render = $this->createLiveComponent(SelectForm::class)->fillForm(['labeledMany' => ['moss', 'bare', 'yew']])->render()->crawler();
 
-        expect($this->selectControllerValue($render->filter('select[name="labelledMany"]'), 'selectedOptions'))->toBe([['value' => 'moss', 'label' => 'Moss'], ['value' => 'bare', 'label' => 'bare']]);
+        expect($this->selectControllerValue($render->filter('select[name="labeledMany"]'), 'selectedOptions'))->toBe([['value' => 'moss', 'label' => 'Moss'], ['value' => 'bare', 'label' => 'bare']]);
     });
 });
 
@@ -376,13 +376,13 @@ describe('validation', function (): void {
         'a value a label closure would label outside a static map' => ['mapped', 'yew', false],
         'a list of options' => ['multiple', ['a', 'c'], true],
         'a list with one tampered element' => ['multiple', ['a', 'zz'], false],
-        'a value the label closure labels' => ['labelled', 'fern', true],
-        'a value the label closure does not label' => ['labelled', 'yew', false],
-        'a labelled value whose option is disabled' => ['labelled', 'moss', false],
-        'a list the labels closure labels' => ['labelledMany', ['fern', 'moss'], true],
-        'a list with a value the labels closure leaves out' => ['labelledMany', ['fern', 'yew'], false],
-        'a list with a value the labels closure labels blank' => ['labelledMany', ['fern', 'bare'], false],
-        'a labelled list with a value whose option is disabled' => ['labelledMany', ['fern', 'ivy'], false],
+        'a value the label closure labels' => ['labeled', 'fern', true],
+        'a value the label closure does not label' => ['labeled', 'yew', false],
+        'a labeled value whose option is disabled' => ['labeled', 'moss', false],
+        'a list the labels closure labels' => ['labeledMany', ['fern', 'moss'], true],
+        'a list with a value the labels closure leaves out' => ['labeledMany', ['fern', 'yew'], false],
+        'a list with a value the labels closure labels blank' => ['labeledMany', ['fern', 'bare'], false],
+        'a labeled list with a value whose option is disabled' => ['labeledMany', ['fern', 'ivy'], false],
     ]);
 
     it('refuses a value the enum cast would null out, and a single select handed a list or false, as a violation', function (mixed $state): void {
@@ -879,10 +879,10 @@ describe('option actions', function (): void {
             ->and($after->component()->data['createdAfter'] ?? null)->toBe('by-hand')
             ->and($this->entityManager()->getRepository(Garden::class)->findOneBy(['name' => 'Lily']))->toBeNull();
 
-        $render = $this->createLiveComponent(SelectRelationshipForm::class)->fillForm(['labelledBefore' => (string) $fern->id, 'labelledAfter' => (string) $fern->id])->render()->crawler();
+        $render = $this->createLiveComponent(SelectRelationshipForm::class)->fillForm(['labeledBefore' => (string) $fern->id, 'labeledAfter' => (string) $fern->id])->render()->crawler();
 
-        expect($this->selectControllerValue($render->filter('select[name="labelledBefore"]'), 'selectedOptions'))->toBe([['value' => (string) $fern->id, 'label' => 'Fern']])
-            ->and($this->selectControllerValue($render->filter('select[name="labelledAfter"]'), 'selectedOptions'))->toBe([['value' => (string) $fern->id, 'label' => SelectRelationshipForm::CUSTOM_LABEL]]);
+        expect($this->selectControllerValue($render->filter('select[name="labeledBefore"]'), 'selectedOptions'))->toBe([['value' => (string) $fern->id, 'label' => 'Fern']])
+            ->and($this->selectControllerValue($render->filter('select[name="labeledAfter"]'), 'selectedOptions'))->toBe([['value' => (string) $fern->id, 'label' => SelectRelationshipForm::CUSTOM_LABEL]]);
     });
 
     it("writes what the create action's mutateDataUsing() answers, and refuses a path it adds that no component maps", function (string $field, array $data, ?string $written): void {
@@ -1031,10 +1031,10 @@ describe('relationship search and labels', function (): void {
 
     it('orders by the title attribute unless the scope ordered, and leaves the rows a record-label callback labels, in the map and the search results alike, in the order the database returns them', function (): void {
         $this->seed(new Garden('Moss'), new Garden('Fern'));
-        [$titled, $ordered, $labelled] = new RecordMappingHost()->mapping(
+        [$titled, $ordered, $labeled] = new RecordMappingHost()->mapping(
             Select::make('titled')->relationship('garden', 'name')->searchable(),
             Select::make('ordered')->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.name', SortDirection::Descending))->searchable(),
-            Select::make('labelled')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => "{$garden->name} garden")->searchable()->preload(),
+            Select::make('labeled')->relationship('garden', 'name')->getOptionLabelFromRecordUsing(static fn(Garden $garden): string => "{$garden->name} garden")->searchable()->preload(),
         )->record(Seedling::class)->getComponents();
 
         expect(array_values($titled->getSearchResults('')))->toBe(['Fern', 'Moss'])
@@ -1043,8 +1043,8 @@ describe('relationship search and labels', function (): void {
 
         $read = count($this->statementsRun());
 
-        expect(array_values($labelled->getSearchResults('')))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
-            ->and(array_values($labelled->getOptions()))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
+        expect(array_values($labeled->getSearchResults('')))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
+            ->and(array_values($labeled->getOptions()))->toEqualCanonicalizing(['Moss garden', 'Fern garden'])
             ->and(array_filter(array_slice($this->statementsRun(), $read), static fn(string $sql): bool => str_contains($sql, 'ORDER BY')))->toBe([]);
     });
 

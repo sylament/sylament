@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A {@see Berth}'s record keyed by that berth and a string, the {@see InvoiceLine}
- * flavour: the berth half is written by {@see Berth::setCleat()}, the string half by the
+ * flavor: the berth half is written by {@see Berth::setCleat()}, the string half by the
  * application.
  */
 #[ORM\Entity]

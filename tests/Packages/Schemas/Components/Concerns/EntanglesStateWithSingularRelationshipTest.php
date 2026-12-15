@@ -228,9 +228,9 @@ describe('the key of a related record it builds', function (): void {
         $berth = $this->entityManager()->find(Berth::class, $berth->id);
         $schema = $this->host->mapping(Group::make([TextInput::make('label')])->relationship('mooring'))->record($berth);
         $schema->fill($berth);
-        $this->host->data['mooring']['label'] = 'Relabelled';
+        $this->host->data['mooring']['label'] = 'Relabeled';
 
-        expect($schema->getData()->mooring)->label->toBe('Relabelled');
+        expect($schema->getData()->mooring)->label->toBe('Relabeled');
     });
 
     it("refuses one keyed by its owner while the owner's own optional key is blank, sending the advice to the owner too", function (): void {

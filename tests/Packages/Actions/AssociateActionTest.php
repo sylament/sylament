@@ -349,7 +349,7 @@ describe('over the shapes a one-to-many takes', function (): void {
             ->mountAction(TestAction::make('associate')->table());
 
         expect(fn(): array => $this->recordSelectSearch($tester, 'red'))
-            ->toThrow(LogicException::class, sprintf('The action [associate] searches [colour] on [%s], which maps no such field.', TramCrate::class));
+            ->toThrow(LogicException::class, sprintf('The action [associate] searches [color] on [%s], which maps no such field.', TramCrate::class));
     });
 
     it("offers what the owner lacks, another owner's included, and associates it, whatever the owner's keys and the child's", function (Closure $scene, string $titleAttribute): void {

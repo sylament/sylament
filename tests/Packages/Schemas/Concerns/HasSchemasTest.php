@@ -371,7 +371,7 @@ describe('callSchemaComponentMethod()', function (): void {
 
     it('throws naming the method and the component for a result JSON cannot carry', function (): void {
         expect(fn() => $this->createLiveComponent(ComponentSeamForm::class)->call('callSchemaComponentMethod', ['componentKey' => 'form.greeter', 'method' => 'rawBytes']))
-            ->toThrow(LogicException::class, 'The method "rawBytes" on schema component "form.greeter" returned a value that is not JSON-serialisable; a browser-callable method must.');
+            ->toThrow(LogicException::class, 'The method "rawBytes" on schema component "form.greeter" returned a value that is not JSON-serializable; a browser-callable method must.');
     });
 });
 

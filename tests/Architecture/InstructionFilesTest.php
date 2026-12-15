@@ -14,7 +14,7 @@ use function dirname;
  * Convention test for the agent instruction files: the root CLAUDE.md, the path-scoped rules
  * under .claude/rules/ and the skills under .claude/skills/. Every session pays for CLAUDE.md
  * and every matching read pays for a rule, so their size, scope and content are held here;
- * the loading behaviour the glob helpers mirror is recorded in docs/internals/agent-instructions.md.
+ * the loading behavior the glob helpers mirror is recorded in docs/internals/agent-instructions.md.
  */
 
 it('matches globs the way Claude Code does', function (string $glob, string $path, bool $matches): void {

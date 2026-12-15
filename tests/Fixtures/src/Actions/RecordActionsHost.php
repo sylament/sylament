@@ -85,9 +85,9 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
             ->schema($this->headlineFields());
     }
 
-    public function createRelabelledAction(): CreateAction
+    public function createRelabeledAction(): CreateAction
     {
-        return CreateAction::make('createRelabelled')
+        return CreateAction::make('createRelabeled')
             ->recordClass(CappedHeadline::class)
             ->createAnotherAction(fn(Action $action): Action => $action->label('Create & add another'))
             ->schema($this->headlineFields());

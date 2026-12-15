@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Infrastructure\Doctrine;
 
 /**
- * Canonicalises what a driver hands back, so one assertion holds on every
+ * Canonicalizes what a driver hands back, so one assertion holds on every
  * platform: MySQL and PostgreSQL return SUM and AVG as DECIMAL strings where
  * SQLite returns numbers.
  */

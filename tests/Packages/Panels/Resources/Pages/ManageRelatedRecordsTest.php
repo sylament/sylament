@@ -105,7 +105,7 @@ it('opens grouped by a group its table offers, ungrouped by one it does not, and
 ]);
 
 describe('the owner is the page record', function (): void {
-    it("creates a jar of the owner from its header in a modal on the page's form, labelled by the listed records", function (): void {
+    it("creates a jar of the owner from its header in a modal on the page's form, labeled by the listed records", function (): void {
         $tester = ($this->page)(ManageLarderJarShelf::class)->mountAction('create');
 
         expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Create Larder Jar')

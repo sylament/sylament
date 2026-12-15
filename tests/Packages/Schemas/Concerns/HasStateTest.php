@@ -102,13 +102,13 @@ describe('getState', function (): void {
         $host->data = [
             'feedback' => 'Great',
             'role' => 'admin',
-            'meta' => ['colour' => 'red', 'size' => 'L'],
+            'meta' => ['color' => 'red', 'size' => 'L'],
             'items' => ['first' => ['name' => 'Ada', 'extra' => 'kept']],
         ];
 
         expect($schema->getState())->toBe([
             'feedback' => 'Great',
-            'meta' => ['colour' => 'red', 'size' => 'L'],
+            'meta' => ['color' => 'red', 'size' => 'L'],
             'items' => [['name' => 'Ada', 'extra' => 'kept']],
         ]);
     });

@@ -6,8 +6,8 @@ namespace Sylament\Tests\Fixtures\Support;
 
 /**
  * The markup support's components give any area's markup, for a test to find: the
- * standalone-root marker; the colour, palette, size, font, alignment, state, hidden, wrapped,
- * inline, selected and background-coloured looks; the button, button group, icon button, icon,
+ * standalone-root marker; the color, palette, size, font, alignment, state, hidden, wrapped,
+ * inline, selected and background-colored looks; the button, button group, icon button, icon,
  * checkbox, radio, text input, select and toggle, link and its label, badge with its label and its container; the breadcrumbs
  * landmark and its crumbs, linked, unlinked and current, with the separator for each reading
  * direction; the fieldset with its hidden label and required mark, section and its container,
@@ -20,7 +20,7 @@ namespace Sylament\Tests\Fixtures\Support;
  * look with its clipboard controller, its copy bindings and the values it reads; the theme
  * switcher with its controller's default-mode value, and the first-paint theme script. Each is named
  * by the `sy-` class or custom property the stylesheet paints or lays it out by, the class
- * being the behaviour, or by its accessible name, its role or the Stimulus controller, target,
+ * being the behavior, or by its accessible name, its role or the Stimulus controller, target,
  * action or value that wires it.
  */
 final class Selectors
@@ -31,8 +31,8 @@ final class Selectors
     public const string STANDALONE_ROOT = '.sy';
 
     /**
-     * Gray paints an element carrying no colour class, so a gray element is an uncoloured one:
-     * neither the `sy-color` marker, a named colour nor a text shade.
+     * Gray paints an element carrying no color class, so a gray element is an uncolored one:
+     * neither the `sy-color` marker, a named color nor a text shade.
      */
     public const string GRAY = ':not([class*="color"])';
 
@@ -312,7 +312,7 @@ final class Selectors
     public const string TOGGLE_ICON_ON = '.sy-toggle-icon-on';
 
     /**
-     * An element painted a background colour, of any palette or shade.
+     * An element painted a background color, of any palette or shade.
      */
     public const string BACKGROUND_COLORED = '[class*="sy-bg-color-"]';
 
@@ -322,7 +322,7 @@ final class Selectors
     public const string BADGE_LABEL_CONTAINER = '.sy-badge-label-ctn';
 
     /**
-     * A value a user copies by clicking it; the class is the behaviour the stylesheet reads.
+     * A value a user copies by clicking it; the class is the behavior the stylesheet reads.
      */
     public const string COPYABLE = '.sy-copyable';
 
@@ -347,7 +347,7 @@ final class Selectors
     }
 
     /**
-     * A colour given as a value rather than a name, painted through the palette's 500 shade.
+     * A color given as a value rather than a name, painted through the palette's 500 shade.
      */
     public static function palette(string $shade500): string
     {

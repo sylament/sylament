@@ -199,7 +199,7 @@ it('creates a panel provider under the id it is given, its first letter lowercas
 })->with([
     'the first panel' => ['billing', 'billing', 'BillingPanelProvider', true],
     'a panel beside others' => ['back-office', 'back-office', 'BackOfficePanelProvider', false],
-    'a capitalised answer' => ['Reports', 'reports', 'ReportsPanelProvider', false],
+    'a capitalized answer' => ['Reports', 'reports', 'ReportsPanelProvider', false],
 ]);
 
 it('writes the panel provider and the routes file that the installation page shows', function (): void {

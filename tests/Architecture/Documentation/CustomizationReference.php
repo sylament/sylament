@@ -34,7 +34,7 @@ final class CustomizationReference
     private const string PALETTE_TOKEN = '/^--sy-[a-z]+-\d+$/';
 
     /**
-     * @param string $path under `docs/public/`, spelt as it is on disk
+     * @param string $path under `docs/public/`, spelled as it is on disk
      */
     public static function page(string $path): string
     {

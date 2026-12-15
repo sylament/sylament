@@ -192,7 +192,7 @@ describe('lazy-loaded badges', function (): void {
             ->and($events[0]['result']['open'])->toMatchArray(['badge' => '7']);
     });
 
-    it('paints a lazy-loaded badge in its colour, a palette or primary', function (string|array|null $color, string $class, string $style): void {
+    it('paints a lazy-loaded badge in its color, a palette or primary', function (string|array|null $color, string $class, string $style): void {
         $tabs = Tabs::make('Orders')->tabs([Tab::make('Open')->badge('3')->badgeColor($color)->lazyLoadedBadge()]);
         $this->renderSchemaComponent($tabs);
         $badge = $tabs->getLazyLoadedTabBadges()['open::data::tab'];
@@ -200,9 +200,9 @@ describe('lazy-loaded badges', function (): void {
         expect(explode(' ', $badge['badgeColorClasses']))->toContain($class)
             ->and(explode('; ', $badge['badgeColorStyles']))->toContain($style);
     })->with([
-        'a named colour' => ['success', 'sy-color-success', ''],
+        'a named color' => ['success', 'sy-color-success', ''],
         'a palette' => [Color::Rose, 'sy-color', '--sy-color-500: ' . Color::Rose[500]],
-        'no colour' => [null, 'sy-color-primary', ''],
+        'no color' => [null, 'sy-color-primary', ''],
     ]);
 });
 

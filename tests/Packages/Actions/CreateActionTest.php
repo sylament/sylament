@@ -80,7 +80,7 @@ describe('the modal', function (): void {
     it('drops the create-another button with createAnother(false), and createAnotherAction() reshapes it', function (): void {
         expect($this->createLiveComponent(RecordActionsHost::class)->mountAction('createLone')->render()->crawler())
             ->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Create', 'Cancel'])
-            ->and($this->createLiveComponent(RecordActionsHost::class)->mountAction('createRelabelled')->render()->crawler())
+            ->and($this->createLiveComponent(RecordActionsHost::class)->mountAction('createRelabeled')->render()->crawler())
             ->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Create', 'Create & add another', 'Cancel']);
     });
 

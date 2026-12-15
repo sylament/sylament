@@ -31,7 +31,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * and the one `haltIn` names halts after recording. `skippable` and `startStep` configure
  * the wizard; the live actions reach `goToStep()`, alone or after a `previousStep()`, a
  * `nextStep()` or another `goToStep()` in the same request. `secondWizard` adds a second
- * unlabelled wizard after it, inside a keyless grid when `secondWizardInGrid`, keyed apart as
+ * unlabeled wizard after it, inside a keyless grid when `secondWizardInGrid`, keyed apart as
  * `form.data::wizard-2`, whose steps are Contact (`phone`, required) and Confirm;
  * `firstWizardHidden` hides the first.
  */

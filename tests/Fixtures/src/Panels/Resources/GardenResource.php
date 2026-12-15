@@ -20,7 +20,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelati
 /**
  * A garden whose record page registers, under string keys, every entry a resource can: a manager
  * by its class, a manager no record shows, a configuration naming a mount prop, a group of two
- * managers whose badge, colour and tooltip read the garden, and a group holding only the hidden
+ * managers whose badge, color and tooltip read the garden, and a group holding only the hidden
  * manager.
  */
 final class GardenResource extends Resource

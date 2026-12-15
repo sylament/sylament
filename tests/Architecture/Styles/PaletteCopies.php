@@ -34,7 +34,7 @@ final class PaletteCopies
     }
 
     /**
-     * Neither the bridge nor the swap classes repeat a colour value: each declaration indirects
+     * Neither the bridge nor the swap classes repeat a color value: each declaration indirects
      * through the `--sy-<palette>-<shade>` custom property, which is what lets a consumer retheme by
      * overriding those properties instead of recompiling.
      *
@@ -83,7 +83,7 @@ final class PaletteCopies
         $css = self::stylesheet('support', $stylesheet);
 
         if (preg_match('/@theme inline\s*\{(?<declarations>[^}]*)\}/', $css, $block) !== 1) {
-            throw new UnexpectedValueException("No `@theme inline { … }` block in {$stylesheet} — the Tailwind colour bridge has moved or gone.");
+            throw new UnexpectedValueException("No `@theme inline { … }` block in {$stylesheet} — the Tailwind color bridge has moved or gone.");
         }
 
         preg_match_all(

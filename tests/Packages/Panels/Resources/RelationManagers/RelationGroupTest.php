@@ -50,7 +50,7 @@ it('takes the tab its tab() callback returns, and keeps its own when the callbac
         ->and($kept)->toBe($given);
 });
 
-it('shows its icon, label and badge on its tab, coloured and titled from the badge it resolved', function (): void {
+it('shows its icon, label and badge on its tab, colored and titled from the badge it resolved', function (): void {
     $garden = new Garden('Kitchen');
     $kale = new Seedling('Kale');
     $kale->garden = $garden;

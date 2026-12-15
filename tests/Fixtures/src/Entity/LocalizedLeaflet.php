@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
  * A record keyed by two scalars, one of them called `id`, so `id` alone names no record.
  */
 #[ORM\Entity]
-class LocalisedLeaflet
+class LocalizedLeaflet
 {
     public function __construct(
         #[ORM\Id]

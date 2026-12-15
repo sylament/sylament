@@ -12,34 +12,34 @@ describe('get()', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(KeyValue::make('pairs'));
         $host->data = ['pairs' => [
-            ['key' => 'colour', 'value' => 'red'],
+            ['key' => 'color', 'value' => 'red'],
             ['key' => '', 'value' => 'orphan'],
-            ['key' => 'colour', 'value' => 'blue'],
+            ['key' => 'color', 'value' => 'blue'],
             ['key' => 'size', 'value' => 'L'],
         ]];
 
-        expect($schema->getState())->toBe(['pairs' => ['colour' => 'blue', 'size' => 'L']]);
+        expect($schema->getState())->toBe(['pairs' => ['color' => 'blue', 'size' => 'L']]);
 
-        $host->data = ['pairs' => ['colour' => 'red']];
+        $host->data = ['pairs' => ['color' => 'red']];
 
-        expect($schema->getState())->toBe(['pairs' => ['colour' => 'red']]);
+        expect($schema->getState())->toBe(['pairs' => ['color' => 'red']]);
     });
 });
 
 describe('set()', function (): void {
     it('fills a map in as rows, dropping a blank key', function (): void {
         $host = new RecordMappingHost();
-        $host->mapping(KeyValue::make('pairs'))->fill(['pairs' => ['colour' => 'red', '' => 'orphan', 'size' => 'L']]);
+        $host->mapping(KeyValue::make('pairs'))->fill(['pairs' => ['color' => 'red', '' => 'orphan', 'size' => 'L']]);
 
-        expect($host->data['pairs'])->toBe([['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]);
+        expect($host->data['pairs'])->toBe([['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]);
     });
 
     it('converts a map whose first value is an array to rows', function (): void {
         $cast = new KeyValueStateCast();
 
-        expect($cast->set(['dimensions' => ['w' => 1], 'colour' => 'red']))->toBe([
+        expect($cast->set(['dimensions' => ['w' => 1], 'color' => 'red']))->toBe([
             ['key' => 'dimensions', 'value' => ['w' => 1]],
-            ['key' => 'colour', 'value' => 'red'],
+            ['key' => 'color', 'value' => 'red'],
         ]);
     });
 });
@@ -52,7 +52,7 @@ describe('normalize', function (): void {
 
         expect($host->data['pairs'])->toBe($rows);
     })->with([
-        'a JSON map' => ['{"colour":"red","size":"L"}', [['key' => 'colour', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]],
+        'a JSON map' => ['{"color":"red","size":"L"}', [['key' => 'color', 'value' => 'red'], ['key' => 'size', 'value' => 'L']]],
         'a blank string' => ['', [['key' => '', 'value' => '']]],
     ]);
 
@@ -62,7 +62,7 @@ describe('normalize', function (): void {
 
         expect(fn(): Schema => $schema->fill(['pairs' => $pairs]))->toThrow($exception, $message);
     })->with([
-        'malformed JSON' => ['{"colour":', JsonException::class, 'Syntax error'],
+        'malformed JSON' => ['{"color":', JsonException::class, 'Syntax error'],
         'the JSON of a scalar' => ['5', LogicException::class, 'KeyValueStateCast met a int state; a key-value state is a list of rows, a map, or the JSON string of either.'],
     ]);
 });

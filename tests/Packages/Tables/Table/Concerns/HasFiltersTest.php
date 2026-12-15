@@ -25,7 +25,7 @@ describe('the trigger', function (): void {
         $tester = $this->createLiveComponent(FilterableLarderJarTable::class);
         $inactive = $tester->render()->crawler();
 
-        $tester->filterTable('seal', JarSeal::Wax)->filterTable('labelled');
+        $tester->filterTable('seal', JarSeal::Wax)->filterTable('labeled');
 
         expect($unfiltered->filter(Selectors::FILTERS_TRIGGER))->toHaveCount(0)
             ->and($unfiltered->filter(Selectors::TOOLBAR))->toHaveCount(0)
@@ -34,9 +34,9 @@ describe('the trigger', function (): void {
             ->and($tester->render()->crawler())->toContainElement(Selectors::FILTERS_TRIGGER_BADGE, '2');
     });
 
-    it('keeps the modal command on the trigger and the styling hook on the remove-all button when a closure gives them attributes, and renders a relabelled apply and remove-all small', function (): void {
+    it('keeps the modal command on the trigger and the styling hook on the remove-all button when a closure gives them attributes, and renders a relabeled apply and remove-all small', function (): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Modal', 'variants' => ['customized']])
-            ->filterTable('labelled')
+            ->filterTable('labeled')
             ->render()
             ->crawler();
         $trigger = $crawler->filter(Selectors::FILTERS_TRIGGER . '[data-customized="trigger"]');
@@ -51,7 +51,7 @@ describe('the trigger', function (): void {
 
 describe('the layouts', function (): void {
     it('places the filters panel above or below the table, in more columns as the screen widens, with no trigger', function (string $layout, array $order): void {
-        $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout])->filterTable('labelled')->render()->crawler();
+        $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => $layout])->filterTable('labeled')->render()->crawler();
         $placement = $crawler->filter(Selectors::FILTER_INDICATOR . ', ' . Selectors::FILTERS . ', ' . Selectors::TABLE)->each(static fn(Crawler $node): string => match (true) {
             $node->matches(Selectors::TABLE) => 'table',
             $node->matches(Selectors::FILTERS) => 'filters',
@@ -101,7 +101,7 @@ describe('the layouts', function (): void {
     it('seeds the collapsible panel open only while a filter is active, under a summary whose funnel is no button and carries the count', function (): void {
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'AboveContentCollapsible']);
         $inactive = $tester->render()->crawler();
-        $active = $tester->filterTable('labelled')->render()->crawler();
+        $active = $tester->filterTable('labeled')->render()->crawler();
 
         expect($inactive)->toContainElement('details:not([open]) ' . Selectors::FILTERS)
             ->and($active)->toContainElement('details[open] ' . Selectors::FILTERS)
@@ -127,21 +127,21 @@ describe('the layouts', function (): void {
         expect($dialog->attr('id'))->toBe($tester->component()->getTableHostId() . '.table.filters')
             ->and($crawler->filter(Selectors::FILTERS_TRIGGER)->attr('command'))->toBe('show-modal')
             ->and($crawler->filter(Selectors::FILTERS_TRIGGER)->attr('commandfor'))->toBe($dialog->attr('id'))
-            ->and($dialog)->toContainElement(Selectors::filterField('labelled', 'isActive'))
+            ->and($dialog)->toContainElement(Selectors::filterField('labeled', 'isActive'))
             ->and($dialog)->toContainButtons(SupportSelectors::MODAL_FOOTER . ' button', ['Apply filters', 'Reset'])
             ->and($crawler->filter(Selectors::FILTERS))->toHaveCount(0);
     });
 
     it('renders no filters chrome on the hidden layout, yet filters the rows and chips each active filter', function (): void {
-        $this->seed($plum = new LarderJar('Plum'), $unlabelled = new LarderJar());
+        $this->seed($plum = new LarderJar('Plum'), $unlabeled = new LarderJar());
 
         $tester = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Hidden'])
-            ->filterTable('labelled')
+            ->filterTable('labeled')
             ->assertCanSeeTableRecords([$plum])
-            ->assertCanNotSeeTableRecords([$unlabelled]);
+            ->assertCanNotSeeTableRecords([$unlabeled]);
         $crawler = $tester->render()->crawler();
 
-        expect($crawler)->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labelled')
+        expect($crawler)->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Labeled')
             ->and($crawler->filter(Selectors::FILTERS_TRIGGER))->toHaveCount(0)
             ->and($crawler->filter(Selectors::FILTERS))->toHaveCount(0)
             ->and($crawler->filter(Selectors::FILTERS_MODAL))->toHaveCount(0);
@@ -149,13 +149,13 @@ describe('the layouts', function (): void {
 
     it('keeps the remove button on a chip of the hidden layout, and none on a chip made not removable', function (): void {
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class, ['layout' => 'Hidden'])
-            ->filterTable('labelled')
+            ->filterTable('labeled')
             ->filterTable('pinned')
             ->render()
             ->crawler();
 
-        expect($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Labelled', 'Pinned'])
-            ->and($crawler->filter(Selectors::REMOVE_FILTER_BUTTON . '[data-live-filter-name-param="labelled"]'))->toHaveCount(1)
+        expect($crawler->filter(Selectors::FILTER_INDICATOR_LABEL)->each(static fn(Crawler $chip): string => $chip->text()))->toBe(['Labeled', 'Pinned'])
+            ->and($crawler->filter(Selectors::REMOVE_FILTER_BUTTON . '[data-live-filter-name-param="labeled"]'))->toHaveCount(1)
             ->and($crawler->filter(Selectors::FILTER_INDICATOR . ' ' . Selectors::REMOVE_FILTER_BUTTON))->toHaveCount(1);
     });
 
@@ -170,10 +170,10 @@ describe('the panel', function (): void {
         $declared = $this->createLiveComponent(ArrangedJarFilterTable::class)->render()->crawler();
         $replaced = $this->createLiveComponent(ArrangedJarFilterTable::class, ['variants' => ['refiltered']])->render()->crawler();
 
-        expect($declared)->toContainElement(Selectors::filterGroup('labelled'))
+        expect($declared)->toContainElement(Selectors::filterGroup('labeled'))
             ->and($declared)->toContainElement(Selectors::filterGroup('flags'))
             ->and($replaced)->toContainElement(Selectors::filterGroup('sealed'))
-            ->and($replaced->filter(Selectors::filterGroup('labelled')))->toHaveCount(0)
+            ->and($replaced->filter(Selectors::filterGroup('labeled')))->toHaveCount(0)
             ->and($replaced->filter(Selectors::filterGroup('flags')))->toHaveCount(0);
     });
 
@@ -196,7 +196,7 @@ describe('the panel', function (): void {
 
         $crawler = $this->createLiveComponent(ArrangedJarFilterTable::class)->render()->crawler();
 
-        expect($crawler)->toContainElement(Selectors::filterGroup('labelled'))
+        expect($crawler)->toContainElement(Selectors::filterGroup('labeled'))
             ->and($crawler->text())->toContain('Configured heading')
             ->and($crawler->filter(Selectors::filterGroup('extra')))->toHaveCount(0);
     });

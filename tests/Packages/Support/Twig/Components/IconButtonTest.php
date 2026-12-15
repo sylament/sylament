@@ -26,10 +26,10 @@ it('draws its glyph at the size its button size calls for, unless given one', fu
 ]);
 
 it('is named by the text of its label, titled by it, and neither without one', function (): void {
-    expect($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'label' => 'Favourite'])->crawler())
-        ->toContainElement('button' . SupportSelectors::ICON_BUTTON . '[aria-label="Favourite"][title="Favourite"]', 'Star')
-        ->and($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'label' => ' <b>Favourite</b> '])->crawler())
-        ->toContainElement('button' . SupportSelectors::ICON_BUTTON . '[aria-label="Favourite"]', 'Star')
+    expect($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'label' => 'Favorite'])->crawler())
+        ->toContainElement('button' . SupportSelectors::ICON_BUTTON . '[aria-label="Favorite"][title="Favorite"]', 'Star')
+        ->and($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'label' => ' <b>Favorite</b> '])->crawler())
+        ->toContainElement('button' . SupportSelectors::ICON_BUTTON . '[aria-label="Favorite"]', 'Star')
         ->and($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'label' => new Markup('<b>Salt</b> &amp; pepper', 'UTF-8')])->crawler())
         ->toContainElement('button' . SupportSelectors::ICON_BUTTON . '[aria-label="Salt & pepper"]', 'Star')
         ->and($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star'])->crawler())
@@ -61,7 +61,7 @@ it('submits the form it names when its type is submit, and a link takes no type'
         ->toContainElement('a' . SupportSelectors::ICON_BUTTON . ':not([type])', 'Star');
 });
 
-it("paints in primary unless coloured, gray uncoloured, and a shade map inline beside the caller's style", function (): void {
+it("paints in primary unless colored, gray uncolored, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star'])->crawler())
         ->toContainElement(SupportSelectors::ICON_BUTTON . SupportSelectors::color('primary'), 'Star')
         ->and($this->renderTwigComponent('SylamentSupport:IconButton', ['icon' => 'support:star', 'color' => 'gray'])->crawler())

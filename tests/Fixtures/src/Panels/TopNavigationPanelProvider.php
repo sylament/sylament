@@ -12,7 +12,7 @@ use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 
 /**
- * A panel navigated from its topbar: a labelled group opening as a dropdown, holding a badge that counts articles, and a
+ * A panel navigated from its topbar: a labeled group opening as a dropdown, holding a badge that counts articles, and a
  * loose page link.
  */
 final class TopNavigationPanelProvider extends PanelProvider

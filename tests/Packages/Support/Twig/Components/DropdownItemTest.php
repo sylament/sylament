@@ -32,7 +32,7 @@ it('disables a button with the disabled attribute and a link without it, and mar
         ->toContainElement('button' . SupportSelectors::DROPDOWN_ITEM . ':not(' . SupportSelectors::DISABLED . '):not([aria-disabled]):not([disabled])', 'Edit');
 });
 
-it("is gray unless coloured, a palette by name, and a shade map inline beside the caller's style", function (): void {
+it("is gray unless colored, a palette by name, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:DropdownItem', content: 'Edit')->crawler())
         ->toContainElement(SupportSelectors::DROPDOWN_ITEM . SupportSelectors::GRAY . ':not([style])', 'Edit')
         ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', ['color' => 'danger'], content: 'Delete')->crawler())
@@ -42,21 +42,21 @@ it("is gray unless coloured, a palette by name, and a shade map inline beside th
 });
 
 it('draws its icon before its label, at the size it is given, and no icon without one', function (): void {
-    expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star'], content: 'Favourite')->crawler())
-        ->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'StarFavourite')
-        ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star', 'iconSize' => 'lg'], content: 'Favourite')->crawler())
+    expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star'], content: 'Favorite')->crawler())
+        ->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'StarFavorite')
+        ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star', 'iconSize' => 'lg'], content: 'Favorite')->crawler())
         ->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::ICON . SupportSelectors::size('lg'), 'Star')
-        ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', content: 'Favourite')->crawler())
-        ->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'Favourite')
+        ->and($this->renderTwigComponent('SylamentSupport:DropdownItem', content: 'Favorite')->crawler())
+        ->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'Favorite')
         ->not->toContainElement(SupportSelectors::ICON);
 });
 
 it('wraps its label in a label span', function (): void {
-    expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star'], content: 'Favourite')->crawler())
-        ->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::DROPDOWN_ITEM_LABEL, 'Favourite');
+    expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['icon' => 'support:star'], content: 'Favorite')->crawler())
+        ->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::DROPDOWN_ITEM_LABEL, 'Favorite');
 });
 
-it('draws a badge after its label in the colour it is given, primary by default, its tooltip as the badge title, and none without one', function (): void {
+it('draws a badge after its label in the color it is given, primary by default, its tooltip as the badge title, and none without one', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:DropdownItem', ['badge' => '3', 'badgeTooltip' => 'Drafts waiting'], content: 'Articles')->crawler())
         ->toContainElement(SupportSelectors::DROPDOWN_ITEM, 'Articles 3')
         ->toContainElement(SupportSelectors::DROPDOWN_ITEM . ' ' . SupportSelectors::BADGE . SupportSelectors::color('primary') . '[title="Drafts waiting"]', '3')

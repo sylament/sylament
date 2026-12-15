@@ -56,7 +56,7 @@ final class DocsTestsKernel extends Kernel
 
     /**
      * The docs app's routes with the live components' prefixed by `/{_locale}`, as the Live Components
-     * documentation's Installation does for a localised application.
+     * documentation's Installation does for a localized application.
      */
     protected function configureRoutes(RoutingConfigurator $routes): void
     {

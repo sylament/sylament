@@ -13,7 +13,7 @@ describe('rendering', function (): void {
             ->toContainElement('.sy-fo-textarea textarea' . SupportSelectors::INPUT . '[name="plain"]', 'Hello');
     });
 
-    it('renders its placeholder, disabled and autofocus marks on its control, its wrapper greyed out while disabled', function (): void {
+    it('renders its placeholder, disabled and autofocus marks on its control, its wrapper grayed out while disabled', function (): void {
         expect($this->renderSchemaComponent(Textarea::make('notes')->placeholder('Your notes')->disabled()->autofocus()))
             ->toContainElement('.sy-fo-textarea' . SupportSelectors::DISABLED . ' textarea' . SupportSelectors::INPUT . '[name="notes"][placeholder="Your notes"][disabled][autofocus]');
     });

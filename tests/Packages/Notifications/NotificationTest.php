@@ -229,14 +229,14 @@ it('shows its icon over the status icon, whatever the status alias names', funct
         ->toContainElement(Selectors::ICON, 'Bell');
 });
 
-it('paints its icon in the icon colour over the status colour, and gray without either', function (): void {
+it('paints its icon in the icon color over the status color, and gray without either', function (): void {
     expect($this->renderViewComponent(Notification::make()->title('Saved')->success()->iconColor('info')))
         ->toContainElement(Selectors::ICON . SupportSelectors::color('info'))
         ->and($this->renderViewComponent(Notification::make()->title('Saved')->icon('notifications:bell')))
         ->toContainElement(Selectors::ICON . SupportSelectors::GRAY);
 });
 
-it('tints the toast in its colour, and leaves it gray without one', function (): void {
+it('tints the toast in its color, and leaves it gray without one', function (): void {
     expect($this->renderViewComponent(Notification::make()->title('Saved')->color('primary')))
         ->toContainElement(Selectors::TOAST . SupportSelectors::color('primary'))
         ->and($this->renderViewComponent(Notification::make()->title('Saved')))

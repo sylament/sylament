@@ -20,7 +20,7 @@ describe('label', function (): void {
             ->and($toggle->filter('svg')->each(fn(Crawler $icon): string => $icon->text()))->toBe(['chevron-up-20-solid']);
     });
 
-    it("renders a static group's label as a plain labelled element, with no disclosure to operate", function (): void {
+    it("renders a static group's label as a plain labeled element, with no disclosure to operate", function (): void {
         $page = $this->visit('/shell/shelf');
         $label = $page->filter(Selectors::navigationGroup('Help') . ' ' . Selectors::NAVIGATION_GROUP_LABEL);
 
@@ -82,7 +82,7 @@ it('draws its icon over items that carry none, and refuses an item icon beside i
         ->toThrow(RuntimeError::class, 'Navigation group [Drafts] has an icon but one or more of its items also have icons. Either the group or its items can have icons, but not both.');
 });
 
-it("marks an item without an icon in a labelled group with Filament's grouped dot, and a loose one with nothing", function (): void {
+it("marks an item without an icon in a labeled group with Filament's grouped dot, and a loose one with nothing", function (): void {
     $render = fn(?string $label): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
         'group' => NavigationGroup::make($label)->items([NavigationItem::make('Outline')->url('/outline')]),
     ])->crawler();

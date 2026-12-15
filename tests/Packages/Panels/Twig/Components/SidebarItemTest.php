@@ -34,7 +34,7 @@ it('opens an item set to a new tab in one', function (): void {
         ->and($page->filter(Selectors::NAVIGATION . ' a[href="/inbox"]')->attr('target'))->toBeNull();
 });
 
-it('shows a badge it is given, 0 included, in its colour or primary, and none on an item without one', function (): void {
+it('shows a badge it is given, 0 included, in its color or primary, and none on an item without one', function (): void {
     $page = $this->visit('/shell/shelf');
     $badge = fn(string $href, string $color): Crawler => $page->filter(Selectors::NAVIGATION . " a[href=\"{$href}\"] " . SupportSelectors::BADGE . SupportSelectors::color($color) . ' ' . SupportSelectors::BADGE_LABEL);
 

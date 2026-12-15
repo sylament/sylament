@@ -27,7 +27,7 @@ describe('make()', function (): void {
 });
 
 describe('render', function (): void {
-    it('renders a group inside its field wrapper, labelled by the heading its key names, with no gap between its children', function (): void {
+    it('renders a group inside its field wrapper, labeled by the heading its key names, with no gap between its children', function (): void {
         $render = $this->renderSchemaComponent(FusedGroup::make([TextInput::make('first'), TextInput::make('second')])->key('contact')->label('Contact'));
 
         expect($render)

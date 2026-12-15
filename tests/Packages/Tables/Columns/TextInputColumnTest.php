@@ -120,7 +120,7 @@ describe('the affixes', function (): void {
             ->and($crawler)->toContainElement(Selectors::cell('north', 'depth') . ' ' . SupportSelectors::INPUT . SupportSelectors::INPUT_HAS_INLINE_PREFIX);
     });
 
-    it('renders a prefix and a suffix icon in the wrapper, gray unless coloured, placed inline as a label is', function (): void {
+    it('renders a prefix and a suffix icon in the wrapper, gray unless colored, placed inline as a label is', function (): void {
         $crawler = $this->createLiveComponent(EditableCellLooksTable::class)->render()->crawler();
         $stock = Selectors::cell('north', 'stock');
 

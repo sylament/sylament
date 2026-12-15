@@ -41,7 +41,7 @@ it('shows a heading and a description given as text as text, and given as markup
         ->toContainElement('p em', 'Every order.');
 });
 
-it('draws its icon in the header, large and gray unless sized or coloured, and a shade map inline', function (): void {
+it('draws its icon in the header, large and gray unless sized or colored, and a shade map inline', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Section', ['icon' => 'support:star'])->crawler())
         ->toContainElement('header ' . SupportSelectors::ICON . SupportSelectors::size('lg') . SupportSelectors::GRAY . ':not([style])', 'Star')
         ->and($this->renderTwigComponent('SylamentSupport:Section', ['icon' => 'support:star', 'iconSize' => 'sm', 'iconColor' => 'danger'])->crawler())
@@ -102,7 +102,7 @@ it('hides its body until its controller connects only when it restores a stored 
         ->toContainElement('.sy-section-content-ctn:not(' . SupportSelectors::CLOAK . ')', 'Ten orders.');
 });
 
-it('is labelled by its heading and described by its description through the ids it is given, and by neither without them', function (): void {
+it('is labeled by its heading and described by its description through the ids it is given, and by neither without them', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Section', ['heading' => 'Orders', 'description' => 'Every order placed.', 'headingId' => 'orders-heading', 'descriptionId' => 'orders-description', 'labelledById' => 'orders-heading', 'contentId' => 'orders-content'], content: 'Ten orders.')->crawler())
         ->toContainElement('section.sy-section[aria-labelledby="orders-heading"][aria-describedby="orders-description"]')
         ->toContainElement('h2#orders-heading', 'Orders')

@@ -41,7 +41,7 @@ class SelectRelationshipForm implements InteractsWithActions, InteractsWithSchem
     use HasActions;
     use HasSchemas;
 
-    public const string CUSTOM_LABEL = 'Labelled by hand';
+    public const string CUSTOM_LABEL = 'Labeled by hand';
 
     /**
      * @var array<string, mixed>
@@ -87,11 +87,11 @@ class SelectRelationshipForm implements InteractsWithActions, InteractsWithSchem
                 Select::make('scoped')
                     ->relationship('garden', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->andWhere("record.name <> 'Moss'"))
                     ->searchable(),
-                Select::make('labelledBefore')
+                Select::make('labeledBefore')
                     ->getOptionLabelUsing(static fn(): string => self::CUSTOM_LABEL)
                     ->relationship('garden', 'name')
                     ->searchable(),
-                Select::make('labelledAfter')
+                Select::make('labeledAfter')
                     ->relationship('garden', 'name')
                     ->searchable()
                     ->getOptionLabelUsing(static fn(): string => self::CUSTOM_LABEL),

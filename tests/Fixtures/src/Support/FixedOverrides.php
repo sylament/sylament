@@ -10,7 +10,7 @@ use Sylament\Support\Contracts\CurrentOverrides;
 use Twig\Markup;
 
 /**
- * The current scope's key, hooks, colours and icons a test hands a service it builds, standing in for a panel's.
+ * The current scope's key, hooks, colors and icons a test hands a service it builds, standing in for a panel's.
  */
 final readonly class FixedOverrides implements CurrentOverrides
 {

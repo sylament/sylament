@@ -6,7 +6,7 @@ use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Tables\Colors\Components\IconColumnComponent\IconComponent;
 
-it('emits the shades it resolves for a named colour, and nothing at all for gray', function (): void {
+it('emits the shades it resolves for a named color, and nothing at all for gray', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
     expect(array_diff($colors->getComponentClasses(IconComponent::class, 'primary'), ['sy-color', 'sy-color-primary']))->not->toBeEmpty()

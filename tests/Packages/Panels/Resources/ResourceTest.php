@@ -107,7 +107,7 @@ describe('labels', function (): void {
             ->toBe(['bill of lading', 'bills of lading', 'Bill Of Lading', 'Bills Of Lading', 'Bills Of Lading']);
     });
 
-    it("pluralises a declared singular label through the inflector's irregular forms", function (): void {
+    it("pluralizes a declared singular label through the inflector's irregular forms", function (): void {
         $resource = new class extends Resource {
             protected static ?string $recordClass = Article::class;
 
@@ -125,7 +125,7 @@ describe('slug', function (): void {
         expect($page->filter(Selectors::PAGE_HEADING)->text())->toBe('Articles');
     });
 
-    it('derives the slug from the class basename alone, stripping a trailing `Resource` and pluralising', function (string $class, string $slug): void {
+    it('derives the slug from the class basename alone, stripping a trailing `Resource` and pluralizing', function (string $class, string $slug): void {
         expect(new $class()->getSlug())->toBe($slug);
     })->with([
         'two words, under a namespace segment named after their plural' => [ShelfLabelResource::class, 'shelf-labels'],
@@ -225,7 +225,7 @@ describe('record resolution', function (): void {
             ->assertCanNotSeeTableRecords([$beta]);
     });
 
-    it('resolves through a memoised record query under an alias of its own, and leaves that query as it was', function (): void {
+    it('resolves through a memoized record query under an alias of its own, and leaves that query as it was', function (): void {
         $this->seed($apple = new Article('Apple'), $apricot = new Article('Apricot'));
         $resource = $this::getContainer()->get(ScopedArticleResource::class);
         $dql = $resource->getRecordQuery()->getDQL();

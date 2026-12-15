@@ -337,8 +337,8 @@ describe('format sugar', function (): void {
         'ipv6()' => [fn(): TextInput => TextInput::make('value')->ipv6(), '::1', '127.0.0.1', 'This value is not a valid IP address.'],
         'uuid(), the nil UUID' => [fn(): TextInput => TextInput::make('value')->uuid(), '00000000-0000-0000-0000-000000000000', 'not-a-uuid', 'This value is not a valid UUID.'],
         'ulid()' => [fn(): TextInput => TextInput::make('value')->ulid(), '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'not-a-ulid', 'This value is not a valid ULID.'],
-        'hexColor(), refusing a named colour' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#a1b2c3', 'red', 'This value is not a valid CSS color.'],
-        'hexColor(), refusing an rgb() colour' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#abc', 'rgb(0, 0, 0)', 'This value is not a valid CSS color.'],
+        'hexColor(), refusing a named color' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#a1b2c3', 'red', 'This value is not a valid CSS color.'],
+        'hexColor(), refusing an rgb() color' => [fn(): TextInput => TextInput::make('value')->hexColor(), '#abc', 'rgb(0, 0, 0)', 'This value is not a valid CSS color.'],
         'alpha()' => [fn(): TextInput => TextInput::make('value')->alpha(), 'Ada', 'Ada1', 'This value may only contain letters.'],
         'alphaDash()' => [fn(): TextInput => TextInput::make('value')->alphaDash(), 'ada-1_b', 'ada 1', 'This value may only contain letters, numbers, dashes and underscores.'],
         'alphaNum()' => [fn(): TextInput => TextInput::make('value')->alphaNum(), 'Ada1', 'Ada-1', 'This value may only contain letters and numbers.'],
@@ -538,18 +538,18 @@ describe('value comparison', function (): void {
         expect($this->host->validateSchema($schema))->toBeNull();
     });
 
-    it('confirms against the component at its own path suffixed _confirmation, by its plain-text label, or by that path humanised when no component holds it', function (): void {
-        $labelled = $this->host->mapping(TextInput::make('pin')->confirmed(), TextInput::make('pin_confirmation')->label(new Markup('<b>Pin</b> &amp; again', 'UTF-8')));
+    it('confirms against the component at its own path suffixed _confirmation, by its plain-text label, or by that path humanized when no component holds it', function (): void {
+        $labeled = $this->host->mapping(TextInput::make('pin')->confirmed(), TextInput::make('pin_confirmation')->label(new Markup('<b>Pin</b> &amp; again', 'UTF-8')));
         $this->host->data = ['pin' => '1234', 'pin_confirmation' => '4321'];
 
-        expect(fn() => $this->host->validateSchema($labelled))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($labeled))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pin' => ['This value must match Pin & again.']]);
         });
 
-        $unlabelled = $this->host->mapping(TextInput::make('pin')->confirmed());
+        $unlabeled = $this->host->mapping(TextInput::make('pin')->confirmed());
         $this->host->data = ['pin' => '1234'];
 
-        expect(fn() => $this->host->validateSchema($unlabelled))->toThrow(function (ValidationException $exception): void {
+        expect(fn() => $this->host->validateSchema($unlabeled))->toThrow(function (ValidationException $exception): void {
             expect($exception->getErrors())->toBe(['data.pin' => ['This value must match Pin confirmation.']]);
         });
     });

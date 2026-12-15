@@ -50,7 +50,7 @@ it('renders at the medium size unless sized, and a size outside the scale as its
         ->toContainElement(SupportSelectors::BUTTON . '.huge' . SupportSelectors::UNSIZED, 'Save');
 });
 
-it("paints in primary unless coloured, gray uncoloured, and a shade map inline beside the caller's style", function (): void {
+it("paints in primary unless colored, gray uncolored, and a shade map inline beside the caller's style", function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Button', content: 'Save')->crawler())
         ->toContainElement(SupportSelectors::BUTTON . SupportSelectors::COLORED . SupportSelectors::color('primary') . '[class~="sy-bg-color-600"]', 'Save')
         ->and($this->renderTwigComponent('SylamentSupport:Button', ['color' => 'gray'], content: 'Save')->crawler())

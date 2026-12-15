@@ -284,7 +284,7 @@ describe('over the shapes a relationship takes', function (): void {
             ->mountAction(TestAction::make('attach')->table());
 
         expect(fn(): array => $this->recordSelectSearch($tester, 'red'))
-            ->toThrow(LogicException::class, sprintf('The action [attach] searches [colour] on [%s], which maps no such field.', CompanionHerb::class));
+            ->toThrow(LogicException::class, sprintf('The action [attach] searches [color] on [%s], which maps no such field.', CompanionHerb::class));
     });
 
     it('offers and attaches only what the owner lacks, whatever its keys and however its side is mapped', function (Closure $scene, string $relation, string $titleAttribute): void {

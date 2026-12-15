@@ -13,7 +13,7 @@ use Sylament\Tests\Fixtures\Support\Colors\FixedColorPolicy;
 use Sylament\Tests\Fixtures\Support\Colors\OffSlotColorPolicy;
 use Sylament\Tests\Fixtures\Support\SwitchableOverrides;
 
-it('resolves the six default colours with nothing registered, painting a filled primary button white in every state', function (): void {
+it('resolves the six default colors with nothing registered, painting a filled primary button white in every state', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
     expect($colors->getColors())->toBe([
@@ -38,7 +38,7 @@ it('resolves the six default colours with nothing registered, painting a filled 
         ]);
 });
 
-it('merges registrations in order, generating a palette from a colour and converting a shade map to oklch', function (): void {
+it('merges registrations in order, generating a palette from a color and converting a shade map to oklch', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class)
         ->register(['primary' => Color::Rose, 'brand' => Color::Teal])
         ->register(fn(): array => ['brand' => '#ff0000', 'ink' => array_fill_keys(ColorManager::SHADES, '#000000')]);
@@ -67,7 +67,7 @@ it('ignores a registration made after the palettes were first read', function ()
         ->and($colors->getColor('brand'))->toBeNull();
 });
 
-it("layers the current scope's colours over the registered ones, keeping each scope's palettes, classes and inline shade-map styles apart until a reset drops the scopes' alone", function (): void {
+it("layers the current scope's colors over the registered ones, keeping each scope's palettes, classes and inline shade-map styles apart until a reset drops the scopes' alone", function (): void {
     $scope = new SwitchableOverrides();
     $colors = new ColorManager($this::getContainer(), $scope)->register(['primary' => Color::Rose]);
     $badge = new BadgeComponent($colors);
@@ -124,7 +124,7 @@ it('refuses a shade map that does not fill the shade grid exactly, registered or
     ],
 ]);
 
-it('emits the colour classes and one shade class per slot its policy resolves for a known colour', function (): void {
+it('emits the color classes and one shade class per slot its policy resolves for a known color', function (): void {
     expect($this::getContainer()->get(ColorManager::class)->getComponentClasses(new FixedColorPolicy(), 'primary'))->toBe([
         'sy-color',
         'sy-color-primary',
@@ -139,7 +139,7 @@ it('emits the colour classes and one shade class per slot its policy resolves fo
     ]);
 });
 
-it('emits nothing for a blank colour or for gray on a policy that paints gray by default', function (): void {
+it('emits nothing for a blank color or for gray on a policy that paints gray by default', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
     expect($colors->getComponentClasses(BadgeComponent::class, 'gray'))->toBe([])
@@ -148,21 +148,21 @@ it('emits nothing for a blank colour or for gray on a policy that paints gray by
         ->and($colors->getComponentClasses(new FixedColorPolicy(), 'gray'))->toContain('sy-color', 'sy-color-gray', 'sy-bg-color-600');
 });
 
-it('emits only the two colour classes for an unregistered colour or a policy answering an empty map', function (): void {
+it('emits only the two color classes for an unregistered color or a policy answering an empty map', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
     expect($colors->getComponentClasses(new FixedColorPolicy(), 'brand'))->toBe(['sy-color', 'sy-color-brand'])
         ->and($colors->getComponentClasses(IconComponent::class, 'primary'))->toBe(['sy-color', 'sy-color-primary']);
 });
 
-it('refuses a map slot outside the eight for a named colour and writes it out unchecked for an inline palette', function (): void {
+it('refuses a map slot outside the eight for a named color and writes it out unchecked for an inline palette', function (): void {
     $colors = $this::getContainer()->get(ColorManager::class);
 
     expect(fn(): array => $colors->getComponentClasses(new OffSlotColorPolicy(), 'primary'))->toThrow(LogicException::class, 'Invalid color mapping key [border].')
         ->and($colors->getComponentCustomStyles(new OffSlotColorPolicy(), Color::Rose))->toContain('--sy-border: var(--sy-color-600)');
 });
 
-it('refuses a class-string that resolves to no colour policy, naming it', function (): void {
+it('refuses a class-string that resolves to no color policy, naming it', function (): void {
     expect(fn(): array => $this::getContainer()->get(ColorManager::class)->getComponentClasses(StaticInstanceRegistry::class, 'primary'))
         ->toThrow(LogicException::class, 'The color component [' . StaticInstanceRegistry::class . '] must resolve to a service implementing');
 });
@@ -191,7 +191,7 @@ it('writes an inline palette and its policy slots as --sy- declarations, droppin
     );
 });
 
-it('passes a value written only in CSS colour syntax and drops any other whole', function (string $color, string $sanitized): void {
+it('passes a value written only in CSS color syntax and drops any other whole', function (string $color, string $sanitized): void {
     expect($this::getContainer()->get(ColorManager::class)->sanitizeCssColor($color))->toBe($sanitized);
 })->with([
     'oklch' => ['oklch(0.5 0.1 20 / 50%)', 'oklch(0.5 0.1 20 / 50%)'],

@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * A labelled fused group of two fields, the first of which one value fails in two ways at
+ * A labeled fused group of two fields, the first of which one value fails in two ways at
  * once and the second of which is required, with a slot above and below the group's
  * error list.
  */

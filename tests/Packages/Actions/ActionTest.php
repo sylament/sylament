@@ -18,7 +18,7 @@ use Sylament\Tests\Fixtures\Actions\AddressStateForm;
 use Sylament\Tests\Fixtures\Actions\AuditedAction;
 use Sylament\Tests\Fixtures\Actions\AuditLog;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
-use Sylament\Tests\Fixtures\Actions\LocalisedSectionHost;
+use Sylament\Tests\Fixtures\Actions\LocalizedSectionHost;
 use Sylament\Tests\Fixtures\Actions\MountedActionsHost;
 use Sylament\Tests\Fixtures\Actions\RecordDefaultsHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -26,7 +26,7 @@ use Sylament\Tests\Fixtures\Actions\TranslatedRecordHost;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
-use Sylament\Tests\Fixtures\Entity\LocalisedLeaflet;
+use Sylament\Tests\Fixtures\Entity\LocalizedLeaflet;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\ParcelWaybill;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -72,7 +72,7 @@ describe('trigger rendering', function (): void {
             ->toContainElement(SupportSelectors::LINK, 'SaveStar');
     });
 
-    it('renders an uncoloured action in primary', function (Closure $action, string $look): void {
+    it('renders an uncolored action in primary', function (Closure $action, string $look): void {
         expect($this->renderViewComponent($action()))->toContainButtons($look . SupportSelectors::COLORED . SupportSelectors::color('primary'), ['Save']);
     })->with([
         'a badge' => [fn(): Action => Action::make('save')->badge(), SupportSelectors::BADGE],
@@ -81,7 +81,7 @@ describe('trigger rendering', function (): void {
         'a link' => [fn(): Action => Action::make('save')->link(), SupportSelectors::LINK],
     ]);
 
-    it('renders an uncoloured dropdown item gray', function (): void {
+    it('renders an uncolored dropdown item gray', function (): void {
         expect($this->renderViewComponent(Action::make('save')->grouped()))->toContainElement(SupportSelectors::DROPDOWN_ITEM . SupportSelectors::GRAY, 'Save')
             ->and($this->renderViewComponent(Action::make('save')->grouped()->color('danger')))->toContainElement(SupportSelectors::DROPDOWN_ITEM . SupportSelectors::color('danger'), 'Save');
     });
@@ -159,7 +159,7 @@ describe('trigger rendering', function (): void {
 });
 
 describe('serialization', function (): void {
-    it('restores the trigger it serialized, without the behaviour behind it', function (): void {
+    it('restores the trigger it serialized, without the behavior behind it', function (): void {
         $payload = Action::make('notify')
             ->label('Notify')
             ->badge()
@@ -388,8 +388,8 @@ describe('record labels', function (): void {
             ->toContainElement(SupportSelectors::MODAL_HEADING, $heading);
     })->with([
         "the host's title" => ['titled', 'Delete The lamp'],
-        "the host's label" => ['labelled', 'Delete stock item'],
-        "the class's label, the host answering none" => ['unlabelled', 'Delete product'],
+        "the host's label" => ['labeled', 'Delete stock item'],
+        "the class's label, the host answering none" => ['unlabeled', 'Delete product'],
         "no title, the host answering an empty one" => ['untitled', 'Delete'],
     ]);
 
@@ -398,7 +398,7 @@ describe('record labels', function (): void {
             ->toContainElement(SupportSelectors::MODAL_HEADING, $heading);
     })->with([
         "the host's title" => ['titled', 'Delete The crate'],
-        "the host's label" => ['labelled', 'Delete crate'],
+        "the host's label" => ['labeled', 'Delete crate'],
     ]);
 });
 
@@ -416,7 +416,7 @@ describe('context', function (): void {
             return $lamp;
         }, ['recordKey' => '5']],
         'a key not called id' => [fn(): Closure => static fn(): SkuParcel => new SkuParcel('AB-1'), ['recordKey' => 'AB-1']],
-        'a key of two scalars, one called id' => [fn(): Closure => static fn(): LocalisedLeaflet => new LocalisedLeaflet(5, 'en'), null],
+        'a key of two scalars, one called id' => [fn(): Closure => static fn(): LocalizedLeaflet => new LocalizedLeaflet(5, 'en'), null],
         'a key that is an association' => [fn(): Closure => static fn(): ParcelWaybill => new ParcelWaybill(new SkuParcel('AB-1')), null],
         'an unmapped class' => [fn(): Closure => static fn(): object => new class {
             public int $id = 7;
@@ -482,8 +482,8 @@ describe('closure injection by Filament names', function (): void {
     });
 });
 
-it('keeps a section-hosted action mounted across a live call on a localised route', function (): void {
-    $tester = $this->createLiveComponent(LocalisedSectionHost::class)->setRouteLocale('sk');
+it('keeps a section-hosted action mounted across a live call on a localized route', function (): void {
+    $tester = $this->createLiveComponent(LocalizedSectionHost::class)->setRouteLocale('sk');
 
     $tester->call('mountAction', ['name' => 'stamp', 'context' => ['schemaComponent' => 'form.zasielky::section'], 'arguments' => []]);
     $tester->call('callMountedAction', ['arguments' => []]);

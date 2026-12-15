@@ -56,19 +56,19 @@ it('selects a record by the key the table mints for it', function (): void {
 });
 
 it('turns on a plain filter given only its name', function (): void {
-    $this->seed($unlabelled = new LarderJar(), new LarderJar('Plum'));
+    $this->seed($unlabeled = new LarderJar(), new LarderJar('Plum'));
 
     $this->createLiveComponent(FilterableLarderJarTable::class)
-        ->filterTable('labelled')
-        ->assertCanNotSeeTableRecords([$unlabelled]);
+        ->filterTable('labeled')
+        ->assertCanNotSeeTableRecords([$unlabeled]);
 });
 
 it('sets a plain filter to the data given as an array', function (): void {
-    $this->seed($unlabelled = new LarderJar(), new LarderJar('Plum'));
+    $this->seed($unlabeled = new LarderJar(), new LarderJar('Plum'));
 
     $this->createLiveComponent(FilterableLarderJarTable::class)
-        ->filterTable('labelled', ['isActive' => true])
-        ->assertCanNotSeeTableRecords([$unlabelled]);
+        ->filterTable('labeled', ['isActive' => true])
+        ->assertCanNotSeeTableRecords([$unlabeled]);
 });
 
 it('resets the filters', function (): void {
@@ -81,15 +81,15 @@ it('resets the filters', function (): void {
 });
 
 it('keeps the other filters applied as one is set and then removed', function (): void {
-    $this->seed(new LarderJar('Plum', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw), $unlabelled = new LarderJar(seal: JarSeal::Wax));
+    $this->seed(new LarderJar('Plum', seal: JarSeal::Wax), $fig = new LarderJar('Fig', seal: JarSeal::Screw), $unlabeled = new LarderJar(seal: JarSeal::Wax));
 
     $this->createLiveComponent(FilterableLarderJarTable::class)
         ->filterTable('seal', JarSeal::Wax)
-        ->filterTable('labelled')
-        ->assertCanNotSeeTableRecords([$fig, $unlabelled])
+        ->filterTable('labeled')
+        ->assertCanNotSeeTableRecords([$fig, $unlabeled])
         ->removeTableFilter('seal')
         ->assertCanSeeTableRecords([$fig])
-        ->assertCanNotSeeTableRecords([$unlabelled]);
+        ->assertCanNotSeeTableRecords([$unlabeled]);
 });
 
 it('removes every filter', function (): void {

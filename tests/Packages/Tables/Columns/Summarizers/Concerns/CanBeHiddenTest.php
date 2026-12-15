@@ -13,7 +13,7 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\SummarizedJarTable;
 use Symfony\Component\DomCrawler\Crawler;
 
-it('renders no figure for a hidden summarizer, and leaves a column whose every summarizer is hidden unlabelled', function (): void {
+it('renders no figure for a hidden summarizer, and leaves a column whose every summarizer is hidden unlabeled', function (): void {
     $this->seed(new LarderJar('Apricot', new DateTimeImmutable('2024-03-05 10:00:00'), position: 1), new LarderJar('Bramble', position: 2), new LarderJar('Cherry', position: 4));
 
     $crawler = $this->createLiveComponent(SummarizedJarTable::class, ['variants' => ['sealedOnHidden']])->render()->crawler();

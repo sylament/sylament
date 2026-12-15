@@ -8,7 +8,7 @@ use Sylament\Support\Contracts\HasColor;
 use Sylament\Support\Contracts\HasIcon;
 
 /**
- * A level whose cases give an option its colour and icon, save `Unrated`, which answers neither.
+ * A level whose cases give an option its color and icon, save `Unrated`, which answers neither.
  */
 enum ColoredLevel: string implements HasColor, HasIcon
 {

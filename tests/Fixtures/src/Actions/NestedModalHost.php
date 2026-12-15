@@ -15,8 +15,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * One confirmation modal, `outer`, whose modal actions open modals of their own over it,
  * each recording its run in the request's {@see HookLog}: `inner` as it ships,
- * `cancelling` cancelling every parent when it runs, `overlaying` keeping its parent's
- * modal open beneath it, `closing` cancelling its parents when it closes, and `middle`,
+ * `canceling` canceling every parent when it runs, `overlaying` keeping its parent's
+ * modal open beneath it, `closing` canceling its parents when it closes, and `middle`,
  * whose own modal action `deep` cancels back to it.
  */
 #[AsLiveComponent(name: 'Actions:NestedModalHost', template: '@Fixtures/actions/NestedModalHost.html.twig')]
@@ -37,7 +37,7 @@ class NestedModalHost implements InteractsWithActions
     {
         return $this->recording('outer')->registerModalActions([
             $this->recording('inner'),
-            $this->recording('cancelling')->cancelParentActions(),
+            $this->recording('canceling')->cancelParentActions(),
             $this->recording('overlaying')->overlayParentActions(),
             $this->recording('closing')->cancelParentActionsOnClose(),
             $this->recording('middle')->registerModalActions([

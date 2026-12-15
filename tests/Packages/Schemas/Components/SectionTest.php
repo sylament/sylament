@@ -115,7 +115,7 @@ describe('rendering', function (): void {
             ->toContainElement('section #ship-content ' . Selectors::SECTION_CONTENT, 'Body');
     });
 
-    it('shows its label above its box, labelled by it only without a heading, and wires no id without one of its own', function (): void {
+    it('shows its label above its box, labeled by it only without a heading, and wires no id without one of its own', function (): void {
         expect($this->renderSchemaComponent(Section::make()->label('Carrier')->id('ship')->components([Text::make('Body')])))
             ->toContainElement('.sy-sc-section-label-ctn .sy-sc-section-label#ship-label', 'Carrier')
             ->toContainElement('section[aria-labelledby="ship-label"]', 'Body')

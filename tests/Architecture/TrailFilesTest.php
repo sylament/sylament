@@ -511,7 +511,7 @@ it('links every Details, Semantics and Divergences entry from a table row of som
 it('labels every detail, semantics and diverges link by the section its target sits under (check 10)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->labelViolations();
 
-    expect($violations)->toBe([], "Trail links labelled by another section than their target's (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Trail links labeled by another section than their target's (.claude/rules/trail.md):\n" . implode("\n", $violations));
 });
 
 it('keeps every trail file under the 90 KB alarm (check 9)', function (): void {

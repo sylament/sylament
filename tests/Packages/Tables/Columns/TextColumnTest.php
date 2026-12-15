@@ -27,7 +27,7 @@ describe('its values', function (): void {
             ->and($items(TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()))->toBe(['oak', 'ash']);
     });
 
-    it('hands each value its own state for the colour map while badged or left single by a limit, and the joined text once collapsed', function (): void {
+    it('hands each value its own state for the color map while badged or left single by a limit, and the joined text once collapsed', function (): void {
         $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->colors(['success' => 'oak']);
         $collapsed = $this->renderViewComponent($column());
         $badged = $this->renderViewComponent($column()->badge());
@@ -90,7 +90,7 @@ describe('its markup', function (): void {
             ->and($root(TextColumn::make('tags'))->matches(Selectors::TEXT_COLUMN . ':not(.sy-ta-text-has-badges):not(' . Selectors::BULLETED . '):not(.sy-ta-text-has-line-breaks):not(.sy-ta-text-list-limited)'))->toBeTrue();
     });
 
-    it('renders each value as a badge, coloured and sized as the column says, with its icon inside it on the side it is given', function (): void {
+    it('renders each value as a badge, colored and sized as the column says, with its icon inside it on the side it is given', function (): void {
         $styled = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()->color('success')->size(TextSize::Large)->icon('support:star')->iconPosition('after'));
         $plain = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak']])->badge()->icon('support:star'));
 
@@ -130,13 +130,13 @@ describe('its markup', function (): void {
             ->and($families)->toBe([['oak', 'ash']]);
     });
 
-    it('paints a gray item as a colour of its own, unlike an uncoloured one, and leaves a gray icon uncoloured', function (): void {
+    it('paints a gray item as a color of its own, unlike an uncolored one, and leaves a gray icon uncolored', function (): void {
         $gray = $this->renderViewComponent(TextColumn::make('name')->record(['name' => 'Lamp'])->color('gray')->icon('support:star')->iconColor('gray'));
-        $uncoloured = $this->renderViewComponent(TextColumn::make('name')->record(['name' => 'Lamp']));
+        $uncolored = $this->renderViewComponent(TextColumn::make('name')->record(['name' => 'Lamp']));
 
         expect($gray->filter(Selectors::TEXT_ITEM . SupportSelectors::COLORED . SupportSelectors::color('gray')))->toHaveCount(1)
             ->and($gray)->toContainElement(Selectors::TEXT_ITEM . ' svg' . SupportSelectors::GRAY, 'Star')
-            ->and($uncoloured)->toContainElement(Selectors::TEXT_ITEM . SupportSelectors::GRAY, 'Lamp');
+            ->and($uncolored)->toContainElement(Selectors::TEXT_ITEM . SupportSelectors::GRAY, 'Lamp');
     });
 
     it('stamps its alignment on its root', function (): void {

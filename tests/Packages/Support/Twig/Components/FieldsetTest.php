@@ -10,7 +10,7 @@ it('is a fieldset around its content, carrying the caller attributes and appendi
         ->toContainElement('fieldset' . SupportSelectors::FIELDSET . ' input[name="street"]');
 });
 
-it('is labelled by a legend, hidden visually when told, and has none for a blank label', function (): void {
+it('is labeled by a legend, hidden visually when told, and has none for a blank label', function (): void {
     expect($this->renderTwigComponent('SylamentSupport:Fieldset', ['label' => 'Address'])->crawler())
         ->toContainElement('fieldset' . SupportSelectors::FIELDSET . ':not(' . SupportSelectors::FIELDSET_LABEL_HIDDEN . ') legend', 'Address')
         ->and($this->renderTwigComponent('SylamentSupport:Fieldset', ['label' => 'Address', 'labelHidden' => true])->crawler())

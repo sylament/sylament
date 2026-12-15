@@ -213,7 +213,7 @@ final class Selectors
     public const string IMAGE_COLUMN = '.sy-ta-image';
 
     /**
-     * The root of a colour column's cell.
+     * The root of a color column's cell.
      */
     public const string COLOR_COLUMN = '.sy-ta-color';
 
@@ -348,12 +348,12 @@ final class Selectors
     public const string GROUP_CHECKBOX = '.sy-ta-group-checkbox';
 
     /**
-     * A row painted as a stripe: every other record's row of a striped table or of its group, and the summary band's rows; the class is the behaviour the stylesheet reads.
+     * A row painted as a stripe: every other record's row of a striped table or of its group, and the summary band's rows; the class is the behavior the stylesheet reads.
      */
     public const string STRIPED = '.sy-striped';
 
     /**
-     * A list a text column or a values summarizer bullets; the class is the behaviour the stylesheet reads.
+     * A list a text column or a values summarizer bullets; the class is the behavior the stylesheet reads.
      */
     public const string BULLETED = '.sy-bulleted';
 

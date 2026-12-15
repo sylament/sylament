@@ -37,7 +37,7 @@ afterEach(function (): void {
 });
 
 describe('title and heading', function (): void {
-    it('titles the document and heads the page with its humanised class name', function (): void {
+    it('titles the document and heads the page with its humanized class name', function (): void {
         $page = $this->visit('/pages/notes-page');
 
         expect($page->filter(Selectors::DOCUMENT_TITLE)->text())->toBe('Notes Page')

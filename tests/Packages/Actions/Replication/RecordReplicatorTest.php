@@ -65,7 +65,7 @@ describe('replicate()', function (): void {
             ->and($replica->label->port)->toBe('Leith');
     });
 
-    it('copies a to-one reference as the same object, leaving a proxy uninitialised, and starts every collection empty and unshared', function (): void {
+    it('copies a to-one reference as the same object, leaving a proxy uninitialized, and starts every collection empty and unshared', function (): void {
         $larder = new Larder('Cellar');
         $larder->supplier = new Product('Jam Co');
         $larder->addJar(new LarderJar('Plum'));

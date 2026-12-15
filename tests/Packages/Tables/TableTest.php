@@ -16,7 +16,7 @@ use Sylament\Tests\Fixtures\Tables\GroupedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HeadedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\HookedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\LinkedLarderJarTable;
-use Sylament\Tests\Fixtures\Tables\LocalisedSelectionReadingProductTable;
+use Sylament\Tests\Fixtures\Tables\LocalizedSelectionReadingProductTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\ReorderableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
@@ -197,7 +197,7 @@ describe('selection controller', function (): void {
     it("renders one count text per plural category of the locale whose catalogue holds the count text, and an other text for a locale whose integers never reach it", function (string $locale, array $messages, string $pluralLocale, string $numberLocale): void {
         $this->seed(new Product('Lamp'));
 
-        $controller = $this->createLiveComponent(LocalisedSelectionReadingProductTable::class)->setRouteLocale($locale)->render()->crawler()->filter(Selectors::TABLE_CONTROLLER);
+        $controller = $this->createLiveComponent(LocalizedSelectionReadingProductTable::class)->setRouteLocale($locale)->render()->crawler()->filter(Selectors::TABLE_CONTROLLER);
 
         expect(json_decode((string) $controller->attr('data-sylament--tables--table-count-messages-value'), associative: true))->toBe($messages)
             ->and($controller->attr('data-sylament--tables--table-plural-locale-value'))->toBe($pluralLocale)

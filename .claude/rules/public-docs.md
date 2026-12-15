@@ -6,7 +6,7 @@ description: How docs pages are placed, tagged and checked.
 ---
 # Public docs rules
 
-What a page owes, a page's shape and its voice are in `public-docs-writing.md`, the home of each name in `public-docs-homes.md`, its type and size in `public-docs-page-types.md`, the sentences around an example and what an example file calls, names and how it is laid out in `public-docs-examples.md`, the example kinds and their previews in `public-docs-kinds.md`, and the navigation list in `public-docs-navigation.md`; the compiler's kernel, the head contract and the shell are in `website-server.md`.
+What a page owes, a page's shape and its voice are in `public-docs-writing.md`, the home of each name in `public-docs-homes.md`, its type and size in `public-docs-page-types.md`, the sentences around an example and what an example file calls, names and how it is laid out in `public-docs-examples.md`, the example kinds and their previews in `public-docs-kinds.md`, and the navigation list in `public-docs-navigation.md`; the compiler's kernel, the head contract and the shell are in `website-compiler.md`, and what the server may do in `website-server.md`.
 
 ## Pages
 

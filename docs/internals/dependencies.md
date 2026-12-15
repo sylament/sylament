@@ -26,7 +26,7 @@ A dev tool, or the wiring a consuming application installs for itself, is a root
 - `support` only suggests `league/flysystem` and `league/flysystem-bundle`. Its `Filesystem\FilesystemRegistry` imports the operator, but support never constructs that service; without flysystem the definition is never instantiated.
 - `league/flysystem-bundle: ^3.7` is a root `require-dev`. The bundle turns configuration into tagged storages, and that wiring belongs to the consuming application. The root suite's kernel registers the bundle over two local storages so the tag the registry collects is tested.
 
-What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (which every package that tags `twig.extension` requires as well) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
+What the served docs kernel runs on is a root `require`, because its image installs without dev packages: `doctrine/doctrine-bundle` (which brings `doctrine/sql-formatter`), `symfony/doctrine-bridge`, `symfony/twig-bundle` (which every package that tags `twig.extension` requires as well), `ext-dom` (the page writer parses its HTML through `Dom\HTMLDocument`) and `ext-pdo_sqlite`. The bundle is not a consuming application's wiring here: the docs kernel is part of what Sylament deploys.
 
 ## The guarded optionals and their pins
 

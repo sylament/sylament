@@ -8,7 +8,7 @@ description: What each shipped surface promises extenders, and how names are mar
 ---
 # Stability rules
 
-- **Know the tiers:** Stable, Evolving, Internal and Experimental, defined in `docs/internals/stability.md`; during 0.x every surface is Experimental, so a rename needs no alias yet, but every name below is chosen as a 1.0 promise.
+- **Know the tiers:** Stable, Evolving, Internal and Experimental, defined in `docs/internals/stability.md`; during 0.x every surface is Experimental, so a rename needs no alias yet, but every name chosen now is the name 1.0 will promise.
 - **Pick every promised name as one extenders will write,** because it outlives the change that adds it; the tier tables in `docs/internals/stability.md` list every kind, from class and member names to icon aliases.
 - **Record a Sylament-only, dropped or re-specified `sy-` hook in its component's trail entry,** because consumers restyle by selecting it from unlayered CSS.
 - **Mark `@internal` as Filament does for a class member Filament has,** public ones included and nowhere else, because a plugin ported from Filament may rely on what it relied on there; a ported free helper is `@internal` unless `docs/internals/stability.md`'s P14 promises it.

@@ -13,6 +13,7 @@ The example links the backoffice panel's compiled theme.
 <Example name="styling/themes/panel" no-preview />
 
 Every page of the panel fails to render, naming the theme, when its path is not an asset AssetMapper serves.
+`sylament:check` reports a theme whose path no asset path holds, such as one not compiled yet, before a page does, as [Checking the setup](../getting-started/installation.md#checking-the-setup) explains.
 
 ## Creating a theme
 
@@ -105,6 +106,7 @@ The example adds a stylesheet for post cards to the blog panel.
 <Example name="styling/themes/assets" no-preview />
 
 Every page of the panel fails to render, naming the stylesheet, when its path is neither an absolute URL nor an asset AssetMapper serves.
+`sylament:check` reports such a stylesheet, naming the panel and the path, before a page does.
 
 ## Changing the font
 

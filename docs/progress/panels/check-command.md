@@ -34,6 +34,8 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
 | `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
+| `StylesheetAssetCheck`: a stylesheet a panel's `assets()` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
+| `TranslatorCheck`: the translator is Symfony's `IdentityTranslator`, as `framework.translator: false` leaves it | no counterpart | done | — | [semantics](#an-identitytranslator-renders-every-sylament-text-as-its-key) |
 | Mixed `@tiptap/*` versions in `importmap.php` | no counterpart | blocked | the rich editor's port | [detail](#mixed-tiptap-versions-are-not-checked-until-the-rich-editor-is-ported) |
 
 ## Details
@@ -171,4 +173,17 @@ A theme not compiled yet is the usual cause, since [`make:sylament-theme`](maker
 A `Theme` with no path is an error too, since `sylament_styles()` throws for it on every page as well.
 A remote theme has no file to look up, and a panel that names no theme keeps Sylament's own sheet, which support's bundle maps whenever the container compiles, so neither is checked.
 The check reads no compiled manifest, so a theme that only `asset-map:compile`'s manifest holds, with no source on an asset path, is reported although its pages render.
-A theme symfonycasts/tailwind-bundle compiles is not checked for its build: its source is the file the path names, and only compiling it would tell, which that bundle refuses with a `RuntimeException` in its strict mode, the default outside the `test` environment, until `tailwind:build` ran, while [no check compiles an asset](#a-check-reads-and-reports-and-changes-nothing).
+A theme `symfonycasts/tailwind-bundle` builds passes the check before `tailwind:build` ran, since its source sits on an asset path and only compiling it would tell whether the build exists.
+Its pages then fail with TailwindBundle's own "run `tailwind:build`" message, a `RuntimeException` in its strict mode, the default outside the `test` environment, which the check does not repeat because [no check compiles an asset](#a-check-reads-and-reports-and-changes-nothing).
+
+### A stylesheet a panel registers must be a path an asset path holds
+
+`StylesheetAssetCheck` reads `getAssets()` of every panel and reports an error for a stylesheet whose path no asset path holds, or that has none, naming the panel, the package, the id and the path, since `sylament_styles()` throws for it on every page of the panel ([why](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged)).
+It looks the path up as `ThemeAssetCheck` does, through `AssetMapperRepository::find()` and never `AssetMapper::getAsset()` or `getPublicPath()`, which compile, and skips a remote URL, which has no file to look up.
+The app-wide `sylament.stylesheets` configuration is not checked: `ColorExtension` keeps it in a private constructor argument, so a check cannot read it.
+
+### An IdentityTranslator renders every Sylament text as its key
+
+`TranslatorCheck` is handed the `translator` service and reports an error when it is Symfony's `IdentityTranslator`, which Symfony registers when `framework.translator` is `false`, so the build passes while every Sylament text renders as its key, because Sylament's English text lives only in its catalogues ([why](../../internals/i18n.md)).
+The message and the repair name `framework.translator`.
+The check reads the service, not the configuration, because the setting is not exposed as a parameter, and a translator an application replaces by its own class is a translator, whatever it extends.

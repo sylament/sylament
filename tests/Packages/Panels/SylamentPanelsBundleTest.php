@@ -83,7 +83,7 @@ it("tags every check class by the bundle's own definitions, leaving no autoconfi
     sort($tagged);
     sort($expected);
 
-    expect($tagged)->toHaveCount(13)
+    expect($tagged)->toHaveCount(15)
         ->and($tagged)->toBe($expected)
         ->and(array_filter($tagged, static fn(string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
         ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)

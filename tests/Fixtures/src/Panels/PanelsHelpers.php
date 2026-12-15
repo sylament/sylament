@@ -28,8 +28,10 @@ use Sylament\Panels\Checks\MakerBundleCheck;
 use Sylament\Panels\Checks\PackageImportCheck;
 use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Checks\StimulusSetupCheck;
+use Sylament\Panels\Checks\StylesheetAssetCheck;
 use Sylament\Panels\Checks\SymfonyUxKeywordCheck;
 use Sylament\Panels\Checks\ThemeAssetCheck;
+use Sylament\Panels\Checks\TranslatorCheck;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
@@ -63,6 +65,7 @@ use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 trait PanelsHelpers
@@ -320,7 +323,7 @@ trait PanelsHelpers
      * Every check over a project directory of the test's own, as the bundle wires them, with the installed packages,
      * panels, router and kernel bundles the test hands over; `$panelRegistry` and `$router` default to the kernel's, and
      * `$importMapConfigReader` to a reader of the project's `importmap.php`, which the command under test passes to share its cache;
-     * `$checks` replaces the thirteen.
+     * `$checks` replaces the fifteen.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
@@ -343,8 +346,10 @@ trait PanelsHelpers
         $router ??= $container->get('router');
         $panelRegistry ??= $container->get(PanelRegistry::class);
 
-        if ((! $discoverableComponents instanceof DiscoverableComponents) || (! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry)) {
-            throw new LogicException('The kernel holds no discoverable components, router or panel registry.');
+        $translator = $container->get('translator');
+
+        if ((! $discoverableComponents instanceof DiscoverableComponents) || (! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry) || (! $translator instanceof TranslatorInterface)) {
+            throw new LogicException('The kernel holds no discoverable components, router, panel registry or translator.');
         }
 
         $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
@@ -363,7 +368,9 @@ trait PanelsHelpers
                 new SpaTurboCheck(),
                 $stimulusSetupCheck ?? new StimulusSetupCheck(),
                 new SymfonyUxKeywordCheck(),
+                new StylesheetAssetCheck(),
                 new ThemeAssetCheck(),
+                new TranslatorCheck($translator),
             ],
             projectDirectory: $projectDirectory,
             bundles: $bundles,

@@ -16,6 +16,8 @@ use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Voyage;
 use Sylament\Tests\Fixtures\Panels\Resources\AmbiguousVoyageResource;
+use Sylament\Tests\Fixtures\Panels\Resources\ArbourResource;
+use Sylament\Tests\Fixtures\Panels\Resources\ArbourSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArrivingVoyageResource;
 use Sylament\Tests\Fixtures\Panels\Resources\DepartingVoyageResource;
 use Sylament\Tests\Fixtures\Panels\Resources\DockedSeedlingResource;
@@ -76,6 +78,12 @@ describe('the registration', function (): void {
             ->and(($this->resource)(ArrivingVoyageResource::class)->getParentRelationshipName())->toBe('arrivals')
             ->and(($this->resource)(DepartingVoyageResource::class)->getParentRelationshipName())->toBe('departures')
             ->and(($this->resource)(DepartingVoyageResource::class)->getParentResourceRegistration()?->childResource)->toBe(DepartingVoyageResource::class);
+    });
+
+    it('names, as the parent it builds itself as, the class a decorator replacing it is registered under', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+
+        expect(($this->resource)(ArbourResource::class)->asParent(ArbourSeedlingResource::class)->parentResource)->toBe(ArbourResource::class);
     });
 });
 

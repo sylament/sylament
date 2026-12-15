@@ -175,6 +175,8 @@ public function getParentResourceRegistration(): ?ParentResourceRegistration
 }
 ```
 
+The container injects a resource an [`#[AsDecorator]`](resource.md#a-resource-decorator-keeps-the-resources-slug-unless-it-declares-one) replaces as the decorator, so `asParent()` names the class the resource is registered under, which `ResourceRegistry::getRegisteredClass()` answers from the decorators `ResourcePass` collects, because the registry holds no key for a decorator's own class and a registration naming it would resolve to nothing; a resource built outside the container, holding no registry, names its own class.
+
 ### The relationship name is read off Doctrine's mapping, never inflected
 
 Filament derives the parent's association as `camel(plural(classBasename($childModel)))`.

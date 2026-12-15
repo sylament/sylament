@@ -9,8 +9,12 @@ use Psr\Container\ContainerInterface;
 
 final readonly class ResourceRegistry
 {
+    /**
+     * @param array<class-string<Resource>, class-string<Resource>> $registeredClasses each resource decorator's class, mapped to the class it decorates
+     */
     public function __construct(
         private ContainerInterface $resources,
+        private array $registeredClasses = [],
     ) {}
 
     /**
@@ -29,6 +33,19 @@ final readonly class ResourceRegistry
         }
 
         return $resource;
+    }
+
+    /**
+     * The class a panel lists the resource under: the one its decorator replaces, which this registry answers the
+     * decorator for, else its own.
+     *
+     * @internal
+     *
+     * @return class-string<Resource>
+     */
+    public function getRegisteredClass(Resource $resource): string
+    {
+        return $this->registeredClasses[$resource::class] ?? $resource::class;
     }
 
     /**

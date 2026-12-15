@@ -51,7 +51,9 @@ final class ResourcePass implements CompilerPassInterface
             }
         }
 
-        $this->refuseDerivedDecoratorSlugs($container, $decorated);
+        $decorators = $this->collectDecorators($container, $decorated);
+
+        $this->refuseDerivedDecoratorSlugs($decorators);
 
         if ($container->hasDefinition(DiscoverableComponents::class)) {
             sort($discoverable, SORT_STRING);
@@ -62,26 +64,39 @@ final class ResourcePass implements CompilerPassInterface
 
         if ($container->hasDefinition(ResourceRegistry::class)) {
             $container->findDefinition(ResourceRegistry::class)
-                ->setArgument('$resources', ServiceLocatorTagPass::register($container, $resources));
+                ->setArgument('$resources', ServiceLocatorTagPass::register($container, $resources))
+                ->setArgument('$registeredClasses', $decorators);
         }
     }
 
     /**
      * @param array<string, class-string<Resource>> $resources the collected resources' classes, by service id
+     *
+     * @return array<class-string<Resource>, class-string<Resource>> each resource decorator's class, mapped to the class it decorates
      */
-    private function refuseDerivedDecoratorSlugs(ContainerBuilder $container, array $resources): void
+    private function collectDecorators(ContainerBuilder $container, array $resources): array
     {
+        $decorators = [];
+
         foreach ($container->getDefinitions() as $id => $definition) {
             $inner = $definition->getDecoratedService()[0] ?? null;
-
-            if (! is_string($inner) || ! isset($resources[$inner])) {
-                continue;
-            }
-
-            $original = $resources[$inner];
             $decorator = $definition->getClass() ?? $id;
 
-            if (! is_subclass_of($decorator, Resource::class) || new ReflectionClass($decorator)->isAbstract() || new ReflectionClass($original)->isAbstract()) {
+            if (is_string($inner) && isset($resources[$inner]) && is_subclass_of($decorator, Resource::class)) {
+                $decorators[$decorator] = $resources[$inner];
+            }
+        }
+
+        return $decorators;
+    }
+
+    /**
+     * @param array<class-string<Resource>, class-string<Resource>> $decorators each resource decorator's class, mapped to the class it decorates
+     */
+    private function refuseDerivedDecoratorSlugs(array $decorators): void
+    {
+        foreach ($decorators as $decorator => $original) {
+            if (new ReflectionClass($decorator)->isAbstract() || new ReflectionClass($original)->isAbstract()) {
                 continue;
             }
 

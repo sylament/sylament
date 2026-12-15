@@ -42,7 +42,7 @@ trait BelongsToParent
      */
     public function asParent(string $childResource): ParentResourceRegistration
     {
-        return new ParentResourceRegistration(static::class, $childResource);
+        return new ParentResourceRegistration($this->resources?->getRegisteredClass($this) ?? static::class, $childResource);
     }
 
     public function getParentResourceRegistration(): ?ParentResourceRegistration

@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "node shell/scripts/sync.mjs && astro dev --root shell",
     "build": "node shell/scripts/sync.mjs && astro build --root shell --force",

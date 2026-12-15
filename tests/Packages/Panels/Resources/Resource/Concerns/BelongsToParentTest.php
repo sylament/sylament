@@ -191,6 +191,14 @@ describe('routes', function (): void {
             ->toThrow(LogicException::class, sprintf('Resource "%s" nests under "%s", which panel "nested-orphan" does not register — register the parent on the panel.', GardenSeedlingResource::class, GardenResource::class));
     });
 
+    it('mounts a chain under a parent a decorator replaces, which its panel registers by the class it decorates', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $seedlings = $this::getContainer()->get('router')->getRouteCollection()->get('sylament.decorated-resources.resources.bowers.seedlings.index');
+
+        expect($seedlings?->getPath())->toBe('/decorated-resources/bowers/{garden}/arbour-seedlings')
+            ->and($seedlings?->getDefault('_sylament_parent_params'))->toBe(['garden']);
+    });
+
     it("refuses at route build a parent parameter colliding with the record parameter or with an ancestor's", function (array $resources, string $message): void {
         $colliding = new class ($resources) extends PanelProvider {
             /**

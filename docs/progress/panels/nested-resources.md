@@ -227,6 +227,7 @@ The duplicate-name guard is load-bearing here, since two resources nesting under
 
 The child must be registered on the panel in its own right, as in Filament; a parent does not pull its children in.
 The loader throws a `LogicException` naming both resources and the panel when a chain mentions a resource the panel does not register, where Filament silently builds a route family whose parent segment resolves to nothing.
+A parent counts as registered when a `resources()` entry of the panel resolves to a resource of its class, never by comparing class names, because the registry answers an [`#[AsDecorator]`](resource.md#a-resource-decorator-keeps-the-resources-slug-unless-it-declares-one) of the parent for the class it decorates, so the panel lists one class and the chain holds an object of another.
 Two more guards have no Filament counterpart: a parent parameter deriving `record` collides with the record placeholder, and a parameter an ancestor already travels under collides with itself (a `Category` nested under `Category`); both throw at route-build time naming the resource and the parameter, where Filament builds the broken path.
 The child's own slug stays its slug (`sections`): the nesting lives in the route path and the route **name**, so `getSlug()` and its consumers are untouched.
 

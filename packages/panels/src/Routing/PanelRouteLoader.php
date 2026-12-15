@@ -119,9 +119,9 @@ final readonly class PanelRouteLoader
             $prefix = $panelPath;
             $parentParams = [];
 
-            foreach ($this->getAncestorLinks($resource) as [$parentResource, $childResource]) {
-                if (! in_array($parentResource::class, $panel->getResources(), true)) {
-                    throw new LogicException(sprintf('Resource "%s" nests under "%s", which panel "%s" does not register — register the parent on the panel.', $childResource::class, $parentResource::class, $panel->getId()));
+            foreach ($this->getAncestorLinks($resource) as [$parentResource, $childResource, $parentClass]) {
+                if (! $this->registersResource($panel, $parentResource)) {
+                    throw new LogicException(sprintf('Resource "%s" nests under "%s", which panel "%s" does not register — register the parent on the panel.', $childResource::class, $parentClass, $panel->getId()));
                 }
 
                 $param = $childResource->getParentRouteParameterName();
@@ -260,9 +260,10 @@ final readonly class PanelRouteLoader
 
     /**
      * The parent → child links above a resource, root-first: every level of the
-     * nesting a path has to walk down before it reaches the resource's own slug.
+     * nesting a path has to walk down before it reaches the resource's own slug,
+     * each with the class the child names its parent by.
      *
-     * @return list<array{Resource, Resource}>
+     * @return list<array{Resource, Resource, class-string<Resource>}>
      */
     private function getAncestorLinks(Resource $resource): array
     {
@@ -272,12 +273,25 @@ final readonly class PanelRouteLoader
         while (($registration = $child->getParentResourceRegistration()) instanceof ParentResourceRegistration) {
             $parent = $this->resources->get($registration->parentResource);
 
-            array_unshift($links, [$parent, $child]);
+            array_unshift($links, [$parent, $child, $registration->parentResource]);
 
             $child = $parent;
         }
 
         return $links;
+    }
+
+    /**
+     * Whether a `resources()` entry of the panel resolves to a resource of this one's class: the
+     * registry answers a decorator for the class it decorates, so the class a panel lists and the
+     * class of the object a child's parent resolves to differ whenever the parent is decorated.
+     */
+    private function registersResource(Panel $panel, Resource $resource): bool
+    {
+        return array_any(
+            $panel->getResources(),
+            fn(string $class): bool => $this->resources->has($class) && $this->resources->get($class)::class === $resource::class,
+        );
     }
 
     /**

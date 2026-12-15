@@ -255,6 +255,7 @@ The look-ahead hydrates the **record** at `page × perPage` and compares `getStr
 A scalar key probe was considered and not built: the key may be a `getKeyFromRecordUsing()` closure's answer, and that closure needs a record.
 A window of one is a window over *rows*, and a to-many fetch join makes rows and records different things, so the window is taken the way a whole page is: through the one private method on `CanPaginateRecords` that `paginateTableQuery()` reads its own page with.
 Which of the two routes it takes — Doctrine's own paginator, or [the two-step read tables runs itself](host-can-paginate-records.md#a-keyed-root-that-joins-a-collection-pages-in-two-statements-because-doctrines-walkers-key-by-one-column) — is that method's decision and not this one's, which is the point of writing it once.
+That read windows a clone of the query, never the builder, so the look-ahead hands it the builder as it is and a later read off the same builder is unaffected.
 
 Its exactness inherits the sort's: with the identifier tiebreaker on, "the record at offset N" is deterministic and agrees with the page it looks past.
 Under `defaultKeySort(false)` there is no total order and the probe can disagree — inherited from the sort lane, and still strictly better than Filament, which has no tiebreaker at all.

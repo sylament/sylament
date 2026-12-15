@@ -271,7 +271,7 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
         return str_replace('\\', ':', static::class);
     }
 
-    public static function getNavigationLabel(): string|TranslatableInterface
+    public static function getNavigationLabel(): string|Markup|TranslatableInterface
     {
         return static::$navigationLabel ?? static::$title ?? static::getHumanizedClassBasename();
     }

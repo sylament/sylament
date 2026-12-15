@@ -30,7 +30,7 @@ class Dashboard extends Page
         return static::$title ?? new TranslatableMessage('pages.dashboard.title', [], 'sylament-panels')->trans($this->getTranslator());
     }
 
-    public static function getNavigationLabel(): string|TranslatableInterface
+    public static function getNavigationLabel(): string|Markup|TranslatableInterface
     {
         return static::$navigationLabel ?? static::$title ?? new TranslatableMessage('pages.dashboard.title', [], 'sylament-panels');
     }

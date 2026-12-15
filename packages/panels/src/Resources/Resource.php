@@ -529,7 +529,7 @@ abstract class Resource
         ];
     }
 
-    public function getNavigationLabel(): string|TranslatableInterface
+    public function getNavigationLabel(): string|Markup|TranslatableInterface
     {
         return static::$navigationLabel ?? $this->getTitleCasePluralRecordLabel();
     }

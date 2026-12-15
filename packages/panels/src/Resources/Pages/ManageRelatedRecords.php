@@ -89,7 +89,7 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
         return $this->getRecord();
     }
 
-    public static function getNavigationLabel(): string|TranslatableInterface
+    public static function getNavigationLabel(): string|Markup|TranslatableInterface
     {
         return static::$navigationLabel ?? (filled(static::$relationshipTitle) ? static::$relationshipTitle : static::getHumanizedRelationshipName());
     }

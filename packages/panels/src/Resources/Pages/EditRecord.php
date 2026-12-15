@@ -267,7 +267,7 @@ abstract class EditRecord extends Page
         return $this->getRecord();
     }
 
-    public static function getNavigationLabel(): string|TranslatableInterface
+    public static function getNavigationLabel(): string|Markup|TranslatableInterface
     {
         return filled(static::$navigationLabel)
             ? static::$navigationLabel

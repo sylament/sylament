@@ -353,6 +353,7 @@ Only a panel page is framed: a page example, or the page of a resource example t
 It is a whole document, with its own layout and stylesheets, so it renders in an iframe whose asset URLs are rewritten to the copies the site serves, and a frame is as wide as the docs column, so a panel in one shows its mobile layout.
 Panel pages are few on purpose: a reader needs a whole panel only for navigation, layout and a resource's own pages, and every other component shows inline.
 Each docs panel carries the head contract's importmap and assets, so a panel page PHP serves, such as navigation inside the frame, has its controllers.
+It also links `/favicon.svg`, which the Worker's static assets serve, so no frame makes the browser ask for `/favicon.ico` and get a 404.
 
 Each framed example gets a docs panel of its own, at `/docs-preview/<example>`, holding only the classes its file declares: the pages of a page example (a navigation example's parent and child), or the resources of a resource example, its parent with a nested one.
 One panel registering every page example put each example's sidebar entry into every frame, so a navigation example's groups showed beside the Pages examples, and a resource could not join it without its entry showing in every frame too.

@@ -17,6 +17,7 @@ beforeEach(function (): void {
         'forms/validated.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('name')->required()->minLength(3),\n    TextInput::make('city')->live(),\n];\n",
         'forms/actions.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\State\\Set;\n\nreturn TextInput::make('code')\n    ->hintActions([\n        Action::make('generate')\n            ->action(fn(Set \$set) => \$set('code', 'ABC-123')),\n        Action::make('explain')\n            ->modalHeading('Explain the code')\n            ->schema([TextInput::make('note')->required()])\n            ->action(fn(array \$data, Set \$set) => \$set('code', \$data['note'])),\n    ]);\n",
         'forms/upload.php' => "<?php\n\nuse Sylament\\Forms\\Components\\FileUpload;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn [\n    TextInput::make('title')->required(),\n    FileUpload::make('attachment'),\n];\n",
+        'forms/upload-nested.php' => "<?php\n\nuse Sylament\\Forms\\Components\\FileUpload;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\Components\\Section;\n\nreturn [\n    TextInput::make('title')->required(),\n    Section::make('Files')\n        ->components([\n            FileUpload::make('attachment'),\n        ]),\n];\n",
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->searchable()\n    ->preload();\n",
         'forms/create-option.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
         'forms/tag.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('tags')\n    ->multiple()\n    ->relationship('tags', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n    ]);\n",
@@ -95,6 +96,18 @@ describe('the state a valid submit prints', function (): void {
 
     it('only validates a form holding a file upload, whose state would store the upload', function (): void {
         $crawler = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/upload', 'key' => 'docs_page_1', 'submit' => true])
+            ->fillForm(['title' => 'Invoice'])
+            ->call('submit')
+            ->assertHasNoFormErrors()
+            ->render()
+            ->crawler();
+
+        expect($crawler->filter('.sy-docs-state')->count())->toBe(1)
+            ->and($crawler->filter('.sy-docs-state > pre')->count())->toBe(0);
+    });
+
+    it('only validates a form whose file upload sits in a section', function (): void {
+        $crawler = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/upload-nested', 'key' => 'docs_page_1', 'submit' => true])
             ->fillForm(['title' => 'Invoice'])
             ->call('submit')
             ->assertHasNoFormErrors()

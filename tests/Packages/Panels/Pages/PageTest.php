@@ -304,6 +304,13 @@ describe('render hooks', function (): void {
             ->and($scoped($this->visit('/render-hooks/hooked-simple-page')))->toBe(0);
     });
 
+    it('renders a hook scoped to the class a decorated page replaces, and one scoped to the decorator itself', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $page = $this->visit('/decorated-pages/trellis-journal', client: $this::getContainer()->get('test.client'));
+
+        expect(RenderHooksPanelProvider::markers($page))->toBe(['scoped to the original', 'scoped to the decorator']);
+    });
+
     it("renders Filament's page positions at its root's edges and hands its scopes to its header's, for its own hooks alone", function (): void {
         $page = $this->visit('/render-hooks/hooked-page')->filter(Selectors::PAGE);
         $elsewhere = $this->visit('/render-hooks/gardens')->filter(Selectors::PAGE);

@@ -200,7 +200,7 @@ The `content` block holds the page, as both shipped layouts read it.
 
 ### A page scopes its render hooks to its class
 
-`Page::getRenderHookScopes()` returns `[static::class]`, a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
+`Page::getRenderHookScopes()` returns `[static::class]`, and for a [decorated page](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) also the class it decorates, so a hook scoped to the class the panel lists renders on the decorator, and one scoped to the decorator itself still does, where Filament's `BasePage` has no decorator and answers its own class alone; a resource page adds its resource class, and a relation manager returns its own class and the class of the page embedding it, as Filament's do; `Page` and `RelationManager` implement schemas' `HasRenderHookScopes`.
 `PageController` reads the page's scopes and passes them to the Document and its layout as `renderHookScopes`, so a hook registered with `scopes: EditPost::class` renders in that page's document and shell and nowhere else, and one scoped to a resource renders on each of its pages.
 
 ### The page chrome renders Filament's page positions with the page's scopes

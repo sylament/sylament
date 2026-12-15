@@ -177,11 +177,13 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     }
 
     /**
+     * A decorated page answers its own class and the one it decorates, so a hook scoped to either renders.
+     *
      * @return array<string>
      */
     public function getRenderHookScopes(): array
     {
-        return [static::class];
+        return array_values(array_unique([static::class, $this->getRegisteredClass()]));
     }
 
     /**

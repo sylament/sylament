@@ -23,6 +23,20 @@ it('refuses a value on the wrong side of its boundary per operator, naming the b
     'before or equal, on it' => [DateComparison::BEFORE_OR_EQUAL, '2026-01-01 08:00:00', []],
 ]);
 
+it('names a boundary given in another timezone by its clock in the default one', function (): void {
+    $processZone = date_default_timezone_get();
+    date_default_timezone_set('UTC');
+
+    try {
+        $violations = $this::getContainer()->get(ValidatorInterface::class)->validate('2026-01-01 09:00:00', new DateComparison(DateComparison::AFTER_OR_EQUAL, new DateTimeImmutable('2026-01-01T08:00:00-05:00')));
+
+        expect($violations)->toHaveCount(1)
+            ->and((string) $violations->get(0)->getMessage())->toBe('This value must be on or after 2026-01-01 13:00:00.');
+    } finally {
+        date_default_timezone_set($processZone);
+    }
+});
+
 it('reports the message it is given in place of its default', function (): void {
     $violations = $this::getContainer()->get(ValidatorInterface::class)->validate('2025-01-01', new DateComparison(DateComparison::AFTER, new DateTimeImmutable('2026-01-01'), message: 'Too early: {{ boundary }}.'));
 

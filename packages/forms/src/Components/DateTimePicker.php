@@ -371,7 +371,13 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
             return $day->format('Y-m-d') . ($isMaximum ? ' 23:59:59' : ' 00:00:00');
         }
 
-        return $date instanceof DateTimeInterface ? $date->format('Y-m-d H:i:s') : $date;
+        if (! $date instanceof DateTimeInterface) {
+            return $date;
+        }
+
+        return DateTimeImmutable::createFromInterface($date)
+            ->setTimezone(new DateTimeZone(date_default_timezone_get()))
+            ->format('Y-m-d H:i:s');
     }
 
     private function getBoundaryAttribute(?string $date): ?string

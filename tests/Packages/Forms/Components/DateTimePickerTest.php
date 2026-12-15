@@ -182,6 +182,31 @@ describe('bounds', function (): void {
         'maxDate, a date object' => [fn(): DateTimePicker => DateTimePicker::make('startsAt')->maxDate(new DateTimeImmutable('2026-12-31 18:00:00')), '2026-12-31 18:00:01', '2026-12-31 18:00:00', 'This value must be on or before 2026-12-31 18:00:00.'],
     ]);
 
+    it('reads a date object bound in another timezone as its instant in the default one', function (): void {
+        $processZone = date_default_timezone_get();
+        date_default_timezone_set('UTC');
+
+        try {
+            $field = fn(): DateTimePicker => DateTimePicker::make('startsAt')
+                ->minDate(new DateTimeImmutable('2026-01-01 08:00:00', new DateTimeZone('America/New_York')))
+                ->maxDate(new DateTimeImmutable('2026-01-01 18:00:00', new DateTimeZone('America/New_York')));
+            $host = $this->validatingRecordMappingHost();
+            $schema = $host->mapping($field());
+            $host->data = ['startsAt' => '2026-01-01 09:00:00'];
+
+            expect($this->renderSchemaComponent($field()))->toContainElement('input[name="startsAt"][min="2026-01-01T13:00:00"][max="2026-01-01T23:00:00"]')
+                ->and(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+                    expect($exception->getErrors())->toBe(['data.startsAt' => ['This value must be on or after 2026-01-01 13:00:00.']]);
+                });
+
+            $host->data = ['startsAt' => '2026-01-01 13:00:00'];
+
+            expect($host->validateSchema($schema))->toBeNull();
+        } finally {
+            date_default_timezone_set($processZone);
+        }
+    });
+
     it('registers no bound for a blank one', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(DateTimePicker::make('startsAt')->minDate(null), DateTimePicker::make('endsAt')->minDate('2026-01-01'));

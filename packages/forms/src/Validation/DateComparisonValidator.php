@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Forms\Validation;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -44,7 +45,7 @@ final class DateComparisonValidator extends ConstraintValidator
         }
 
         $this->context->buildViolation($constraint->message)
-            ->setParameter('{{ boundary }}', $constraint->boundary->format('Y-m-d H:i:s'))
+            ->setParameter('{{ boundary }}', $constraint->boundary->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'))
             ->addViolation();
     }
 }

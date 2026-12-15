@@ -19,8 +19,15 @@ The date comparison arms live on [`CanBeValidated`](can-be-validated.md); this f
 | --- | --- | --- | --- | --- |
 | [`dateComparisonRule()`](../../../packages/forms/src/Components/Concerns/CanBeValidated.php) | [`CanBeValidated`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [diverges](#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) |
 | [`ValidDate`](../../../packages/forms/src/Validation/ValidDate.php) + its validator — no Filament source | [`DateTimePicker::setUp()`](../../../vendor/filament/forms/src/Components/DateTimePicker.php) — `rule('date')` | done | — | [diverges](#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) · [diverges](date-time-picker.md#every-variant-validates-as-a-date-including-the-time-only-one) |
-| [`DateComparison`](../../../packages/forms/src/Validation/DateComparison.php) + its validator — no Filament source | [`CanBeValidated::dateComparisonRule()`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [diverges](#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) |
+| [`DateComparison`](../../../packages/forms/src/Validation/DateComparison.php) + its validator — no Filament source | [`CanBeValidated::dateComparisonRule()`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [diverges](#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) · [semantics](#the-message-names-the-boundary-by-its-clock-in-the-default-timezone) |
 | [Date comparison family (`after` / `afterOrEqual` / `before` / `beforeOrEqual`)](../../../packages/forms/src/Components/Concerns/CanBeValidated.php) | [`CanBeValidated`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [diverges](#the-date-comparison-family-builds-constraints-where-filament-builds-rule-strings) · [diverges](#a-blank-sibling-skips-the-comparison-where-laravels-verdict-depends-on-the-operator) |
+
+## Semantics
+
+### The message names the boundary by its clock in the default timezone
+
+`DateComparisonValidator` writes the boundary into its message as `Y-m-d H:i:s` in the default timezone, whatever zone the boundary was parsed in.
+A value submitted without an offset is read in the default timezone, so `afterOrEqual('2026-01-01T08:00:00-05:00')` under a UTC default refuses `09:00:00` with a message naming `2026-01-01 13:00:00`, the clock the value is compared with, rather than the bound's own `08:00:00`.
 
 ## Divergences
 

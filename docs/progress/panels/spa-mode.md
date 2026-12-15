@@ -44,6 +44,9 @@ So the controller turns a restoration visit into `window.location.reload()` and 
 The reload starts at `turbo:visit`, not at `turbo:before-render`, because a cancelled prompt would otherwise leave a paused render that swallows the next restoration's `turbo:before-render`, and a second Back or Forward would do nothing at all.
 The pause holds only the restoration's own render: the first `turbo:before-render` after it clears the controller's flag, so after a cancelled prompt the 4xx or 5xx page a `data-turbo="true"` form answers with still renders.
 A frame link with a `data-turbo-action` never reaches a restoration visit in such a panel: `turbo:before-visit` turns it into a full load first.
+After a same-page history entry (the skip link), a dirty edit and Back, cancelling the `beforeunload` prompt keeps the edit, but the address bar shows the earlier entry, because the browser has already moved history (`popstate`) before the prompt and Turbo fires no cancelable event for a restoration.
+A restoration with no snapshot in Turbo's cache sends one extra fetch before the reload, because Turbo's `Visit.start()` has its adapter issue the request for the page it has no snapshot of before it fires `turbo:visit`, where the controller reloads.
+Back after a turbo-frame advance link (`data-turbo-action="advance"`) can leave the frame and the address bar out of step.
 
 ### An application with `ux-turbo` loses Drive in every panel until it calls `spa()`
 

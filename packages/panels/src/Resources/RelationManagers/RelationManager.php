@@ -50,7 +50,9 @@ use function Sylament\Support\filled;
  */
 abstract class RelationManager implements HasRenderHookScopes, InteractsWithActions, InteractsWithSchemas, InteractsWithTable
 {
-    use BelongsToPanel;
+    use BelongsToPanel {
+        BelongsToPanel::hydratePanelId as protected hydrateBelongingPanelId;
+    }
     use CanAuthorizeAccess;
     use DefaultActionTrait;
     use HasActions;
@@ -74,13 +76,13 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
      * scalar and {@see getOwnerRecord()} resolves it through the page's
      * resource.
      */
-    #[LiveProp(dehydrateWith: 'dehydrateOwnerRecord')]
+    #[LiveProp(hydrateWith: 'hydrateOwnerRecord', dehydrateWith: 'dehydrateOwnerRecord')]
     public ?string $ownerRecord = null;
 
     /**
      * @var class-string<Page>|null
      */
-    #[LiveProp(dehydrateWith: 'dehydratePageClass')]
+    #[LiveProp(hydrateWith: 'hydratePageClass', dehydrateWith: 'dehydratePageClass')]
     public ?string $pageClass = null;
 
     protected static ?string $title = null;
@@ -177,6 +179,19 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
+     * UX sets the prop only once this returns, so it sets it first for the access check.
+     *
+     * @internal
+     */
+    public function hydrateOwnerRecord(?string $ownerRecord): ?string
+    {
+        $this->ownerRecord = $ownerRecord;
+        $this->authorizeAccessOnceHydrated('ownerRecord');
+
+        return $ownerRecord;
+    }
+
+    /**
      * The wire value is the route key the property holds, not the entity
      * `PropertyAccessor` reads out of the same-named `getOwnerRecord()`.
      */
@@ -186,11 +201,41 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
+     * UX sets the prop only once this returns, so it sets it first for the access check.
+     *
+     * @internal
+     *
+     * @param class-string<Page>|null $pageClass
+     *
+     * @return class-string<Page>|null
+     */
+    public function hydratePageClass(?string $pageClass): ?string
+    {
+        $this->pageClass = $pageClass;
+        $this->authorizeAccessOnceHydrated('pageClass');
+
+        return $pageClass;
+    }
+
+    /**
      * @return class-string<Page>|null
      */
     public function dehydratePageClass(mixed $value): ?string
     {
         return $this->pageClass;
+    }
+
+    /**
+     * The access check resolves the owner inside the panel this restores and boots, so it waits for this too.
+     *
+     * @internal
+     */
+    public function hydratePanelId(?string $panelId): ?string
+    {
+        $panelId = $this->hydrateBelongingPanelId($panelId);
+        $this->authorizeAccessOnceHydrated('panelId');
+
+        return $panelId;
     }
 
     public function getTemplate(): string

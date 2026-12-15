@@ -20,6 +20,9 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTerrace;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HiddenRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\OwnerRecordLastSealableNotesRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\PageClassLastSealableNotesRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SealableNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SealableRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SproutsRelationManager;
@@ -36,6 +39,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 
 beforeEach(function (): void {
     $this->garden = new Garden('Kitchen');
@@ -189,6 +193,59 @@ describe('as a live component', function (): void {
             ->and($rerendered->filter('[id="' . $manager->attr('id') . '"][data-live-preserve]'))->toHaveCount(1)
             ->and($rerendered->filter(Selectors::relationManager(SeedlingsRelationManager::class)))->toHaveCount(0);
     });
+});
+
+describe("its access check before a live request's onUpdated hooks", function (): void {
+    beforeEach(function (): void {
+        $this->update = function (string $manager, array $updated, bool $sealed): KernelBrowser {
+            $client = $this::getContainer()->get('test.client');
+            expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+            $mounted = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler();
+            $props = $this->liveProps($mounted->filter(Selectors::relationManager($manager)));
+
+            if ($sealed) {
+                $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
+                $garden->name = 'Sealed';
+                $this->entityManager()->flush();
+            }
+
+            $client->request('POST', '/_components/' . str_replace('\\', ':', $manager), ['data' => json_encode(['props' => $props, 'updated' => $updated], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            return $client;
+        };
+    });
+
+    it('refuses a live request before its own onUpdated hook runs once its canViewForRecord() turned false, whichever prop the check reads hydrates last', function (string $manager, string $last): void {
+        $order = array_map(static fn(LivePropMetadata $prop): string => $prop->getName(), [...$this::getContainer()->get('ux.live_component.metadata_factory')->getMetadata(str_replace('\\', ':', $manager))->getAllLivePropsMetadata(null)]);
+        $client = ($this->update)($manager, ['note' => 'Weeded'], sealed: true);
+
+        expect(array_values(array_intersect($order, ['ownerRecord', 'pageClass', 'panelId']))[2])->toBe($last)
+            ->and($client->getResponse()->getStatusCode())->toBe(403)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->not->toContain('updatedNote');
+    })->with([
+        'the panel' => [SealableNotesRelationManager::class, 'panelId'],
+        'the page class' => [PageClassLastSealableNotesRelationManager::class, 'pageClass'],
+        'the owner record' => [OwnerRecordLastSealableNotesRelationManager::class, 'ownerRecord'],
+    ]);
+
+    it('runs its own onUpdated hook on a live request while its canViewForRecord() holds', function (): void {
+        $client = ($this->update)(SealableNotesRelationManager::class, ['note' => 'Weeded'], sealed: false);
+
+        expect($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toContain('updatedNote');
+    });
+
+    it("remembers a chosen page size through its table's onUpdated hook only while its canViewForRecord() holds", function (bool $sealed, int $status, bool $remembered): void {
+        $key = 'sylament.tables.' . hash('sha256', SealableNotesRelationManager::class) . '.per_page';
+        $client = ($this->update)(SealableNotesRelationManager::class, ['tableRecordsPerPage' => '25'], $sealed);
+
+        expect($client->getResponse()->getStatusCode())->toBe($status)
+            ->and($client->getRequest()->getSession()->has($key))->toBe($remembered);
+    })->with([
+        'denied' => [true, 403, false],
+        'allowed' => [false, 200, true],
+    ]);
 });
 
 it('lists the related records of an owner another manager maps', function (): void {

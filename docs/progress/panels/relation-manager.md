@@ -79,14 +79,19 @@ The badge statics run on every live request of the owning page until the opt-in 
 
 ### The access hook runs at post-mount and post-hydrate, above every other hook
 
-`bootCanAuthorizeAccess()` throws `AccessDeniedHttpException` when `canViewForRecord()` answers false for the manager's owner and page, from `#[PostMount]` and `#[PostHydrate]` at priority 100.
-Filament runs its check before `mount()` and `hydrate()`; UX runs the higher priority first, and 100 beats every hook a manager composes, the highest being `HasTabs::loadDefaultActiveTab()` at post-mount 30 and the actions' hydration of mounted actions at post-hydrate 10, which resolves mounted actions and their records.
-A post-hydrate hook runs after UX's checksum check and after `BelongsToPanel::hydratePanelId()`.
+`bootCanAuthorizeAccess()` throws `AccessDeniedHttpException` when `canViewForRecord()` answers false for the manager's owner and page.
+Filament runs its check before `mount()` and `hydrate()`, and so before every updated hook.
+A mount hydrates nothing, so there the check runs from `#[PostMount]` at priority 100, which UX runs before every hook a manager composes, the highest being `HasTabs::loadDefaultActiveTab()` at 30.
+A live request runs it while the props hydrate, because UX runs every `onUpdated` hook inside `LiveComponentHydrator::hydrate()` once the last prop has hydrated and before any `#[PostHydrate]`: tables' `updatedTableRecordsPerPage()`, which writes the page size to the session, `updatedTableSearch()` and `updatedTableFilters()`, which run the developer's `table()`, `HasTabs::updatedActiveTab()`, and any hook the application adds.
+The hydrate callbacks of the three props the check reads, `hydrateOwnerRecord()`, `hydratePageClass()` and `hydratePanelId()`, each set their prop and report it to `authorizeAccessOnceHydrated()`, and the last of the three to arrive runs the check.
+None of them can be relied on to come last, because UX hydrates props in reflection order (`LiveComponentMetadataFactory::propertiesFor()`), which lists a class's own props before its parent's, so a subclass that redeclares one of the three moves it first.
+Each callback sets its prop before reporting it, because UX assigns a prop only once its callback returns, and `hydratePanelId()` reports only after the panel is restored and booted, so the owner resolves inside the manager's own panel.
+UX calls each callback for `null` too, after its checksum check, which covers every prop the server sent, so a request cannot drop one of the three to skip the check; marking one updated fails with a `HydrationException`, a 400, since none is writable.
+`#[PostHydrate]` at priority 100 stays for a hydration that reported fewer than three, as a subclass redeclaring one of the props without its `hydrateWith:` would; Filament's `$hasAuthorizedAccess`, set once the check passes, turns that run and any later one into a no-op, so a request runs the check once.
 `AccessDeniedHttpException` is an `HttpExceptionInterface`, so a mount inside a page render answers 403 as well, through the page controller's unwrap ([routing.md](routing.md)).
-The check keeps no memo: a request resolves the owner once through `getOwnerRecord()`, which the table reads anyway.
+A request resolves the owner once through `getOwnerRecord()`, which the table reads anyway.
 
-Residual: UX runs a client-written prop's `onUpdated` hook before any `#[PostHydrate]`, where Filament's check also precedes updated hooks.
-The request still ends in a 403 and renders nothing.
+Residual: a prop the application declares on its own manager hydrates before the three, since reflection lists it first, so its `hydrateWith:` callback, a setter the property accessor writes it through and a Doctrine lookup of an entity-typed prop run on a denied manager's client data before the check, where Livewire applies a client's updates only after Filament's check; its `onUpdated` hook runs after the check.
 
 ### The title fallback humanizes the relationship name without pluralizing it
 
@@ -156,6 +161,7 @@ Both props carry `dehydrateWith:`, and that is mandatory rather than defensive.
 `LiveComponentHydrator::dehydrate()` reads every prop through the `PropertyAccessor`, which prefers a same-named getter, so `getOwnerRecord()` would hand the resolved **entity** to a `?string` wire prop and every render would throw.
 The bridges return the raw props.
 This is the [`EditRecord::dehydrateRecord()`](edit-record.md) pattern, and the same trap [the PHP notes](../../internals/php.md) record for writable props.
+Both also carry `hydrateWith:`, whose callbacks run the access check ([semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)).
 
 `#[Locked]` needs no port: a non-writable `LiveProp` is checksummed by default.
 

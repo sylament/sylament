@@ -160,6 +160,30 @@ it('refuses an attribute the tag does not have', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:6: <Example> has no attribute foo');
 });
 
+it('refuses a repeated attribute', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a\" name=\"b\" />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> repeats the attribute name');
+});
+
+it('refuses a tag that is not one self-closing tag', function (string $tag): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n{$tag}\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <Example> must be one self-closing tag on its own line');
+})->with([
+    'an open tag' => ['<Example name="a/b/c">'],
+    'an unquoted value' => ['<Example name=a />'],
+]);
+
+it('refuses a no-preview attribute that carries a value', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" no-preview=\"x\" />\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, "forms/x.md:6: <Example>'s no-preview takes no value");
+});
+
 it('collects the bare submit attribute of an Example', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n<Example name=\"a/b/c\" submit />\n");
 
@@ -235,6 +259,24 @@ it('refuses a page without a description', function (): void {
     expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
         ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter needs a non-empty description');
 });
+
+it('refuses frontmatter that is not valid YAML', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: [X\ndescription: A page.\n---\n\nBody.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: the frontmatter is not valid YAML');
+});
+
+it('refuses a title or description that is no string', function (string $frontMatter, string $message): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\n{$frontMatter}\n---\n\nBody.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:1: ' . $message);
+})->with([
+    'a numeric description' => ["title: X\ndescription: 42", 'the frontmatter needs a non-empty description'],
+    'a list description' => ["title: X\ndescription: [a, b]", 'the frontmatter needs a non-empty description'],
+    'a numeric title' => ["title: 7\ndescription: A page.", 'the frontmatter needs a non-empty title'],
+]);
 
 it('refuses a description of more than one line', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: |\n  One line.\n  Another.\n---\n\nBody.\n");

@@ -82,6 +82,23 @@ it("draws Filament's grouped dot for each child, and a child's own icon beside i
         ->and($children(true))->toBe([['Novels', ['Heart'], 1], ['Poems', [], 1]]);
 });
 
+it("draws the grouped dot's connector line above every child but the first and below every child but the last", function (): void {
+    $lines = $this->renderTwigComponent('SylamentPanels:SidebarGroup', [
+        'group' => NavigationGroup::make('Library')->items([
+            NavigationItem::make('Shelves')->icon('support:star')->childItems([
+                NavigationItem::make('Novels')->url('/novels'),
+                NavigationItem::make('Poems')->url('/poems'),
+                NavigationItem::make('Essays')->url('/essays'),
+            ]),
+        ]),
+    ])->crawler()->filter(Selectors::NAVIGATION_CHILD_ITEMS . ' li')->each(fn(Crawler $child): array => [
+        $child->filter(Selectors::NAVIGATION_ITEM_GROUPED_DOT . '-part-not-first')->count(),
+        $child->filter(Selectors::NAVIGATION_ITEM_GROUPED_DOT . '-part-not-last')->count(),
+    ]);
+
+    expect($lines)->toBe([[0, 1], [1, 1], [1, 0]]);
+});
+
 it("titles its badge with its tooltip, handed the badge, as plain text, and carries its own attributes on its entry", function (): void {
     $item = fn(mixed $tooltip): NavigationItem => NavigationItem::make('Inbox')->url('/inbox')->badge('12')->badgeTooltip($tooltip)->extraAttributes(['class' => 'inbox', 'data-inbox' => 'on']);
     $render = fn(NavigationItem $item): Crawler => $this->renderTwigComponent('SylamentPanels:SidebarItem', ['item' => $item])->crawler();

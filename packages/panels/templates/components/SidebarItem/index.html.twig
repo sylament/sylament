@@ -1,7 +1,9 @@
 {% props
     item,
 
+    first = false,
     grouped = false,
+    last = false,
     subGrouped = false,
     hasIcon = true,
     sidebarCollapsible = false
@@ -37,7 +39,11 @@
         {% endif %}
 
         {% if (not icon and grouped) or subGrouped %}
-            <span class="sy-pa-sidebar-item-grouped-border" aria-hidden="true"><span class="sy-pa-sidebar-item-grouped-border-part"></span></span>
+            <span class="sy-pa-sidebar-item-grouped-border" aria-hidden="true">
+                {% if not first %}<span class="sy-pa-sidebar-item-grouped-border-part-not-first"></span>{% endif %}
+                {% if not last %}<span class="sy-pa-sidebar-item-grouped-border-part-not-last"></span>{% endif %}
+                <span class="sy-pa-sidebar-item-grouped-border-part"></span>
+            </span>
         {% endif %}
 
         <span class="sy-pa-sidebar-item-label">{{ item.getLabel }}</span>
@@ -54,7 +60,7 @@
     {% if childItems and (url is empty or active or activeChildItems) %}
         <ul class="sy-pa-sidebar-sub-group-items">
             {% for childItem in childItems %}
-                <twig:SylamentPanels:SidebarItem :item="childItem" :grouped="true" :subGrouped="true" :sidebarCollapsible="sidebarCollapsible" />
+                <twig:SylamentPanels:SidebarItem :item="childItem" :first="loop.first" :last="loop.last" :grouped="true" :subGrouped="true" :sidebarCollapsible="sidebarCollapsible" />
             {% endfor %}
         </ul>
     {% endif %}

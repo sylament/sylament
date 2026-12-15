@@ -103,6 +103,14 @@ button.sy-pa-sidebar-group-btn {
     @apply relative flex size-6 shrink-0 items-center justify-center;
 }
 
+.sy-pa-sidebar-item-grouped-border-part-not-first {
+    @apply absolute -top-1/2 bottom-1/2 w-px bg-gray-300 dark:bg-gray-600;
+}
+
+.sy-pa-sidebar-item-grouped-border-part-not-last {
+    @apply absolute top-1/2 -bottom-1/2 w-px bg-gray-300 dark:bg-gray-600;
+}
+
 .sy-pa-sidebar-item-grouped-border-part {
     @apply relative size-1.5 rounded-full bg-gray-400 dark:bg-gray-500;
 }

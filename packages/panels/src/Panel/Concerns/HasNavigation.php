@@ -205,9 +205,7 @@ trait HasNavigation
                 continue;
             }
 
-            foreach ($resource->getNavigationItems($this) as $item) {
-                $items[] = $resource::class !== $resourceClass && $item->getKey() === $resource::class ? (clone $item)->key($resourceClass) : $item;
-            }
+            $items = [...$items, ...$resource->getNavigationItems($this)];
         }
 
         $items = array_map($this->cloneNavigationItem(...), [...$items, ...$this->getNavigationItems()]);

@@ -49,6 +49,7 @@
         <deprecationTrigger>
             <method>Doctrine\Deprecations\Deprecation::trigger</method>
             <method>Doctrine\Deprecations\Deprecation::triggerIfCalledFromOutside</method>
+            <function>trigger_deprecation</function>
         </deprecationTrigger>
     </source>
 </phpunit>

@@ -1,6 +1,6 @@
 # PHP internals
 
-The reasoning behind `.claude/rules/php.md`: how closures are evaluated and typed, how components are built, when a service becomes a static instance, where traits and contracts are filed, and why the helper, optional-package, DBAL and comment rules read as they do. Where a port-trail file already holds the reasoning, this file links it rather than repeating it.
+The reasoning behind `.claude/rules/php.md` and `.claude/rules/records.md`: how closures are evaluated and typed, how components are built, when a service becomes a static instance, where traits and contracts are filed, and why the helper, optional-package, DBAL, entity-manager and comment rules read as they do. Where a port-trail file already holds the reasoning, this file links it rather than repeating it.
 
 ## Closure evaluation
 

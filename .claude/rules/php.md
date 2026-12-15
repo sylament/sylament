@@ -1,7 +1,7 @@
 ---
 paths:
   - "packages/*/src/**/*.php"
-description: How shipped PHP is written, from closure evaluation and typing to traits, identity and comments.
+description: How shipped PHP is written, from closure evaluation and typing to traits, contracts and comments.
 ---
 # PHP rules
 
@@ -34,12 +34,7 @@ description: How shipped PHP is written, from closure evaluation and typing to t
 - **Import a ported helper with `use function`** (the list is in `support/helpers.md`).
 - **An optional package fails loudly.** A feature a developer opts into behind a `suggest`ed package (`markdown()`, `currentPassword()`) throws a `LogicException` naming the package; only an ambient integration Filament itself skips (an action's notification) returns early.
 - **Refuse what can never take effect and Filament gives no meaning:** throw a `LogicException` naming the value and the fix at the developer's call, the build or the first render, because an ignored setting reads as done; make a valid value work instead, check record data only against a wrong result, and never refuse what a broad `configureUsing()` spreads (`docs/internals/php.md`, "Refuse what cannot work").
-- **Resolve a DBAL type through its connection** (`getConfiguration()->getTypeProvider()->get($name)`), never `Type::getType()`, which DBAL 4.6 deprecates.
-- **Reach a record's manager through `ManagerRegistry` by its class** (`RecordManager::of()`), or take its query's or caller's; never inject one or a DBAL `Connection`, because the default manager may serve another database (PHPStan's `disallowedMethodCalls` refuses an unnamed registry call).
 - **Give an unguarded nullable a throw,** as `getSchemaComponentOrFail()` does, when PHPStan reports it.
 - **Comment content.** Beyond type-carrying PHPDoc, mandatory at level max, keep only the stability tags, contract prose a signature cannot carry, an invariant at its enforcement point (`// Security:`) and why a `catch` swallows, judging a comment Filament carries alike (`docs/internals/php.md`, "Comments").
-- **Identity goes through `Identity\`.** Compare, select, group, order, chunk and batch record identifiers through `IdentifierConstraint`, and mint or decode keys through `RecordKey`, never through a single id column, because a record may be keyed by several fields or by an association.
-- **Decode a client-supplied key before binding it.** On a malformed key, answer "no such record" without querying (`IdentifierConstraint::equals()` returns `null`), because an untyped bind lets `05` alias record 5 and turns a non-numeric key into a 500.
-- **Construct an `AssociationReader` only in `CanAccessAssociations`' fallback;** rebind a held one with `withEntityManager()`, since `new` silently drops an application's subclass or decorator (PHPStan's `disallowedMethodCalls`).
 
-Background: `docs/internals/php.md`, `docs/progress/support/component.md`, `docs/progress/support/component-manager.md`, `docs/progress/support/helpers.md`, `docs/progress/renames.md`, `docs/progress/schemas/record-key.md`, `docs/progress/schemas/association-reader.md`, `docs/progress/panels/interacts-with-relationship-table.md`.
+Background: `docs/internals/php.md`, `docs/progress/support/component.md`, `docs/progress/support/component-manager.md`, `docs/progress/support/helpers.md`, `docs/progress/renames.md`, `docs/progress/panels/interacts-with-relationship-table.md`.

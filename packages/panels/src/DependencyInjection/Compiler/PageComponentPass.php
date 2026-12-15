@@ -100,7 +100,17 @@ final class PageComponentPass implements CompilerPassInterface
                 ->setArgument('$pages', $discoverable);
         }
 
-        foreach (LiveComponentDecorators::prepare($container, $decorated, 'Panel page', 'a page class of its own registered in the panel') as $decorator => $original) {
+        $decorators = LiveComponentDecorators::prepare($container, $decorated, 'Panel page', 'a page class of its own registered in the panel');
+
+        foreach ($container->getDefinitions() as $id => $definition) {
+            $inner = $definition->getDecoratedService()[0] ?? null;
+
+            if (is_string($inner) && isset($decorated[$inner]) && is_subclass_of($definition->getClass() ?? $id, Page::class)) {
+                $definition->addMethodCall('setRegisteredClass', [$decorated[$inner]]);
+            }
+        }
+
+        foreach ($decorators as $decorator => $original) {
             if (is_subclass_of($original, ResourcePage::class) || !is_subclass_of($decorator, Page::class) || $decorator::getSlug() === $original::getSlug()) {
                 continue;
             }

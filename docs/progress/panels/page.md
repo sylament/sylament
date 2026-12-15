@@ -121,6 +121,7 @@ A decorator of a panel's own page, not a resource page whose URLs its resource m
 A page's slug derives from its class name unless `$slug` is declared, and the decorated instance reads its own, so without the declaration it would mint URLs under a route the panel never registered.
 The title and the component name a decorator derives from its own class also follow the instance: a decorated page without `$title` shows the decorator's humanised class name in its `<title>` and heading while the sidebar keeps the original's label, and `getComponentName()` on the instance names a component nobody registered, which no shipped caller reads, since the controller and the passes call it on a class string.
 Filament's `bind()` behaves the same, so a decorator that wants the original's title declares `$title`.
+The class the panel or resource lists the page under is not left to the instance: the pass hands each page decorator the class it decorates through `setRegisteredClass()`, and `getRegisteredClass()` answers it, else the page's own class, so a band item naming the page by its listed class [lights on the decorated page](has-sub-navigation.md#the-active-state-is-page-class-identity-not-a-route-match), where `static::class` names the decorator.
 
 ### A page that opts out of navigation is absent from the sidebar and the band alike
 

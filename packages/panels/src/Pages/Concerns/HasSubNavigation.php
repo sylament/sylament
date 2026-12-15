@@ -167,7 +167,7 @@ trait HasSubNavigation
                 ->badge($component::getNavigationBadge(), color: $component::getNavigationBadgeColor())
                 ->badgeTooltip($component::getNavigationBadgeTooltip())
                 ->url($this->generatePageNavigationUrl($component))
-                ->activeWhen(fn(): bool => $component === static::class);
+                ->activeWhen(fn(): bool => $component === $this->getRegisteredClass());
         }
 
         return $items;

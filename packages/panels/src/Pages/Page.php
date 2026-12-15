@@ -92,6 +92,21 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
 
     protected Width|string|null $maxContentWidth = null;
 
+    /**
+     * @var class-string<self>|null
+     */
+    private ?string $registeredClass = null;
+
+    /**
+     * @internal `PageComponentPass` calls it on a page decorator, with the class it decorates
+     *
+     * @param class-string<self> $class
+     */
+    public function setRegisteredClass(string $class): void
+    {
+        $this->registeredClass = $class;
+    }
+
     public function getPanel(): Panel
     {
         return $this->currentPanel?->get()
@@ -147,6 +162,18 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     public function getExtraHtmlAttributes(): array
     {
         return [];
+    }
+
+    /**
+     * The class a panel or resource lists this page under: the one a decorator stands in for, else its own.
+     *
+     * @internal
+     *
+     * @return class-string<self>
+     */
+    protected function getRegisteredClass(): string
+    {
+        return $this->registeredClass ?? static::class;
     }
 
     /**

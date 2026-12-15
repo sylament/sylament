@@ -63,6 +63,13 @@ it('marks the item of the page rendering the band, on arrival and after a live r
         ->and($current($this->createLiveComponent(BandedPlainPage::class, ['panelId' => 'navigation-band'])->call('refresh')->render()->crawler()))->toBe(['Overview']);
 });
 
+it('marks the item of a page a decorator replaces, which its panel lists by the class it decorates', function (): void {
+    $this::bootKernel(['environment' => 'decorated_components']);
+    $page = $this->visit('/decorated-pages/trellis-journal', client: $this::getContainer()->get('test.client'));
+
+    expect($page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Journal']);
+});
+
 it("draws the band at the page's own position over its panel's, and at the start for a page built outside the container", function (): void {
     $page = $this->visit('/navigation-band/top-banded');
 

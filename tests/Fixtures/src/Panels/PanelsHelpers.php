@@ -41,6 +41,7 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Support\Twig\Extension\ColorExtension;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\AssetMapper\AssetMapper;
 use Symfony\Component\AssetMapper\AssetMapperCompiler;
@@ -347,8 +348,9 @@ trait PanelsHelpers
         $panelRegistry ??= $container->get(PanelRegistry::class);
 
         $translator = $container->get('translator');
+        $colorExtension = $container->get(ColorExtension::class);
 
-        if ((! $discoverableComponents instanceof DiscoverableComponents) || (! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry) || (! $translator instanceof TranslatorInterface)) {
+        if ((! $discoverableComponents instanceof DiscoverableComponents) || (! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry) || (! $translator instanceof TranslatorInterface) || (! $colorExtension instanceof ColorExtension)) {
             throw new LogicException('The kernel holds no discoverable components, router, panel registry or translator.');
         }
 
@@ -368,7 +370,7 @@ trait PanelsHelpers
                 new SpaTurboCheck(),
                 $stimulusSetupCheck ?? new StimulusSetupCheck(),
                 new SymfonyUxKeywordCheck(),
-                new StylesheetAssetCheck(),
+                new StylesheetAssetCheck($colorExtension),
                 new ThemeAssetCheck(),
                 new TranslatorCheck($translator),
             ],

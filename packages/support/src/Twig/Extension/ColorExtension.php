@@ -98,9 +98,11 @@ class ColorExtension extends AbstractExtension
     }
 
     /**
+     * The `sylament.stylesheets` as `Css` assets in configuration order, which `sylament:check` reads without resolving any path.
+     *
      * @return list<Css>
      */
-    private function getAppWideStylesheets(): array
+    public function getAppWideStylesheets(): array
     {
         $stylesheets = [];
 

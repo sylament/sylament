@@ -23,8 +23,6 @@ trait HasTemplateRenderer
     /**
      * Any value but a `Template` returns unchanged without asking for the renderer, so a new-built object still renders plain text.
      *
-     * @internal
-     *
      * @template TValue
      *
      * @param TValue $value

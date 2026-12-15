@@ -76,6 +76,7 @@ Its `setUp()` gives every instance three as its default.
 
 | Method | What it does |
 | --- | --- |
+| `renderTemplate()` | Returns the `Markup` a `Template` renders to, and any other value as it is. Call it on the closure's result in a getter that returns text, so a `template()` value reaches the page rendered. |
 | `translateText()` | Returns the translation of a message, such as one `t()` makes, and any other text as it is. Call it in a getter that returns text, so the template never prints a message's id. |
 
 ## Building the input's attributes

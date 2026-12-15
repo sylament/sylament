@@ -191,6 +191,7 @@ The throw fires only when a message reaches `translateText()`, so a `new`-built 
 
 Filament hands a view to a slot and Blade renders it when it prints it, through the factory the view carries; a [`Template`](helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) carries no `Environment`, so the component renders it in its getter instead, through [`HasTemplateRenderer`](../../../packages/support/src/Concerns/HasTemplateRenderer.php)'s `#[Required]` `setTemplateRenderer()`, as it translates through `HasTranslator`.
 `renderTemplate()` sits beside `translateText()`: it returns a `Markup` for a `Template` and any other value unchanged, so every getter keeps its `string|Markup|null` return type and no shipped template changes.
+It carries no `@internal`, as `translateText()` carries none, because the human-text rule has a custom component's getter call it.
 A human-text getter returns `$this->translateText($this->renderTemplate($this->evaluate(…)))`, and a markup or icon getter `$this->renderTemplate($this->evaluate(…))`.
 The step's conditional `@return` lets PHPStan catch a getter that skips it: a markup or icon getter fails `return.type`, and a human-text getter `argument.type`, since `translateText()` takes no `Template`.
 Rendering in the getter matches Filament's output type, an `Htmlable` becoming a `Markup`, rather than its timing, which is why a getter read several times leans on the renderer's memo.

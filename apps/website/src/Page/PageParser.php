@@ -111,7 +111,7 @@ final readonly class PageParser
                 }
             } elseif ($node instanceof HtmlInline) {
                 if (preg_match(self::TAG_START, $node->getLiteral(), $match) === 1) {
-                    throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it");
+                    throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it; write it in backticks when it is prose, as in `Collection<User>`");
                 }
 
                 $this->refuseDeclaredTag($node->getLiteral(), $this->inlineLine($node), $relativeFile);

@@ -123,6 +123,13 @@ it('refuses a lone closing tag', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:8: <Example> must stand alone, with a blank line before and after it');
 });
 
+it('suggests backticks for a prose generic, which reads as a tag', function (): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nA Collection<User> holds users.\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:6: <User> must stand alone, with a blank line before and after it; write it in backticks when it is prose');
+});
+
 it('refuses a closing tag inside a paragraph', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro </Example> text.\n");
 

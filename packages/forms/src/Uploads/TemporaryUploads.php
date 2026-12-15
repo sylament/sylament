@@ -45,7 +45,7 @@ final readonly class TemporaryUploads
 
         if ($this->directory === '') {
             throw new InvalidArgumentException(sprintf(
-                'The temporary upload directory cannot normalise to the storage root (given "%s"): prune() deletes everything older than 24 hours beneath it.',
+                'The temporary upload directory cannot normalize to the storage root (given "%s"): prune() deletes everything older than 24 hours beneath it.',
                 $directory,
             ));
         }

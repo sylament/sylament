@@ -170,7 +170,7 @@ class DeleteBulkAction extends BulkAction
 
     /**
      * The entity manager and record class the by-key arm deletes through, both
-     * memoised by the table.
+     * memoized by the table.
      *
      * @return array{EntityManagerInterface, class-string}
      *

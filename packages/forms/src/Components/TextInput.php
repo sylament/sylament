@@ -163,7 +163,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     /**
      * Also writes the shared `regex()` slot, so `->tel()->regex('/…/')` keeps the
      * later call and `->regex('/…/')->tel()` keeps the tel pattern — Filament's own
-     * behaviour, which only looked like a `tel()` decision while no `regex()` existed
+     * behavior, which only looked like a `tel()` decision while no `regex()` existed
      * to collide with.
      */
     public function tel(bool|Closure $condition = true): static

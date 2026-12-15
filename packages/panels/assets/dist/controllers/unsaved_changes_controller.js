@@ -32,7 +32,7 @@ class unsaved_changes_controller_default extends Controller {
       return;
     }
     this.#component = component;
-    this.#baseline = this.#serialise();
+    this.#baseline = this.#serialize();
     const onRenderStarted = (_html, backendResponse) => {
       this.#navigating = backendResponse.response.headers.get("Location") !== null;
     };
@@ -62,7 +62,7 @@ class unsaved_changes_controller_default extends Controller {
   /** A morph re-stamps the marker in place without reconnecting the controller, so the re-arm rides this callback. */
   savedHashValueChanged() {
     if (this.#component !== null) {
-      this.#baseline = this.#serialise();
+      this.#baseline = this.#serialize();
     }
   }
   #onBeforeUnload = (event) => {
@@ -118,12 +118,12 @@ class unsaved_changes_controller_default extends Controller {
     )) {
       return true;
     }
-    return this.#serialise() !== this.#baseline;
+    return this.#serialize() !== this.#baseline;
   }
   #hasMountedActions() {
     return this.guardActionsValue && this.#component !== null && toArray(this.#component.getData(MOUNTED_ACTIONS_MODEL)).length > 0;
   }
-  #serialise() {
+  #serialize() {
     if (this.#component === null || this.dataModelValue === "") {
       return null;
     }

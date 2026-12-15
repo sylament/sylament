@@ -336,7 +336,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     /**
      * The get-ward firing point of a declared item cast: each item is
-     * constructed after the map has been positionalised. Relationship items are
+     * constructed after the map has been positionalized. Relationship items are
      * keyed by identity rather than position, so they pass through untouched —
      * the save hook reads those keys.
      *
@@ -1664,7 +1664,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     /**
      * The item a per-item trigger bound through `HasMountableArguments`, as an
      * array key. A numeric string finds the integer key a positionally keyed map
-     * carries, since PHP normalises it on lookup.
+     * carries, since PHP normalizes it on lookup.
      *
      * @param array<mixed> $arguments
      *
@@ -1932,7 +1932,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     /**
      * The schema of a submitted item, whose components are the very ones the
-     * record path map dropped in this repeater's favour. An item key the built
+     * record path map dropped in this repeater's favor. An item key the built
      * ones do not cover — one a caller added to the state it handed `getData()`
      * rather than to the repeater's own — is built the same way they are, so a
      * hand-supplied item routes the hooks its template declares exactly as a

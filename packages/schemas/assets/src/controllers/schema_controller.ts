@@ -36,7 +36,7 @@ document.addEventListener(
     const control = event.target;
 
     // Only controls that belong to a field are handled, so other forms on the page keep their
-    // own validation behaviour.
+    // own validation behavior.
     if (!isFormControl(control) || control.closest("[data-field-wrapper]") === null) {
       return;
     }

@@ -34,7 +34,7 @@ trait HasAction
     /**
      * Whether this action wires a click of its own. Turning it off renders the
      * control with no click binding at all, for a caller that supplies the
-     * behaviour from the markup around it.
+     * behavior from the markup around it.
      */
     public function liveComponentClickHandlerEnabled(bool|Closure|null $condition = true): static
     {

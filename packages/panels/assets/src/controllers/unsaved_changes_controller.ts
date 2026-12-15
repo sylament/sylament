@@ -61,7 +61,7 @@ export default class extends Controller<HTMLElement> {
     }
 
     this.#component = component;
-    this.#baseline = this.#serialise();
+    this.#baseline = this.#serialize();
 
     const onRenderStarted = (_html: string, backendResponse: { response: Response }): void => {
       this.#navigating = backendResponse.response.headers.get("Location") !== null;
@@ -97,7 +97,7 @@ export default class extends Controller<HTMLElement> {
   /** A morph re-stamps the marker in place without reconnecting the controller, so the re-arm rides this callback. */
   savedHashValueChanged(): void {
     if (this.#component !== null) {
-      this.#baseline = this.#serialise();
+      this.#baseline = this.#serialize();
     }
   }
 
@@ -169,7 +169,7 @@ export default class extends Controller<HTMLElement> {
       return true;
     }
 
-    return this.#serialise() !== this.#baseline;
+    return this.#serialize() !== this.#baseline;
   }
 
   #hasMountedActions(): boolean {
@@ -180,7 +180,7 @@ export default class extends Controller<HTMLElement> {
     );
   }
 
-  #serialise(): string | null {
+  #serialize(): string | null {
     if (this.#component === null || this.dataModelValue === "") {
       return null;
     }

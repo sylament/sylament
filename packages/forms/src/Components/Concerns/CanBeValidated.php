@@ -318,7 +318,7 @@ trait CanBeValidated
 
     /**
      * The partner's own label, so a message names it instead of printing its value;
-     * the path's last segment humanised when no component answers to that path.
+     * the path's last segment humanized when no component answers to that path.
      */
     private function getSiblingLabel(string $absoluteStatePath): string
     {
@@ -1115,7 +1115,7 @@ trait CanBeValidated
 
         if (! $liveComponent instanceof InteractsWithSchemas) {
             // Named by `getName()`, never by `getStatePath()`: the absolute path walks
-            // `getContainer()`, an uninitialised typed property on exactly the unbound
+            // `getContainer()`, an uninitialized typed property on exactly the unbound
             // field this branch describes.
             throw new LogicException(sprintf(
                 '[%s] cannot read sibling state: it sits in no schema bound to a live component.',
@@ -1241,7 +1241,7 @@ trait CanBeValidated
     }
 
     /**
-     * Message options per constraint class, normalised: a string value becomes the
+     * Message options per constraint class, normalized: a string value becomes the
      * constraint's `message` option. A value resolving to '' is dropped so the
      * constraint keeps its own default.
      *

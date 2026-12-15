@@ -80,7 +80,7 @@ trait HasTabs
     }
 
     /**
-     * The mount hook, and the one seam that builds — and memoises — the tabs on
+     * The mount hook, and the one seam that builds — and memoizes — the tabs on
      * a first render. It runs at post-mount rather than from `mount()` because
      * only there is every property in place: {@see \Symfony\UX\TwigComponent\ComponentFactory::mountFromObject()}
      * assigns whatever `mount()` did not consume *after* it has run, so a

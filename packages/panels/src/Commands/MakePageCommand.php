@@ -281,9 +281,9 @@ class MakePageCommand extends AbstractMaker
             return self::CUSTOM;
         }
 
-        $normalised = u($type)->lower()->replace('-', '')->replace('_', '')->toString();
+        $normalized = u($type)->lower()->replace('-', '')->replace('_', '')->toString();
 
-        return match ($normalised) {
+        return match ($normalized) {
             'custom' => self::CUSTOM,
             'create', 'createrecord' => self::CREATE,
             'edit', 'editrecord' => self::EDIT,

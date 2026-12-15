@@ -1,6 +1,6 @@
 /* Imported into an application's own Tailwind entry, after `@import "tailwindcss"`, so the
    application's `dark:` utilities follow Sylament's `.dark` class (and so the theme switcher), and
-   its colour utilities read Sylament's runtime palettes, a panel's own included. Colours and the
+   its color utilities read Sylament's runtime palettes, a panel's own included. Colors and the
    dark variant only: spacing, radius and type stay the application's own. */
 
 @custom-variant dark (&:where(.dark, .dark *));

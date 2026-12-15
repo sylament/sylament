@@ -234,7 +234,7 @@ export default class extends Controller<HTMLDialogElement> {
    * `dialog:not([open]) { display: none }`. That is what makes re-opening it cheap:
    * this method sees `element.open` and `matches(":modal")` both true and returns
    * early, with no removeAttribute()/showModal() round trip, because the frame was
-   * never de-modalised, only un-rendered, and the setup steps re-run when `open` is
+   * never de-modalized, only un-rendered, and the setup steps re-run when `open` is
    * re-added restore its close watcher on their own.
    */
   #normalizeModality(): void {

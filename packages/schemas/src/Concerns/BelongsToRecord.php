@@ -118,7 +118,7 @@ trait BelongsToRecord
      * stripped by {@see Component::getRecordStatePath()}. A component owning its
      * record subtree ({@see Component::ownsRecordSubtree()}) is the exception —
      * it maps as a leaf despite its path-bearing descendants, and every path
-     * collected beneath it drops out in favour of its own.
+     * collected beneath it drops out in favor of its own.
      *
      * @internal
      *

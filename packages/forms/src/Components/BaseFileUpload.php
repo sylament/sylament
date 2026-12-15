@@ -456,7 +456,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     }
 
     /**
-     * Always a list: a keyed iterable or array would serialise as a JSON object and the Stimulus
+     * Always a list: a keyed iterable or array would serialize as a JSON object and the Stimulus
      * `Array` value reader throws on one.
      *
      * @return list<string>|null
@@ -489,7 +489,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     }
 
     /**
-     * Memoised per resolved name, not per instance: `disk()` may name a closure, so the same
+     * Memoized per resolved name, not per instance: `disk()` may name a closure, so the same
      * field can answer for two storages over its lifetime.
      */
     public function getDisk(): FilesystemOperator
@@ -733,7 +733,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
     /**
      * The collection set: everything the parent contributes except the per-file constraints,
-     * which ran at upload time instead, plus the file-count and path-authorisation rules. The
+     * which ran at upload time instead, plus the file-count and path-authorization rules. The
      * split hangs off this hook rather than off `getValidationConstraints()`, which is
      * `applyValidationMessages(buildValidationConstraints())` and already emits the required
      * constraint — overriding it would render `NotBlank` twice and skip the message layer.
@@ -864,7 +864,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
      * The record's current value for this field, which is its original at gate time: the record is
      * only written after validation runs (`Schema::getData()` calls `getState()` first). An array
      * record is read by key — it supplies state and cannot be mapped — an object through the
-     * record reader, and no record, no such property or an uninitialized one authorises nothing.
+     * record reader, and no record, no such property or an uninitialized one authorizes nothing.
      *
      * @return list<string>
      */
@@ -1092,7 +1092,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     }
 
     /**
-     * Browser-callable. Returns nothing where Filament returns `$this`: our seam serialises a
+     * Browser-callable. Returns nothing where Filament returns `$this`: our seam serializes a
      * result into a browser event, and a component object has no business travelling there.
      */
     #[Exposed]
@@ -1179,7 +1179,7 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
 
             if (! TemporaryUploads::isToken($file)) {
                 // A path already on the storage. Like any live-bag value this string is
-                // client-controlled; `preventFilePathTampering()` is what authorises it.
+                // client-controlled; `preventFilePathTampering()` is what authorizes it.
                 $rawState[$fileKey] = $file;
 
                 continue;

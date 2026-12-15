@@ -24,7 +24,7 @@ interface CurrentOverrides
     public function getRenderHooks(): array;
 
     /**
-     * @return array<string, array<int, string>|string> each palette by name, a colour string or a shade map
+     * @return array<string, array<int, string>|string> each palette by name, a color string or a shade map
      */
     public function getColors(): array;
 

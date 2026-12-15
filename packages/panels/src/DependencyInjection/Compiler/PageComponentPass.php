@@ -48,7 +48,7 @@ final class PageComponentPass implements CompilerPassInterface
 
             if ([] === $attributes) {
                 throw new LogicException(sprintf(
-                    'Panel page "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognises a live parent by reflecting for it; without it every live component nested in this page is silently re-created on each re-render.',
+                    'Panel page "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognizes a live parent by reflecting for it; without it every live component nested in this page is silently re-created on each re-render.',
                     $class,
                 ));
             }

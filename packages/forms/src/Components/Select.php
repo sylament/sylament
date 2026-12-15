@@ -1175,7 +1175,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
      * answers the count alone. Then, once the payload left anything there: a
      * select whose option map is the whole truth is guarded by a `Choice` over its
      * enabled options, and one whose map is not — a searchable relationship
-     * select, an `ignoreRecord:` one, or a select labelling values through a
+     * select, an `ignoreRecord:` one, or a select labeling values through a
      * closure with no `options()` — by probing the label of what was submitted,
      * Filament's rule, where a failed probe is a `Choice` over nothing.
      *
@@ -1231,7 +1231,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             return $constraints;
         }
 
-        if ($this->isSubmittedOptionUnlabelled($isMultiple)) {
+        if ($this->isSubmittedOptionUnlabeled($isMultiple)) {
             $constraints[] = new Choice(
                 choices: [],
                 multiple: $isMultiple,
@@ -1280,7 +1280,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
      * @throws LogicException when the field has neither options nor the label
      *                        closure of its multiplicity to probe with
      */
-    private function isSubmittedOptionUnlabelled(bool $isMultiple): bool
+    private function isSubmittedOptionUnlabeled(bool $isMultiple): bool
     {
         $hasNoOptions = $this->options === null && $this->getEnum() === null;
 

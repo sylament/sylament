@@ -7,7 +7,7 @@ const COMPLETED_CLASS = "sy-completed";
 const HIDDEN_CLASS = "sy-hidden";
 const NEXT_STEP_METHOD = "nextStep";
 
-/** Enter advances the step from these input types only; everything else keeps its own behaviour. */
+/** Enter advances the step from these input types only; everything else keeps its own behavior. */
 const TEXT_INPUT_TYPES = new Set([
   "text",
   "email",
@@ -199,7 +199,7 @@ export default class extends Controller<HTMLElement> {
 
   /**
    * Enter inside a text-like field of a non-last step advances the step instead of submitting
-   * the host's form — Filament's `alpineSubmitHandler()`/`formWrapper()` behaviour without the
+   * the host's form — Filament's `alpineSubmitHandler()`/`formWrapper()` behavior without the
    * nested `<form>` those would need.
    */
   onKeydown(event: KeyboardEvent): void {

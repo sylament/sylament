@@ -134,7 +134,7 @@ class wizard_controller_default extends Controller {
   }
   /**
    * Enter inside a text-like field of a non-last step advances the step instead of submitting
-   * the host's form — Filament's `alpineSubmitHandler()`/`formWrapper()` behaviour without the
+   * the host's form — Filament's `alpineSubmitHandler()`/`formWrapper()` behavior without the
    * nested `<form>` those would need.
    */
   onKeydown(event) {

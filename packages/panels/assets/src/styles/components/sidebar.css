@@ -98,7 +98,7 @@ button.sy-pa-sidebar-group-btn {
     }
 }
 
-/* An item without an icon in a labelled group, and every child item, draw Filament's grouped dot. */
+/* An item without an icon in a labeled group, and every child item, draw Filament's grouped dot. */
 .sy-pa-sidebar-item-grouped-border {
     @apply relative flex size-6 shrink-0 items-center justify-center;
 }

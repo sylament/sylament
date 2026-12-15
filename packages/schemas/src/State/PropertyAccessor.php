@@ -217,7 +217,7 @@ final readonly class PropertyAccessor
      * Whether the record's declared write-side type at a dotted path accepts
      * null, so a caller about to write one there can refuse first with a message
      * of its own rather than letting Symfony raise a bare type error. True when
-     * the type cannot be read, keeping the behaviour a caller had before types
+     * the type cannot be read, keeping the behavior a caller had before types
      * were consulted.
      *
      * @param class-string $recordClass

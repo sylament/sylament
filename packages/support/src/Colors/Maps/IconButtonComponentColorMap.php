@@ -119,8 +119,8 @@ class IconButtonComponentColorMap
     }
 
     /**
-     * The neighbouring shade one step darker, or `$shade` itself when it is already the darkest.
-     * Filament steps by a literal 100, which walks off a palette whose neighbours are 50 apart
+     * The neighboring shade one step darker, or `$shade` itself when it is already the darkest.
+     * Filament steps by a literal 100, which walks off a palette whose neighbors are 50 apart
      * or whose search landed on an end shade — emitting a class no stylesheet defines.
      *
      * @internal
@@ -140,7 +140,7 @@ class IconButtonComponentColorMap
     }
 
     /**
-     * The neighbouring shade one step lighter, or `$shade` itself when it is already the lightest.
+     * The neighboring shade one step lighter, or `$shade` itself when it is already the lightest.
      *
      * @internal
      */

@@ -63,7 +63,7 @@ class AssociationReader
     /**
      * What the entity mapping declares at a property, or null when no manager
      * maps the class, or the property is not an association — so a caller keeps
-     * its non-association behaviour.
+     * its non-association behavior.
      *
      * @param class-string $class
      */
@@ -335,7 +335,7 @@ class AssociationReader
      * anything is looked up, so a key no record of that class could mint is
      * refused without a statement. A well-formed key is looked up only where the
      * reference has to load; on a scalar identifier it becomes a lazy reference,
-     * which names no record only once something initialises it.
+     * which names no record only once something initializes it.
      *
      * @param class-string $class
      *

@@ -293,7 +293,7 @@ trait HasSchemas
         try {
             json_encode($result, JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
-            throw new LogicException(sprintf('The method "%s" on schema component "%s" returned a value that is not JSON-serialisable; a browser-callable method must.', $method, $componentKey), $jsonException->getCode(), previous: $jsonException);
+            throw new LogicException(sprintf('The method "%s" on schema component "%s" returned a value that is not JSON-serializable; a browser-callable method must.', $method, $componentKey), $jsonException->getCode(), previous: $jsonException);
         }
 
         $this->dispatchBrowserEvent('sy:schema-component-method-result', [

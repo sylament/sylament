@@ -119,7 +119,7 @@ function sanitize_url(?string $url, array $allowedSchemes = ['http', 'https']): 
 }
 
 /**
- * Null unless the string is a value the browser can only read as a colour — a hex
+ * Null unless the string is a value the browser can only read as a color — a hex
  * triplet/quadruplet, a bare keyword, or one of the functional notations with the CSS
  * metacharacters forbidden inside its parentheses; the trimmed string otherwise.
  *
@@ -241,7 +241,7 @@ function except(array $array, array $keys): array
 
 /**
  * Carbon's `diffForHumans()` at its one-part default: the first non-zero unit of the
- * difference between `$date` and `$now`, English-pluralised, read as `":time ago"`
+ * difference between `$date` and `$now`, English-pluralized, read as `":time ago"`
  * when `$date` is at or before `$now` and `":time from now"` when it is after. No
  * thresholds and no rounding — 47 seconds is `47 seconds ago`, never `a minute ago`.
  *

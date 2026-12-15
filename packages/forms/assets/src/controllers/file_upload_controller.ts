@@ -252,7 +252,7 @@ export default class extends Controller<HTMLElement> {
   #sourceIndex = new Map<string, string>();
   #activeUploads = 0;
   #lastState: string | null = null;
-  #cancelled = new Set<string>();
+  #canceled = new Set<string>();
   #resizeObserver: ResizeObserver | null = null;
   #intersectionObserver: IntersectionObserver | null = null;
   #initializing = false;
@@ -311,7 +311,7 @@ export default class extends Controller<HTMLElement> {
     this.#host = null;
     this.#lastState = null;
     this.#sourceIndex.clear();
-    this.#cancelled.clear();
+    this.#canceled.clear();
     this.#activeUploads = 0;
     this.#editorSwapName = null;
     this.#editingFile = null;
@@ -1025,7 +1025,7 @@ export default class extends Controller<HTMLElement> {
   /**
    * One live round trip per file, with the file key minted here so the queue, the multipart part
    * name and the state entry all agree. There is no byte progress to report over a live action, so
-   * the indicator is indeterminate, and an abort can only be honoured once the request settles.
+   * the indicator is indeterminate, and an abort can only be honored once the request settles.
    * The transform plugin hands back a named `Blob` rather than a `File`, so it is wrapped before
    * the seam, which attaches the upload through a `DataTransfer` and takes nothing else.
    */
@@ -1059,7 +1059,7 @@ export default class extends Controller<HTMLElement> {
       (result) => {
         this.#activeUploads--;
 
-        if (this.#cancelled.delete(fileKey)) {
+        if (this.#canceled.delete(fileKey)) {
           callSchemaComponentMethod(host, this.keyValue, "removeUploadedFile", {
             fileKey,
           }).catch(() => this.#showError(this.removeErrorMessageValue));
@@ -1079,7 +1079,7 @@ export default class extends Controller<HTMLElement> {
       () => {
         this.#activeUploads--;
 
-        if (this.#cancelled.delete(fileKey)) {
+        if (this.#canceled.delete(fileKey)) {
           abort();
 
           return;
@@ -1091,7 +1091,7 @@ export default class extends Controller<HTMLElement> {
 
     return {
       abort: () => {
-        this.#cancelled.add(fileKey);
+        this.#canceled.add(fileKey);
       },
     };
   }

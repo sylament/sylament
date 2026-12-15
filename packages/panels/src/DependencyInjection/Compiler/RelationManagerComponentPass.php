@@ -40,7 +40,7 @@ final class RelationManagerComponentPass implements CompilerPassInterface
 
             if ([] === $attributes) {
                 throw new LogicException(sprintf(
-                    'Relation manager "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognises a live component by reflecting for it; without it the manager is silently re-created on every re-render of the page embedding it, losing its sort, page and selection.',
+                    'Relation manager "%s" must carry a bare #[AsLiveComponent] attribute. UX Live Components recognizes a live component by reflecting for it; without it the manager is silently re-created on every re-render of the page embedding it, losing its sort, page and selection.',
                     $class,
                 ));
             }

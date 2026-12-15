@@ -121,7 +121,7 @@ class file_upload_controller_default extends Controller {
   #sourceIndex = /* @__PURE__ */ new Map();
   #activeUploads = 0;
   #lastState = null;
-  #cancelled = /* @__PURE__ */ new Set();
+  #canceled = /* @__PURE__ */ new Set();
   #resizeObserver = null;
   #intersectionObserver = null;
   #initializing = false;
@@ -168,7 +168,7 @@ class file_upload_controller_default extends Controller {
     this.#host = null;
     this.#lastState = null;
     this.#sourceIndex.clear();
-    this.#cancelled.clear();
+    this.#canceled.clear();
     this.#activeUploads = 0;
     this.#editorSwapName = null;
     this.#editingFile = null;
@@ -690,7 +690,7 @@ class file_upload_controller_default extends Controller {
   /**
    * One live round trip per file, with the file key minted here so the queue, the multipart part
    * name and the state entry all agree. There is no byte progress to report over a live action, so
-   * the indicator is indeterminate, and an abort can only be honoured once the request settles.
+   * the indicator is indeterminate, and an abort can only be honored once the request settles.
    * The transform plugin hands back a named `Blob` rather than a `File`, so it is wrapped before
    * the seam, which attaches the upload through a `DataTransfer` and takes nothing else.
    */
@@ -709,7 +709,7 @@ class file_upload_controller_default extends Controller {
     void uploadSchemaComponentFile(host, this.keyValue, fileKey, upload).then(
       (result) => {
         this.#activeUploads--;
-        if (this.#cancelled.delete(fileKey)) {
+        if (this.#canceled.delete(fileKey)) {
           callSchemaComponentMethod(host, this.keyValue, "removeUploadedFile", {
             fileKey
           }).catch(() => this.#showError(this.removeErrorMessageValue));
@@ -725,7 +725,7 @@ class file_upload_controller_default extends Controller {
       },
       () => {
         this.#activeUploads--;
-        if (this.#cancelled.delete(fileKey)) {
+        if (this.#canceled.delete(fileKey)) {
           abort();
           return;
         }
@@ -734,7 +734,7 @@ class file_upload_controller_default extends Controller {
     );
     return {
       abort: () => {
-        this.#cancelled.add(fileKey);
+        this.#canceled.add(fileKey);
       }
     };
   }

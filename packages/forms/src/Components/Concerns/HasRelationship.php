@@ -102,7 +102,7 @@ trait HasRelationship
 
     /**
      * Every row of the association's target entity the declared query scope
-     * admits, keyed by the identifier the client speaks and labelled by the
+     * admits, keyed by the identifier the client speaks and labeled by the
      * record-label callback or, without one, the title attribute. A map this
      * field cannot build at all is an exception rather than an empty array,
      * because an empty enumeration would silently reject every submitted value;
@@ -268,7 +268,7 @@ trait HasRelationship
         }
 
         throw new LogicException(sprintf(
-            'The [%s] field declares relationship("%s") without a titleAttribute, so its options have nothing to be labelled by. Pass the property that labels the target entity as relationship()\'s second argument.',
+            'The [%s] field declares relationship("%s") without a titleAttribute, so its options have nothing to be labeled by. Pass the property that labels the target entity as relationship()\'s second argument.',
             (string) $this->getName(),
             $this->getRelationshipNameOrFail(),
         ));

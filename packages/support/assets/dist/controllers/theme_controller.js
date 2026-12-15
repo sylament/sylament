@@ -40,7 +40,7 @@ class theme_controller_default extends Controller {
   /**
    * The mode the ThemeScript partial last applied in this tab wins, so the switcher presses what the
    * page shows even with storage refused. Without the partial: the stored choice, then the default
-   * mode; an absent key, an unavailable storage and an unrecognised value all fall to the default.
+   * mode; an absent key, an unavailable storage and an unrecognized value all fall to the default.
    */
   #currentMode() {
     const state = Reflect.get(window, SCRIPT_STATE);

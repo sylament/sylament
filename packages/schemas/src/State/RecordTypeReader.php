@@ -32,7 +32,7 @@ final readonly class RecordTypeReader
      * Describe what a record class declares at a dotted path, hopping object
      * segments by their declared class. Null when a segment's type cannot be
      * read or an intermediate is not a constructible object, so a caller keeps
-     * whatever behaviour it had before types were consulted.
+     * whatever behavior it had before types were consulted.
      *
      * @param class-string $recordClass
      */

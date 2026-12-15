@@ -75,7 +75,7 @@ trait HasComponents
 
     public function discoverPages(string $in, string $for): static
     {
-        $namespace = $this->normaliseDiscoveryNamespace($in, $for);
+        $namespace = $this->normalizeDiscoveryNamespace($in, $for);
 
         if ($namespace === null) {
             return $this;
@@ -91,7 +91,7 @@ trait HasComponents
 
     public function discoverResources(string $in, string $for): static
     {
-        $namespace = $this->normaliseDiscoveryNamespace($in, $for);
+        $namespace = $this->normalizeDiscoveryNamespace($in, $for);
 
         if ($namespace === null) {
             return $this;
@@ -156,7 +156,7 @@ trait HasComponents
     /**
      * @return string|null the namespace without its outer backslashes, null when the call discovers nothing
      */
-    private function normaliseDiscoveryNamespace(string $in, string $for): ?string
+    private function normalizeDiscoveryNamespace(string $in, string $for): ?string
     {
         if (mb_trim($in) === '' || mb_trim($for) === '') {
             return null;

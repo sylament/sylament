@@ -1,5 +1,5 @@
 /* The utility classes the whole toolkit shares: the palette swaps and shade
-   carriers the colour policies emit, and the plain utilities more than one
+   carriers the color policies emit, and the plain utilities more than one
    package needs. A utility only one package needs stays that package's. */
 
 /* Visually hidden, still read aloud — labels a sighted user reads from context
@@ -97,7 +97,7 @@
     --sy-color-950: var(--sy-warning-950);
 }
 
-/* Shade carriers for the resolved colour map: `ColorManager::getComponentClasses()`
+/* Shade carriers for the resolved color map: `ColorManager::getComponentClasses()`
    turns a shade number into one of these, and component CSS reads the variable. */
 
 .sy-bg-color-50 {

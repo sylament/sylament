@@ -106,7 +106,7 @@ trait HasTable
     /**
      * Never call this from a `LiveProp` modifier: it reads the table, and a
      * table built during hydration resolves against a request the panel
-     * attribute has not been stamped onto yet, then memoises that answer.
+     * attribute has not been stamped onto yet, then memoizes that answer.
      */
     public function getIdentifiedTableQueryStringPropertyNameFor(string $property): string
     {

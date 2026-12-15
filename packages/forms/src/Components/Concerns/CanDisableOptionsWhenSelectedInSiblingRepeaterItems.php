@@ -11,7 +11,7 @@ trait CanDisableOptionsWhenSelectedInSiblingRepeaterItems
 {
     /**
      * The read half of `distinct()`: an option another repeater item already holds
-     * is greyed out here, so the refusal never has to fire. The whole item bag is
+     * is grayed out here, so the refusal never has to fire. The whole item bag is
      * plucked rather than the siblings alone, and this item's own selection is
      * subtracted from what it finds — a value this item shares with a sibling
      * stays clickable, so releasing it is still possible.

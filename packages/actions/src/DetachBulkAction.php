@@ -61,9 +61,9 @@ class DetachBulkAction extends BulkAction
      * shape of the selection is resolved before the `try`, so a host feeding
      * neither entities nor keys propagates as the developer error it is. A
      * malformed key, and a key naming no record wherever the reference is
-     * loaded or initialised, is client state and stays inside the `try`, as the
+     * loaded or initialized, is client state and stays inside the `try`, as the
      * danger toast; on an owning-side many-to-many over a scalar identifier
-     * nothing initialises the reference, so a stale key detaches nothing and is
+     * nothing initializes the reference, so a stale key detaches nothing and is
      * counted as a success.
      *
      * @param array<mixed> $records

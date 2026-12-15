@@ -79,7 +79,7 @@ class LiveComponent extends Component
     }
 
     /**
-     * The child's explicit live id, sanitised out of
+     * The child's explicit live id, sanitized out of
      * {@see Concerns\HasKey::getLiveComponentKey()} or, hostless, the bare key.
      */
     public function getChildId(): string

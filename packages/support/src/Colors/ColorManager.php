@@ -70,7 +70,7 @@ class ColorManager implements ResetInterface
     ) {}
 
     /**
-     * Palettes are checked lazily, by `getColors()`: a colour string becomes a palette only there,
+     * Palettes are checked lazily, by `getColors()`: a color string becomes a palette only there,
      * and a closure cannot be resolved before then.
      *
      * @param array<string, array<int, string>|string>|Closure $colors
@@ -91,7 +91,7 @@ class ColorManager implements ResetInterface
     }
 
     /**
-     * Drops every scope's palettes and the classes and styles built from them, so a scope's colours are evaluated again on the next request;
+     * Drops every scope's palettes and the classes and styles built from them, so a scope's colors are evaluated again on the next request;
      * the app-wide entry stays for the process.
      *
      * @internal
@@ -104,7 +104,7 @@ class ColorManager implements ResetInterface
     }
 
     /**
-     * The shipped defaults, then every `register()`ed set, then the current scope's colours, a later set winning per palette name.
+     * The shipped defaults, then every `register()`ed set, then the current scope's colors, a later set winning per palette name.
      *
      * @internal
      *
@@ -252,7 +252,7 @@ class ColorManager implements ResetInterface
      * `sy-*-color-{shade}` utilities and the `--color-color-{shade}` theme entries that read it
      * are hand-written one per step.
      *
-     * A palette generated from a colour string carries the whole grid, so only a palette written
+     * A palette generated from a color string carries the whole grid, so only a palette written
      * out shade by shade — registered or passed inline to `color()` — can fail either check.
      *
      * @internal
@@ -319,7 +319,7 @@ class ColorManager implements ResetInterface
 
     /**
      * Security: the value is interpolated into a style attribute here and into a style element in
-     * `ColorExtension::sylamentStyles()`, so a value carrying any character outside CSS colour
+     * `ColorExtension::sylamentStyles()`, so a value carrying any character outside CSS color
      * syntax — a quote, a semicolon, a brace, an angle bracket — is dropped whole.
      */
     public function sanitizeCssColor(string $color): string

@@ -55,7 +55,7 @@ class ControllerRegistrationCheck implements Check
             }
 
             if ($missing !== []) {
-                $message = sprintf('assets/controllers.json lacks the %s controller%s of %s, so its markup renders without behaviour.', implode(', ', $missing), (count($missing) === 1) ? '' : 's', $package->name);
+                $message = sprintf('assets/controllers.json lacks the %s controller%s of %s, so its markup renders without behavior.', implode(', ', $missing), (count($missing) === 1) ? '' : 's', $package->name);
 
                 yield $isRequired
                     ? new Finding(Severity::Error, $message, sprintf('Run bin/console sylament:install, which adds them; with Flex, composer update %s adds them too.', $package->isSylament() ? '"sylament/*"' : $package->name))
@@ -63,7 +63,7 @@ class ControllerRegistrationCheck implements Check
             }
 
             if ($disabled !== []) {
-                $message = sprintf('assets/controllers.json sets "enabled" to false for the %s controller%s of %s, so StimulusBundle skips %s and its markup renders without behaviour.', implode(', ', $disabled), (count($disabled) === 1) ? '' : 's', $package->name, (count($disabled) === 1) ? 'it' : 'them');
+                $message = sprintf('assets/controllers.json sets "enabled" to false for the %s controller%s of %s, so StimulusBundle skips %s and its markup renders without behavior.', implode(', ', $disabled), (count($disabled) === 1) ? '' : 's', $package->name, (count($disabled) === 1) ? 'it' : 'them');
                 $fix = sprintf('Set "enabled" to true under "@%s" in assets/controllers.json; sylament:install keeps an entry as the application set it, so it does not.', $package->name);
 
                 yield $isRequired ? new Finding(Severity::Error, $message, $fix) : new Finding(Severity::Warning, $message, $fix);

@@ -633,7 +633,7 @@ class FileUpload extends BaseFileUpload
 
     /**
      * The seven values the template cannot read off a single getter. The three maps are cast to an
-     * object so an empty one serialises as `{}` rather than `[]`: `StimulusAttributes` JSON-encodes
+     * object so an empty one serializes as `{}` rather than `[]`: `StimulusAttributes` JSON-encodes
      * a non-scalar value, Stimulus's `Object` reader throws on an array, and the controller's
      * `Object` values want one shape whether or not the field holds a file.
      *

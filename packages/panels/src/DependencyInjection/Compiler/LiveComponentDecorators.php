@@ -46,7 +46,7 @@ final class LiveComponentDecorators
 
             if ([] === new ReflectionClass($class)->getAttributes(AsLiveComponent::class)) {
                 throw new LogicException(sprintf(
-                    '%1$s decorator "%2$s" must carry a bare #[AsLiveComponent] attribute, as the %3$s "%4$s" it decorates does. UX Live Components recognises a live parent by reflecting the runtime object\'s own class for it, and attributes do not inherit; without it every live component nested in it is silently re-created on each re-render.',
+                    '%1$s decorator "%2$s" must carry a bare #[AsLiveComponent] attribute, as the %3$s "%4$s" it decorates does. UX Live Components recognizes a live parent by reflecting the runtime object\'s own class for it, and attributes do not inherit; without it every live component nested in it is silently re-created on each re-render.',
                     $kind,
                     $class,
                     mb_strtolower($kind),
@@ -58,7 +58,7 @@ final class LiveComponentDecorators
 
             if ($added !== []) {
                 throw new LogicException(sprintf(
-                    '%1$s decorator "%2$s" declares the LiveProp "%3$s", which the %4$s "%5$s" it decorates lacks; UX reads the props of the decorated class, so this one never reaches the browser and a client write to it is dropped. A decorator overrides behaviour: a new LiveProp needs %6$s.',
+                    '%1$s decorator "%2$s" declares the LiveProp "%3$s", which the %4$s "%5$s" it decorates lacks; UX reads the props of the decorated class, so this one never reaches the browser and a client write to it is dropped. A decorator overrides behavior: a new LiveProp needs %6$s.',
                     $kind,
                     $class,
                     implode('", "', $added),

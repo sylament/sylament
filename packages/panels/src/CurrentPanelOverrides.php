@@ -40,7 +40,7 @@ class CurrentPanelOverrides implements CurrentOverrides
     }
 
     /**
-     * While the registry builds, a provider's `panel()` reading a colour or an icon gets the app-wide answer, as Filament's providers run before any panel boots;
+     * While the registry builds, a provider's `panel()` reading a color or an icon gets the app-wide answer, as Filament's providers run before any panel boots;
      * asking the current panel there would build the panels again.
      */
     private function getPanel(): ?Panel

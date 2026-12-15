@@ -13,7 +13,7 @@ use Stringable;
  * One file held by {@see TemporaryUploads} between its upload and the form's save. It is a value
  * object over the temp disk, not a `Symfony\Component\HttpFoundation\File\UploadedFile`: the bytes
  * live on a flysystem storage that need not be local, so there is no path on this machine to hand
- * an `SplFileInfo`. It serialises to its token, which is what raw state holds.
+ * an `SplFileInfo`. It serializes to its token, which is what raw state holds.
  */
 final readonly class TemporaryUploadedFile implements JsonSerializable, Stringable
 {

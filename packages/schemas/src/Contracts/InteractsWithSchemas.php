@@ -87,7 +87,7 @@ interface InteractsWithSchemas
      * back as the browser event `sy:schema-component-method-result`
      * with payload `{componentKey, method, fileKey, result}` — `fileKey` is
      * `null` for everything but {@see uploadSchemaComponentFile()} — never as
-     * this method's own return value. A result that is not JSON-serialisable
+     * this method's own return value. A result that is not JSON-serializable
      * throws a `LogicException` naming the method and the component key: a
      * browser-callable method returning one is a programmer error, and the
      * seam is where it should surface.

@@ -12,7 +12,7 @@ use Sylament\Schemas\Schema;
 trait CanBeRepeated
 {
     /**
-     * The memoised answer: the item schema this component sits in, or `false`
+     * The memoized answer: the item schema this component sits in, or `false`
      * once the walk has proven there is none.
      */
     protected Schema|false|null $cachedParentRepeaterItem = null;

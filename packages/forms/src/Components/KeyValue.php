@@ -396,7 +396,7 @@ class KeyValue extends Field
     }
 
     /**
-     * The raw rows, normalised: a list of `key`/`value` pairs whatever the bag
+     * The raw rows, normalized: a list of `key`/`value` pairs whatever the bag
      * holds, so an index is always the row's position and a row always answers
      * both cells.
      *

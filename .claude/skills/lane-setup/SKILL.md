@@ -49,6 +49,7 @@ Put these in the brief of every agent that runs gates or commits, in a worktree 
 - **Run every gate in the foreground (no `run_in_background`, Monitor or polling), and `rm -rf var/tests/<run>` when done,** because an agent that waits on a background command is cut off and silently re-run over a dirty tree, and each run directory holds 1–7 GB.
 - **Stage each path as its own argument, then read `git show --stat HEAD`,** because a path list passed as one word stages nothing new and commits only what was already staged.
 - **Never run `composer format` while another agent may have a mutant in place,** because Rector bakes the mutant into the commit.
+- **Write no growth-log entry and run no `growth-log-flush.sh`, even when a hook says your commits wait for an entry or that entries are unwritten,** because writing an entry is what has stopped long sessions; whatever stays unwritten is dropped when the session ends.
 
 Put this in the brief of every final review, whether or not its agent runs gates or commits:
 

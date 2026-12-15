@@ -141,8 +141,42 @@ trait HasRelationship
      */
     protected function getRecordsFromRelationship(): array
     {
+        $query = $this->createScopedOptionQuery();
+
+        $this->orderOptionQueryByRelationshipTitle($query);
+
         /** @var list<object> */
-        return $this->createScopedOptionQuery()->getQuery()->getResult();
+        return $query->getQuery()->getResult();
+    }
+
+    /**
+     * Order the option query by the title attribute unless the scope ordered
+     * already — and only where the title attribute is a mapped field the query
+     * can order by; a title read through an association or a virtual property
+     * leaves the database's order alone.
+     */
+    private function orderOptionQueryByRelationshipTitle(QueryBuilder $query): void
+    {
+        $titleAttribute = $this->getRelationshipTitleAttribute();
+
+        if (blank($titleAttribute) || $query->getDQLPart('orderBy') !== []) {
+            return;
+        }
+
+        if (in_array($titleAttribute, $this->getRelationshipFieldNames($query), true)) {
+            $query->orderBy("record.{$titleAttribute}");
+        }
+    }
+
+    /**
+     * The mapped field names of the association's target — the DQL paths a
+     * search or an ordering may name, embeddable fields spelled `address.city`.
+     *
+     * @return list<string>
+     */
+    private function getRelationshipFieldNames(QueryBuilder $query): array
+    {
+        return array_values($query->getEntityManager()->getClassMetadata($this->getRelationshipTarget()->targetClass)->getFieldNames());
     }
 
     /**

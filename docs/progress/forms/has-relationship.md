@@ -95,7 +95,8 @@ The trait keeps what both use: the cardinality guard, `createScopedOptionQuery(?
 
 `getOptionsFromRelationship()` is overridden on `Select` too, composing gates → query → limit → ordering → execute → map so the limit and the ordering are on the query before it runs: the searchable-and-not-preloaded gate, the memo, then the limit under Filament's narrower condition (`isSearchable() && filled(getSearchColumns())`, the scope's own limit still winning and writing back), then the title ordering, then the trait's mapping.
 Two Filament-parity details ride along.
-Both relationship option arms **order by the title attribute** when the scoped query carries no `orderBy` — on the title-attribute path only, exactly where Filament puts it; the record-label-callback branch orders nothing, so a `CheckboxList` with a callback and no title attribute is untouched, and the trait's own map is unordered ([recorded on that field](checkbox-list.md#the-relationship-option-map-is-unordered)).
+Both relationship option arms **order by the title attribute** when the scoped query carries no `orderBy` — on the title-attribute path only, exactly where Filament puts it; the record-label-callback branch orders nothing, so a `Select` with a callback and no title attribute is untouched.
+The ordering is one trait method, `orderOptionQueryByRelationshipTitle()`, which `getRecordsFromRelationship()` runs too, so a `CheckboxList` is ordered the same way, callback or not, as Filament orders it ([recorded on that field](checkbox-list.md#the-relationship-options-are-ordered-by-the-title-attribute-unless-the-scope-orders)).
 And the callback branch is what the shared `getOptionLabelFromRecordUsing()` trio makes reachable on `Select`: with it, both the map and the search results label rows through the callback, in the order the database returns them.
 
 ### `ignoreRecord:` narrows the two option arms, and neither label arm

@@ -1460,33 +1460,19 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     }
 
     /**
-     * Order by the title attribute unless the scope ordered already — and only
-     * where the title attribute is a mapped field the query can order by; a
-     * record-label callback, or a title read through an association or a
-     * virtual property, leaves the database's order alone.
+     * A record-label callback, or a title read through an association or a
+     * virtual property, leaves the database's order alone; the ordering itself
+     * is the one `CheckboxList` shares.
      */
     private function orderOptionQueryByTitleAttribute(QueryBuilder $query): void
     {
-        if ($this->hasOptionLabelFromRecordUsingCallback() || $query->getDQLPart('orderBy') !== []) {
+        if ($this->hasOptionLabelFromRecordUsingCallback()) {
             return;
         }
 
-        $titleAttribute = $this->getRelationshipTitleAttributeOrFail();
+        $this->getRelationshipTitleAttributeOrFail();
 
-        if (in_array($titleAttribute, $this->getRelationshipFieldNames($query), true)) {
-            $query->orderBy("record.{$titleAttribute}");
-        }
-    }
-
-    /**
-     * The mapped field names of the association's target — the DQL paths a
-     * search or an ordering may name, embeddable fields spelled `address.city`.
-     *
-     * @return list<string>
-     */
-    private function getRelationshipFieldNames(QueryBuilder $query): array
-    {
-        return array_values($query->getEntityManager()->getClassMetadata($this->getRelationshipTarget()->targetClass)->getFieldNames());
+        $this->orderOptionQueryByRelationshipTitle($query);
     }
 
     /**

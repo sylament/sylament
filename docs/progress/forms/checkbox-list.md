@@ -28,7 +28,7 @@ The template renders every option and every target server side, and [`checkbox_l
 | `bulkToggleable()` / `isBulkToggleable()` | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [diverges](#the-bulk-toggle-actions-render-but-never-dispatch) |
 | `getSelectAllAction()` / `selectAllAction()` / `getSelectAllActionName()` | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [diverges](#the-bulk-toggle-actions-render-but-never-dispatch) · [semantics](#the-bulk-toggle-labels-are-catalogue-messages) |
 | `getDeselectAllAction()` / `deselectAllAction()` / `getDeselectAllActionName()` | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [diverges](#the-bulk-toggle-actions-render-but-never-dispatch) · [semantics](#the-bulk-toggle-labels-are-catalogue-messages) |
-| `relationship()` / `getRelationshipName()` / `getRelationshipTitleAttribute()` — via [`HasRelationship`](../../../packages/forms/src/Components/Concerns/HasRelationship.php) | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](#the-to-many-relationship-arm-serves-this-field-unchanged) · [diverges](#the-relationship-state-is-not-pruned-from-the-dehydrated-bag) · [diverges](#the-relationship-option-map-is-unordered) |
+| `relationship()` / `getRelationshipName()` / `getRelationshipTitleAttribute()` — via [`HasRelationship`](../../../packages/forms/src/Components/Concerns/HasRelationship.php) | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](#the-to-many-relationship-arm-serves-this-field-unchanged) · [diverges](#the-relationship-state-is-not-pruned-from-the-dehydrated-bag) · [semantics](#the-relationship-options-are-ordered-by-the-title-attribute-unless-the-scope-orders) |
 | `getRelationship()` — the association target, resolved by the protected [`getRelationshipTarget()`](../../../packages/schemas/src/Components/Concerns/BelongsToRelationship.php) | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [diverges](#filaments-public-relationship-accessors-are-the-traits-private-closures-here) |
 | `fillStateFromRelationship()` / `saveStateToRelationship()` — the trait's load and save closures | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [diverges](#filaments-public-relationship-accessors-are-the-traits-private-closures-here) · [diverges](has-relationship.md#the-save-arm-writes-a-desired-list-not-attachdetach) |
 | `getOptionLabelFromRecordUsing()` / `hasOptionLabelFromRecordUsingCallback()` / `getOptionLabelFromRecord()` — via `HasRelationship` | [`Components/CheckboxList.php`](../../../vendor/filament/forms/src/Components/CheckboxList.php) | done | — | [semantics](#the-two-record-shaped-closures-build-labels-and-descriptions-off-one-query) |
@@ -83,6 +83,13 @@ Composite keys ride the same inheritance: the option keys, the state read and th
 
 `getOptionsFromRelationship()` is overridden here only for [the record-shaped closures](#the-two-record-shaped-closures-build-labels-and-descriptions-off-one-query); with neither declared it delegates straight back to the trait's build, aliased in as `getTitleAttributeOptionsFromRelationship()`.
 Both paths read the trait's `getRecordsFromRelationship()`, so the option query is built and scoped in one place.
+
+### The relationship options are ordered by the title attribute unless the scope orders
+
+Filament's `CheckboxList` orders its relationship query by the title attribute when `get_query_orders()` finds no order on it, after the scope has run, and does so whether or not a label closure is set.
+The port's [`getRecordsFromRelationship()`](../../../packages/forms/src/Components/Concerns/HasRelationship.php) does the same through the one `orderOptionQueryByRelationshipTitle()` that `Select`'s option arms share, so both record-shaped paths and the title-attribute path list alike, where the database's own order had made them depend on the server (PostgreSQL returns a heap order).
+A scope that orders keeps its order; a title that is not a mapped field the query can order by (an association path, a virtual property) leaves the database's order alone, and Filament's ` as ` alias stripping has no counterpart because the title attribute is a property name here.
+`Select` still skips the ordering under a record-label callback, which is its own, older rule; this field follows Filament and orders under one.
 
 ### The two record-shaped closures build labels and descriptions off one query
 
@@ -243,11 +250,6 @@ The derivation itself is vendor's, spelled in Symfony's `u()`: `->before('.')->k
 Filament's `relationship()` ends with `dehydrated(false)`.
 This field's does not, and neither does `Select`'s or `Repeater`'s: the port's dehydration walk is what **routes** a value to its save hook, so pruning the path would switch the feature off rather than protect it.
 The state stays in the bag and the hook takes it — the port-wide reading recorded in [renames.md](../renames.md#renames) and [repeater-relationship.md](repeater-relationship.md#the-relationship-family-loses-its-caches-its-lifecycle-hooks-and-its-query-scope), pinned for this field by a relationship selection saved through `getData()`.
-
-### The relationship option map is unordered
-
-Filament's `CheckboxList` orders its title-attribute options by that attribute when the scoped query carries no order; the port's reads [`HasRelationship`](../../../packages/forms/src/Components/Concerns/HasRelationship.php)'s map as the database returns it.
-`Select` orders its own two arms ([has-relationship.md](has-relationship.md#the-relationship-search-arm-runs-a-like-per-column-over-the-scoped-option-query)); this field does not, so a consumer that wants an order sets it in the `relationship(modifyQueryUsing:)` closure.
 
 ### The options grid is always applied, and the option containers are unkeyed
 

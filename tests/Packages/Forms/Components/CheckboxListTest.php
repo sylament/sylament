@@ -308,6 +308,17 @@ describe('relationship', function (): void {
         expect($this->renderSchemaComponent(Group::make([$list])->record(Garden::class))->filter(Selectors::CHECKBOX_LIST_OPTION_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe(['Fern', 'Ivy', 'Moss']);
     });
 
+    it('lists its relationship options by the title attribute, as Filament does, a scope that orders and a record-label callback included', function (Closure $configure, array $expected): void {
+        $this->seed(new Plant('Zeta'), new Plant('Alpha'), new Plant('Mid'));
+        $list = $configure(CheckboxList::make('plants'));
+
+        expect($this->renderSchemaComponent(Group::make([$list])->record(Garden::class))->filter(Selectors::CHECKBOX_LIST_OPTION_LABEL)->each(static fn(Crawler $label): string => $label->text()))->toBe($expected);
+    })->with([
+        'the title attribute' => [static fn(CheckboxList $list): CheckboxList => $list->relationship('plants', 'name'), ['Alpha', 'Mid', 'Zeta']],
+        'a record-label callback' => [static fn(CheckboxList $list): CheckboxList => $list->relationship('plants', 'name')->getOptionLabelFromRecordUsing(static fn(Plant $record): string => $record->name), ['Alpha', 'Mid', 'Zeta']],
+        'a scope that orders' => [static fn(CheckboxList $list): CheckboxList => $list->relationship('plants', 'name', modifyQueryUsing: static fn(QueryBuilder $query): QueryBuilder => $query->orderBy('record.name', SortDirection::Descending)), ['Zeta', 'Mid', 'Alpha']],
+    ]);
+
     it('keys the record-built labels and descriptions of a composite-keyed target by its record key, so each description sits under its option', function (string $recordClass, string $field, Closure $targets, Closure $key, Closure $describe): void {
         $entities = $targets();
         $this->seed(...$entities);

@@ -122,7 +122,7 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
 
         $components = [];
 
-        // The file's components are memoised for the whole compile, so each host binds clones:
+        // The file's components are memoized for the whole compile, so each host binds clones:
         // a component caches the key of the first schema it renders in.
         foreach (is_array($value) ? $value : [$value] as $component) {
             if (! $component instanceof Component) {

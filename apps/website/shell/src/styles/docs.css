@@ -1,4 +1,4 @@
-/* What Starlight's variables carry: the colours, the two font stacks, the column width and the heading sizes. */
+/* What Starlight's variables carry: the colors, the two font stacks, the column width and the heading sizes. */
 :root {
   --sl-content-width: 50rem;
   --sl-font: var(--site-font-sans);

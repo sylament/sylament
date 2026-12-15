@@ -60,7 +60,7 @@ class ActionExample implements InteractsWithActions, InteractsWithSchemas
     }
 
     /**
-     * A clone of the file's action, made once per host: the file's own instance is memoised
+     * A clone of the file's action, made once per host: the file's own instance is memoized
      * for the whole compile, and the host binds the action it renders to itself.
      */
     public function getExampleAction(): Action

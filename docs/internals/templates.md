@@ -1,6 +1,6 @@
 # Templates
 
-The reasoning behind `.claude/rules/twig.md` and the two override rules in `.claude/rules/test-template-overrides.md`. Each section answers one question; the rule file holds the imperative.
+The reasoning behind `.claude/rules/twig.md`, `.claude/rules/twig-components.md` and the two override rules in `.claude/rules/test-template-overrides.md`. Each section answers one question; the rule file holds the imperative.
 
 ## Why does `templates/` split into `components/` and `partials/`?
 

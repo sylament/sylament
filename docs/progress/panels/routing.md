@@ -359,7 +359,8 @@ Revisit if a real panel hits it.
 ### The document calls `importmap()` unguarded
 
 `Document/index.html.twig` calls `importmap()` with no `{% guard function importmap %}`, as it guards `csp_nonce()`, because panels requires `symfony/asset-mapper` and `symfony/asset`: the Document calls `importmap()` and `asset()` on every page, and the shell's JS (the sidebar Stimulus controller, live components) has no delivery path outside AssetMapper, since Encore is unsupported ([assets.md](../../internals/assets.md#is-webpack-encore-supported)).
-FrameworkBundle registers `importmap()` and `asset()` for a non-dev requirement, so an application installing panels has both functions with no configuration of its own.
+TwigBundle defines both functions: `asset()` once the container has `assets.packages`, which `symfony/asset`'s `AssetBundle` defines, and `importmap()` once `symfony/asset-mapper` is a non-dev requirement (`ContainerBuilder::willBeAvailable()` in `TwigExtension::load()`) and `AssetMapperBundle` defines `asset_mapper`.
+FrameworkBundle registers both bundles through `#[RequiredBundle]` whenever their classes exist, and both are on by default, so an application installing panels has both functions with no configuration of its own.
 The entries are the panel's ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)), never the Symfony-conventional `app`, so an application's frontend stays off panel pages unless a panel names it.
 
 ### The scripts hooks sit around the importmap in `<head>`

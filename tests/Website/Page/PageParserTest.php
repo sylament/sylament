@@ -130,6 +130,16 @@ it('suggests backticks for a prose generic, which reads as a tag', function (): 
         ->toThrow(CompileError::class, 'forms/x.md:6: <User> must stand alone, with a blank line before and after it; write it in backticks when it is prose');
 });
 
+it('counts the lines of a multi-line code span and inline HTML before a tag', function (string $before): void {
+    $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\n{$before}\nthen <Example name=\"x\" /> here\n");
+
+    expect(fn(): mixed => new PageParser()->parse($this->sourceRoot, 'forms/x.md'))
+        ->toThrow(CompileError::class, 'forms/x.md:9: <Example> must stand alone');
+})->with([
+    'a code span' => ["a `one\ntwo\nthree` b"],
+    'an inline HTML element' => ["a <span\nclass=\"q\"\n>b</span> c"],
+]);
+
 it('refuses a closing tag inside a paragraph', function (): void {
     $this->filesystem->dumpFile($this->sourceRoot . '/forms/x.md', "---\ntitle: X\ndescription: A page.\n---\n\nIntro </Example> text.\n");
 

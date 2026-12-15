@@ -7,6 +7,7 @@ namespace Sylament\Website\Page;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Code;
 use League\CommonMark\Extension\CommonMark\Node\Inline\HtmlInline;
 use League\CommonMark\Extension\FrontMatter\Exception\InvalidFrontMatterException;
 use League\CommonMark\Extension\FrontMatter\FrontMatterExtension;
@@ -111,10 +112,10 @@ final readonly class PageParser
                 }
             } elseif ($node instanceof HtmlInline) {
                 if (preg_match(self::TAG_START, $node->getLiteral(), $match) === 1) {
-                    throw new CompileError($relativeFile, $this->inlineLine($node), "<{$match[1]}> must stand alone, with a blank line before and after it; write it in backticks when it is prose, as in `Collection<User>`");
+                    throw new CompileError($relativeFile, $this->inlineLine($node, $source), "<{$match[1]}> must stand alone, with a blank line before and after it; write it in backticks when it is prose, as in `Collection<User>`");
                 }
 
-                $this->refuseDeclaredTag($node->getLiteral(), $this->inlineLine($node), $relativeFile);
+                $this->refuseDeclaredTag($node->getLiteral(), $this->inlineLine($node, $source), $relativeFile);
             }
         }
 
@@ -177,9 +178,10 @@ final readonly class PageParser
 
     /**
      * An inline node keeps no line of its own: count the line breaks before it in the nearest block that has one
-     * (a table cell has none, so a tag in a table names the table's first line).
+     * (a table cell has none, so a tag in a table names the table's first line). Besides the Newline nodes, an inline
+     * HTML literal keeps its own line breaks and a code span's become spaces, so the span is found again in the source.
      */
-    private function inlineLine(HtmlInline $inline): int
+    private function inlineLine(HtmlInline $inline, string $source): int
     {
         $block = $inline->parent();
 
@@ -189,6 +191,10 @@ final readonly class PageParser
 
         $line = $block?->getStartLine() ?? throw new LogicException('league/commonmark gave an inline HTML tag no block with a start line.');
 
+        $blockEnd = $block->getEndLine() ?? $block->getStartLine();
+        $text = implode("\n", array_slice(preg_split('/\R/', $source) ?: [], $line - 1, $blockEnd - $line + 1));
+        $offset = 0;
+
         foreach ($block->iterator() as $node) {
             if ($node === $inline) {
                 return $line;
@@ -196,6 +202,15 @@ final readonly class PageParser
 
             if ($node instanceof Newline) {
                 $line++;
+            } elseif ($node instanceof HtmlInline) {
+                $line += mb_substr_count($node->getLiteral(), "\n");
+            } elseif ($node instanceof Code) {
+                $pattern = '/' . implode('(?: |\n[ \t]*)', array_map(static fn(string $word): string => preg_quote($word, '/'), explode(' ', $node->getLiteral()))) . '/';
+
+                if (preg_match($pattern, $text, $span, PREG_OFFSET_CAPTURE, $offset) === 1) {
+                    $line += mb_substr_count($span[0][0], "\n");
+                    $offset = $span[0][1] + mb_strlen($span[0][0], '8bit');
+                }
             }
         }
 

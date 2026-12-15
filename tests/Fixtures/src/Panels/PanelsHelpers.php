@@ -29,6 +29,7 @@ use Sylament\Panels\Checks\PackageImportCheck;
 use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Checks\StimulusSetupCheck;
 use Sylament\Panels\Checks\SymfonyUxKeywordCheck;
+use Sylament\Panels\Checks\ThemeAssetCheck;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
@@ -319,7 +320,7 @@ trait PanelsHelpers
      * Every check over a project directory of the test's own, as the bundle wires them, with the installed packages,
      * panels, router and kernel bundles the test hands over; `$panelRegistry` and `$router` default to the kernel's, and
      * `$importMapConfigReader` to a reader of the project's `importmap.php`, which the command under test passes to share its cache;
-     * `$checks` replaces the twelve.
+     * `$checks` replaces the thirteen.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
@@ -362,6 +363,7 @@ trait PanelsHelpers
                 new SpaTurboCheck(),
                 $stimulusSetupCheck ?? new StimulusSetupCheck(),
                 new SymfonyUxKeywordCheck(),
+                new ThemeAssetCheck(),
             ],
             projectDirectory: $projectDirectory,
             bundles: $bundles,

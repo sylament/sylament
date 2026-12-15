@@ -122,6 +122,14 @@ class CheckContext
     }
 
     /**
+     * Whether a logical path resolves to an asset, found as `AssetMapper::getAsset()` finds it, without compiling it.
+     */
+    public function hasAsset(string $logicalPath): bool
+    {
+        return $this->assetMapperRepository->find($logicalPath) !== null;
+    }
+
+    /**
      * The path relative to the project directory, when it lies inside it.
      */
     public function relativePath(string $path): string

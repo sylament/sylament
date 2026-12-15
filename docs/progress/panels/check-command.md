@@ -33,6 +33,7 @@ The command and every class under `Checks\` are `@internal`, while the command's
 | `MakerBundleCheck`: MakerBundle missing from a `dev` kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-the-dev-environment-only) |
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
+| `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
 | Mixed `@tiptap/*` versions in `importmap.php` | no counterpart | blocked | the rich editor's port | [detail](#mixed-tiptap-versions-are-not-checked-until-the-rich-editor-is-ported) |
 
 ## Details
@@ -162,3 +163,12 @@ It applies the compiler passes' own filter: a concrete `Resource` or `Page` that
 It loads each class through the autoloader, so a class file that fails to load is a fatal no `try` catches, and a file whose class does not match its path is skipped.
 A decorator the application declares in configuration rather than by attribute is a false positive.
 It is a warning, since leaving a class out may be deliberate.
+
+### A panel's theme must be a path an asset path holds
+
+`ThemeAssetCheck` reads `getTheme()` of every panel and reports an error for a theme whose path no asset path holds, looked up through `AssetMapperRepository::find()` as `AssetMapper::getAsset()` looks it up, because [`sylament_styles()`](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged) then throws on every page of the panel unless a compiled manifest holds the path.
+A theme not compiled yet is the usual cause, since [`make:sylament-theme`](makers.md#the-theme-source-sits-outside-assetmappers-paths-unless-tailwind-bundle-compiles-it) prints the `theme()` line beside the compile command, and the repair names both that command and `debug:asset-map`.
+A `Theme` with no path is an error too, since `sylament_styles()` throws for it on every page as well.
+A remote theme has no file to look up, and a panel that names no theme keeps Sylament's own sheet, which support's bundle maps whenever the container compiles, so neither is checked.
+The check reads no compiled manifest, so a theme that only `asset-map:compile`'s manifest holds, with no source on an asset path, is reported although its pages render.
+A theme symfonycasts/tailwind-bundle compiles is not checked for its build: its source is the file the path names, and only compiling it would tell, which that bundle refuses with a `RuntimeException` in its strict mode, the default outside the `test` environment, until `tailwind:build` ran, while [no check compiles an asset](#a-check-reads-and-reports-and-changes-nothing).

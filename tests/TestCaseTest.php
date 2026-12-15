@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Forms\Components\TextInput;
+use Sylament\Support\Configuration\ComponentManager;
 
 it('applies a configureUsing() closure within its test', function (): void {
     $this::getContainer();
@@ -22,4 +23,14 @@ it('sees a silenced deprecation a test expects, so a test can pin the one shippe
     $this->expectUserDeprecationMessage('Since sylament/tests 0.1: Probe.');
 
     trigger_deprecation('sylament/tests', '0.1', 'Probe.');
+});
+
+it('holds a static instance a test sets without booting the kernel', function (): void {
+    ComponentManager::setInstance(new ComponentManager());
+
+    expect(ComponentManager::getInstance())->toBeInstanceOf(ComponentManager::class);
+});
+
+it('never carries a static instance into the next test, booted or not', function (): void {
+    expect(fn(): ComponentManager => ComponentManager::getInstance())->toThrow(RuntimeException::class);
 });

@@ -189,7 +189,8 @@ final class RedeclarableProperties
      * @param list<array{class-string, string, bool, string}> $pinned
      *
      * @return list<string> each pinned property that is no longer a protected property of its class or trait with
-     *                      its pinned staticness and type, saying what it found
+     *                      its pinned staticness and type, or that is final (`private(set)` makes a property final),
+     *                      saying what it found
      */
     public static function drift(array $pinned): array
     {
@@ -212,7 +213,9 @@ final class RedeclarableProperties
             );
             $expected = sprintf('protected%s %s', $static ? ' static' : '', $type);
 
-            if ($property->getDeclaringClass()->getName() !== $class) {
+            if ($property->isFinal()) {
+                $drift[] = sprintf('%s::$%s is final, so an application cannot redeclare it.', $class, $name);
+            } elseif ($property->getDeclaringClass()->getName() !== $class) {
                 $drift[] = sprintf('%s::$%s is declared on %s.', $class, $name, $property->getDeclaringClass()->getName());
             } elseif (self::normalised($found) !== self::normalised($expected)) {
                 $drift[] = sprintf('%s::$%s is %s, pinned as %s.', $class, $name, $found, $expected);

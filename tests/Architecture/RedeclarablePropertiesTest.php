@@ -29,6 +29,27 @@ it('finds a pinned property whose type, staticness or declaring class changed', 
     ]);
 });
 
+it('finds a pinned property turned final or private(set), which an application can no longer redeclare', function (): void {
+    $final = new class {
+        final protected string $template = 'a';
+    };
+    $privateSet = new class {
+        protected private(set) string $template = 'a';
+    };
+    $open = new class {
+        protected protected(set) string $template = 'a';
+    };
+
+    expect(RedeclarableProperties::drift([
+        [$final::class, 'template', false, 'string'],
+        [$privateSet::class, 'template', false, 'string'],
+        [$open::class, 'template', false, 'string'],
+    ]))->toBe([
+        $final::class . '::$template is final, so an application cannot redeclare it.',
+        $privateSet::class . '::$template is final, so an application cannot redeclare it.',
+    ]);
+});
+
 it("keeps every redeclarable property's type", function (): void {
     expect(RedeclarableProperties::drift(RedeclarableProperties::PINNED))->toBe([]);
 });

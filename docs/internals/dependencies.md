@@ -96,7 +96,7 @@ It does not see a Twig tag a template needs, a service tag another bundle collec
 | Package | For | Manifests |
 | --- | --- | --- |
 | `twig/twig` | The template engine every bundle renders through. | `actions`, `forms`, `notifications`, `panels`, `schemas`, `support`, `tables` `require` (`^3.27`) |
-| `doctrine/orm` | Doctrine entities as records: the tables `query()` lane and record resolution, record mapping and relation fields in `schemas` and `forms`, the record actions, and panels' resources. | `actions`, `forms`, `panels`, `schemas`, `tables` `require` (`^3.7`); not in the root `composer.json` |
+| `doctrine/orm` | Doctrine entities as records: the tables `query()` lane and record resolution, record mapping and relation fields in `schemas` and `forms`, the record actions, and panels' resources. | `actions`, `forms`, `panels`, `schemas` `require` (`^3.7`), `tables` (`^3.8`, for `OffsetPaginator`'s count); not in the root `composer.json` |
 | `doctrine/dbal` | The database layer under the ORM: the DBAL types `schemas`' `Identity\` binds and converts record keys through, resolved through each connection's type provider, and the parameter types the query sites bind under. | `actions`, `schemas`, `tables` `require` (`^4.6`) |
 | `doctrine/persistence` | The `ManagerRegistry` and `ObjectManager` contracts a record's manager is reached through. | `actions`, `panels`, `schemas`, `tables` `require` (`^3.3.1 \|\| ^4`) |
 | `doctrine/collections` | The collection an association holds: `actions`' replicator builds an `ArrayCollection`, `tables` reads a `Collection` state. | `actions`, `tables` `require` (`^2.2 \|\| ^3.1`) |

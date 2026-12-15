@@ -12,7 +12,7 @@ Sylament requires a Symfony application with:
 
 - PHP 8.5+ with the `intl` extension
 - Symfony 8.2+ with TwigBundle
-- Doctrine ORM 3.7+ with DoctrineBundle
+- Doctrine ORM 3.8+ with DoctrineBundle
 - [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and [StimulusBundle](https://symfony.com/bundles/StimulusBundle), with StimulusBundle's recipe applied
 
 Symfony Flex 2.12+ registers Sylament's bundles in `config/bundles.php`.

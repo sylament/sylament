@@ -45,6 +45,24 @@ it('loads each controller on its own, registering live first and never the file 
         ->and($bootstrap)->toContain('const load = (controllers) => live.then(() => Promise.allSettled(');
 });
 
+it('waits for every lazy controller with one observer that checks only what a mutation added and disconnects when none is left', function (): void {
+    $this->writer->writeAssets($this->out);
+
+    $bootstrap = (string) file_get_contents("{$this->out}/public/sylament/bootstrap.js");
+    preg_match('/const observer = new MutationObserver\(\(records\) => \{.*?\n\s*\}\);/s', $bootstrap, $callback);
+
+    expect(mb_substr_count($bootstrap, 'new MutationObserver('))->toBe(2)
+        ->and($callback)->not->toBe([])
+        ->and($bootstrap)->toContain('Array.from(record.addedNodes)')
+        ->and($callback[0])->toContain('appears(records, selectorOf(identifier))')
+        ->and($callback[0])->not->toContain('document.querySelector')
+        ->and($callback[0])->toContain('waiting.delete(identifier)')
+        ->and($callback[0])->toContain('if (waiting.size === 0) {')
+        ->and($callback[0])->toContain('observer.disconnect()')
+        ->and($bootstrap)->toContain('if (waiting.size > 0) {')
+        ->and($bootstrap)->toContain('attributeFilter: ["data-controller"]');
+});
+
 it('wakes the backend once when the document holds a live root, swallowing a failure', function (): void {
     $this->writer->writeAssets($this->out);
 

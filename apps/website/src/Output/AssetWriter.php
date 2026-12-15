@@ -147,7 +147,7 @@ final class AssetWriter
      * Starts Stimulus, registers UX's `live` controller, then every Sylament controller under the
      * identifier StimulusBundle gives it, except the file upload's, whose preview keeps its native input
      * because the server accepts no upload: each one loads on its own, so a library that fails to load
-     * stops only the controller importing it, and a `lazy` one loads once its element is on the page. A
+     * stops only the controller importing it, and a `lazy` one loads once its element is on the page, found by one observer that checks only the nodes a mutation added and disconnects when none is left waiting. A
      * document holding a live root wakes the backend once, so the first click rarely meets a cold
      * container. Then it follows Starlight's theme, which a frame reads from the page that embeds it, and
      * clears the state a submit printed in a preview at the first write to that preview's model, which a field's
@@ -191,18 +191,32 @@ final class AssetWriter
 
             load(eager);
 
-            for (const controller of lazy) {
-                const selector = `[data-controller~="\${controller[0]}"]`;
+            const selectorOf = (identifier) => '[data-controller~="' + identifier + '"]';
+            const waiting = new Map();
 
-                if (document.querySelector(selector) !== null) {
-                    load([controller]);
-                    continue;
+            for (const [identifier, url] of lazy) {
+                if (document.querySelector(selectorOf(identifier)) !== null) {
+                    load([[identifier, url]]);
+                } else {
+                    waiting.set(identifier, url);
                 }
+            }
 
-                const observer = new MutationObserver(() => {
-                    if (document.querySelector(selector) !== null) {
+            const appears = (records, selector) => records.some((record) => record.type === "attributes"
+                ? record.target.matches(selector)
+                : Array.from(record.addedNodes).some((node) => node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null)));
+
+            if (waiting.size > 0) {
+                const observer = new MutationObserver((records) => {
+                    for (const [identifier, url] of waiting) {
+                        if (appears(records, selectorOf(identifier))) {
+                            waiting.delete(identifier);
+                            load([[identifier, url]]);
+                        }
+                    }
+
+                    if (waiting.size === 0) {
                         observer.disconnect();
-                        load([controller]);
                     }
                 });
 

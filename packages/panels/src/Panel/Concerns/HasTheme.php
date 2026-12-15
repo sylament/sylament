@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Panels\Panel\Concerns;
 
 use Sylament\Panels\Enums\ThemeMode;
+use Sylament\Support\Assets\Css;
 use Sylament\Support\Assets\Theme;
 
 use function Sylament\Support\blank;
@@ -37,7 +38,7 @@ trait HasTheme
 
     public function getDefaultTheme(): Theme
     {
-        return Theme::make('app', '@sylament/support/styles/index.css');
+        return Theme::make('app', Css::DEFAULT_SHEET);
     }
 
     public function defaultThemeMode(ThemeMode $mode): static

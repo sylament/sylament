@@ -188,6 +188,11 @@ tasks:
     cmds:
       - composer test:dependencies -- {{.CLI_ARGS}}
 
+  test:validate:
+    desc: Run composer validate --strict on the root and every package manifest
+    cmds:
+      - composer test:validate
+
   test:lint:
     desc: Run PHP-CS-Fixer as a dry run
     aliases: [cs]

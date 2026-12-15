@@ -97,6 +97,7 @@
         "test": [
             "@test:pest",
             "@test:dependencies",
+            "@test:validate",
             "@docs:check",
             "@docs:test",
             "@test:lint",
@@ -118,6 +119,7 @@
             "pest --parallel --max-processes=8"
         ],
         "test:dependencies": "@php tests/Architecture/Manifests/check-dependencies.php",
+        "test:validate": "for manifest in composer.json packages/*/composer.json; do \"$COMPOSER_BINARY\" validate --strict \"$manifest\" || exit 1; done",
         "test:static": [
             "phpstan analyse",
             "phpstan analyse -c tests/phpstan.neon.dist"

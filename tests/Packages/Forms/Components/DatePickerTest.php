@@ -16,17 +16,24 @@ it('renders a date input with no step and reads its state as Y-m-d', function ()
         ->and($schema->getState())->toBe(['publishedOn' => '2026-08-18']);
 });
 
-it('cuts a bound carrying a time to its date for the min attribute, while the constraint keeps the time', function (): void {
+it('widens a bound carrying a time to its whole day, the day its min or max attribute offers', function (Closure $field, string $attribute, string $inside, string $outside, string $message): void {
     $host = $this->validatingRecordMappingHost();
-    $schema = $host->mapping(DatePicker::make('publishedOn')->minDate(new DateTimeImmutable('2026-01-01 08:00:00')));
-    $host->data = ['publishedOn' => '2026-01-01'];
+    $schema = $host->mapping($field());
+    $host->data = ['publishedOn' => $inside];
 
-    expect($this->renderSchemaComponent(DatePicker::make('publishedOn')->minDate(new DateTimeImmutable('2026-01-01 08:00:00'))))
-        ->toContainElement('input[name="publishedOn"][min="2026-01-01"]')
-        ->and(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
-            expect($exception->getErrors())->toBe(['data.publishedOn' => ['This value must be on or after 2026-01-01 08:00:00.']]);
-        });
-});
+    expect($this->renderSchemaComponent($field()))->toContainElement($attribute)
+        ->and($host->validateSchema($schema))->toBeNull();
+
+    $host->data = ['publishedOn' => $outside];
+
+    expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception) use ($message): void {
+        expect($exception->getErrors())->toBe(['data.publishedOn' => [$message]]);
+    });
+})->with([
+    'minDate' => [fn(): DatePicker => DatePicker::make('publishedOn')->minDate('2026-01-01 08:00:00'), 'input[name="publishedOn"][min="2026-01-01"]', '2026-01-01', '2025-12-31', 'This value must be on or after 2026-01-01 00:00:00.'],
+    'maxDate' => [fn(): DatePicker => DatePicker::make('publishedOn')->maxDate('2026-01-01 08:00:00'), 'input[name="publishedOn"][max="2026-01-01"]', '2026-01-01', '2026-01-02', 'This value must be on or before 2026-01-01 23:59:59.'],
+    'a date object on another day in the default timezone' => [fn(): DatePicker => DatePicker::make('publishedOn')->minDate(new DateTimeImmutable('2026-01-01 23:00:00', new DateTimeZone('America/New_York'))), 'input[name="publishedOn"][min="2026-01-01"]', '2026-01-01', '2025-12-31', 'This value must be on or after 2026-01-01 00:00:00.'],
+]);
 
 it('shows and hands back the same day under any timezone(), because a date has no clock to move', function (string $timezone): void {
     $host = $this->validatingRecordMappingHost();

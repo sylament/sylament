@@ -228,7 +228,7 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
 
     public function getMaxDate(): ?string
     {
-        return $this->formatBoundary($this->evaluate($this->maxDate));
+        return $this->formatBoundary($this->evaluate($this->maxDate), isMaximum: true);
     }
 
     public function getMinDate(): ?string
@@ -363,8 +363,14 @@ class DateTimePicker extends Field implements Contracts\HasAffixes
         return in_array($objectClass, [DateTime::class, DateTimeImmutable::class], true) ? $objectClass : null;
     }
 
-    private function formatBoundary(DateTimeInterface|string|null $date): ?string
+    private function formatBoundary(DateTimeInterface|string|null $date, bool $isMaximum = false): ?string
     {
+        if (! $this->hasTime() && filled($date) && ($date instanceof DateTimeInterface || strtotime($date) !== false)) {
+            $day = $date instanceof DateTimeInterface ? $date : new DateTimeImmutable($date);
+
+            return $day->format('Y-m-d') . ($isMaximum ? ' 23:59:59' : ' 00:00:00');
+        }
+
         return $date instanceof DateTimeInterface ? $date->format('Y-m-d H:i:s') : $date;
     }
 

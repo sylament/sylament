@@ -61,8 +61,8 @@ Submit `2025-12-31`, and the field shows a validation message.
 Inside a `<form>`, such as a panel's, the browser checks the bounds first.
 It stops an invalid submit before it reaches your server.
 
-Your server compares the time of a bound too, also for a `DatePicker`, whose input holds a date alone.
-A `minDate()` of `'2026-01-01 08:00:00'` refuses `2026-01-01`, because that reads as midnight, so give a `DatePicker` a bound without a time.
+A picker without a time reads a bound as its whole day.
+A `DatePicker` whose `minDate()` or `maxDate()` is `'2026-01-01 08:00:00'` accepts `2026-01-01`, in the browser and on your server.
 
 A picker whose bound is not a date PHP can read, such as `'2026-13-45'`, throws a `LogicException` when it renders.
 

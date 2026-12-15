@@ -151,3 +151,13 @@ A helper or arm that is ported but that no committed case exercises stays `in pr
 `sylament/notifications` is a `suggest` of actions, so the tester's notification assertions guard on it, and the guard must run before the class is named. PHP resolves the class of a static call before it evaluates the call's arguments, so a guard inside the argument, as in `TestsNotifications::assertNotified($this->takeSentNotifications(), …)`, never runs without the package: the call fails with a class-not-found `Error` instead of the `LogicException` that names what to install. The tester takes the list into a variable first.
 
 The selector helpers that query a render stay in the suite, in each area's `Selectors.php`. They encode Sylament's markup, so shipping them would freeze that markup as public API, and Filament ships nothing like them. The public testing API asserts state, records and notifications; the one render it reads, in `assertCanSeeTableRecords()`, is the row ids the tables template gives every record.
+
+## Which other vendors' `@internal` API do the tests use?
+
+PHPStan's `featureToggles.internalTag` reports each use of a class or member its vendor marks `@internal`, which can change in a minor release without a deprecation; three test helpers keep one, each for a reason no public route covers:
+
+- **`TemplateBlocks`** (`tests/Architecture/Templates/`) compares a component tag's body against UX's `ComponentNode` and reads `BlockStack::OUTER_BLOCK_FALLBACK_NAME`, because the scan exists to catch the compiled shape `docs/internals/templates.md` describes (an underscore-named block inside a tag body that compiles and does nothing), and that shape is only visible in UX's own node and the fallback name it gives a block; a UX release that renames either turns the scan red, which is the intended signal.
+- **`InteractsWithMakers::makerTester()`** builds MakerBundle's `MakerCommand` over the kernel's file manager (`FileManager` is `@internal` too), because the command is the only thing that runs a maker as `bin/console` does; the class is `@internal` and has no public factory, so a test that wants the command constructs it.
+- **`NotificationsHelpers::startLazySessionRequest()`** calls `AbstractSessionListener::onKernelRequest()`, because a visitor's returning request is the case under test and only the listener installs the lazy session factory the way the kernel does; a hand-built factory would test a session no request has.
+
+The website's one remaining use is recorded in `docs/internals/website.md`.

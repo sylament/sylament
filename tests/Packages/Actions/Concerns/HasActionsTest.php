@@ -835,6 +835,42 @@ describe('a final host without schemas', function (): void {
         expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
             ->and($phpstan->getExitCode())->toBe(0);
     });
+
+    it('analyses clean at level max in the context of a final action host that holds no table either', function (): void {
+        $project = WorkerDirectory::path() . '/storage/phpstan-actions-tableless';
+        $root = dirname(__DIR__, 4);
+        new Filesystem()->mkdir($project);
+        file_put_contents($project . '/FinalTablelessActionHost.php', <<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace SylamentTests\PhpstanActionsTableless;
+
+            use Sylament\Actions\Action;
+            use Sylament\Actions\Concerns\HasActions;
+            use Sylament\Actions\Contracts\InteractsWithActions;
+            use Symfony\UX\LiveComponent\DefaultActionTrait;
+
+            final class FinalTablelessActionHost implements InteractsWithActions
+            {
+                use DefaultActionTrait;
+                use HasActions;
+
+                public function publishAction(): Action
+                {
+                    return Action::make('publish');
+                }
+            }
+            PHP);
+        file_put_contents($project . '/phpstan.neon', "includes:\n    - {$root}/phpstan.neon.dist\n\nparameters:\n    tmpDir: {$project}/cache\n");
+
+        $phpstan = new Process([PHP_BINARY, $root . '/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=2G', '--configuration=' . $project . '/phpstan.neon', $project . '/FinalTablelessActionHost.php', $root . '/packages/actions/src/Concerns/HasActions.php'], $root, timeout: 240);
+        $phpstan->run();
+
+        expect($phpstan->getOutput() . $phpstan->getErrorOutput())->toContain('[OK] No errors')
+            ->and($phpstan->getExitCode())->toBe(0);
+    });
 });
 
 describe('modals', function (): void {

@@ -116,7 +116,7 @@ trait HasActions
             return null;
         }
 
-        if ($this instanceof InteractsWithTable && filled($descriptor['context']['table'] ?? null)) {
+        if ($this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null)) {
             return null;
         }
 
@@ -318,9 +318,7 @@ trait HasActions
 
             throw $exception;
         } finally {
-            if ($this instanceof InteractsWithTable) {
-                $this->flushCachedTableRecords();
-            }
+            $this->getActionsTableHostOrNull()?->flushCachedTableRecords();
         }
 
         if (! $hasFinalizedDatabaseTransaction) {
@@ -659,7 +657,7 @@ trait HasActions
 
             if (filled($descriptor['context']['schemaComponent'] ?? null)) {
                 $resolvedAction = $this->resolveSchemaComponentAction($descriptor, $resolvedActions);
-            } elseif ($this instanceof InteractsWithTable && filled($descriptor['context']['table'] ?? null)) {
+            } elseif ($this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null)) {
                 $resolvedAction = $this->resolveTableAction($descriptor, $resolvedActions);
             } else {
                 $resolvedAction = $this->resolveAction($descriptor, $resolvedActions);
@@ -907,9 +905,7 @@ trait HasActions
      */
     protected function resolveTableAction(array $descriptor, array $parentActions): ?Action
     {
-        if (! $this instanceof InteractsWithTable) {
-            throw new LogicException('An action context supplied a table flag but ' . static::class . ' is not a table host — implement ' . InteractsWithTable::class . '.');
-        }
+        $host = $this->getActionsTableHost();
 
         if ($parentActions !== []) {
             $parentAction = array_last($parentActions);
@@ -921,10 +917,10 @@ trait HasActions
         $resolvedAction = null;
 
         if ($descriptor['context']['bulk'] ?? false) {
-            $resolvedAction = $this->getTable()->getBulkAction($descriptor['name']);
+            $resolvedAction = $host->getTable()->getBulkAction($descriptor['name']);
         }
 
-        $resolvedAction ??= $this->getTable()->getAction($descriptor['name'])
+        $resolvedAction ??= $host->getTable()->getAction($descriptor['name'])
             ?? throw new ActionNotResolvableException("Action [{$descriptor['name']}] not found on table.");
 
         $recordKey = $descriptor['context']['recordKey'] ?? null;
@@ -934,7 +930,7 @@ trait HasActions
                 throw new ActionNotResolvableException('The record key must be a string or an integer.');
             }
 
-            $record = $this->getTableRecord((string) $recordKey);
+            $record = $host->getTableRecord((string) $recordKey);
 
             if ($record === null) {
                 throw new ActionNotResolvableException(sprintf('Record [%s] no longer exists.', (string) $recordKey));
@@ -943,7 +939,7 @@ trait HasActions
             $resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record);
         }
 
-        if (! filled($recordKey) && in_array($resolvedAction, $this->getTable()->getFlatRecordActions(), true)) {
+        if (! filled($recordKey) && in_array($resolvedAction, $host->getTable()->getFlatRecordActions(), true)) {
             throw new ActionNotResolvableException(sprintf('Action [%s] is a record action of the table; name its record.', $descriptor['name']));
         }
 
@@ -986,5 +982,19 @@ trait HasActions
     private function getActionsSchemaHostOrNull(): ?InteractsWithSchemas
     {
         return $this instanceof InteractsWithSchemas ? $this : null;
+    }
+
+    private function getActionsTableHost(): InteractsWithTable
+    {
+        if (! $this instanceof InteractsWithTable) {
+            throw new LogicException('An action context supplied a table flag but ' . static::class . ' is not a table host — implement ' . InteractsWithTable::class . '.');
+        }
+
+        return $this;
+    }
+
+    private function getActionsTableHostOrNull(): ?InteractsWithTable
+    {
+        return $this instanceof InteractsWithTable ? $this : null;
     }
 }

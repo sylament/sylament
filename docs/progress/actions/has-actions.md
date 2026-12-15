@@ -232,7 +232,7 @@ A nested action carries no record of its own from this seam — it inherits its 
 This is what lets a plain host page (no table, no schema) mount a record-bound confirm action.
 
 The table branch supplies its own record exactly as Filament does — [`resolveTableAction()`](#a-client-supplied-record-key-is-type-checked-before-the-lookup) binds it at **resolve** time, before the action is ever called — so the seam stays out of that path: `getMountedActionRecord()` returns `null` for a frame a table host resolved, the same `null` that already means "leave the action's record standing" for a nested frame.
-That gate carries the same `instanceof InteractsWithTable` guard the dispatch does, so a plain host handed a stray `table` context still goes through `resolveRecordUsing()`, and a table host that registers a callback anyway keeps it for the frames the table branch does not claim.
+That gate asks the same `getActionsTableHostOrNull()` guard the dispatch does, so a plain host handed a stray `table` context still goes through `resolveRecordUsing()`, and a table host that registers a callback anyway keeps it for the frames the table branch does not claim.
 The schema-component branch is gated out the same way, and for the same reason: an action owned by a component gets its record off the component chain.
 The seam is therefore the resolution of exactly one kind of frame — a root frame the host itself owns.
 
@@ -265,7 +265,7 @@ The resolver is `protected` rather than a closure-only seam, so a host that alre
 
 `HasTable::getTableRecords()` memoises into `$cachedTableRecords`, which outlives a run on the same host object.
 Without a flush, a modal create would render its new row only when nothing had populated that cache before the write; a header action reading `getAllTableRecordsCount()` first would hide it.
-So `callMountedAction()` calls [`flushCachedTableRecords()`](../tables/has-table.md) on any `InteractsWithTable` host, through the same guarded soft `instanceof` the [table branch](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) uses.
+So `callMountedAction()` calls [`flushCachedTableRecords()`](../tables/has-table.md) on any `InteractsWithTable` host, through the same `getActionsTableHostOrNull()` guard the [table branch](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) uses.
 
 It runs in a **`finally`** around the whole run, so it is unconditional: success, an explicit `failure()`, a `Halt` out of a create-another, a `Cancel`, and a rethrown `ValidationException` all reach it.
 Success-only would be the tempting gate and it is wrong — an action that halted or failed after its write has still written, and the stale cache would then be exactly what the user sees.
@@ -472,9 +472,12 @@ It returns only if a second, non-mounting caller ever appears.
 
 ### The table branch reaches tables through a guarded soft reference
 
-[`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php) imports tables' [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php) and dispatches on `$this instanceof InteractsWithTable && filled($descriptor['context']['table'] ?? null)`, yet `sylament/actions` does **not** require `sylament/tables` — it only suggests it.
+[`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php) imports tables' [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php) and dispatches on `$this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null)`, yet `sylament/actions` does **not** require `sylament/tables` — it only suggests it.
 The guard is Filament's own (`$this instanceof HasTable`, with `filament/actions` requiring `filament/tables` nowhere either); the `suggest` entry is ours, since Filament declares the optional link nowhere at all.
-Two things make the soft reference safe: the interface is only ever named in an `instanceof` and a `::class` constant, neither of which loads the class — an `instanceof` against a missing interface is `false`, not an error — and the host check comes **first** in the `elseif`, so a host without the contract falls through to generic resolution even when a client hands it a `table` context.
+Two things make the soft reference safe: the interface is only ever named in an `instanceof`, a `::class` constant and a return type, none of which loads the class — an `instanceof` against a missing interface is `false`, not an error, and PHP checks a return type without autoloading — and the host check comes **first** in the `elseif`, so a host without the contract falls through to generic resolution even when a client hands it a `table` context.
+
+Every site of [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) that touches the table reaches the host through a private pair that returns it typed as `InteractsWithTable`, `getActionsTableHost()`, which throws the [`LogicException`](#a-table-context-on-a-non-table-host-is-a-wiring-bug-not-a-miss), and `getActionsTableHostOrNull()`, which answers null, and calls the table methods on that value, never on `$this` after an inline `$this instanceof InteractsWithTable`.
+On a final host that lacks the contract an inline `instanceof` is a constant and PHPStan reads the rest of the method as `mixed`, as with [the schema guard](#a-schema-bearing-action-on-a-host-without-schemas-throws), so the pair is what lets a final host that holds no table analyse clean at level max.
 
 It is an instance of a pattern [`docs/internals/dependencies.md`](../../internals/dependencies.md#the-guarded-optionals-and-their-pins) names explicitly, and its cost is that composer checks nothing: rename or move the contract and the branch dead-ends in silence.
 That is what the table-host cases are for: a row action mounting through the table and binding the row's record fails loudly the moment the guard stops matching, and a table context on a host that is not a table pins the fall-through to generic resolution.
@@ -484,7 +487,7 @@ The same file's `src`-mirror position is deliberately relaxed for the same reaso
 
 Filament's `resolveTableAction()` opens by throwing `ActionNotResolvableException` when the host is not a `HasTable` — the same swallowable exception its mount pipeline catches, so the frame silently unmounts.
 The port throws a `LogicException` naming the contract to implement instead, matching what [`resolveSchemaComponentAction()`](#schema-context-resolution-returns-null-instead-of-throwing) already does for a host missing `InteractsWithSchemas`.
-The case is unreachable through the dispatch — `resolveActions()` only takes the branch for a host that *is* an `InteractsWithTable` — so the throw guards a direct call, and the re-check doubles as the narrowing PHPStan needs for the `getTable()` / `getTableRecord()` calls that follow.
+The case is unreachable through the dispatch — `resolveActions()` only takes the branch for a host that *is* an `InteractsWithTable` — so the throw guards a direct call, and `getActionsTableHost()`, which throws it, returns the host typed for the `getTable()` / `getTableRecord()` calls that follow.
 
 ### A record action resolved without a record key mounts nothing
 
@@ -501,7 +504,7 @@ Here [`getMountedActionSchema()`](../../../packages/actions/src/Concerns/HasActi
 
 Every site of [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) that touches schemas reaches the host through the private `getActionsSchemaHostOrNull()`, which answers `$this` typed as `InteractsWithSchemas` or null, and calls the schema methods on that value, never on `$this` after an inline `$this instanceof InteractsWithSchemas`.
 PHPStan analyses a trait in the context of every class that uses it, and on a final host that lacks the contract the inline test is a constant, so it reads the rest of the method as `mixed` and reports every call after it.
-The guards on `InteractsWithTable` keep their inline form, so a final host that lacks that contract still reports them.
+The sites that touch the table reach their host through a pair of the same shape ([diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference)).
 
 ### The deprecated `mountedActionHasForm()` and `getMountedActionForm()` aliases are not ported
 

@@ -1,0 +1,14 @@
+---
+paths:
+  - "/tests/Fixtures/config/**"
+  - "/tests/Fixtures/src/Kernel.php"
+description: How the fixture kernel is configured, in one file per extension, with its route order, environments and logger.
+---
+# Fixture kernel rules
+
+- **Configure through files, one per extension:** `config/packages/<extension>.php`, `config/packages/<env>/*.php`, `config/services.php` and `config/routes/*.php`, the layout `MicroKernelTrait` imports; an area's own extension settings go in `config/packages/<area>.php`, and shared defaults stay in `<extension>.php`; the `Kernel` keeps only the bundle list, the project directory (`getProjectDir()`), the writable paths, the kernel parameters it adjusts (`getKernelParameters()`), the component-list and manager-injection passes, the compile-only read (`getCompiledContainer()`) and the route order.
+- **Keep the route order:** `routes/live_component.php` (live routes under `/_components`), then the panel route loader, then every other `routes/*.php`; the kernel imports them in that order, not by name.
+- **Register every bundle in every environment.** An environment exists only for a configuration value that would change what other tests observe, is named after what it varies, and keeps its files in `config/packages/<env>/`; it never changes the bundle list, and a fixture service it alone registers is `#[Exclude]`d and `set()` in its `services.php`, or takes `#[When(env:)]` or `#[AsAlias(when:)]`, since the shared glob registers every fixture everywhere.
+- **Leave the `logger` service as `config/services.php` sets it,** a `Logger` at `emergency`: FrameworkBundle's fallback prints every error a request logs to stderr, and the tester logs each exception it rethrows, so any other level or a file is noise nothing reads.
+
+Background: `docs/internals/test-infrastructure.md`.

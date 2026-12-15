@@ -1,0 +1,5 @@
+rules:
+  # `uses: $/...` is GitHub's July 2026 self-repository syntax; ci.md keeps `./.github/actions/<name>`,
+  # which Dependabot's `/.github/actions/*` directory and the CI scans know, until `$/` is proven on a real run.
+  self-repository:
+    disable: true

@@ -46,6 +46,7 @@
         <deprecationTrigger>
             <method>Doctrine\Deprecations\Deprecation::trigger</method>
             <method>Doctrine\Deprecations\Deprecation::triggerIfCalledFromOutside</method>
+            <function>trigger_deprecation</function>
         </deprecationTrigger>
         <deprecationFilters>
             <deprecationFilter className="Sylament\Tests\Infrastructure\PHPUnit\OwnDeprecationFilter"/>

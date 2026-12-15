@@ -215,6 +215,19 @@ describe('the query lane', function (): void {
         'a closure answering it' => [['modeByClosure']],
     ]);
 
+    it('refuses a declared page size below one by naming it, on a page past the first too, before Doctrine can refuse the window it makes', function (int $option, int $page): void {
+        $this->seed(new LarderJar('Jar 01'));
+
+        expect(fn(): mixed => $this->createLiveComponent(PagedLarderJarTable::class, ['options' => [$option], 'tablePage' => $page])->render())
+            ->toThrow(static function (RuntimeError $error) use ($option): void {
+                expect($error->getPrevious())->toBeInstanceOf(InvalidArgumentException::class)
+                    ->and($error->getPrevious()?->getMessage())->toBe(sprintf('The records per page must be a positive integer or [all], got %d.', $option));
+            });
+    })->with([
+        'a size of zero' => [0, 1],
+        'a negative size, whose offset past the first page falls below zero' => [-5, 2],
+    ]);
+
     it('pages a root keyed by more than one field or by an association over its collection whole and in its order, reading its identifiers before its records, beside the count', function (string $root, string $collection, array $records, array $rows, ?int $statements): void {
         $this->seed(...$records);
 

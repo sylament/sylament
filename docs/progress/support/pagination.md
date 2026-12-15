@@ -124,7 +124,7 @@ Five texts keep the port's English under Filament's key, because each names what
 What a pagination package sells is its **adapters**: Pagerfanta's value is `DoctrineORMAdapter`, `DoctrineDbalAdapter`, `ElasticaAdapter` and friends, each of which knows how to count a source and fetch one slice of it.
 Sylament needs none of them, because in both of its lanes the slicing already has an owner.
 On the **closure lane** the userland `records()` closure slices: it is handed `page` and `recordsPerPage` and returns what it fetched, and an adapter would sit between the closure and its own data doing nothing.
-On the **Doctrine `query()` lane** the slicing is `setFirstResult()`/`setMaxResults()` plus a count query, which the lane owns anyway to apply filters, sorts and searches to the same builder, and it is built that way, over Doctrine's own `Tools\Pagination\Paginator` rather than an adapter.
+On the **Doctrine `query()` lane** the slicing is a Doctrine `Window` plus a count query, which the lane owns anyway to apply filters, sorts and searches to the same builder, and it is built that way, over Doctrine's own `Tools\Pagination\OffsetPaginator` rather than an adapter.
 Strip the adapters and what is left of Pagerfanta is arithmetic over four integers, which is what this class is: no dependency, and no `Countable`/`IteratorAggregate` mismatch with the record shapes the toolkit already carries.
 
 That is the [named, checkable gap](../../internals/principles.md#we-can-do-it-better-means-wrap) the principle asks for: *the package's value is its adapters, and neither lane can use one.*

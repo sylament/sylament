@@ -253,7 +253,7 @@ Only what is left pays, and it pays once — the boundary map that calls it is [
 
 The look-ahead hydrates the **record** at `page × perPage` and compares `getStringKey()` on both sides.
 A scalar key probe was considered and not built: the key may be a `getKeyFromRecordUsing()` closure's answer, and that closure needs a record.
-A window of one is a window over *rows*, and a to-many fetch join makes rows and records different things, so the window is taken the way a whole page is: through the one private method on `CanPaginateRecords` that `paginateTableQuery()` reads its own page with, on a **clone**, because that read windows the builder it is handed.
+A window of one is a window over *rows*, and a to-many fetch join makes rows and records different things, so the window is taken the way a whole page is: through the one private method on `CanPaginateRecords` that `paginateTableQuery()` reads its own page with.
 Which of the two routes it takes — Doctrine's own paginator, or [the two-step read tables runs itself](host-can-paginate-records.md#a-keyed-root-that-joins-a-collection-pages-in-two-statements-because-doctrines-walkers-key-by-one-column) — is that method's decision and not this one's, which is the point of writing it once.
 
 Its exactness inherits the sort's: with the identifier tiebreaker on, "the record at offset N" is deterministic and agrees with the page it looks past.

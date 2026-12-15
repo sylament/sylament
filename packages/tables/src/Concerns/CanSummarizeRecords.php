@@ -224,8 +224,7 @@ trait CanSummarizeRecords
      * so a page that claims a successor can still be followed by nothing.
      *
      * The window is taken the same way a whole page is — `paginateTableQuery()`'s
-     * own read, over a page of one — on a clone, because that read windows the
-     * builder it is handed.
+     * own read, over a page of one.
      *
      * @return object|array<string, mixed>|null
      */

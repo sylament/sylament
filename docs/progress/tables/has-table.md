@@ -92,7 +92,7 @@ That is support's rule ([component.md](../support/component.md#closure-resolutio
 On the records lane the carrier is whatever the closure returned, so a table is paginated for rendering exactly when its closure returns one, whatever `Table::isPaginated()` says: `isPaginated()` governs the inputs (whether `recordsPerPage` is injected), and the footer renders off the output.
 A closure that returns a plain array on a paginated table therefore renders with no footer, correctly, since there are no counts to render.
 
-On the query lane the two answers agree, because [`paginateTableQuery()`](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-tools-paginator-and-only-a-collection-join-switches-it-to-identifiers-first) builds a carrier exactly when `isPaginated()` is true, so one footer condition serves both lanes.
+On the query lane the two answers agree, because [`paginateTableQuery()`](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-offsetpaginator-and-only-a-collection-join-switches-it-to-identifiers-first) builds a carrier exactly when `isPaginated()` is true, so one footer condition serves both lanes.
 Both methods read the same `$cachedTableRecords`, so asking for the paginator before the row loop fetches nothing twice.
 
 ### A host trait is analysed only through a class that composes it
@@ -317,7 +317,7 @@ Filament resolves with `$query->find($key)`, and Eloquent's `find()` is `whereKe
 `resolveQueryTableRecord()` ends at `getOneOrNullResult()` with no `setMaxResults(1)`, which reads as a missing line and is not.
 
 The limit is free in Eloquent because a `with()` eager load is a second query matched onto the parents afterwards.
-Doctrine's fetch join selects the relation in the same query, so a limit truncates it: the root comes back holding one element in a collection that reports itself complete, the row-multiplication trap [the Tools paginator](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-tools-paginator-and-only-a-collection-join-switches-it-to-identifiers-first) exists to survive on the page query, here corrupting a single resolved record silently.
+Doctrine's fetch join selects the relation in the same query, so a limit truncates it: the root comes back holding one element in a collection that reports itself complete, the row-multiplication trap [`OffsetPaginator`](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-offsetpaginator-and-only-a-collection-join-switches-it-to-identifiers-first) exists to survive on the page query, here corrupting a single resolved record silently.
 
 It buys nothing in exchange.
 The identifier predicate admits at most one root, and object hydration returns one entity per identity however many rows the join produced, so `getOneOrNullResult()` cannot throw from row multiplication; a query that does return two roots raises Doctrine's `NonUniqueResultException` rather than answering with the first.
@@ -330,9 +330,9 @@ Filament's `getAllTableRecordsCount()` is two lines: a `LengthAwarePaginator` in
 Sylament's has four arms, the two extra being a lane that is not a query and a carrier whose total is legitimately unknown.
 
 On the query lane a cached carrier with a known total answers from itself, with no second `COUNT` for a number already paid for; a rendered unpaginated table caches a plain array, which carries no total, so it pays the count like a cold one.
-Otherwise the answer is a `COUNT` over [`getFilteredTableQuery()`](#filtertablequery-applies-the-filters-then-the-search) through Doctrine's `Tools\Pagination\Paginator`, constructed with the same `fetchJoinCollection` [join heuristic](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-tools-paginator-and-only-a-collection-join-switches-it-to-identifiers-first) `paginateTableQuery()` uses.
-That flag is inert on this call in the installed ORM: `Paginator::count()` never reads it, its count query counting distinct roots through `CountWalker::HINT_DISTINCT` either way, and only `getIterator()` branches on it; it is passed so one heuristic lives in one place.
-A composite root, two or more identifier fields, whose query carries its own output walker is [refused by name](host-can-paginate-records.md#an-output-walker-of-the-querys-own-is-refused-by-name-only-where-doctrines-fallback-cannot-serve-a-keyed-root) in front of the count, because `Paginator::count()` falls back to `CountWalker` there and that walker resolves the root through one identifier column; a single derived identity is a path `CountWalker` resolves, and counts.
+Otherwise the answer is a `COUNT` over [`getFilteredTableQuery()`](#filtertablequery-applies-the-filters-then-the-search) through Doctrine's `Tools\Pagination\OffsetPaginator`, constructed with the same `fetchJoinCollection` [join heuristic](host-can-paginate-records.md#a-paginated-query-lane-table-pages-through-doctrines-offsetpaginator-and-only-a-collection-join-switches-it-to-identifiers-first) `paginateTableQuery()` uses.
+That flag is inert on this call in the installed ORM: `OffsetPaginator::getTotalCount()` never reads it, its count query counting distinct roots through `CountWalker::HINT_DISTINCT` either way, and only `paginate()` branches on it; it is passed so one heuristic lives in one place.
+A composite root, two or more identifier fields, whose query carries its own output walker is [refused by name](host-can-paginate-records.md#an-output-walker-of-the-querys-own-is-refused-by-name-only-where-doctrines-fallback-cannot-serve-a-keyed-root) in front of the count, because `getTotalCount()` falls back to `CountWalker` there and that walker resolves the root through one identifier column; a single derived identity is a path `CountWalker` resolves, and counts.
 Filters and search are applied and pagination is not, which is what all records means: the number a footer's of N renders under a filtered page.
 
 The records lane has no query to count, so a plain array counts itself and a carrier answers with its total.

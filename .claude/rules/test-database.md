@@ -15,6 +15,5 @@ description: The root suite's database, entities and Doctrine fixtures, statemen
 - **Register an area's DBAL type or filter in its `config/packages/<area>.php`** (`dbal.types`, its manager's `filters`) and put the class, with an entity listener and any value they convert, in the area's `Doctrine/`: the area owns both, while `doctrine.php` is shared and Doctrine, not the container, builds each.
 - **A fixture column whose custom type extends `StringType`, and a string identifier a join column references, declares `length:`,** because MySQL refuses a `VARCHAR` without one and a join column takes the referenced column's length.
 - **Count statements through DoctrineBundle's profiling** (`profiling: true`, read by `statementsRun()`), never a recorder of the suite's own, and keep `TestDatabaseMiddleware` and `EnableForeignKeys` (innermost, SQLite only) above its priority 10: DoctrineBundle wraps the driver from the highest priority out, so this keeps every `PRAGMA` out of the count, while the preparation runs on connections of its own.
-- **A test that adds a trigger or helper table on a server** registers its removal with `ServerDatabase::cleanUpBeforeNextWipe()`, as `FailingWrite` does; a wipe empties tables and drops nothing.
 
 Background: `docs/internals/test-infrastructure.md`.

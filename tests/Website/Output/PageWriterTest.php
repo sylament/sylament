@@ -210,6 +210,13 @@ it('refuses a hand-written aside naming its line', function (): void {
         ->toThrow(CompileError::class, 'forms/x.md:8: write a callout as a GitHub alert (> [!NOTE]), never as :::');
 });
 
+it('refuses a marker that is no GitHub alert naming its line', function (): void {
+    $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\nIntro.\n\n> [!INFO]\n> Hello.\n");
+
+    expect(fn() => $this->writer->write($page, [], $this->out))
+        ->toThrow(CompileError::class, 'forms/x.md:8: [!INFO] is no GitHub alert type');
+});
+
 it('lets a ::: line stand inside a code fence', function (): void {
     $page = ($this->page)('forms/x', "---\ntitle: X\ndescription: A page.\n---\n\n```md\n:::note\n:::\n```\n");
 

@@ -54,11 +54,15 @@ final readonly class PageWriter
         $idsOnPage = [];
         $hasLiveRoot = false;
 
-        foreach (explode("\n", self::maskCode($page->markdown)) as $index => $line) {
+        $masked = self::maskCode($page->markdown);
+
+        foreach (explode("\n", $masked) as $index => $line) {
             if (str_starts_with($line, ':::')) {
                 throw new CompileError($page->path . '.md', $page->bodyLine + $index, 'write a callout as a GitHub alert (> [!NOTE]), never as :::');
             }
         }
+
+        $this->alertConverter->refuse($masked, $page->path . '.md', $page->bodyLine);
 
         $markdown = self::replaceTags($page, self::rewriteLinks($page, fn(string $href, int $line): string => $this->siteUrl($page, $href, $line)), function (Tag $tag, int $number) use ($page, $examplesByLine, &$idsOnPage, &$hasLiveRoot): string {
             $example = $examplesByLine[$tag->line] ?? throw new LogicException(sprintf('Nothing was rendered for the <%s> tag at %s.md:%d.', $tag->name, $page->path, $tag->line));

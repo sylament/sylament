@@ -63,7 +63,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | `BelongsToCluster` — `$cluster` / `getCluster()` and the cluster arms of the route base name, sub-navigation position and navigation | [`BelongsToCluster.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToCluster.php) | blocked | a `Cluster` page class | — |
 | [`Resources\ResourceRegistry`](../../../packages/panels/src/Resources/ResourceRegistry.php) | — | done | — | [diverges](#resource-is-a-service-not-a-static-class-string-registry) |
 | [`Resources\Pages\PageRegistration`](../../../packages/panels/src/Resources/Pages/PageRegistration.php) | [`PageRegistration.php`](../../../vendor/filament/filament/src/Resources/Pages/PageRegistration.php) | done | — | [resource-pages.md](resource-pages.md#route-returns-a-registration-rather-than-registering-a-route) |
-| [`DependencyInjection\Compiler\ResourcePass`](../../../packages/panels/src/DependencyInjection/Compiler/ResourcePass.php) | — | done | — | [diverges](#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) · [semantics](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) |
+| [`DependencyInjection\Compiler\ResourcePass`](../../../packages/panels/src/DependencyInjection/Compiler/ResourcePass.php) | — | done | — | [diverges](#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem) · [semantics](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#a-resource-decorator-keeps-the-resources-slug-unless-it-declares-one) |
 
 ## Details
 
@@ -119,6 +119,14 @@ Nothing visible changes for an application with one manager.
 A resource's navigation getters are instance methods, as the rest of `Resource` is, but its setters are Filament's statics (`ArticleResource::navigationGroup(MyGroup::Content)`), each assigning the `static::$…` property its getter reads, so a setter called once per boot from a `ConfiguresDefaults` service reaches the resource the registry builds.
 As on a page ([page.md](page.md#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static)), PHP resolves `static::$…` to the nearest class declaring the property: a setter on a resource that redeclares the static changes that resource alone, `Resource::navigationIcon()` and its siblings are the base-wide call, and one on a resource that does not redeclare the static throws a `LogicException` naming the static to declare.
 A getter the resource overrides wins over the static its setter writes.
+
+### A resource decorator keeps the resource's slug unless it declares one
+
+An application replaces a resource everywhere by decorating its service id, `#[AsDecorator(decorates: PostResource::class)]` on a subclass, and the registry then answers the decorator for the original's class, so the route loader, `getUrl()` and the `sy-pa-resource-<slug>` page class all read the slug off the decorator.
+The slug derives from the class name unless `$slug` is declared, so a decorator that declares none would move every route, route name and URL of the resource to a slug of its own name, silently, since every reader agrees on it.
+`ResourcePass` refuses such a decorator while the container compiles, naming the slug to declare: it reads `getSlug()` off an instance of the decorator and of the original built without their constructors, because the slug is an instance method no compiler pass otherwise reaches, and refuses only when the two differ while the decorator's `$slug` is blank and neither class overrides `getSlug()`, since an override may read a service such an instance lacks.
+A decorator that declares a `$slug` or overrides `getSlug()` moves the resource on purpose, and keeps the slug it names; one that extends `Resource` rather than the original is checked like a subclass, since the registry answers it all the same.
+A [page decorator](page.md#a-decorated-page-swaps-the-behaviour-and-keeps-the-originals-name-route-and-props) is refused for any slug that differs, because the panel routes a page by the class `pages()` names, so a page decorator's own slug would name a route that does not exist.
 
 ## Divergences
 

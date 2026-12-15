@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\Archive\ShelfResource;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\BaseResource;
@@ -43,6 +44,29 @@ it('leaves a container with no registry as it found it', function (): void {
 
 it('resolves a resource no panel lists', function (): void {
     expect($this::getContainer()->get(ResourceRegistry::class)->has(BareResource::class))->toBeTrue();
+});
+
+it('refuses a decorator of a resource whose slug derives from its own class, and takes one that declares a slug', function (): void {
+    $derived = new class extends BareResource {};
+    $unrelated = new class extends Resource {};
+    $kept = new class extends BareResource {
+        protected static ?string $slug = 'bares';
+    };
+    $moved = new class extends BareResource {
+        protected static ?string $slug = 'shelves';
+    };
+    $container = static function (string $decorator): ContainerBuilder {
+        $container = new ContainerBuilder();
+        $container->register(BareResource::class, BareResource::class)->addTag('sylament.panels.resource');
+        $container->register('decorator', $decorator)->setDecoratedService(BareResource::class);
+
+        return $container;
+    };
+
+    expect(fn() => new ResourcePass()->process($container($derived::class)))->toThrow(LogicException::class, sprintf('while the resource "%s" it decorates has the slug "bares", so decorating it would move every route, route name and URL of the resource. Declare protected static ?string $slug = \'bares\'; on "%s"', BareResource::class, $derived::class))
+        ->and(fn() => new ResourcePass()->process($container($unrelated::class)))->toThrow(LogicException::class, sprintf('Declare protected static ?string $slug = \'bares\'; on "%s"', $unrelated::class))
+        ->and(new ResourcePass()->process($container($kept::class)))->toBeNull()
+        ->and(new ResourcePass()->process($container($moved::class)))->toBeNull();
 });
 
 it('hands the discoverable resources to the panels as a sorted list of class names, leaving out an abstract class, an opted-out resource and a class that is no resource', function (): void {

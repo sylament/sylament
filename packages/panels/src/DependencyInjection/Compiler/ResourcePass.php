@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\DependencyInjection\Compiler;
 
+use LogicException;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
@@ -14,6 +17,8 @@ use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
+use function Sylament\Support\blank;
+
 /**
  * @internal
  */
@@ -22,6 +27,7 @@ final class ResourcePass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $resources = [];
+        $decorated = [];
         $discoverable = [];
 
         foreach (array_keys($container->findTaggedServiceIds(SylamentPanelsBundle::RESOURCE_TAG)) as $id) {
@@ -38,11 +44,14 @@ final class ResourcePass implements CompilerPassInterface
             }
 
             $resources[$class] = new Reference($id);
+            $decorated[$id] = $class;
 
             if (! new ReflectionClass($class)->isAbstract() && $class::isDiscovered()) {
                 $discoverable[] = $class;
             }
         }
+
+        $this->refuseDerivedDecoratorSlugs($container, $decorated);
 
         if ($container->hasDefinition(DiscoverableComponents::class)) {
             sort($discoverable, SORT_STRING);
@@ -54,6 +63,46 @@ final class ResourcePass implements CompilerPassInterface
         if ($container->hasDefinition(ResourceRegistry::class)) {
             $container->findDefinition(ResourceRegistry::class)
                 ->setArgument('$resources', ServiceLocatorTagPass::register($container, $resources));
+        }
+    }
+
+    /**
+     * @param array<string, class-string<Resource>> $resources the collected resources' classes, by service id
+     */
+    private function refuseDerivedDecoratorSlugs(ContainerBuilder $container, array $resources): void
+    {
+        foreach ($container->getDefinitions() as $id => $definition) {
+            $inner = $definition->getDecoratedService()[0] ?? null;
+
+            if (! is_string($inner) || ! isset($resources[$inner])) {
+                continue;
+            }
+
+            $original = $resources[$inner];
+            $decorator = $definition->getClass() ?? $id;
+
+            if (! is_subclass_of($decorator, Resource::class) || new ReflectionClass($decorator)->isAbstract() || new ReflectionClass($original)->isAbstract()) {
+                continue;
+            }
+
+            if (! blank(new ReflectionProperty($decorator, 'slug')->getValue()) || (new ReflectionMethod($decorator, 'getSlug')->class !== Resource::class) || (new ReflectionMethod($original, 'getSlug')->class !== Resource::class)) {
+                continue;
+            }
+
+            $slug = new ReflectionClass($decorator)->newInstanceWithoutConstructor()->getSlug();
+            $originalSlug = new ReflectionClass($original)->newInstanceWithoutConstructor()->getSlug();
+
+            if ($slug === $originalSlug) {
+                continue;
+            }
+
+            throw new LogicException(sprintf(
+                'Resource decorator "%1$s" derives the slug "%2$s" from its own class name, while the resource "%3$s" it decorates has the slug "%4$s", so decorating it would move every route, route name and URL of the resource. Declare protected static ?string $slug = \'%4$s\'; on "%1$s", or another slug to move them on purpose.',
+                $decorator,
+                $slug,
+                $original,
+                $originalSlug,
+            ));
         }
     }
 }

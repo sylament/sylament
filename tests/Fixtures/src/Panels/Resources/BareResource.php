@@ -7,6 +7,6 @@ namespace Sylament\Tests\Fixtures\Panels\Resources;
 use Sylament\Panels\Resources\Resource;
 
 /**
- * A registered resource that declares nothing, not even its record class, and that no panel lists.
+ * A registered resource that declares nothing, not even its record class, that no panel lists, and that a case may extend.
  */
-final class BareResource extends Resource {}
+class BareResource extends Resource {}

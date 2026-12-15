@@ -35,6 +35,8 @@ Logic and validation stay in one place, there is no frontend to build, and a new
   <tr><td><a href="https://github.com/sylament/widgets"><code>sylament/widgets</code></a></td><td>Coming soon</td></tr>
 </table>
 
+<p>Each package repository is a read-only split: open issues and pull requests in the monorepo, <a href="https://github.com/sylament/sylament"><code>sylament/sylament</code></a>.</p>
+
 <p align="center">
   <a href="https://sylament.com/docs/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-sylament.com-8e42a5?style=for-the-badge"></a>
   <img alt="Demo: coming soon" src="https://img.shields.io/badge/Demo-coming%20soon-lightgrey?style=for-the-badge">

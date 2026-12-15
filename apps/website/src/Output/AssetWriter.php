@@ -31,6 +31,8 @@ final class AssetWriter
     /**
      * Never registered: the server refuses uploads, so these previews keep their native input.
      */
+    private const array FRAME_THEME = ['tag' => 'script', 'attrs' => [], 'content' => '{ const themed = window.frameElement?.ownerDocument.documentElement; if (themed?.hasAttribute("data-theme")) { document.documentElement.classList.toggle("dark", themed.dataset.theme === "dark"); } }'];
+
     private const array NATIVE_CONTROLLERS = ['sylament--forms--file-upload'];
 
     private readonly string $repositoryRoot;
@@ -82,7 +84,8 @@ final class AssetWriter
 
     /**
      * A page renders its whole document: its own stylesheets point at the copies, and its empty
-     * importmap gives way to the head contract's.
+     * importmap gives way to the head contract's. A classic script after the panel's own theme script
+     * applies the page's theme before the first paint, which the deferred bootstrap module cannot.
      */
     private function framePage(string $html): string
     {
@@ -103,7 +106,7 @@ final class AssetWriter
 
         return str_replace(
             ['<meta charset="UTF-8">', '</head>'],
-            ['<meta charset="UTF-8">' . "\n" . $this->tags([$head[0], $head[1]]), $this->tags([$head[4]]) . "\n</head>"],
+            ['<meta charset="UTF-8">' . "\n" . $this->tags([$head[0], $head[1]]), $this->tags([self::FRAME_THEME, $head[4]]) . "\n</head>"],
             $html,
         );
     }

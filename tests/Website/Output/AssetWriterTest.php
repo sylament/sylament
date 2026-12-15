@@ -95,6 +95,18 @@ it('keeps the live root of a framed page document', function (): void {
         ->toContain('data-controller="live sylament--panels--sidebar"');
 });
 
+it("applies the page's theme in a framed document with a classic script between the panel's theme script and the bootstrap module", function (): void {
+    $page = new Page(path: 'panels/pages', title: 'Pages', description: 'A page.', markdown: '', tags: [], bodyLine: 1);
+    $document = '<!DOCTYPE html><html><head><meta charset="UTF-8"><script type="importmap">{"imports":{}}</script>'
+        . '<script data-default-mode="system">/* panel theme */</script></head><body></body></html>';
+
+    $this->writer->writeFrame($page, 1, new RenderedExample(html: $document, framed: true, code: '', language: 'php'), $this->out);
+
+    $frame = (string) file_get_contents($this->out . '/public/docs-frames/panels/pages/1.html');
+
+    expect($frame)->toMatch('#/\* panel theme \*/</script>\s*<script>[^<]*frameElement\?\.ownerDocument\.documentElement;[^<]*classList\.toggle\("dark", themed\.dataset\.theme === "dark"\)[^<]*</script>\s*<script type="module" src="/sylament/bootstrap\.js"></script>\s*</head>#');
+});
+
 it('refuses to frame anything but a whole document', function (): void {
     $page = new Page(path: 'panels/pages', title: 'Pages', description: 'A page.', markdown: '', tags: [], bodyLine: 1);
 

@@ -220,7 +220,7 @@ Closing them means converting the value through the field's own DBAL type and co
 
 Filament types it `string | Htmlable | null`, which under the project's escaping contract would be `string|Markup|null`; ours returns `string`.
 The null arm is unreachable in Filament, since every path falls back to `getModelLabel()`, and a `Markup` arm buys nothing because record titles compose into sentences, a breadcrumb or a heading, where raw HTML would either be escaped anyway or smuggle markup into a heading.
-A resource that wants markup in a title overrides the getter and widens its own return type.
+A record title is text: an override may only narrow the `string` return type, so no resource returns a `Markup` from it.
 The fallback follows Filament: the un-title-cased `getRecordLabel()`, not `getTitleCaseRecordLabel()`.
 
 The read needs a `catch` Filament does not: `$record?->getAttribute($attr)` answers `null` for an attribute an Eloquent model does not have, while schemas' `PropertyAccessor::getFromRecord()` propagates Symfony's `AccessException` for a property with no accessor or an uninitialized one.

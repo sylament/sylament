@@ -199,13 +199,15 @@ trait HasNavigation
 
             if (! $resource->shouldRegisterNavigation()) {
                 if ($resource->hasPage('index')) {
-                    $withheld[] = NavigationItem::make($resource->getNavigationLabel())->key($resource::class)->group($resource->getNavigationGroup());
+                    $withheld[] = NavigationItem::make($resource->getNavigationLabel())->key($resourceClass)->group($resource->getNavigationGroup());
                 }
 
                 continue;
             }
 
-            $items = [...$items, ...$resource->getNavigationItems($this)];
+            foreach ($resource->getNavigationItems($this) as $item) {
+                $items[] = $resource::class !== $resourceClass && $item->getKey() === $resource::class ? (clone $item)->key($resourceClass) : $item;
+            }
         }
 
         $items = array_map($this->cloneNavigationItem(...), [...$items, ...$this->getNavigationItems()]);

@@ -12,7 +12,9 @@ use Sylament\Tests\Fixtures\Panels\Navigation\PlainShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\ShelfGroup;
 use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
 use Sylament\Tests\Fixtures\Panels\Pages\UnlistedFaultyPage;
+use Sylament\Tests\Fixtures\Panels\Resources\ArbourResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
+use Sylament\Tests\Fixtures\Panels\Resources\PottingShedResource;
 use Sylament\Tests\Fixtures\Panels\Resources\UnlistedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 
@@ -165,6 +167,17 @@ describe('nesting', function (): void {
 
         expect(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $navigation))
             ->toBe([['Reports']]);
+    });
+
+    it('keys the entry of a decorated resource by the class the panel registers, so an entry naming that class nests under it, or drops when it registers no navigation', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $navigation = Panel::make()->id('panel-decorated-resources')->resources([ArbourResource::class, PottingShedResource::class])->navigationItems([
+            NavigationItem::make('Trellis')->parentItem(ArbourResource::class)->url('/trellis'),
+            NavigationItem::make('Potting bench')->parentItem(PottingShedResource::class)->url('/potting-bench'),
+        ])->getNavigation();
+
+        expect(array_map(static fn(NavigationItem $item): array => [(string) $item->getLabel(), array_map(static fn(NavigationItem $child): string => (string) $child->getLabel(), $item->getChildItems())], $navigation[0]->getItems()))
+            ->toBe([['Gardens', ['Trellis']]]);
     });
 
     it('lets a page on two panels name its parent on the one that draws it, by overriding getNavigationItems() for the panel it is asked by', function (): void {

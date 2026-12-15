@@ -85,6 +85,13 @@ Otherwise a positional key (`generateUuidUsing(false)`) or one a `generateUuidUs
 The controller's `#setCollapsed()` writes storage only for an item carrying the marker; the read in `#stamp()` is unchanged.
 Filament writes for every item, so its storage fills with entries nothing reads.
 
+### The engine renders at most `optionsLimit` options, groups counted by their options
+The [Select partial](../../../packages/forms/templates/partials/Select/index.html.twig) emits `getOptionsLimit()` as the controller's `optionsLimit` value, and [`renderOptions()`](../../../packages/forms/assets/src/utils/select.ts) in `utils/select.ts` stops once that many options are in the list, exactly as Filament's engine does.
+A group's options count one by one, and the group that crosses the limit is cut to the remaining slots, so a group heading is never rendered empty.
+In a multiple select an already-selected option is skipped before it counts, so the limit caps the choosable options shown and the chips stay outside it.
+A limit of `0` or less shows every option.
+The cap applies to whatever the engine holds, the static options as much as a search's results; the relationship query's own `LIMIT` is a separate cap on what the server sends ([the relationship search arm](has-relationship.md#the-relationship-search-arm-runs-a-like-per-column-over-the-scoped-option-query)).
+
 ### The component glob reaches the affix actions, so their `#[Required]` setters run
 
 `loadExtension()` registers every class matching `Components/{*,Repeater/*,TextInput/Actions/*}.php` as an autowired service.

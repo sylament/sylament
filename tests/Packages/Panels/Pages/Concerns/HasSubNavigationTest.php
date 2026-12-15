@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Panels\Pages\BandedPlainPage;
 use Sylament\Tests\Fixtures\Panels\Pages\TopBandedPlainPage;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\DecoratedEditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditBandedArticle;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
 
 it('draws no band for a page that declares no sub-navigation, and one for a page that does', function (): void {
     $plain = $this->visit('/navigation-band/settings');
@@ -101,6 +105,16 @@ describe('on a record page', function (): void {
             ['Edit', 'pencil-square', "/navigation-band/banded-articles/{$article->id}/edit", 'page'],
             ['Edit', 'pencil-square', "/navigation-band/top-banded-articles/{$article->id}/edit", null],
         ]);
+    });
+
+    it('lights the item of a record page a decorator replaces, which its resource lists by the class it decorates', function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $this->seed($garden = new Garden('Rose'));
+        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'relations']));
+        $page = $this->createLiveComponent(EditGarden::class, ['record' => (string) $garden->id, 'panelId' => 'relations'])->component();
+
+        expect($page)->toBeInstanceOf(DecoratedEditGarden::class)
+            ->and($page->generateNavigationItems([EditGarden::class])[0]->isActive())->toBeTrue();
     });
 
     it("draws the band at the page's own position, else its resource's, else its panel's", function (string $uri, string $position): void {

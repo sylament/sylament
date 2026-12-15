@@ -190,6 +190,7 @@ So the band builds the item instead, in `Resources\Pages\Page::generateResourceP
 It looks the page's key up by scanning its **own** resource's `getPages()` for the registration whose `page` matches, then mints `$resource->getUrl($key, $parameters, isAbsolute: false, shouldGuessMissingParameters: true)` — a path, where Filament's are absolute (`getNavigationUrl()` leaves `getUrl()`'s `$isAbsolute = true` default alone).
 A page no resource registers contributes nothing, silently — which is what Filament's `hasPage()` gates do too.
 The item carries what Filament's carries besides its URL: the page's class as its `key()`, the page's `$navigationParentItem`, its group, icons, sort and badge, and no badge tooltip.
+It is active, as a plain page's is, when the class listed is the rendering page's [registered class](#the-active-state-is-page-class-identity-not-a-route-match), so a record page a decorator replaces lights the item its resource lists under the class it decorates.
 
 Two consequences worth naming.
 The sibling's **own** resource mints the URL, so a band may list pages of another resource.

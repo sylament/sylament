@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Architecture\Documentation;
 
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\Parser\MarkdownParser;
 use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\TrackedFiles;
 
@@ -102,9 +108,7 @@ final class DocumentationFiles
         $broken = [];
         $exactPaths = new CaseExactPaths();
 
-        preg_match_all('/\]\(([^)\s]+)\)/', self::prose((string) file_get_contents($root . '/' . $file)), $matches);
-
-        foreach ($matches[1] as $target) {
+        foreach (self::linkTargets((string) file_get_contents($root . '/' . $file)) as $target) {
             if (1 === preg_match('#^[a-z][a-z0-9+.-]*:#i', $target)) {
                 continue;
             }
@@ -192,6 +196,27 @@ final class DocumentationFiles
         $decoded = json_decode((string) file_get_contents(self::repositoryRoot() . '/' . $manifest), true, flags: JSON_THROW_ON_ERROR);
 
         return is_array($decoded) && is_array($decoded['scripts'] ?? null) ? array_keys($decoded['scripts']) : [];
+    }
+
+    /**
+     * @return list<string> the destination of each inline link and image, as a CommonMark parser reads them, so a code
+     *                      span or a fence never hides one nor shows one that is only an example
+     */
+    private static function linkTargets(string $content): array
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+
+        $targets = [];
+
+        foreach (new MarkdownParser($environment)->parse($content)->iterator() as $node) {
+            if ($node instanceof Link || $node instanceof Image) {
+                $targets[] = $node->getUrl();
+            }
+        }
+
+        return $targets;
     }
 
     private static function withoutFences(string $content): string

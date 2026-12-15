@@ -37,6 +37,17 @@ it('finds a broken link, a mis-cased link and a broken anchor', function (): voi
     }
 });
 
+it('finds a link after a code span that holds a backtick', function (): void {
+    $root = WorkerDirectory::path() . '/' . uniqid('documentation-probe-', true);
+    new Filesystem()->dumpFile($root . '/docs/probe.md', "| `< > \" '` `` ` `` and C0/DEL | [`gone`](no-such-file.md); [`ok`](ok.md) |\n");
+
+    try {
+        expect(DocumentationFiles::brokenLinks($root, 'docs/probe.md'))->toBe(['no-such-file.md (no such file)', 'ok.md (no such file)']);
+    } finally {
+        new Filesystem()->remove($root);
+    }
+});
+
 it('resolves every relative link and anchor in CLAUDE.md, .claude/ and docs/', function (): void {
     $violations = [];
 

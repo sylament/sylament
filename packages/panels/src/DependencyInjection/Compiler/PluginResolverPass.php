@@ -30,7 +30,6 @@ final class PluginResolverPass implements CompilerPassInterface
         $container->getDefinition('sylament_panels.plugin_resolver')
             ->replaceArgument('$plugins', ServiceLocatorTagPass::register($container, $this->collectPlugins($container)));
 
-        $this->unshareDecorators($container);
         $this->refuseForeignDecorators($container);
         $this->refuseRedefinitions($container);
         $this->refuseAliases($container);
@@ -80,13 +79,6 @@ final class PluginResolverPass implements CompilerPassInterface
         }
 
         return $plugins;
-    }
-
-    private function unshareDecorators(ContainerBuilder $container): void
-    {
-        foreach ($this->pluginDecorators($container) as [, $definition]) {
-            $definition->setShared(false);
-        }
     }
 
     private function refuseForeignDecorators(ContainerBuilder $container): void

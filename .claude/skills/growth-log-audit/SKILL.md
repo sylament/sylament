@@ -69,7 +69,7 @@ would skip the review.
 - Cluster the blocks by cause, not by feature, and keep for each cluster **the list of days** it
   occurred on: recurrence across days is a reason to act, a single occurrence usually is not.
 - Judge three actors from the start: **how the agent slowed the work down**, **how the human
-  did**, **what the agent could have done and did not**, plus the knowledge base as an artefact
+  did**, **what the agent could have done and did not**, plus the knowledge base as an artifact
   (size, triggers, unpaid debt).
 - **Verify every "the knowledge base does not cover this" by reading the file that should cover
   it**, not by grepping one phrasing, since it may say the same in other words. For a rule, also
@@ -109,10 +109,10 @@ human may merge, drop or add points before any detail.
 ## 5. Point by point
 
 - One point per turn: the evidence, why nothing catches it, then your recommendation with the
-  artefact it produces, the rule line, skill passage or memory entry as it reads now and as it
+  artifact it produces, the rule line, skill passage or memory entry as it reads now and as it
   would read after. End with one question: take it, change it, or drop it.
 - When the evidence points against what the human proposed, say so directly, never as one option
-  among several. Keep `AskUserQuestion` previews for a narrow pick between artefacts already on
+  among several. Keep `AskUserQuestion` previews for a narrow pick between artifacts already on
   the table.
 - Every question says how many points remain.
 - A dropped point gets a one-sentence reason in the write-up and in the Extractions row, so the

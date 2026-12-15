@@ -58,7 +58,7 @@ The reasons behind each choice, the install questions' included, are in `design.
 file.
 
 Prerequisites: Claude Code, `git` 2.28+, `jq`, `python3`, and `git config user.email` set,
-since your commits are recognised by it.
+since your commits are recognized by it.
 
 ## 1. Install: ask, then run the installer
 
@@ -135,7 +135,7 @@ bash .claude/skills/growth-log-setup/install.sh --check    # what still differs
 
 `--check` compares the hooks byte for byte, `TEMPLATE.md` whole, `WRITING-RULES.md` above the
 personal-rules marker and the methodology section of `GROWTH-LOG.md`. Templates in the log are
-never overwritten: a reported difference is either a local customisation to keep or an upstream
+never overwritten: a reported difference is either a local customization to keep or an upstream
 change to copy by hand, so show the user the `diff -u` line from the report and let them decide.
 A change made in an installed hook or template is carried back into `hooks/` or `templates/`
 here, without personal paths or data, until `--check` is clean. The drift guard runs the same

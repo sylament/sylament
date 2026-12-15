@@ -2,7 +2,7 @@
 paths:
   - "/tests/Fixtures/translations/**"
   - "/tests/Fixtures/config/routes/*.php"
-description: Fixture translation domains, per-locale overrides, default-domain keys and localised routes.
+description: Fixture translation domains, per-locale overrides, default-domain keys and localized routes.
 ---
 # Test locale rules
 
@@ -10,6 +10,6 @@ description: Fixture translation domains, per-locale overrides, default-domain k
 - **Override a shipped domain for one locale in `tests/Fixtures/translations/<domain>+intl-icu.<locale>.yaml`** (`sylament+intl-icu.sk.yaml`), owned by the lowest area whose tests read it and holding only the units they read, and switch to it with the kernel translator's `setLocale()`; never `addResource()` on that translator, which ignores a resource added once it has loaded its catalogues.
 - **Keep the `+intl-icu` suffix on every override,** because without it the translator formats the message with its plain formatter, which replaces a parameter's bare name inside the braces.
 - **Add no `messages` catalogue under `tests/Fixtures/translations/`:** no area owns the default domain, so a test of `translateLabel()` builds its own `Translator` with an `ArrayLoader` resource and hands it over with `setTranslator()`.
-- **Declare a localised live route in the area's own `config/routes/<area>.php`** as `sylament_tests_<area>_localised_live` on `/{_locale}/_components/{_live_component}/{_live_action}` with a `_live_component` requirement of `<Area>:[^/]+`, name it in the fixture host's `#[AsLiveComponent(route: …)]` and drive the host with `setRouteLocale()`, because the shared live route carries no locale and a URL-locale application's live call must keep one; the areas share the path, and UX LiveComponent refuses a request matched by another component's route, so the requirement is what sends a host's request to its own.
+- **Declare a localized live route in the area's own `config/routes/<area>.php`** as `sylament_tests_<area>_localized_live` on `/{_locale}/_components/{_live_component}/{_live_action}` with a `_live_component` requirement of `<Area>:[^/]+`, name it in the fixture host's `#[AsLiveComponent(route: …)]` and drive the host with `setRouteLocale()`, because the shared live route carries no locale and a URL-locale application's live call must keep one; the areas share the path, and UX LiveComponent refuses a request matched by another component's route, so the requirement is what sends a host's request to its own.
 
 Background: `docs/internals/i18n.md`, `docs/progress/schemas/section.md`.

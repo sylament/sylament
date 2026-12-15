@@ -123,10 +123,10 @@ done > growth-log-export-$(date +%F).md
 **does not belong in the log or in any repository** — it is temporary and handed over
 elsewhere.
 
-If the export leaves the team, anonymise it: no credentials, e-mails, user names, absolute paths
+If the export leaves the team, anonymize it: no credentials, e-mails, user names, absolute paths
 containing a user name, internal host names, company name, product names, project codes or ticket
-keys. The export's header says what is **not** anonymised — without identifiers in code (classes,
-repository paths, table names) the entries cannot be analysed, so those stay, and that is a
+keys. The export's header says what is **not** anonymized — without identifiers in code (classes,
+repository paths, table names) the entries cannot be analyzed, so those stay, and that is a
 deliberate decision, not an oversight.
 
 <!-- growth-log-setup: methodology end -->

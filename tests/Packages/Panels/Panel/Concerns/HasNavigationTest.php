@@ -225,6 +225,24 @@ describe('builder', function (): void {
             ->and([$panel->hasNavigation(), $panel->hasNavigationBuilder()])->toBe([true, true]);
     });
 
+    it('keeps an item of a group built outside the closure on the second call when it was hidden on the first', function (): void {
+        $hidden = true;
+        $group = NavigationGroup::make('Archive')->items([
+            NavigationItem::make('Old')->url('/old'),
+            NavigationItem::make('Sealed')->visible(static function () use (&$hidden): bool {
+                return !$hidden;
+            })->url('/sealed'),
+        ]);
+        $panel = Panel::make()->id('shell')->navigation(static fn(NavigationBuilder $builder): NavigationBuilder => $builder->group($group));
+        $labels = static fn(array $navigation): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $navigation[0]->getItems());
+
+        $first = $labels($panel->getNavigation());
+        $hidden = false;
+
+        expect($first)->toBe(['Old'])
+            ->and($labels($panel->getNavigation()))->toBe(['Old', 'Sealed']);
+    });
+
     it('turns the navigation off for a closure answering false, and keeps the derived one for a closure answering true', function (): void {
         $derived = Panel::make()->id('shell')->pages([SluggedSettingsPage::class])->navigation(fn(): bool => true);
 

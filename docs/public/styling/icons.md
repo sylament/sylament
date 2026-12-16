@@ -29,6 +29,7 @@ The example gives a section's heading a calendar icon.
 <Example name="styling/icons/section" />
 
 `icon()` also takes a case of a backed enum, whose value is then the name, and a Twig `Markup` holding an SVG.
+A `Template` renders a Twig template into the icon, as [Text](../support/text.md#rendering-a-template-as-a-text) explains.
 
 ## Using icons from another set
 

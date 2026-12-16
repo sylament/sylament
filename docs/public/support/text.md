@@ -47,6 +47,7 @@ A notification's `title()` and `body()` keep the safe HTML of a string, as [Noti
 ## Rendering a template as a text
 
 `template()` returns a `Template` that names a Twig template and its context, and a method that takes one text as a `Markup` takes it too.
+So does each text of an array, such as an option's description in `descriptions()` or its label in `options()`.
 
 The component renders the template when it reads the text, once per request.
 The template sees the context you give it and Twig's globals, such as `app`.

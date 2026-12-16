@@ -10,6 +10,8 @@ use LogicException;
 use Stringable;
 use Sylament\Schemas\State\AssociationTarget;
 use Sylament\Schemas\State\Relationship;
+use Sylament\Support\Twig\Template;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
@@ -24,7 +26,7 @@ trait HasRelationship
 
     protected ?Closure $modifyRelationshipQueryUsing = null;
 
-    protected string|Markup|Closure|null $getOptionLabelFromRecordUsing = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $getOptionLabelFromRecordUsing = null;
 
     /**
      * @var array<string|int, string|Markup>|null
@@ -93,11 +95,11 @@ trait HasRelationship
      */
     public function getOptionLabelFromRecord(object $record): string|Markup
     {
-        return $this->translateText($this->evaluate($this->getOptionLabelFromRecordUsing, [
+        return $this->translateText($this->renderTemplate($this->evaluate($this->getOptionLabelFromRecordUsing, [
             'record' => $record,
         ], [
             $record::class => $record,
-        ])) ?? '';
+        ]))) ?? '';
     }
 
     /**
@@ -111,7 +113,8 @@ trait HasRelationship
      * until the user types). The map is memoized for the field's lifetime unless
      * a query scope is declared, whose closure may read state that changes within
      * the request. The title attribute only ever produces text, but the
-     * record-label callback may answer `Markup`, so the map is typed for both.
+     * record-label callback may answer `Markup`, or a `Template` rendered to it,
+     * so the map is typed for both.
      *
      * @return array<string|int, string|Markup>
      */

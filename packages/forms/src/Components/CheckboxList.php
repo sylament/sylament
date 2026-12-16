@@ -23,11 +23,13 @@ use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Casts\EnumArrayStateCast;
 use Sylament\Schemas\State\Casts\OptionsArrayStateCast;
 use Sylament\Support\Enums\Size;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\Type;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
@@ -59,7 +61,7 @@ class CheckboxList extends Field implements Contracts\CanDisableOptions, HasNest
 
     protected Action|Closure|null $modifyDeselectAllActionUsing = null;
 
-    protected string|Markup|Closure|null $getOptionDescriptionFromRecordUsing = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $getOptionDescriptionFromRecordUsing = null;
 
     protected function setUp(): void
     {
@@ -157,11 +159,11 @@ class CheckboxList extends Field implements Contracts\CanDisableOptions, HasNest
 
     public function getOptionDescriptionFromRecord(object $record): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->getOptionDescriptionFromRecordUsing, [
+        return $this->translateText($this->renderTemplate($this->evaluate($this->getOptionDescriptionFromRecordUsing, [
             'record' => $record,
         ], [
             $record::class => $record,
-        ]));
+        ])));
     }
 
     /**

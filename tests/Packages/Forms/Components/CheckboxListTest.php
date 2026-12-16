@@ -7,6 +7,7 @@ use Sylament\Actions\Action;
 use Sylament\Forms\Components\CheckboxList;
 use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Components\Group;
+use Sylament\Support\Twig\Template;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\AtelierPlaque;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
@@ -26,6 +27,8 @@ use Symfony\Component\Translation\Translator;
 use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\Type;
+
+use function Sylament\Support\template;
 
 describe('rendering', function (): void {
     it('renders a group named by the field label, one checkbox per option carrying its key, an id of its own and the field model but no name, and a description only where the option has one', function (): void {
@@ -251,6 +254,13 @@ describe('search', function (): void {
 });
 
 describe('relationship', function (): void {
+    it('renders a description a record closure answers as a template', function (): void {
+        $this->seed(new Plant('Fern'));
+        $list = CheckboxList::make('plants')->relationship('plants', 'name')->getOptionDescriptionFromRecordUsing(static fn(Plant $record): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => $record]));
+
+        expect($this->renderSchemaComponent(Group::make([$list])->record(Garden::class)))->toContainElement(Selectors::CHECKBOX_LIST_OPTION_DESCRIPTION, 'VAT for Fern');
+    });
+
     it('labels and describes each option off one query of its records, a label answering nothing as an empty label and a blank description as none, and describes an option map built before the description closure was declared', function (): void {
         $this->seed($fern = new Plant('Fern'), $moss = new Plant('Moss'));
         $list = CheckboxList::make('plants')

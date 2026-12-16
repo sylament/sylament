@@ -95,6 +95,7 @@ A scope that orders keeps its order; a title that is not a mapped field the quer
 
 `getOptionLabelFromRecordUsing()` replaces the title attribute as the source of each option's label, and `getOptionDescriptionFromRecordUsing()` adds a description per option.
 Declaring **either** switches the option build onto the record path, and the descriptions are installed as a **side effect** of it — the component calls its own `descriptions()` while building the map, exactly as vendor does (`CheckboxList::relationship()`), because both maps come off the one query and running it twice to keep them separate would be worse.
+Either closure may answer a `Template`, which is rendered before it is translated.
 With the description closure alone the labels still come from the title attribute, so the build reads the records for the descriptions and then runs the title-attribute query for the labels: two statements where the pair takes one, as vendor's does.
 
 The label trio — `getOptionLabelFromRecordUsing()`, `hasOptionLabelFromRecordUsingCallback()`, `getOptionLabelFromRecord()` — lives in the shared [`HasRelationship`](../../../packages/forms/src/Components/Concerns/HasRelationship.php) trait, because [`Select`](has-relationship.md#the-relationship-search-arm-runs-a-like-per-column-over-the-scoped-option-query) reads the same callback for its search and label arms.

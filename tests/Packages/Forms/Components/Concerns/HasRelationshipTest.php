@@ -7,6 +7,7 @@ use Sylament\Forms\Components\CheckboxList;
 use Sylament\Forms\Components\Select;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\State\AssociationReader;
+use Sylament\Support\Twig\Template;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Charter;
 use Sylament\Tests\Fixtures\Entity\CharterSeal;
@@ -23,6 +24,7 @@ use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 
+use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 describe('relationship()', function (): void {
@@ -320,8 +322,11 @@ describe('a composite-keyed owner', function (): void {
     ]);
 });
 
-it('translates a record label given as a message', function (): void {
+it('translates a record label given as a message and renders one given as a template', function (Closure $label, string $expected): void {
     $this->seed(new Plant('Fern'));
 
-    expect($this->renderSchemaComponent(Group::make([CheckboxList::make('plants')->relationship('plants', 'name')->getOptionLabelFromRecordUsing(static fn(Plant $record): TranslatableMessage => t('record.label', ['name' => $record->name], 'fixtures-forms'))])->record(Garden::class))->filter('[role="group"] label')->text())->toBe('Plant Fern (translated)');
-});
+    expect($this->renderSchemaComponent(Group::make([CheckboxList::make('plants')->relationship('plants', 'name')->getOptionLabelFromRecordUsing($label)])->record(Garden::class))->filter('[role="group"] label')->text())->toBe($expected);
+})->with([
+    'a message' => [static fn(Plant $record): TranslatableMessage => t('record.label', ['name' => $record->name], 'fixtures-forms'), 'Plant Fern (translated)'],
+    'a template' => [static fn(Plant $record): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => $record]), 'VAT for Fern'],
+]);

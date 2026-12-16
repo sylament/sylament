@@ -38,6 +38,8 @@ The y's right stem is vertical from x 402.5 to 522 down to y 49, then hooks left
 Horizontal strokes are 100 to 116: the y's hook and the e and a bowls 110, the S curves 115, the e and t crossbars 100 to 102.
 
 The logo's clear space is half the wordmark's height on every side, measured from the ink.
+The symbol's clear space is half its height, and the icon's is a quarter of its side.
+The Plum wordmark goes only on white or on Plum 50 to 100, where it measures 6.05:1 and 5.17:1; on Night plum it is under 3:1.
 The wordmark is never narrower than 80 px and the symbol never smaller than 16 px; below 80 px of width the symbol replaces the wordmark.
 
 Turned down:
@@ -67,6 +69,7 @@ Turned down:
 Headings are Rubik ExtraBold, body text is Inter, the panel's own font, and code is JetBrains Mono.
 Quicksand is the logo's face only and sets no heading.
 Luckiest Guy is never page text: it is only the template for lettering painted into Sylli's images.
+Syntax colors in code are Expressive Code's default theme, and the site overrides only its frame; a Plum-based palette is not ruled.
 Luckiest Guy is under the Apache 2.0 license, and Rubik, Inter, JetBrains Mono and Quicksand under the OFL 1.1.
 
 Turned down:
@@ -95,6 +98,11 @@ What they share is thick dark outlines, flat bright fills and a page that lets t
 
 Measured contrast of the look: white on Plum 600 6.05:1; ink on yellow 12.7:1; body text (zinc 300) on the dark ground 12.2:1; muted text (zinc 400) on a dark card 5.85:1; the Plum 300 outline on the dark ground 9.0:1.
 The Plum 600 shadow reaches only 2.98:1 on the dark ground, so it is decoration and never the only edge of a control.
+
+The focus ring is a 3 px `site-link` ring whose offset equals the part's own outline width: 3 px on the landing buttons, and 2 px on the feature tags, whose outline is 2 px.
+A bare link with no outline gets a 2 px ring.
+The offset is the outline's width so the ring sits clear of the drawn outline at any part size.
+The landing buttons lift on hover as the feature tags do, up and left 1 px with the shadow one step larger, and that is the site's one hover for an outlined part.
 
 Radii follow the panel's scale, `--sy-radius-sm` to `--sy-radius-xl` (4, 6, 8 and 12 px), plus 16 and 24 px for landing-page surfaces and full for badges, and a nested corner's radius is the outer radius minus the padding.
 The approved drawings also use 10, 14, 20 and 28 px, so a page built from them maps onto the scale: 10 becomes 8, 14 becomes 12 on a control and 16 on a frame, 20 becomes 16, and 28 becomes 24.
@@ -130,7 +138,10 @@ After the script her dungarees measure `#743d94` on the pose and `#793f94` on th
 Her line is `#070709`, darker than the ink `#18181b`; her outer contour is 11 to 13 px and her inner lines 7 px on the 2048 px master.
 
 The sign's words are painted into the image by the model, from lettering set in Luckiest Guy, so another message needs another image, and the page gives the image an alt text that says the words.
-The words still read at 300 px of image width, where the sign is about 125 px wide.
+The words still read at 300 px of image width, where the sign is about 125 px wide, so the pose image is at least 300 px wide.
+It is never shown larger than half its pixel width, because she is pixels and softens on a dense screen.
+Text and controls keep 16 px (`space-4`) clear of her rim; only the floor and the sign's card may touch it.
+She stands only on `site-ground` or `site-page`, never on a yellow fill (her fur is 2.11:1 against it) or a `plum-600` fill (her dungarees are 1.22:1).
 
 Turned down as her name: Hazel (Helm's hedgehog mascot), Damsel (it means helpless), Ada (crowded in tech), and Sylva, Kora and Bea.
 

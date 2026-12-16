@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\QueryBuilder;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\DayStampedJar;
@@ -26,6 +27,7 @@ use Symfony\Component\String\UnicodeString;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Error\RuntimeError;
 
+use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 it('refuses a blank id by the class and an id carrying a colon by the id', function (): void {
@@ -368,6 +370,17 @@ describe('messages', function (): void {
         expect($group->getLabel())->toBe('Shelf (translated)')
             ->and($group->getTitle(['status' => 'x']))->toBe('Shelf title (translated)')
             ->and($group->getDescription(['status' => 'x'], 'Shelf title (translated)'))->toBe('Shelf note (translated)');
+    });
+
+    it('heads and describes a group by the templates a title and a description closure answer, rendered', function (): void {
+        $group = Group::make('status')
+            ->getTitleFromRecordUsing(static fn(): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => ['name' => 'Shelf']]))
+            ->getDescriptionFromRecordUsing(static fn(): Template => template('@Fixtures/forms/templated-help.html.twig', ['record' => ['name' => 'Note']]));
+
+        $title = $group->getTitle(['status' => 'x']);
+
+        expect(mb_trim((string) $title))->toBe('<span>VAT for Shelf</span>')
+            ->and(mb_trim((string) $group->getDescription(['status' => 'x'], $title)))->toBe('<span>VAT for Note</span>');
     });
 
     it('titles a group by the translation of an enum that is a message itself', function (): void {

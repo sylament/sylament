@@ -365,5 +365,6 @@ The controller keeps it in step from there.
 ### A group's label, title and description may be messages, and the boundaries compare the translated titles
 
 `label()` takes a message, and a title or description closure may answer one, as may a group column holding an enum that implements `TranslatableInterface` (an enum with a `HasLabel` keeps its label); `getLabel()`, `getTitle()` and `getDescription()` translate it through the group's translator, so a message's id never becomes a heading.
+A title or description closure may also answer a `Template`, which the group renders before it reads the answer, so the heading and the description show its markup.
 The group boundaries compare the translated titles, so two keys whose titles translate to one text open one group, as [collapse and the group break](#collapse-is-keyed-by-title-and-so-is-the-group-break) do for any two equal titles.
 Under `titlePrefixedWithLabel()` the header prefixes the title with the port-added `table.grouping.label_prefix` message, `{label}: `, so a locale can place or space the colon, where Filament joins the label and the colon in its template.

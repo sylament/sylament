@@ -345,11 +345,11 @@ trait PanelsHelpers
 
         return new PanelCheckRunner(
             checks: $checks ?? [
-                ...static::supportChecks($projectDirectory, $translator, $stimulusSetupCheck),
+                ...static::supportChecks($projectDirectory, $translator, $colorExtension, $stimulusSetupCheck),
                 new DiscoveryRegistrationCheck($discoverableComponents),
                 new ImportmapEntrypointCheck(),
                 new SpaTurboCheck(),
-                new StylesheetAssetCheck($colorExtension),
+                new StylesheetAssetCheck(),
                 new ThemeAssetCheck(),
             ],
             projectDirectory: $projectDirectory,

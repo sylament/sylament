@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Support;
 
 use LogicException;
+use Sylament\Support\Checks\AppWideStylesheetAssetCheck;
 use Sylament\Support\Checks\BundleRegistrationCheck;
 use Sylament\Support\Checks\CatalogueFormatCheck;
 use Sylament\Support\Checks\Check;
@@ -19,6 +20,7 @@ use Sylament\Support\Checks\PackageImportCheck;
 use Sylament\Support\Checks\StimulusSetupCheck;
 use Sylament\Support\Checks\SymfonyUxKeywordCheck;
 use Sylament\Support\Checks\TranslatorCheck;
+use Sylament\Support\Twig\Extension\ColorExtension;
 use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
@@ -53,15 +55,16 @@ trait SupportHelpers
         $container = static::getContainer();
         $router ??= $container->get('router');
         $translator = $container->get('translator');
+        $colorExtension = $container->get(ColorExtension::class);
 
-        if ((! $router instanceof RouterInterface) || (! $translator instanceof TranslatorInterface)) {
-            throw new LogicException('The kernel holds no router or no translator.');
+        if ((! $router instanceof RouterInterface) || (! $translator instanceof TranslatorInterface) || (! $colorExtension instanceof ColorExtension)) {
+            throw new LogicException('The kernel holds no router, translator or color extension.');
         }
 
         $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
 
         return new CheckRunner(
-            checks: $checks ?? static::supportChecks($projectDirectory, $translator, $stimulusSetupCheck),
+            checks: $checks ?? static::supportChecks($projectDirectory, $translator, $colorExtension, $stimulusSetupCheck),
             projectDirectory: $projectDirectory,
             bundles: $bundles,
             environment: $environment,
@@ -78,9 +81,10 @@ trait SupportHelpers
      *
      * @return list<Check>
      */
-    protected static function supportChecks(string $projectDirectory, TranslatorInterface $translator, ?StimulusSetupCheck $stimulusSetupCheck = null): array
+    protected static function supportChecks(string $projectDirectory, TranslatorInterface $translator, ColorExtension $colorExtension, ?StimulusSetupCheck $stimulusSetupCheck = null): array
     {
         return [
+            new AppWideStylesheetAssetCheck($colorExtension),
             new BundleRegistrationCheck(),
             new CatalogueFormatCheck(new ParameterBag(['translator.default_path' => "{$projectDirectory}/translations"])),
             new ControllerRegistrationCheck(),

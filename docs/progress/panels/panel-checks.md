@@ -18,7 +18,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `SpaTurboCheck`: a `spa()` panel without Turbo installed, registered and wired | no counterpart | done | — | [semantics](#a-spa-panel-needs-turbo-installed-registered-and-wired) |
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
 | `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
-| `StylesheetAssetCheck`: a stylesheet a panel's `assets()` or `sylament.stylesheets` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
+| `StylesheetAssetCheck`: a stylesheet a panel's `assets()` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
 
 ## Semantics
 
@@ -62,6 +62,6 @@ Its pages then fail with TailwindBundle's own "run `tailwind:build`" message, a 
 
 ### A stylesheet a panel registers must be a path an asset path holds
 
-`StylesheetAssetCheck` reads `getAssets()` of every panel and the app-wide `sylament.stylesheets`, through `ColorExtension::getAppWideStylesheets()`, and reports an error for a stylesheet whose path no asset path holds, or that has none, since `sylament_styles()` throws for it on every page ([why](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged)).
-A panel's finding names the panel, the package, the id and the path, and an app-wide one the `Stylesheet "<id>" of package "<package>"`, because that sheet belongs to no panel.
+`StylesheetAssetCheck` reads `getAssets()` of every panel and reports an error for a stylesheet whose path no asset path holds, or that has none, since `sylament_styles()` throws for it on every page of the panel ([why](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged)); support's [`AppWideStylesheetAssetCheck`](../support/check-command.md#a-stylesheet-sylamentstylesheets-registers-must-be-a-path-an-asset-path-holds) checks the app-wide `sylament.stylesheets`.
+Its finding names the panel, the package, the id and the path.
 It looks the path up as `ThemeAssetCheck` does, through `AssetMapperRepository::find()` and never `AssetMapper::getAsset()` or `getPublicPath()`, which compile, and skips a remote URL, which has no file to look up.

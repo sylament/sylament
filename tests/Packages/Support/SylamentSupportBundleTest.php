@@ -125,7 +125,7 @@ it("tags every check class by the bundle's own definitions, leaving no autoconfi
     sort($expected);
 
     expect(SylamentSupportBundle::CHECK_TAG)->toBe('sylament.check')
-        ->and($tagged)->toHaveCount(10)
+        ->and($tagged)->toHaveCount(11)
         ->and($tagged)->toBe($expected)
         ->and(array_filter($tagged, static fn(string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
         ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)

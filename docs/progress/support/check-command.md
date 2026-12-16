@@ -33,6 +33,7 @@ The command, every class under `Checks\` and the [`InstalledPackageReader`](../.
 | `LiveComponentImportmapCheck`: the `path:` entries `symfony/ux-live-component` declares, `@symfony/ux-live-component` among them | no counterpart | done | — | [semantics](#the-entry-ux-livecomponent-declares-must-be-in-importmapphp-because-support-imports-it) |
 | `MakerBundleCheck`: MakerBundle missing from a `dev` kernel | no counterpart | done | — | [semantics](#a-kernel-without-makerbundle-is-a-note-in-the-dev-environment-only) |
 | `TranslatorCheck`: the translator is Symfony's `IdentityTranslator`, as `framework.translator: false` leaves it | no counterpart | done | — | [semantics](#an-identitytranslator-renders-every-sylament-text-as-its-key) |
+| `AppWideStylesheetAssetCheck`: a stylesheet `sylament.stylesheets` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-sylamentstylesheets-registers-must-be-a-path-an-asset-path-holds) |
 | Mixed `@tiptap/*` versions in `importmap.php` | no counterpart | blocked | the rich editor's port | [detail](#mixed-tiptap-versions-are-not-checked-until-the-rich-editor-is-ported) |
 
 ## Details
@@ -146,3 +147,9 @@ It reports nothing outside the `dev` environment, in debug or not, because Maker
 `TranslatorCheck` is handed the `translator` service and reports an error when it is Symfony's `IdentityTranslator`, which Symfony registers when `framework.translator` is `false`, so the build passes while every Sylament text renders as its key, because Sylament's English text lives only in its catalogues ([why](../../internals/i18n.md)).
 The message and the repair name `framework.translator`.
 The check reads the service, not the configuration, because the setting is not exposed as a parameter, and a translator an application replaces by its own class is a translator, whatever it extends.
+
+### A stylesheet sylament.stylesheets registers must be a path an asset path holds
+
+`AppWideStylesheetAssetCheck` reads the app-wide `sylament.stylesheets` through `ColorExtension::getAppWideStylesheets()` and reports an error for a stylesheet whose path no asset path holds, or that has none, since `sylament_styles()` throws for it on every page that links Sylament's styles ([why](color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged)).
+Its finding names the sheet as `Stylesheet "<id>" of package "<package>"`, because the sheet belongs to no panel, and the path.
+It looks the path up through `AssetMapperRepository::find()`, never `AssetMapper::getAsset()` or `getPublicPath()`, which compile, and skips a remote URL, which has no file to look up; the panels' [`StylesheetAssetCheck`](../panels/panel-checks.md#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) checks the stylesheets a panel's `assets()` registers.

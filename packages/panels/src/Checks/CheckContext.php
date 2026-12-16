@@ -23,7 +23,7 @@ use Throwable;
  *
  * @internal
  */
-class CheckContext
+final class CheckContext
 {
     /**
      * @var array<string, Panel>|null

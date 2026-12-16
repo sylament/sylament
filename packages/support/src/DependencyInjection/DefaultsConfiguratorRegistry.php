@@ -9,7 +9,7 @@ use Sylament\Support\Contracts\ConfiguresDefaults;
 /**
  * @internal support's `boot()` runs it; an application implements `ConfiguresDefaults` instead.
  */
-final readonly class DefaultsConfiguratorRegistry
+readonly class DefaultsConfiguratorRegistry
 {
     /**
      * @param iterable<ConfiguresDefaults> $configurators

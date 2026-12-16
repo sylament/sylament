@@ -19,7 +19,7 @@ use Traversable;
 /**
  * @internal
  */
-final readonly class RecordTypeReader
+readonly class RecordTypeReader
 {
     private PropertyTypeExtractorInterface $extractor;
 

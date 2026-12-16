@@ -11,17 +11,17 @@ use Sylament\Panels\Panel;
  * @internal the shell's one reading of a panel's layout flags, shared by the document's head script, the layout's
  *     body classes and the live shell, so no two of them can disagree on the variant
  */
-class LayoutVariant
+final readonly class LayoutVariant
 {
-    protected bool $hasNavigation;
+    private bool $hasNavigation;
 
-    protected bool $hasTopbar;
+    private bool $hasTopbar;
 
-    protected bool $hasTopNavigation;
+    private bool $hasTopNavigation;
 
-    protected bool $isSidebarCollapsible;
+    private bool $isSidebarCollapsible;
 
-    protected bool $isSidebarFullyCollapsible;
+    private bool $isSidebarFullyCollapsible;
 
     public function __construct(Panel $panel)
     {

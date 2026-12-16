@@ -13,7 +13,7 @@ use Sylament\Panels\Resources\Resource;
  *
  * @internal
  */
-final readonly class DiscoverableComponents
+readonly class DiscoverableComponents
 {
     /**
      * @param list<class-string<Resource>> $resources

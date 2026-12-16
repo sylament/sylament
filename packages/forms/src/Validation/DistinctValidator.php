@@ -11,7 +11,7 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 /**
  * @internal
  */
-final class DistinctValidator extends ConstraintValidator
+class DistinctValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void
     {

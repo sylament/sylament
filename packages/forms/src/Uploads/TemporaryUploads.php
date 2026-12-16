@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *
  * @internal the upload-staging service behind the upload controller
  */
-final readonly class TemporaryUploads
+readonly class TemporaryUploads
 {
     public const string TOKEN_PREFIX = 'sylament-file:';
 

@@ -13,7 +13,7 @@ use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 /**
  * @internal
  */
-final class ComponentResolver implements StaticInstance
+class ComponentResolver implements StaticInstance
 {
     use HasStaticInstance;
 

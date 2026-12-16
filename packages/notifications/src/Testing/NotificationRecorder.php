@@ -13,7 +13,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * @internal a test-only recorder, removed from every container that is not a test container
  */
-final class NotificationRecorder extends SessionNotifications implements ResetInterface
+class NotificationRecorder extends SessionNotifications implements ResetInterface
 {
     /**
      * @var list<array<string, mixed>>

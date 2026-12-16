@@ -12,7 +12,7 @@ use Sylament\Panels\SylamentPanelsBundle;
 /**
  * @internal an application registers a provider by tag, not through the registry
  */
-final readonly class GlobalSearchProviderRegistry
+readonly class GlobalSearchProviderRegistry
 {
     public function __construct(
         private ContainerInterface $providers,

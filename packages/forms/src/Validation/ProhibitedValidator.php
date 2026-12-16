@@ -13,7 +13,7 @@ use function Sylament\Support\filled;
 /**
  * @internal
  */
-final class ProhibitedValidator extends ConstraintValidator
+class ProhibitedValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void
     {

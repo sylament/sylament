@@ -21,7 +21,7 @@ use Twig\Error\RuntimeError;
 /**
  * @internal
  */
-final readonly class PageController
+readonly class PageController
 {
     public function __construct(
         private CurrentPanel $currentPanel,

@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 /**
  * @internal
  */
-final class ExistingValueValidator extends ConstraintValidator
+class ExistingValueValidator extends ConstraintValidator
 {
     use ProbesRecords;
 

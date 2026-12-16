@@ -26,7 +26,7 @@ use Symfony\Component\Routing\RouteCompiler;
 /**
  * @internal
  */
-final readonly class PanelRouteLoader
+readonly class PanelRouteLoader
 {
     public function __construct(
         private PanelRegistry $registry,

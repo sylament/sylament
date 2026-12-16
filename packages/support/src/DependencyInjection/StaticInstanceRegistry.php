@@ -9,7 +9,7 @@ use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 /**
  * @internal
  */
-final readonly class StaticInstanceRegistry
+readonly class StaticInstanceRegistry
 {
     /**
      * @param iterable<StaticInstance> $services

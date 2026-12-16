@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 /**
  * @internal
  */
-final class ValidDateValidator extends ConstraintValidator
+class ValidDateValidator extends ConstraintValidator
 {
     public function validate(mixed $value, Constraint $constraint): void
     {

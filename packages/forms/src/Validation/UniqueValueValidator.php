@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 /**
  * @internal
  */
-final class UniqueValueValidator extends ConstraintValidator
+class UniqueValueValidator extends ConstraintValidator
 {
     use ProbesRecords;
 

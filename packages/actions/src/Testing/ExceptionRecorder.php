@@ -14,7 +14,7 @@ use Throwable;
  *
  * @internal a test-only recorder, removed from every container that is not a test container
  */
-final class ExceptionRecorder implements ResetInterface
+class ExceptionRecorder implements ResetInterface
 {
     private ?Throwable $throwable = null;
 

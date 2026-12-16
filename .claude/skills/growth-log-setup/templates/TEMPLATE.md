@@ -20,8 +20,8 @@ without a commit, by path.
 ### What failed
 
 <!--
-Each command that failed and each gate or test that went red, then its output inside a ``` fence,
-cut to the lines that show the failure. When nothing failed: Nothing.
+Each command that failed and each gate or test that went red, then its output inside a fence of
+four backticks, cut to the lines that show the failure. When nothing failed: Nothing.
 -->
 
 ### Corrections

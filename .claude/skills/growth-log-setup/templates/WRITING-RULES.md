@@ -15,8 +15,9 @@ of itself.
 - The tooling the hook lists as edited without a commit (hooks, skills, configuration, memory), by
   path. In the queue such a row has `sha = -`.
 - What failed on the way to these commits: the command, or the gate or test that went red, and its
-  output inside a ``` fence, so that a line of it starting with `#` is not read as a heading. Cut
-  the output to the lines that show the failure.
+  output inside a fence of four backticks, so that a line of it starting with `#` is not read as a
+  heading and a fence of three backticks in it does not end the quote. Cut the output to the lines
+  that show the failure.
 - When you are the main agent: the human's words wherever they corrected or redirected the work
   since your last entry, whoever's commit it concerned, quoted as written. A subagent never sees
   the human, so no other entry can hold them.
@@ -46,8 +47,9 @@ The hook that hands an agent its commits names them, the entry file and the clos
    done
    ```
 
-2. Write to `log/<today's date>.md`. If the file does not exist, create it from `TEMPLATE.md`,
-   not from the previous day, which does not need to be read.
+2. Write to `log/<today's date>.md`. If the file does not exist, create it with its `# <date>`
+   line only: `TEMPLATE.md` shows the shape of a block, and a copy would leave its placeholder
+   block in the log.
 3. Append one `##` block with a shell append (`cat >> <file> <<'EOF'`), never by rewriting the
    file or editing a block already there: other agents write the same file at the same time.
    The heading is the first commit's subject with every sha; then `### Commits` with the lines

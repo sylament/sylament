@@ -40,7 +40,8 @@ methodology in `<log>/GROWTH-LOG.md`.
 ## 2. Inputs
 
 Pull the blocks out with the script beside this skill, not by reading day after day. `FROM` and
-`TO` are the range; the script prints the number of blocks it read on stderr:
+`TO` are the range; the script prints on stderr the number of blocks it read and any day file
+that ends inside a fence, whose later headings went unread:
 
 ```
 python3 .claude/skills/growth-log-audit/extract-blocks.py <log>/log "$FROM" "$TO" > "$TMPDIR/growth-blocks.md"

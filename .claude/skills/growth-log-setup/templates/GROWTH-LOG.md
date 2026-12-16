@@ -7,7 +7,7 @@ This file is only a signpost. The entries themselves are in `log/`, one file per
 
 | Where | What |
 |---|---|
-| `log/YYYY-MM-DD.md` | one day's entry; a new day is created from `TEMPLATE.md`, an existing one is appended to |
+| `log/YYYY-MM-DD.md` | one day's entry; a new day starts with its `# YYYY-MM-DD` line, an existing one is appended to |
 | [TEMPLATE.md](./TEMPLATE.md) | the shape of a daily file |
 | [WRITING-RULES.md](./WRITING-RULES.md) | writing rules — what belongs in an entry and what does not |
 | [PROFILE.md](./PROFILE.md) | the baseline, not edited after it is created |

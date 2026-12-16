@@ -192,7 +192,7 @@ describe('keys and titles', function (): void {
         $header = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => $variants, 'tableGrouping' => 'supplier.name'])->render()->crawler()->filter(Selectors::GROUP_HEADER_ROW);
 
         expect($header->filter(Selectors::GROUP_HEADING)->text())->toBe('Lamp')
-            ->and($header->filter('.sy-ta-group-description')->each(static fn(Crawler $paragraph): string => $paragraph->text()))->toBe($description === null ? [] : [$description]);
+            ->and($header->filter(Selectors::GROUP_DESCRIPTION)->each(static fn(Crawler $paragraph): string => $paragraph->text()))->toBe($description === null ? [] : [$description]);
     })->with([
         'a description closure' => [['described'], 'Lamp by supplier.name, first Apple, grouped by supplier.name'],
         'none' => [[], null],

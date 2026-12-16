@@ -273,6 +273,11 @@ final class Selectors
     public const string GROUP_HEADING = '.sy-ta-group-heading';
 
     /**
+     * The description under a group's heading.
+     */
+    public const string GROUP_DESCRIPTION = '.sy-ta-group-description';
+
+    /**
      * The clickable block inside a group's header row that holds its heading and description, collapsible or collapsed by its `sy-` state classes.
      */
     public const string GROUP_HEADER = '.sy-ta-group-header';

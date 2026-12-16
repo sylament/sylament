@@ -229,6 +229,27 @@ describe('the group header rows', function (): void {
         'grouped' => ['seal', [false, true, false, false, true]],
         'ungrouped' => [null, [false, true, false, true, false]],
     ]);
+
+    it('describes each group once, from its first record, and no group of a table that shows only its groups', function (array $variants, array $described, array $descriptions): void {
+        $this->seed(new LarderJar('Apple', seal: JarSeal::Wax), new LarderJar('Cherry', seal: JarSeal::Wax), new LarderJar('Fig', seal: JarSeal::Screw));
+
+        $calls = [];
+        $describe = static function (LarderJar $record) use (&$calls): string {
+            $calls[] = $record->label;
+
+            return "From {$record->label}";
+        };
+
+        Group::configureUsing(static fn(Group $group): Group => $group->getId() === 'seal' ? $group->getDescriptionFromRecordUsing($describe) : $group);
+
+        $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, ['variants' => $variants, 'tableGrouping' => 'seal'])->render()->crawler();
+
+        expect($crawler->filter(Selectors::GROUP_DESCRIPTION)->each(static fn(Crawler $paragraph): string => $paragraph->text()))->toBe($descriptions)
+            ->and($calls)->toBe($described);
+    })->with([
+        'a table of records' => [[], ['Fig', 'Apple'], ['From Fig', 'From Apple']],
+        'a table of groups only' => [['groupsOnly'], [], []],
+    ]);
 });
 
 it('groups the rows a records closure returns in the order it returns them, opening a heading again each time a value comes round', function (bool $outOfOrder, array $headings): void {

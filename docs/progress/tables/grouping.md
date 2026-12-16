@@ -195,7 +195,7 @@ Reading the resolved group there would show a direction select whose change is i
 
 ### Three PHP gates of `groupsOnly()` are unconditional where the template's are not
 
-`Table::isGroupsOnly()` is read four times on the PHP side (the sort returns untouched, the eager-load loop is skipped, the aggregate batch early-returns and `isPaginated()` answers false), and only the aggregate batch asks whether a grouping resolved, because the record rows it fills render while nothing is grouped.
+`Table::isGroupsOnly()` is read five times on the PHP side (the sort returns untouched, the eager-load loop is skipped, the aggregate batch early-returns, `isPaginated()` answers false and the boundary map asks no description), and only the aggregate batch and the boundary map ask whether a grouping resolved: the batch because the record rows it fills render while nothing is grouped, the map because it returns empty before its read when nothing is.
 The template's `isGroupsOnly` does: `component.isGroupsOnly and group is not null`, so the mode is inert in the markup until something is grouped.
 A table that calls `groupsOnly()` and has no grouping in force therefore renders its record rows **and** loses its pagination footer.
 Both halves are vendor-faithful (`Table\Concerns\CanPaginateRecords` against `Table\Concerns\HasRecords::generateRecordsHtml()`, `$isGroupsOnly = $this->isGroupsOnly() && $group`), the asymmetry is vendor's own, and it is only reachable by declaring `groupsOnly()` with nothing to group by.
@@ -284,6 +284,7 @@ The flush is the port's own, because the record cache here lives for the whole r
 
 Filament tracks `$previousRecordGroupKey` / `$previousRecordGroupTitle` across its Blade loop and compares each row against the last one it drew.
 The port builds `getTableRecordGroupBoundaries()` once per render (key, title, description, `isFirstOfGroup`, `isLastOfGroup` and `indexInGroup` per record key) and the partial does one lookup per row; the stripe restarts off `indexInGroup` rather than off a flag reset after each header.
+The description is asked only at a group's first record, and never under `groupsOnly()`, because Filament asks it only as it draws a group's heading; a description closure therefore runs once per group, and the map holds `null` at every other record.
 
 The Twig tracker pattern would have worked (a `{% set %}` before the loop survives `strict_variables`; only an unguarded first read of an uninitialized variable throws), so the map is chosen for what it buys rather than for what it avoids: it is asserted in Unit without rendering anything, it is where the [trailing-summary probe](summarizer.md#the-trailing-group-is-followed-past-the-page-break-with-a-record-not-a-scalar) folds in, and it is the shape `recordActionsByKey` hands the same loop.
 It is memoized for the request and invalidated with `cachedTableRecords`, because on a summarized table building it costs a statement, and a caller beyond the partial's one read would pay it again.

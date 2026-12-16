@@ -208,6 +208,19 @@ const github = "https://github.com/sylament/sylament";
     outline-offset: 3px;
   }
 
+  .soon-button:hover {
+    box-shadow: var(--site-pop-6);
+    transform: translate(-1px, -1px);
+  }
+
+  .soon-button.is-primary:hover {
+    box-shadow: 6px 6px 0 var(--site-shadow-primary);
+  }
+
+  .soon-button.is-small:hover {
+    box-shadow: var(--site-pop-4);
+  }
+
   .soon-scene {
     --sylli-w: min(23.25rem, 100% + 0.875rem);
 
@@ -369,6 +382,10 @@ const github = "https://github.com/sylament/sylament";
       padding-inline: 1rem;
       box-shadow: var(--site-pop-4);
       font-size: 0.9375rem;
+    }
+
+    .soon-button.is-small:hover {
+      box-shadow: var(--site-pop-5);
     }
 
     .soon-scene {

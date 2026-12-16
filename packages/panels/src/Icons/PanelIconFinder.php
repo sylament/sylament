@@ -20,7 +20,7 @@ class PanelIconFinder implements IconFinderInterface
     public function icons(): iterable
     {
         foreach ($this->registry->all() as $panel) {
-            foreach ($panel->getIcons() as $icon) {
+            foreach ($panel->getRawIcons() as $icon) {
                 if (is_string($icon)) {
                     yield $icon;
                 } elseif ($icon instanceof BackedEnum) {

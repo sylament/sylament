@@ -100,6 +100,7 @@ First, `HasTooltips` has **no** enum fallback in Filament either — there is no
 Second, colors and icons keep **every** case as a key, including one whose contract method answers `null`, where [`HasDescriptions`](has-descriptions.md#only-a-described-case-reaches-the-map) filters those out; the difference is vendor's and it is harmless, because `getColor()` / `getIcon()` return `null` for a missing key and for a key held against `null` alike.
 
 `getColors()` and `getIcons()` return `array`, `getTooltips()` returns `?array` — also vendor's split, and the reason nothing reads `getTooltips()` directly: the templates ask per value.
+`icons()` takes a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) wherever it takes a `Markup`, and `getIcons()` renders each one before it memoizes the map, so `getIcon()` never returns one, as [`getTooltip()`](#a-tooltip-may-be-a-message-which-the-memoized-map-holds-translated) never does.
 
 One name is overloaded across two packages.
 The enum contract above is [`Sylament\Support\Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php), whose method answers *"what color is this case"*; the class-string the templates hand `sy_color_attributes()` is a **policy** implementing [`Sylament\Support\Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php), whose method answers *"which shades of that color does a button use"*.
@@ -198,7 +199,7 @@ A case pins the input directly followed by its label in both variants for exactl
 
 ### A tooltip may be a message, which the memoized map holds translated
 
-`tooltips()` takes a map whose values may also be messages, and `getTooltips()` translates each message value before it memoizes the map, so the memo holds the request locale's text and `getTooltip()` keeps returning `string|Markup|null`.
+`tooltips()` takes a map whose values may also be messages or [`Template`s](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request), and `getTooltips()` renders each template and translates each message before it memoizes the map, so the memo holds the request locale's text and `getTooltip()` keeps returning `string|Markup|null`.
 
 ### The boolean labels are catalogue messages
 
@@ -232,7 +233,7 @@ Filament renders `tooltips()` through its global Tippy directive — `x-tooltip=
 The port has no tooltip primitive anywhere — support ships none, and actions' [`Action::tooltip()`](../actions/action.md) renders the same native attribute from its trigger partials — so a tooltip renders as `title="…"`.
 
 The map has Filament's shape, and a value may also be a [message](#a-tooltip-may-be-a-message-which-the-memoized-map-holds-translated) — and the behavior is the browser's: no theming, no HTML, a delay the user's OS picks.
-A `Markup` tooltip is the visible cost: an attribute value is text, so its tags reach the reader as literal `<b>…</b>` characters where Filament's `allowHTML` arm would render them.
+A `Markup` tooltip, or a `Template` one, which renders to a `Markup`, is the visible cost: an attribute value is text, so its tags reach the reader as literal `<b>…</b>` characters where Filament's `allowHTML` arm would render them.
 Nothing strips or rewrites them — silently discarding the caller's content would hide the gap rather than show it — and a case characterizes the literal output so a tooltip primitive has something to change against.
 **Reversible** as a whole: when that primitive lands, this field and actions' button trigger switch together, and neither public surface moves.
 

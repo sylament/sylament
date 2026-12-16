@@ -16,7 +16,7 @@ It ports Filament's `IconManager` `register`/`resolve` pair and adds a `renderIc
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`register()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::register()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | [diverges](#the-manager-is-a-process-lifetime-singleton-not-request-scoped) |
+| [`register()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::register()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | [diverges](#the-manager-is-a-process-lifetime-singleton-not-request-scoped) · [diverges](helpers.md#a-pages-breadcrumbs-and-iconmanagerregister-take-no-template) |
 | [`resolve()`](../../../packages/support/src/Icons/IconManager.php) | [`IconManager::resolve()`](../../../vendor/filament/support/src/Icons/IconManager.php) | done | — | [semantics](#the-current-scopes-icon-wins-per-alias) |
 | [`HasIconManager`](../../../packages/support/src/Components/Concerns/HasIconManager.php): a component's alias lookup | `FilamentIcon::resolve($alias) ?? <default>` at each Filament call site | done | — | [diverges](#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) |
 | [`IconFinder`](../../../packages/support/src/Icons/IconFinder.php): every icon the shipped PHP and `sylament.icons` name, for `ux:icons:lock` | no Filament equivalent | done | — | [semantics](#the-icon-lock-sees-every-icon-sylament-names) |
@@ -96,8 +96,8 @@ The scope is the panel `CurrentPanel` knows, and an application's own live compo
 
 ux-icons' own finder reads only Twig templates, so `ux:icons:lock` and the cache warmer see no icon a PHP class names, neither a component's default nor a `sylament.icons` value.
 `IconFinder`, `@internal` and tagged `ux_icons.finder`, adds those: each `'heroicons:…'` literal in the `src/` of every `Sylament\` bundle, read from the bundle's path, and every configured override.
-Panels adds [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php), which yields each registered panel's `icons()` values, building the panels as routing already does during cache warm-up; `icons()` takes an array, never a closure, so reading them has no side effect.
-A `Markup` icon is no name and is skipped, and a `BackedEnum` yields its value.
+Panels adds [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php), which yields each registered panel's `icons()` values, building the panels as routing already does during cache warm-up; `icons()` takes an array, never a closure, and the finder reads it as set, through the `@internal` `getRawIcons()`, so reading it renders nothing, as it must outside any request.
+A `Markup` or [`Template`](../panels/panel.md#icons-takes-a-template-rendered-whenever-the-map-is-read) icon is no name and is skipped, and a `BackedEnum` yields its value.
 
 ## Divergences
 

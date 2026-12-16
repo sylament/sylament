@@ -628,7 +628,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             'searchQuery' => $search,
         ]), 'getSearchResultsUsing');
 
-        /** @var array<string|int, string|Markup|TranslatableInterface|array<string|int, string|Markup|TranslatableInterface>> $results */
+        /** @var array<string|int, string|Markup|Template|TranslatableInterface|array<string|int, string|Markup|Template|TranslatableInterface>> $results */
         return $this->translateOptions($results);
     }
 

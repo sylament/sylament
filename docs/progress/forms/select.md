@@ -212,7 +212,7 @@ A value the closure did not return at all is absent either way — Filament's sh
 
 ### A search result or a closure label may be a message
 
-`getSearchResults()` translates each label of the map `getSearchResultsUsing()` answers, flat or grouped, through the step [`getOptions()`](has-options.md#an-option-label-may-be-a-message-translated-label-by-label) uses, so `getSearchResultsForJs()` hands the control text.
+`getSearchResults()` renders and translates each label of the map `getSearchResultsUsing()` answers, flat or grouped, through the step [`getOptions()`](has-options.md#an-option-label-may-be-a-message-translated-label-by-label) uses, so `getSearchResultsForJs()` hands the control text.
 The closure arms of `getOptionLabel()` and `getOptionLabels()` translate a `TranslatableInterface` before any other coercion, because a `TranslatableMessage` is not `Stringable` and would be dropped to `null`, and a backed enum that is a message would answer its backing value.
 A label is translated in the locale of the live request that asks for it.
 

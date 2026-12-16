@@ -7,6 +7,7 @@ namespace Sylament\Forms\Components\Concerns;
 use BackedEnum;
 use Closure;
 use Sylament\Support\Contracts\HasIcon;
+use Sylament\Support\Twig\Template;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
@@ -14,7 +15,7 @@ use function Sylament\Support\blank;
 trait HasIcons
 {
     /**
-     * @var array<string|int, string|BackedEnum|Markup|null>|Closure|null
+     * @var array<string|int, string|BackedEnum|Markup|Template|null>|Closure|null
      */
     protected array|Closure|null $icons = null;
 
@@ -26,7 +27,7 @@ trait HasIcons
     protected bool $hasCachedIcons = false;
 
     /**
-     * @param array<string|int, string|BackedEnum|Markup|null>|Closure|null $icons
+     * @param array<string|int, string|BackedEnum|Markup|Template|null>|Closure|null $icons
      */
     public function icons(array|Closure|null $icons): static
     {
@@ -53,6 +54,16 @@ trait HasIcons
         }
 
         $icons = $this->evaluate($this->icons);
+
+        if ($icons !== null) {
+            $rendered = [];
+
+            foreach ($icons as $value => $icon) {
+                $rendered[$value] = $this->renderTemplate($icon);
+            }
+
+            $icons = $rendered;
+        }
 
         if (blank($icons) && ($enum = $this->getEnum()) !== null && is_a($enum, HasIcon::class, allow_string: true)) {
             $icons = [];

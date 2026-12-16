@@ -7,6 +7,7 @@ namespace Sylament\Forms\Components\Concerns;
 use BackedEnum;
 use Closure;
 use Sylament\Support\Contracts\HasDescription;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -15,7 +16,7 @@ use function Sylament\Support\filled;
 trait HasDescriptions
 {
     /**
-     * @var array<string|int, string|Markup|TranslatableInterface>|Closure
+     * @var array<string|int, string|Markup|Template|TranslatableInterface>|Closure
      */
     protected array|Closure $descriptions = [];
 
@@ -27,7 +28,7 @@ trait HasDescriptions
     protected bool $hasCachedDescriptions = false;
 
     /**
-     * @param array<string|int, string|Markup|TranslatableInterface>|Closure $descriptions
+     * @param array<string|int, string|Markup|Template|TranslatableInterface>|Closure $descriptions
      */
     public function descriptions(array|Closure $descriptions): static
     {
@@ -61,7 +62,7 @@ trait HasDescriptions
         $descriptions = $this->evaluate($this->descriptions);
 
         foreach ($descriptions as $value => $description) {
-            $descriptions[$value] = $this->translateText($description);
+            $descriptions[$value] = $this->translateText($this->renderTemplate($description));
         }
 
         if ($descriptions === [] && ($enum = $this->getEnum()) !== null && is_a($enum, HasDescription::class, allow_string: true)) {

@@ -36,7 +36,7 @@ Nothing is loosened security-wise: `selected` is presentation, and the strict `C
 
 ### An option label may be a message, translated label by label
 
-`options()` takes a `TranslatableInterface` as any label, flat or inside a group, and `getOptions()` translates each one through the field's translator before it returns.
+`options()` takes a `TranslatableInterface` or a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) as any label, flat or inside a group, and `getOptions()` renders each template and translates each message through the field's renderer and translator before it returns.
 Every reader of the map therefore receives the string or `Markup` it did before: `isOptionDisabled()` and a `disableOptionWhen()` closure, the templates, `transformOptionsForJs()` and [`Select`'s label lookups](select.md#getoptionlabel-resolves-off-the-map-or-through-getoptionlabelusing).
 The enum arm reads each case raw in the private static `getOptionsFromEnum()`, where no translator is reachable, and the instance getter translates what it read, so a case's [`HasLabel`](../../../packages/support/src/Contracts/HasLabel.php) label may be a message ([contracts](../support/contracts.md#text-a-contract-answers-may-be-a-message-which-its-reader-translates)).
 The map is translated on every read, in the locale of the request reading it.

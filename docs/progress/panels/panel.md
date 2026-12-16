@@ -100,7 +100,7 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 | [`HasBreadcrumbs`](../../../packages/panels/src/Panel/Concerns/HasBreadcrumbs.php): `breadcrumbs(bool\|Closure $condition = true)` / `hasBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | done | — | [custom-pages.md](custom-pages.md#a-panel-without-breadcrumbs-renders-none-on-its-pages) |
 | `breadcrumbs(hasNavigationHierarchy:)` / `hasNavigationHierarchyInBreadcrumbs()` | [`Panel/Concerns/HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasBreadcrumbs.php) | todo | — | [page.md](page.md#the-navigation-hierarchy-breadcrumbs-wait-on-the-panels-breadcrumb-settings) |
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) |
-| [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) |
+| [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) · [diverges](#icons-takes-a-template-rendered-whenever-the-map-is-read) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
 | The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, middleware and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
@@ -467,6 +467,14 @@ Middleware is unported surface that will answer the same question when it lands:
 
 Filament's `icons()` runs each alias through `IconManager::normalizeAlias()`, which maps its deprecated alias names onto their replacements.
 Sylament has no deprecated alias, so `icons()` stores the alias as given.
+
+### `icons()` takes a `Template`, rendered whenever the map is read
+
+Filament's `icons()` takes `array<string, string | BackedEnum>`; Sylament's takes a `Markup` and a [`Template`](../support/helpers.md#template-names-a-template-that-a-getter-renders-once-per-request) too, as every map a component takes does, so a panel can give an alias inline SVG or a Twig file.
+`getIcons()` renders each `Template` through the panel's template renderer, so [`IconManager`](../support/icon-manager.md#the-current-scopes-icon-wins-per-alias) and every other reader receive a name, an enum case or a `Markup`.
+The panel keeps no rendered map, since it lives for the process: the renderer's memo renders each template once in a request and afresh on the next, as [a template logo](#a-logo-may-be-a-template-rendered-once-per-request) does.
+`IconManager` reads the whole map for each alias it resolves, so the first icon a request resolves renders every template icon of its panel, used on the page or not.
+[`PanelIconFinder`](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) reads the map unrendered, through the `@internal` `getRawIcons()`, because it runs at cache warm-up, outside any request, and needs only the names.
 
 ### `getBrandName()` returns null where Filament falls back to the app name
 

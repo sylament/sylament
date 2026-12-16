@@ -7,6 +7,7 @@ namespace Sylament\Forms\Components\Concerns;
 use BackedEnum;
 use Closure;
 use Sylament\Support\Contracts\HasLabel;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 use UnitEnum;
@@ -14,12 +15,12 @@ use UnitEnum;
 trait HasOptions
 {
     /**
-     * @var array<string|int, string|Markup|TranslatableInterface|array<string|int, string|Markup|TranslatableInterface>>|class-string<UnitEnum>|Closure|null
+     * @var array<string|int, string|Markup|Template|TranslatableInterface|array<string|int, string|Markup|Template|TranslatableInterface>>|class-string<UnitEnum>|Closure|null
      */
     protected array|string|Closure|null $options = null;
 
     /**
-     * @param array<string|int, string|Markup|TranslatableInterface|array<string|int, string|Markup|TranslatableInterface>>|class-string<UnitEnum>|Closure|null $options
+     * @param array<string|int, string|Markup|Template|TranslatableInterface|array<string|int, string|Markup|Template|TranslatableInterface>>|class-string<UnitEnum>|Closure|null $options
      */
     public function options(array|string|Closure|null $options): static
     {
@@ -47,11 +48,12 @@ trait HasOptions
     }
 
     /**
-     * Each label of the map as the text it renders: a message translated, a
-     * string or a `Markup` as given, one group level deep. A group's label is the
-     * array key, which cannot be a message, so it stays as given.
+     * Each label of the map as the text it renders: a template rendered, a
+     * message translated, a string or a `Markup` as given, one group level deep.
+     * A group's label is the array key, which cannot be a message, so it stays as
+     * given.
      *
-     * @param array<string|int, string|Markup|TranslatableInterface|array<string|int, string|Markup|TranslatableInterface>> $options
+     * @param array<string|int, string|Markup|Template|TranslatableInterface|array<string|int, string|Markup|Template|TranslatableInterface>> $options
      *
      * @return array<string|int, string|Markup|array<string|int, string|Markup>>
      */
@@ -82,12 +84,14 @@ trait HasOptions
      * A label outside its PHPDoc type, which nothing checks a closure's map
      * against, returns as given rather than throwing as `translateText()` would.
      *
-     * @param string|Markup|TranslatableInterface $label
+     * @param string|Markup|Template|TranslatableInterface $label
      *
      * @return string|Markup
      */
     private function translateOptionLabel(mixed $label): mixed
     {
+        $label = $this->renderTemplate($label);
+
         return $label instanceof TranslatableInterface ? $label->trans($this->getTranslator()) : $label;
     }
 

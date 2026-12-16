@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Sylament\Forms\Components\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 trait HasTooltips
 {
     /**
-     * @var array<string|int, string|Markup|TranslatableInterface>|Closure|null
+     * @var array<string|int, string|Markup|Template|TranslatableInterface>|Closure|null
      */
     protected array|Closure|null $tooltips = null;
 
@@ -23,7 +24,7 @@ trait HasTooltips
     protected bool $hasCachedTooltips = false;
 
     /**
-     * @param array<string|int, string|Markup|TranslatableInterface>|Closure|null $tooltips
+     * @param array<string|int, string|Markup|Template|TranslatableInterface>|Closure|null $tooltips
      */
     public function tooltips(array|Closure|null $tooltips): static
     {
@@ -55,7 +56,7 @@ trait HasTooltips
             $translated = [];
 
             foreach ($tooltips as $value => $tooltip) {
-                $translated[$value] = $this->translateText($tooltip);
+                $translated[$value] = $this->translateText($this->renderTemplate($tooltip));
             }
 
             $tooltips = $translated;

@@ -8,10 +8,12 @@ use Sylament\Tests\Fixtures\Actions\AnnouncingHost;
 use Sylament\Tests\Fixtures\Actions\HydrationRefusingHost;
 use Sylament\Tests\Fixtures\Actions\ListeningHost;
 use Sylament\Tests\Fixtures\Actions\LocalizedHost;
+use Sylament\Tests\Fixtures\Actions\SignedInHost;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Actions\UnavailableHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Notifications\NotifyingHost;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -137,6 +139,14 @@ it('signs the client in as the user it acts as', function (): void {
     $tester = $this->createLiveComponent(ToolbarHost::class, client: $client);
 
     expect($tester->actingAs($user, 'admin'))->toBe($tester);
+});
+
+it('keeps the user it acts as signed in on the live requests that follow', function (): void {
+    $tester = $this->createLiveComponent(SignedInHost::class)
+        ->actingAs(new User('ada@example.com'))
+        ->call('ping');
+
+    expect($tester->render()->crawler())->toContainElement('p', 'ada@example.com');
 });
 
 it('reads the events the last response emitted to the page and the browser events it dispatched', function (): void {

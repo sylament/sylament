@@ -33,7 +33,8 @@ final class ManagerInjectionPass implements CompilerPassInterface
     /**
      * Shipped is decided by the class that declares the method, never by the service id, so a fixture subclass
      * inheriting a shipped setter is reported under the shipped class. An inline definition is walked as a
-     * definition of its own, so what it is handed is reported under its class.
+     * definition of its own, so what it is handed is reported under its class. An abstract definition is skipped:
+     * the container never builds it, and the children it was resolved into carry what it is handed.
      *
      * @return list<string>
      */
@@ -44,6 +45,11 @@ final class ManagerInjectionPass implements CompilerPassInterface
 
         for ($index = 0; $index < count($definitions); $index++) {
             $definition = $definitions[$index];
+
+            if ($definition->isAbstract()) {
+                continue;
+            }
+
             $class = self::classOf($container, $definition);
 
             if (!$class instanceof ReflectionClass && null === $definition->getFactory()) {

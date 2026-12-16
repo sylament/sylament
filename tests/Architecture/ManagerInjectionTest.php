@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\VerbatimArticleSearchResource;
 use Sylament\Tests\Infrastructure\DependencyInjection\ManagerInjectionPass;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver;
 use Symfony\Component\HttpKernel\DependencyInjection\RegisterControllerArgumentLocatorsPass;
@@ -61,4 +62,12 @@ it('reports a shipped method the container hands an entity manager as a controll
     new RemoveEmptyControllerArgumentLocatorsPass()->process($container);
 
     expect(ManagerInjectionPass::injectionsIn($container))->toBe([AssociationReader::class . '::withEntityManager()']);
+});
+
+it('skips an abstract definition, which the container never builds', function (): void {
+    $container = new ContainerBuilder();
+    $container->register(EntityManagerInterface::class, EntityManager::class);
+    $container->setDefinition('listener.abstract', new Definition()->setAbstract(true)->setArguments([new Reference(EntityManagerInterface::class)]));
+
+    expect(ManagerInjectionPass::injectionsIn($container))->toBe([]);
 });

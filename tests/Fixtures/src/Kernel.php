@@ -22,6 +22,7 @@ use Sylament\Widgets\SylamentWidgetsBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\MakerBundle\MakerBundle;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -43,6 +44,7 @@ class Kernel extends BaseKernel
     {
         return [
             new FrameworkBundle(),
+            new SecurityBundle(),
             new DoctrineBundle(),
             new TwigBundle(),
             new TwigComponentBundle(),

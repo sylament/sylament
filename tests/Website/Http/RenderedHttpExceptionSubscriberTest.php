@@ -122,3 +122,12 @@ it('leaves a server error Twig wrapped to the error listener', function (): void
 
     expect($event->getThrowable())->toBeInstanceOf(RuntimeError::class);
 });
+
+it('unwraps a client error Twig wrapped to its own status', function (int $status): void {
+    $client = new HttpException($status);
+    $event = new ExceptionEvent($this::getContainer()->get('kernel'), Request::create('/'), HttpKernelInterface::MAIN_REQUEST, new RuntimeError('A template failed.', previous: $client));
+
+    new RenderedHttpExceptionSubscriber()->onKernelException($event);
+
+    expect($event->getThrowable())->toBe($client);
+})->with([400, 413]);

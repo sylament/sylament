@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
-use Sylament\Panels\Checks\CheckRunner;
-use Sylament\Panels\Checks\StimulusSetupCheck;
-use Sylament\Panels\Commands\CheckCommand;
+use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Commands\InstallCommand;
-use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\Commands\MakePageCommand;
 use Sylament\Panels\Commands\MakePanelCommand;
 use Sylament\Panels\Commands\MakeRelationManagerCommand;
@@ -39,7 +36,10 @@ use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\Twig\Extension\PanelExtension;
+use Sylament\Support\Checks\StimulusSetupCheck;
+use Sylament\Support\Commands\InstalledPackageReader;
 use Sylament\Support\SylamentBundle;
+use Sylament\Support\SylamentSupportBundle;
 use Symfony\Bundle\MakerBundle\MakerBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -65,12 +65,6 @@ class SylamentPanelsBundle extends SylamentBundle
     public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
 
     public const string PLUGIN_TAG = 'sylament.panels.plugin';
-
-    /**
-     * Private, and tagged by the definitions below alone: no autoconfiguration reaches it, so an application's class that
-     * implements the `@internal` `Check` is never collected.
-     */
-    private const string CHECK_TAG = 'sylament.panels.check';
 
     /**
      * The bundle a kernel that wants a theme built on tailwind:build runs; its class is not installed here, so the guard
@@ -179,25 +173,22 @@ class SylamentPanelsBundle extends SylamentBundle
                 ])
                 ->tag('routing.route_loader')
             ->load(__NAMESPACE__ . '\\Checks\\', __DIR__ . '/Checks/*Check.php')
-                ->exclude([__DIR__ . '/Checks/Check.php'])
                 ->autowire()
-                ->tag(self::CHECK_TAG)
-            ->set('sylament_panels.check_runner', CheckRunner::class)
+                ->tag(SylamentSupportBundle::CHECK_TAG)
+            ->set('sylament_panels.check_runner', PanelCheckRunner::class)
+                ->decorate('sylament_support.check_runner')
                 ->args([
-                    '$checks' => tagged_iterator(self::CHECK_TAG),
+                    '$checks' => tagged_iterator(SylamentSupportBundle::CHECK_TAG),
                     '$projectDirectory' => param('kernel.project_dir'),
                     '$bundles' => param('kernel.bundles'),
                     '$environment' => param('kernel.environment'),
                     '$isDebug' => param('kernel.debug'),
-                    '$panelRegistry' => service(PanelRegistry::class),
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
                     '$assetMapperRepository' => service('asset_mapper.repository'),
                     '$router' => service('router'),
                     '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+                    '$panelRegistry' => service(PanelRegistry::class),
                 ])
-            ->set('sylament_panels.check_command', CheckCommand::class)
-                ->args(['$checkRunner' => service('sylament_panels.check_runner')])
-                ->tag('console.command')
             ->set('sylament_panels.install_command', InstallCommand::class)
                 ->args([
                     '$projectDirectory' => param('kernel.project_dir'),
@@ -205,7 +196,7 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
                     '$panelRegistry' => service(PanelRegistry::class),
                     '$installedPackageReader' => inline_service(InstalledPackageReader::class),
-                    '$checkRunner' => service('sylament_panels.check_runner'),
+                    '$checkRunner' => service('sylament_support.check_runner'),
                     '$stimulusSetupCheck' => service(StimulusSetupCheck::class),
                 ])
                 ->tag('console.command')

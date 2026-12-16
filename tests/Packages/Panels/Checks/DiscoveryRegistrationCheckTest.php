@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\DiscoveryRegistrationCheck;
-use Sylament\Panels\Checks\Severity;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\Panel;
+use Sylament\Support\Checks\Severity;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Pages\DeskPage;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\Archive\ShelfResource;
 use Sylament\Tests\Fixtures\Panels\Discovery\Alpha\Resources\LedgerResource;
@@ -16,7 +16,7 @@ beforeEach(function (): void {
     $this->panel = fn(): Panel => Panel::make()->id('shelf')
         ->discoverResources(in: "{$this->alpha}/Resources", for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Alpha\\Resources')
         ->discoverPages(in: $this->alpha, for: 'Sylament\\Tests\\Fixtures\\Panels\\Discovery\\Alpha');
-    $this->check = fn(DiscoverableComponents $components, ?Panel $panel = null): array => $this::findings(new DiscoveryRegistrationCheck($components), WorkerDirectory::path() . '/storage/check-discovery', panelRegistry: $this::panelRegistryOf($panel ?? ($this->panel)()));
+    $this->check = fn(DiscoverableComponents $components, ?Panel $panel = null): array => $this::panelFindings(new DiscoveryRegistrationCheck($components), WorkerDirectory::path() . '/storage/check-discovery', panelRegistry: $this::panelRegistryOf($panel ?? ($this->panel)()));
 });
 
 it('finds nothing when the services list every class a panel discovers', function (): void {

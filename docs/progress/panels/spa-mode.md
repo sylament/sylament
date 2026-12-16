@@ -59,7 +59,7 @@ An application without `ux-turbo` sees no change.
 The Document prints `sylament--panels--spa` as the last source of `<body>`'s attributes, after the page's `getExtraBodyAttributes()`.
 A page cannot undo the switch with its own `data-controller` or value attributes, since later sources win in `sy_attrs()` and a controller token is appended; printed first, a page's `enabled` value would have won and silently undone the mode.
 The controller is `fetch: eager` for a reason beyond the house rule: a visit that starts before `connect()` ran escapes the switch, and an eager controller leaves no such window.
-An application that leaves panels' block out of its `assets/controllers.json`, or disables `spa`, gets no switch: with `symfony/ux-turbo` installed, every panel keeps Turbo Drive whether or not it calls `spa()`, and its exceptions are ignored, with no error in the page or the log; [`sylament:check` names the omission](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior).
+An application that leaves panels' block out of its `assets/controllers.json`, or disables `spa`, gets no switch: with `symfony/ux-turbo` installed, every panel keeps Turbo Drive whether or not it calls `spa()`, and its exceptions are ignored, with no error in the page or the log; [`sylament:check` names the omission](../support/check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior).
 A page's own `data-turbo="false"` on `<body>` in a `spa()` panel turns its links into full loads, which is an explicit per-page opt-out and stays available.
 
 ### An exception is a glob matched against the absolute URL and the path with its query

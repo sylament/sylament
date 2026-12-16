@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Sylament\Schemas\Components\Html;
+use Sylament\Support\Checks\Check;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\InputComponent\WrapperComponent\IconComponent;
 use Sylament\Support\Colors\Components\ModalComponent\IconComponent as ModalIconComponent;
+use Sylament\Support\Commands\CheckCommand;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\Icons\IconManager;
@@ -105,6 +107,30 @@ it('refuses a temporary file URL expiry under one minute', function (): void {
         InvalidConfigurationException::class,
         'The value 0 is too small for path "sylament.temporary_file_url_expiry_minutes". Should be greater than or equal to 1',
     );
+});
+
+it("tags every check class by the bundle's own definitions, leaving no autoconfiguration for an application's class that implements Check", function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => [], 'kernel.debug' => true, 'kernel.project_dir' => dirname(__DIR__, 3), 'kernel.build_dir' => WorkerDirectory::path(), 'kernel.cache_dir' => WorkerDirectory::path()]));
+    $bundle = new SylamentSupportBundle();
+
+    $bundle->build($container);
+    $bundle->getContainerExtension()?->load([], $container);
+
+    $expected = array_values(array_map(
+        static fn(string $path): string => 'Sylament\\Support\\Checks\\' . basename($path, '.php'),
+        array_filter(glob(dirname(__DIR__, 3) . '/packages/support/src/Checks/*Check.php') ?: [], static fn(string $path): bool => basename($path) !== 'Check.php'),
+    ));
+    $tagged = array_keys($container->findTaggedServiceIds(SylamentSupportBundle::CHECK_TAG));
+    sort($tagged);
+    sort($expected);
+
+    expect(SylamentSupportBundle::CHECK_TAG)->toBe('sylament.check')
+        ->and($tagged)->toHaveCount(10)
+        ->and($tagged)->toBe($expected)
+        ->and(array_filter($tagged, static fn(string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
+        ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)
+        ->and($container->getDefinition('sylament_support.check_command')->getClass())->toBe(CheckCommand::class)
+        ->and($container->getDefinition('sylament_support.check_command')->hasTag('console.command'))->toBeTrue();
 });
 
 it('registers every color policy public, at each depth its globs reach', function (): void {

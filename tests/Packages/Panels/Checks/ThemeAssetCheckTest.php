@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Sylament\Panels\Checks\Severity;
 use Sylament\Panels\Checks\ThemeAssetCheck;
 use Sylament\Panels\Panel;
 use Sylament\Support\Assets\Theme;
+use Sylament\Support\Checks\Severity;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-theme';
     $this->writeCheckProject($this->project);
-    $this->check = fn(Panel $panel): array => $this::findings(new ThemeAssetCheck(), $this->project, panelRegistry: $this::panelRegistryOf($panel));
+    $this->check = fn(Panel $panel): array => $this::panelFindings(new ThemeAssetCheck(), $this->project, panelRegistry: $this::panelRegistryOf($panel));
 });
 
 it("finds nothing for a theme an asset path holds, a remote theme, or a panel that names none and keeps Sylament's sheet", function (): void {

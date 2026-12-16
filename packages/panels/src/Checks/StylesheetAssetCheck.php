@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckContext;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
 use Sylament\Support\Twig\Extension\ColorExtension;
 
 /**
@@ -37,7 +41,7 @@ readonly class StylesheetAssetCheck implements Check
             }
         }
 
-        foreach ($context->getPanels() as $id => $panel) {
+        foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
             foreach ($panel->getAssets() as $stylesheet) {
                 $path = $stylesheet->getPath();
                 $subject = sprintf('Panel "%s" registers the stylesheet "%s" of package "%s"', $id, $stylesheet->getId(), $stylesheet->getPackage() ?? 'app');

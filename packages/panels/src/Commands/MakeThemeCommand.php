@@ -8,6 +8,7 @@ use ReflectionClass;
 use Sylament\Panels\Commands\Concerns\HasPanel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Support\Commands\Concerns\CanManipulateFiles;
+use Sylament\Support\Commands\InstalledPackageReader;
 use Symfony\Bundle\MakerBundle\ConsoleStyle;
 use Symfony\Bundle\MakerBundle\DependencyBuilder;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;

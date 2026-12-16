@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Sylament\Panels\Checks;
 
 use LogicException;
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckContext;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
 use Symfony\UX\Turbo\TurboBundle;
 
 /**
@@ -21,7 +25,7 @@ class SpaTurboCheck implements Check
     {
         $missing = null;
 
-        foreach ($context->getPanels() as $id => $panel) {
+        foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
             try {
                 $hasSpaMode = $panel->hasSpaMode();
             } catch (LogicException $logicException) {

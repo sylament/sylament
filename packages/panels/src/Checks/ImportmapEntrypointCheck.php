@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckContext;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
+
 /**
  * @internal
  */
@@ -18,7 +23,7 @@ class ImportmapEntrypointCheck implements Check
     {
         $entries = $context->getImportMapEntries();
 
-        foreach ($context->getPanels() as $id => $panel) {
+        foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
             foreach ($panel->getImportmapEntrypoints() as $name) {
                 $fix = ($name === 'sylament')
                     ? "Run bin/console sylament:install, or add 'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true] to importmap.php."

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Sylament\Panels\Commands\InstalledPackageReader;
 use Sylament\Panels\Commands\MakeThemeCommand;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Support\Commands\InstalledPackageReader;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {

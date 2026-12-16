@@ -34,7 +34,7 @@ Discovery is a filter over the classes the container already tags as pages and r
 `ResourcePass` and `PageComponentPass` already visit every tagged `Resource` and `Page` definition, and each also writes the discoverable ones, sorted by class name, as two literal arrays on the `@internal` `DiscoverableComponents` service.
 `discoverResources()` and `discoverPages()` ask it for the classes under their namespace while the provider builds the panel, which is plain string comparison: no directory is read, no class is autoloaded and no attribute is reflected, so a request pays one constructor call.
 A class the container does not register is never listed, where Filament registers whatever its scan finds: a resource must be a service ([resource.md](resource.md#resources-are-collected-from-a-tag-not-discovered-on-the-filesystem)), so the application's own service glob decides what exists and discovery only decides which panel lists it.
-[`sylament:check`](check-command.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) reports a class in a discovery directory that no service registers.
+[`sylament:check`](panel-checks.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) reports a class in a discovery directory that no service registers.
 A namespace no registered class sits under lists nothing, as Filament returns for a directory that does not exist, so a new panel's provider discovers its directories before they hold a class.
 A decorator is never tagged, because Symfony adds an autoconfigured tag to the decorated service only, so only the original class is listed and the decorator renders in its place.
 
@@ -57,7 +57,7 @@ So `\App\Sylament\Resources\` and `app\sylament\resources` list the same classes
 ### An abstract class, an opted-out class and a simple page are left out of the list
 
 `isDiscovered()` is Filament's pair on `Resource` and `Page`: `protected static bool $isDiscovered = true` and the static getter, with `Resources\Pages\Page` redeclaring `false`, so a resource's page classes never list, whichever namespace a panel discovers.
-Only the two passes, once per class while the container compiles, and [`sylament:check`](check-command.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) read it, so nothing reads it on a request, and a class that declares `false` is listed only by an explicit `pages()` or `resources()`.
+Only the two passes, once per class while the container compiles, and [`sylament:check`](panel-checks.md#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) read it, so nothing reads it on a request, and a class that declares `false` is listed only by an explicit `pages()` or `resources()`.
 An abstract class has no service, and a `SimplePage` is never listed: Filament's `SimplePage` is no `Page`, so its discovery never finds one, and ours extends `Page` only so `pages()` can route it, so the pass leaves it out to keep the same pages discoverable.
 
 ### A panel built with `new` cannot discover

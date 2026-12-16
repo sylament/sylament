@@ -11,6 +11,7 @@ use Sylament\Tests\Fixtures\Forms\FormsHelpers;
 use Sylament\Tests\Fixtures\Notifications\NotificationsHelpers;
 use Sylament\Tests\Fixtures\Panels\PanelsHelpers;
 use Sylament\Tests\Fixtures\Schemas\SchemasHelpers;
+use Sylament\Tests\Fixtures\Support\SupportHelpers;
 use Sylament\Tests\Fixtures\Tables\TablesHelpers;
 use Sylament\Tests\Infrastructure\Concerns\InteractsWithDatabase;
 use Sylament\Tests\Infrastructure\Concerns\InteractsWithMakers;
@@ -32,6 +33,7 @@ abstract class TestCase extends KernelTestCase
     use NotificationsHelpers;
     use PanelsHelpers;
     use SchemasHelpers;
+    use SupportHelpers;
     use TablesHelpers;
 
     private static int $declaredClassCount = 0;

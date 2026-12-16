@@ -66,12 +66,12 @@ A package declares each package its `src/` imports and each extension it calls, 
 Every package that imports a DBAL name declares `doctrine/dbal: ^4.6`, because `Identity\`, `State\AssociationReader` and `Query\SearchConstraint` resolve a field's type through the connection's type provider, which only DBAL 4.6 has ([why](php.md#dbal-types)), and `ParameterType` and `ArrayParameterType` are DBAL 4's native enums; `doctrine/orm`'s own range would still admit DBAL 3.
 No shipped `src/` outside `Testing/` imports a framework-bundle name, so only `panels` requires `symfony/framework-bundle`, for the two service tags above, and `actions` suggests it for `src/Testing`.
 
-## The makers suggest the console they import
+## Support requires the console its commands import
 
-`support`'s `Commands/` imports `Symfony\Component\Console\*` and Composer's `ClassLoader` (`Commands\Concerns\CanManipulateFiles`, `Commands\MakeViewComponentCommand`).
-Every class there extends or serves `AbstractMaker`, and a bundle registers a maker only when `SylamentBundle::hasKernelBundle()` finds `MakerBundle`, so none of it is instantiated or autoloaded without that suggested package, whose own manifest requires `symfony/console` and `composer-runtime-api ^2.1`; `support` therefore suggests `symfony/console` beside MakerBundle rather than requiring it, since every package inherits what support requires.
-`ClassLoader` is the autoloader Composer generates into every install, which no package provides; `CanManipulateFiles` calls its `getRegisteredLoaders()`, a Composer 2 method that MakerBundle's `composer-runtime-api ^2.1` covers, and `panels` requires that platform package at `^2.2`.
-`panels` requires `symfony/console`, because its `InstallCommand` runs without MakerBundle.
+`support`'s `Commands/` imports `Symfony\Component\Console\*` and Composer's `ClassLoader` (`Commands\Concerns\CanManipulateFiles`, `Commands\MakeViewComponentCommand`), and `Commands\CheckCommand`, `sylament:check`, runs without MakerBundle, so `support` requires `symfony/console`, which every package inherits.
+The makers' classes extend or serve `AbstractMaker`, and a bundle registers a maker only when `SylamentBundle::hasKernelBundle()` finds `MakerBundle`, so none of them is instantiated without that suggested package.
+`ClassLoader` is the autoloader Composer generates into every install, which no package provides; `CanManipulateFiles` calls its `getRegisteredLoaders()`, a Composer 2 method, and `Commands\InstalledPackageReader` reads `Composer\InstalledVersions`, so `support` requires the `composer-runtime-api` platform package at `^2.2`.
+`panels` requires `symfony/console` too, because its `InstallCommand` runs without MakerBundle.
 
 ## The testing API suggests its test tooling
 

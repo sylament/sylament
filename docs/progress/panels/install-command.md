@@ -11,7 +11,7 @@ owns:
 
 [`Commands\InstallCommand`](../../../packages/panels/src/Commands/InstallCommand.php) is `bin/console sylament:install [--panels] [--scaffold] [--force]`, the counterpart of Filament's `filament:install`, and prepares a first install until a Flex recipe does.
 It writes only what is missing, so a second run skips every file it wrote and changes no entry but the pin of a declared library a newer release in its range has reached, and it overwrites a file it writes only under `--force`.
-Its name, arguments and options, like those of [`sylament:check`](check-command.md) and the [makers](makers.md), are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), and its class is `@internal`.
+Its name, arguments and options, like those of [`sylament:check`](../support/check-command.md) and the [makers](makers.md), are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), and its class is `@internal`.
 
 ## Surface
 
@@ -21,7 +21,7 @@ Its name, arguments and options, like those of [`sylament:check`](check-command.
 | The Stimulus check: `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` import map entry, run first through `StimulusSetupCheck` | no counterpart | done | — | [semantics](#a-missing-stimulus-setup-fails-before-anything-is-written) |
 | `assets/sylament.js` and its `sylament` entrypoint in `importmap.php` | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-entrypoint-is-declared-through-importmaprequires-writer) |
 | `config/routes/sylament_panels.yaml` | no counterpart: a Laravel package registers its own routes | done | — | [semantics](#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) |
-| The checks of `sylament:check` at the end of the run, on a fresh context, and the exit code: 1 when an error remains, the files it wrote kept | no counterpart | done | — | [semantics](#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) · [check-command.md](check-command.md) |
+| The checks of `sylament:check` at the end of the run, on a fresh context, and the exit code: 1 when an error remains, the files it wrote kept | no counterpart | done | — | [semantics](#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) · [check-command.md](../support/check-command.md) |
 | The import map sync: every installed package's missing `path:` entries and declared libraries in `importmap.php`, in one require | no counterpart: Filament publishes its own compiled scripts | done | — | [semantics](#the-sync-writes-what-flexs-would-for-an-application-without-flex) · [semantics](#a-declared-name-the-application-holds-as-a-path-entry-stays-the-applications) · [semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution) · [semantics](#two-sylament-packages-at-different-ranges-fail-and-a-ux-packages-range-wins) |
 | The controller sync: every installed package's missing controllers in `assets/controllers.json` | no counterpart | done | — | [semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed) |
 | One error for a library that cannot be resolved or downloaded | no counterpart | done | — | [semantics](#a-library-that-cannot-be-resolved-or-downloaded-ends-the-command-with-one-error) |
@@ -39,14 +39,14 @@ Its name, arguments and options, like those of [`sylament:check`](check-command.
 ### A second run skips every file it wrote, and only `--force` overwrites
 
 Every file the command writes is skipped when it exists, and the `sylament` entrypoint is skipped when `importmap.php` already declares it as an entrypoint, so a second run says what it skipped and changes no file it wrote.
-An entry of that name without `'entrypoint' => true`, which [`ImportmapEntrypointCheck`](check-command.md#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) reports, is declared again, since a panel cannot load it, so the check's repair, `sylament:install`, repairs it; an entrypoint at a path of the application's own stays.
+An entry of that name without `'entrypoint' => true`, which [`ImportmapEntrypointCheck`](panel-checks.md#a-panels-entrypoint-must-be-an-entrypoint-of-importmapphp-that-resolves-to-an-asset) reports, is declared again, since a panel cannot load it, so the check's repair, `sylament:install`, repairs it; an entrypoint at a path of the application's own stays.
 The sync requires the declared libraries again on every run ([semantics](#every-run-requires-the-declared-libraries-again-in-one-resolution)), which rewrites `importmap.php` in `importmap:require`'s format: with no entry changed, a file that writer last wrote keeps every byte, and a hand-formatted one loses its formatting, its comments and its key order.
 `--force` (`-F`, Filament's shortcut) writes each file again and declares the entrypoint again, from what the command would write for the application as it stands when it runs, and says `Overwrote` for a file it replaced where it says `Created` for a new one.
 An edited entry, route import or provider therefore gets the command's content back.
 
 ### A missing Stimulus setup fails before anything is written
 
-The command fails, naming each missing piece, when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, both of which StimulusBundle's recipe creates; it runs [`StimulusSetupCheck`](check-command.md#the-stimulus-setup-is-the-precondition-install-runs-first) alone, first, and returns before any write when that check finds its error.
+The command fails, naming each missing piece, when `assets/stimulus_bootstrap.js` or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, both of which StimulusBundle's recipe creates; it runs [`StimulusSetupCheck`](../support/check-command.md#the-stimulus-setup-is-the-precondition-install-runs-first) alone, first, and returns before any write when that check finds its error.
 It advises the recipe once, with the check's `--force` caveat; that `--force` rewrites `assets/controllers.json` too, and Flex then re-adds every package's controllers to it, so what is lost is local edits, not controllers.
 It checks both before it writes anything, because without them a panel page still renders, with every controller dead and only a warning in the `asset_mapper` log channel ([panel.md](panel.md#a-panel-page-loads-the-panels-own-entries-never-the-applications-app)).
 
@@ -58,7 +58,7 @@ A download that fails there, on a first run or under `--force`, ends the command
 
 ### The command checks what other recipes own at its end and exits with a failure for an error
 
-It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and leaves what other recipes own to [the checks](check-command.md): after the sync, the provider and the scaffold line it runs every check on a fresh context, so each one reads `importmap.php` and `assets/controllers.json` as the run left them, and a controller the sync just added is not reported.
+It writes `config/routes/sylament_panels.yaml`, which imports the `sylament_panels.route_loader` service, and leaves what other recipes own to [the checks](../support/check-command.md): after the sync, the provider and the scaffold line it runs every check on a fresh context, so each one reads `importmap.php` and `assets/controllers.json` as the run left them, and a controller the sync just added is not reported.
 It exits `Command::FAILURE` when an error remains, as `sylament:check` does, and keeps every file it wrote; warnings and notes print and exit 0.
 A missing `ux_live_component` route, which UX LiveComponent's recipe owns in `config/routes/ux_live_component.yaml` and every live request of a panel page needs, is therefore an error that fails the run.
 A missing `assets/controllers.json` is an error of the checks, since the sync adds nothing without it.
@@ -97,7 +97,7 @@ A library a UX package and a Sylament package both declare (`@hotwired/stimulus`
 ### A missing controller is added as its package declares it, and an existing one is never changed
 
 A controller a package declares and `assets/controllers.json` lacks is added under `@<package>` with its declared `enabled`, its `fetch` (`eager` when it declares none) and its `autoimport` paths, as Flex adds it, so a re-added `live` controller keeps the `@symfony/ux-live-component/dist/live.min.css` stylesheet.
-A controller the file already holds keeps whatever the application set, an `enabled: false` or a `fetch` it changed included, and nothing is removed; the end-of-run check then reports an `enabled: false` of a declared controller as an error ([semantics](check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior)).
+A controller the file already holds keeps whatever the application set, an `enabled: false` or a `fetch` it changed included, and nothing is removed; the end-of-run check then reports an `enabled: false` of a declared controller as an error ([semantics](../support/check-command.md#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior)).
 When it adds one, the command rewrites the file as indented JSON, keeping every other key and every empty object; when it adds none, it leaves the file as it is.
 A file whose JSON is no object fails with a `RuntimeException`, and one whose `controllers` key, or a package's key under it, holds anything but an object fails with one naming that key, before the file is written; a missing key or an empty list reads as an empty object.
 When `assets/controllers.json` is missing, the sync adds nothing and the end-of-run check reports the missing file as an error that points at StimulusBundle's recipe, which creates it.
@@ -134,7 +134,7 @@ Each takes the `SymfonyStyle` and the options it reads as arguments, because a S
 `generatePanel()` is `generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false, bool $failIfExists = false)`: the style comes first, and Filament's `$placeholderId` is dropped, because a Symfony question has no placeholder.
 It sits on the command itself rather than in a `CanGeneratePanels` trait, because the one other caller, [`make:sylament-panel`](makers.md#make-panel-fails-where-install-skips), reaches it through the registered command service, with the fail mode on.
 `writeFile()` takes the path relative to the project, the contents and the force flag, and skips an existing file without `--force`, where Filament's writes unconditionally after its caller's `checkForCollision()`.
-The entrypoint declaration and the sync have no Filament counterpart and stay private, and the sync reads the installed packages through the `@internal` [`InstalledPackageReader`](../../../packages/panels/src/Commands/InstalledPackageReader.php), a seam over `Composer\InstalledVersions` and `vendor/composer/installed.json` a test replaces with fixture packages; the checks read the same reader.
+The entrypoint declaration and the sync have no Filament counterpart and stay private, and the sync reads the installed packages through the `@internal` [`InstalledPackageReader`](../../../packages/support/src/Commands/InstalledPackageReader.php), a seam over `Composer\InstalledVersions` and `vendor/composer/installed.json` a test replaces with fixture packages; the checks read the same reader.
 
 ### The panel provider is written from a stub into `src/Panels/`, and an existing one is skipped
 

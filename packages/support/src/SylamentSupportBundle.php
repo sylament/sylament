@@ -7,7 +7,10 @@ namespace Sylament\Support;
 use Closure;
 use InvalidArgumentException;
 use RuntimeException;
+use Sylament\Support\Checks\CheckRunner;
 use Sylament\Support\Colors\ColorManager;
+use Sylament\Support\Commands\CheckCommand;
+use Sylament\Support\Commands\InstalledPackageReader;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\Configuration\NullCurrentOverrides;
@@ -46,6 +49,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\UX\Icons\IconRendererInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\abstract_arg;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
@@ -58,6 +62,14 @@ class SylamentSupportBundle extends SylamentBundle
     public const string CONFIGURES_DEFAULTS_TAG = 'sylament.configures_defaults';
 
     public const string RENDER_HOOK_PROVIDER_TAG = 'sylament.render_hook_provider';
+
+    /**
+     * The checks `sylament:check` runs, which only the definitions of Sylament's bundles carry: no autoconfiguration adds
+     * it, so an application's class that implements the `@internal` `Check` is never collected.
+     *
+     * @internal
+     */
+    public const string CHECK_TAG = 'sylament.check';
 
     protected string $extensionAlias = 'sylament';
 
@@ -392,5 +404,30 @@ class SylamentSupportBundle extends SylamentBundle
                 '$components' => null,
             ])
             ->alias(ComponentResolver::class, 'sylament_support.component_resolver');
+
+        $services
+            ->load(__NAMESPACE__ . '\\Checks\\', __DIR__ . '/Checks/*Check.php')
+            ->exclude([__DIR__ . '/Checks/Check.php'])
+            ->autowire()
+            ->tag(self::CHECK_TAG);
+
+        $services
+            ->set('sylament_support.check_runner', CheckRunner::class)
+            ->args([
+                '$checks' => tagged_iterator(self::CHECK_TAG),
+                '$projectDirectory' => param('kernel.project_dir'),
+                '$bundles' => param('kernel.bundles'),
+                '$environment' => param('kernel.environment'),
+                '$isDebug' => param('kernel.debug'),
+                '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
+                '$assetMapperRepository' => service('asset_mapper.repository'),
+                '$router' => service('router'),
+                '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+            ]);
+
+        $services
+            ->set('sylament_support.check_command', CheckCommand::class)
+            ->args(['$checkRunner' => service('sylament_support.check_runner')])
+            ->tag('console.command');
     }
 }

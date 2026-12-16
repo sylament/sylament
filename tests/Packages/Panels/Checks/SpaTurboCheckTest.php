@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Sylament\Panels\Checks\Severity;
 use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Panel;
+use Sylament\Support\Checks\Severity;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\UX\Turbo\TurboBundle;
 
@@ -17,7 +17,7 @@ beforeEach(function (): void {
             'assets/controllers.json' => json_encode(['controllers' => ['@symfony/ux-turbo' => ['turbo-core' => ['enabled' => $controller, 'fetch' => 'eager']]]], JSON_THROW_ON_ERROR),
         ]);
     };
-    $this->check = fn(Panel $panel, array $packages = ['symfony/ux-turbo'], array $bundles = ['TurboBundle' => TurboBundle::class]): array => $this::findings(new SpaTurboCheck(), $this->project, $packages, $this::panelRegistryOf($panel), bundles: $bundles);
+    $this->check = fn(Panel $panel, array $packages = ['symfony/ux-turbo'], array $bundles = ['TurboBundle' => TurboBundle::class]): array => $this::panelFindings(new SpaTurboCheck(), $this->project, $packages, $this::panelRegistryOf($panel), bundles: $bundles);
 });
 
 it('finds nothing in a spa() panel of an application that installs, registers and wires Turbo', function (): void {
@@ -67,7 +67,7 @@ it("turns the getter's LogicException into that panel's error and goes on to the
         }
     };
 
-    $findings = $this::findings(new SpaTurboCheck(), $this->project, ['symfony/ux-turbo'], $this::panelRegistryOf($withoutTurbo->id('missing')->spa(), Panel::make()->id('unwired')->spa()), bundles: []);
+    $findings = $this::panelFindings(new SpaTurboCheck(), $this->project, ['symfony/ux-turbo'], $this::panelRegistryOf($withoutTurbo->id('missing')->spa(), Panel::make()->id('unwired')->spa()), bundles: []);
 
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->severity)->toBe(Severity::Error)

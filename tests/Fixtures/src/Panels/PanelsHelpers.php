@@ -13,25 +13,13 @@ use Doctrine\Persistence\AbstractManagerRegistry;
 use Doctrine\Persistence\ManagerRegistry;
 use DOMElement;
 use LogicException;
-use Sylament\Panels\Checks\BundleRegistrationCheck;
-use Sylament\Panels\Checks\CatalogueFormatCheck;
-use Sylament\Panels\Checks\Check;
-use Sylament\Panels\Checks\CheckContext;
-use Sylament\Panels\Checks\CheckRunner;
-use Sylament\Panels\Checks\ControllerRegistrationCheck;
 use Sylament\Panels\Checks\DiscoveryRegistrationCheck;
-use Sylament\Panels\Checks\Finding;
 use Sylament\Panels\Checks\ImportmapEntrypointCheck;
-use Sylament\Panels\Checks\LiveComponentImportmapCheck;
-use Sylament\Panels\Checks\LiveComponentRouteCheck;
-use Sylament\Panels\Checks\MakerBundleCheck;
-use Sylament\Panels\Checks\PackageImportCheck;
+use Sylament\Panels\Checks\PanelCheckContext;
+use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Checks\SpaTurboCheck;
-use Sylament\Panels\Checks\StimulusSetupCheck;
 use Sylament\Panels\Checks\StylesheetAssetCheck;
-use Sylament\Panels\Checks\SymfonyUxKeywordCheck;
 use Sylament\Panels\Checks\ThemeAssetCheck;
-use Sylament\Panels\Checks\TranslatorCheck;
 use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
@@ -41,11 +29,14 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\StimulusSetupCheck;
 use Sylament\Support\Twig\Extension\ColorExtension;
+use Sylament\Tests\Fixtures\Support\FixtureInstalledPackageReader;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\AssetMapper\AssetMapper;
 use Symfony\Component\AssetMapper\AssetMapperCompiler;
-use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\CompiledAssetMapperConfigReader;
 use Symfony\Component\AssetMapper\Factory\MappedAssetFactory;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
@@ -59,9 +50,7 @@ use Symfony\Component\AssetMapper\ImportMap\Resolver\PackageResolverInterface;
 use Symfony\Component\AssetMapper\ImportMap\Resolver\ResolvedImportMapPackage;
 use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolver;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
@@ -315,22 +304,21 @@ trait PanelsHelpers
             importMapConfigReader: $reader,
             panelRegistry: $panelRegistry,
             installedPackageReader: $installedPackages,
-            checkRunner: static::checkRunner($projectDirectory, $packages, $checkedPanelRegistry, $router, static::kernelBundles(), stimulusSetupCheck: $stimulusSetupCheck, importMapConfigReader: $reader),
+            checkRunner: static::panelCheckRunner($projectDirectory, $packages, $checkedPanelRegistry, $router, static::kernelBundles(), stimulusSetupCheck: $stimulusSetupCheck, importMapConfigReader: $reader),
             stimulusSetupCheck: $stimulusSetupCheck,
         );
     }
 
     /**
-     * Every check over a project directory of the test's own, as the bundle wires them, with the installed packages,
-     * panels, router and kernel bundles the test hands over; `$panelRegistry` and `$router` default to the kernel's, and
-     * `$importMapConfigReader` to a reader of the project's `importmap.php`, which the command under test passes to share its cache;
-     * `$checks` replaces the fifteen.
+     * Every check, support's and then the panels', over a project directory of the test's own, as the bundles wire them,
+     * with the panels the test hands over, `$panelRegistry` defaulting to the kernel's; the other arguments are those of
+     * {@see checkRunner()}, and `$checks` replaces every check.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
      * @param list<Check>|null $checks
      */
-    protected static function checkRunner(
+    protected static function panelCheckRunner(
         string $projectDirectory,
         array $packages = [],
         ?PanelRegistry $panelRegistry = null,
@@ -341,58 +329,49 @@ trait PanelsHelpers
         ?StimulusSetupCheck $stimulusSetupCheck = null,
         ?ImportMapConfigReader $importMapConfigReader = null,
         ?array $checks = null,
-    ): CheckRunner {
+    ): PanelCheckRunner {
         $container = static::getContainer();
         $discoverableComponents = $container->get(DiscoverableComponents::class);
         $router ??= $container->get('router');
         $panelRegistry ??= $container->get(PanelRegistry::class);
-
         $translator = $container->get('translator');
         $colorExtension = $container->get(ColorExtension::class);
 
         if ((! $discoverableComponents instanceof DiscoverableComponents) || (! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry) || (! $translator instanceof TranslatorInterface) || (! $colorExtension instanceof ColorExtension)) {
-            throw new LogicException('The kernel holds no discoverable components, router, panel registry or translator.');
+            throw new LogicException('The kernel holds no discoverable components, router, panel registry, translator or color extension.');
         }
 
         $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
 
-        return new CheckRunner(
+        return new PanelCheckRunner(
             checks: $checks ?? [
-                new BundleRegistrationCheck(),
-                new CatalogueFormatCheck(new ParameterBag(['translator.default_path' => "{$projectDirectory}/translations"])),
-                new ControllerRegistrationCheck(),
+                ...static::supportChecks($projectDirectory, $translator, $stimulusSetupCheck),
                 new DiscoveryRegistrationCheck($discoverableComponents),
                 new ImportmapEntrypointCheck(),
-                new LiveComponentImportmapCheck(),
-                new LiveComponentRouteCheck(),
-                new MakerBundleCheck(),
-                new PackageImportCheck(),
                 new SpaTurboCheck(),
-                $stimulusSetupCheck ?? new StimulusSetupCheck(),
-                new SymfonyUxKeywordCheck(),
                 new StylesheetAssetCheck($colorExtension),
                 new ThemeAssetCheck(),
-                new TranslatorCheck($translator),
             ],
             projectDirectory: $projectDirectory,
             bundles: $bundles,
             environment: $environment,
             isDebug: $isDebug,
-            panelRegistry: $panelRegistry,
             importMapConfigReader: $importMapConfigReader ?? new ImportMapConfigReader($projectDirectory . '/importmap.php', new RemotePackageStorage($projectDirectory . '/assets/vendor')),
             assetMapperRepository: static::fixtureAssetRepository($projectDirectory, $installedPackages),
             router: $router,
             installedPackageReader: $installedPackages,
+            panelRegistry: $panelRegistry,
         );
     }
 
     /**
-     * A check's sources over a project directory of the test's own, as {@see checkRunner()} reads them.
+     * A check's sources over a project directory of the test's own, the panels the test hands over among them, as
+     * {@see panelCheckRunner()} reads them.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
      */
-    protected static function checkContext(
+    protected static function panelCheckContext(
         string $projectDirectory,
         array $packages = [],
         ?PanelRegistry $panelRegistry = null,
@@ -400,7 +379,7 @@ trait PanelsHelpers
         array $bundles = [],
         bool $isDebug = true,
         string $environment = 'dev',
-    ): CheckContext {
+    ): PanelCheckContext {
         $container = static::getContainer();
         $router ??= $container->get('router');
         $panelRegistry ??= $container->get(PanelRegistry::class);
@@ -411,28 +390,29 @@ trait PanelsHelpers
 
         $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
 
-        return new CheckContext(
+        return new PanelCheckContext(
             projectDirectory: $projectDirectory,
             bundles: $bundles,
             environment: $environment,
             isDebug: $isDebug,
-            panelRegistry: $panelRegistry,
             importMapConfigReader: new ImportMapConfigReader($projectDirectory . '/importmap.php', new RemotePackageStorage($projectDirectory . '/assets/vendor')),
             assetMapperRepository: static::fixtureAssetRepository($projectDirectory, $installedPackages),
             router: $router,
             installedPackageReader: $installedPackages,
+            panelRegistry: $panelRegistry,
         );
     }
 
     /**
-     * What one check finds over a project directory of the test's own, in the order it yields; it reads no panel unless the test hands over a registry.
+     * What one check that reads the panels finds over a project directory of the test's own, in the order it yields; it
+     * reads no panel unless the test hands over a registry.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
      *
      * @return list<Finding>
      */
-    protected static function findings(
+    protected static function panelFindings(
         Check $check,
         string $projectDirectory,
         array $packages = [],
@@ -442,34 +422,7 @@ trait PanelsHelpers
         bool $isDebug = true,
         string $environment = 'dev',
     ): array {
-        return array_values([...$check->check(static::checkContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment))]);
-    }
-
-    /**
-     * A project directory of the test's own that no check finds anything in: the Stimulus setup, the `sylament` entrypoint
-     * and its file, and an empty `controllers.json`.
-     */
-    protected static function writeCheckProject(string $projectDirectory): void
-    {
-        static::dumpProjectFiles($projectDirectory, [
-            'importmap.php' => "<?php\n\nreturn [\n    'app' => ['path' => './assets/app.js', 'entrypoint' => true],\n    'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true],\n    '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],\n];\n",
-            'assets/app.js' => "import './stimulus_bootstrap.js';\n",
-            'assets/sylament.js' => "import './stimulus_bootstrap.js';\n",
-            'assets/stimulus_bootstrap.js' => "import { startStimulusApp } from '@symfony/stimulus-bundle';\n\nstartStimulusApp();\n",
-            'assets/controllers.json' => "{\n    \"controllers\": {},\n    \"entrypoints\": []\n}\n",
-        ]);
-    }
-
-    /**
-     * @param array<string, string> $files each path relative to the directory => its contents
-     */
-    protected static function dumpProjectFiles(string $projectDirectory, array $files): void
-    {
-        $filesystem = new Filesystem();
-
-        foreach ($files as $path => $contents) {
-            $filesystem->dumpFile("{$projectDirectory}/{$path}", $contents);
-        }
+        return array_values([...$check->check(static::panelCheckContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment))]);
     }
 
     /**
@@ -516,40 +469,5 @@ trait PanelsHelpers
 
             protected function resetService(string $name): void {}
         };
-    }
-
-    /**
-     * The `kernel.bundles` parameter, each bundle's name => its class.
-     *
-     * @return array<string, string>
-     */
-    protected static function kernelBundles(): array
-    {
-        $parameter = static::getContainer()->getParameter('kernel.bundles');
-        $bundles = [];
-
-        foreach (is_array($parameter) ? $parameter : [] as $name => $class) {
-            if (is_string($name) && is_string($class)) {
-                $bundles[$name] = $class;
-            }
-        }
-
-        return $bundles;
-    }
-
-    /**
-     * The asset mapper's repository over a project directory of the test's own: its `assets/`, and each installed package's `assets/dist` mapped as `@<name>`, as its bundle maps it.
-     */
-    protected static function fixtureAssetRepository(string $projectDirectory, FixtureInstalledPackageReader $installedPackages): AssetMapperRepository
-    {
-        $mappedDirectories = ['assets' => ''];
-
-        foreach ($installedPackages->getInstalledPackages() as $package) {
-            if (is_dir("{$projectDirectory}/vendor/{$package}/assets/dist")) {
-                $mappedDirectories["vendor/{$package}/assets/dist"] = "@{$package}";
-            }
-        }
-
-        return new AssetMapperRepository($mappedDirectories, $projectDirectory);
     }
 }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Sylament\Panels\Checks\Severity;
 use Sylament\Panels\Checks\StylesheetAssetCheck;
 use Sylament\Panels\Panel;
 use Sylament\Support\Assets\Css;
+use Sylament\Support\Checks\Severity;
 use Sylament\Support\Twig\Extension\ColorExtension;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\Asset\Packages;
@@ -14,7 +14,7 @@ use Symfony\Component\AssetMapper\AssetMapperInterface;
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/check-stylesheets';
     $this->writeCheckProject($this->project);
-    $this->check = fn(Panel $panel, array $appWide = []): array => $this::findings(new StylesheetAssetCheck(new ColorExtension(static::getContainer()->get('sylament_support.color_manager'), new Packages(), static::getContainer()->get(AssetMapperInterface::class), $appWide)), $this->project, panelRegistry: $this::panelRegistryOf($panel));
+    $this->check = fn(Panel $panel, array $appWide = []): array => $this::panelFindings(new StylesheetAssetCheck(new ColorExtension(static::getContainer()->get('sylament_support.color_manager'), new Packages(), static::getContainer()->get(AssetMapperInterface::class), $appWide)), $this->project, panelRegistry: $this::panelRegistryOf($panel));
 });
 
 it('finds nothing for a stylesheet an asset path holds, a remote one, or a panel that registers none', function (): void {

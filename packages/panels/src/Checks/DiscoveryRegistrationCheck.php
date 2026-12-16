@@ -13,6 +13,10 @@ use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Resources\Resource;
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckContext;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 
 /**
@@ -31,7 +35,7 @@ readonly class DiscoveryRegistrationCheck implements Check
 
     public function check(CheckContext $context): iterable
     {
-        foreach ($context->getPanels() as $id => $panel) {
+        foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
             foreach ([
                 ['resource', $panel->getResourceDirectories(), $panel->getResourceNamespaces()],
                 ['page', $panel->getPageDirectories(), $panel->getPageNamespaces()],

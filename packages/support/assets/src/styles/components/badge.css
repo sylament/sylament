@@ -2,7 +2,7 @@
     @apply inline-flex min-w-6 items-center justify-center gap-x-1 rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset;
 
     &:not(.sy-wrapped) {
-        @apply truncate;
+        @apply whitespace-nowrap;
     }
 
     &.sy-disabled:not(.sy-force-enabled),
@@ -21,7 +21,7 @@
         }
 
         &:not(.sy-wrapped) {
-            @apply truncate;
+            @apply whitespace-nowrap;
         }
     }
 

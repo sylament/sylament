@@ -26,7 +26,7 @@ Filament splits it between the Blade view and the `BadgeComponent` color map; th
 | [The label's two spans](../../../packages/support/templates/components/Badge/index.html.twig) | [`fi-badge-label-ctn` wrapping `fi-badge-label`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | [semantics](#the-outer-label-span-is-what-pins-the-badges-baseline) |
 | [`labelSrOnly` → a visually hidden label](../../../packages/support/templates/components/Badge/index.html.twig) | — | done | — | [diverges](#labelsronly-is-a-sylament-addition) |
 | [`deletable` / `deleteLabel` / `deleteAttributes`](../../../packages/support/templates/components/Badge/index.html.twig) | [`deleteButton` slot → `fi-badge-delete-btn`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | done | — | [diverges](#the-delete-button-is-three-props-not-an-attribute-carrying-slot) |
-| [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) | [`components/badge.css`](../../../vendor/filament/support/resources/css/components/badge.css) | done | — | [diverges](#the-delete-button-is-three-props-not-an-attribute-carrying-slot) |
+| [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) | [`components/badge.css`](../../../vendor/filament/support/resources/css/components/badge.css) | done | — | [diverges](#the-delete-button-is-three-props-not-an-attribute-carrying-slot) · [diverges](#a-badge-never-truncates-its-label) |
 | `tooltip` | [`x-tooltip` block + disabled-tooltip filter](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | Stimulus tooltip controller | [icon-button.md](icon-button.md#the-tooltip-waits-on-a-stimulus-tooltip-controller-and-callers-pass-a-native-title-instead) |
 | Key bindings | [`x-mousetrap` block](../../../vendor/filament/support/resources/views/components/badge.blade.php) | blocked | Stimulus mousetrap controller | [icon-button.md](icon-button.md#key-bindings-wait-on-a-shared-key-binding-controller) |
 | Loading indicator | [`generate_loading_indicator_html(…)` + `wire:*`](../../../vendor/filament/support/resources/views/components/badge.blade.php) | todo | — | [icon-button.md](icon-button.md#the-loading-indicator-is-unwritten-though-its-live-equivalent-ships) |
@@ -49,7 +49,7 @@ The icon's block is captured once before the root element (`{% set iconHtml %}�
 
 The label is two spans, `sy-badge-label-ctn` wrapping `sy-badge-label`, and the pair is not one span written twice.
 The outer one is the badge's flex item, so it is the box `align-self` applies to, and [`badge.css`](../../../packages/support/assets/src/styles/components/badge.css) gives it `grid self-baseline`: that rule is what makes an `inline-flex` badge sit on the surrounding text's baseline by its **label** rather than by whichever flex item comes first.
-The inner span is the text box, and it is what the wrap and truncate arms target.
+The inner span is the text box, and it is what the wrap and no-wrap arms target.
 Filament splits them the same way, on the same two class names, and states the purpose in a comment above the same rule in [`badge.css`](../../../vendor/filament/support/resources/css/components/badge.css); this port drops the comment, because the reasoning lives here.
 
 The pin is load-bearing without the loading indicator Filament's comment names ([todo](icon-button.md#the-loading-indicator-is-unwritten-though-its-live-equivalent-ships)): an icon positioned `before` is already a flex sibling ahead of the label, and the badge is `inline-flex items-center`, so without the rule the badge offers the surrounding line whatever baseline the icon has.
@@ -84,6 +84,14 @@ Filament merges `'disabled' => $disabled && blank($tooltip)` onto the root regar
 Sylament guards it with `disabled and tag == 'button'`, so a disabled span or anchor carries only `aria-disabled` and `sy-disabled`.
 The signalling is identical across tags; only the native attribute is withheld from non-buttons.
 It is the same shape as the [icon-button divergence](icon-button.md#the-disabled-attribute-is-emitted-only-on-button), and it bites more often here because a badge is a `<span>` by default.
+
+### A badge never truncates its label
+
+Filament's `badge.css` gives a badge that does not wrap `truncate` twice, on `.fi-badge:not(.fi-wrapped)` and on `.fi-badge-label:not(.fi-wrapped)`, so a badge short of room shows its label cut off behind an ellipsis.
+The port gives both `whitespace-nowrap` instead, so a badge always shows its whole label.
+The ellipsis is not only a narrow-container matter: `truncate` sets `overflow: hidden`, which zeroes the label's minimum width, so a table that is wider than its container lays the badge's column out narrower than the label and cuts every badge in it, though the table scrolls sideways and has the room.
+Without the clip the label's full width is the badge's minimum, so the column keeps it and the table scrolls further, and a badge in a container narrower than itself overflows the container rather than hiding text.
+A badge that should break its label onto several lines still takes `sy-wrapped`, whose arms are unchanged.
 
 ### The delete button is three props, not an attribute-carrying slot
 

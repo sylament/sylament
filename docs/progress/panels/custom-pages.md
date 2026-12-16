@@ -4,6 +4,7 @@ ports:
   - vendor/filament/filament/src/Pages/BasePage.php
   - vendor/filament/filament/src/Pages/Page.php
   - vendor/filament/filament/src/Pages/Concerns/InteractsWithHeaderActions.php
+  - vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php
   - vendor/filament/filament/resources/views/components/page/index.blade.php
   - vendor/filament/filament/src/Resources/Pages/Page.php
 owns:

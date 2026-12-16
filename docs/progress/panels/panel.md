@@ -102,7 +102,7 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 | [`HasColors`](../../../packages/panels/src/Panel/Concerns/HasColors.php): `colors()` / `getColors()` | [`Panel/Concerns/HasColors.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasColors.php) | done | — | [semantics](#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) |
 | [`HasIcons`](../../../packages/panels/src/Panel/Concerns/HasIcons.php): `icons()` / `getIcons()` | [`Panel/Concerns/HasIcons.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasIcons.php) | done | — | [semantics](#a-panels-colors-and-icons-layer-over-the-app-wide-ones-for-its-own-requests) · [semantics](#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) · [diverges](#icons-keeps-an-alias-as-written) · [diverges](#icons-takes-a-template-rendered-whenever-the-map-is-read) |
 | [`PanelIconFinder`](../../../packages/panels/src/Icons/PanelIconFinder.php): every panel's `icons()` values for `ux:icons:lock` | no Filament counterpart | done | — | [icon-manager.md](../support/icon-manager.md#the-icon-lock-sees-every-icon-sylament-names) |
-| The other `Panel/Concerns` traits no Sylament code composes: auth, tenancy, middleware and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
+| The other `Panel/Concerns` traits no Sylament code composes: tenancy and the rest | [`Panel/Concerns/`](../../../vendor/filament/filament/src/Panel/Concerns) | todo | — | — |
 
 ## Surface — PanelProvider
 

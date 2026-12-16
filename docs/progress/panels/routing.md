@@ -3,6 +3,7 @@ description: 'The panel route loader, the page controller every panel route poin
 ports:
   - vendor/filament/filament/routes/web.php
   - vendor/filament/filament/src/Panel/Concerns/HasRoutes.php
+  - vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php
   - vendor/filament/filament/src/Pages/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php
   - vendor/filament/filament/src/Http/Controllers/RedirectToHomeController.php

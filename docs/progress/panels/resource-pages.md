@@ -2,6 +2,7 @@
 description: 'The base every resource page extends: the resource hop, route registration, breadcrumb trail and host action defaults it adds to the panel page.'
 ports:
   - vendor/filament/filament/src/Resources/Pages/Page.php
+  - vendor/filament/filament/src/Resources/Pages/Concerns/CanAuthorizeResourceAccess.php
 owns:
   - packages/panels/src/Resources/Pages/Page.php
 ---

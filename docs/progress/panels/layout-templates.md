@@ -13,6 +13,8 @@ ports:
   - vendor/filament/filament/src/View/PanelsIconAlias.php
   - vendor/filament/filament/src/Livewire/Sidebar.php
   - vendor/filament/filament/src/Livewire/Topbar.php
+  - vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php
+  - vendor/filament/filament/src/Enums/UserMenuPosition.php
 owns:
   - packages/panels/src/Concerns/RendersShellInPageRequest.php
   - packages/panels/src/Panel/LayoutVariant.php

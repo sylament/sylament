@@ -40,6 +40,20 @@ describe('partial', function (): void {
         expect($crawler->filter(Selectors::HEADER))->toHaveCount(1)
             ->and($crawler->filter(Selectors::TOOLBAR . ' .sy-ta-header-toolbar-end ' . Selectors::SEARCH))->toHaveCount(1);
     });
+
+    it('scrolls only its content sideways, the toolbar above the scroll box and the empty state below it', function (): void {
+        $empty = $this->createLiveComponent(HeadedLarderJarTable::class)->render()->crawler();
+
+        $this->seed(new LarderJar('Apricot'));
+
+        $filled = $this->createLiveComponent(HeadedLarderJarTable::class)->render()->crawler();
+
+        expect($filled->filter('.sy-ta-content-ctn ' . Selectors::TABLE))->toHaveCount(1)
+            ->and($filled->filter(Selectors::TOOLBAR))->toHaveCount(1)
+            ->and($filled->filter('.sy-ta-content-ctn ' . Selectors::TOOLBAR))->toHaveCount(0)
+            ->and($empty->filter(Selectors::EMPTY_STATE))->toHaveCount(1)
+            ->and($empty->filter('.sy-ta-content-ctn ' . Selectors::EMPTY_STATE))->toHaveCount(0);
+    });
 });
 
 it('hands a closure on the table the table and its host', function (): void {

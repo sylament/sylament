@@ -100,7 +100,7 @@ No test in this repo can enforce the app's `controllers.json`.
 
 ### The header and toolbar hooks render in the port's containers and order
 
-Filament renders its header and toolbar containers on every table and hides them on the client ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-no-content-wrapper)), so a hook inside its toolbar renders on a table with nothing in the toolbar, where the port's toolbar, and every hook inside it, renders only while something goes in it.
+Filament renders its header and toolbar containers on every table and hides them on the client ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-only-its-content-wrapper-scrolls)), so a hook inside its toolbar renders on a table with nothing in the toolbar, where the port's toolbar, and every hook inside it, renders only while something goes in it.
 Filament's `.fi-ta-header-ctn` holds the header and toolbar pairs, and the port has no such container, so their output lands as children of `.sy-ta-ctn`.
 The port keeps its own order and renders the filters above the content after `tables::toolbar.after`, where Filament renders them before `tables::toolbar.before`.
 

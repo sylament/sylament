@@ -146,7 +146,7 @@ it('turns the selection off when the second set replaces the only bulk action it
         ->and($table->getBulkAction('purge'))->toBeNull();
 });
 
-it("renders a row group's dropdown teleported, so the table container's scroll does not clip it", function (): void {
+it("renders a row group's dropdown teleported, so the content's scroll does not clip it", function (): void {
     $this->seed($lamp = new Product('Lamp'));
 
     $crawler = $this->createLiveComponent(PositionedRecordActionsProductTable::class)->render()->crawler();

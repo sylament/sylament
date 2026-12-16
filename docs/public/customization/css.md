@@ -537,12 +537,12 @@ Every one sits inside the root `sy-ta` unless the row says otherwise.
 
 ### The frame, the toolbar and the banners
 
-Every row is an element of the table's frame, from its card to the banners under the toolbar.
+Every row is an element of the table's frame, from its card to the box that scrolls the records.
 
 | Class | What it marks |
 | --- | --- |
 | `sy-ta` | Root `<div>` of every table, with the table controller when selection, reordering, grouping, polling or lazy loading is on |
-| `sy-ta-ctn` | The card inside the root, which draws the ring and scrolls horizontally |
+| `sy-ta-ctn` | The card inside the root, which draws the ring and clips what it holds to its rounded corners |
 | `sy-ta-header` | The band with the heading, the description and the header actions, drawn while the table has one of them |
 | `sy-ta-grouping-settings` | The grouping selector in the toolbar |
 | `sy-ta-search-field` | Root `<label>` of `<twig:SylamentTables:SearchField>`, the global search and each column's search |
@@ -553,6 +553,7 @@ Every row is an element of the table's frame, from its card to the banners under
 | `sy-ta-filter-indicator` | Each chip of that row; the look is the badge's |
 | `sy-ta-reorder-indicator` | The banner shown while the user reorders the records |
 | `sy-ta-selection-indicator` | The banner with the selected count and the links that select or deselect all; hidden until a record is selected |
+| `sy-ta-content-ctn` | The box under the toolbar and the banners that scrolls horizontally, around the loading state, the records `<table>` or the `content()` template; the empty state follows it |
 
 ### The records table
 

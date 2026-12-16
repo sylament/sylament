@@ -20,7 +20,7 @@ owns:
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [The filters trigger — the toolbar dropdown, the funnel icon button and the active-count badge](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilters.php`'s `FiltersLayout::Dropdown` branch](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-trigger-badge-is-composed-in-the-table-partial-because-iconbutton-has-no-slot) · [diverges](#the-filters-panel-teleports-because-the-scroll-container-wraps-the-toolbar-too) |
+| [The filters trigger — the toolbar dropdown, the funnel icon button and the active-count badge](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilters.php`'s `FiltersLayout::Dropdown` branch](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-trigger-badge-is-composed-in-the-table-partial-because-iconbutton-has-no-slot) · [diverges](#the-filters-panel-teleports-because-the-table-container-clips-the-toolbar-too) |
 | [The above- and below-content layouts, the collapsible `<details>` and the filters modal](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilters.php`'s `AboveContent`, `BelowContent` and `Modal` branches](../../../vendor/filament/tables/src/Table/Concerns/HasFilters.php) | done | — | [diverges](#the-collapsible-panel-is-a-details-element-and-the-modal-opens-through-an-invoker-command) |
 | [The filters panel — `<twig:SylamentTables:Filters>`](../../../packages/tables/templates/components/Filters/index.html.twig) | [`views/components/filters.blade.php`](../../../vendor/filament/tables/resources/views/components/filters.blade.php) | done | — | [diverges](#the-panel-takes-the-apply-actions-visibility-as-a-prop-and-its-groups-stay-keyed) · [detail](#the-resets-are-hand-built-because-getfiltersresetaction-is-not-ported) |
 | [The indicators row — the active-filters label, the chips and the remove-all button](../../../packages/tables/templates/partials/Table/index.html.twig) | [`HasFilterIndicators.php`'s `fi-ta-filter-indicators` block](../../../vendor/filament/tables/src/Table/Concerns/HasFilterIndicators.php) | in progress | — | [detail](#the-indicator-chips-are-not-a-list) · [diverges](#the-chip-is-one-badge-and-the-delete-affordance-is-supports) |
@@ -200,13 +200,13 @@ Were the attribute ever lost anyway, the controller's own attribute observer cou
 That is the half-closed state [that controller's docblock](../support/modal.md) describes.
 Two paths would reopen it, and neither is wired here: the `open` `LiveProp`, which this template never sets, and the `sy:open-modal` window event — the same one-line escape the Baseline paragraph above names, which is why that escape covers both failure modes rather than only the old-browser one.
 
-### The filters panel teleports, because the scroll container wraps the toolbar too
+### The filters panel teleports, because the table container clips the toolbar too
 
 The mount passes `:teleport="true"`; Filament's does not.
-The reason is one level below the markup, in which element scrolls.
+The reason is one level below the markup, in which element clips.
 Filament's horizontal scroll is on `fi-ta-content-ctn` — the wrapper around the table *content*, a sibling **below** the toolbar (`content.css`'s `.fi-ta-content-ctn`, `@apply relative divide-y … overflow-x-auto`) — and its outer `fi-ta-ctn` clips only when the table has no header at all (`container.css`'s `.fi-ta-ctn`, `&:not(.fi-ta-ctn-with-header) { @apply overflow-hidden; }`), which a filtered table never is: `$hasHeader` is computed with `|| $hasFilters` (`Table/Concerns/HasHeader.php`, `hasRenderHeader()`, which includes `isFilterable()`).
 So no ancestor of Filament's filters panel clips it, and its dropdown needs no escape.
-Ours puts `overflow-x-auto` on `.sy-ta-ctn`, the one container holding toolbar, indicators, table and footer alike — so without an escape the panel of a short or narrow table is clipped by the box the table itself is scrolled in.
+Ours scrolls on `.sy-ta-content-ctn` too, but clips the outer `.sy-ta-ctn` on every table, for its rounded corners ([table.md](table.md#the-partial-emits-no-header-scaffolding-and-only-its-content-wrapper-scrolls)), and that container holds toolbar, indicators, table and footer alike — so without an escape the panel of a short or narrow table is clipped by the card it opens from.
 
 The fix is the remedy Filament applies to the dropdowns that *are* inside its clipping container: `HasRecordActions` stamps every record `ActionGroup` with `->defaultDropdownTeleport(true)` ([`HasRecordActions.php`](../../../vendor/filament/tables/src/Table/Concerns/HasRecordActions.php)).
 Teleport is [a positioning strategy, not a DOM move](../actions/action-group.md#dropdownteleport-is-a-positioning-strategy-not-a-dom-move-in-either-codebase) in both codebases — the panel stays exactly where it was rendered and switches to `position: fixed`, which no `overflow` ancestor can clip — so the open-state machinery that survives a live morph (the `hidden` `MutationObserver` and `panelTargetConnected`, [dropdown.md](../support/dropdown.md#the-open-state-is-a-controller-field-re-asserted-through-a-mutationobserver)) is untouched by it, and nothing about the panel's contents or its live wiring changes.
@@ -214,7 +214,7 @@ Teleport is [a positioning strategy, not a DOM move](../actions/action-group.md#
 Two things bound the claim.
 A fixed element is still clipped by an ancestor that creates a containing block for it — a `transform`, `filter`, `backdrop-filter`, `perspective`, `will-change` or `contain` — and of everything Sylament ships only `.sy-modal-window` has one, so the panel of a filtered table rendered *inside a modal* can still be clipped.
 Filament inherits exactly that caveat, its teleport being the same strategy.
-And the structural alternative stays open: porting `fi-ta-content-ctn` would move the scroll off the container and remove the reason for teleporting at all, which is the shape to reach for if the table ever grows the content wrapper [the partial deliberately omits](table.md#the-partial-emits-no-header-scaffolding-and-no-content-wrapper).
+And the structural alternative stays open: clipping `.sy-ta-ctn` only while nothing sits above the content, as vendor does, would remove the reason for teleporting at all, at the cost of the header and footer markers [the partial does not compute](table.md#the-partial-emits-no-header-scaffolding-and-only-its-content-wrapper-scrolls).
 
 ### The panel takes the apply action's visibility as a prop, and its groups stay keyed
 

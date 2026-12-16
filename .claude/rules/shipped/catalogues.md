@@ -5,7 +5,7 @@ description: How translation catalogues are named and keyed, which domains a pac
 ---
 # Catalogue rules
 
-- **A package's messages live in `packages/<pkg>/translations/<domain>+intl-icu.en.yaml`,** which the bundle loads with no wiring (`bundles.md`), and the `+intl-icu` suffix makes the translator format them as ICU; the gate refuses any other file name or format.
+- **A package's messages live in `packages/<pkg>/translations/<domain>+intl-icu.en.yaml`,** which the bundle loads with no wiring (`shipped/bundles.md`), and the `+intl-icu` suffix makes the translator format them as ICU; the gate refuses any other file name or format.
 - **The domain is Filament's Laravel namespace renamed:** `filament::` → `sylament` (support), `filament-schemas::` → `sylament-schemas`, `filament-actions::` → `sylament-actions`, `filament-forms::` → `sylament-forms`, `filament-tables::` → `sylament-tables`, `filament-notifications::` → `sylament-notifications`, `filament-panels::` → `sylament-panels`, so a Filament user finds each key under the matching domain.
 - **A key is snake_case segments joined by `.`,** each segment `[a-z0-9_]+`, the shape Symfony's documentation gives keyword keys (`label.username`); the gate refuses a `/`, a `-` or a capital.
 - **A key Filament has is its key path under one fixed transform:** drop the `filament-<pkg>::` namespace, turn each `/` into `.` and each `-` into `_`, and change nothing else (`filament-actions::create.single.label` → `create.single.label` in `sylament-actions`, `filament-panels::resources/pages/edit-record.breadcrumb` → `resources.pages.edit_record.breadcrumb` in `sylament-panels`), so importing Filament's locales stays mechanical.

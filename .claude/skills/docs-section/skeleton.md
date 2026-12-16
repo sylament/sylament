@@ -1,6 +1,6 @@
 # Component page skeleton
 
-The shape a new component page starts from (`SKILL.md`, step b of a docs pass), save a prebuilt action's, whose opening `public-docs-actions.md` orders; every line in angle brackets is replaced.
+The shape a new component page starts from (`SKILL.md`, step b of a docs pass), save a prebuilt action's, whose opening `public-docs/actions.md` orders; every line in angle brackets is replaced.
 
 ```markdown
 ---

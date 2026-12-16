@@ -1,6 +1,6 @@
 # Bundles
 
-How a Sylament bundle class is put together, and why the wiring rules in `.claude/rules/bundles.md` and `.claude/rules/colors.md` are shaped the way they are. Component behavior (how `make()` resolves, the static-instance pattern, closure evaluation) is in `.claude/rules/php.md` and the port trail; this page covers only the container side.
+How a Sylament bundle class is put together, and why the wiring rules in `.claude/rules/shipped/bundles.md` and `.claude/rules/shipped/colors.md` are shaped the way they are. Component behavior (how `make()` resolves, the static-instance pattern, closure evaluation) is in `.claude/rules/shipped/php.md` and the port trail; this page covers only the container side.
 
 ## Why does every bundle prepend its assets unconditionally?
 

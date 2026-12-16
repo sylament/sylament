@@ -59,7 +59,7 @@ sections, the agent's account of its own work, are not read.
 | Skill cost and use | ask the human to run `claude -p /skill-doctor` (Claude Code 2.1.252+ with feature-flag fetching; interactively it opens in a tab, which cannot be pasted) and paste the output | what each skill costs in context and how often it fires; no output means `Unknown` |
 | Contradictions in instructions | ask the human to run `/doctor prompt-audit <path>` (Claude Code 2.1.283+) before the first edit and after the last, on the same model; it runs through the bundled `/claude-api` skill, so never propose turning that one off | stale or contradictory instructions and dead references; the finding counts go to §8 as before and after |
 | Open skill debt | `<log>/SKILL-DEBT.md` | verify that every open row still holds |
-| Knowledge-base state | size of `CLAUDE.md` against its cap in `.claude/rules/instructions.md`, the rules and their `paths:`, the skills, the `MEMORY.md` index | part of the assessment in §3 |
+| Knowledge-base state | size of `CLAUDE.md` against its cap in `.claude/rules/repository/instructions.md`, the rules and their `paths:`, the skills, the `MEMORY.md` index | part of the assessment in §3 |
 
 A prompt-audit finding is evidence like a log block, not an edit to apply: verify it against the
 repository (§3) and fold it into the points the human decides on, since applying it directly
@@ -137,7 +137,7 @@ the implementation state, and the dropped points.
 
 1. Before the first edit, ask for the target branch in every repository the changes touch. What
    cannot be done now goes into `<log>/SKILL-DEBT.md`, not into memory.
-2. A change to an instruction file follows `.claude/rules/instructions.md` and the "Where a new
+2. A change to an instruction file follows `.claude/rules/repository/instructions.md` and the "Where a new
    fact goes" table in `CLAUDE.md`: the rule goes in, its reasoning goes to `docs/internals/`.
    Run `vendor/bin/pest tests/Architecture/InstructionFilesTest.php tests/Architecture/DocumentationFilesTest.php tests/Architecture/RuleHookTest.php`
    before asking for review: the first two check the instruction files and `docs/internals/`. A memory change keeps one fact per file with its line in `MEMORY.md`.

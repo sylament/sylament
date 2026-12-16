@@ -78,7 +78,7 @@ describe('the built dist of every asset workspace', function (): void {
     it('imports exactly the libraries its symfony.importmap declares at a range', function () use ($packages): void {
         $mismatches = ImportedLibraries::importmapMismatches($packages);
 
-        expect($mismatches)->toBe([], "A dist file imports a library its package does not declare, or a package declares one no dist file imports: declare each under symfony.importmap at a caret range and import it bare (.claude/rules/frontend.md):\n" . implode("\n", $mismatches));
+        expect($mismatches)->toBe([], "A dist file imports a library its package does not declare, or a package declares one no dist file imports: declare each under symfony.importmap at a caret range and import it bare (.claude/rules/frontend/assets.md):\n" . implode("\n", $mismatches));
     });
 
     it('declares a library two packages share at one range', function () use ($packages): void {
@@ -90,7 +90,7 @@ describe('the built dist of every asset workspace', function (): void {
     it('declares every library at a caret floor', function () use ($packages): void {
         $ranges = ImportedLibraries::nonCaretRanges($packages);
 
-        expect($ranges)->toBe([], "A package declares a library at a range that is no caret floor (.claude/rules/frontend.md):\n" . implode("\n", $ranges));
+        expect($ranges)->toBe([], "A package declares a library at a range that is no caret floor (.claude/rules/frontend/assets.md):\n" . implode("\n", $ranges));
     });
 
     it('declares no third-party library as a path entry', function () use ($packages): void {

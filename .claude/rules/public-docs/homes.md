@@ -5,7 +5,7 @@ description: Which page of the public docs each name lives on, and what a page t
 ---
 # Public docs homes
 
-Each name a page owes (`public-docs-writing.md`) has one home, the page that explains it; the forms pages bind these lines in `public-docs-forms.md`.
+Each name a page owes (`public-docs/writing.md`) has one home, the page that explains it; the forms pages bind these lines in `public-docs/forms.md`.
 
 - **Give each name one home and explain it only there: another page names it in the section it fits, linked to its home once the home explains it, and any page may use it in an example,** because the copy nobody updates is the one that goes stale.
 - **Home a name one class declares on that class's page,** because a developer looks for a method where its class is documented.

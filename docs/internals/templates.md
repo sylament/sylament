@@ -1,6 +1,6 @@
 # Templates
 
-The reasoning behind `.claude/rules/twig.md`, `.claude/rules/twig-components.md` and the two override rules in `.claude/rules/test-template-overrides.md`. Each section answers one question; the rule file holds the imperative.
+The reasoning behind `.claude/rules/twig/templates.md`, `.claude/rules/twig/components.md` and the two override rules in `.claude/rules/testing/template-overrides.md`. Each section answers one question; the rule file holds the imperative.
 
 ## Why does `templates/` split into `components/` and `partials/`?
 
@@ -30,7 +30,7 @@ Panels' `Page/form.html.twig` and `Page/table.html.twig` `{% extends %}` `Page/i
 
 `ComponentFactory::metadataFor()` returns a class component's compile-time configuration before it ever asks the template finder, so a class component never searches for its template. Its name, when not given, is derived in `TwigComponentPass` by matching the FQCN against the **application's** `twig_component.defaults` namespaces; no bundle prepends an entry there, so for a Sylament class derivation either throws or yields whatever name the app's configuration happens to produce. `Modals`, `Notifications`, `GlobalSearch`, support's `LoadingIndicator` and panels' live `Topbar` and `Sidebar` (named `SylamentPanels:LiveTopbar` and `SylamentPanels:LiveSidebar`, beside the anonymous `Topbar` and `Sidebar` tags they render) each declare both.
 
-A class component exists only where PHP reaches something a template cannot. `Modals` walks ux-twig-component's `ComponentStack` to find its host live component, because inside a Twig component `this` is that component, not the host (`docs/progress/actions/modals.md`). `GlobalSearch` is live and keeps the panel id in a `LiveProp` whose hydration writes it back onto the request, since a live request carries no `_sylament_panel` route default (`docs/progress/panels/global-search.md`). Panels' `Topbar` and `Sidebar` classes exist to make the shell live: each is a live component named `SylamentPanels:LiveTopbar` or `SylamentPanels:LiveSidebar` that re-renders the anonymous `Topbar` or `Sidebar` tag on `refresh-topbar` or `refresh-sidebar`, with its panel read on every render (`docs/progress/panels/layout-templates.md`). How a bundle registers its class components is in `.claude/rules/bundles.md`.
+A class component exists only where PHP reaches something a template cannot. `Modals` walks ux-twig-component's `ComponentStack` to find its host live component, because inside a Twig component `this` is that component, not the host (`docs/progress/actions/modals.md`). `GlobalSearch` is live and keeps the panel id in a `LiveProp` whose hydration writes it back onto the request, since a live request carries no `_sylament_panel` route default (`docs/progress/panels/global-search.md`). Panels' `Topbar` and `Sidebar` classes exist to make the shell live: each is a live component named `SylamentPanels:LiveTopbar` or `SylamentPanels:LiveSidebar` that re-renders the anonymous `Topbar` or `Sidebar` tag on `refresh-topbar` or `refresh-sidebar`, with its panel read on every render (`docs/progress/panels/layout-templates.md`). How a bundle registers its class components is in `.claude/rules/shipped/bundles.md`.
 
 ## Why does the block form leak the caller's context?
 

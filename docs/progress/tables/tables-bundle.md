@@ -162,7 +162,7 @@ Upgrading to a require is one line if infolists' `TextEntry` wants markdown too.
 ### The manifest declares `sylament/forms`
 
 Filament's `filament/tables` requires `filament/forms` and so does ours: a filter's control is a form field, and the editable columns compose forms' concerns (`HasOptions`, `HasStep`, `HasToggleColors` and their kin).
-[`Filters\Concerns\HasForm`](../../../packages/tables/src/Filters/Concerns/HasForm.php) types `getFormField(): ?Sylament\Forms\Components\Field` and [`Filter`](base-filter.md) builds a `Checkbox`, so the symbol is imported unconditionally by `src/` — the test the [split-repo dependency rule](../../../.claude/rules/manifests.md) sets for a `require`, not a `suggest`.
+[`Filters\Concerns\HasForm`](../../../packages/tables/src/Filters/Concerns/HasForm.php) types `getFormField(): ?Sylament\Forms\Components\Field` and [`Filter`](base-filter.md) builds a `Checkbox`, so the symbol is imported unconditionally by `src/` — the test the [split-repo dependency rule](../../../.claude/rules/repository/manifests.md) sets for a `require`, not a `suggest`.
 No cycle: `sylament/forms` requires `actions`, `schemas`, `support`, `doctrine/orm`, `league/flysystem` and Symfony packages, and nothing in forms references tables.
 
 The `require` buys no CSS classes: `TextInputColumn` and `SelectColumn` render their controls inside support's `InputWrapper` wearing support's `sy-input` and `sy-select-input` skins, and `ToggleColumn` wears support's `sy-toggle*`, [all three filed in support](../forms/styles.md#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too) because tables renders them.

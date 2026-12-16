@@ -51,4 +51,4 @@ A schema rendered with no host, or with one that names no scopes, renders the gl
 ### `make()` builds through `newInstance()`, not a constructor
 
 Filament's `RenderHook` declares a final constructor taking the name and the scopes, and `make()` resolves it through the container with them.
-The port's `make()` keeps the signature and builds through `newInstance()`, then `name()` and `scopes()`, because a component declares no constructor (`.claude/rules/stability.md`) and `make()` returns the container's instance (`.claude/rules/php.md`, "Construction").
+The port's `make()` keeps the signature and builds through `newInstance()`, then `name()` and `scopes()`, because a component declares no constructor (`.claude/rules/shipped/stability.md`) and `make()` returns the container's instance (`.claude/rules/shipped/php.md`, "Construction").

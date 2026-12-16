@@ -118,5 +118,5 @@ it("leaves a maker's console description alone, and reports any other descriptio
 it('finds no user-facing literal in any package', function (string $package): void {
     $literals = LiteralScan::literals($this::getContainer()->get('twig'), $package);
 
-    expect($literals)->toBe([], "The {$package} package ships user-facing literals: make each a TranslatableMessage or a |trans key, or, in TypeScript, a Stimulus value its template fills (.claude/rules/php.md, .claude/rules/twig.md, .claude/rules/frontend.md; what the scan reads: docs/internals/i18n.md):\n" . implode("\n", $literals));
+    expect($literals)->toBe([], "The {$package} package ships user-facing literals: make each a TranslatableMessage or a |trans key, or, in TypeScript, a Stimulus value its template fills (.claude/rules/shipped/php.md, .claude/rules/twig/templates.md, .claude/rules/frontend/assets.md; what the scan reads: docs/internals/i18n.md):\n" . implode("\n", $literals));
 })->with(Packages::names());

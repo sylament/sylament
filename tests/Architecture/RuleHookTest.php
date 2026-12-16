@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Architecture;
 
 use LogicException;
+use Sylament\Tests\Architecture\Instructions\InstructionFiles;
 use Sylament\Tests\Architecture\Rules\RuleHook;
 use Sylament\Tests\Architecture\Rules\RuleHookFixture;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -58,6 +59,17 @@ it('loads every rule the command touches', function (): void {
     $context = RuleHookFixture::context($this->hook, RuleHookFixture::bash('grep -n make packages/forms/src/Components/TextInput.php docs/progress/forms/text-input.md', $this->root));
 
     expect($context)->toContain('- php rule')->toContain('- trail rule');
+});
+
+it('loads a rule kept in a folder under .claude/rules', function (): void {
+    $root = RuleHookFixture::project([
+        '.claude/rules/frontend/css.md' => RuleHookFixture::rule(['packages/*/assets/src/styles/**'], "# CSS rules\n\n- css rule\n"),
+        'packages/forms/assets/src/styles/input.css' => "a {}\n",
+    ]);
+    $context = RuleHookFixture::context(new RuleHook($root, $root . '-store'), RuleHookFixture::bash('cat packages/forms/assets/src/styles/input.css | head', $root));
+    new Filesystem()->remove([$root, $root . '-store']);
+
+    expect($context)->toContain('- css rule')->toContain('.claude/rules/frontend/css.md');
 });
 
 it('resolves a relative path against the cd before it', function (): void {
@@ -238,33 +250,34 @@ it('delivers every rule of this repository whole through a Bash read of a file i
     $root = RuleHookFixture::repositoryRoot();
     $store = WorkerDirectory::path() . '/' . uniqid('rule-hook-store-', true);
     $hook = new RuleHook($root, $store);
-    $rules = glob($root . '/.claude/rules/*.md') ?: [];
+    $rules = InstructionFiles::ruleFiles();
     $tracked = TrackedFiles::in($root);
     $undelivered = [];
 
     foreach ($rules as $rule) {
-        $content = (string) file_get_contents($rule);
+        $content = (string) file_get_contents($root . '/' . $rule);
         preg_match('/\A---\n(.*?)\n---\n(.*)\z/s', $content, $parts);
         $globs = Yaml::parse($parts[1])['paths'];
         $covered = array_values(array_filter($tracked, static fn(string $file): bool => array_any($globs, static fn(string $glob): bool => RuleHook::globMatches($glob, $file))));
-        $agent = basename($rule, '.md');
+        $agent = str_replace('/', '-', $rule);
 
         foreach ($rules as $other) {
             if ($other !== $rule) {
-                $hook->handle(RuleHookFixture::nativeLoad($other, $agent));
+                $hook->handle(RuleHookFixture::nativeLoad($root . '/' . $other, $agent));
             }
         }
 
         $context = [] === $covered ? null : RuleHookFixture::context($hook, RuleHookFixture::bash("cat {$covered[0]} | head -1", $root, $agent));
 
         if (!str_contains((string) $context, mb_trim($parts[2]))) {
-            $undelivered[] = basename($rule) . ' (' . mb_strlen($parts[2]) . ' characters)';
+            $undelivered[] = $rule . ' (' . mb_strlen($parts[2]) . ' characters)';
         }
     }
 
     new Filesystem()->remove($store);
 
-    expect($undelivered)->toBe([], 'The rule hook could not deliver these whole: a rule must fit within ' . RuleHook::CONTEXT_LIMIT . ' characters with its header, so split it as the Size line of .claude/rules/instructions.md allows: ' . implode(', ', $undelivered));
+    expect($rules)->not->toBe([])
+        ->and($undelivered)->toBe([], 'The rule hook could not deliver these whole: a rule must fit within ' . RuleHook::CONTEXT_LIMIT . ' characters with its header, so split it as the Size line of .claude/rules/repository/instructions.md allows: ' . implode(', ', $undelivered));
 });
 
 it('runs as a command and reports a failure on STDERR', function (): void {
@@ -290,7 +303,7 @@ it('runs as a command and reports a failure on STDERR', function (): void {
     }
 
     expect($status)->toBe(0)
-        ->and(json_decode($stdout, true, flags: JSON_THROW_ON_ERROR)['hookSpecificOutput']['additionalContext'])->toContain('.claude/rules/php.md')
+        ->and(json_decode($stdout, true, flags: JSON_THROW_ON_ERROR)['hookSpecificOutput']['additionalContext'])->toContain('.claude/rules/shipped/php.md')
         ->and($failureStatus)->toBe(2)
         ->and($failureStderr)->toContain('rule hook');
 });

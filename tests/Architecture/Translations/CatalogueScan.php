@@ -318,7 +318,7 @@ final class CatalogueScan
 
         foreach (glob($packagesDirectory . '/' . $package . '/translations/*') ?: [] as $path) {
             if (preg_match('/^(?:validators\.en\.yaml|(?!validators\+)(?<domain>[a-z0-9-]+)\+intl-icu\.en\.yaml)$/', basename($path), $match) !== 1) {
-                throw new LogicException(sprintf('%s is not named <domain>+intl-icu.en.yaml or validators.en.yaml (.claude/rules/catalogues.md).', $path));
+                throw new LogicException(sprintf('%s is not named <domain>+intl-icu.en.yaml or validators.en.yaml (.claude/rules/shipped/catalogues.md).', $path));
             }
 
             $files[basename($path)] = $match['domain'] ?? self::VALIDATORS;

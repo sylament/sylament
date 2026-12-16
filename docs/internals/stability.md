@@ -2,7 +2,7 @@
 
 What Sylament promises the people who extend it, and why each surface sits in the tier it does.
 The extenders are application teams, who override templates, style `sy-` classes, attach Stimulus controllers, override catalogue keys and subclass components, and plugin authors, who build on the same surfaces.
-The lines an agent follows on the next change are in `.claude/rules/stability.md`; this file is their reasoning.
+The lines an agent follows on the next change are in `.claude/rules/shipped/stability.md`; this file is their reasoning.
 Each row names one reason or precedent, with the URL of the page that states it; the Filament churn counts quoted here come from rough scans of the v4.0.0, v4.5.0, v5.0.0 and v5.12.0 release tarballs (`https://github.com/filamentphp/filament/archive/refs/tags/<tag>.tar.gz`).
 
 ## The promise in short
@@ -122,7 +122,7 @@ final class PostResource extends Resource
 // so Resource's $panels stays uninitialized and the first read throws an Error
 ```
 
-A service therefore reaches these classes through a `#[Required]` setter, which `.claude/rules/php.md` already requires of components.
+A service therefore reaches these classes through a `#[Required]` setter, which `.claude/rules/shipped/php.md` already requires of components.
 
 ### Why an optional argument may be added
 
@@ -286,8 +286,8 @@ Render hooks register through one registry (`ViewManager`) and render through `s
 
 | Row | Surface | Tier | A minor may | Announced by | Reason or precedent |
 | --- | --- | --- | --- | --- | --- |
-| **X1** | `src/Testing` helpers and traits, the tester seam among them (`getTestableClass()` and the `TTestable` template on both `InteractsWithLiveComponents` traits) | Experimental during 0.x; Evolving after 1.0; Stable per helper once its trail row is done and it has gone one minor unchanged | while Evolving, change with an `UPGRADE` entry | the `UPGRADE` entry; no `@experimental` docblock during 0.x, because every surface is Experimental then | a helper is ported only when a test first uses it (`.claude/rules/testing-api.md`), so the API is incomplete by design at 1.0; Symfony UX tags single test methods `@experimental` inside a stable class (`setRouteLocale()` in `vendor/symfony/ux-live-component/src/Test/TestLiveComponent.php`) |
-| **X2** | selectors into rendered markup | not shipped | n/a | n/a | shipping one would freeze Sylament's markup as public API (`.claude/rules/testing-api.md`) |
+| **X1** | `src/Testing` helpers and traits, the tester seam among them (`getTestableClass()` and the `TTestable` template on both `InteractsWithLiveComponents` traits) | Experimental during 0.x; Evolving after 1.0; Stable per helper once its trail row is done and it has gone one minor unchanged | while Evolving, change with an `UPGRADE` entry | the `UPGRADE` entry; no `@experimental` docblock during 0.x, because every surface is Experimental then | a helper is ported only when a test first uses it (`.claude/rules/shipped/testing-api.md`), so the API is incomplete by design at 1.0; Symfony UX tags single test methods `@experimental` inside a stable class (`setRouteLocale()` in `vendor/symfony/ux-live-component/src/Test/TestLiveComponent.php`) |
+| **X2** | selectors into rendered markup | not shipped | n/a | n/a | shipping one would freeze Sylament's markup as public API (`.claude/rules/shipped/testing-api.md`) |
 
 ## Finding the surface
 
@@ -308,7 +308,7 @@ No command lists a block (T4), a context variable (T5), a `sy-` class (S1) or a 
 
 One artifact per kind of surface, each the recommended form rather than a menu.
 Each runtime channel is built, with a test, in the change that first renames something on its surface; the row is Stable from 1.0 regardless, because no rename can land without its channel.
-The PHP channel needs no further artifact: `.claude/rules/stability.md` says how to write a deprecation, and `expectUserDeprecationMessage()` sees the silenced deprecation `trigger_deprecation()` raises, so a test pins one; nothing calls it yet.
+The PHP channel needs no further artifact: `.claude/rules/shipped/stability.md` says how to write a deprecation, and `expectUserDeprecationMessage()` sees the silenced deprecation `trigger_deprecation()` raises, so a test pins one; nothing calls it yet.
 Which deprecations fail the run, and why Sylament's own are left to the test that expects them, is in [test infrastructure](test-infrastructure.md#which-deprecations-fail-the-suite).
 
 ### A PHP method
@@ -423,7 +423,7 @@ A token declared in CSS with a default and mostly set by extenders defaults its 
 ### A translation key
 
 The key is renamed in the catalogue and at its call site in one change, and the old and new key, and every added key, are listed in the generated `UPGRADE` table per domain.
-No duplicate key is kept: the code reads only the new key, so an application's override of the old one would not apply anyway, and a catalogue holds only keys its code uses (`.claude/rules/catalogues.md`).
+No duplicate key is kept: the code reads only the new key, so an application's override of the old one would not apply anyway, and a catalogue holds only keys its code uses (`.claude/rules/shipped/catalogues.md`).
 The profiler's fallback marking and `LoggingTranslator`'s debug line "Translation use fallback catalogue." show an application which of its keys the shipped catalogue lacks.
 
 ### An icon alias or a palette name

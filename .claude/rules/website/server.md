@@ -3,7 +3,7 @@ paths:
   - "/apps/website/**"
   - "/docs/public/**/*.php"
   - "/.dockerignore"
-description: What the stateless docs server may do and what reaches it; the compiler's kernel, the head contract and the shell are in website-compiler.md.
+description: What the stateless docs server may do and what reaches it; the compiler's kernel, the head contract and the shell are in website/compiler.md.
 ---
 # Website server rules
 

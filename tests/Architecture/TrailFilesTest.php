@@ -18,7 +18,7 @@ use UnexpectedValueException;
  * Convention test for the port trail under docs/progress/: frontmatter, ownership of every source file,
  * table and row rules, the coverage of every Filament file, the generated README indexes, the trail paths
  * code and docs/internals cite, a row link to every entry, and the size alarm.
- * The logic is in Trail/; the rules are in .claude/rules/trail.md.
+ * The logic is in Trail/; the rules are in .claude/rules/repository/trail.md.
  */
 
 it('rolls row statuses up', function (array $statuses, bool $unaudited, Status $expected): void {
@@ -482,7 +482,7 @@ it('lists every format violation of a broken trail', function (): void {
 it('gives every detail file valid frontmatter and well-formed tables, and no trail file a Status line (checks 1, 3, 4, 5)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->formatViolations();
 
-    expect($violations)->toBe([], "Trail format violations (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Trail format violations (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });
 
 it('gives every ownable file exactly one owner (check 2)', function (): void {
@@ -506,25 +506,25 @@ it('names only trail paths and headings that exist (check 7)', function (): void
 it('links every Details, Semantics and Divergences entry from a table row of some trail file (check 8)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->orphanViolations();
 
-    expect($violations)->toBe([], "Trail entries no table row links (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Trail entries no table row links (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });
 
 it('labels every detail, semantics and diverges link by the section its target sits under (check 10)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->labelViolations();
 
-    expect($violations)->toBe([], "Trail links labeled by another section than their target's (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Trail links labeled by another section than their target's (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });
 
 it('keeps every trail file under the 90 KB alarm (check 9)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->sizeViolations();
 
-    expect($violations)->toBe([], "Trail files past the size alarm (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Trail files past the size alarm (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });
 
 it('covers every Filament file of an audited package by a ports entry or an Unported row (check 11)', function (): void {
     $violations = new Trail(TrailFixture::repositoryRoot())->coverageViolations();
 
-    expect($violations)->toBe([], "Filament files no trail file covers (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Filament files no trail file covers (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });
 
 it('refuses a Blocks table that names a block its template does not declare or omits one it does (check 12)', function (): void {
@@ -556,5 +556,5 @@ it('gives every Blocks table exactly the blocks of the templates it links (check
 
     $violations = new Trail(TrailFixture::repositoryRoot())->blockViolations($twig);
 
-    expect($violations)->toBe([], "Blocks table violations (.claude/rules/trail.md):\n" . implode("\n", $violations));
+    expect($violations)->toBe([], "Blocks table violations (.claude/rules/repository/trail.md):\n" . implode("\n", $violations));
 });

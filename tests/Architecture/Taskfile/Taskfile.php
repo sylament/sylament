@@ -8,7 +8,7 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * Taskfile.yaml, the go-task index of the scripts and one-liners a contributor runs, as data for TaskfileTest,
- * which keeps every manifest script in it. The rules are in .claude/rules/taskfile.md and their reasoning in
+ * which keeps every manifest script in it. The rules are in .claude/rules/repository/taskfile.md and their reasoning in
  * docs/internals/monorepo.md.
  */
 final class Taskfile

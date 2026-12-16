@@ -21,7 +21,7 @@ use UnexpectedValueException;
 /**
  * The port trail under docs/progress/ as data: it parses detail files and package READMEs, rolls row
  * statuses up into file and package statuses, renders and writes the generated README indexes, and
- * lists what TrailFilesTest rejects. The rules are in .claude/rules/trail.md and their reasoning in
+ * lists what TrailFilesTest rejects. The rules are in .claude/rules/repository/trail.md and their reasoning in
  * docs/internals/trail.md.
  */
 final class Trail

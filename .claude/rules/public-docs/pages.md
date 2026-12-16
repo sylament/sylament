@@ -6,7 +6,7 @@ description: How docs pages are placed, tagged and checked.
 ---
 # Public docs rules
 
-What a page owes, a page's shape and its voice are in `public-docs-writing.md`, the home of each name in `public-docs-homes.md`, its type and size in `public-docs-page-types.md`, the sentences around an example and what an example file calls, names and how it is laid out in `public-docs-examples.md`, the example kinds and their previews in `public-docs-kinds.md`, and the navigation list in `public-docs-navigation.md`; the compiler's kernel, the head contract and the shell are in `website-compiler.md`, and what the server may do in `website-server.md`.
+What a page owes, a page's shape and its voice are in `public-docs/writing.md`, the home of each name in `public-docs/homes.md`, its type and size in `public-docs/page-types.md`, the sentences around an example and what an example file calls, names and how it is laid out in `public-docs/examples.md`, the example kinds and their previews in `public-docs/kinds.md`, and the navigation list in `public-docs/navigation.md`; the compiler's kernel, the head contract and the shell are in `website/compiler.md`, and what the server may do in `website/server.md`.
 
 ## Pages
 
@@ -15,7 +15,7 @@ What a page owes, a page's shape and its voice are in `public-docs-writing.md`, 
 - **Give every page YAML frontmatter with a non-empty `title` and a non-empty one-line `description`;** the compile fails without either, and the description feeds `llms.txt`.
 - **Give a form field's page a `component` key naming its class** (`Sylament\Forms\Components\Select`): the compiler derives the tags under its title and in its Markdown copy from it, and fails on a class that is no form field.
 - **Write the body in plain GitHub-flavored Markdown, never MDX, Markdoc or a Starlight component,** so the shell stays replaceable; the one Starlight token, `not-content`, is the compiler's to write.
-- **Write callouts as GitHub alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), which the compiler turns into Starlight asides, never as `:::note`; which of these kinds a page may use, and how many, is in `public-docs-writing.md`.
+- **Write callouts as GitHub alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`), which the compiler turns into Starlight asides, never as `:::note`; which of these kinds a page may use, and how many, is in `public-docs/writing.md`.
 - **Link another page by its relative `.md` path** (`../schemas/layout.md`), never by a site URL; the compiler rewrites it to the URL and fails on a target that does not exist or leaves `docs/public/`.
 - **Write a capitalized tag-like word in prose as code** (`Collection<User>`): the compiler reads `<Name…` in a paragraph as a misplaced tag and fails.
 - **Write every page fresh, never ported from Filament's docs, and verify each class, method, argument and behavior it names in `packages/*/src/` before writing it,** because a reader takes a page as a promise, and a plausible claim the code does not back misleads every one of them.

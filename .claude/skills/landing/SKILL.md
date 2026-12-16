@@ -8,7 +8,7 @@ description: "Use when landing work on main: a branch, a lane or an epic."
 
 1. **Rebase** the branch onto `main`; with several lanes, rebase and integrate them one at a time, so each lands on the tip the next one rebases onto.
 2. **Refresh the dependencies.** Run `composer update --dry-run`; when it moves anything, run `composer update`, and commit whatever fix the move needs on its own, before the work it would otherwise hide in.
-3. **Rebuild the assets once.** When any `assets/src` changed, run one `pnpm build` on the final tip and commit `dist/` with it (`frontend.md`).
+3. **Rebuild the assets once.** When any `assets/src` changed, run one `pnpm build` on the final tip and commit `dist/` with it (`frontend/assets.md`).
 4. **Regenerate and format** on the final tip: `composer docs:index`, then `composer format`.
 5. **Run the gates**, each run with its own `SYLAMENT_TEST_RUN` (`[a-z0-9_]{1,16}`, or the suite refuses to start):
    - `composer test`, after `vendor/bin/rector process --dry-run --clear-cache`, because Rector's cache keeps its verdict on a file that did not change, while a class added elsewhere can change it (a string now naming that class), and CI starts cold;

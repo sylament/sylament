@@ -9,7 +9,7 @@ use Sylament\Tests\Architecture\Source\ExtraTemplateData;
 
 /**
  * Every template of a schema component reads `get`, `operation` and `record`, and every column template `record`,
- * because each override of `getExtraTemplateData()` merges its parent's (`.claude/rules/php.md`).
+ * because each override of `getExtraTemplateData()` merges its parent's (`.claude/rules/shipped/php.md`).
  */
 
 it('merges the parent context in every shipped override of getExtraTemplateData()', function (): void {

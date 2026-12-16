@@ -40,7 +40,7 @@ The port relies on TwigBundle's convention instead ([schemas-bundle.md](../schem
 ### The catalogue arrives with the first component that renders text
 
 Filament's `resources/lang` for the package is unported, because no infolist component renders a text yet, and a catalogue [holds only the keys its package's code uses](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring).
-The first component that renders one brings `translations/sylament-infolists+intl-icu.en.yaml` under Filament's key paths, with the four requires [a catalogue brings](../../../.claude/rules/manifests.md).
+The first component that renders one brings `translations/sylament-infolists+intl-icu.en.yaml` under Filament's key paths, with the four requires [a catalogue brings](../../../.claude/rules/repository/manifests.md).
 
 ## Divergences
 

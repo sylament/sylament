@@ -1,6 +1,6 @@
 # Package dependencies
 
-The reasoning behind `.claude/rules/manifests.md`: what each package's `composer.json` must declare, when a dependency is a `require`, a `suggest` or a root `require-dev`, and why some imports are deliberately left undeclared. How the manifests are wired into one Composer project is in `docs/internals/monorepo.md`.
+The reasoning behind `.claude/rules/repository/manifests.md`: what each package's `composer.json` must declare, when a dependency is a `require`, a `suggest` or a root `require-dev`, and why some imports are deliberately left undeclared. How the manifests are wired into one Composer project is in `docs/internals/monorepo.md`.
 
 ## Why a package declares what a sibling already pulls in
 

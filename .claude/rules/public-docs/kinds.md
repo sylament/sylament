@@ -7,7 +7,7 @@ description: Each kind of docs example, what its file returns and shows, and how
 ---
 # Public docs example kinds
 
-The `<Example>` tag and its attributes are in `public-docs.md`, and what an example file calls, names and declares in `public-docs-examples.md`.
+The `<Example>` tag and its attributes are in `public-docs/pages.md`, and what an example file calls, names and declares in `public-docs/examples.md`.
 
 ## Example kinds
 
@@ -21,7 +21,7 @@ The compiler picks the kind from the file, and keeps one name as either `<name>.
 - **Twig:** `<name>.html.twig` is a template using `<twig:>` components; it renders inline, and the whole template is the shown code, so write no layout element into it: the compiler sets its top-level elements in a wrapping row with a gap (`.sy-docs-row`), where a block-level element shrinks to its content.
 - **Code only:** a tag marked `no-preview` takes any shape above, or a class no kind renders (a panel provider) that the file returns by name; the page shows its code as a plain code block, for a feature no preview can show.
 - **The shown code of a PHP example is its namespace, its `use` lines, each class it declares with its docblock, and the returned expression (a table's: the closure's returned table; a list's: each component, a blank line between, without brackets or commas), except a returned name of a class the file declares (`return Notes::class;`), so a page, a resource or a panel provider shows its class whole;** the compiler reads this from the file alone, so `no-preview` never changes it. Put everything the reader needs there; the compile refuses any other statement (a variable, a helper, a second `return`) beside `declare`, `use`, class-like declarations and the one final `return`, because the shown code would differ from the preview.
-- **Know that each example file with a preview runs once per compile and its value is reused, and a `no-preview` file is only parsed,** and anything it throws fails the compile, naming the page's tag, or the file itself when it throws while the container loads it (a page or resource example's class, a `fixtures/` service); what an example may do on the server is in `website-server.md`.
+- **Know that each example file with a preview runs once per compile and its value is reused, and a `no-preview` file is only parsed,** and anything it throws fails the compile, naming the page's tag, or the file itself when it throws while the container loads it (a page or resource example's class, a `fixtures/` service); what an example may do on the server is in `website/server.md`.
 - **Import every icon an example draws into `apps/website/assets/icons/`** with `php apps/website/bin/docs ux:icons:import <prefix>:<name>`; the docs kernel has Iconify off so the check needs no network, and the compile names the command for a missing icon.
 - **Keep every `id` unique on a page:** the compile fails on a duplicate, and every live example keys its ids by its example or its host, so only an `id` a Twig example writes can clash.
 

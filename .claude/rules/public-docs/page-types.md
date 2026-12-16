@@ -5,7 +5,7 @@ description: Every page type of the public docs and its shape, and when a page s
 ---
 # Public docs page types
 
-A page's type follows what it documents; the shape of its sections and its voice are in `public-docs-writing.md`.
+A page's type follows what it documents; the shape of its sections and its voice are in `public-docs/writing.md`.
 
 ## Pages of a package
 
@@ -25,7 +25,7 @@ A page's type follows what it documents; the shape of its sections and its voice
 - **Quickstart** (`getting-started/quickstart.md`): a first sentence saying what the developer builds, then `## Prerequisites`, `## Installing Sylament` (one console block from a new application), a gerund `##` per file the developer writes, whose example stands for the smallest example before the first `##`, `## Checking the result` (how to serve the application, the URL, and what the user sees for an empty, a wrong and a valid submit) and `## Next steps`, two or three links of which one opens a concept or overview page, the one page that ends on links; one form on one page, rendered, validated and submitted, in about 600 words, every class it uses declared on the page and none under `fixtures/`, because a developer follows it top to bottom in a new application and copies every file.
 - **Installation:** write a minimum version as `PHP 8.5+`, never "8.5 or a later 8.x release", because it is the form developers expect, and Composer names the next major itself.
 - **Coming from Filament:** what carries over, what Symfony provides instead and the names that differ, and never a row for what was not ported.
-- **List every new page in the navigation list as `public-docs-navigation.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
+- **List every new page in the navigation list as `public-docs/navigation.md` says, and create a folder only with its first real page,** because an empty group promises pages that do not exist.
 
 ## Size
 

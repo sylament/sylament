@@ -1,7 +1,7 @@
 # The port trail
 
 Why `docs/progress/` is shaped as it is.
-The rules are in `.claude/rules/trail.md`, which loads whenever a trail file is read or edited; the index and the status vocabulary are in [the trail README](../progress/README.md).
+The rules are in `.claude/rules/repository/trail.md`, which loads whenever a trail file is read or edited; the index and the status vocabulary are in [the trail README](../progress/README.md).
 
 ## Two jobs, one file per piece of code
 

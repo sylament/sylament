@@ -3,7 +3,7 @@
 The system of record for the Filament → Sylament port: one file per piece of ported code, holding the status of each of its features and the reasoning behind every choice a reader would otherwise get wrong.
 What to build next is decided outside the repository.
 
-Editing rules load from `.claude/rules/trail.md` when you edit a file here; the reasoning behind them is in [docs/internals/trail.md](../internals/trail.md).
+Editing rules load from `.claude/rules/repository/trail.md` when you edit a file here; the reasoning behind them is in [docs/internals/trail.md](../internals/trail.md).
 
 ## Packages
 

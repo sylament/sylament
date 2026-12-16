@@ -123,7 +123,7 @@ So the grammar is the server's alone and no JavaScript depends on it; a controll
 
 ### The API
 
-`Sylament\Schemas\Identity\` is a capability directory at `src/` level, beside `Query\` and `State\`, per `.claude/rules/php.md`'s rule that the engine a trait delegates to is filed by capability.
+`Sylament\Schemas\Identity\` is a capability directory at `src/` level, beside `Query\` and `State\`, per `.claude/rules/shipped/php.md`'s rule that the engine a trait delegates to is filed by capability.
 It lives in `schemas` rather than `support` because every Doctrine-facing package already requires `schemas`, and `support` has no Doctrine at all.
 Three public classes; `IdentifierFields` is `@internal` and is the per-class descriptor the other two share — field names in mapping order, whether each is a to-one association, and the DBAL type each binds as.
 Its `escape()` alone is public and static, because a relationship repeater writes a record key holding a dot in the grammar's escape ([why](../forms/repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).

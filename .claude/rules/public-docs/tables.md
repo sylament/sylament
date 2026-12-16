@@ -7,7 +7,7 @@ description: Which tables page each table, column and filter name lives on, and 
 ---
 # Tables docs rules
 
-These lines bind the homes of `public-docs-homes.md` and the page types of `public-docs-page-types.md` to the tables pages; a name an editable column takes from a forms trait keeps the home `public-docs-forms.md` gives it.
+These lines bind the homes of `public-docs/homes.md` and the page types of `public-docs/page-types.md` to the tables pages; a name an editable column takes from a forms trait keeps the home `public-docs/forms.md` gives it.
 
 - **Give a `Table` setting that serves a task crossing other classes a section on that task's page (the data source, pagination, search and sort on Records, `tables/records.md`; the filters' layout and form on Filters; grouping, summaries, the actions and the selection, the column manager on theirs), and every other `Table` name a section on Table (`tables/table.md`),** because a developer looks for a setting beside the task it serves, and one page would otherwise hold some 150 names from 30 traits.
 - **Give a name every column has (`Column` declares or composes it) or several columns share through a tables trait (`color()`, `copyable()`, an editable column's constraints and hooks) a section on Column features (`tables/columns.md`), and a name every filter has a `###` under the `## Common features` of Filters (`tables/filters.md`), a concept page in Validation's shape,** because a developer of any column or filter looks for it in one place, and the table's filter settings belong to no filter.

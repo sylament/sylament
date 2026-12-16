@@ -43,7 +43,7 @@ A maker that has a better answer, a panel that discovers a directory, uses that 
 
 `getTemplateName()` takes the class's namespace below the root namespace and kebab-cases each segment, so `App\Sylament\Pages\Settings` is `sylament/pages/settings.html.twig`, under `twig.default_path`.
 A class outside the root namespace is refused, since no path can be derived.
-The template never sits under `templates/components/`, which ux-twig-component autodiscovers: a template there would register as an anonymous component and be rendered without the `component` variable a view component's template reads ([twig.md](../../../.claude/rules/twig.md)).
+The template never sits under `templates/components/`, which ux-twig-component autodiscovers: a template there would register as an anonymous component and be rendered without the `component` variable a view component's template reads ([twig/templates.md](../../../.claude/rules/twig/templates.md)).
 
 ### A view component maker names six things and the base does the rest
 

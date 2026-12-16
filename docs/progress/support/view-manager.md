@@ -75,14 +75,14 @@ A returned string is HTML, as Filament casts the result to a string and prints i
 
 No partial sees its caller's variables, so a call site passes its scopes explicitly (`scopes: renderHookScopes`, a page's `this.getRenderHookScopes`), as Filament's Blade views do; `sy_render_hook()` works in a partial rendered from PHP, an anonymous component and a page alike.
 A shipped template names a hook by its string value (`'panels::body.start'`), and `RenderHookNamesTest` fails a constant of a `*RenderHook` class that no template or `RenderHook::make()` renders, and a literal no constant carries.
-A ported host renders its Filament positions and adds their constants in the same change ([`.claude/rules/twig.md`](../../../.claude/rules/twig.md)).
+A ported host renders its Filament positions and adds their constants in the same change ([`.claude/rules/twig/templates.md`](../../../.claude/rules/twig/templates.md)).
 
 ## Divergences
 
 ### A registration is accepted only while a provider registers
 
 `registerRenderHook()` throws a `LogicException` naming `RenderHookProvider` and `Panel::renderHook()` unless a provider's `renderHooks()` is running.
-Filament's facade call from a service provider's `boot()` runs once per process, but the same call from a controller, a listener or a `bootUsing()` here would add the hook again on every request a worker serves, the request-path write `.claude/rules/php.md` rules out for static setters.
+Filament's facade call from a service provider's `boot()` runs once per process, but the same call from a controller, a listener or a `bootUsing()` here would add the hook again on every request a worker serves, the request-path write `.claude/rules/shipped/php.md` rules out for static setters.
 
 ### App-wide hooks come from provider services, not the facade
 

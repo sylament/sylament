@@ -43,7 +43,7 @@ describe('the shared module of the asset workspaces', function (): void {
     it('holds every shared utility once, in support', function () use ($packages): void {
         $copies = SharedModule::copiedUtilities($packages);
 
-        expect($copies)->toBe([], "A workspace other than support holds a utility named like one of support's, a second module instance of it: import it from @sylament/support instead (.claude/rules/frontend.md):\n" . implode("\n", $copies));
+        expect($copies)->toBe([], "A workspace other than support holds a utility named like one of support's, a second module instance of it: import it from @sylament/support instead (.claude/rules/frontend/assets.md):\n" . implode("\n", $copies));
     });
 
     it('declares exactly the public exports of @sylament/support', function () use ($packages): void {

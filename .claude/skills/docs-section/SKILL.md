@@ -8,18 +8,18 @@ One run writes one section: one capability of a component (the names an applicat
 What a page must be is in the rule files below, and this skill is the order of work.
 Read each that covers the page whole before the first edit, because the rule hook can deliver one and only point to the others:
 
-- `.claude/rules/public-docs-writing.md`: what the pages owe, page shape, voice;
-- `.claude/rules/public-docs-homes.md`: which page each name lives on, and what another page gives it;
-- `.claude/rules/public-docs.md`: placement, the `<Example>` and `<UtilityInjection>` tags, checks;
-- `.claude/rules/public-docs-kinds.md`: each example kind, what its file returns and shows, and its preview;
-- `.claude/rules/public-docs-navigation.md`: the navigation list, its groups and their order;
-- `.claude/rules/public-docs-page-types.md`: every page type and its shape, and when a page splits or merges;
-- `.claude/rules/public-docs-examples.md`: the sentences around an example, and what an example file calls, names and declares, and how its code is laid out;
-- `.claude/rules/public-docs-forms.md`, for a page under `forms/`: which forms page each field name lives on, Field features and Validation, a field page's feature tags;
-- `.claude/rules/public-docs-schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names;
-- `.claude/rules/public-docs-tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names;
-- `.claude/rules/public-docs-actions.md`, for a page under `actions/` or `live-components/actions.md`: which page an action name lives on, a prebuilt action's page, where an action group previews, the guide's names;
-- `.claude/rules/public-docs-panels.md`, for a page under `panels/`: which page a panel setting, a sidebar entry, a registration or a route name lives on, the resource pages, how a provider example is named.
+- `.claude/rules/public-docs/writing.md`: what the pages owe, page shape, voice;
+- `.claude/rules/public-docs/homes.md`: which page each name lives on, and what another page gives it;
+- `.claude/rules/public-docs/pages.md`: placement, the `<Example>` and `<UtilityInjection>` tags, checks;
+- `.claude/rules/public-docs/kinds.md`: each example kind, what its file returns and shows, and its preview;
+- `.claude/rules/public-docs/navigation.md`: the navigation list, its groups and their order;
+- `.claude/rules/public-docs/page-types.md`: every page type and its shape, and when a page splits or merges;
+- `.claude/rules/public-docs/examples.md`: the sentences around an example, and what an example file calls, names and declares, and how its code is laid out;
+- `.claude/rules/public-docs/forms.md`, for a page under `forms/`: which forms page each field name lives on, Field features and Validation, a field page's feature tags;
+- `.claude/rules/public-docs/schemas.md`, for a page under `schemas/` or `live-components/schemas.md`: Component features, how a schema component page links it, the guide's names;
+- `.claude/rules/public-docs/tables.md`, for a page under `tables/` or `live-components/tables.md`: which page a table setting lives on, Column features and Filters, how a column or filter page links them, the guide's names;
+- `.claude/rules/public-docs/actions.md`, for a page under `actions/` or `live-components/actions.md`: which page an action name lives on, a prebuilt action's page, where an action group previews, the guide's names;
+- `.claude/rules/public-docs/panels.md`, for a page under `panels/`: which page a panel setting, a sidebar entry, a registration or a route name lives on, the resource pages, how a provider example is named.
 
 ## Two entries
 
@@ -37,8 +37,8 @@ Run steps 1 to 6 either way.
 A page that does not exist yet is created at step 3, before its first section is written, in this order:
 
 - **a.** `ls` the folder the page goes in, and read one page of the same type for its frontmatter and `<Example>` tags, never for its wording, because an older page can predate the rules.
-- **b.** Create the page from its type's line in `public-docs-page-types.md`, a page under `forms/` also by "Shapes" in the forms rule; a component page starts from `skeleton.md` beside this skill.
-- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs-navigation.md`. Then add a link to it on its package's overview (`<package>/index.md`) when that exists, and when it is its package's overview or first page, or a guide folder's first page, add or move the link of its line under `## Packages` on the introduction, as `public-docs-page-types.md` says.
+- **b.** Create the page from its type's line in `public-docs/page-types.md`, a page under `forms/` also by "Shapes" in the forms rule; a component page starts from `skeleton.md` beside this skill.
+- **c.** Add the page to `docs/public/navigation.yaml`, because the compile fails on a page the list lacks; what the list accepts and where the page goes in it are in `public-docs/navigation.md`. Then add a link to it on its package's overview (`<package>/index.md`) when that exists, and when it is its package's overview or first page, or a guide folder's first page, add or move the link of its line under `## Packages` on the introduction, as `public-docs/page-types.md` says.
 - **d.** Write the opening, then the first section (the capability most applications set) by the parts of step 3. A field page names its class in the frontmatter's `component` key, from which the compiler writes its feature tags ("Shapes" in the forms rule).
 
 Each further section of that page is another run, so list the names that still need one under "Names left".
@@ -82,10 +82,10 @@ Write the parts in this order, each by the rule line named in quotes: "Page shap
 1. **Placement,** by "Order sections". A section whose names need another section's names (value bounds need the numeric kind of input) is set by fewer applications than that section, so it goes after it. A new `##` on Field features or Validation also goes into `FieldFeatures::SECTIONS` (`apps/website/src/Page/FieldFeatures.php`) at the same place, with its label and traits.
 2. **Heading and subject sentence,** by "Page shape": the sentence names the methods and says what they change for the user.
 3. **Behavior:** each fact the section's names add that its example does not show, a paragraph each, verified in step 1.7: what the browser does and what your server checks, where the user or your code notices the difference. What a section leaves out is in "Stop a section".
-4. **The example file,** at `docs/public/<package>/<topic>/<capability>.php`. `ls` the page's example folder and copy the shape of a neighbor. Write it by the examples rule (`public-docs-examples.md`): what it calls, what it names, its closures and its layout. Give the tag `submit` by "Add `submit`" (`public-docs.md`) or `no-preview` by "Show PHP", and import every icon the example draws.
+4. **The example file,** at `docs/public/<package>/<topic>/<capability>.php`. `ls` the page's example folder and copy the shape of a neighbor. Write it by the examples rule (`public-docs/examples.md`): what it calls, what it names, its closures and its layout. Give the tag `submit` by "Add `submit`" (`public-docs/pages.md`) or `no-preview` by "Show PHP", and import every icon the example draws.
 5. **The sentence before the tag,** by "Make the last sentence". With `submit`, it says what your code receives: "Submit `ada_l` with spaces around it as the username, and your code receives `'ada_l'`."
 6. **The sentence after the tag,** only when "Say in the sentence after an example" asks for one.
-7. **The names its closure can take,** when the main example passes a closure: a `<UtilityInjection set="<context>" />` tag after the example's sentences, with `extras` for a method that hands its closure names of its own (`$search`), by the homes rule's closure line and `public-docs.md`'s tag line; add a missing set or extras to `docs/public/utility-injection.yaml` first, with its driver in `UtilityInjectionReaderTest`.
+7. **The names its closure can take,** when the main example passes a closure: a `<UtilityInjection set="<context>" />` tag after the example's sentences, with `extras` for a method that hands its closure names of its own (`$search`), by the homes rule's closure line and `public-docs/pages.md`'s tag line; add a missing set or extras to `docs/public/utility-injection.yaml` first, with its driver in `UtilityInjectionReaderTest`.
 8. **The section's rarer names,** after its main example and before the next heading: an example of its own for each name a preview can show, with the sentence before it saying what the user sees (mirror methods share one: show one, name the other in that sentence), then a closing table whose first column names what its rows are (`Method`, `Option`, `Prop`, `Function`, by the writing rule) and whose second is `What it does`, for the names no preview can show, as "Give every section one main example" lists them, and a `no-preview` example for one whose call no row fits.
 9. **Stop there,** by "Stop a section" and "End a page".
 
@@ -103,7 +103,7 @@ The script reads the page only: read the example files yourself for `foo`, `bar`
 
 1. Run `composer format`, then `composer docs:check`, which must end with `Checked <n> pages.`; a failure names the tag, the example file, the page for its frontmatter, or `navigation.yaml` for the list.
 2. Stage your new files (`git add -N <file>`), then run `vendor/bin/phpstan analyse <your example files>` and `vendor/bin/pest tests/Architecture/DocumentationFilesTest.php tests/Architecture/FieldFeaturesTest.php`, which `docs:check` does not run: PHPStan checks the examples, the first test the anchors of tracked files' links, the second the Field features and Validation openers and map. When you changed `docs/public/utility-injection.yaml`, also run `vendor/bin/pest tests/Website/Page/UtilityInjectionReaderTest.php`, which resolves every listed name.
-3. When the page is a testing page, or you changed an example or a name a testing page's test uses, run `composer docs:test`, which runs the tests `docs:check` only parses, as an application's suite does; what a new test needs registered is `public-docs.md`'s `docs:test` line.
+3. When the page is a testing page, or you changed an example or a name a testing page's test uses, run `composer docs:test`, which runs the tests `docs:check` only parses, as an application's suite does; what a new test needs registered is `public-docs/pages.md`'s `docs:test` line.
 4. Run the `browser-pass` skill on the page, and try in the preview each thing the section says happens.
 5. Report a check you did not run as not run, with the reason, never as passed.
 
@@ -111,7 +111,7 @@ When another session shares the checkout, give `docs:check` your own `SYLAMENT_D
 
 ## 6. Fix stale mentions
 
-Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``, and a property with ``grep -rnF '`$<name>`' docs/public``. For a new page whose subject is a Sylament term (a resource, a panel), grep the term in prose too (``grep -rniwE '<term>s?' docs/public --include='*.md'``): its first use on each page where it means the subject is a mention below, save on the introduction's `## Packages` lines, whose links `public-docs-page-types.md` fixes.
+Grep every name of the unit across pages and example files, and for a new page its class too, as step 2.1 does without `--include`: ``grep -rnE '(->|::|`)<name>\(' docs/public``, and a property with ``grep -rnF '`$<name>`' docs/public``. For a new page whose subject is a Sylament term (a resource, a panel), grep the term in prose too (``grep -rniwE '<term>s?' docs/public --include='*.md'``): its first use on each page where it means the subject is a mention below, save on the introduction's `## Packages` lines, whose links `public-docs/page-types.md` fixes.
 
 - **A sentence or an example the change made false:** fix it in the same change.
 - **A row or a mention on another page that lacks the link to the section you wrote:** add the link, and on a row that names several components (a Coming from Filament row), one link per component whose home explains the name.

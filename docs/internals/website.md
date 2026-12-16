@@ -1,6 +1,6 @@
 # The website
 
-Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are the `.claude/rules/public-docs*.md` files, which the `docs-section` skill lists with the pages each covers, the rules for the compiler and the shell are in `.claude/rules/website-compiler.md`, and those for the server in `.claude/rules/website-server.md`.
+Why the public docs' pages are written as they are, why the docs are a PHP compiler in front of a replaceable Starlight shell, why its pages are served from Cloudflare in front of a stateless PHP backend, and why each part works as it does. The owner's one-time steps are in [Operating the site](#operating-the-site). The rules an author follows are the `.claude/rules/public-docs*.md` files, which the `docs-section` skill lists with the pages each covers, the rules for the compiler and the shell are in `.claude/rules/website/compiler.md`, and those for the server in `.claude/rules/website/server.md`.
 
 ## What the docs have to do
 

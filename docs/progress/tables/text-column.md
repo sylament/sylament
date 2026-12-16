@@ -305,7 +305,7 @@ Sylament declares a `$template` and renders through [`ViewComponent::render()`](
 
 The consequence worth naming is what happens to `toEmbeddedHtml()`'s **local-variable preamble**.
 Filament computes `$state = $this->getState()`, `$state = $this->formatState($state)` and friends at the top of the method, and the markup below reads the locals.
-A Twig template has no such preamble: it reads `component.x` per value, and anything it cannot get from a single getter call goes through `getExtraTemplateData()`, the house rule recorded in [`.claude/rules/php.md`](../../../.claude/rules/php.md).
+A Twig template has no such preamble: it reads `component.x` per value, and anything it cannot get from a single getter call goes through `getExtraTemplateData()`, the house rule recorded in [`.claude/rules/shipped/php.md`](../../../.claude/rules/shipped/php.md).
 [`getFormattedState()`](#getformattedstate-replaces-the-embedded-views-local-preamble) is that translation for the one value the preamble computed in two steps.
 
 ### The item element is never merged into the outer div

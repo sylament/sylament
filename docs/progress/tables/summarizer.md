@@ -350,7 +350,7 @@ It is [not ported](column.md#relationship-traversal-ships-as-a-value-walk-a-side
 
 Filament's `Values` builds its markup in `toEmbeddedHtml()` from `getState()`, so it has no template data to override.
 The port's `Summarizer::getExtraTemplateData()` spreads `parent::getExtraTemplateData()` and adds `state` from the protected, `@internal` step `getTemplateState()`, which answers `formatState(getState())`, and `Values` overrides that step alone to answer the unformatted `getState()`.
-An override of `getExtraTemplateData()` would have to spread its parent's, as [`php.md`](../../../.claude/rules/php.md) requires and `ExtraTemplateDataTest` checks, and the parent's runs `formatState()` over the whole list, which a scalar-typed `formatStateUsing()` closure refuses with a `TypeError`; overriding the step keeps every key the parent passes and never formats the list whole.
+An override of `getExtraTemplateData()` would have to spread its parent's, as [`shipped/php.md`](../../../.claude/rules/shipped/php.md) requires and `ExtraTemplateDataTest` checks, and the parent's runs `formatState()` over the whole list, which a scalar-typed `formatStateUsing()` closure refuses with a `TypeError`; overriding the step keeps every key the parent passes and never formats the list whole.
 
 ### The alias trio is one trait behind a marker interface where Filament copies it three times
 

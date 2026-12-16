@@ -75,7 +75,7 @@ A package whose `assets/package.json` fails is the one exception: the context re
 ### Only the bundles' own definitions tag a check
 
 Support's bundle loads its `Checks\*Check.php` classes as services and tags each `sylament.check` itself, as the panels bundle tags its own, and the runner takes them with `tagged_iterator`.
-No autoconfiguration adds the tag, and its constant, `SylamentSupportBundle::CHECK_TAG`, is `@internal`, public only so the panels bundle can read it, so a class an application writes to implement the `@internal` `Check` interface is never collected; [`bundles.md`](../../../.claude/rules/bundles.md) keeps promised constants for the tags an application's classes carry.
+No autoconfiguration adds the tag, and its constant, `SylamentSupportBundle::CHECK_TAG`, is `@internal`, public only so the panels bundle can read it, so a class an application writes to implement the `@internal` `Check` interface is never collected; [`shipped/bundles.md`](../../../.claude/rules/shipped/bundles.md) keeps promised constants for the tags an application's classes carry.
 A plugin cannot add a check either: the set is closed.
 A test of each bundle pins that its tagged set equals its `*Check.php` files and that no instance of `Check` is autoconfigured, and a test pins that the kernel's command never prints a fixture application's check.
 

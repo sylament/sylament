@@ -197,7 +197,7 @@ The [split-repo dependency rule](../../../CLAUDE.md) is why each is named rather
 
 `sylament/actions` is a `require` rather than a `suggest` because [`Concerns\HasActions`](../../../packages/notifications/src/Concerns/HasActions.php) and `Notification`'s two array methods import `Action` and `ActionGroup` unconditionally, for [toast actions](notification.md#toast-actions-are-re-viewed-as-small-links-and-the-actions-key-restores-them).
 
-The package ships a catalogue, so it also requires `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`, the four [every catalogue brings](../../../.claude/rules/manifests.md).
+The package ships a catalogue, so it also requires `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`, the four [every catalogue brings](../../../.claude/rules/repository/manifests.md).
 
 ### Livewire-specific provider responsibilities are dropped, not ported
 

@@ -218,7 +218,7 @@ The dispatch controller listens in the capture phase, so a `dispatch()->close()`
 
 ### Every package declares what its own source needs, transitives notwithstanding
 
-The rule is in [`.claude/rules/manifests.md`](../../../.claude/rules/manifests.md) and [`docs/internals/dependencies.md`](../../internals/dependencies.md#every-use-is-declared-a-siblings-requirement-notwithstanding); this entry records how it lands on `sylament/actions`.
+The rule is in [`.claude/rules/repository/manifests.md`](../../../.claude/rules/repository/manifests.md) and [`docs/internals/dependencies.md`](../../internals/dependencies.md#every-use-is-declared-a-siblings-requirement-notwithstanding); this entry records how it lands on `sylament/actions`.
 
 - `symfony/ux-twig-component`: [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) type-hints `AsTwigComponent` and `ComponentStack`, so `actions` declares it rather than leaning on `support` to keep providing it.
 - `symfony/twig-bundle`: the bundle tags [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) `twig.extension`, a tag only TwigBundle collects, so `actions` declares it rather than leaning on `support`.
@@ -231,7 +231,7 @@ The rule is in [`.claude/rules/manifests.md`](../../../.claude/rules/manifests.m
   Filament carries the same cycle: `filament/schemas` requires `filament/actions` directly, and `filament/actions` reaches `filament/schemas` only through `filament/forms`; the port states the edge directly.
 - `sylament/forms`: [`AttachAction::getRecordSelect()`](attach-action.md#the-record-select-is-a-forms-select-which-is-why-actions-requires-forms) and [`AssociateAction`'s](attach-action.md#the-record-select-is-a-forms-select-which-is-why-actions-requires-forms) build a `Sylament\Forms\Components\Select` and **return** it, so no `instanceof` can stand in front of it.
   `forms` requires `actions` back for its own field-level actions, the edge Filament's manifests carry too (`filament/actions` requires `filament/forms`, and `filament/forms` requires `filament/actions`).
-- `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`: the package ships a catalogue, which [brings all four](../../../.claude/rules/manifests.md).
+- `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`: the package ships a catalogue, which [brings all four](../../../.claude/rules/repository/manifests.md).
 
 Two integrations stay a `suggest` behind a guard.
 `sylament/tables`: `HasActions` names tables' [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php) in `src/` behind an `instanceof` guard, so the branch is dead in an install without the package ([has-actions.md](has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference)); `filament/actions` does not require `filament/tables` either.

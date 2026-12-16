@@ -33,7 +33,7 @@ use function dirname;
  * on the counterpart is not listed; on the Sylament side through the class-like's own declarations and its traits,
  * never its parent, whose members are judged against the parent's own counterpart.
  *
- * A member whose own docblock carries `@deprecated since sylament/` passes: it is the channel `.claude/rules/stability.md`
+ * A member whose own docblock carries `@deprecated since sylament/` passes: it is the channel `.claude/rules/shipped/stability.md`
  * prescribes for a member Filament deprecates after Sylament shipped it.
  *
  * Known gap: a Sylament rename the Renames table records only as a method or parameter row (no class pair) escapes
@@ -197,7 +197,7 @@ final class FilamentDeprecations
     }
 
     /**
-     * Whether a docblock deprecates the member through Sylament's own channel (`.claude/rules/stability.md`).
+     * Whether a docblock deprecates the member through Sylament's own channel (`.claude/rules/shipped/stability.md`).
      */
     private static function isOwnDeprecation(?string $docComment): bool
     {

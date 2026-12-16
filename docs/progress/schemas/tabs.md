@@ -66,7 +66,7 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Tabs/i
 
 Filament places the overflow panel `bottom-start` when `filament-panels::layout.direction` reads `ltr` and `bottom-end` otherwise, through the panel's `x-float` placement in `toEmbeddedHtml()` of [`Tabs.php`](../../../vendor/filament/schemas/src/Components/Tabs.php).
 The port's [Tabs partial](../../../packages/schemas/templates/partials/Tabs/index.html.twig) passes `placement="bottom-start"` in every direction, and schemas has no direction source.
-**Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`catalogues.md`](../../../.claude/rules/catalogues.md) requires of a key Filament reaches upward for.
+**Next step:** flip the placement on a right-to-left direction, read as Filament reads it from `layout.direction`, re-homed into `sylament-schemas` as [`shipped/catalogues.md`](../../../.claude/rules/shipped/catalogues.md) requires of a key Filament reaches upward for.
 
 ### `tabPanels()` is not ported yet
 
@@ -236,7 +236,7 @@ The dropdown sets `teleport`, which Filament's panel does without: support's `Dr
 
 ### The active overflow trigger names itself with a port-added message
 
-The ellipsis "more" button carries `components.tabs.actions.more.label` (`More tabs`), Filament's key, and each trigger tab carries `aria-label="More tabs: {tab}"` from `components.tabs.actions.more.active_label`, a key the port adds beside it because [`catalogues.md`](../../../.claude/rules/catalogues.md) makes a composed text one message and Filament joins the two with `. ': ' .` in PHP.
+The ellipsis "more" button carries `components.tabs.actions.more.label` (`More tabs`), Filament's key, and each trigger tab carries `aria-label="More tabs: {tab}"` from `components.tabs.actions.more.active_label`, a key the port adds beside it because [`shipped/catalogues.md`](../../../.claude/rules/shipped/catalogues.md) makes a composed text one message and Filament joins the two with `. ': ' .` in PHP.
 The `{tab}` argument is the tab's label read as its text with `sy_plain_text` and trimmed ([the rule](../../internals/i18n.md#a-message-renders-exactly-as-the-string-it-becomes)), as Filament decodes a `Markup` label's entities after `strip_tags()`, so `<em>Open</em> &amp; now` names the trigger `More tabs: Open & now`; a plain string passes as it is, as in Filament.
 Every tab renders its own trigger with its own name from the server and the controller only toggles which one shows, so no client update replaces the name.
 

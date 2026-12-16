@@ -1,6 +1,6 @@
 # PHP internals
 
-The reasoning behind `.claude/rules/php.md` and `.claude/rules/records.md`: how closures are evaluated and typed, how components are built, when a service becomes a static instance, where traits and contracts are filed, and why the helper, optional-package, DBAL, entity-manager and comment rules read as they do. Where a port-trail file already holds the reasoning, this file links it rather than repeating it.
+The reasoning behind `.claude/rules/shipped/php.md` and `.claude/rules/shipped/records.md`: how closures are evaluated and typed, how components are built, when a service becomes a static instance, where traits and contracts are filed, and why the helper, optional-package, DBAL, entity-manager and comment rules read as they do. Where a port-trail file already holds the reasoning, this file links it rather than repeating it.
 
 ## Closure evaluation
 
@@ -49,7 +49,7 @@ A callback that the code invokes directly with fixed arguments is a different ca
 
 ## The component model
 
-A component's `make()` calls `static::newInstance()`, which calls `ComponentResolver::resolve()->instantiate(static::class)`, and then `configure()`. The resolver asks its class-keyed service locator first; the bundle wiring that fills it is in `.claude/rules/bundles.md`. A class the container knows comes back autowired and non-shared, its constructor dependencies resolved, private services included, and its `#[Required]` setters run. A class the locator lacks makes `instantiate()` throw a `LogicException` that says to register it as a service, because that wiring puts every component definition in the locator, so a class it lacks can only be a wiring mistake. Only the instance `resolve()` creates outside a kernel carries no locator, and it builds `new $class()`. The details, including why the pass runs at default priority, are in [component.md](../progress/support/component.md#newinstance-routes-every-make-through-a-locator).
+A component's `make()` calls `static::newInstance()`, which calls `ComponentResolver::resolve()->instantiate(static::class)`, and then `configure()`. The resolver asks its class-keyed service locator first; the bundle wiring that fills it is in `.claude/rules/shipped/bundles.md`. A class the container knows comes back autowired and non-shared, its constructor dependencies resolved, private services included, and its `#[Required]` setters run. A class the locator lacks makes `instantiate()` throw a `LogicException` that says to register it as a service, because that wiring puts every component definition in the locator, so a class it lacks can only be a wiring mistake. Only the instance `resolve()` creates outside a kernel carries no locator, and it builds `new $class()`. The details, including why the pass runs at default priority, are in [component.md](../progress/support/component.md#newinstance-routes-every-make-through-a-locator).
 
 Services reach a component through a `#[Required]` setter rather than its constructor, since `make()` takes no dependencies. A `new`-built object never runs the setter, so each getter answers one of two ways:
 - It builds a dependency-free fallback where one exists. `EvaluatesClosures::getInvoker()` builds an `Invoker` over an empty container, which evaluates closures but resolves no services into them. Schemas' `CanAccessProperties` does the same.
@@ -210,7 +210,7 @@ Three refinements bound it:
 - A throw that depends on record data is allowed only where the silent alternative is a wrong result, such as wrong figures or a wrong selection; a control that would merely be dead gets a check on its configuration alone.
 - A base-class setting that a broad `configureUsing()` legitimately spreads onto members that cannot honor it is never refused, because the global call is right for the members that can.
 
-The makers apply the same line to console options: an unported option is refused, never accepted and ignored (`.claude/rules/makers.md`).
+The makers apply the same line to console options: an unported option is refused, never accepted and ignored (`.claude/rules/shipped/makers.md`).
 
 ## DBAL types
 

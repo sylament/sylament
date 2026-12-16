@@ -7,7 +7,7 @@ description: Which schemas page each schema component name lives on, and how a s
 ---
 # Schemas docs rules
 
-These lines bind the homes of `public-docs-homes.md` and the page types of `public-docs-page-types.md` to the schemas pages; the names a field has keep the homes `public-docs-forms.md` gives them.
+These lines bind the homes of `public-docs/homes.md` and the page types of `public-docs/page-types.md` to the schemas pages; the names a field has keep the homes `public-docs/forms.md` gives them.
 
 - **Give a name every schema component has, because the base `Component` declares it (`hidden()`, `disabled()`, `record()`, `extraAttributes()`), a section on Component features (`schemas/components.md`), the schema components' features page, and none on a component's page,** because on a component that holds others the name acts on everything inside it (a hidden section's fields are neither validated nor submitted), which one section explains once.
 - **Link Component features once in the opening of every schema component page, with the names a developer looks for there,** because only a form field's page gets feature tags, so the opening is where a component page says that the shared names exist.

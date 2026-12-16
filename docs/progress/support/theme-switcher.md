@@ -127,7 +127,7 @@ The demo's `PanelShellCard` renders `Layout` inside a live card with a hand-buil
 ### The switcher lives in support, under code-less classes
 
 Filament's switcher is a panels view; here it is support's, because an application's own page renders it too, and a lower package cannot render a higher package's tag.
-Its texts follow it into the `sylament` domain under Filament's key path, `layout.actions.theme_switcher.label` and `.light.label`, `.dark.label` and `.system.label`, as a key reached from a lower package is re-homed ([catalogues.md](../../../.claude/rules/catalogues.md)).
+Its texts follow it into the `sylament` domain under Filament's key path, `layout.actions.theme_switcher.label` and `.light.label`, `.dark.label` and `.system.label`, as a key reached from a lower package is re-homed ([shipped/catalogues.md](../../../.claude/rules/shipped/catalogues.md)).
 Its icon aliases are `SupportIconAlias`'s, and `PanelsIconAlias` keeps Filament's three constant names with the same values, `theme-switcher.light-button` and its two siblings, so an override registered under either constant swaps the same icon.
 As a support component its hooks carry no package code: `sy-theme-switcher` and `sy-theme-switcher-btn`, Filament's `fi-theme-switcher` and `fi-theme-switcher-btn`.
 The panels tag `SylamentPanels:ThemeSwitcher`, its `sy-pa-theme-switcher` classes and its `sylament--panels--theme` identifier are removed rather than aliased, since nothing is tagged yet.

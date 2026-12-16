@@ -53,7 +53,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 | one tool | `composer test:static` (PHPStan), `test:lint` (PHP-CS-Fixer), `test:rector`, `test:twig`, `test:validate` (manifests) |
 | apply Rector, PHP-CS-Fixer and Twig-CS-Fixer | `composer format` |
 | regenerate the port-trail indexes | `composer docs:index` |
-| compile or check the public docs, run the testing pages' tests; build the site; type-check and bundle its Worker; run it locally | `composer docs:compile`, `docs:check`, `docs:test`; `pnpm --dir apps/website build`; `pnpm --dir apps/website test:types`, `test:bundle` (after the build); `pnpm --dir apps/website exec wrangler dev` (setup: `website-server.md`) |
+| compile or check the public docs, run the testing pages' tests; build the site; type-check and bundle its Worker; run it locally | `composer docs:compile`, `docs:check`, `docs:test`; `pnpm --dir apps/website build`; `pnpm --dir apps/website test:types`, `test:bundle` (after the build); `pnpm --dir apps/website exec wrangler dev` (setup: `website/server.md`) |
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 
@@ -75,11 +75,11 @@ Before you `git switch` or `git checkout` a branch in the main checkout, run `ta
 - A change to a stylesheet, a template's rendered markup or a controller looked at in a browser before it lands (`browser-pass`, the docs site or `../demo`), because the suite asserts markup and classes, not what renders.
 - A change that adds, changes or removes a name an application developer types updates its section in `docs/public/` in the same change, through the `docs-section` skill, when the page that section belongs to exists; a new page is written in a dedicated docs pass, so a feature whose page does not exist yet lands without one.
 - Closing a milestone: run the `docs-audit` skill.
-- Instruction files current: a change that makes a rule or skill wrong, or sets a convention for files no rule covers, updates or creates the `.claude/rules/` or `.claude/skills/` file in the same change (shape: `.claude/rules/instructions.md`).
+- Instruction files current: a change that makes a rule or skill wrong, or sets a convention for files no rule covers, updates or creates the `.claude/rules/` or `.claude/skills/` file in the same change (shape: `.claude/rules/repository/instructions.md`).
 
 ## Rule files
 
-Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), and the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so before you create a file, `ls` the folder it goes in: the hook loads the rules covering the files there. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first, matched by their `paths:` (`grep -A8 '^paths:' .claude/rules/*.md`).
+Rules in `.claude/rules/` load after any tool call that touches a file their `paths:` match: Claude Code loads them for Read, Edit, Write and a plain single-file view (`cat`, `sed -n`, `grep -n`), and the rule hook (`tests/Architecture/Rules/`) for other Bash commands. A rule arrives after the call that touched its files, so before you create a file, `ls` the folder it goes in: the hook loads the rules covering the files there. A lane in a worktree outside the repo gets none, so its plan task names the rules it reads first, matched by their `paths:` (`grep -r -A8 '^paths:' .claude/rules`).
 
 ## Where a new fact goes
 

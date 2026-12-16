@@ -13,6 +13,7 @@ use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\State\AssociationReader;
+use Sylament\Support\Twig\Template;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
 use Sylament\Tests\Fixtures\Entity\Berth;
@@ -49,6 +50,7 @@ use Symfony\Component\Validator\Constraints\Type;
 use Twig\Error\RuntimeError;
 use Twig\Markup;
 
+use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 describe('native render', function (): void {
@@ -478,6 +480,22 @@ describe('validation', function (): void {
     })->with([
         'a single select' => ['unusable', 'fern', 'getOptionLabelUsing'],
         'a multiple select carrying only the single closure' => ['unusableMany', ['fern'], 'getOptionLabelsUsing'],
+    ]);
+
+    it('accepts a submitted value its label closure labels with a template, and shows that template rendered', function (bool $multiple): void {
+        $desk = template('@Fixtures/forms/templated-help.html.twig', ['record' => new Product('Desk')]);
+        $select = $multiple
+            ? Select::make('products')->multiple()->getOptionLabelsUsing(static fn(array $values): array => ['desk' => $desk])
+            : Select::make('products')->getOptionLabelUsing(static fn(): Template => $desk);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($select);
+        $host->data['products'] = $multiple ? ['desk'] : 'desk';
+
+        expect($schema->validate())->toBeNull()
+            ->and(array_map(static fn(string|Markup|null $label): string => mb_trim((string) $label), $multiple ? $select->getOptionLabels() : [$select->getOptionLabel()]))->toBe($multiple ? ['desk' => '<span>VAT for Desk</span>'] : ['<span>VAT for Desk</span>']);
+    })->with([
+        'a single select' => [false],
+        'a multiple select' => [true],
     ]);
 
     it('checks an in() list instead of the options', function (string $state, bool $isValid): void {

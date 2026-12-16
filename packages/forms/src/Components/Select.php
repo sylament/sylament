@@ -1381,12 +1381,14 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     }
 
     /**
-     * What a label closure answered, as the text an option label is: a message
-     * translated, `Markup` as-is, a scalar or an enum's backing value as a
-     * string, anything else null.
+     * What a label closure answered, as the text an option label is: a `Template`
+     * rendered, a message translated, `Markup` as-is, a scalar or an enum's
+     * backing value as a string, anything else null.
      */
     private function toOptionLabel(mixed $label): string|Markup|null
     {
+        $label = $this->renderTemplate($label);
+
         if ($label instanceof TranslatableInterface) {
             return $this->translateText($label);
         }

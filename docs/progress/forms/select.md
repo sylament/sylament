@@ -203,7 +203,7 @@ The state is read through [`getOptionComparisonState()`](has-options.md#the-opti
 Without a match, `$withDefault` answers the state itself as text (Filament's `return $state`, made a string because the return type is `string|Markup|null`) and `false` answers `null` — the reading validation probes.
 
 **The closure arm** — `getOptionLabelUsing()` declared — evaluates it with `'value'` injected as a **closure** returning `getState()`, so a `fn ($value) => …` reads the state lazily and a closure that never asks for it never triggers the read; the by-reference capture is Filament's, so the `$withDefault` fallback reuses the state the closure read rather than reading it twice.
-What the closure answers is coerced the one way an option label can be: a message translated, `Markup` as-is, a scalar, a `Stringable` or an enum's backing value as a string, anything else `null`.
+What the closure answers is coerced the one way an option label can be: a `Template` rendered first, a message translated, `Markup` as-is, a scalar, a `Stringable` or an enum's backing value as a string, anything else `null`.
 `relationship()` installs this arm, so a relationship select resolves its label from the **record** ([the selected-record query, then the callback or the title attribute](has-relationship.md#the-relationship-search-arm-runs-a-like-per-column-over-the-scoped-option-query)) even when its map would have held it — Filament-exact, and one extra query per render on a preloaded select that the memo on `getSelectedRecord()` bounds to one.
 
 `getOptionLabels(bool $withDefaults = true, ?array $options = null)` is the plural twin: the map arm walks the comparison state's list and defaults an unlabeled value to itself when asked, and the closure arm evaluates `getOptionLabelsUsing()` with `'values'` injected lazily, then defaults a **blank** label to its value or drops the key.
@@ -213,7 +213,7 @@ A value the closure did not return at all is absent either way — Filament's sh
 ### A search result or a closure label may be a message
 
 `getSearchResults()` renders and translates each label of the map `getSearchResultsUsing()` answers, flat or grouped, through the step [`getOptions()`](has-options.md#an-option-label-may-be-a-message-translated-label-by-label) uses, so `getSearchResultsForJs()` hands the control text.
-The closure arms of `getOptionLabel()` and `getOptionLabels()` translate a `TranslatableInterface` before any other coercion, because a `TranslatableMessage` is not `Stringable` and would be dropped to `null`, and a backed enum that is a message would answer its backing value.
+The closure arms of `getOptionLabel()` and `getOptionLabels()` render a `Template` first, as `getOptions()` does, and translate a `TranslatableInterface` before any other coercion, because a `TranslatableMessage` is not `Stringable` and would be dropped to `null`, and a backed enum that is a message would answer its backing value.
 A label is translated in the locale of the live request that asks for it.
 
 ### `getExtraTemplateData()` makes the one `getOptions()` read both branches share

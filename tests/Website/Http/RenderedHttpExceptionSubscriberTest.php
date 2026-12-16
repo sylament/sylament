@@ -93,7 +93,7 @@ it('answers a stale table preview, whose rows replay the log as its template ren
     ($this->assertReload)(($this->reRender)(($this->props)(['example' => 'tables/posts', 'record' => 'Post'], writes: $this->staleLog, host: 'Docs:TableExample'), host: 'Docs:TableExample'), 400);
 });
 
-it('answers the write that would take the log past its limit with 413', function (): void {
+it('answers the write that would take the log past its limit, raised outside any render, with the 413 reload page', function (): void {
     $name = str_repeat('a', FixtureDatabase::LOG_LIMIT - 200);
     $props = ($this->props)(['example' => 'forms/author', 'key' => 'docs_page_1', 'record' => 'Post'], writes: [
         ['INSERT INTO Author (name, email, editor) VALUES (?, ?, ?)', [1 => [$name, 'STRING'], 2 => ['ada@example.com', 'STRING'], 3 => [null, 'NULL']]],

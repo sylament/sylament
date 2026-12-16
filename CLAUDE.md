@@ -57,6 +57,10 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 | build or watch every asset workspace | `pnpm build`, `pnpm watch` |
 | TypeScript, Biome check, Biome fix | `pnpm test:types`, `pnpm test:lint`, `pnpm format` |
 
+Read a gate's verdict from its own exit code and summary: run it unpiped, or send its output to a file (`> var/<name>.log 2>&1; echo $?`) and read the summary there, because a pipe into `tail` or `head` returns the last command's status and can cut the summary, so a failed run reads as green.
+
+Stage a new file (`git add -N <file>`) and a deletion (`git rm`) before running the scans, because the scans built on `tests/Architecture/TrackedFiles.php` (trail, instruction files, documentation, rule hook, website icons) read the file list from `git ls-files`: an untracked file is invisible to them and an unstaged deletion is still listed, so a scan answers differently than on CI.
+
 ## Definition of done
 
 - `composer update` run before landing, its fallout fixed in a commit of its own: CI resolves fresh, so a stale `vendor/` hides what CI will fail on (`docs/internals/monorepo.md`).
@@ -64,6 +68,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 - `composer test:mysql` and `composer test:postgresql` green at a landing that changes a `.php`, `.twig` or `composer.json` file, or whose `composer update` moved a `doctrine/*` package; an inner loop may stay on SQLite.
 - `pnpm test:types` and `pnpm test:lint` green.
 - `composer format` applied; no hand-formatting.
+- A change to a stylesheet, a template's rendered markup or a controller looked at in a browser before it lands (`browser-pass`, the docs site or `../demo`), because the suite asserts markup and classes, not what renders.
 - A change that adds, changes or removes a name an application developer types updates its section in `docs/public/` in the same change, through the `docs-section` skill, when the page that section belongs to exists; a new page is written in a dedicated docs pass, so a feature whose page does not exist yet lands without one.
 - Closing a milestone: run the `docs-audit` skill.
 - Instruction files current: a change that makes a rule or skill wrong, or sets a convention for files no rule covers, updates or creates the `.claude/rules/` or `.claude/skills/` file in the same change (shape: `.claude/rules/instructions.md`).

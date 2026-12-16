@@ -43,7 +43,7 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 
 ## Commands
 
-`task --list` shows every command below and the one-liners for the database servers, test-run directories and the site, from `Taskfile.yaml`; go-task is optional, since each task only runs a script or a one-liner you can copy.
+`task --list` shows every command below and the one-liners for the database servers, test-run directories, the site and the sessions in this checkout, from `Taskfile.yaml`; go-task is optional, since each task only runs a script or a one-liner you can copy.
 
 | Task | Command |
 | --- | --- |
@@ -60,6 +60,10 @@ Two principles outrank every rule below; their tests and worked cases are in `do
 Read a gate's verdict from its own exit code and summary: run it unpiped, or send its output to a file (`> var/<name>.log 2>&1; echo $?`) and read the summary there, because a pipe into `tail` or `head` returns the last command's status and can cut the summary, so a failed run reads as green.
 
 Stage a new file (`git add -N <file>`) and a deletion (`git rm`) before running the scans, because the scans built on `tests/Architecture/TrackedFiles.php` (trail, instruction files, documentation, rule hook, website icons) read the file list from `git ls-files`: an untracked file is invisible to them and an unstaged deletion is still listed, so a scan answers differently than on CI.
+
+Stage each path as its own argument, never one a `git mv` or `git rm` already staged, and commit only when `git add` exits 0; then read `git show --stat HEAD`, because a path list passed as one word, or one naming a moved file's old path, fails as a whole, and the commit then takes only what was already staged.
+
+Before you `git switch` or `git checkout` a branch in the main checkout, run `task sessions:list` (its one-liner is in `Taskfile.yaml`; yours is your shell's `$PPID`), and when it lists another session, ask Martin first, because a switch moves the HEAD and working tree of every session there.
 
 ## Definition of done
 

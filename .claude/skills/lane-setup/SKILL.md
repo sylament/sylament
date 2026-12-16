@@ -47,7 +47,6 @@ A lane agent starts in the main checkout, because an agent cannot be started in 
 Put these in the brief of every agent that runs gates or commits, in a worktree or the main checkout:
 
 - **Run every gate in the foreground (no `run_in_background`, Monitor or polling), and `rm -rf var/tests/<run>` when done,** because an agent that waits on a background command is cut off and silently re-run over a dirty tree, and each run directory holds 1–7 GB.
-- **Stage each path as its own argument, never one a `git mv` or `git rm` already staged, and commit only when `git add` exits 0; then read `git show --stat HEAD`,** because a path list passed as one word, or one naming a moved file's old path, fails as a whole, and the commit then takes only what was already staged.
 - **Never run `composer format` while another agent may have a mutant in place,** because Rector bakes the mutant into the commit.
 
 Put this in the brief of every final review, whether or not its agent runs gates or commits:

@@ -156,6 +156,15 @@ tasks:
     cmds:
       - rm -rf var/tests/{{.RUN}}
 
+  sessions:list:
+    desc: List the Claude Code sessions working in this checkout, yours included (PID and folder)
+    silent: true
+    cmds:
+      - >-
+        root=$(git rev-parse --show-toplevel); ps -axo pid=,comm= | awk '$2 ~ /(^|\/)claude$/ {print $1}'
+        | while read -r pid; do dir=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p');
+        case "$dir" in "$root"|"$root"/*) echo "$pid $dir";; esac; done
+
   site:build:
     desc: Compile the public docs, then build the Starlight site
     cmds:

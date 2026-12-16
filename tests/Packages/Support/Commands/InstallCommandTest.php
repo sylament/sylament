@@ -1,27 +1,16 @@
 <?php
 
 declare(strict_types=1);
-
-use App\Panels\JournalPanelProvider;
-use Sylament\Panels\Commands\InstallCommand;
-use Sylament\Panels\Panel;
-use Sylament\Panels\PanelProvider;
-use Sylament\Panels\PanelRegistry;
-use Sylament\Support\Colors\Color;
-use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
+use Sylament\Support\Commands\InstallCommand;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\Exception\RuntimeException as AssetMapperRuntimeException;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\Router;
-use Symfony\Component\Yaml\Yaml;
 
 beforeEach(function (): void {
     $this->project = WorkerDirectory::path() . '/storage/install';
@@ -88,50 +77,22 @@ beforeEach(function (): void {
     };
 });
 
-it('creates the panel entry, declares it in the import map and imports the panel routes', function (): void {
-    $tester = $this->installCommand($this->project);
-
-    expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
-        ->and(require "{$this->project}/importmap.php")->toEqual([
-            'app' => ['path' => './assets/app.js', 'entrypoint' => true],
-            '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
-            'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true],
-        ])
-        ->and(Yaml::parseFile("{$this->project}/config/routes/sylament_panels.yaml"))->toBe(['sylament_panels' => ['resource' => 'sylament_panels.route_loader', 'type' => 'service']])
-        ->and(($this->display)($tester))->toContain('importmap.php was regenerated')
-        ->not->toContain('ux_live_component')
-        ->not->toContain('controllers.json');
-});
-
-it('declares the panel entry again when the import map holds it without the entrypoint flag', function (): void {
-    file_put_contents("{$this->project}/importmap.php", str_replace("];\n", "    'sylament' => [\n        'path' => './assets/sylament.js',\n    ],\n];\n", $this->importmap));
-
-    $tester = $this->installCommand($this->project);
-
-    expect($tester->execute([]))->toBe(Command::SUCCESS)
-        ->and((require "{$this->project}/importmap.php")['sylament'])->toEqual(['path' => './assets/sylament.js', 'entrypoint' => true])
-        ->and(($this->display)($tester))->toContain('Declared the "sylament" entrypoint')
-        ->not->toContain('Skipped the "sylament" entrypoint');
-});
-
 it('changes no file on a second run, though it resolves the declared libraries again', function (): void {
     $packages = ($this->packages)();
     $calls = new ArrayObject();
-    $this->installCommand($this->project, panelRegistry: new PanelRegistry([]), packages: $packages, calls: $calls)->execute(['--panels' => true], ['interactive' => false]);
+    $this->installCommand($this->project, packages: $packages, calls: $calls)->execute([]);
     $before = ($this->files)();
 
-    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]), packages: $packages, calls: $calls);
+    $tester = $this->installCommand($this->project, packages: $packages, calls: $calls);
 
-    expect($tester->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
+    expect($tester->execute([]))->toBe(Command::SUCCESS)
         ->and(($this->files)())->toBe($before)
         ->and($calls->getArrayCopy())->toBe([
             'resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12',
             'download @hotwired/stimulus sortablejs filepond',
             'resolve @hotwired/stimulus@^3.0.0 sortablejs@^1.15.7 filepond@^4.32.12',
         ])
-        ->and(($this->display)($tester))->toContain('Skipped the "sylament" entrypoint')
-        ->not->toContain('Added to assets/controllers.json');
+        ->and(($this->display)($tester))->not->toContain('Added to assets/controllers.json');
 });
 
 it('fails naming each missing piece of the Stimulus setup and advising the recipe once, before it writes anything', function (array $missing): void {
@@ -145,7 +106,7 @@ it('fails naming each missing piece of the Stimulus setup and advising the recip
 
     $tester = $this->installCommand($this->project);
 
-    expect($tester->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::FAILURE)
+    expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(($this->display)($tester))->toContain(...$missing)
         ->and(mb_substr_count(($this->display)($tester), 'recipes:install'))->toBe(1)
         ->and(($this->files)())->toBe($before);
@@ -156,11 +117,11 @@ it('fails naming each missing piece of the Stimulus setup and advising the recip
 ]);
 
 it('fails naming the missing live-component route, after it has written its files', function (): void {
-    $tester = $this->installCommand($this->project, router: new Router(new ClosureLoader(), static fn(): RouteCollection => new RouteCollection()));
+    $tester = $this->installCommand($this->project, router: new Router(new ClosureLoader(), static fn(): RouteCollection => new RouteCollection()), packages: ($this->packages)());
 
     expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(($this->display)($tester))->toContain('ux_live_component')
-        ->and("{$this->project}/config/routes/sylament_panels.yaml")->toBeFile();
+        ->and(require "{$this->project}/importmap.php")->toHaveKey('@sylament/support');
 });
 
 it('fails naming controllers.json when it holds no valid JSON', function (): void {
@@ -182,155 +143,6 @@ it("reads an empty controllers.json as one that imports nothing", function (): v
         ->and(($this->display)($tester))->not->toContain('controllers.json');
 });
 
-it('creates a panel provider under the id it is given, its first letter lowercased, the default panel when the application has none, painting Plum as its primary', function (string $answer, string $id, string $class, bool $first): void {
-    $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);
-    $tester->setInputs([$answer]);
-
-    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS);
-
-    require_once "{$this->project}/src/Panels/{$class}.php";
-    $provider = 'App\\Panels\\' . $class;
-    $panel = new $provider()->panel(Panel::make());
-
-    expect($panel->getId())->toBe($id)
-        ->and($panel->getPath())->toBe($id)
-        ->and($panel->isDefault())->toBe($first)
-        ->and($panel->getColors())->toBe(['primary' => Color::Plum]);
-})->with([
-    'the first panel' => ['billing', 'billing', 'BillingPanelProvider', true],
-    'a panel beside others' => ['back-office', 'back-office', 'BackOfficePanelProvider', false],
-    'a capitalized answer' => ['Reports', 'reports', 'ReportsPanelProvider', false],
-]);
-
-it('writes the panel provider and the routes file that the installation page shows', function (): void {
-    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]));
-    $tester->setInputs(['admin']);
-
-    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS);
-
-    $page = DocumentationFiles::repositoryRoot() . '/docs/public/getting-started/installation';
-
-    expect(file_get_contents("{$page}/panel-provider.php"))->toBe(file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php") . "\nreturn AdminPanelProvider::class;\n")
-        ->and(file_get_contents("{$page}.md"))->toContain("```yaml\n# config/routes/sylament_panels.yaml\n" . file_get_contents("{$this->project}/config/routes/sylament_panels.yaml") . "```\n");
-});
-
-it('writes the discovery calls of the directories and namespaces its panel owns, before the pages, the default panel with no panel id in them', function (string $id, string $class, bool $first, string $directory, string $namespace): void {
-    $tester = $this->installCommand($this->project, panelRegistry: $first ? new PanelRegistry([]) : null);
-    $tester->setInputs([$id]);
-
-    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS);
-
-    require_once "{$this->project}/src/Panels/{$class}.php";
-    $provider = 'App\\Panels\\' . $class;
-    $panel = new $provider()->panel(Panel::make());
-    $source = (string) file_get_contents("{$this->project}/src/Panels/{$class}.php");
-
-    expect($panel->getResourceDirectories())->toBe(["{$this->project}/src/Sylament/{$directory}Resources"])
-        ->and($panel->getResourceNamespaces())->toBe(["App\\Sylament\\{$namespace}Resources"])
-        ->and($panel->getPageDirectories())->toBe(["{$this->project}/src/Sylament/{$directory}Pages"])
-        ->and($panel->getPageNamespaces())->toBe(["App\\Sylament\\{$namespace}Pages"])
-        ->and($source)->toContain("->discoverResources(in: dirname(__DIR__) . '/Sylament/{$directory}Resources', for: 'App\\Sylament\\{$namespace}Resources')")
-        ->and(mb_strpos($source, '->discoverPages('))->toBeLessThan((int) mb_strpos($source, '->pages('));
-})->with([
-    'the default panel' => ['catalogue', 'CataloguePanelProvider', true, '', ''],
-    'a panel beside others' => ['press-room', 'PressRoomPanelProvider', false, 'PressRoom/', 'PressRoom\\'],
-]);
-
-it("refuses a panel beside the default one under an id whose directory is the default panel's, before it writes the provider", function (string $id): void {
-    $command = $this->installCommandObject($this->project);
-    $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
-
-    expect(fn() => $command->generatePanel($io, $id))->toThrow(RuntimeException::class, 'inside the one the default panel discovers')
-        ->and(file_exists("{$this->project}/src/Panels/" . ucfirst($id) . 'PanelProvider.php'))->toBeFalse();
-})->with(['resources', 'pages', 'RESOURCES', 'Pages', 're-sources', 'pA_ges']);
-
-it('accepts the default panel under an id the other panels may not use', function (): void {
-    $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));
-    $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), 'pages');
-
-    expect("{$this->project}/src/Panels/PagesPanelProvider.php")->toBeFile();
-});
-
-it('fails with the collision message when the provider exists and fail mode is on, overwriting it only when forced', function (): void {
-    $command = $this->installCommandObject($this->project);
-    $io = new SymfonyStyle(new ArrayInput([]), new BufferedOutput());
-    $command->generatePanel($io, 'archive');
-    new Filesystem()->dumpFile("{$this->project}/src/Panels/ArchivePanelProvider.php", "<?php // edited\n");
-
-    expect(fn() => $command->generatePanel($io, 'archive', failIfExists: true))->toThrow(RuntimeException::class, 'src/Panels/ArchivePanelProvider.php already exists: run the command again with --force to overwrite it.')
-        ->and(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toBe("<?php // edited\n");
-
-    $command->generatePanel($io, 'archive', isForced: true, failIfExists: true);
-
-    expect(file_get_contents("{$this->project}/src/Panels/ArchivePanelProvider.php"))->toContain('->discoverResources(');
-});
-
-it('refuses an id that ends in a line break, which a question never passes but a caller of generatePanel() can', function (): void {
-    $command = $this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]));
-
-    expect(fn() => $command->generatePanel(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), "ledger\n"))->toThrow(RuntimeException::class, 'The ID must start with a letter')
-        ->and("{$this->project}/src/Panels")->not->toBeDirectory();
-});
-
-it('asks for the panel id again after an answer that is no id', function (): void {
-    $tester = $this->installCommand($this->project);
-    $tester->setInputs(['9-lives', 'ledger']);
-
-    expect($tester->execute(['--panels' => true]))->toBe(Command::SUCCESS)
-        ->and(($this->display)($tester))->toContain('The ID must start with a letter')
-        ->and(file_exists("{$this->project}/src/Panels/LedgerPanelProvider.php"))->toBeTrue();
-});
-
-it('asks for the panel id on a rerun before it skips the existing provider', function (): void {
-    $first = $this->installCommand($this->project, panelRegistry: new PanelRegistry([]));
-    $first->setInputs(['admin']);
-
-    expect($first->execute(['--panels' => true]))->toBe(Command::SUCCESS);
-
-    $provider = (string) file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php");
-    $rerun = $this->installCommand($this->project, panelRegistry: new PanelRegistry([new class extends PanelProvider {
-        public function panel(Panel $panel): Panel
-        {
-            return $panel->id('admin')->path('admin')->default();
-        }
-    }]));
-    $rerun->setInputs(['admin']);
-
-    expect($rerun->execute(['--panels' => true]))->toBe(Command::SUCCESS);
-
-    $display = ($this->display)($rerun);
-    $asked = mb_strpos($display, "What is the panel's ID?");
-    $skipped = mb_strpos($display, 'Skipped src/Panels/AdminPanelProvider.php: it already exists.');
-
-    expect($asked)->toBeInt()
-        ->and($skipped)->toBeInt()
-        ->and($asked)->toBeLessThan($skipped)
-        ->and(file_get_contents("{$this->project}/src/Panels/AdminPanelProvider.php"))->toBe($provider);
-});
-
-it('refuses an id another provider already registers, before it writes the provider', function (): void {
-    expect(fn(): int => $this->installCommand($this->project)->execute(['--panels' => true], ['interactive' => false]))->toThrow(RuntimeException::class, 'already registers a panel under the ID "admin"')
-        ->and(file_exists("{$this->project}/src/Panels/AdminPanelProvider.php"))->toBeFalse();
-});
-
-it('keeps the default panel the default when --force regenerates its provider', function (): void {
-    new Filesystem()->dumpFile("{$this->project}/src/Panels/JournalPanelProvider.php", "<?php // edited\n");
-    $tester = $this->installCommand($this->project, panelRegistry: new PanelRegistry([new class extends PanelProvider {
-        public function panel(Panel $panel): Panel
-        {
-            return $panel->id('journal')->default();
-        }
-    }]));
-    $tester->setInputs(['journal']);
-
-    expect($tester->execute(['--panels' => true, '--force' => true]))->toBe(Command::SUCCESS)
-        ->and(($this->display)($tester))->toContain('Overwrote src/Panels/JournalPanelProvider.php');
-
-    require_once "{$this->project}/src/Panels/JournalPanelProvider.php";
-
-    expect(new JournalPanelProvider()->panel(Panel::make())->isDefault())->toBeTrue();
-});
-
 it('prints the stylesheet line a base template lacks, and nothing for one that calls it', function (string $template, bool $printed): void {
     new Filesystem()->dumpFile("{$this->project}/templates/base.html.twig", $template);
 
@@ -344,24 +156,6 @@ it('prints the stylesheet line a base template lacks, and nothing for one that c
     'a template that calls it' => ["<head>\n    {{ sylament_styles() }}\n</head>\n", false],
     'an empty template' => ['', true],
 ]);
-
-it('overwrites what it creates only under --force', function (): void {
-    $this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true], ['interactive' => false]);
-    $installed = ($this->files)();
-    $filesystem = new Filesystem();
-    $filesystem->dumpFile("{$this->project}/assets/sylament.js", "// edited\n");
-    $filesystem->dumpFile("{$this->project}/config/routes/sylament_panels.yaml", "# edited\n");
-    $filesystem->dumpFile("{$this->project}/src/Panels/AdminPanelProvider.php", "<?php // edited\n");
-    $filesystem->dumpFile("{$this->project}/importmap.php", str_replace("'./assets/sylament.js'", "'./assets/admin.js'", $installed['importmap.php']));
-
-    $edited = ($this->files)();
-
-    expect(require "{$this->project}/importmap.php")->toMatchArray(['sylament' => ['path' => './assets/admin.js', 'entrypoint' => true]])
-        ->and($this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
-        ->and(($this->files)())->toBe($edited)
-        ->and($this->installCommand($this->project, panelRegistry: new PanelRegistry([]))->execute(['--panels' => true, '--force' => true], ['interactive' => false]))->toBe(Command::SUCCESS)
-        ->and(($this->files)())->toBe($installed);
-});
 
 it("adds each installed package's missing path entries and declared libraries to the import map, leaving every other entry as it is", function (): void {
     file_put_contents("{$this->project}/importmap.php", "<?php\n\nreturn " . var_export([
@@ -379,7 +173,6 @@ it("adds each installed package's missing path entries and declared libraries to
             '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
             'sortablejs' => ['version' => '1.15.7'],
             'my-lib' => ['path' => './assets/my-lib.js'],
-            'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true],
             '@sylament/support' => ['path' => './vendor/sylament/support/assets/dist/utils/index.js'],
             '@symfony/ux-live-component' => ['path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js'],
             '@hotwired/stimulus' => ['version' => '3.0.0'],
@@ -641,31 +434,16 @@ it('refuses an import map declaration in a form it does not synchronize, naming 
     'an array' => [['version' => '^1.0.0', 'package' => 'sortablejs'], 'the array form'],
 ]);
 
-it('ends with one error naming the cause and the repair when a library cannot be resolved or downloaded, keeping the files it wrote', function (string $step, Throwable $failure): void {
+it('ends with one error naming the cause and the repair when a library cannot be resolved or downloaded', function (string $step, Throwable $failure): void {
     $tester = $this->installCommand(...[$this->project], ...['packages' => ($this->packages)(), $step => $failure]);
 
     expect($tester->execute([]))->toBe(Command::FAILURE)
         ->and(mb_substr_count(($this->display)($tester), $failure->getMessage()))->toBe(1)
-        ->and(($this->display)($tester))->toContain('run sylament:install again')
-        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
-        ->and(require "{$this->project}/importmap.php")->toHaveKey('sylament');
+        ->and(($this->display)($tester))->toContain('run sylament:install again');
 })->with([
     'a resolution' => ['resolveFailure', new TransportException('Failed to connect to data.jsdelivr.com port 443 after 3 ms: Could not connect to server.')],
     'a download' => ['downloadFailure', new AssetMapperRuntimeException('Error 404 downloading packages from jsDelivr for "filepond". Check your package names.')],
 ]);
-
-it("ends with one error naming the cause and the repair when declaring the entrypoint fails to download the import map's packages", function (): void {
-    file_put_contents("{$this->project}/importmap.php", str_replace('];', "    'sortablejs' => [\n        'version' => '1.15.7',\n    ],\n];", $this->importmap));
-    $failure = new TransportException('Failed to connect to cdn.jsdelivr.net port 443 after 3 ms: Could not connect to server.');
-
-    $tester = $this->installCommand($this->project, downloadFailure: $failure);
-
-    expect($tester->execute([]))->toBe(Command::FAILURE)
-        ->and(mb_substr_count(($this->display)($tester), $failure->getMessage()))->toBe(1)
-        ->and(($this->display)($tester))->toContain('run sylament:install again')
-        ->and(file_get_contents("{$this->project}/assets/sylament.js"))->toBe("import './stimulus_bootstrap.js';\n")
-        ->and("{$this->project}/config/routes/sylament_panels.yaml")->not->toBeFile();
-});
 
 it("refuses a package.json whose symfony section, or a part of it, is no object, naming it", function (mixed $symfony, string $part): void {
     new Filesystem()->dumpFile("{$this->project}/vendor/sylament/support/assets/package.json", json_encode(['name' => '@sylament/support', 'symfony' => $symfony], JSON_THROW_ON_ERROR));
@@ -680,4 +458,12 @@ it("refuses a package.json whose symfony section, or a part of it, is no object,
 
 it('is registered as sylament:install', function (): void {
     expect($this::getContainer()->get('console.command_loader')->get('sylament:install')->getCommand())->toBeInstanceOf(InstallCommand::class);
+});
+
+it('refuses --panels without sylament/panels, naming the package, before it writes anything', function (): void {
+    $packages = ($this->packages)();
+    $before = ($this->files)();
+
+    expect(fn(): int => $this->installCommand($this->project, packages: $packages)->execute(['--panels' => true]))->toThrow(LogicException::class, 'needs sylament/panels')
+        ->and(($this->files)())->toBe($before);
 });

@@ -68,7 +68,7 @@ With no panel registered a maker fails with `Sylament has not been installed yet
 ### A resource or page goes where the panel discovers it, else where PSR-4 maps the default namespace
 
 A maker pairs the panel's discovered namespaces with their directories, drops a directory inside `vendor/` (a plugin's), and uses the only one left; with several it takes `--resource-namespace` (matched in any letter case, and refused when the panel does not discover it) or asks, as Filament's `getResourcesLocation()` does.
-A panel that discovers none gets `src/Sylament/Resources` and `src/Sylament/Pages` (`App\Sylament\Resources`) for the default panel and `src/Sylament/<Studly id>/…` beside it, the pairs [`sylament:install --panels` writes](install-command.md#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament), and the directory is where Composer's PSR-4 map loads the namespace, never `<project>/src` by assumption.
+A panel that discovers none gets `src/Sylament/Resources` and `src/Sylament/Pages` (`App\Sylament\Resources`) for the default panel and `src/Sylament/<Studly id>/…` beside it, the pairs [`sylament:install --panels` writes](panel-installer.md#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament), and the directory is where Composer's PSR-4 map loads the namespace, never `<project>/src` by assumption.
 On the resource maker `--resource-namespace` is also the namespace to write to when the panel discovers none; on the page and relation manager makers it names the namespace to look for the resource in, and a custom page's namespace is asked among several with no option, as Filament's page maker asks it.
 A discovered directory is used with its dot segments collapsed as text.
 
@@ -183,6 +183,7 @@ The resource maker, the relation manager maker and the related-records page of t
 
 `make:sylament-panel` calls `generatePanel($io, $id, isForced: $force, failIfExists: ! $force)`, so a provider that exists fails with `src/Panels/<Class>.php already exists: run the command again with --force to overwrite it.` as `RuntimeCommandException`, where `sylament:install --panels` prints "Skipped" and goes on.
 MakerBundle's command returns 0 whatever the maker does, so the exit 1 comes from that exception.
+It writes only the provider: the panel entry, its `sylament` entrypoint and the panels' route import come from `sylament:install --panels` ([semantics](panel-installer.md#only---panels-writes-the-panel-entry-and-the-route-import)), which an application that installed without a panel runs for its first one.
 The panel maker registers nothing in `bootstrap/providers.php`, since a Symfony kernel finds the provider by tag, and has no `--login`, middleware or widget lines, which the provider stub does not write either.
 
 ### The theme maker installs nothing, builds nothing and edits no provider

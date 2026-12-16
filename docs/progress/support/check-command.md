@@ -10,7 +10,7 @@ owns:
 
 [`Commands\CheckCommand`](../../../packages/support/src/Commands/CheckCommand.php) is `bin/console sylament:check`, which runs every check against the application as it stands, prints each finding with its repair, and exits with a failure when an error remains.
 The checks are the classes of [`Checks\`](../../../packages/support/src/Checks/), which read no panel, and, when `sylament/panels` is installed, [the panels' checks](../panels/panel-checks.md), which its bundle adds.
-[`sylament:install`](../panels/install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) runs the same checks at its end on a fresh context.
+[`sylament:install`](install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error) runs the same checks at its end on a fresh context.
 Filament has no counterpart: a Laravel package registers its own routes, views and translations, so the setups these checks name cannot fail silently there.
 The command, every class under `Checks\` and the [`InstalledPackageReader`](../../../packages/support/src/Commands/InstalledPackageReader.php) they read the installed packages through are `@internal`, while the command's name and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing), as `sylament:install`'s are.
 
@@ -91,7 +91,7 @@ Support and schemas never reach this check when unregistered, because the contai
 ### The Stimulus setup is the precondition install runs first
 
 `StimulusSetupCheck` reports `assets/stimulus_bootstrap.js` and the `@symfony/stimulus-bundle` entry of `importmap.php` when missing, as one error that names each piece and advises StimulusBundle's recipe once with its `--force` caveat, then, for an application without Flex, where `composer recipes:install` does not exist, the bootstrap file's two lines and the importmap entry to write by hand.
-`sylament:install` runs this one check first and stops before any write when it finds the error, so it is the one check that also guards a write ([semantics](../panels/install-command.md#a-missing-stimulus-setup-fails-before-anything-is-written)).
+`sylament:install` runs this one check first and stops before any write when it finds the error, so it is the one check that also guards a write ([semantics](install-command.md#a-missing-stimulus-setup-fails-before-anything-is-written)).
 The bootstrap file's name is the recipe's convention, so an application that renamed it fails the check without being broken.
 
 ### A missing live-component route is an error because every panel page is live

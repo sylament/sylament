@@ -28,7 +28,7 @@ it('reports an entrypoint that importmap.php lacks, naming the panel and the rep
         ->and($findings[0]->message)->toContain('Panel "shop"', "\"{$name}\"", 'importmap.php lacks')
         ->and($findings[0]->fix)->toContain($repair);
 })->with([
-    'the sylament entrypoint' => ['sylament', 'sylament:install'],
+    'the sylament entrypoint' => ['sylament', 'sylament:install --panels and answer with the ID of a panel you have'],
     'another one the panel names' => ['admin', "Add 'admin'"],
 ]);
 

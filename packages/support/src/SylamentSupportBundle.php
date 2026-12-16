@@ -8,8 +8,11 @@ use Closure;
 use InvalidArgumentException;
 use RuntimeException;
 use Sylament\Support\Checks\CheckRunner;
+use Sylament\Support\Checks\StimulusSetupCheck;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Commands\CheckCommand;
+use Sylament\Support\Commands\Contracts\InstallsPanels;
+use Sylament\Support\Commands\InstallCommand;
 use Sylament\Support\Commands\InstalledPackageReader;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Configuration\ComponentManager;
@@ -428,6 +431,19 @@ class SylamentSupportBundle extends SylamentBundle
         $services
             ->set('sylament_support.check_command', CheckCommand::class)
             ->args(['$checkRunner' => service('sylament_support.check_runner')])
+            ->tag('console.command');
+
+        $services
+            ->set('sylament_support.install_command', InstallCommand::class)
+            ->args([
+                '$projectDirectory' => param('kernel.project_dir'),
+                '$importMapManager' => service('asset_mapper.importmap.manager'),
+                '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
+                '$installedPackageReader' => inline_service(InstalledPackageReader::class),
+                '$checkRunner' => service('sylament_support.check_runner'),
+                '$stimulusSetupCheck' => service(StimulusSetupCheck::class),
+                '$panelInstaller' => service(InstallsPanels::class)->nullOnInvalid(),
+            ])
             ->tag('console.command');
     }
 }

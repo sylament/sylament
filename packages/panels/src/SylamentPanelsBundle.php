@@ -6,12 +6,12 @@ namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Checks\PanelCheckRunner;
-use Sylament\Panels\Commands\InstallCommand;
 use Sylament\Panels\Commands\MakePageCommand;
 use Sylament\Panels\Commands\MakePanelCommand;
 use Sylament\Panels\Commands\MakeRelationManagerCommand;
 use Sylament\Panels\Commands\MakeResourceCommand;
 use Sylament\Panels\Commands\MakeThemeCommand;
+use Sylament\Panels\Commands\PanelInstaller;
 use Sylament\Panels\Contracts\Plugin;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Controllers\RedirectToHomeController;
@@ -36,7 +36,7 @@ use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\Twig\Extension\PanelExtension;
-use Sylament\Support\Checks\StimulusSetupCheck;
+use Sylament\Support\Commands\Contracts\InstallsPanels;
 use Sylament\Support\Commands\InstalledPackageReader;
 use Sylament\Support\SylamentBundle;
 use Sylament\Support\SylamentSupportBundle;
@@ -189,17 +189,14 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$installedPackageReader' => inline_service(InstalledPackageReader::class),
                     '$panelRegistry' => service(PanelRegistry::class),
                 ])
-            ->set('sylament_panels.install_command', InstallCommand::class)
+            ->set('sylament_panels.panel_installer', PanelInstaller::class)
                 ->args([
                     '$projectDirectory' => param('kernel.project_dir'),
                     '$importMapManager' => service('asset_mapper.importmap.manager'),
                     '$importMapConfigReader' => service('asset_mapper.importmap.config_reader'),
                     '$panelRegistry' => service(PanelRegistry::class),
-                    '$installedPackageReader' => inline_service(InstalledPackageReader::class),
-                    '$checkRunner' => service('sylament_support.check_runner'),
-                    '$stimulusSetupCheck' => service(StimulusSetupCheck::class),
                 ])
-                ->tag('console.command')
+            ->alias(InstallsPanels::class, 'sylament_panels.panel_installer')
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')
                 ->autowire()
                 ->autoconfigure();
@@ -219,7 +216,7 @@ class SylamentPanelsBundle extends SylamentBundle
 
         $configurator->services()
             ->set('sylament_panels.make_panel_command', MakePanelCommand::class)
-                ->args(['$installCommand' => service('sylament_panels.install_command')])
+                ->args(['$panelInstaller' => service('sylament_panels.panel_installer')])
                 ->tag('maker.command')
             ->set('sylament_panels.make_resource_command', MakeResourceCommand::class)
                 ->args(['$panelRegistry' => service(PanelRegistry::class), '$managerRegistry' => service(ManagerRegistry::class)->nullOnInvalid()])

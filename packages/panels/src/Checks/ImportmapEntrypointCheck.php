@@ -26,7 +26,7 @@ class ImportmapEntrypointCheck implements Check
         foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
             foreach ($panel->getImportmapEntrypoints() as $name) {
                 $fix = ($name === 'sylament')
-                    ? "Run bin/console sylament:install, or add 'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true] to importmap.php."
+                    ? "Run bin/console sylament:install --panels and answer with the ID of a panel you have, whose provider it skips, or add 'sylament' => ['path' => './assets/sylament.js', 'entrypoint' => true] to importmap.php."
                     : sprintf("Add '%s' => ['path' => '<its file>', 'entrypoint' => true] to importmap.php, or remove it from the panel's importmap().", $name);
 
                 if (! $entries->has($name)) {

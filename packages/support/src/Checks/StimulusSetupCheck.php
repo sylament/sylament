@@ -33,7 +33,7 @@ class StimulusSetupCheck implements Check
         yield new Finding(
             Severity::Error,
             implode(' ', $missing),
-            "Install StimulusBundle's recipe, which creates the bootstrap file and the entry, then run this command again: without them, panel pages render with no controller running. `composer recipes:install symfony/stimulus-bundle --force` rewrites every file the recipe owns, assets/controllers.json included, so review `git diff` afterwards and restore your own changes. Without Flex, create what the message names by hand: assets/stimulus_bootstrap.js holding `import { startStimulusApp } from '@symfony/stimulus-bundle';` and `startStimulusApp();`, and the importmap.php entry `'@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js']`.",
+            "Install StimulusBundle's recipe, which creates the bootstrap file and the entry, then run this command again: without them, Sylament's components render with no controller running. `composer recipes:install symfony/stimulus-bundle --force` rewrites every file the recipe owns, assets/controllers.json included, so review `git diff` afterwards and restore your own changes. Without Flex, create what the message names by hand: assets/stimulus_bootstrap.js holding `import { startStimulusApp } from '@symfony/stimulus-bundle';` and `startStimulusApp();`, and the importmap.php entry `'@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js']`.",
         );
     }
 }

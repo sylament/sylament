@@ -6,7 +6,7 @@ owns:
 ---
 # The panels' checks (panels)
 
-The classes of [`Checks\`](../../../packages/panels/src/Checks/) are the checks of [`sylament:check`](../support/check-command.md) that read the panels, which run beside support's, in `sylament:check` and at the end of [`sylament:install`](install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error).
+The classes of [`Checks\`](../../../packages/panels/src/Checks/) are the checks of [`sylament:check`](../support/check-command.md) that read the panels, which run beside support's, in `sylament:check` and at the end of [`sylament:install`](../support/install-command.md#the-command-checks-what-other-recipes-own-at-its-end-and-exits-with-a-failure-for-an-error).
 Every class there is `@internal`; how a finding prints, what its severity means and how a source that fails is reported are support's ([check-command.md](../support/check-command.md)).
 
 ## Surface

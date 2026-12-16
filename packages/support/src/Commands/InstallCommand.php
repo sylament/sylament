@@ -2,18 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Panels\Commands;
+namespace Sylament\Support\Commands;
 
 use JsonException;
 use LogicException;
 use RuntimeException;
 use stdClass;
-use Sylament\Panels\Panel;
-use Sylament\Panels\PanelRegistry;
 use Sylament\Support\Checks\CheckRunner;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\StimulusSetupCheck;
-use Sylament\Support\Commands\InstalledPackageReader;
+use Sylament\Support\Commands\Concerns\CanWriteProjectFiles;
+use Sylament\Support\Commands\Contracts\InstallsPanels;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
 use Symfony\Component\AssetMapper\ImportMap\PackageRequireOptions;
@@ -22,15 +21,13 @@ use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-use function Symfony\Component\String\u;
-
 /**
  * @internal
  */
 #[AsCommand(name: 'sylament:install', description: 'Install Sylament')]
 class InstallCommand extends Command
 {
-    private const string ENTRYPOINT = 'sylament';
+    use CanWriteProjectFiles;
 
     /**
      * The packages outside `sylament/*` whose `assets/package.json` the command synchronizes too.
@@ -39,19 +36,14 @@ class InstallCommand extends Command
 
     private const string PATH_PREFIX = 'path:';
 
-    /**
-     * The directories the default panel discovers components in, lowercased.
-     */
-    private const array DEFAULT_PANEL_DIRECTORIES = ['resources', 'pages'];
-
     public function __construct(
         private readonly string $projectDirectory,
         private readonly ImportMapManager $importMapManager,
         private readonly ImportMapConfigReader $importMapConfigReader,
-        private readonly PanelRegistry $panelRegistry,
         private readonly InstalledPackageReader $installedPackageReader,
         private readonly CheckRunner $checkRunner,
         private readonly StimulusSetupCheck $stimulusSetupCheck,
+        private readonly ?InstallsPanels $panelInstaller = null,
     ) {
         parent::__construct();
     }
@@ -65,74 +57,37 @@ class InstallCommand extends Command
         #[Option('Overwrite the contents of the files if they already exist', shortcut: 'F')]
         bool $force = false,
     ): int {
+        if ($panels) {
+            $this->getPanelInstaller();
+        }
+
         if (Finding::hasError($this->checkRunner->run($io, [$this->stimulusSetupCheck]))) {
             return self::FAILURE;
         }
-
-        $this->writeFile($io, 'assets/sylament.js', "import './stimulus_bootstrap.js';\n", $force);
-
-        if (! $this->requireEntrypoint($io, $force)) {
-            return self::FAILURE;
-        }
-
-        $this->writeFile($io, 'config/routes/sylament_panels.yaml', "sylament_panels:\n    resource: sylament_panels.route_loader\n    type: service\n", $force);
 
         if (! $this->synchronizePackages($io)) {
             return self::FAILURE;
         }
 
-        $this->installAdminPanel($io, $panels, $force);
+        if (! $this->installAdminPanel($io, $panels, $force)) {
+            return self::FAILURE;
+        }
+
         $this->installScaffolding($io, $scaffold);
 
         return Finding::hasError($this->checkRunner->run($io)) ? self::FAILURE : self::SUCCESS;
     }
 
     /**
-     * @throws RuntimeException when another provider already registers a panel under the ID, when a panel beside the
-     *                          default one takes an ID whose directory sits inside the default panel's, or, with
-     *                          `$failIfExists` and no `$isForced`, when the provider file exists
+     * @return bool false when a step failed, which it reports
      */
-    public function generatePanel(SymfonyStyle $io, ?string $id = null, string $defaultId = '', bool $isForced = false, bool $failIfExists = false): void
-    {
-        $id = lcfirst($this->validatePanelId($id ?? $io->ask(
-            question: "What is the panel's ID?",
-            default: ($defaultId !== '') ? $defaultId : null,
-            validator: $this->validatePanelId(...),
-        )));
-
-        $studly = $this->studly($id);
-        $class = "{$studly}PanelProvider";
-        $relativePath = "src/Panels/{$class}.php";
-        $panels = $this->panelRegistry->all();
-
-        if (isset($panels[$id]) && (! file_exists($this->path($relativePath)))) {
-            throw new RuntimeException(sprintf('A provider other than %s already registers a panel under the ID "%s": pick another ID, since two panels under one ID fail when the application boots.', $relativePath, $id));
-        }
-
-        if ($failIfExists && (! $isForced) && file_exists($this->path($relativePath))) {
-            throw new RuntimeException("{$relativePath} already exists: run the command again with --force to overwrite it.");
-        }
-
-        $isDefault = $this->isDefaultPanel($id);
-        $components = $isDefault ? '' : $studly;
-
-        $this->writeFile($io, $relativePath, strtr($this->read(dirname(__DIR__, 2) . '/stubs/PanelProvider.stub'), [
-            '{{ namespace }}' => 'App\\Panels',
-            '{{ class }}' => $class,
-            '{{ id }}' => $id,
-            '{{ default }}' => $isDefault ? "\n            ->default()" : '',
-            '{{ components_directory }}' => ($components === '') ? '' : "{$components}/",
-            '{{ components_namespace }}' => ($components === '') ? '' : "{$components}\\",
-        ]), $isForced);
-    }
-
-    protected function installAdminPanel(SymfonyStyle $io, bool $panels, bool $force): void
+    protected function installAdminPanel(SymfonyStyle $io, bool $panels, bool $force): bool
     {
         if (! $panels) {
-            return;
+            return true;
         }
 
-        $this->generatePanel($io, defaultId: 'admin', isForced: $force);
+        return $this->getPanelInstaller()->installPanels($io, $force);
     }
 
     protected function installScaffolding(SymfonyStyle $io, bool $scaffold): void
@@ -150,55 +105,22 @@ class InstallCommand extends Command
         $io->note("Add {{ sylament_styles() }} to the <head> of templates/base.html.twig, before your own stylesheets, so Sylament's stylesheet loads first and yours override it.");
     }
 
-    protected function writeFile(SymfonyStyle $io, string $relativePath, string $contents, bool $force): void
+    protected function getProjectDirectory(): string
     {
-        $path = $this->path($relativePath);
-
-        $exists = file_exists($path);
-
-        if ((! $force) && $exists) {
-            $io->writeln("Skipped {$relativePath}: it already exists.");
-
-            return;
-        }
-
-        if ((! is_dir(dirname($path))) && (! mkdir(dirname($path), recursive: true)) && (! is_dir(dirname($path)))) {
-            throw new RuntimeException(sprintf('Could not create the directory of %s.', $relativePath));
-        }
-
-        if (file_put_contents($path, $contents) === false) {
-            throw new RuntimeException(sprintf('Could not write %s.', $relativePath));
-        }
-
-        $io->writeln($exists ? "Overwrote {$relativePath}." : "Created {$relativePath}.");
+        return $this->projectDirectory;
     }
 
-    private function validatePanelId(mixed $value): string
+    protected function getImportMapManager(): ImportMapManager
     {
-        if ((! is_string($value)) || (preg_match('/^[a-zA-Z][a-zA-Z0-9_-]*\z/', $value) !== 1)) {
-            throw new RuntimeException('The ID must start with a letter, followed by letters, digits, dashes and underscores only.');
-        }
-
-        $studly = $this->studly(lcfirst($value));
-
-        if (in_array(mb_strtolower($studly), self::DEFAULT_PANEL_DIRECTORIES, true) && (! $this->isDefaultPanel(lcfirst($value)))) {
-            throw new RuntimeException(sprintf('A panel beside the default one cannot take the ID "%s": its directory src/Sylament/%s would sit inside the one the default panel discovers, so its classes would list in both panels. Pick another ID.', $value, $studly));
-        }
-
-        return $value;
-    }
-
-    private function studly(string $id): string
-    {
-        return u($id)->camel()->title()->toString();
+        return $this->importMapManager;
     }
 
     /**
-     * Whether the panel under the ID is the default one: no other registered panel is.
+     * @throws LogicException when `sylament/panels` is not installed, since it installs the panel
      */
-    private function isDefaultPanel(string $id): bool
+    private function getPanelInstaller(): InstallsPanels
     {
-        return array_filter($this->panelRegistry->all(), static fn(Panel $panel, string $panelId): bool => ($panelId !== $id) && $panel->isDefault(), ARRAY_FILTER_USE_BOTH) === [];
+        return $this->panelInstaller ?? throw new LogicException('--panels installs a panel, which needs sylament/panels: run composer require sylament/panels, then run sylament:install --panels again.');
     }
 
     /**
@@ -255,29 +177,6 @@ class InstallCommand extends Command
         }
 
         $this->addMissingControllers($io, $controllers);
-
-        return true;
-    }
-
-    /**
-     * `ImportMapManager::require()`, reporting a library that could not be resolved or downloaded as one error.
-     *
-     * @param list<PackageRequireOptions> $requires
-     *
-     * @return bool false when the require failed, which it reports
-     */
-    private function requirePackages(SymfonyStyle $io, array $requires, string $subject): bool
-    {
-        try {
-            $this->importMapManager->require($requires);
-        } catch (RuntimeException|LogicException $exception) {
-            $io->error([
-                "{$subject}: {$exception->getMessage()}",
-                'Every file written before this step stays, and a failed download leaves importmap.php naming a package assets/vendor lacks: fix the cause, then run sylament:install again.',
-            ]);
-
-            return false;
-        }
 
         return true;
     }
@@ -454,43 +353,5 @@ class InstallCommand extends Command
         }
 
         return $value;
-    }
-
-    /**
-     * @return bool false when a package the import map lists could not be downloaded, which it reports
-     */
-    private function requireEntrypoint(SymfonyStyle $io, bool $force): bool
-    {
-        $entries = $this->importMapConfigReader->getEntries();
-
-        if ((! $force) && $entries->has(self::ENTRYPOINT) && $entries->get(self::ENTRYPOINT)->isEntrypoint) {
-            $io->writeln('Skipped the "' . self::ENTRYPOINT . '" entrypoint: importmap.php already declares it.');
-
-            return true;
-        }
-
-        if (! $this->requirePackages($io, [new PackageRequireOptions(self::ENTRYPOINT, path: './assets/sylament.js', entrypoint: true)], 'Declaring the "' . self::ENTRYPOINT . '" entrypoint in importmap.php failed')) {
-            return false;
-        }
-
-        $io->writeln('Declared the "' . self::ENTRYPOINT . '" entrypoint: importmap.php was regenerated as `importmap:require` writes it, and any package it lists that was not downloaded yet was downloaded.');
-
-        return true;
-    }
-
-    private function read(string $path): string
-    {
-        $contents = file_get_contents($path);
-
-        if ($contents === false) {
-            throw new RuntimeException(sprintf('Could not read %s.', $path));
-        }
-
-        return $contents;
-    }
-
-    private function path(string $relativePath): string
-    {
-        return $this->projectDirectory . '/' . $relativePath;
     }
 }

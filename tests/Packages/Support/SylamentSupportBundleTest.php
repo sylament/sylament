@@ -9,6 +9,8 @@ use Sylament\Support\Colors\ColorManager;
 use Sylament\Support\Colors\Components\InputComponent\WrapperComponent\IconComponent;
 use Sylament\Support\Colors\Components\ModalComponent\IconComponent as ModalIconComponent;
 use Sylament\Support\Commands\CheckCommand;
+use Sylament\Support\Commands\Contracts\InstallsPanels;
+use Sylament\Support\Commands\InstallCommand;
 use Sylament\Support\Configuration\ComponentManager;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Support\Icons\IconManager;
@@ -131,6 +133,18 @@ it("tags every check class by the bundle's own definitions, leaving no autoconfi
         ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)
         ->and($container->getDefinition('sylament_support.check_command')->getClass())->toBe(CheckCommand::class)
         ->and($container->getDefinition('sylament_support.check_command')->hasTag('console.command'))->toBeTrue();
+});
+
+it('wires sylament:install to the panels installer null-on-invalid, so a kernel without sylament/panels compiles it', function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => [], 'kernel.debug' => true, 'kernel.project_dir' => dirname(__DIR__, 3), 'kernel.build_dir' => WorkerDirectory::path(), 'kernel.cache_dir' => WorkerDirectory::path()]));
+    new SylamentSupportBundle()->getContainerExtension()?->load([], $container);
+
+    $installer = $container->getDefinition('sylament_support.install_command')->getArgument('$panelInstaller');
+
+    expect($container->getDefinition('sylament_support.install_command')->getClass())->toBe(InstallCommand::class)
+        ->and($installer)->toBeInstanceOf(Reference::class)
+        ->and((string) $installer)->toBe(InstallsPanels::class)
+        ->and($installer->getInvalidBehavior())->toBe(ContainerInterface::NULL_ON_INVALID_REFERENCE);
 });
 
 it('registers every color policy public, at each depth its globs reach', function (): void {

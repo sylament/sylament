@@ -42,7 +42,7 @@ A decorator is never tagged, because Symfony adds an autoconfigured tag to the d
 
 `in:` is kept, as Filament keeps it, so `getResourceDirectories()` and `getPageDirectories()` tell a tool where a panel's classes live; nothing reads it while a request runs.
 A new file under it reaches a panel when the container is rebuilt, which a debug kernel does on its own, because the compiled container is a resource of the cached routes.
-[The generated provider](install-command.md#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament) pairs each directory with its namespace.
+[The generated provider](panel-installer.md#the-provider-discovers-one-directory-pair-per-panel-under-srcsylament) pairs each directory with its namespace.
 
 ### A discovered class lists after the classes the panel already lists, in class-name order
 

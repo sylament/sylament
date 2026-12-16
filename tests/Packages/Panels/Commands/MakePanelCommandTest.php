@@ -11,7 +11,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
     $this->project = $this::makerProject();
-    $this->tester = fn() => $this->makerTester(new MakePanelCommand($this->installCommandObject($this->project, panelRegistry: new PanelRegistry([]))));
+    $this->tester = fn() => $this->makerTester(new MakePanelCommand($this->panelInstaller($this->project, panelRegistry: new PanelRegistry([]))));
 });
 
 it('writes the provider sylament:install --panels writes, with its discovery calls, for the id it is given', function (): void {
@@ -60,7 +60,7 @@ it('writes the provider the panel page shows for a panel beside the default one'
                 ->default();
         }
     };
-    $tester = $this->makerTester(new MakePanelCommand($this->installCommandObject($this->project, panelRegistry: new PanelRegistry([$default]))));
+    $tester = $this->makerTester(new MakePanelCommand($this->panelInstaller($this->project, panelRegistry: new PanelRegistry([$default]))));
 
     $tester->execute(['id' => 'editorial'], ['interactive' => false]);
 

@@ -128,7 +128,7 @@ The example serves the clients panel, with its `Settings` page, at the root of `
 ## Setting the importmap entrypoints
 
 `importmap()` names the importmap entrypoints of [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) that a page of the panel loads, `sylament` by default.
-The `sylament` entrypoint is the `assets/sylament.js` file that `sylament:install` writes, as [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains.
+The `sylament` entrypoint is the `assets/sylament.js` file that `sylament:install --panels` writes, as [Installation](../getting-started/installation.md#loading-sylaments-javascript) explains.
 A list replaces the default, so name `sylament` in it, since it starts Sylament's controllers.
 Your application's `app` entrypoint, with the CSS it imports, reaches a panel only when the panel names it.
 For a stylesheet alone, [Themes](../styling/themes.md#adding-a-stylesheet) adds one with `assets()`.

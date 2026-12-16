@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Panels;
 
 use ArrayObject;
-use Closure;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
@@ -20,7 +19,7 @@ use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Checks\StylesheetAssetCheck;
 use Sylament\Panels\Checks\ThemeAssetCheck;
-use Sylament\Panels\Commands\InstallCommand;
+use Sylament\Panels\Commands\PanelInstaller;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
@@ -30,25 +29,15 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckRunner;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\StimulusSetupCheck;
 use Sylament\Support\Twig\Extension\ColorExtension;
 use Sylament\Tests\Fixtures\Support\FixtureInstalledPackageReader;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
-use Symfony\Component\AssetMapper\AssetMapper;
-use Symfony\Component\AssetMapper\AssetMapperCompiler;
-use Symfony\Component\AssetMapper\CompiledAssetMapperConfigReader;
-use Symfony\Component\AssetMapper\Factory\MappedAssetFactory;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
-use Symfony\Component\AssetMapper\ImportMap\ImportMapEntry;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
-use Symfony\Component\AssetMapper\ImportMap\ImportMapType;
-use Symfony\Component\AssetMapper\ImportMap\PackageRequireOptions;
-use Symfony\Component\AssetMapper\ImportMap\RemotePackageDownloader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
-use Symfony\Component\AssetMapper\ImportMap\Resolver\PackageResolverInterface;
-use Symfony\Component\AssetMapper\ImportMap\Resolver\ResolvedImportMapPackage;
-use Symfony\Component\AssetMapper\Path\PublicAssetsPathResolver;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -205,19 +194,14 @@ trait PanelsHelpers
     }
 
     /**
-     * `sylament:install` over a project directory of the test's own, its import map read, written and mapped there,
-     * never in the kernel's project directory, whose `importmap.php` is a committed fixture.
-     *
-     * The installed packages are `$packages`, each at `vendor/<name>` under the project, where the test writes its
-     * `assets/package.json`; each one's `assets/dist` is mapped as `@<name>`, as its bundle maps it.
-     * The package resolver never reaches the network: it answers each versioned name with its range's floor and an
-     * empty module, appends one line per resolution (`resolve name@range …`) and per download (`download name …`) to
-     * `$calls`, and throws `$resolveFailure` or `$downloadFailure` in place of the call they name.
+     * `sylament:install` as {@see installCommand()} builds it, with the panels' half over `$panelRegistry`, the kernel's
+     * when null, and every check, the panels' reading `$panelRegistry` alone: the fixture kernel's panels load
+     * entrypoints the fixture project lacks.
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param ArrayObject<int, string>|null $calls
      */
-    protected static function installCommand(
+    protected static function panelInstallCommand(
         string $projectDirectory,
         ?RouterInterface $router = null,
         ?PanelRegistry $panelRegistry = null,
@@ -226,87 +210,41 @@ trait PanelsHelpers
         ?Throwable $resolveFailure = null,
         ?Throwable $downloadFailure = null,
     ): CommandTester {
-        return new CommandTester(static::installCommandObject($projectDirectory, $router, $panelRegistry, $packages, $calls, $resolveFailure, $downloadFailure));
+        $checkedPanelRegistry = $panelRegistry ?? new PanelRegistry([]);
+        $panelRegistry ??= self::kernelPanelRegistry();
+
+        return static::installCommand(
+            $projectDirectory,
+            $router,
+            $packages,
+            $calls,
+            $resolveFailure,
+            $downloadFailure,
+            panelInstaller: static fn(ImportMapManager $importMapManager, ImportMapConfigReader $reader): PanelInstaller => new PanelInstaller($projectDirectory, $importMapManager, $reader, $panelRegistry),
+            checkRunner: static fn(ImportMapConfigReader $reader, StimulusSetupCheck $stimulusSetupCheck, RouterInterface $router): CheckRunner => static::panelCheckRunner($projectDirectory, $packages, $checkedPanelRegistry, $router, static::kernelBundles(), stimulusSetupCheck: $stimulusSetupCheck, importMapConfigReader: $reader),
+        );
     }
 
     /**
-     * The command {@see installCommand()} tests, for a case that calls one of its methods.
-     *
-     * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
-     * @param ArrayObject<int, string>|null $calls
+     * The panels' half of `sylament:install` over a project directory of the test's own, for a case that calls
+     * `generatePanel()`, with `$panelRegistry`, the kernel's when null.
      */
-    protected static function installCommandObject(
-        string $projectDirectory,
-        ?RouterInterface $router = null,
-        ?PanelRegistry $panelRegistry = null,
-        array $packages = [],
-        ?ArrayObject $calls = null,
-        ?Throwable $resolveFailure = null,
-        ?Throwable $downloadFailure = null,
-    ): InstallCommand {
-        $storage = new RemotePackageStorage($projectDirectory . '/assets/vendor');
-        $reader = new ImportMapConfigReader($projectDirectory . '/importmap.php', $storage);
-        $calls ??= new ArrayObject();
-        $record = static function (string $call) use ($calls): void {
-            $calls->append($call);
-        };
-        $resolver = new readonly class ($record, $resolveFailure, $downloadFailure) implements PackageResolverInterface {
-            public function __construct(
-                private Closure $record,
-                private ?Throwable $resolveFailure,
-                private ?Throwable $downloadFailure,
-            ) {}
+    protected static function panelInstaller(string $projectDirectory, ?PanelRegistry $panelRegistry = null): PanelInstaller
+    {
+        [$importMapManager, $reader] = static::fixtureImportMap($projectDirectory);
 
-            public function resolvePackages(array $packagesToRequire): array
-            {
-                ($this->record)('resolve ' . implode(' ', array_map(static fn(PackageRequireOptions $options): string => "{$options->importName}@{$options->versionConstraint}", $packagesToRequire)));
+        return new PanelInstaller($projectDirectory, $importMapManager, $reader, $panelRegistry ?? self::kernelPanelRegistry());
+    }
 
-                if ($this->resolveFailure instanceof Throwable) {
-                    throw $this->resolveFailure;
-                }
+    private static function kernelPanelRegistry(): PanelRegistry
+    {
+        $panelRegistry = static::getContainer()->get(PanelRegistry::class);
 
-                return array_values(array_map(static fn(PackageRequireOptions $options): ResolvedImportMapPackage => new ResolvedImportMapPackage($options, (string) preg_replace('/^[\^~]/', '', (string) $options->versionConstraint), ImportMapType::JS), $packagesToRequire));
-            }
-
-            public function downloadPackages(array $importMapEntries, ?callable $progressCallback = null): array
-            {
-                ($this->record)('download ' . implode(' ', array_keys($importMapEntries)));
-
-                if ($this->downloadFailure instanceof Throwable) {
-                    throw $this->downloadFailure;
-                }
-
-                return array_map(static fn(ImportMapEntry $entry): array => ['content' => "export default '{$entry->importName}@{$entry->version}';\n", 'dependencies' => [], 'extraFiles' => []], $importMapEntries);
-            }
-        };
-        $installedPackages = FixtureInstalledPackageReader::of($projectDirectory, $packages);
-        $repository = static::fixtureAssetRepository($projectDirectory, $installedPackages);
-        $assetMapper = new AssetMapper(
-            $repository,
-            new MappedAssetFactory(new PublicAssetsPathResolver(), new AssetMapperCompiler([], static fn(): never => throw new LogicException('The install command compiled an asset.')), $projectDirectory . '/assets/vendor'),
-            new CompiledAssetMapperConfigReader($projectDirectory . '/public/assets'),
-        );
-        $container = static::getContainer();
-        $router ??= $container->get('router');
-        // The fixture kernel's panels load entrypoints the fixture project lacks, so the checks read only the panels a test hands over.
-        $checkedPanelRegistry = $panelRegistry ?? new PanelRegistry([]);
-        $panelRegistry ??= $container->get(PanelRegistry::class);
-
-        if ((! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry)) {
-            throw new LogicException('The kernel holds no router or no panel registry.');
+        if (! $panelRegistry instanceof PanelRegistry) {
+            throw new LogicException('The kernel holds no panel registry.');
         }
 
-        $stimulusSetupCheck = new StimulusSetupCheck();
-
-        return new InstallCommand(
-            projectDirectory: $projectDirectory,
-            importMapManager: new ImportMapManager($assetMapper, $reader, new RemotePackageDownloader($storage, $reader, $resolver), $resolver),
-            importMapConfigReader: $reader,
-            panelRegistry: $panelRegistry,
-            installedPackageReader: $installedPackages,
-            checkRunner: static::panelCheckRunner($projectDirectory, $packages, $checkedPanelRegistry, $router, static::kernelBundles(), stimulusSetupCheck: $stimulusSetupCheck, importMapConfigReader: $reader),
-            stimulusSetupCheck: $stimulusSetupCheck,
-        );
+        return $panelRegistry;
     }
 
     /**

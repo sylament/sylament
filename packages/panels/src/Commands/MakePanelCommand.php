@@ -27,7 +27,7 @@ class MakePanelCommand extends AbstractMaker
     use CanManipulateFiles;
 
     public function __construct(
-        private readonly InstallCommand $installCommand,
+        private readonly PanelInstaller $panelInstaller,
     ) {}
 
     public static function getCommandName(): string
@@ -56,7 +56,7 @@ class MakePanelCommand extends AbstractMaker
         $isForced = (bool) $input->getOption('force');
 
         try {
-            $this->installCommand->generatePanel($io, is_string($id) ? $id : null, isForced: $isForced, failIfExists: ! $isForced);
+            $this->panelInstaller->generatePanel($io, is_string($id) ? $id : null, isForced: $isForced, failIfExists: ! $isForced);
         } catch (RuntimeException $runtimeException) {
             throw new RuntimeCommandException($runtimeException->getMessage(), previous: $runtimeException);
         }

@@ -11,6 +11,7 @@ use Sylament\Tests\Architecture\Trail\Table;
 use Sylament\Tests\Architecture\Trail\Trail;
 use Sylament\Tests\Architecture\Trail\TrailFixture;
 use Symfony\Component\Filesystem\Filesystem;
+use Twig\Environment;
 use UnexpectedValueException;
 
 /**
@@ -524,4 +525,36 @@ it('covers every Filament file of an audited package by a ports entry or an Unpo
     $violations = new Trail(TrailFixture::repositoryRoot())->coverageViolations();
 
     expect($violations)->toBe([], "Filament files no trail file covers (.claude/rules/trail.md):\n" . implode("\n", $violations));
+});
+
+it('refuses a Blocks table that names a block its template does not declare or omits one it does (check 12)', function (): void {
+    /** @var Environment $twig */
+    $twig = $this::getContainer()->get('twig');
+
+    $files = TrailFixture::greenTree();
+    $files['packages/alpha/templates/components/Widget/index.html.twig'] = '{% block widget_body %}{% endblock %}{% block widget_foot %}{% endblock %}';
+    $files[TrailFixture::docs('alpha/widget.md')] = TrailFixture::frontmatter('X.', [], []) . "# Widget (alpha)\n\n" . TrailFixture::surface(['| `a()` | — | done | — | — |'])
+        . "\n## Blocks\n\n| Block | Template | Region | Wraps | Captured |\n| --- | --- | --- | --- | --- |\n"
+        . "| `widget_body` | [`Widget`](../../../packages/alpha/templates/components/Widget/index.html.twig) | the body | — | no |\n"
+        . "| `widget_bdoy` | [`Widget`](../../../packages/alpha/templates/components/Widget/index.html.twig) | the body | — | no |\n";
+    $files[TrailFixture::docs('alpha/prose.md')] = TrailFixture::frontmatter('X.', [], []) . "# Prose (alpha)\n\n" . TrailFixture::surface(['| `a()` | — | done | — | — |']) . "\n## Blocks\n\nNone of its own.\n";
+    $root = TrailFixture::tree($files);
+
+    try {
+        expect(new Trail($root, TrailFixture::tracked($files))->blockViolations($twig))->toBe([
+            TrailFixture::docs('alpha/widget.md') . ':19: packages/alpha/templates/components/Widget/index.html.twig declares no block "widget_bdoy"',
+            TrailFixture::docs('alpha/widget.md') . ':16: the table omits the block "widget_foot" that packages/alpha/templates/components/Widget/index.html.twig declares',
+        ]);
+    } finally {
+        new Filesystem()->remove($root);
+    }
+});
+
+it('gives every Blocks table exactly the blocks of the templates it links (check 12)', function (): void {
+    /** @var Environment $twig */
+    $twig = $this::getContainer()->get('twig');
+
+    $violations = new Trail(TrailFixture::repositoryRoot())->blockViolations($twig);
+
+    expect($violations)->toBe([], "Blocks table violations (.claude/rules/trail.md):\n" . implode("\n", $violations));
 });

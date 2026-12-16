@@ -94,6 +94,7 @@ So a file stays under 80 KB, and a file that outgrows that splits along the code
 - **Entry links:** every `###` under `## Details`, `## Semantics` or `## Divergences` is the target of a link from a table row of some trail file, so no entry is reachable only by scrolling or through prose; a `###` under a reference section is not an entry and needs none.
   A `###` in `renames.md` or `translations.md` is a register record: it explains its own section's table, sits under no entry section, and needs no row link.
 - **Link labels:** a `[detail]`, `[semantics]` or `[diverges]` link, in a row or in prose, targets an entry under `## Details`, `## Semantics` or `## Divergences` respectively, so its label says what kind of entry it opens; one to a heading that is not an entry fails too, and so does one to a whole file, which takes the file's name as its label.
+- **Blocks:** a `## Blocks` table lists, per template its Template cells link, exactly the blocks that template declares, bar those its parent declares and it only overrides; a table of a name the template lacks or of a block it leaves out fails, because a table that drifts from the template sends an application to a block that does not exist or hides one that does. A section of prose holds no table and is skipped.
 - **Size:** no trail file exceeds 90 KB.
 
 `DocumentationFilesTest` checks every relative link and anchor in `docs/`, and that `docs/` carries no milestone label.

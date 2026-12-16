@@ -8,10 +8,14 @@ use Closure;
 use RuntimeException;
 use Sylament\Tests\Architecture\CaseExactPaths;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
+use Sylament\Tests\Architecture\Templates\TemplateBlocks;
 use Sylament\Tests\Architecture\TrackedFiles;
+use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
+use Twig\Environment;
+use Twig\Source;
 use UnexpectedValueException;
 
 /**
@@ -31,6 +35,7 @@ final class Trail
     private const array HEADERS = [
         'Surface' => ['Feature', 'Ports', 'Status', 'Blocked by', 'Detail'],
         'Unported' => ['Filament', 'Status', 'Blocked by', 'Detail'],
+        'Blocks' => ['Block', 'Template', 'Region', 'Wraps', 'Captured'],
     ];
 
     private const array UNAUDITED = ['_not audited yet_', '_rest not audited yet_'];
@@ -696,6 +701,87 @@ final class Trail
         }
 
         sort($violations);
+
+        return $violations;
+    }
+
+    /**
+     * Check 12: each `## Blocks` table lists exactly the blocks the templates its Template cells link declare. A
+     * section of prose holds no table and is skipped; it is a reference section, so its rows carry no status. A
+     * block the template's parent declares is an override, not a promise of its own, and the table may leave it out.
+     *
+     * @return list<string>
+     */
+    public function blockViolations(Environment $twig): array
+    {
+        $violations = [];
+
+        foreach ($this->trailPaths() as $path) {
+            foreach (self::sections($this->read($path), 'Blocks') as $section) {
+                foreach (self::tableBlocks($section['lines']) as $block) {
+                    array_push($violations, ...$this->blockTableViolations($twig, $path, $block));
+                }
+            }
+        }
+
+        return $violations;
+    }
+
+    /**
+     * @param non-empty-array<int, string> $block the table's lines keyed by line number
+     *
+     * @return list<string>
+     */
+    private function blockTableViolations(Environment $twig, string $path, array $block): array
+    {
+        $numbers = array_keys($block);
+        $lines = array_values($block);
+        $header = self::cells($lines[0]);
+
+        if (self::HEADERS['Blocks'] !== $header) {
+            return ["{$path}:{$numbers[0]}: the table header is \"| " . implode(' | ', $header) . ' |", not "| ' . implode(' | ', self::HEADERS['Blocks']) . ' |"'];
+        }
+
+        $listed = [];
+        $violations = [];
+
+        foreach (array_slice($lines, 2) as $index => $line) {
+            $number = $numbers[$index + 2];
+            $cells = self::cells($line);
+
+            if (count($cells) !== count($header) || '' === $cells[0] || 0 === preg_match_all('/\]\(([^)\s]+)\)/', $cells[1], $links)) {
+                $violations[] = "{$path}:{$number}: the row has no Block cell and no Template link";
+
+                continue;
+            }
+
+            foreach ($links[1] as $link) {
+                $listed[Path::canonicalize(dirname($path) . '/' . $link)][$number] = mb_trim($cells[0], '`');
+            }
+        }
+
+        foreach ($listed as $template => $rows) {
+            $absolute = "{$this->root}/{$template}";
+
+            if (!is_file($absolute)) {
+                $violations[] = "{$path}:" . array_key_first($rows) . ": the Template link points at {$template}, which does not exist";
+
+                continue;
+            }
+
+            $module = $twig->parse($twig->tokenize(new Source((string) file_get_contents($absolute), $template, $absolute)));
+            $declared = TemplateBlocks::declaredBlocks($module);
+
+            foreach ($rows as $number => $name) {
+                if (!in_array($name, $declared, true)) {
+                    $violations[] = "{$path}:{$number}: {$template} declares no block \"{$name}\"";
+                }
+            }
+
+            foreach (array_diff($declared, $rows, TemplateBlocks::parentBlocks($twig, $module, $template)) as $name) {
+                $violations[] = "{$path}:{$numbers[0]}: the table omits the block \"{$name}\" that {$template} declares";
+            }
+        }
 
         return $violations;
     }

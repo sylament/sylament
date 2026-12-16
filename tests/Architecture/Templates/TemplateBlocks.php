@@ -113,7 +113,7 @@ final class TemplateBlocks
      *
      * @throws LogicException for a parent the scan cannot name without rendering
      */
-    private static function parentBlocks(Environment $twig, ModuleNode $module, string $file): array
+    public static function parentBlocks(Environment $twig, ModuleNode $module, string $file): array
     {
         if (!$module->hasNode('parent')) {
             return [];

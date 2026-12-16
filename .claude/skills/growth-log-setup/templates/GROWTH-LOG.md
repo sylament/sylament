@@ -22,12 +22,6 @@ the project's settings answer for every session (`GROWTH_LOG_SESSIONS=always`); 
 the index and commits. The main agent adds a block of its own on the commits its subagents
 logged, since only it hears the human.
 
-The skills used over time can be listed without reading the entries:
-
-```
-grep -h '^Skills:' log/*.md
-```
-
 ## Extractions
 
 Which stretch of `log/` has already been pulled out of this log and what happened to it. This
@@ -94,7 +88,7 @@ output (summary, report, an update of `PROFILE.md`, material for an evaluation).
    when the stretch has meanwhile produced an output, the status becomes `processed` and the
    output is named.
 
-5. **Record only what really happened.** The same markers as in `WRITING-RULES.md`: what was not
+5. **Record only what really happened.** The same markers as in `PROFILE.md`: what was not
    verified is `Unknown` and goes under the table as a bullet, not into a cell as a claim.
 
 6. **Commit `GROWTH-LOG.md` separately** — `growth-log-flush.sh` only adds `log/` and the index,

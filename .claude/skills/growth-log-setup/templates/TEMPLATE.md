@@ -1,37 +1,32 @@
 # YYYY-MM-DD
 
 <!--
-One `##` block per coherent piece of work, not per commit. The agent that made a commit writes
-its entry right after it: when the commit continues the last block of the file and that block is
-this agent's, the sha joins the heading and the block grows; otherwise a new block is appended
-at the end of the file.
+One `##` block per closing command, appended at the end of the file; a block already there is
+never edited. An entry holds only what is on the record: the commits, what failed, and the
+human's words where they corrected the work.
 Writing rules: WRITING-RULES.md
 -->
 
-## <What it was> (`sha`)
+## <subject of the first commit> (`sha`)
 
-Skills: <!-- comma-separated names of the skills used for this work, or a dash -->
-
-### What was done
-
-<!-- Concrete, with file paths. Not "updated definitions" but which ones and why. -->
-
-### AI-assisted pattern used
+### Commits
 
 <!--
-How the work differed from writing it by hand: a skill, a phased plan, a verify gate,
-a subagent, mutation testing, step-by-step approval. Also say when there was none.
+One line per commit, its short sha and subject, with the files it touched under it, as the
+command in WRITING-RULES.md prints them. Then, when the hook lists any, the tooling edited
+without a commit, by path.
 -->
 
-### What was verified and how
-
-| Claim | Verified by |
-|---|---|
-|  |  |
-
-### What failed, what remains uncertain
+### What failed
 
 <!--
-Including what was deliberately left unverified. A day without this section is suspicious —
-if nothing really failed, say so and mark as `Unknown` what you had no way to verify.
+Each command that failed and each gate or test that went red, then its output inside a ``` fence,
+cut to the lines that show the failure. When nothing failed: Nothing.
+-->
+
+### Corrections
+
+<!--
+The main agent only: the human's words wherever they corrected or redirected this work, quoted
+as written. Left out when there are none, and always by a subagent, which never sees the human.
 -->

@@ -90,6 +90,15 @@ Support's `CurrentOverrides`, through which panels hands the current panel's ren
 It gains a method whenever another per-panel value needs one, so an application changes a panel's look through the `Panel` setters (`colors()`, `icons()`, P1), never by implementing or decorating the contract.
 `HasIconManager`, the trait through which a component resolves an icon alias, is no host trait (P5), and the `setIconManager()` it adds to a Filament-named class is covered by P1.
 
+### Which machinery classes are final
+
+A compiler pass, a value object, an exception, a static-only helper and a class only Sylament builds with `new` are `final`, because no subclass could take their place.
+A bundle's `build()` adds a compiler pass with `new`, a value object or helper is constructed where Sylament needs it, and no application can hand a subclass to any of them, so `final` costs an application nothing and lets PHPStan and the reader assume the class is what it says.
+Symfony UX seals its TwigComponent and LiveComponent compiler passes the same way, and seals most of its other internal classes.
+A class a bundle registers as a service stays open, because an application can redefine the service with a subclass, at its own risk.
+Row C4 keeps service ids Internal, and `@internal` makes Symfony's `DebugClassLoader` warn whoever extends the class from another vendor, so the openness promises nothing.
+Filament seals no class, so a Filament-named class never turns `final` here, whatever its marking.
+
 ### The listed hooks
 
 Row P3 names the hooks by family.

@@ -1,28 +1,40 @@
 # The AI growth log
 
 The growth log is a personal diary of AI-assisted work: for each commit, the agent that made it
-writes what it did, why, what it verified and how, what failed and where the human corrected it.
-An audit later turns causes that recur across days into changes to `CLAUDE.md`, the rules, the
+records the commit, what failed on the way and, as the main agent, the human's words where they
+corrected the work. An audit later turns causes that recur across days into changes to `CLAUDE.md`, the rules, the
 skills or memory. The skills `growth-log-setup` and `growth-log-audit` hold the procedures; this
 file, beside the setup skill, holds the reasons behind them.
 
 ## Entries come from the agent that did the work
 
-What failed, what was weighed and dropped, and where the human corrected the agent exist only in
-the conversation. A later session working from the transcript reads a large, partly compacted
+A failure's output and the human's words exist only in the conversation. A later session working from the transcript reads a large, partly compacted
 file at a token cost, so the part that makes an entry worth having comes out weakest. An entry
 is therefore written right after the commit, by the agent that made it, subagents and workflow
 agents included; nothing is kept for a later session to reconstruct. A session that says no, or
 ends with entries unwritten, drops its waiting items, and their patch-ids go to `never-log.tsv`,
 so a cherry-pick or rebase that rewrites those commits does not queue them again.
 
-A subagent never sees the human, so its entry cannot hold where the human corrected the work or
-what the main agent's review of it found, and in a session where only subagents commit nobody
+A subagent never sees the human, so its entry cannot hold the human's corrections of the work or
+a gate the main agent ran on it that went red, and in a session where only subagents commit nobody
 would write that down. The Stop hook therefore hands the main agent the commits its subagents
 logged, for a block of its own, closed by a flush that takes no sha. An entry the main agent
 wrote after them already covers them, so only commits later in the index than its last row are
 handed over, and each only once: the hook cannot tell whether anything was corrected, so the
 main agent decides whether there is a block to write, and is not asked again.
+
+## An entry holds only the record
+
+An entry copies what happened: the commits with their subjects and files, each command that
+failed with its output, and the human's words. It asks for nothing the agent would have to say
+about itself: no approach, no options weighed, no skill or advisor consulted, no verdict on what
+is certain. Asking an agent to set down its own reasoning is what stopped sessions mid-work, and
+softer wording for the same ask would not change that. The audit loses little: it clusters by
+cause, and it infers a cause from the failures and the corrections, marking it as inferred.
+The certainty markers went too, since a copied output or a quote is observed by construction,
+and the `Skills:` line, since the audit counts skill use from the session transcripts. Entries
+in the earlier shape stay as written; the audit reads their failure section, which held the
+corrections as well.
 
 ## Which agent made a commit
 

@@ -5,8 +5,8 @@
 # - a session that said yes and still has commits of the main agent without an entry has them
 #   written now. A subagent's own commits are its business: growth-log-on-subagent-stop.sh;
 # - with none of its own waiting, the main agent is handed the commits its subagents logged since
-#   its last entry, once each, for a block of its own: what the human corrected or decided about
-#   that work reached nobody else. offered-<session> holds how many were handed over.
+#   its last entry, once each, for a block of its own: the human's corrections of that work
+#   reached nobody else. offered-<session> holds how many were handed over.
 #
 # Tooling rows (sha "-") never trigger it, so a session that only edits memory or settings is
 # not interrupted.

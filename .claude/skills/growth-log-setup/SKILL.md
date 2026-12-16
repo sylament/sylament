@@ -40,7 +40,7 @@ How it works:
   `growth-log-flush.sh --session <id> --agent <agent> <sha>…`.
 - **The main agent's block.** Only the main agent hears the human, so at the end of its turn it
   is handed the commits its subagents logged since its own last entry, once each, for a block
-  on what the human corrected and what its review found (`growth-log-on-stop.sh`).
+  quoting the human's corrections of that work and the gates it saw fail (`growth-log-on-stop.sh`).
 - **Unwritten entries.** A subagent about to finish with entries unwritten is told so once
   (`growth-log-on-subagent-stop.sh`); the main agent's own leftovers come up at the end of its
   turn (`growth-log-on-stop.sh`); whatever a session leaves at its end is dropped

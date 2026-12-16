@@ -223,7 +223,7 @@ growth_subagent_count() { # session
 # The context for the main agent's own block about its subagents' commits: only it hears the human.
 growth_block_context() { # session items
     printf 'AI growth log: subagents of this session logged these commits, and no entry of the main agent follows them:\n%s\n' "$2"
-    printf 'What the human corrected or decided about this work reached only the main agent.\n'
+    printf 'The human'"'"'s corrections of this work reached only the main agent.\n'
     growth_tooling_line "$1" main
     printf 'How to record it: %s, section "The main agent'"'"'s block".\n' "$GROWTH_LOG/WRITING-RULES.md"
     printf 'Closing command, once the block is written: %s --session %s --agent main\n' "$GROWTH_HOOKS/growth-log-flush.sh" "$1"

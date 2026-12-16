@@ -585,7 +585,7 @@ describe('the reorder action', function (): void {
         $tester = $this->createLiveComponent(RepeaterHost::class, ['data' => ['lines' => [['name' => 'Ada'], ['name' => 'Grace']]]])
             ->callAction(TestAction::make('reorder')->schemaComponent('lines'), arguments: ['items' => ['1', '0']]);
 
-        expect($tester->component()->data['lines'])->toBe([1 => ['name' => 'Grace'], 0 => ['name' => 'Ada']]);
+        expect($tester->render()->crawler()->filter(FormsSelectors::REPEATER_ITEM . '[id^="form.lines."]')->each(static fn(Crawler $item): string => $item->attr('data-item-key') ?? ''))->toBe(['1', '0']);
     });
 
     it('refuses an items argument that is not a list of keys, naming the argument', function (mixed $items): void {

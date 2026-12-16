@@ -110,6 +110,7 @@ In the live bag items are keyed by per-request v4 uuids (`symfony/uid`'s `Uuid::
 Everything that runs before dehydration sees uuid keys: absolute state paths, the constraint collector, the error bag, `getRawState()`.
 `dehydrateItems()` then `array_values()`es the map, so everything after — `getState()`, `getData()`, the record property — sees a positional list, and the uuids never persist.
 Two consequences: the same field shows a *different* absolute path on every mount (never key an assertion or a morph anchor on a literal uuid), and under `Repeater::fake()` (uuid generation disabled, the test idiom) items are positionally keyed end to end, which the record walks survive through their `strval()` normalizations.
+A reorder of positionally keyed items lasts only for the request that made it: a browser keeps an object's integer keys first and ascending, and UX's hydrator reads incoming props in that same form, so the next request sees the items in key order again, while uuid keys keep any order.
 `fake()` is a `configureUsing()`, so made before or after boot it lasts as long as any other `configureUsing()` does ([semantics](../support/component-manager.md#a-reboot-starts-from-an-empty-manager)).
 
 ### The item pipeline runs children-first, and before the null-fill pass

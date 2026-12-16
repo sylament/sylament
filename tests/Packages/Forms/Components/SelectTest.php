@@ -484,15 +484,16 @@ describe('validation', function (): void {
 
     it('accepts a submitted value its label closure labels with a template, and shows that template rendered', function (bool $multiple): void {
         $desk = template('@Fixtures/forms/templated-help.html.twig', ['record' => new Product('Desk')]);
-        $select = $multiple
-            ? Select::make('products')->multiple()->getOptionLabelsUsing(static fn(array $values): array => ['desk' => $desk])
-            : Select::make('products')->getOptionLabelUsing(static fn(): Template => $desk);
+        $select = static fn(): Select => $multiple
+            ? Select::make('products')->native(false)->multiple()->getOptionLabelsUsing(static fn(array $values): array => ['desk' => $desk])
+            : Select::make('products')->native(false)->getOptionLabelUsing(static fn(): Template => $desk);
         $host = $this->validatingRecordMappingHost();
-        $schema = $host->mapping($select);
+        $schema = $host->mapping($select());
         $host->data['products'] = $multiple ? ['desk'] : 'desk';
+        $render = $this->renderSchemaComponent($select(), ['products' => $multiple ? ['desk'] : 'desk']);
 
         expect($schema->validate())->toBeNull()
-            ->and(array_map(static fn(string|Markup|null $label): string => mb_trim((string) $label), $multiple ? $select->getOptionLabels() : [$select->getOptionLabel()]))->toBe($multiple ? ['desk' => '<span>VAT for Desk</span>'] : ['<span>VAT for Desk</span>']);
+            ->and($this->selectControllerValue($render, 'selectedOptions'))->toBe([['value' => 'desk', 'label' => "<span>VAT for Desk</span>\n"]]);
     })->with([
         'a single select' => [false],
         'a multiple select' => [true],

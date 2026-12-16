@@ -24,7 +24,9 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`steps(array\|Closure)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::steps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getSteps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#getsteps-is-public-where-filaments-is-protected) |
 | [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
-| [`nextStep(int, ?string)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-fills-the-next-step-through-the-schema-tier-walker-and-has-no-hidden-schema-or-authorization-guard) · [semantics](#the-step-index-moves-to-the-next-step-only-after-validation-passes) |
+| [`nextStep(int, ?string)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-fills-the-next-step-through-the-schema-tier-walker) · [semantics](#the-step-index-moves-to-the-next-step-only-after-validation-passes) |
+| `nextStep()` refuses an unauthorized Next action | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | blocked | `CanBeAuthorized` | [detail](#nextstep-refuses-no-unauthorized-next-until-canbeauthorized-lands) |
+| `nextStep()` skips validating a step whose schema is hidden | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | blocked | schemas' `CanBeHidden` | [detail](#nextstep-validates-every-steps-schema-until-a-schema-can-be-hidden) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
 | [`goToStep(string)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
 | [Browser events `sy:next-wizard-step` / `sy:go-to-wizard-step`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`/`goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#a-wizard-step-event-moves-only-the-wizards-of-the-host-that-dispatched-it) |
@@ -57,6 +59,20 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 | --- | --- | --- | --- | --- |
 | `wizard_header` | [`partials/Wizard/index.html.twig`](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | The step header, hidden by `hiddenHeader()` | The `.sy-sc-wizard-header` `<ol>`, inside the shown-header condition | no |
 | `wizard_footer` | [`partials/Wizard/index.html.twig`](../../../packages/schemas/templates/partials/Wizard/index.html.twig) | The footer with the previous, cancel, next and submit slots | The `.sy-sc-wizard-footer` `<div>` | no |
+
+## Details
+
+### nextStep() refuses no unauthorized Next until CanBeAuthorized lands
+
+Filament's `nextStep()` returns when `$nextAction->isDisabled() || (! $nextAction->isAuthorized())`, and the port asks `isDisabled()` alone, because `Action` has no `isAuthorized()` until `CanBeAuthorized` is ported ([actions/README.md](../actions/README.md)).
+Porting it does not close the gap by itself: Filament's `isDisabled()` answers false for an unauthorized action that has `authorizationNotification()`, so that the action stays enabled and sends its notification ([action.md](../actions/action.md#canbedisabled-drops-the-authorization-short-circuits)), and only the explicit `isAuthorized()` check keeps such a Next from advancing.
+When `CanBeAuthorized` lands, `nextStep()` adds Filament's `isAuthorized()` check beside its `isDisabled()` one.
+
+### nextStep() validates every step's schema until a schema can be hidden
+
+Filament's `nextStep()` skips validating the step it leaves when the step's child schema `isDirectlyHidden()`, as a submit of the whole form skips the fields of a hidden schema.
+The port's `Schema` has no `hidden()`, because schemas' `CanBeHidden` is an unported row of the [README.md](README.md), so no step's schema can be hidden and `nextStep()` validates each one.
+When it lands, `nextStep()` asks `isDirectlyHidden()` before it validates, as Filament does.
 
 ## Semantics
 
@@ -93,14 +109,11 @@ The header's `Completed` and `Not completed` status texts are the keys `componen
 Filament's `getSteps()` is `array_values(array_filter($this->getChildSchema()->getComponents(), fn ($component) => $component instanceof Step))`, the one list its header, `nextStep()`, `previousStep()`, `goToStep()` and `getStartStep()` index into, so a non-`Step` child shifts no step's number there.
 `Wizard::getSteps()` is that list, visible `Step` children re-indexed, and also the one `getStartStepKey()`, the header and the panels read; it is public where Filament's is protected.
 
-### nextStep() fills the next step through the schema-tier walker and has no hidden-schema or authorization guard
+### nextStep() fills the next step through the schema-tier walker
 
 The next step's blank fill is `$nextStep->getChildSchema()?->fillStateWithNull()` rather than Filament's `$nextStep->fillStateWithNull()`: the component-tier walker here fills only the component's own path and does not recurse into its children, while the schema-tier one walks every descendant, which is what Filament's does.
-Two guards of Filament's have no counterpart.
-It skips validating a step whose child schema `isDirectlyHidden()`, and the port's `Schema` has no `hidden()` to ask.
-It refuses an unauthorized Next beside a disabled one, and Sylament's `isDisabled()` [stops short of `isAuthorized()`](../actions/action.md#canbedisabled-drops-the-authorization-short-circuits), which joins the check when `CanBeAuthorized` lands.
 A wizard whose Next action is not registered throws a `LogicException` where Filament would call a method on `null`.
-The index, key, range and disabled-Next guards are Filament's; Filament also takes both client arguments as `mixed` and returns on a non-integer index, where the port's `int` and `?string` types fail a wrong-typed argument on the type.
+The index, key, range and disabled-Next guards are Filament's, and its hidden-schema and authorization guards wait on their prerequisites ([detail](#nextstep-refuses-no-unauthorized-next-until-canbeauthorized-lands) · [detail](#nextstep-validates-every-steps-schema-until-a-schema-can-be-hidden)); Filament also takes both client arguments as `mixed` and returns on a non-integer index, where the port's `int` and `?string` types fail a wrong-typed argument on the type.
 
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 
@@ -108,6 +121,7 @@ Filament keys two unlabeled, unkeyed wizards under one state path alike (`data::
 Here the default key closure keeps that key for the first such wizard and gives each later one the first free `{key}-{n}` (`data::wizard-2`), so the `callSchemaComponentMethod()` request, the event's `key` and the rendered id each name the wizard that asked.
 "Earlier" is read up the wizard's ancestors: at each level, the components before it in its container and everything under them, and each ancestor that is a wizard, so a wizard inside a keyless `Grid` beside one in the schema is numbered too, and two wizards that differ by a keyed layout or a repeater item between them already differ in key and are left alone.
 The count runs over every earlier wizard, hidden ones included, so a wizard's key never shifts when another's visibility changes.
+The `-{n}` suffix is Internal under [stability.md](../../internals/stability.md#rules-that-hold-across-tiers), since it follows where the wizard sits among the others, so an application that finds a wizard by its key (`getComponent()`, `callSchemaComponentMethod()`) or its `id` gives it `key()`.
 It walks up the wizard's own ancestors rather than down from the root, because a slot filled by a closure (`belowContent(fn () => [...])`) builds fresh wizards on every walk, and a walk from the root would meet one of those, whose own key would walk again without end.
 For the same reason it never searches an ancestor's other child schemas: a slot schema is rebuilt on every call, so the walk cannot tell which of them comes before the one it climbed from, and two same-keyed wizards in two child schemas of one component (a `Section`'s body and its `footer()`, a field's `aboveContent()` and `belowContent()`) still collide.
 Each wizard's step keys are left as they are, so two wizards with same-labeled steps still share those steps' keys and ids.

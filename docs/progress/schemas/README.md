@@ -71,7 +71,7 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [text.md](text.md) | in progress | 7 todo | `Components/Text.php`, `View/Components/TextComponent.php`, `JsContent.php` | The schemas content component that renders a piece of styled text in a span, with a size, a weight, a font family and a color. |
 | [view.md](view.md) | done | — | `Components/View.php` | The View schema component, which renders a template the application names, handed the schema component context. |
 | [violation-path-translator.md](violation-path-translator.md) | done | — | — | `ViolationPathTranslator` and the `HasKeyedItems` contract: a record-graph violation path spoken back as the state path that shows it |
-| [wizard.md](wizard.md) | done | — | `Components/Wizard.php`, `resources/js/components/wizard.js`, `resources/css/components/wizard.css` | The multi-step layout component: a header stepper, one panel per `Step`, a footer with Back/Next and cancel/submit slots, and per-step validation |
+| [wizard.md](wizard.md) | in progress | 2 blocked | `Components/Wizard.php`, `resources/js/components/wizard.js`, `resources/css/components/wizard.css` | The multi-step layout component: a header stepper, one panel per `Step`, a footer with Back/Next and cancel/submit slots, and per-step validation |
 <!-- trail-index:end -->
 
 ## Unported

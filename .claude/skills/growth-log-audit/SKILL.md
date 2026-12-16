@@ -40,20 +40,20 @@ methodology in `<log>/GROWTH-LOG.md`.
 ## 2. Inputs
 
 Pull the blocks out with the script beside this skill, not by reading day after day. `FROM` and
-`TO` are the range:
+`TO` are the range; the script prints the number of blocks it read on stderr:
 
 ```
-python3 .claude/skills/growth-log-audit/extract-blocks.py <log>/log "$FROM" "$TO" > "$TMPDIR/growth-fails.md"
-grep -c '^## ' "$TMPDIR/growth-fails.md"
+python3 .claude/skills/growth-log-audit/extract-blocks.py <log>/log "$FROM" "$TO" > "$TMPDIR/growth-blocks.md"
 ```
 
-The pattern blocks come out the same way, with `pattern` as a fourth argument.
+It takes each entry's "What failed" and "Corrections" sections. An entry in the older shape gives
+its "What failed, what remains uncertain", which held the human's corrections too; its other
+sections, the agent's account of its own work, are not read.
 
 | Input | How | What it measures |
 |---|---|---|
 | Coverage of the log | `~/.claude/growth-log/hooks/growth-log-coverage.sh "$FROM" "$TO"` | how many of the range's commits the log holds; it lists each commit no call's output named, which is work the log lacks |
-| Recorded skill use | `grep -H '^Skills:' log/<range>.md`, one line per block | what the agent wrote down, not what ran |
-| Actual skill use | the `Skill` calls in the session transcripts (§8) | what ran; when the oldest transcript starts after `FROM`, the count is a lower bound |
+| Skill use | the `Skill` calls in the session transcripts (§8) | what ran; when the oldest transcript starts after `FROM`, the count is a lower bound |
 | Dispatches | the `Agent` and `Workflow` calls in the same transcripts (§8) | how the work was split, by agent type and model; the same lower bound |
 | Skill cost and use | ask the human to run `claude -p /skill-doctor` (Claude Code 2.1.252+ with feature-flag fetching; interactively it opens in a tab, which cannot be pasted) and paste the output | what each skill costs in context and how often it fires; no output means `Unknown` |
 | Contradictions in instructions | ask the human to run `/doctor prompt-audit <path>` (Claude Code 2.1.283+) before the first edit and after the last, on the same model; it runs through the bundled `/claude-api` skill, so never propose turning that one off | stale or contradictory instructions and dead references; the finding counts go to §8 as before and after |
@@ -67,7 +67,9 @@ would skip the review.
 ## 3. Analysis: clusters across days, three actors
 
 - Cluster the blocks by cause, not by feature, and keep for each cluster **the list of days** it
-  occurred on: recurrence across days is a reason to act, a single occurrence usually is not.
+  occurred on. An entry holds what failed and what the human said, never the agent's reasoning,
+  so a cause is your inference from them and is offered as one. Recurrence across days is a
+  reason to act, a single occurrence usually is not.
 - Judge three actors from the start: **how the agent slowed the work down**, **how the human
   did**, **what the agent could have done and did not**, plus the knowledge base as an artifact
   (size, triggers, unpaid debt).

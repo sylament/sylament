@@ -11,14 +11,14 @@ was based on, and how the decisions were made. Then:
 |---|---|---|
 | Days in range / days with an entry | | the Extractions table, `ls log/` |
 | Commits made under Claude Code / never named by a call / logged / dropped at session end | | the coverage command below |
-| "What failed" blocks read | | `grep -c '^## '` over the §2 output |
+| "What failed" and "Corrections" blocks read | | the count `extract-blocks.py` prints (§2) |
 | Clusters / recurring on 2 or more days | | §3 |
 | Points proposed / accepted / dropped | | §5 |
 | Files changed: `CLAUDE.md` / rules / skills / memory | | `git show --stat <sha>` per commit |
 | `/doctor prompt-audit` findings before / after | | the outputs the human pasted |
 | Claude Code claims checked in the docs / refuted | | the URLs in the points |
 | `SKILL-DEBT.md` rows open / closed | | the file's diff |
-| Skills in `Skills:` lines / skills invoked | | §2, and the command below |
+| Skills invoked | | the command below |
 | Dispatches: `Agent` calls by type and model / `Workflow` runs | | the same command |
 
 ```

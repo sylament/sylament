@@ -9,6 +9,7 @@ return static function (ContainerConfigurator $container): void {
         'secret' => 'SECRET',
         'default_locale' => 'en',
         'test' => true,
+        'csrf_protection' => true,
         'session' => [
             'storage_factory_id' => 'session.storage.factory.mock_file',
         ],

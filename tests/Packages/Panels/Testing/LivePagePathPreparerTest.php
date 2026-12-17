@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGardenSeedling;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Symfony\Component\HttpFoundation\Request;
@@ -65,6 +67,18 @@ it("posts a record page's live requests and its relation managers' under the rec
         ->and($client->getRequest()->getPathInfo())->toBe("/relations/gardens/{$garden->id}/edit/_live/" . SeedlingsRelationManager::getComponentName());
 });
 
+it("posts a nested page's live requests under the path its parent keys fill", function (): void {
+    $garden = new Garden('Kitchen');
+    $kale = new Seedling('Kale');
+    $kale->garden = $garden;
+    $this->seed($garden, $kale);
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent(EditGardenSeedling::class, ['record' => $kale->id, 'parentRecords' => ['garden' => (string) $garden->id], 'panelId' => 'nested'], client: $client)->refresh();
+
+    expect($client->getRequest()->getPathInfo())->toBe("/nested/gardens/{$garden->id}/garden-seedlings/{$kale->id}/edit/_live/" . EditGardenSeedling::getComponentName());
+});
+
 it('posts the live sidebar’s live requests under the request it renders in', function (): void {
     $request = Request::create('/panel-live-shell/publishing-desk');
     $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
@@ -76,13 +90,17 @@ it('posts the live sidebar’s live requests under the request it renders in', f
     expect($client->getRequest()->getPathInfo())->toBe('/panel-live-shell/publishing-desk/_live/SylamentPanels:LiveSidebar');
 });
 
-it('posts a component no page of its panel routes under the panel’s home', function (): void {
+it('posts a component no page of its panel holds under the panel’s home', function (): void {
     $client = $this::getContainer()->get('test.client');
 
     $this->createLiveComponent(NotesPage::class, client: $client)->refresh();
     $pagePath = $client->getRequest()->getPathInfo();
     $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search'], client: $client)->refresh();
+    $searchPath = $client->getRequest()->getPathInfo();
+    $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'search']));
+    $this->createLiveComponent(GlobalSearch::class, client: $client)->refresh();
 
     expect($pagePath)->toBe('/admin/_live/' . NotesPage::getComponentName())
+        ->and($searchPath)->toBe('/search/_live/SylamentPanels:GlobalSearch')
         ->and($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
 });

@@ -153,7 +153,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
-     * The route of the resource page the class registers as, else the one it stands in for as a subclass.
+     * The route of the resource page the class registers as.
      *
      * @param class-string<ResourcePage> $class
      */
@@ -166,9 +166,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         }
 
         $resource = $this->resources->get($resourceClass);
-        $pages = $resource->getPages();
-        $key = array_find_key($pages, static fn(PageRegistration $registration): bool => $registration->page === $class)
-            ?? array_find_key($pages, static fn(PageRegistration $registration): bool => is_subclass_of($class, $registration->page));
+        $key = array_find_key($resource->getPages(), static fn(PageRegistration $registration): bool => $registration->page === $class);
 
         return $key === null ? null : $resource->getRouteBaseName($panel) . '.' . $key;
     }

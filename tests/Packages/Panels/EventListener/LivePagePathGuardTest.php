@@ -10,6 +10,7 @@ use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -97,6 +98,30 @@ it('refuses the props under another page’s path', function () use ($load, $pos
     expect($post($guest, '/gated-desk/open-page/_live/' . LedgerPage::getComponentName() . '/ping', $ledger['props']))->toBe(404)
         ->and($guest->getResponse()->getContent())->not->toContain('pinged by')
         ->and($post($guest, '/gated-desk/open-page/_live/' . OpenPage::getComponentName() . '/ping', $open['props']))->toBe(200);
+});
+
+it('answers a guest’s replay under a gated page with the firewall’s refusal before the guard’s', function () use ($load, $post, $admin): void {
+    $ledger = $load->call($this, $this::getContainer()->get('test.client'), '/gated-desk/ledger-page', $admin());
+
+    expect($post($this::getContainer()->get('test.client'), '/gated-desk/vault-page/_live/' . LedgerPage::getComponentName() . '/ping', $ledger['props']))->toBe(401);
+});
+
+it('refuses a batch under another page’s path before UX hydrates it', function () use ($load, $admin): void {
+    $client = $this::getContainer()->get('test.client');
+    $ledger = $load->call($this, $client, '/gated-desk/ledger-page', $admin());
+    $batch = static function (KernelBrowser $client, string $path) use ($ledger): int {
+        $client->request('POST', $path . '/_live/' . LedgerPage::getComponentName() . '/_batch', ['data' => json_encode(['props' => $ledger['props'], 'actions' => [['name' => 'ping', 'args' => []]]], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return $client->getResponse()->getStatusCode();
+    };
+
+    expect($batch($this::getContainer()->get('test.client'), '/gated-desk/open-page'))->toBe(404)
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+        ->and($batch($client, '/gated-desk/ledger-page'))->toBe(200)
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toContain('hydrated');
 });
 
 it('holds a page rule for its live requests', function () use ($load, $post, $admin): void {

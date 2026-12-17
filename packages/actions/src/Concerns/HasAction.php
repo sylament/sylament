@@ -26,6 +26,11 @@ trait HasAction
         return $this->action;
     }
 
+    public function hasAction(): bool
+    {
+        return $this->action !== null;
+    }
+
     public function getClientClickHandler(): ?string
     {
         return is_string($this->action) ? $this->action : null;

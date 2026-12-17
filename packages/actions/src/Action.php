@@ -19,6 +19,7 @@ use Sylament\Actions\Concerns\CanBeHidden;
 use Sylament\Actions\Concerns\CanBeMarkedAsRead;
 use Sylament\Actions\Concerns\CanBeMounted;
 use Sylament\Actions\Concerns\CanBeOutlined;
+use Sylament\Actions\Concerns\CanBeSorted;
 use Sylament\Actions\Concerns\CanCallParentAction;
 use Sylament\Actions\Concerns\CanClose;
 use Sylament\Actions\Concerns\CanDeselectRecordsAfterCompletion;
@@ -93,6 +94,7 @@ class Action extends ViewComponent
     use CanBeMarkedAsRead;
     use CanBeMounted;
     use CanBeOutlined;
+    use CanBeSorted;
     use CanCallParentAction;
     use CanClose;
     use CanDeselectRecordsAfterCompletion;

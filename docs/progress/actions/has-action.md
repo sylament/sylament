@@ -19,14 +19,7 @@ owns:
 | [`getAction()`](../../../packages/actions/src/Concerns/HasAction.php) (for `getActionFunction()`) | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | [`getClientClickHandler()`](../../../packages/actions/src/Concerns/HasAction.php) (the string arm of `getLivewireClickHandler()`) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | [`liveComponentClickHandlerEnabled()` / `isLiveComponentClickHandlerEnabled()`](../../../packages/actions/src/Concerns/HasAction.php) | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | done | — | [semantics](#the-click-gate-is-what-keeps-a-form-submit-from-mounting-a-second-action) |
-| `hasAction()` | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | todo | — | [detail](#hasaction-is-not-ported) |
-
-## Details
-
-### `hasAction()` is not ported
-
-Filament's `hasAction(): bool` answers `$this->action !== null`.
-The port has no such method and no test of one; a caller reads `getAction() !== null` instead.
+| [`hasAction()`](../../../packages/actions/src/Concerns/HasAction.php) | [`Concerns/HasAction.php`](../../../vendor/filament/actions/src/Concerns/HasAction.php) | done | — | — |
 
 ## Semantics
 

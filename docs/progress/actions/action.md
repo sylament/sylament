@@ -7,6 +7,7 @@ ports:
   - vendor/filament/actions/src/Concerns/CanBeDisabled.php
   - vendor/filament/actions/src/Concerns/CanBeHidden.php
   - vendor/filament/actions/src/Concerns/CanBeOutlined.php
+  - vendor/filament/actions/src/Concerns/CanBeSorted.php
   - vendor/filament/actions/src/Concerns/CanCallParentAction.php
   - vendor/filament/actions/src/Concerns/CanRedirect.php
   - vendor/filament/actions/src/Concerns/HasArguments.php
@@ -32,6 +33,7 @@ owns:
   - packages/actions/src/Concerns/CanBeMarkedAsRead.php
   - packages/actions/src/Concerns/CanBeMounted.php
   - packages/actions/src/Concerns/CanBeOutlined.php
+  - packages/actions/src/Concerns/CanBeSorted.php
   - packages/actions/src/Concerns/CanCallParentAction.php
   - packages/actions/src/Concerns/CanRedirect.php
   - packages/actions/src/Concerns/HasArguments.php
@@ -98,6 +100,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`CanBeMounted`](../../../packages/actions/src/Concerns/CanBeMounted.php) (`mount()` / `mountUsing()` / `getMountUsing()` / `fillForm()`) | [`Concerns/CanBeMounted.php`](../../../vendor/filament/actions/src/Concerns/CanBeMounted.php) | done | — | [diverges](#fillform-forwards-the-mounted-schema-and-mount-clears-no-visibility-cache) |
 | [`CanBeMarkedAsRead`](../../../packages/actions/src/Concerns/CanBeMarkedAsRead.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`markAsRead()` and its five siblings) | in progress | — | [detail](#canbemarkedasread-carries-the-flags-nothing-reads-them-yet) |
 | [`CanBeOutlined`](../../../packages/actions/src/Concerns/CanBeOutlined.php) | [`Concerns/CanBeOutlined.php`](../../../vendor/filament/actions/src/Concerns/CanBeOutlined.php) | done | — | [button.md](../support/button.md#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
+| [`CanBeSorted`](../../../packages/actions/src/Concerns/CanBeSorted.php) (`sort()` / `getSort()`) | [`Concerns/CanBeSorted.php`](../../../vendor/filament/actions/src/Concerns/CanBeSorted.php) | done | — | — |
 | [`CanCallParentAction`](../../../packages/actions/src/Concerns/CanCallParentAction.php) | [`Concerns/CanCallParentAction.php`](../../../vendor/filament/actions/src/Concerns/CanCallParentAction.php) | done | — | [diverges](has-action.md#string-click-handlers-are-live-action-names-and-close-dismisses-client-side) |
 | [`CanRedirect`](../../../packages/actions/src/Concerns/CanRedirect.php) | [`Concerns/CanRedirect.php`](../../../vendor/filament/actions/src/Concerns/CanRedirect.php) | done | — | [diverges](#redirect-records-a-pending-url-instead-of-redirecting-the-host) · [diverges](#the-hosts-default-redirect-yields-to-a-redirect-the-closure-made) |
 | [`HasArguments`](../../../packages/actions/src/Concerns/HasArguments.php) | [`Concerns/HasArguments.php`](../../../vendor/filament/actions/src/Concerns/HasArguments.php) | done | — | — |

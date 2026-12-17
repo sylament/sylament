@@ -89,6 +89,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 An application overrides a shell component's block through its own component directory or the bundle path, and these blocks are the route for attributes on the shell's children, since no setter carries them.
 `Logo`, `SidebarItem`, `TopbarItem` and support's `ThemeSwitcher` declare none, because each is one region its host's block replaces: `topbar_logo`, `sidebar_logo` and `simple_header_logo` ([simple-page.md](simple-page.md)), `user_menu_theme_switcher`, `sidebar_group_items` and `topbar_navigation`.
 `UserMenu`'s whole body is a `Dropdown` tag, so its trigger and its list are captured before the tag and printed in its slots.
+`UserMenu` is backed by a class, which declares its template, so its blocks are overridden through the bundle path alone, `templates/bundles/SylamentPanelsBundle/components/UserMenu/index.html.twig`, as global search's are, and a file in the application's `components/SylamentPanels/` folder is never read for it.
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |

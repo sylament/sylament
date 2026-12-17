@@ -93,9 +93,10 @@ The login page's action may be a page class or a controller given as a string or
 
 ### A user the panel's rule refuses signs out only through a rule that admits the logout path
 
-A lazy firewall, the recipe's shape, runs the access listener inside its own lazy listener, which `Firewall` calls ahead of the logout listener, so `access_control` judges a `POST` to the logout path before the logout listener sees it.
+A lazy firewall, the recipe's shape, runs the access listener inside its own lazy listener, `LazyFirewallContext`, which `Firewall` calls ahead of the logout listener, so `access_control` judges a `POST` to the logout path before the logout listener sees it.
 The panel's own rule covers the logout path (`^/admin` covers `/admin/logout`), so a signed-in user that rule refuses gets its 403 for the sign-out too and stays signed in.
-A rule above the panel's that admits the logout path to any signed-in user lets that user sign out, `{ path: ^/admin/logout(?:/|$), roles: IS_AUTHENTICATED }`, which the fixture kernel's sign-in desk carries above its `ROLE_ADMIN` rule, pinned by a user it refuses signing out through the form a page drew for them.
+A rule above the panel's that admits the logout path to any signed-in user lets that user sign out, `{ path: ^/admin/logout$, roles: IS_AUTHENTICATED }`, which the fixture kernel's sign-in desk carries above its `ROLE_ADMIN` rule, pinned by a user it refuses signing out through the form a page drew for them.
+The rule is anchored at both ends because the logout listener answers that one path, so the rule opens no other path of the panel, none below the logout path included.
 A firewall that is not lazy runs its logout listener ahead of the access listener, so its logout path needs no such rule.
 `LogoutAccessCheck` warns of a logout URL under a rule that can refuse a signed-in user ([panel-checks.md](panel-checks.md#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in)).
 

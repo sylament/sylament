@@ -26,7 +26,7 @@ it("warns of a logout URL the panel's rule covers, which a user that rule refuse
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Warning)
         ->and($findings[0]->message)->toContain('panel "signin-desk"', 'POST /signin-desk/logout', 'ROLE_ADMIN', 'cannot sign out')
-        ->and($findings[0]->fix)->toContain('^/signin-desk/logout(?:/|$)', 'IS_AUTHENTICATED');
+        ->and($findings[0]->fix)->toContain('{ path: ^/signin-desk/logout$, roles: IS_AUTHENTICATED }');
 });
 
 it("judges the path the firewall signs out on, a route other than the panel's own", function (): void {
@@ -35,7 +35,7 @@ it("judges the path the firewall signs out on, a route other than the panel's ow
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('POST /exit-desk/sign-out')
         ->and($findings[0]->message)->not->toContain('/exit-desk/logout')
-        ->and($findings[0]->fix)->toContain('^/exit-desk/sign-out(?:/|$)');
+        ->and($findings[0]->fix)->toContain('^/exit-desk/sign-out$');
 });
 
 it('stays silent where the firewall has no logout, since nobody signs out there', function (): void {

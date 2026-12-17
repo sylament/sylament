@@ -58,7 +58,9 @@ return static function (ContainerConfigurator $container): void {
         ],
         'access_control' => [
             ['path' => '^/signin-desk/login', 'roles' => 'PUBLIC_ACCESS'],
-            ['path' => '^/signin-desk/logout(?:/|$)', 'roles' => 'IS_AUTHENTICATED'],
+            // A lazy firewall runs access_control inside LazyFirewallContext, ahead of its logout listener, so a user the
+            // desk's ROLE_ADMIN rule refuses signs out only through this rule, which opens the exact logout path alone.
+            ['path' => '^/signin-desk/logout$', 'roles' => 'IS_AUTHENTICATED'],
             ['path' => '^/signin-desk/secure', 'roles' => 'IS_AUTHENTICATED_FULLY'],
             ['path' => '^/signin-desk/fresh', 'roles' => FreshSignInVoter::ATTRIBUTE],
             ['path' => '^/signin-desk', 'roles' => 'ROLE_ADMIN'],

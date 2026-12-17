@@ -2,29 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Panels;
+namespace App\EventListener;
 
-use Sylament\Actions\Action;
-use Sylament\Panels\Pages\Dashboard;
-use Sylament\Panels\Panel;
-use Sylament\Panels\PanelProvider;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-final class InstallationSsoPanelProvider extends PanelProvider
+final class InstallationSsoLogoutListener
 {
-    public function panel(Panel $panel): Panel
+    #[AsEventListener(dispatcher: 'security.event_dispatcher.staff')]
+    public function onLogout(LogoutEvent $event): void
     {
-        return $panel
-            ->id('staff')
-            ->path('staff')
-            ->userMenuItems([
-                'logout' => Action::make('logout')
-                    ->label('Sign out')
-                    ->url('https://sso.example.com/logout'),
-            ])
-            ->pages([
-                Dashboard::class,
-            ]);
+        $event->setResponse(new RedirectResponse('https://sso.example.com/logout'));
     }
 }
 
-return InstallationSsoPanelProvider::class;
+return InstallationSsoLogoutListener::class;

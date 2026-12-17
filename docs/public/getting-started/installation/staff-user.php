@@ -12,11 +12,13 @@ final readonly class StaffUser implements HasAvatar, HasName, UserInterface
 {
     /**
      * @param non-empty-string $email
+     * @param list<string>     $roles
      */
     public function __construct(
         private string $email,
         private string $fullName,
         private ?string $avatarPath = null,
+        private array $roles = [],
     ) {}
 
     public function getUserIdentifier(): string
@@ -29,7 +31,7 @@ final readonly class StaffUser implements HasAvatar, HasName, UserInterface
      */
     public function getRoles(): array
     {
-        return ['ROLE_ADMIN'];
+        return $this->roles;
     }
 
     public function getSylamentName(): string

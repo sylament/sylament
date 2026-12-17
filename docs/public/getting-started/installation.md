@@ -189,9 +189,10 @@ A rule on `^/admin/settings` covers both, and a page whose rule is `PUBLIC_ACCES
 Only a rule shaped as a prefix of the path holds.
 A rule anchored with `$` matches the page and not its live requests, and so does a rule keyed on `route`, `attributes` or `methods`.
 The live requests of every page share one route, `sylament_live`, and their method is `POST`.
-A rule keyed on `host` covers a live request only on that host.
-The live route has no host of its own and answers on every host the application serves.
 `sylament:check` reports such a rule as an error for each page whose live requests it does not cover.
+
+A rule keyed on `host` covers the page and its live requests alike on that host.
+A panel served on `domain()` refuses its live request on a host that is not one of its domains with a 404.
 
 The live route is one route for every panel, with `<page path>/_live/<component>/<action>` as its path.
 A panel at `path('')`, which every panel without `path()` is, makes every path of the application a page path.
@@ -214,8 +215,8 @@ The example marks a note component for the panel's live route.
 
 A component you also render outside panel pages keeps UX's route, because the panel's route admits only the paths of a panel.
 It stays yours to guard.
-Put a rule on `^/_components`, which now covers only such components, or `#[IsGranted]` on the class or the action.
-[Rendering actions in a Live Component](../live-components/actions.md) explains the attribute.
+Put a rule on `^/_components`, which covers only such components, or `#[IsGranted]` on the class or the action.
+Symfony's [Security](https://symfony.com/doc/current/security.html) explains the attribute.
 An application whose live route prefix carries the locale, `/{_locale}/_components`, needs the rule on `^/[^/]+/_components` instead, because `^/_components` matches none of its live URLs.
 [Translations](../customization/translations.md#translating-sylament-into-another-locale) shows that prefix.
 
@@ -260,20 +261,37 @@ security:
 
 A panel that signs in through single sign-on calls no `login()`.
 Its firewall lists a `custom_authenticators:` entry, whose authenticator implements `AuthenticationEntryPointInterface` and sends a guest to the identity provider from `start()`, as [Custom Authenticators](https://symfony.com/doc/current/security/custom_authenticator.html) explains.
-The user menu's Sign out posts the firewall's logout form, and a firewall with no `logout:` hides it.
-The panel then registers an `Action` under the user menu's `logout` key, which replaces it.
-The example sends the user to the identity provider's sign-out.
+The firewall keeps a `logout:` with a `path` of your application, because the user menu's Sign out posts that firewall's logout form and a firewall with no `logout:` hides it.
 
-<Example name="getting-started/installation/sso-panel-provider" no-preview />
+```yaml
+# config/packages/security.yaml
+security:
+    firewalls:
+        staff:
+            pattern: ^/staff
+            lazy: true
+            custom_authenticators:
+                - App\Security\SsoAuthenticator
+            logout:
+                path: /staff/logout
+                enable_csrf: true
+```
 
-An own sign-out that runs an `->action()` answers to the panel's rule.
+The firewall's logout ends the application's session, and a link that goes straight to the identity provider does not.
+The token stays stored, so the user is still signed in to `/staff` on their return.
+A listener of the firewall's `LogoutEvent` sends the user on to the identity provider once the session has ended, as [Security](https://symfony.com/doc/current/security.html#logging-out) explains.
+The example redirects the default Sign out to the identity provider's sign-out, on the dispatcher of the `staff` firewall.
+
+<Example name="getting-started/installation/sso-logout-listener" no-preview />
+
+An own sign-out that runs an `->action()` under the `logout` key of `userMenuItems()` answers to the panel's rule.
 A user that rule refuses meets its 403 there and is not signed out.
-A sign-out that every signed-in user must reach is a link, as the example's `url()`, to a path that a rule admits to them.
+A `url()` of that action must reach a path that ends the application's session, as the logout path does.
 
 #### Answering the user a rule refuses
 
 A user the panel's rule refuses signs in all the same and meets that rule's 403, as everywhere in Symfony.
-`access_denied_url` redirects every 403 to a page of yours.
+`access_denied_url` renders a page of yours in place of the 403 that a signed-in user meets.
 
 ```yaml
 # config/packages/security.yaml
@@ -305,10 +323,11 @@ Its `checkPostAuth()` throws an `AccountStatusException`, which the login page s
 #### Naming and picturing the signed-in user
 
 The user menu names the signed-in user with `getUserIdentifier()` and pictures them with an avatar from ui-avatars.com, drawn from their initials.
-The browser fetches that avatar, so ui-avatars.com sees the user's IP address and the page's URL as the `Referer`.
+The browser fetches that avatar, so ui-avatars.com sees the user's IP address and the page's origin as the `Referer`, or its URL under a laxer `Referrer-Policy`.
 A strict Content Security Policy must allow the host in `img-src`.
-A user class avoids the request by implementing two contracts of the panels package.
+A user class implements two contracts of the panels package.
 `HasName::getSylamentName()` returns the name, a string or a `Twig\Markup`, and `HasAvatar::getSylamentAvatarUrl()` returns the avatar's URL, or `null` for the default.
+A user class whose `getSylamentAvatarUrl()` returns a URL avoids the request.
 The panel's `defaultAvatarProvider()` names an avatar provider of your own for the users without one.
 The example is a user class that names itself and gives its avatar from a path.
 
@@ -361,7 +380,8 @@ It exits with code 1 when it finds an error and with code 0 otherwise.
 A continuous integration step that runs it therefore fails only on what breaks the application.
 When it finds nothing, it prints `Sylament is set up: no check found anything.`
 
-The checks of a panel's access rules ask the firewall and the rules about requests of a client at an address no `ips` rule names, so a rule that opens a path to localhost only does not hide a login page a stranger cannot open.
+The checks of a panel's access rules probe a client at an address no `ips` rule names.
+A rule that opens a path to localhost only therefore does not hide a login page a stranger cannot open.
 They read nothing in an application without SecurityBundle, and `login()` reports that case.
 
 A file a check cannot read, such as an `assets/controllers.json` that is no JSON, is one error that names the checks it skipped.
@@ -396,7 +416,7 @@ php bin/console sylament:check
 | `symfony-ux` | A warning for a plugin or Sylament package whose `assets/package.json` declares controllers or importmap entries and whose `composer.json` lacks this keyword. Flex then syncs none of them, and removes a controller you add by hand at the next `composer update`. Ask the package's author to add `"keywords": ["symfony-ux"]`, as [Plugins](../panels/plugins.md#packaging-the-plugin-as-a-bundle) explains. |
 | `login()` | An error for a panel that calls `login()` while the kernel does not register SecurityBundle, because the panel's routes then fail to load. Run `composer require symfony/security-bundle`, whose recipe registers the bundle, or register `Symfony\Bundle\SecurityBundle\SecurityBundle` in `config/bundles.php` when the package is installed. |
 | `login() access` | An error when the rule that covers the login page asks a guest for a role or an authentication level, because the firewall then redirects a guest to the login page again and nobody can sign in. A warning for a `PUBLIC_ACCESS` rule that opens the login page and the paths that merely start with it, `/admin/logins` among them, while the panel's home stays closed to a guest. Add `{ path: ^/admin/login(?:/|$), roles: PUBLIC_ACCESS }` ahead of the rule that gates the panel, as [Ordering the access rules](#ordering-the-access-rules) explains. |
-| `login() panel rules` | A warning for a panel with `login()` whose home URL no `access_control` rule covers, or no firewall secures, so a guest opens the panel without signing in. Leave it when `#[IsGranted]`, a rule on `host` or a rule on `ips` gates the panel. |
+| `login() panel rules` | A warning for a panel with `login()` whose home URL no `access_control` rule covers, or no firewall secures, so a guest opens the panel without signing in. Leave it only when a rule on `host` or on `ips` gates the panel. An `#[IsGranted]` guards a controller of your own and never a page of the panel. |
 | `login() sign-out` | A warning for a panel with `login()` whose logout path falls under a rule that asks only for a role or a voter's attribute, because a lazy firewall judges `access_control` before its logout listener and a user the rule refuses cannot sign out. A rule that lists `PUBLIC_ACCESS` or an authentication level such as `IS_AUTHENTICATED` stays silent. Add `{ path: ^/admin/logout$, roles: IS_AUTHENTICATED }` ahead of the rule that covers the path. A warning, since a firewall that is not lazy needs none. |
 | `live requests of pages` | An error for a page whose live requests fall under another rule than the page: a rule anchored with `$`, or keyed on `route`, `attributes` or `methods`. The finding names the prefix-shaped rule to write, as [Covering the live requests of a page](#covering-the-live-requests-of-a-page) explains. |
 | `a rule on the live components route` | A note for a rule that covers `/_components`, which only the Live Components of your own that keep UX's route still use. It asks nothing of you when the rule is meant for them, and names `route: SylamentPanelsBundle::LIVE_ROUTE` for one that must fall under its page's rule. |

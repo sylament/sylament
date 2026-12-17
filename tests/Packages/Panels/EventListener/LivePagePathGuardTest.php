@@ -321,15 +321,18 @@ describe('the global search', function () use ($read, $post, $admin): void {
             ->and($guest->getCrawler())->toContainElement(Selectors::GLOBAL_SEARCH_RESULT_HEADING, 'Moon landing');
     });
 
-    it('posts under its panel’s home path under the prefix the panel routes are imported with', function () use ($read, $search): void {
-        $this::bootKernel(['environment' => 'prefixed_panel_routes']);
+    it('posts under its panel’s home path under the prefix the panel routes are imported with', function (string $environment) use ($read, $search): void {
+        $this::bootKernel(['environment' => $environment]);
         $client = $this::getContainer()->get('test.client');
         $field = $read->call($this, $this->visit('/en/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH);
 
         expect($field['url'])->toBe('/en/gated-desk/_live/SylamentPanels:GlobalSearch')
             ->and($field['props']['@attributes']['data-sy-page'] ?? null)->toBe('/en/gated-desk')
             ->and($search($client, $field['url'], $field['props'], 'Kitchen'))->toBe(200);
-    });
+    })->with([
+        'a fixed prefix' => ['prefixed_panel_routes'],
+        'the locale' => ['localized_panel_routes'],
+    ]);
 
     it('keeps the permanent field of a spa() panel on one URL and stamp across the pages that draw it', function () use ($read, $search): void {
         $client = $this::getContainer()->get('test.client');

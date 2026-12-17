@@ -195,6 +195,7 @@ Sign out is an `Action` named `logout` whose look is [`partials/UserMenu/Logout.
 Filament's logout item is `->url(Filament::getLogoutUrl())->postToUrl()`, a form carrying Laravel's session token; the port keeps the firewall's form, since Symfony has no application-wide token and `postToUrl()` is [not ported](../actions/can-open-url.md#post-to-url-support-is-not-ported), and sets the form's action as the item's URL, so a live request naming the item mounts nothing.
 A firewall without `logout` hides the item, because `FirewallConfig::getLogout()` is null there.
 The `logout` key of `userMenuItems()` restyles the item (its label, icon, sort or visibility) and never gives it another target, since the look reads the firewall's form, not the item's URL.
+A closure there that gives the item another look (`->grouped()`, `->button()`, `->link()`) or a template of its own, or an `Action` registered under `logout` in its place, replaces the template that draws the form, so its entry cannot post; `postToUrl()`, which would carry a form on any look, is not ported.
 
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 

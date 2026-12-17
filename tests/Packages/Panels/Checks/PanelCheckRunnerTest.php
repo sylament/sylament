@@ -10,6 +10,7 @@ use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
 use Sylament\Support\Commands\CheckCommand;
 use Sylament\Tests\Fixtures\Panels\Checks\PanelsReadingCheck;
+use Sylament\Tests\Fixtures\Panels\Checks\SecurityReadingCheck;
 use Sylament\Tests\Fixtures\Support\Checks\FindingCheck;
 use Sylament\Tests\Fixtures\Support\Checks\RoutesReadingCheck;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -48,4 +49,11 @@ it("runs the panels' checks beside support's in the kernel's sylament:check", fu
     expect($runner)->toBeInstanceOf(PanelCheckRunner::class)
         ->and($exitCode)->toBe(Command::FAILURE)
         ->and((string) preg_replace('/\s+/', ' ', $tester->getDisplay()))->toContain('assets/controllers.json lacks', 'Panel "spa" enables spa()');
+});
+
+it("hands its checks the kernel's firewalls and access_control rules", function (): void {
+    $findings = $this::getContainer()->get('sylament_support.check_runner')->run(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), [new SecurityReadingCheck()]);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toBe('signin_desk: PUBLIC_ACCESS');
 });

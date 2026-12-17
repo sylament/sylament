@@ -238,6 +238,7 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$router' => service('router'),
                     '$installedPackageReader' => inline_service(InstalledPackageReader::class),
                     '$panelRegistry' => service(PanelRegistry::class),
+                    ...($this->hasKernelBundle($container, SecurityBundle::class) ? ['$security' => service('security.helper'), '$accessMap' => service('security.access_map')] : []),
                 ])
             ->set('sylament_panels.panel_installer', PanelInstaller::class)
                 ->args([

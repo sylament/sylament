@@ -19,7 +19,9 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
 | `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
 | `StylesheetAssetCheck`: a stylesheet a panel's `assets()` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
+| The kernel's firewalls and `access_control` as a source of the checks: what they make of a request a check fabricates, null without SecurityBundle | no counterpart | done | — | [semantics](#a-check-asks-the-kernels-firewalls-and-rules-about-a-request-it-fabricates) |
 | `LoginSecurityBundleCheck`: a panel with `login()` in a kernel that does not register SecurityBundle | no counterpart | done | — | [semantics](#a-login-panel-needs-securitybundle-registered) |
+| `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
 
 ## Semantics
 
@@ -72,3 +74,18 @@ It looks the path up as `ThemeAssetCheck` does, through `AssetMapperRepository::
 `LoginSecurityBundleCheck` reads `hasLogin()` of every panel and the kernel's bundles, and reports one error for a panel with `login()` in a kernel that does not register `SecurityBundle`, which is the case the panels' route loader refuses with a `LogicException` when it builds the routes.
 It reads neither the routes nor the access map, so the finding names the cause where the routes' loading failure would hide it behind a generic one.
 The repair is `composer require symfony/security-bundle` when the package is missing, and the registration in `config/bundles.php` when it is installed.
+
+### A check asks the kernel's firewalls and rules about a request it fabricates
+
+`PanelCheckContext::getRequestAccess()` builds a request for a method, a path and the host of a panel's first domain, and answers a `RequestAccess`: the name of the firewall that matches it, whether that firewall secures it, and the attributes of the first `access_control` rule that matches, which is how the firewall's own listener reads them.
+The panels' runner hands the context SecurityBundle's `security.helper` for the firewalls and its `security.access_map`, a private id wired by id, and only a kernel that registers SecurityBundle wires them, so the method answers null on a kernel without it and a check that needs the rules finds nothing there.
+Every request is matched through the router first, with the router's context set to the request's host and method for the call and restored afterwards, so a rule keyed on `route`, `attributes`, `host` or `methods` is judged with the `_route` and the defaults it meets at the firewall; a request no route answers keeps no route attributes, as a 404 does.
+`AccessMapInterface` exposes no rule, only `getPatterns()` for a request, so a check that asks which rule covers a URL asks about the URL and compares answers, and never reads a pattern.
+A guest passes a request that no rule covers, one a firewall without security covers, and one a `PUBLIC_ACCESS` rule covers; a rule with any other attribute refuses a guest; a rule whose `allow_if` expression decides is unknown, which `isOpenToGuests()` answers as null, so a check that reports an error never reports an expression it cannot evaluate.
+
+### A login page a guest cannot open redirects to itself
+
+`LoginGuestAccessCheck` asks the context for the access of a `GET` to each `login()` panel's login path, the panel's path and `loginRouteSlug()`, and reports an error when the rule that matches it asks a guest for a role or an authentication level.
+The firewall then redirects a guest who opens the login page to the login page, and nobody can sign in.
+The repair names the rule to add ahead of the rule that gates the panel, `^<login path>(?:/|$)` with `PUBLIC_ACCESS`.
+A login path no rule covers, a rule an `allow_if` expression decides and a kernel without SecurityBundle find nothing: the first is open, the second cannot be judged, and the third is `LoginSecurityBundleCheck`'s.

@@ -9,6 +9,10 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 it("holds a signed-in user's menu in a simple page's strip as a live root under its panel's home path, where its items' actions run", function (): void {
     $client = $this::getContainer()->get('test.client');
@@ -27,6 +31,17 @@ it("holds a signed-in user's menu in a simple page's strip as a live root under 
         ->and($menu->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
         ->and($menu->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]')->text())->toBe('Ping')
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['ping']);
+});
+
+it("lays its root out of the way of the dropdown, keeping a caller's own style beside it", function (): void {
+    $request = new Request(attributes: ['_sylament_panel' => 'plain-desk'], server: ['REQUEST_URI' => '/plain-desk']);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this::getContainer()->get('request_stack')->push($request);
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada'), 'main'));
+
+    $root = $this->renderTwigComponent('SylamentPanels:SimpleUserMenu', ['style' => 'color: red'])->crawler()->filter(Selectors::LIVE_USER_MENU);
+
+    expect($root->attr('style'))->toBe('display: contents; color: red');
 });
 
 it('keeps the place and the look the menu was drawn with when it renders again on a live request', function (): void {

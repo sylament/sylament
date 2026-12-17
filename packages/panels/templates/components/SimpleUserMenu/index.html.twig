@@ -1,4 +1,4 @@
-<div {{ attributes.defaults({style: 'display:contents'}) }}>
+<div {{ attributes.without('style').defaults({style: sy_styles({display: 'contents'}, attributes.all.style ?? null)}) }}>
     <twig:SylamentPanels:UserMenu
         :hasThemeSwitcher="hasThemeSwitcher"
         :defaultThemeMode="defaultThemeMode"

@@ -10,6 +10,10 @@ use Sylament\Tests\Fixtures\Panels\SignInDesk\NamedUser;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Twig\Markup;
 
 beforeEach(function (): void {
@@ -148,6 +152,21 @@ it('draws no sign-out item when the firewall has no logout', function (): void {
     expect($page->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
         ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0)
         ->and($page->filter('.sy-pa-user-menu')->text())->not->toContain('Sign out');
+});
+
+it("draws a signed-in user's account half where no live host draws the menu, keeping the items that link and leaving out those that run an action", function (): void {
+    $request = new Request(attributes: ['_sylament_panel' => 'plain-desk'], server: ['REQUEST_URI' => '/plain-desk']);
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this::getContainer()->get('request_stack')->push($request);
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada'), 'main'));
+
+    $menu = $this->renderTwigComponent('SylamentPanels:Topbar')->crawler()->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+
+    expect($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
+        ->and($menu->filter(Selectors::USER_MENU_TRIGGER . ' img'))->toHaveCount(1)
+        ->and($menu)->toContainElement('a.sy-dropdown-item[href="/plain-desk/docs"] .sy-dropdown-item-label', 'Docs')
+        ->and($menu->text())->not->toContain('Ping')
+        ->and($menu->filter('[data-live-action-param]'))->toHaveCount(0);
 });
 
 it('draws no account half for a guest', function (): void {

@@ -1,6 +1,6 @@
 {% set panel = sy_current_panel() %}
-{% set host = panel ? this.liveComponent : null %}
-{% set user = host ? sy_current_user() : null %}
+{% set user = panel ? sy_current_user() : null %}
+{% set itemSource = user ? (this.liveComponent ?? this) : null %}
 {% set userName = user ? sy_user_name(user) : null %}
 
 {% set userMenuTrigger %}
@@ -29,13 +29,13 @@
     {% endblock user_menu_trigger %}
 {% endset %}
 
-{% set userMenuItems = user ? host.getUserMenuItems : [] %}
+{% set userMenuItems = itemSource ? itemSource.getUserMenuItems : [] %}
 {% set itemsBefore = userMenuItems|filter(item => item.getSort < 0) %}
 {% set itemsAfter = userMenuItems|filter(item => item.getSort >= 0) %}
 {% set firstItemBefore = itemsBefore|first %}
 {% set hasProfileHeader = itemsBefore.profile is defined and firstItemBefore.getUrl is not sy_filled and not firstItemBefore.hasAction %}
 {% set itemsBefore = itemsBefore.profile is defined ? {profile: itemsBefore.profile}|merge(itemsBefore) : itemsBefore %}
-{% set itemGroupsAfter = user and host.hasMultipleUserMenuItemGroups ? host.getUserMenuItemGroupsAfterTheme : [itemsAfter]|filter(group => group is not empty) %}
+{% set itemGroupsAfter = itemSource and itemSource.hasMultipleUserMenuItemGroups ? itemSource.getUserMenuItemGroupsAfterTheme : [itemsAfter]|filter(group => group is not empty) %}
 
 {% set userMenuThemeSwitcher %}
     {% if hasThemeSwitcher %}

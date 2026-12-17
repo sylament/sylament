@@ -23,23 +23,29 @@ class PanelAccessRuleCheck implements Check
     {
         $context = PanelCheckContext::of($context);
 
+        if (! $context->hasSecurity()) {
+            return;
+        }
+
         foreach ($context->getPanels() as $id => $panel) {
             if (! $panel->hasLogin()) {
                 continue;
             }
 
-            $homePath = $context->getHomePath($panel);
-            $access = $context->getRequestAccess('GET', $homePath, $panel->getDomains()[0] ?? null);
+            foreach ($context->getPanelRoutes($panel, 'home') as $route) {
+                $url = $context->getProbeUrl($route);
+                $access = $url === null ? null : $context->getRequestAccess('GET', $url['path'], $url['host']);
 
-            if (! $access instanceof RequestAccess || $access->isRuled()) {
-                continue;
+                if ($url === null || ! $access instanceof RequestAccess || $access->isRuled()) {
+                    continue;
+                }
+
+                yield new Finding(
+                    Severity::Warning,
+                    sprintf('Panel "%s" has a login page, but no access_control rule covers its home URL, %s, so a guest opens the panel without signing in.', $id, $url['path']),
+                    sprintf('Gate the panel in config/packages/security.yaml with { path: ^%s, roles: ROLE_USER } after the rule for its login page; leave it open only when #[IsGranted], a host or an ips rule gates it.', str_replace('\-', '-', preg_quote($url['path'], '#'))),
+                );
             }
-
-            yield new Finding(
-                Severity::Warning,
-                sprintf('Panel "%s" has a login page, but no access_control rule covers its home URL, %s, so a guest opens the panel without signing in.', $id, $homePath),
-                sprintf('Gate the panel in config/packages/security.yaml with { path: ^%s, roles: ROLE_USER } after the rule for its login page; leave it open only when #[IsGranted], a host or an ips rule gates it.', str_replace('\-', '-', preg_quote($homePath, '#'))),
-            );
         }
     }
 }

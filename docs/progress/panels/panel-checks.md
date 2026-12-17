@@ -81,32 +81,35 @@ The repair is `composer require symfony/security-bundle` when the package is mis
 
 ### A check asks the kernel's firewalls and rules about a request it fabricates
 
-`PanelCheckContext::getRequestAccess()` builds a request for a method, a path and the host of a panel's first domain, and answers a `RequestAccess`: the name of the firewall that matches it, whether that firewall secures it, and the attributes of the first `access_control` rule that matches, which is how the firewall's own listener reads them.
+`PanelCheckContext::getRequestAccess()` builds a request for a method, a path and a host, and answers a `RequestAccess`: the name of the firewall that matches it, whether that firewall secures it, and the attributes of the first `access_control` rule that matches, which is how the firewall's own listener reads them.
 The panels' runner hands the context SecurityBundle's `security.helper` for the firewalls and its `security.access_map`, a private id wired by id, and only a kernel that registers SecurityBundle wires them, so the method answers null on a kernel without it and a check that needs the rules finds nothing there.
-Every request is matched through the router first, with the router's context set to the request's host and method for the call and restored afterwards, so a rule keyed on `route`, `attributes`, `host` or `methods` is judged with the `_route` and the defaults it meets at the firewall; a request no route answers keeps no route attributes, as a 404 does.
+Every request is matched through the router first, which reads the request's own host and method, so a rule keyed on `route`, `attributes`, `host` or `methods` is judged with the `_route` and the defaults it meets at the firewall; a request no route answers keeps no route attributes, as a 404 does.
+The request carries a client address from RFC 5737's documentation range, `192.0.2.1`, which no application's `ips` rule names, so a rule that opens a path to localhost only does not read as open: the probe is a remote guest.
+The routes load first, through the context's `getRoutes()`, so a route loader that throws is the one "routes could not be loaded" failure and never one more per check that probes.
 `AccessMapInterface` exposes no rule, only `getPatterns()` for a request, so a check that asks which rule covers a URL asks about the URL and compares answers, and never reads a pattern.
 A guest passes a request that no rule covers, one a firewall without security covers, and one a `PUBLIC_ACCESS` rule covers; a rule with any other attribute refuses a guest; a rule whose `allow_if` expression decides is unknown, which `isOpenToGuests()` answers as null, so a check that reports an error never reports an expression it cannot evaluate.
 
 ### A login page a guest cannot open redirects to itself
 
-`LoginGuestAccessCheck` asks the context for the access of a `GET` to each `login()` panel's login path, the panel's path and `loginRouteSlug()`, and reports an error when the rule that matches it asks a guest for a role or an authentication level.
+`LoginGuestAccessCheck` asks the context for the access of a `GET` to each `login()` panel's login route, `auth.login`, and reports an error when the rule that matches it asks a guest for a role or an authentication level.
 The firewall then redirects a guest who opens the login page to the login page, and nobody can sign in.
+The URLs come from the router's route collection through `getPanelRoutes()`, which answers the routes under a name of the panel, an alias resolved and a localized import's locales each one, so an import prefix is in the path the rule is judged on, and a panel served on a host is probed on it.
 The repair names the rule to add ahead of the rule that gates the panel, `^<login path>(?:/|$)` with `PUBLIC_ACCESS`.
 A login path no rule covers, a rule an `allow_if` expression decides and a kernel without SecurityBundle find nothing: the first is open, the second cannot be judged, and the third is `LoginSecurityBundleCheck`'s.
 
 ### A PUBLIC_ACCESS rule that opens the login page must not open the routes beside it
 
 A rule written `^/admin/login` opens `/admin/logins` and every route of the panel whose path starts with the login path, because a `path` rule is an unanchored regular expression.
-`LoginGuestAccessCheck` cannot read the rule, since the access map answers only for a request, so it asks about a request: when a `PUBLIC_ACCESS` rule covers the login page, it asks the same of the login path with an `s` appended, and of the panel's home path.
-It warns when the sibling is public too and the home path is refused a guest, which only a rule that is too wide explains, and a panel a rule opens whole, with a public home, stays silent.
+`LoginGuestAccessCheck` cannot read the rule, since the access map answers only for a request, so it asks about a request: when a `PUBLIC_ACCESS` rule covers the login page, it asks the same of the login path with an `s` appended, a path that need not be a route of the panel, and of the panel's home route.
+It warns when the sibling is public too and the home URL is refused a guest, which only a rule that is too wide explains, and words it as what the rule would open, and a panel a rule opens whole, with a public home, stays silent.
 The repair is the rule anchored to the page and what is under it, `^/admin/login(?:/|$)`.
 A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule is reported all the same, since the probe cannot tell it from the wide rule, which is why the finding is a warning.
 
 ### A login panel whose home URL no rule covers may be public, so it is a warning
 
-`PanelAccessRuleCheck` asks the context for the access of a `GET` to the home path of each `login()` panel, the panel's path, on its first domain, and warns when no rule covers it, or no firewall secures it.
+`PanelAccessRuleCheck` asks the context for the access of a `GET` to each `login()` panel's home route, `home`, an alias of its root page, and warns when no rule covers it, or no firewall secures it.
 A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
-It is a warning, since an application may gate by `#[IsGranted]` on its own controllers or by an `ips` rule, which the probe, a request with no client address, cannot match.
+It is a warning, since an application may gate by `#[IsGranted]` on its own controllers or by an `ips` rule that opens it to the network the probe is not on.
 A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.
 
 ### A rule must hold for a page's live requests as for the page

@@ -6,10 +6,15 @@ use Sylament\Panels\Checks\RequestAccess;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\SourceUnavailable;
 use Sylament\Tests\Fixtures\Panels\Checks\SecurityCheckContext;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\HttpFoundation\RequestMatcher\IpsRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\Router;
 
 it('reads the panels before the routes, so a provider that throws is one failure and never also a routing one', function (): void {
     $project = WorkerDirectory::path() . '/storage/panel-check-context';
@@ -22,6 +27,12 @@ it('reads the panels before the routes, so a provider that throws is one failure
     }]));
 
     expect(fn() => $context->getRoutes())->toThrow(SourceUnavailable::class, 'The panels could not be built: The admin provider is broken.');
+});
+
+it('reports a route loader that throws as the routes failing, from the context a check probes a request on', function (): void {
+    $context = SecurityCheckContext::of($this::getContainer(), router: new Router(new ClosureLoader(), static fn(): never => throw new RuntimeException('The routes are broken.')));
+
+    expect(fn(): ?RequestAccess => $context->getRequestAccess('GET', '/gated-desk/ledger-page'))->toThrow(SourceUnavailable::class, 'The routes could not be loaded: The routes are broken.');
 });
 
 describe('request access', function (): void {
@@ -39,6 +50,51 @@ describe('request access', function (): void {
         'a live request of that page' => ['POST', '/gated-desk/ledger-page/_live/component/get', 'main', ['ROLE_ADMIN']],
         'a path no rule covers' => ['GET', '/nobody-covers-this', 'main', null],
     ]);
+
+    it('matches a request through the router first, so a fabricated live request is answered by the live route', function (): void {
+        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::routeRule('^' . SylamentPanelsBundle::LIVE_ROUTE . '$', 'ROLE_LIVE')]);
+
+        expect($context->getRequestAccess('POST', '/gated-desk/ledger-page/_live/component/get')?->attributes)->toBe(['ROLE_LIVE'])
+            ->and($context->getRequestAccess('GET', '/gated-desk/ledger-page')?->attributes)->toBe(['ROLE_ADMIN']);
+    });
+
+    it('matches a request on the host it names', function (): void {
+        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::routeRule('^sylament\.root-desk\.', 'ROLE_HOSTED')]);
+
+        expect($context->getRequestAccess('GET', '/', 'root-desk.localhost')?->attributes)->toBe(['ROLE_HOSTED'])
+            ->and($context->getRequestAccess('GET', '/')?->attributes)->not->toBe(['ROLE_HOSTED']);
+    });
+
+    it('probes as a client of the documentation range, which no ips rule of an application names', function (): void {
+        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::rule('ROLE_LOCAL', new IpsRequestMatcher(['127.0.0.1', '::1']))]);
+
+        expect($context->getRequestAccess('GET', '/gated-desk/ledger-page')?->attributes)->toBe(['ROLE_ADMIN']);
+    });
+
+    it('reads a rule an allow_if expression decides as unknown to a guest', function (): void {
+        $expression = new class implements Stringable {
+            public function __toString(): string
+            {
+                return 'is_granted("ROLE_ADMIN")';
+            }
+        };
+        $access = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::rule($expression, new PathRequestMatcher('^/gated-desk'))])->getRequestAccess('GET', '/gated-desk/ledger-page');
+
+        expect($access?->attributes)->toBe(['allow_if is_granted("ROLE_ADMIN")'])
+            ->and($access?->isOpenToGuests())->toBeNull();
+    });
+
+    it('answers the routes the router holds under a name of the panel, an alias resolved', function (): void {
+        $context = SecurityCheckContext::of($this::getContainer());
+        $panel = $this::getContainer()->get(PanelRegistry::class)->get('plain-desk');
+        $paths = [
+            ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'auth.login')),
+            ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'home')),
+            ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'nothing')),
+        ];
+
+        expect($paths)->toBe(['/plain-desk/login', '/plain-desk']);
+    });
 
     it('answers null where the kernel wires no security', function (): void {
         expect(SecurityCheckContext::of($this::getContainer(), withSecurity: false)->getRequestAccess('GET', '/gated-desk/ledger-page'))->toBeNull();

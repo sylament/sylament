@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Panels\Checks;
 
 use LogicException;
+use Stringable;
 use Sylament\Panels\Checks\PanelCheckContext;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Support\Checks\Check;
@@ -16,9 +17,9 @@ use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\ChainRequestMatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
-use Symfony\Component\HttpFoundation\RequestMatcher\MethodRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -35,10 +36,10 @@ final class SecurityCheckContext
      * @param array<string, string>|null $bundles the `kernel.bundles` parameter, from the container when null
      * @param list<AccessMapInterface>    $rules  rules tried before the kernel's own, a first match deciding as in `access_control`: `access_control` of two files cannot merge, so a case that needs a rule the fixture kernel lacks puts it first here
      */
-    public static function of(ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true, ?array $bundles = null, array $rules = []): PanelCheckContext
+    public static function of(ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true, ?array $bundles = null, array $rules = [], ?RouterInterface $router = null): PanelCheckContext
     {
         $project = WorkerDirectory::path() . '/storage/security-checks';
-        $router = $container->get('router');
+        $router ??= $container->get('router');
         $panels ??= $container->get(PanelRegistry::class);
 
         if ((! $router instanceof RouterInterface) || (! $panels instanceof PanelRegistry)) {
@@ -68,7 +69,7 @@ final class SecurityCheckContext
      */
     public static function pathRule(string $pattern, string $attribute): AccessMapInterface
     {
-        return self::rule(new PathRequestMatcher($pattern), $attribute);
+        return self::rule($attribute, new PathRequestMatcher($pattern));
     }
 
     /**
@@ -76,7 +77,19 @@ final class SecurityCheckContext
      */
     public static function routeRule(string $pattern, string $attribute): AccessMapInterface
     {
-        return self::rule(new AttributesRequestMatcher(['_route' => $pattern]), $attribute);
+        return self::rule($attribute, new AttributesRequestMatcher(['_route' => $pattern]));
+    }
+
+    /**
+     * A rule whose matchers all have to match, as SecurityBundle's `ChainRequestMatcher` holds the keys of one rule
+     * (`path` with `methods`, `ips`, `route`); an attribute that is a `Stringable` stands in for an `allow_if` expression.
+     */
+    public static function rule(string|Stringable $attribute, RequestMatcherInterface ...$matchers): AccessMapInterface
+    {
+        $map = new AccessMap();
+        $map->add(count($matchers) === 1 ? $matchers[0] : new ChainRequestMatcher($matchers), [$attribute]);
+
+        return $map;
     }
 
     /**
@@ -116,22 +129,6 @@ final class SecurityCheckContext
                 return $this->kernelMap->getPatterns($request);
             }
         };
-    }
-
-    /**
-     * A rule on the request method, built as SecurityBundle builds a `methods` rule.
-     */
-    public static function methodRule(string $method, string $attribute): AccessMapInterface
-    {
-        return self::rule(new MethodRequestMatcher([$method]), $attribute);
-    }
-
-    private static function rule(RequestMatcherInterface $matcher, string $attribute): AccessMapInterface
-    {
-        $map = new AccessMap();
-        $map->add($matcher, [$attribute]);
-
-        return $map;
     }
 
     /**

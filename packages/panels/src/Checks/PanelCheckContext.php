@@ -33,6 +33,8 @@ final class PanelCheckContext extends CheckContext
      */
     private ?array $panels = null;
 
+    private const string PROBE_ADDRESS = '192.0.2.1';
+
     private readonly RouterInterface $router;
 
     /**
@@ -105,7 +107,11 @@ final class PanelCheckContext extends CheckContext
             return null;
         }
 
-        $request = Request::create('http://' . ($host ?? 'localhost') . $path, $method);
+        // The routes' load failure is the routes' one, reported once, and not that of each check that asks.
+        $this->getRoutes();
+
+        // A client address of RFC 5737's documentation range, which no `ips` rule names, so the probe reads as a stranger.
+        $request = Request::create('http://' . ($host ?? 'localhost') . $path, $method, server: ['REMOTE_ADDR' => self::PROBE_ADDRESS]);
         $this->matchRoute($request);
 
         $firewall = $this->security->getFirewallConfig($request);
@@ -121,19 +127,44 @@ final class PanelCheckContext extends CheckContext
     }
 
     /**
-     * The path of the panel's home page, which the panel's own path names.
+     * The routes the router holds under a name of the panel (`auth.login`, `home`), read from the route collection so an
+     * import prefix is in their paths: the route itself or the alias that names it, once per locale of a localized import.
+     *
+     * @return list<Route>
      */
-    public function getHomePath(Panel $panel): string
+    public function getPanelRoutes(Panel $panel, string $name): array
     {
-        return '/' . mb_trim($panel->getPath(), '/');
+        $target = $panel->generateRouteName($name);
+        $routes = $this->getRoutes();
+        $found = [];
+
+        foreach ([...array_keys($routes->all()), ...array_keys($routes->getAliases())] as $routeName) {
+            $isTarget = $routeName === $target || (str_starts_with($routeName, $target . '.') && ! str_contains(mb_substr($routeName, mb_strlen($target) + 1), '.'));
+            $route = $isTarget ? $routes->get($routeName) : null;
+
+            if ($route instanceof Route) {
+                $found[$routeName] = $route;
+            }
+        }
+
+        return array_values($found);
     }
 
     /**
-     * The path of the panel's login page, which the panel's path and login slug name.
+     * The path and host a request for the route can take, null when it cannot be fabricated: a placeholder of the path the
+     * sample does not meet, or a host that holds a placeholder.
+     *
+     * @return array{path: string, host: string|null}|null
      */
-    public function getLoginPath(Panel $panel): string
+    public function getProbeUrl(Route $route): ?array
     {
-        return '/' . mb_ltrim(mb_rtrim($this->getHomePath($panel), '/') . $panel->getLoginRouteSlug(), '/');
+        $path = $this->getSamplePath($route);
+
+        if ($path === null || str_contains($route->getHost(), '{')) {
+            return null;
+        }
+
+        return ['path' => $path, 'host' => $route->getHost() === '' ? null : $route->getHost()];
     }
 
     /**
@@ -164,17 +195,9 @@ final class PanelCheckContext extends CheckContext
      */
     private function matchRoute(Request $request): void
     {
-        $context = $this->router->getContext();
-        $requestContext = clone $context;
-        $requestContext->setHost($request->getHost());
-        $requestContext->setMethod($request->getMethod());
-        $this->router->setContext($requestContext);
-
         try {
             $request->attributes->add($this->router instanceof RequestMatcherInterface ? $this->router->matchRequest($request) : $this->router->match($request->getPathInfo()));
         } catch (RoutingException) {
-        } finally {
-            $this->router->setContext($context);
         }
     }
 }

@@ -191,7 +191,7 @@ A Live Component that uses the trait has it, and so does a panel page that uses 
 A call passes a row's arguments by name, as `live_action('sortTable', {column: 'title'})` passes `column`.
 
 Each live action answers a request to the live route, also one no markup of yours calls, and the browser writes its arguments.
-A Live Component of your own answers under `/_components`, and a panel's page under its own path.
+A Live Component of your own that keeps UX's route answers under `/_components`, and a panel's page under its own path.
 [Rendering a table in a Live Component](../live-components/tables.md#declaring-the-table) warns that an `access_control` rule must cover that route.
 
 `<twig:SylamentActions:Modals />` draws the modal of an action that opens one, as [Rendering actions in a Live Component](../live-components/actions.md#rendering-an-action-in-the-template) explains.

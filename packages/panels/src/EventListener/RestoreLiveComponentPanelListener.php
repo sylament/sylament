@@ -9,7 +9,6 @@ use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\UX\TwigComponent\ComponentAttributes;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
@@ -40,7 +39,6 @@ class RestoreLiveComponentPanelListener
 
     public function __construct(
         private readonly CurrentPanel $currentPanel,
-        private readonly RequestStack $requests,
         private readonly LivePagePathListener $pagePaths,
     ) {}
 
@@ -59,8 +57,7 @@ class RestoreLiveComponentPanelListener
             $component = $event->getComponent();
             $pagePath = $component instanceof GlobalSearch
                 ? $this->pagePaths->readHomePagePath($component->getPanel())[0] ?? null
-                : $this->requests->getCurrentRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE)
-                    ?? $this->requests->getMainRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE);
+                : $this->pagePaths->getCurrentPagePath();
 
             if (is_string($pagePath)) {
                 $stamped[self::PAGE_ATTRIBUTE] = $pagePath;

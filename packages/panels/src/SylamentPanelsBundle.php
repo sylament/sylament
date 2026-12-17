@@ -165,7 +165,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->args([service(PanelRegistry::class)])
                 ->tag('ux_icons.finder')
             ->set('sylament_panels.panel_extension', PanelExtension::class)
-                ->args([service(CurrentPanel::class), service(CurrentUser::class)])
+                ->args([service(CurrentPanel::class), service(CurrentUser::class), service('sylament_panels.live_page_path_listener')])
                 ->tag('twig.extension')
             ->set(Dashboard::class)
                 ->autowire()

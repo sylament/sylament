@@ -159,6 +159,18 @@ class LivePagePathListener
     }
 
     /**
+     * The path of the page the current request renders, else the main request's, so a sub-request that names no page
+     * of its own, a fragment or a batch action, keeps its page's; null outside a page.
+     */
+    public function getCurrentPagePath(): ?string
+    {
+        $pagePath = $this->requests->getCurrentRequest()?->attributes->get(self::PAGE_PATH_ATTRIBUTE)
+            ?? $this->requests->getMainRequest()?->attributes->get(self::PAGE_PATH_ATTRIBUTE);
+
+        return is_string($pagePath) ? $pagePath : null;
+    }
+
+    /**
      * The home of the panel, where what serves the whole panel rather than one of its pages posts: the path of its
      * `home` route as a request for it arrives, below the base URL and on whatever host the route names.
      *

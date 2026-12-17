@@ -143,14 +143,14 @@ describe('as a live component', function (): void {
         $client = $this::getContainer()->get('test.client');
         expect($client)->toBeInstanceOf(KernelBrowser::class);
 
-        $mounted = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler();
-        $props = $this->liveProps($mounted->filter(Selectors::relationManager(SealableRowsRelationManager::class)));
+        $root = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler()->filter(Selectors::relationManager(SealableRowsRelationManager::class));
+        $props = $this->liveProps($root);
 
         $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
         $garden->name = 'Sealed';
         $this->entityManager()->flush();
 
-        $client->request('POST', '/_components/' . str_replace('\\', ':', SealableRowsRelationManager::class), ['data' => json_encode(['props' => $props], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $props], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
 
         expect($client->getResponse()->getStatusCode())->toBe(403)
             ->and(new Crawler((string) $client->getResponse()->getContent())->filter(Selectors::relationManager(SealableRowsRelationManager::class)))->toHaveCount(0);
@@ -201,8 +201,8 @@ describe("its access check before a live request's onUpdated hooks", function ()
             $client = $this::getContainer()->get('test.client');
             expect($client)->toBeInstanceOf(KernelBrowser::class);
 
-            $mounted = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler();
-            $props = $this->liveProps($mounted->filter(Selectors::relationManager($manager)));
+            $root = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler()->filter(Selectors::relationManager($manager));
+            $props = $this->liveProps($root);
 
             if ($sealed) {
                 $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
@@ -210,7 +210,7 @@ describe("its access check before a live request's onUpdated hooks", function ()
                 $this->entityManager()->flush();
             }
 
-            $client->request('POST', '/_components/' . str_replace('\\', ':', $manager), ['data' => json_encode(['props' => $props, 'updated' => $updated], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+            $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $props, 'updated' => $updated], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
 
             return $client;
         };

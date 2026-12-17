@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Actions\SylamentActionsBundle;
 use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Commands\MakePageCommand;
 use Sylament\Panels\Commands\MakePanelCommand;
@@ -37,9 +38,11 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Panels\Testing\LivePagePathPreparer;
 use Sylament\Panels\Twig\Extension\PanelExtension;
 use Sylament\Support\Commands\Contracts\InstallsPanels;
 use Sylament\Support\Commands\InstalledPackageReader;
+use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\SylamentBundle;
 use Sylament\Support\SylamentSupportBundle;
 use Symfony\Bundle\MakerBundle\MakerBundle;
@@ -175,6 +178,14 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->tag('kernel.event_listener', ['event' => KernelEvents::FINISH_REQUEST, 'method' => 'onKernelFinishRequest'])
             ->set('sylament_panels.live_page_path_guard', LivePagePathGuard::class)
                 ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 4])
+            ->set('sylament_panels.live_page_path_preparer', LivePagePathPreparer::class)
+                ->autowire()
+                ->args([
+                    '$components' => service('ux.twig_component.component_factory'),
+                    '$pagePaths' => service('sylament_panels.live_page_path_listener'),
+                ])
+                ->tag(SylamentActionsBundle::LIVE_COMPONENT_MOUNT_PREPARER_TAG)
+                ->tag(RemoveTestOnlyServicesPass::TAG)
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()
                 ->args([

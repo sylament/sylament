@@ -14,6 +14,7 @@ owns:
   - packages/panels/src/EventListener/
   - packages/panels/src/Panel/Concerns/HasRoutes.php
   - packages/panels/src/Routing/
+  - packages/panels/src/Testing/
   - packages/panels/templates/partials/Document/index.html.twig
 ---
 # Routing (panels)
@@ -34,6 +35,7 @@ The page chrome the page's own component renders is [custom-pages.md](custom-pag
 | [`BootCurrentPanelListener`](../../../packages/panels/src/EventListener/BootCurrentPanelListener.php): every panel route boots its panel | [`Http/Middleware/SetUpPanel.php`](../../../vendor/filament/filament/src/Http/Middleware/SetUpPanel.php) on the panel's route group | done | — | [semantics](#every-panel-route-boots-its-panel-before-its-controller-runs) |
 | [`RestoreLiveComponentPanelListener`](../../../packages/panels/src/EventListener/RestoreLiveComponentPanelListener.php): an application's own live component keeps its panel through its live requests | [`Http/Middleware/SetUpPanel.php`](../../../vendor/filament/filament/src/Http/Middleware/SetUpPanel.php) as the persistent middleware [`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php) registers | done | — | [semantics](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) |
 | A test reaching a panel on domains | no Filament counterpart: Laravel's test client takes its host from `APP_URL` | done | — | [semantics](#a-test-reaches-a-panel-on-domains-through-a-client-given-one-of-them) |
+| A test driving a component on the live route: [`LivePagePathPreparer`](../../../packages/panels/src/Testing/LivePagePathPreparer.php) stamps its mount with its page and gives the tester that page's prefix | no Filament counterpart: Livewire's tester posts to Livewire's one update route | done | — | [semantics](#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the page family | [`routes/web.php`](../../../vendor/filament/filament/routes/web.php)'s page loop and [`Pages/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [diverges](#the-route-import-carries-no-prefix-because-the-panel-path-is-authoritative) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the resource family and its nesting | [`Resources/Resource/Concerns/HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php)' `registerRoutes()` / `routes()` | done | — | [semantics](#panelrouteloader-mounts-the-whole-panel-surface-in-one-pass-over-the-panel-registry) · [nested-resources.md](nested-resources.md) |
 | [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php), the route-name and literal-path collision guard | no Filament counterpart | done | — | [diverges](#two-mounts-deriving-one-route-name-or-one-literal-path-throw-and-placeholder-equivalent-paths-stay-unguarded) |
@@ -185,6 +187,15 @@ It reads [`getNavigation()`](panel.md#getnavigation-merges-every-source-before-i
 The test client's host is `localhost`, so a GET to a domain panel's path finds no route and a live request to one of its pages answers 404.
 A test gives the client one of the panel's domains with `$client->setServerParameter('HTTP_HOST', 'admin.example.test')` and passes it as `client:` to `visit()` and `createLiveComponent()`, or visits an absolute URL on that host; FrameworkBundle's `test.client.parameters` sets it for a whole suite.
 The testing API's calls in the test process run outside any request, so they [skip the host check](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) and name a two-domain panel's routes after its first domain, or after the host of the request the client last sent, which the test process's router context keeps.
+
+### A test drives a panel component's live requests under the page it belongs to
+
+UX's tester mounts a component in the test process and generates its live URL there, where no page request has put a prefix on the router context or a page path on the request, so a component on the live route would carry no stamp and have no URL.
+[`LivePagePathPreparer`](../../../packages/panels/src/Testing/LivePagePathPreparer.php), the test-only [mount preparer](../actions/testable.md#createlivecomponent-runs-the-mount-preparers-and-the-tester-keeps-the-router-parameters-they-set) panels registers, does what that request would: it stamps `data-sy-page` into the mount data and puts the page's live prefix on the router context, both as [`LivePagePathListener`](../../../packages/panels/src/EventListener/LivePagePathListener.php) derives them from the page's URL, so the tester posts under the page's path, an import prefix included, and the guard admits its props.
+The page is the one a browser renders the component on: for a page, its own route in the panel its mount data's `panelId` names, else the current panel, else the default one, its placeholders filled from the mount data of the same name (`record`, a nested page's `parentRecords`); for a relation manager, its owner page, the route of its `pageClass` for its `ownerRecord`; for any other component, the live sidebar and topbar and the global search among them, the request on the stack when a panel's route serves it.
+A component none of these places posts under its panel's home, where the panel-wide rule holds and no page's does: a page its panel does not route, a manager whose owner page needs more than its record, a component mounted with no page request on the stack, or one pushed with `_sylament_panel` alone.
+So a page the tester drives with `actingAs()` runs under the `access_control` rules of its own path, an anonymous call rethrows the firewall's `AccessDeniedException`, and a test of a page's own rule mounts the page in the panel that routes it.
+A component on UX's own route is left as it is.
 
 ### The controller reads the document values off the un-mounted page
 

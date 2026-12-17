@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Actions\Testing;
 
+use Closure;
 use LogicException;
 use PHPUnit\Framework\Assert;
 use Sylament\Forms\Testing\TestsForms;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Test\Constraint\ResponseHeaderLocationSame;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\UX\LiveComponent\Metadata\LiveComponentMetadataFactory;
 use Symfony\UX\LiveComponent\Test\TestLiveComponent;
@@ -45,9 +47,15 @@ class Testable
      */
     private array $sentNotifications = [];
 
+    /**
+     * @param ?RequestContext      $routerContext    the context of the router UX's tester generates its URLs with
+     * @param array<string, mixed> $routerParameters the parameters a mount preparer set on that context for this component
+     */
     public function __construct(
         private readonly TestLiveComponent $testLiveComponent,
         private readonly KernelBrowser $client,
+        private readonly ?RequestContext $routerContext = null,
+        private readonly array $routerParameters = [],
     ) {
         $client->catchExceptions(true);
     }
@@ -60,7 +68,7 @@ class Testable
     {
         $this->performInitialRequest();
         $this->failWithoutComponent();
-        $this->testLiveComponent->call($action, $arguments, $files);
+        $this->sendRequest(fn(): TestLiveComponent => $this->testLiveComponent->call($action, $arguments, $files));
         $this->afterRequest();
 
         return $this;
@@ -70,7 +78,7 @@ class Testable
     {
         $this->performInitialRequest();
         $this->failWithoutComponent();
-        $this->testLiveComponent->set($prop, $value);
+        $this->sendRequest(fn(): TestLiveComponent => $this->testLiveComponent->set($prop, $value));
         $this->afterRequest();
 
         return $this;
@@ -80,7 +88,7 @@ class Testable
     {
         $this->performInitialRequest();
         $this->failWithoutComponent();
-        $this->testLiveComponent->refresh();
+        $this->sendRequest(fn(): TestLiveComponent => $this->testLiveComponent->refresh());
         $this->afterRequest();
 
         return $this;
@@ -93,7 +101,7 @@ class Testable
     {
         $this->performInitialRequest();
         $this->failWithoutComponent();
-        $this->testLiveComponent->emit($event, $arguments);
+        $this->sendRequest(fn(): TestLiveComponent => $this->testLiveComponent->emit($event, $arguments));
         $this->afterRequest();
 
         return $this;
@@ -106,7 +114,7 @@ class Testable
     {
         $this->performInitialRequest();
         $this->failWithoutComponent();
-        $this->testLiveComponent->submitForm($formValues, $action);
+        $this->sendRequest(fn(): TestLiveComponent => $this->testLiveComponent->submitForm($formValues, $action));
         $this->afterRequest();
 
         return $this;
@@ -313,8 +321,44 @@ class Testable
         }
 
         $this->performedInitialRequest = true;
-        $this->testLiveComponent->response();
+        $this->sendRequest(fn(): Response => $this->testLiveComponent->response());
         $this->afterRequest();
+    }
+
+    /**
+     * Sends one request of UX's tester with this component's router parameters on the context, which every tester in
+     * the test process shares and a request its kernel serves resets, then puts back what the context held for them.
+     *
+     * @param Closure(): mixed $request
+     */
+    private function sendRequest(Closure $request): void
+    {
+        $context = $this->routerContext;
+
+        if (! $context instanceof RequestContext || $this->routerParameters === []) {
+            $request();
+
+            return;
+        }
+
+        $previous = $context->getParameters();
+        $context->setParameters([...$previous, ...$this->routerParameters]);
+
+        try {
+            $request();
+        } finally {
+            $parameters = $context->getParameters();
+
+            foreach (array_keys($this->routerParameters) as $key) {
+                if (array_key_exists($key, $previous)) {
+                    $parameters[$key] = $previous[$key];
+                } else {
+                    unset($parameters[$key]);
+                }
+            }
+
+            $context->setParameters($parameters);
+        }
     }
 
     private function afterRequest(): void

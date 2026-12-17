@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
+use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+
+it('drives a page of a gated panel as a signed-in user', function (): void {
+    $render = $this->createLiveComponent(LedgerPage::class, ['panelId' => 'gated-desk'])
+        ->actingAs(new User('ada@example.com', ['ROLE_ADMIN']))
+        ->call('ping')
+        ->render();
+
+    expect($render->crawler())->toContainElement(SchemasSelectors::TEXT, 'pinged by ada@example.com');
+});
+
+it("refuses the tester's anonymous live request on a gated panel", function (): void {
+    expect(fn(): mixed => $this->createLiveComponent(LedgerPage::class, ['panelId' => 'gated-desk'])->call('ping'))
+        ->toThrow(AccessDeniedException::class);
+});
+
+it('keeps each tester on its own page', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $ledger = $this->createLiveComponent(LedgerPage::class, ['panelId' => 'gated-desk'], client: $client)->actingAs(new User('ada@example.com', ['ROLE_ADMIN']));
+    $open = $this->createLiveComponent(OpenPage::class, ['panelId' => 'gated-desk'], client: $client);
+
+    $ledger->call('ping');
+    $ledgerPath = $client->getRequest()->getPathInfo();
+    $open->call('ping');
+
+    expect($ledgerPath)->toBe('/gated-desk/ledger-page/_live/' . LedgerPage::getComponentName() . '/ping')
+        ->and($ledger->render()->crawler())->toContainElement(SchemasSelectors::TEXT, 'pinged by ada@example.com')
+        ->and($client->getRequest()->getPathInfo())->toBe('/gated-desk/open-page/_live/' . OpenPage::getComponentName() . '/ping');
+});
+
+it('drives a page under the prefix the panel routes are imported with, never writing it twice', function (): void {
+    $this::bootKernel(['environment' => 'prefixed_panel_routes']);
+    $client = $this::getContainer()->get('test.client');
+
+    $render = $this->createLiveComponent(LedgerPage::class, ['panelId' => 'gated-desk'], client: $client)->call('ping')->render();
+
+    expect($client->getRequest()->getPathInfo())->toBe('/en/gated-desk/ledger-page/_live/' . LedgerPage::getComponentName() . '/ping')
+        ->and($render->crawler())->toContainElement(SchemasSelectors::TEXT, 'pinged by nobody');
+});
+
+it("posts a record page's live requests and its relation managers' under the record page's path", function (): void {
+    $garden = new Garden('Kitchen');
+    $this->seed($garden);
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent(EditGarden::class, ['record' => $garden->id, 'panelId' => 'relations'], client: $client)->refresh();
+    $pagePath = $client->getRequest()->getPathInfo();
+    $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'], client: $client)->refresh();
+
+    expect($pagePath)->toBe("/relations/gardens/{$garden->id}/edit/_live/" . EditGarden::getComponentName())
+        ->and($client->getRequest()->getPathInfo())->toBe("/relations/gardens/{$garden->id}/edit/_live/" . SeedlingsRelationManager::getComponentName());
+});
+
+it('posts the live sidebar’s live requests under the request it renders in', function (): void {
+    $request = Request::create('/panel-live-shell/publishing-desk');
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent('SylamentPanels:LiveSidebar', client: $client)->refresh();
+
+    expect($client->getRequest()->getPathInfo())->toBe('/panel-live-shell/publishing-desk/_live/SylamentPanels:LiveSidebar');
+});
+
+it('posts a component no page of its panel routes under the panel’s home', function (): void {
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent(NotesPage::class, client: $client)->refresh();
+    $pagePath = $client->getRequest()->getPathInfo();
+    $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search'], client: $client)->refresh();
+
+    expect($pagePath)->toBe('/admin/_live/' . NotesPage::getComponentName())
+        ->and($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
+});

@@ -1,9 +1,11 @@
 ---
-description: The fluent tester a test drives a live component through, the test-case trait that creates it, and the test-mode recorder that hands it the exception a request threw.
+description: The fluent tester a test drives a live component through, the test-case trait that creates it, the mount preparers that trait runs first, and the test-mode recorder that hands the tester the exception a request threw.
 ports: []
 owns:
+  - packages/actions/src/Testing/Contracts/PreparesLiveComponentMount.php
   - packages/actions/src/Testing/ExceptionRecorder.php
   - packages/actions/src/Testing/InteractsWithLiveComponents.php
+  - packages/actions/src/Testing/LiveComponentMountPreparers.php
   - packages/actions/src/Testing/Testable.php
 ---
 # Testable (actions)
@@ -29,6 +31,7 @@ A test case creates one through [`InteractsWithLiveComponents::createLiveCompone
 | [`assertNotified()` / `assertNotNotified()`, a guarded optional over `sylament/notifications`](../../../packages/actions/src/Testing/Testable.php) | [`TestsNotifications.php`](../../../vendor/filament/notifications/src/Testing/TestsNotifications.php) | done | — | [semantics](#the-notification-assertions-read-what-the-testers-requests-sent) · [tests-notifications.md](../notifications/tests-notifications.md#a-title-matches-the-sent-title-and-a-notification-everything-but-the-id) |
 | [`InteractsWithLiveComponents::createLiveComponent()`](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#createlivecomponent-builds-uxs-tester-through-uxs-own-method) · [diverges](#the-tester-mounts-its-component-outside-any-request) |
 | [`InteractsWithLiveComponents::getTestableClass()`, the tester class `createLiveComponent()` builds, and the trait's `TTestable` template](../../../packages/actions/src/Testing/InteractsWithLiveComponents.php) | — (no Filament source) | done | — | [semantics](#an-application-names-its-own-tester-class-through-gettestableclass) |
+| [`PreparesLiveComponentMount`](../../../packages/actions/src/Testing/Contracts/PreparesLiveComponentMount.php) and [`LiveComponentMountPreparers`](../../../packages/actions/src/Testing/LiveComponentMountPreparers.php): the mount preparers `createLiveComponent()` runs, and the router parameters they set, which the tester puts on the context for each request | — (no Filament source) | done | — | [semantics](#createlivecomponent-runs-the-mount-preparers-and-the-tester-keeps-the-router-parameters-they-set) |
 | [`ExceptionRecorder`](../../../packages/actions/src/Testing/ExceptionRecorder.php), a public `kernel.exception` listener | — (no Filament source) | done | — | [semantics](#the-recorder-exists-only-when-frameworktest-is-on) |
 | [`getRespondingComponent()`](../../../packages/actions/src/Testing/Testable.php), the host that answered the last request | — (Livewire's `Testable::instance()`) | done | — | [semantics](#the-error-assertions-read-the-component-that-answered-the-last-request) · [semantics](#two-of-the-testers-protected-readers-use-ux-internals) |
 
@@ -49,6 +52,15 @@ UX sends the mount request on the tester's first use, so the tester makes it bef
 The trait uses UX's `InteractsWithLiveComponents` with its `createLiveComponent()` aliased as `createTestLiveComponent()`, and defines its own `createLiveComponent()` returning the tester, so UX's construction is reused rather than copied.
 The tester it returns is an instance of the class [`getTestableClass()`](#an-application-names-its-own-tester-class-through-gettestableclass) names, actions' `Testable` unless a trait or test case overrides it.
 It resolves `test.client` itself and hands the same client to UX and to the tester, because the service is not shared and the tester must turn catching back on for the client UX's tester sends through.
+
+### `createLiveComponent()` runs the mount preparers, and the tester keeps the router parameters they set
+
+UX's tester mounts its component in the test process, outside any request, so a mount misses what the request of a browser's page load would give it, such as the prefix a panel page's live URL takes from the router context.
+Before it builds UX's tester, `createLiveComponent()` hands the name or class it was given and the mount data to every service tagged `SylamentActionsBundle::LIVE_COMPONENT_MOUNT_PREPARER_TAG` (`sylament.live_component_mount_preparer`), a [`PreparesLiveComponentMount`](../../../packages/actions/src/Testing/Contracts/PreparesLiveComponentMount.php) each, in the order the container collects them and each on the data the one before it returned, and mounts what the last one returns.
+Actions knows the contract alone; panels' [preparer](../panels/routing.md#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to) is the one Sylament registers.
+The preparers run through [`LiveComponentMountPreparers`](../../../packages/actions/src/Testing/LiveComponentMountPreparers.php), a public service tagged `sylament.test_only` as the [recorder](#the-recorder-exists-only-when-frameworktest-is-on) is, so a kernel outside test mode has none and the trait mounts the data as it was given.
+A preparer may also set parameters on the router context UX's tester generates every URL from; the trait keeps those whose value the preparers changed, puts the context back as it found it, and hands them to the tester with the context.
+That context is the test process's, which every tester of a test shares and which a request its kernel serves without a reboot resets, so the tester puts its parameters on it for each request it sends, the mount request included, and puts back what the context held for them once the request returns: two testers on two pages each post under their own, and nothing the test does between their requests sees either's.
 
 ### The tester forwards UX's signed-in user and event readers, and the event assertions take either tester
 
@@ -91,7 +103,7 @@ PHPStan then types `$this->createLiveComponent(…)` as `AppTestable`, so both p
 The override is documented `@return class-string<AppTestable>` in every project: without it an application's PHPStan passes an override that names the wrong tester, and a project whose PHPStan also analyzes Sylament's trait files, as this repository's does, needs it besides, because PHPStan reads the override's native `string` when it checks the trait's body in the test case's context.
 A forgotten `@use` tag falls back to the `= Testable` default, which keeps a test case without the tag clean, as the suite's own `TestCase` is, so the mistake shows as an undefined method at the first plugin helper's call site rather than at the `use`.
 A forgotten `getTestableClass()` override is silent in an application's PHPStan, which does not analyze the trait in `vendor/`, and the test fails at runtime on the first plugin helper it calls, because the shipped tester lacks it.
-An application's tester keeps `Testable`'s constructor, because the trait builds the class it names as `new $class($testLiveComponent, $client)`.
+An application's tester keeps `Testable`'s constructor, because the trait builds the class it names as `new $class($testLiveComponent, $client, $routerContext, $routerParameters)`.
 Two plugins' traits combine on one tester unless both declare a method of one name, which PHP reports when the tester class loads, and a plugin helper that shares a name and a compatible signature with a helper the tester inherits silently replaces that helper for every test, as a later Sylament helper that takes a plugin helper's name would be replaced, so a plugin prefixes its helpers with its own name (`assertStarRatingSet()`, never `assertSet()`).
 The application names a class rather than overriding `createLiveComponent()`, because a copy of its body repeats the client lookup and depends on `createTestLiveComponent()`, the trait's alias of UX's method, and a factory hook returning `Testable` would narrow nothing at the call site.
 Tables' trait is the [first override](../tables/testable.md): it names tables' tester and nothing else.
@@ -142,6 +154,7 @@ Filament's `Livewire::test()` mounts the component during a GET it sends to a ro
 UX's `TestLiveComponent`, which `createLiveComponent()` builds, creates the component through the `ComponentFactory` in the test process before its first request, and every later request hydrates it without mounting it again.
 A mount-time read of the session or the request therefore sees none, so a host's mount through the tester never restores what an earlier request remembered, such as tables' [remembered state](../tables/can-persist-table-state.md#the-session-read-is-a-post-mount-hook-and-its-priority-is-the-precedence-rule), and a second tester's mount on the same client reads none either, though its later live requests carry the client's session.
 A test reads what a host's mount takes from the session by opening a page that renders the host with a GET on the tester's own client, which carries the session cookie the tester's requests left.
+A [mount preparer](#createlivecomponent-runs-the-mount-preparers-and-the-tester-keeps-the-router-parameters-they-set) gives the mount what a package knows the page request would have given it, as panels' gives a component on its live route the page it posts under; the session is not among it.
 Its reads between requests, `component()` and every helper that reads the host through it, hydrate the host in the test process too, where a hook that reads or writes the current request finds none: a panel page's [panel prop](../panels/page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) writes nothing there, so a URL the page mints during such a read answers for the default panel, and a helper that resolves a non-default panel page's action there (`callAction()`, `callMountedAction()`, `fillForm()`, `assertActionMounted()`) fails on a route only that panel registers, as `EditRecord`'s Cancel link does.
 
 ### `assertNoRedirect()` names the location it failed on

@@ -8,6 +8,7 @@ use Sylament\Tests\Fixtures\Actions\AnnouncingHost;
 use Sylament\Tests\Fixtures\Actions\HydrationRefusingHost;
 use Sylament\Tests\Fixtures\Actions\ListeningHost;
 use Sylament\Tests\Fixtures\Actions\LocalizedHost;
+use Sylament\Tests\Fixtures\Actions\PreparedHost;
 use Sylament\Tests\Fixtures\Actions\SignedInHost;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Actions\UnavailableHost;
@@ -30,6 +31,10 @@ it('sends each call as a request of its own, and reads the host, the response an
         ->and($tester->refresh()->call('save'))->toBe($tester)
         ->and($tester->response()->getStatusCode())->toBe(200)
         ->and($tester->render()->crawler())->toContainElement('input[value="A1"]');
+});
+
+it('runs the mount preparers before it mounts', function (): void {
+    expect($this->createLiveComponent(PreparedHost::class)->render()->crawler())->toContainElement('.fixture-prepared-by', 'the mount preparer');
 });
 
 it("submits the form's values with the live action it names, answering a failed validation with its re-render", function (): void {

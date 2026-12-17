@@ -45,7 +45,7 @@ class LivePagePathListener
         $route = $request->attributes->get('_canonical_route') ?? $request->attributes->get('_route');
         $page = match (true) {
             $route === SylamentPanelsBundle::LIVE_ROUTE => $this->readLiveRequest($request),
-            $route !== null && $request->attributes->has('_sylament_panel') => $this->readPageRequest($request),
+            $route !== null && $request->attributes->has('_sylament_panel') => $this->readPagePath($request->getPathInfo()),
             default => null,
         };
 
@@ -100,15 +100,17 @@ class LivePagePathListener
     }
 
     /**
-     * A request a panel's route serves: its prefix is the one the router matches for a live request under its path,
-     * so the import prefix, which the route variable leaves out, is never written twice.
+     * The page a request for the path renders, as a request a panel's route serves records it: its prefix is the one
+     * the router matches for a live request under the path, so the import prefix, which the route variable leaves out,
+     * is never written twice.
      *
-     * @return array{string, string}|null the page's path and its live prefix
+     * @param string $path a request's path info, as it arrives: below the base URL, and encoded
+     *
+     * @return array{string, string}|null the page's path and its live prefix, or null where no panel's live route
+     *     admits a live request under the path
      */
-    private function readPageRequest(Request $request): ?array
+    public function readPagePath(string $path): ?array
     {
-        $path = $request->getPathInfo();
-
         if (str_ends_with($path, '/')) {
             $path = mb_substr($path, 0, -1);
         }

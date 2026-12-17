@@ -50,7 +50,7 @@ it('puts the page’s prefix back for an error page when the root element of its
     $client = $this::getContainer()->get('test.client');
 
     $client->request('GET', '/gated-desk/open-page?' . SearchWriteFailureListener::QUERY . '=1');
-    $tally = $client->getCrawler()->filter('[data-live-name-value="Panels:TallyCounter"]');
+    $tally = $client->getCrawler()->filter(Selectors::TALLY_COUNTER);
     $url = (string) $tally->attr('data-live-url-value');
     $client->request('POST', $url . '/increment', ['data' => json_encode(['props' => $this::liveProps($tally)], JSON_THROW_ON_ERROR)], server: [
         'HTTP_ACCEPT' => 'application/vnd.live-component+html',
@@ -59,5 +59,5 @@ it('puts the page’s prefix back for an error page when the root element of its
 
     expect($url)->toBe('/gated-desk/open-page/_live/Panels:TallyCounter')
         ->and($client->getResponse()->getStatusCode())->toBe(200)
-        ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
+        ->and($client->getCrawler())->toContainElement(Selectors::TALLY_COUNT, 'Tallied 1');
 });

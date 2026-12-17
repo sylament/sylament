@@ -321,6 +321,16 @@ final class Selectors
      */
     public const string LOGIN_FORM = 'form.sy-pa-login-form';
 
+    /**
+     * The live root of the `Panels:TallyCounter` fixture, an application's own live component opted into the panel's live route.
+     */
+    public const string TALLY_COUNTER = '[data-live-name-value="Panels:TallyCounter"]';
+
+    /**
+     * The count the `Panels:TallyCounter` fixture prints (`Tallied <n>`).
+     */
+    public const string TALLY_COUNT = '.fixture-tally';
+
     public static function field(string $name): string
     {
         return "input[name=\"{$name}\"]";

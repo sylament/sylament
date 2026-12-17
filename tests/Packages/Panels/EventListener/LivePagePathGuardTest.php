@@ -194,13 +194,13 @@ it('reads the stamp of a live GET from its query, ahead of UX refusing the metho
 it('puts an application’s opted-in component under its page’s path', function () use ($read, $post, $admin): void {
     $client = $this::getContainer()->get('test.client');
     $client->loginUser($admin());
-    $tally = $read->call($this, $this->visit('/gated-desk/tally-page', $client), '[data-live-name-value="Panels:TallyCounter"]');
+    $tally = $read->call($this, $this->visit('/gated-desk/tally-page', $client), Selectors::TALLY_COUNTER);
 
     expect($tally['url'])->toBe('/gated-desk/tally-page/_live/Panels:TallyCounter')
         ->and($tally['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk/tally-page')
         ->and($post($this::getContainer()->get('test.client'), $tally['url'] . '/increment', $tally['props']))->toBe(401)
         ->and($post($client, $tally['url'] . '/increment', $tally['props']))->toBe(200)
-        ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
+        ->and($client->getCrawler())->toContainElement(Selectors::TALLY_COUNT, 'Tallied 1');
 });
 
 it('refuses to render an opted-in component outside a panel page', function (): void {
@@ -351,12 +351,12 @@ describe('the global search', function () use ($read, $post, $admin): void {
         $twig = $container->get('twig');
         $container->get(PanelRegistry::class)->get('gated-desk')->renderHook('panels::global-search.start', static fn(): string => $twig->createTemplate("{{ component('Panels:TallyCounter') }}")->render());
 
-        $tally = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH . ' [data-live-name-value="Panels:TallyCounter"]');
+        $tally = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH . ' ' . Selectors::TALLY_COUNTER);
 
         expect($tally['url'])->toBe('/gated-desk/ledger-page/_live/Panels:TallyCounter')
             ->and($tally['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk/ledger-page')
             ->and($post($client, $tally['url'] . '/increment', $tally['props']))->toBe(200)
-            ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
+            ->and($client->getCrawler())->toContainElement(Selectors::TALLY_COUNT, 'Tallied 1');
     });
 });
 

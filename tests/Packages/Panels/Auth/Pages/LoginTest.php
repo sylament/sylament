@@ -156,6 +156,26 @@ it('shows the form to a fully signed-in user the firewall sends to re-authentica
         ->and($crawler->filter('input[name="_username"]')->attr('value'))->toBe('ada');
 });
 
+it('holds the ordinary user menu in its strip, never the live one whose items run actions, for a user who reaches it signed in', function (Crawler $page): void {
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($page->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
+        ->and($page->filter(Selectors::LIVE_SIMPLE_USER_MENU))->toHaveCount(0)
+        ->and($page->filter('.sy-pa-simple-layout-header .sy-pa-user-menu'))->toHaveCount(1);
+})->with([
+    'a remembered user the panel refuses, opening it' => [function (): Crawler {
+        ($this->signIn)('bob', remember: true);
+        $this->client->getCookieJar()->expire('MOCKSESSID');
+
+        return $this->client->request('GET', '/signin-desk/login');
+    }],
+    'a signed-in user the firewall sends to re-authenticate' => [function (): Crawler {
+        ($this->signIn)('ada');
+        $this->client->request('GET', '/signin-desk/fresh');
+
+        return $this->client->followRedirect();
+    }],
+]);
+
 it('refuses a forged login token and leaves the user signed out', function (): void {
     $this->client->request('GET', '/signin-desk');
     $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form(['_username' => 'ada', '_password' => 'secret']);

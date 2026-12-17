@@ -21,7 +21,7 @@
     {% if hasTopbar %}
         {% block simple_layout_header %}
             <div class="sy-pa-simple-layout-header">
-                {% if panel is not null and panel is same as(sy_current_panel()) and panel.hasUserMenu and sy_current_user() is not null %}
+                {% if panel is not null and panel is same as(sy_current_panel()) and panel.hasUserMenu and (layoutData.hasLiveUserMenu ?? true) and sy_current_user() is not null %}
                     <twig:SylamentPanels:SimpleUserMenu />
                 {% else %}
                     <twig:SylamentPanels:UserMenu

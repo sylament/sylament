@@ -212,6 +212,14 @@ button.sy-pa-sidebar-group-btn {
         @apply lg:hidden;
     }
 
+    & .sy-pa-user-menu-trigger-text {
+        @apply lg:sr-only;
+    }
+
+    & .sy-pa-sidebar-footer button.sy-pa-user-menu-trigger {
+        @apply lg:justify-center lg:px-0;
+    }
+
     & .sy-pa-sidebar-nav {
         @apply lg:px-0 lg:[scrollbar-gutter:stable_both-edges];
     }

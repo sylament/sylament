@@ -34,9 +34,10 @@ use Symfony\UX\TwigComponent\ComponentFactory;
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
  * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
  * alike, a nested one's parent keys read off the owner record, the home of its panel for the global search, the page
- * request on the stack for any other component, else the home of the component's panel. It refuses to guess between
- * several panels that route a page, or a nested owner page's parent keys its owner record does not lead to, and leaves
- * a mount whose data cannot fill its page's route to the component's own checks.
+ * request on the stack for any other component, else the home of the component's panel. A component it places in a
+ * panel other than the one its mount data resolves is mounted with that panel's `panelId`, as a browser's would be. It
+ * refuses to guess between several panels that route a page, or a nested owner page's parent keys its owner record
+ * does not lead to, and leaves a mount whose data cannot fill its page's route to the component's own checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -65,14 +66,14 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         $pageClass = $data['pageClass'] ?? null;
 
         try {
-            $path = match (true) {
+            [$path, $pagePanel] = match (true) {
                 is_subclass_of($class, Page::class) => $this->generatePagePath($class, $class, $panel, $this->readRouteParameters($data)),
                 is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
                     ? $this->generateOwnerPagePath($class, $pageClass, $panel, $data['ownerRecord'] ?? null)
                     : null,
                 is_a($class, GlobalSearch::class, true) => null,
-                default => $this->readServedPath(),
-            };
+                default => [$this->readServedPath(), $panel],
+            } ?? [null, $panel];
         } catch (MissingMandatoryParametersException|InvalidParameterException) {
             // The component's own mount refuses the data it lacks; one that mounts anyway fails to generate its live URL.
             return $data;
@@ -88,7 +89,11 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
 
         $this->router->getContext()->setParameter(PanelRouteLoader::LIVE_PREFIX, $prefix);
 
-        return [...$data, RestoreLiveComponentPanelListener::PAGE_ATTRIBUTE => $pagePath];
+        return [
+            ...$data,
+            ...($pagePanel instanceof Panel && $pagePanel->getId() !== $panel?->getId() ? ['panelId' => $pagePanel->getId()] : []),
+            RestoreLiveComponentPanelListener::PAGE_ATTRIBUTE => $pagePath,
+        ];
     }
 
     /**
@@ -147,9 +152,11 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
      * @param class-string               $manager
      * @param class-string<ResourcePage> $pageClass
      *
+     * @return array{string, Panel}|null the page's path and the panel that routes it
+     *
      * @throws LogicException when the owner record leads to no parent key the nested page's path needs
      */
-    private function generateOwnerPagePath(string $manager, string $pageClass, ?Panel $panel, mixed $ownerRecord): ?string
+    private function generateOwnerPagePath(string $manager, string $pageClass, ?Panel $panel, mixed $ownerRecord): ?array
     {
         $key = is_string($ownerRecord) || is_int($ownerRecord) ? $ownerRecord : null;
         $resource = $this->findResource($pageClass);
@@ -182,13 +189,15 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
      * @param class-string                 $component the component the test mounts: the page, or a relation manager it embeds
      * @param class-string<Page>           $class
      * @param array<string, object|scalar> $parameters
+     *
+     * @return array{string, Panel}|null the page's path and the panel that routes it
      */
-    private function generatePagePath(string $component, string $class, ?Panel $panel, array $parameters): ?string
+    private function generatePagePath(string $component, string $class, ?Panel $panel, array $parameters): ?array
     {
         $path = $panel instanceof Panel ? $this->generatePagePathIn($class, $panel, $parameters) : null;
 
-        if ($path !== null) {
-            return $path;
+        if ($panel instanceof Panel && $path !== null) {
+            return [$path, $panel];
         }
 
         $routing = [];
@@ -197,7 +206,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
             $candidatePath = $this->generatePagePathIn($class, $candidate, $parameters);
 
             if ($candidatePath !== null) {
-                $routing[$candidate->getId()] = $candidatePath;
+                $routing[$candidate->getId()] = [$candidatePath, $candidate];
             }
         }
 

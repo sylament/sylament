@@ -12,12 +12,15 @@ use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
+use Sylament\Tests\Fixtures\Panels\Pages\HookedPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGardenSeedling;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLarderBin;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -119,6 +122,26 @@ it('posts a page under the one panel that routes it when the panel its mount dat
 
     expect(fn(): mixed => $vault->call('ping'))->toThrow(AccessDeniedException::class)
         ->and($client->getRequest()->getPathInfo())->toBe('/gated-desk/vault-page/_live/' . VaultPage::getComponentName());
+});
+
+it('mounts a page it places in a panel other than the one its mount data resolves with that panel’s id', function (): void {
+    $pantry = new Larder('Pantry');
+    $pantry->addBin(new LarderBin('B1'));
+    $this->seed($pantry);
+
+    $crumbs = $this->createLiveComponent(EditLarderBin::class, ['record' => 'B1', 'parentRecords' => ['larder' => (string) $pantry->id]])
+        ->render()
+        ->crawler()
+        ->filter(SupportSelectors::LINKED_BREADCRUMB)
+        ->each(static fn(Crawler $crumb): string => (string) $crumb->attr('href'));
+
+    expect($crumbs)->toContain("http://localhost/nested/stocked-larders/{$pantry->id}/bins");
+});
+
+it('mounts a page with the id of the one panel that routes it in place of the panel its mount data names', function (): void {
+    $render = $this->createLiveComponent(HookedPage::class, ['panelId' => 'panel-routing'])->refresh()->render();
+
+    expect($render->crawler())->toContainElement('p.fixture-panel-hook', 'render-hooks');
 });
 
 it('refuses to guess the page of a page several panels route and its mount data resolves to none of them', function (): void {

@@ -424,9 +424,7 @@ describe('urls', function (): void {
             ->crawler();
 
         expect($render->filter(Selectors::HEADER_ACTIONS . ' a[href]')->attr('href'))->toBe('http://localhost/resource-routes/scoped-articles/create')
-            ->and($render->filter(SupportSelectors::LINKED_BREADCRUMB)->attr('href'))->toBe('http://localhost/resource-routes/scoped-articles')
-            ->and(fn(): mixed => $this->createLiveComponent(ListScopedArticles::class)->render())
-            ->toThrow(RuntimeError::class, 'Unable to generate a URL for the named route "sylament.admin.resources.scoped-articles.index"');
+            ->and($render->filter(SupportSelectors::LINKED_BREADCRUMB)->attr('href'))->toBe('http://localhost/resource-routes/scoped-articles');
     });
 });
 

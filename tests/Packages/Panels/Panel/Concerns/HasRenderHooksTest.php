@@ -10,6 +10,8 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HookedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 describe('document', function (): void {
     it("renders the panel's hooks at every position of the document and the panel shell, the app-wide hook of a scope before the panel's", function (): void {
@@ -47,26 +49,27 @@ describe('document', function (): void {
 });
 
 describe('live requests', function (): void {
-    it("renders the panel's hook in a page's partial on a live re-render, and another panel's page without it", function (): void {
+    it("renders the panel's hook in a page's partial on a live re-render", function (): void {
         $hooked = $this->createLiveComponent(HookedPage::class, ['panelId' => 'render-hooks'])->refresh()->render()->crawler();
-        $elsewhere = $this->createLiveComponent(HookedPage::class, ['panelId' => 'panel-routing'])->refresh()->render()->crawler();
 
-        expect($hooked)->toContainElement('p.fixture-panel-hook', 'render-hooks')
-            ->and($elsewhere->filter('p.fixture-panel-hook'))->toHaveCount(0);
+        expect($hooked)->toContainElement('p.fixture-panel-hook', 'render-hooks');
     });
 
-    it("renders the panel's hook in a relation manager's cell on its own live request", function (): void {
+    it("renders the panel's hook in a relation manager's cell on its own live request, and another panel's manager without it", function (): void {
         $garden = new Garden('Kitchen');
         $kale = new Seedling('Kale');
         $kale->garden = $garden;
         $this->seed($garden, $kale);
 
-        $manager = $this->createLiveComponent(HookedSeedlingsRelationManager::class, ['ownerRecord' => (string) $garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'render-hooks'])
+        $mount = fn(string $panelId): Crawler => $this->createLiveComponent(HookedSeedlingsRelationManager::class, ['ownerRecord' => (string) $garden->id, 'pageClass' => EditGarden::class, 'panelId' => $panelId])
             ->refresh()
             ->render()
             ->crawler();
+        $elsewhere = $mount('relations');
 
-        expect($manager)->toContainElement('p.fixture-panel-hook', 'render-hooks');
+        expect($mount('render-hooks'))->toContainElement('p.fixture-panel-hook', 'render-hooks')
+            ->and($elsewhere->filter(TablesSelectors::ROW))->toHaveCount(1)
+            ->and($elsewhere->filter('p.fixture-panel-hook'))->toHaveCount(0);
     });
 
     it("renders the panel's hook inside each action of a batch", function (): void {

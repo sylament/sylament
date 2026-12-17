@@ -175,6 +175,7 @@ The icons of the profile item and of Sign out are resolved when the item is buil
 The profile item has no page to link to until profile editing is ported, so its label is the user's name, which `HasName::getSylamentName()` gives and a user without it takes from `getUserIdentifier()`.
 While the first item below zero has neither a URL nor an action, the profile item draws as the header Filament draws, with its pair of `USER_MENU_PROFILE_BEFORE` and `_AFTER` positions around it; given a URL or an action through the `profile` key, it draws as an entry of the first list with the pair around that.
 The header reads `hasAction()`, which [the actions package ports](../actions/has-action.md) for it.
+The header draws in gray whatever the item's `color()`, where Filament's `dropdown.header` takes the item's color, because support's `DropdownHeader` has no color yet ([dropdown.md](../support/dropdown.md#the-dropdown-header-has-no-color-until-a-caller-asks-for-one)), and this header is the caller that row waits for.
 Pinned by a profile item the `profile` key gives an action, which draws as an entry mounting it on the live topbar, with no header.
 
 ### A menu action runs on the live host that drew it, and only for a signed-in user

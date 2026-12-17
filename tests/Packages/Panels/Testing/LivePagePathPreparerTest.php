@@ -115,3 +115,14 @@ it('posts a component no page holds under its panel’s home when no page reques
     expect($searchPath)->toBe('/search/_live/SylamentPanels:GlobalSearch')
         ->and($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
 });
+
+it('posts the global search under its panel’s home inside a page request', function (): void {
+    $request = Request::create('/search/articles');
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent(GlobalSearch::class, client: $client)->refresh();
+
+    expect($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
+});

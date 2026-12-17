@@ -8,6 +8,7 @@ use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\SylamentPanelsBundle;
+use Sylament\Panels\Twig\Components\GlobalSearch;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\UX\TwigComponent\ComponentAttributes;
@@ -21,8 +22,8 @@ use Symfony\UX\TwigComponent\MountedComponent;
  * attributes, which UX signs into the props the browser sends back, and the first live request's controller event
  * makes that panel current and boots it, once UX has checked the signature.
  *
- * A component on the live route is stamped the same way with the path of the page it mounts in, which
- * `LivePagePathGuard` compares a live request's path with.
+ * A component on the live route is stamped the same way with the path of the page it mounts in, the global search with
+ * its panel's home path, which `LivePagePathGuard` compares a live request's path with.
  *
  * @internal
  */
@@ -40,6 +41,7 @@ class RestoreLiveComponentPanelListener
     public function __construct(
         private readonly CurrentPanel $currentPanel,
         private readonly RequestStack $requests,
+        private readonly LivePagePathListener $pagePaths,
     ) {}
 
     public function stamp(PostMountEvent $event): void
@@ -54,8 +56,11 @@ class RestoreLiveComponentPanelListener
         $stamped = $data;
 
         if ($metadata->get('route') === SylamentPanelsBundle::LIVE_ROUTE && ! array_key_exists(self::PAGE_ATTRIBUTE, $data)) {
-            $pagePath = $this->requests->getCurrentRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE)
-                ?? $this->requests->getMainRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE);
+            $component = $event->getComponent();
+            $pagePath = $component instanceof GlobalSearch
+                ? $this->pagePaths->readHomePagePath($component->getPanel())[0] ?? null
+                : $this->requests->getCurrentRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE)
+                    ?? $this->requests->getMainRequest()?->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE);
 
             if (is_string($pagePath)) {
                 $stamped[self::PAGE_ATTRIBUTE] = $pagePath;

@@ -56,6 +56,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
+use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
@@ -192,6 +193,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER])
             ->set('sylament_panels.restore_live_component_panel_listener', RestoreLiveComponentPanelListener::class)
                 ->autowire()
+                ->args(['$pagePaths' => service('sylament_panels.live_page_path_listener')])
                 ->tag('kernel.event_listener', ['event' => PostMountEvent::class, 'method' => 'stamp'])
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'hide', 'priority' => -10])
                 ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])
@@ -200,6 +202,9 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
                 ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 31])
                 ->tag('kernel.event_listener', ['event' => KernelEvents::FINISH_REQUEST, 'method' => 'onKernelFinishRequest'])
+                ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'onPreRender', 'priority' => 10])
+                ->tag('kernel.event_listener', ['event' => PostRenderEvent::class, 'method' => 'onPostRender'])
+                ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])
             ->set('sylament_panels.live_page_path_guard', LivePagePathGuard::class)
                 ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 4])
             ->set('sylament_panels.live_page_path_preparer', LivePagePathPreparer::class)

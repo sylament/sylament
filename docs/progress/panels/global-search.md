@@ -64,7 +64,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | `globalSearchPosition` | `HasGlobalSearch::globalSearch()`'s `$position` | todo | — | [detail](#the-search-sits-in-the-topbar-or-without-one-in-the-sidebar-and-takes-no-position) |
 | `globalSearchFieldKeyBindingSuffix()` | `Panel\Concerns\HasGlobalSearch::globalSearchFieldKeyBindingSuffix()` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
 | `globalSearchResourceOptIn()` | `Panel\Concerns\HasGlobalSearch::globalSearchResourceOptIn()` | skipped | — | [diverges](#the-panels-position-platform-suffix-and-opt-in-arms-are-not-ported) |
-| [`GlobalSearch` component](../../../packages/panels/src/Twig/Components/GlobalSearch.php) | [`Livewire/GlobalSearch.php`](../../../vendor/filament/filament/src/Livewire/GlobalSearch.php) | done | — | [semantics](#the-component-restores-its-panel-onto-a-live-request) · [semantics](#the-field-posts-under-the-page-it-is-drawn-on) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) · [diverges](#the-searched-term-is-trimmed) |
+| [`GlobalSearch` component](../../../packages/panels/src/Twig/Components/GlobalSearch.php) | [`Livewire/GlobalSearch.php`](../../../vendor/filament/filament/src/Livewire/GlobalSearch.php) | done | — | [semantics](#the-component-restores-its-panel-onto-a-live-request) · [semantics](#the-field-posts-under-its-panels-home-path) · [diverges](#nothing-dispatches-an-open-event-the-response-to-a-keystroke-reopens-the-panel) · [diverges](#the-searched-term-is-trimmed) |
 | [Search template](../../../packages/panels/templates/components/GlobalSearch/index.html.twig) | [`livewire/global-search.blade.php`](../../../vendor/filament/filament/resources/views/livewire/global-search.blade.php) | done | — | [semantics](#the-stimulus-controller-rides-the-inner-element-not-the-live-root) |
 | [Topbar mount](../../../packages/panels/templates/components/Topbar/index.html.twig) | [`livewire/topbar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/topbar.blade.php)'s `fi-topbar-end` | done | — | [semantics](#the-topbar-mount-is-a-threaded-flag-rather-than-a-facade-call) · [semantics](#the-field-is-a-live-child-of-the-live-topbar-or-sidebar) |
 | [Sidebar mount](../../../packages/panels/templates/components/Sidebar/index.html.twig) on a panel without a topbar | [`livewire/sidebar.blade.php`](../../../vendor/filament/filament/resources/views/livewire/sidebar.blade.php)'s `fi-sidebar-header-controls` | done | — | [layout-templates.md](layout-templates.md#without-a-topbar-the-sidebar-carries-the-logo-global-search-and-the-user-menu) |
@@ -154,14 +154,18 @@ That is the honest failure for a misconfigured resource, and it is the one to lo
 
 ### The component restores its panel onto a live request
 
-The topbar field is a live component of its own, so it re-renders on a request carrying no panel route default — `_sylament_panel` is a default of the *page* routes, and a live request goes to [the live route](#the-field-posts-under-the-page-it-is-drawn-on) instead.
+The topbar field is a live component of its own, so it re-renders on a request carrying no panel route default — `_sylament_panel` is a default of the *page* routes, and a live request goes to [the live route](#the-field-posts-under-its-panels-home-path) instead.
 `mount()` therefore reads the panel once (`CurrentPanel::get() ?? PanelRegistry::getDefault()`) into the `panelId` prop, whose hydration writes that id back onto the request and boots the panel on every subsequent round trip ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)).
 Without it the provider would silently search the **default** panel's resources and every `Resource::getUrl()` underneath would generate against it — right on a single-panel application, wrong the moment there are two.
 
-### The field posts under the page it is drawn on
+### The field posts under its panel's home path
 
-The component names `SylamentPanelsBundle::LIVE_ROUTE` in its `#[AsLiveComponent]`, so it is stamped with the path of the page that drew it, and every search posts under that path, where the page's `access_control` rules hold for it ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)).
-It posts only from a panel page, so `Layout` draws it in the static topbar or sidebar only when the request carries a page path (`LivePagePathListener::PAGE_PATH_ATTRIBUTE`): a static shell drawn by a request no panel page serves, such as an application's own route rendering `Layout` with a registered panel, has no search field, since there is no page path to post under, and the field rendered by hand there throws `MissingMandatoryParametersException` for the route's prefix.
+The component names `SylamentPanelsBundle::LIVE_ROUTE` in its `#[AsLiveComponent]`, like every live component Sylament draws on a page ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), but it is stamped with its panel's home path rather than the path of the page that drew it, and every search posts to `<home path>/_live/SylamentPanels:GlobalSearch`, wherever the field is drawn.
+The home path is the path of the panel's `home` route as a request for it arrives, decoded and without a trailing slash, the way a page's stamp is written, so it carries any prefix the application imports the panel routes with (`/en/admin`).
+[`RestoreLiveComponentPanelListener`](../../../packages/panels/src/EventListener/RestoreLiveComponentPanelListener.php) writes that stamp as the field mounts, and [`LivePagePathListener`](../../../packages/panels/src/EventListener/LivePagePathListener.php) puts the home's prefix on the router context while the field renders and puts the page's back after it, so the URL UX writes on its root names the home path and the guard admits a search only there.
+A search answers what no page load draws, the titles and links of records across every resource the panel registers, so it falls under the panel-wide rule (`^/admin`) and no page's: a guest on a public page of a gated panel is refused the search that page draws, a page rule narrower than the panel's does not reach it, and a panel no rule gates keeps it for everyone.
+Which results a signed-in user may see within the panel is [the searchability check's](#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates), which carries no authorization gate.
+`Layout` draws the field in the static topbar or sidebar only when the request carries a page path (`LivePagePathListener::PAGE_PATH_ATTRIBUTE`), because the field takes its panel from the request it mounts in, the current panel else the default one, which a request no panel page serves does not name: a static shell such a request draws, an application's own route rendering `Layout` with a registered panel, has no search field.
 
 ### The status region is written by the controller alone
 
@@ -181,7 +185,7 @@ The search controller still sits on the inner `.sy-pa-global-search` element, be
 
 Filament's topbar blade asks the `filament()` facade (`isGlobalSearchEnabled()`) mid-template.
 There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout`, or the live topbar and sidebar, which read their panel on every render — and threaded down as `hasGlobalSearch` into `Topbar`, or into `Sidebar` on a panel without a topbar, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
-`Layout` threads it as `true` only into a request carrying a page path, since the field [posts under the page that drew it](#the-field-posts-under-the-page-it-is-drawn-on).
+`Layout` threads it as `true` only into a request carrying a page path, since the field [takes its panel from the request](#the-field-posts-under-its-panels-home-path).
 The position inside `.sy-pa-topbar-end` is Filament's: the search opens the group, ahead of the end slot and the user menu.
 
 ### The field is a live child of the live topbar or sidebar
@@ -341,7 +345,7 @@ Its other two sentences, Down from the field to browse and Escape to close, are 
 
 Filament wraps its whole `fi-topbar-end` in `x-persist="topbar.end.panel-{id}"`, so a Livewire SPA navigation re-uses the existing topbar DOM instead of re-rendering it and a half-typed query survives the page change.
 A Turbo Drive visit replaces `<body>`, so the global search would come back empty; in a [`spa()`](spa-mode.md) panel the field's live root carries `data-turbo-permanent` and the explicit id `sy-pa-global-search`, in the topbar and in the sidebar placement alike, and Turbo keeps that node, its query and its results across the visit.
-The kept node keeps the live URL and the stamp of the page it was first drawn on, so a search after a visit [posts under that page's path](#the-field-posts-under-the-page-it-is-drawn-on) and its rules, not the current page's.
+The kept node keeps the live URL and the stamp it was first drawn with, and both name its panel's home path, never the page that drew it, so a search after a visit [posts where the field drawn by the current page would](#the-field-posts-under-its-panels-home-path).
 The id is explicit because a permanent element is matched by id across the swap and a live root's generated id is derived from the template and line that render it, so it would change with the placement or an upgrade.
 The user menu and the other topbar-end content stay re-rendered with each page: only the field is persisted, where Filament persists the whole band, and nothing else in it holds state a visit would lose.
 Result links from the earlier page stay in the results panel after a visit, which is hidden while the field has no focus.

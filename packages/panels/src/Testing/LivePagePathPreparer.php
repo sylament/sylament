@@ -18,9 +18,9 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
+use Sylament\Panels\Twig\Components\GlobalSearch;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -31,9 +31,9 @@ use Symfony\UX\TwigComponent\ComponentFactory;
  * Stamps a component on the live route with the path of the page it belongs to, and puts that page's live prefix on
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
  * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
- * alike, the page request on the stack for any other component, else the home of the component's panel. It refuses
- * to guess between several panels that route a page, and leaves a mount whose data cannot fill its page's route to the
- * component's own checks.
+ * alike, the home of its panel for the global search, the page request on the stack for any other component, else the
+ * home of the component's panel. It refuses to guess between several panels that route a page, and leaves a mount
+ * whose data cannot fill its page's route to the component's own checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -68,6 +68,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
                 is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
                     ? $this->generatePagePath($class, $pageClass, $panel, is_scalar($ownerRecord) ? ['record' => $ownerRecord] : [])
                     : null,
+                is_a($class, GlobalSearch::class, true) => null,
                 default => $this->readServedPath(),
             };
         } catch (MissingMandatoryParametersException|InvalidParameterException) {
@@ -75,7 +76,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
             return $data;
         }
 
-        $page = ($path === null ? null : $this->pagePaths->readPagePath($path)) ?? $this->readHomePagePath($panel);
+        $page = ($path === null ? null : $this->pagePaths->readPagePath($path)) ?? ($panel instanceof Panel ? $this->pagePaths->readHomePagePath($panel) : null);
 
         if ($page === null) {
             return $data;
@@ -101,27 +102,6 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         }
 
         return $request->getPathInfo();
-    }
-
-    /**
-     * Where a component no page holds posts, the shell or the search mounted with no page request on the stack: its
-     * panel's home, under the panel-wide rule and no page's.
-     *
-     * @return array{string, string}|null the home's path and its live prefix
-     */
-    private function readHomePagePath(?Panel $panel): ?array
-    {
-        if (! $panel instanceof Panel) {
-            return null;
-        }
-
-        try {
-            $path = $this->generatePath($panel->generateRouteName('home'), []);
-        } catch (RoutingException) {
-            return null;
-        }
-
-        return $this->pagePaths->readPagePath($path);
     }
 
     /**

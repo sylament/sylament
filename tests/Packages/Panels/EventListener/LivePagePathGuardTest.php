@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
@@ -258,7 +259,7 @@ it('serves a guest the live sidebar and topbar of a public page under its public
     'the topbar' => [Selectors::LIVE_TOPBAR, 'SylamentPanels:LiveTopbar'],
 ]);
 
-it('puts the live sidebar, topbar and global search under the page they were drawn on', function (string $selector, string $name) use ($read, $post, $admin): void {
+it('puts the live sidebar and topbar under the page they were drawn on', function (string $selector, string $name) use ($read, $post, $admin): void {
     $client = $this::getContainer()->get('test.client');
     $client->loginUser($admin());
     $root = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), $selector);
@@ -269,5 +270,72 @@ it('puts the live sidebar, topbar and global search under the page they were dra
 })->with([
     'the sidebar' => [Selectors::LIVE_SIDEBAR, 'SylamentPanels:LiveSidebar'],
     'the topbar' => [Selectors::LIVE_TOPBAR, 'SylamentPanels:LiveTopbar'],
-    'the global search' => [Selectors::GLOBAL_SEARCH, 'SylamentPanels:GlobalSearch'],
 ]);
+
+describe('the global search', function () use ($read, $admin): void {
+    /**
+     * Posts a search for the term with the props to the URL, as the field's keystroke does, and answers the status.
+     *
+     * @param array<string, mixed> $props
+     */
+    $search = static function (KernelBrowser $client, string $url, array $props, string $term): int {
+        $client->request('POST', $url, ['data' => json_encode(['props' => $props, 'updated' => ['search' => $term]], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return $client->getResponse()->getStatusCode();
+    };
+
+    it('posts under its panel’s home path, so a guest on a public page of a gated panel meets the panel-wide rule', function () use ($read, $search): void {
+        $this->seed(new Garden('Kitchen'));
+        $guest = $this::getContainer()->get('test.client');
+        $field = $read->call($this, $this->visit('/gated-desk/open-page', $guest), Selectors::GLOBAL_SEARCH);
+
+        expect($field['url'])->toBe('/gated-desk/_live/SylamentPanels:GlobalSearch')
+            ->and($field['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk')
+            ->and($search($guest, $field['url'], $field['props'], 'Kitchen'))->toBe(401)
+            ->and($search($guest, '/gated-desk/open-page/_live/SylamentPanels:GlobalSearch', $field['props'], 'Kitchen'))->toBe(404)
+            ->and($guest->getResponse()->getContent())->not->toContain('Kitchen');
+    });
+
+    it('runs the admitted user’s search under its panel’s home path', function () use ($read, $search, $admin): void {
+        $this->seed(new Garden('Kitchen'));
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($admin());
+        $field = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH);
+
+        expect($field['url'])->toBe('/gated-desk/_live/SylamentPanels:GlobalSearch')
+            ->and($search($client, $field['url'], $field['props'], 'Kitchen'))->toBe(200)
+            ->and($client->getCrawler())->toContainElement(Selectors::GLOBAL_SEARCH_RESULT_HEADING, 'Kitchen');
+    });
+
+    it('serves a guest the search of a panel no rule gates', function () use ($read, $search): void {
+        $this->seed(new Article('Moon landing'));
+        $guest = $this::getContainer()->get('test.client');
+        $field = $read->call($this, $this->visit('/search/articles', $guest), Selectors::GLOBAL_SEARCH);
+
+        expect($field['url'])->toBe('/search/_live/SylamentPanels:GlobalSearch')
+            ->and($search($guest, $field['url'], $field['props'], 'Moon'))->toBe(200)
+            ->and($guest->getCrawler())->toContainElement(Selectors::GLOBAL_SEARCH_RESULT_HEADING, 'Moon landing');
+    });
+
+    it('posts under its panel’s home path under the prefix the panel routes are imported with', function () use ($read, $search): void {
+        $this::bootKernel(['environment' => 'prefixed_panel_routes']);
+        $client = $this::getContainer()->get('test.client');
+        $field = $read->call($this, $this->visit('/en/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH);
+
+        expect($field['url'])->toBe('/en/gated-desk/_live/SylamentPanels:GlobalSearch')
+            ->and($field['props']['@attributes']['data-sy-page'] ?? null)->toBe('/en/gated-desk')
+            ->and($search($client, $field['url'], $field['props'], 'Kitchen'))->toBe(200);
+    });
+
+    it('keeps the permanent field of a spa() panel on one URL and stamp across the pages that draw it', function () use ($read, $search): void {
+        $client = $this::getContainer()->get('test.client');
+        $fields = array_map(fn(string $page): array => $read->call($this, $this->visit($page, $client), Selectors::GLOBAL_SEARCH), ['/spa/articles', '/spa/notes-page']);
+
+        expect(array_map(static fn(array $field): array => [$field['url'], $field['props']['@attributes']['data-sy-page'] ?? null], $fields))
+            ->toBe([['/spa/_live/SylamentPanels:GlobalSearch', '/spa'], ['/spa/_live/SylamentPanels:GlobalSearch', '/spa']])
+            ->and($search($client, $fields[0]['url'], $fields[0]['props'], 'Moon'))->toBe(200);
+    });
+});

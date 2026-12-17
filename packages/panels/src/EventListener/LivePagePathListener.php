@@ -4,20 +4,25 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\EventListener;
 
+use Sylament\Panels\Panel;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
+use Sylament\Panels\Twig\Components\GlobalSearch;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\UX\TwigComponent\Event\PostRenderEvent;
+use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 
 /**
  * Puts the live prefix of the page a request renders on the router context, as `LocaleListener` puts `_locale` there,
  * so every URL generated for a component on the live route is that page's path followed by the segment, under any
  * prefix the application imports the panel routes with; and records that page's path on the request, which the stamp
- * signs into the component's props and the guard compares a live request's props with.
+ * signs into the component's props and the guard compares a live request's props with. The global search posts under
+ * its panel's home instead, whatever page draws it, so the listener puts the home's prefix there while it renders.
  *
  * @internal
  */
@@ -28,6 +33,11 @@ class LivePagePathListener
      * trailing slash, and `/` for the site root.
      */
     public const string PAGE_PATH_ATTRIBUTE = '_sylament_page_path';
+
+    /**
+     * @var list<string|null> the prefix each global search being rendered put aside, innermost last
+     */
+    private array $putAsidePrefixes = [];
 
     public function __construct(
         private readonly RouterInterface $router,
@@ -40,6 +50,7 @@ class LivePagePathListener
 
         if ($event->isMainRequest()) {
             $this->setPrefix(null);
+            $this->putAsidePrefixes = [];
         }
 
         $route = $request->attributes->get('_canonical_route') ?? $request->attributes->get('_route');
@@ -58,6 +69,33 @@ class LivePagePathListener
         $request->attributes->set(self::PAGE_PATH_ATTRIBUTE, $pagePath);
         $request->attributes->set(PanelRouteLoader::LIVE_PREFIX, $prefix);
         $this->setPrefix($prefix);
+    }
+
+    /**
+     * Runs before UX writes the root element's live URL, so the search posts under its panel's home path, where its
+     * stamp points.
+     */
+    public function onPreRender(PreRenderEvent $event): void
+    {
+        $component = $event->getComponent();
+
+        if (! $component instanceof GlobalSearch) {
+            return;
+        }
+
+        $prefix = $this->router->getContext()->getParameter(PanelRouteLoader::LIVE_PREFIX);
+        $this->putAsidePrefixes[] = is_string($prefix) ? $prefix : null;
+
+        $this->setPrefix($this->readHomePagePath($component->getPanel())[1] ?? null);
+    }
+
+    public function onPostRender(PostRenderEvent $event): void
+    {
+        if (! $event->getMountedComponent()->getComponent() instanceof GlobalSearch || $this->putAsidePrefixes === []) {
+            return;
+        }
+
+        $this->setPrefix(array_pop($this->putAsidePrefixes));
     }
 
     public function onKernelFinishRequest(FinishRequestEvent $event): void
@@ -118,6 +156,27 @@ class LivePagePathListener
         $prefix = $this->matchLivePrefix($path . '/' . PanelRouteLoader::LIVE_SEGMENT . '/_');
 
         return $prefix === null ? null : [$this->normalizePagePath(rawurldecode($path)), $prefix];
+    }
+
+    /**
+     * The home of the panel, where what serves the whole panel rather than one of its pages posts: the path of its
+     * `home` route as a request for it arrives, below the base URL and on whatever host the route names.
+     *
+     * @return array{string, string}|null the home's path and its live prefix, or null where the panel has no home
+     *     route or no panel's live route admits a live request under it
+     */
+    public function readHomePagePath(Panel $panel): ?array
+    {
+        try {
+            $url = $this->router->generate($panel->generateRouteName('home'));
+        } catch (RoutingException) {
+            return null;
+        }
+
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $baseUrl = $this->router->getContext()->getBaseUrl();
+
+        return $this->readPagePath(str_starts_with($path, $baseUrl) ? mb_substr($path, mb_strlen($baseUrl)) : $path);
     }
 
     /**

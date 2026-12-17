@@ -75,7 +75,7 @@ it('renders the static shell for a panel built by hand, though the request carri
         ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', '/handmade'], ['Handmade', '/handmade']]);
 });
 
-it('draws the static shell of a panel with global search on a route no panel page serves, without the search it could not post from', function (string $panelId, string $region): void {
+it('draws the static shell of a panel with global search on a route no panel page serves, without the search, whose panel such a request does not name', function (string $panelId, string $region): void {
     $request = Request::create(TablePageController::url('Tables:AlignedColumnsTable'));
     $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
     $this::getContainer()->get('request_stack')->push($request);

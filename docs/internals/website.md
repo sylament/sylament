@@ -612,6 +612,8 @@ The compile proves that every page parses and every example renders, but not tha
 That needs a browser, and a CI job would need a browser dependency the project does not take for it.
 So the browser pass is a manual step in the rule, run by whoever adds or changes a page, on the local stack: `wrangler dev` runs the Worker, the assets and the container on Docker.
 workerd has no jurisdictions, so `LOCAL_DEV` in the gitignored `.dev.vars` makes the Worker skip the `eu` pin there, and only there.
+Under `wrangler dev`, a request sent within about a second of a 204 from the container can answer 500 with "Container port connection closed unexpectedly", which is what a browser meets when it follows a live action's redirect (a create or a save answers 204 and names its target) at once, while the same request a moment later answers 200.
+The race is in wrangler's local container proxy (`cloudflare/proxy-everything`), not in the site: the container writes a bodiless 204 and keeps its connection open, and the public site answers the same create and redirect with 200.
 
 ## Why the site has its own lockfile
 

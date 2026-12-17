@@ -208,6 +208,7 @@ That user meets a 403 when a menu item runs an action.
 A Live Component of your own keeps UX's route, `/_components/<component>/<action>`, where only a rule on `^/_components` covers it.
 Mark a component that you use inside panel pages with `route: SylamentPanelsBundle::LIVE_ROUTE`.
 It then posts under its page's path and falls under its page's rule, as the panel's own components do.
+The example marks a note component for the panel's live route.
 
 <Example name="getting-started/installation/panel-live-component" no-preview />
 
@@ -309,6 +310,7 @@ A strict Content Security Policy must allow the host in `img-src`.
 A user class avoids the request by implementing two contracts of the panels package.
 `HasName::getSylamentName()` returns the name, a string or a `Twig\Markup`, and `HasAvatar::getSylamentAvatarUrl()` returns the avatar's URL, or `null` for the default.
 The panel's `defaultAvatarProvider()` names an avatar provider of your own for the users without one.
+The example is a user class that names itself and gives its avatar from a path.
 
 <Example name="getting-started/installation/staff-user" no-preview />
 

@@ -129,6 +129,8 @@ A trait whose code another file explains is documented there: [`HasComponents`](
 | [`CurrentPanel::boot()`](../../../packages/panels/src/CurrentPanel.php) | `FilamentManager::bootCurrentPanel()` | done | — | [semantics](#the-current-panel-boots-once-per-request-before-the-page-is-built) |
 | `getCurrentOrDefaultPanel()` | `FilamentManager::getCurrentOrDefaultPanel()` | skipped | — | [diverges](#the-current-panel-is-derived-from-the-request-not-stored-on-a-manager) |
 | [`sy_current_panel()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php) | `filament()` in Filament's Blade views | done | — | [diverges](#a-template-reads-its-panel-through-sy_current_panel-not-a-global-helper) |
+| [`sy_current_user()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php), [`sy_user_name()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php), [`sy_user_avatar_url()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php) | `filament()->auth()->user()`, `filament()->getUserName()` and `filament()->getUserAvatarUrl()` in Filament's Blade views | done | — | [authentication.md](authentication.md#surface) |
+| [`sy_logout_form()`](../../../packages/panels/src/Twig/Extension/PanelExtension.php) | `filament()->getLogoutUrl()` in the user menu's Blade view | done | — | [authentication.md](authentication.md#the-logout-url-answers-null-for-a-panel-without-a-login) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Surface — SylamentPanelsBundle

@@ -11,6 +11,7 @@ ports:
   - vendor/filament/filament/src/Http/Middleware/AuthenticateSession.php
   - vendor/filament/filament/src/Http/Middleware/Concerns/CanDiscardForeignReferer.php
   - vendor/filament/filament/src/Models/Contracts/FilamentUser.php
+  - vendor/filament/filament/src/Auth/Http/Controllers/LogoutController.php
   - vendor/filament/filament/src/Auth/Http/Responses/LoginResponse.php
   - vendor/filament/filament/src/Auth/Http/Responses/LogoutResponse.php
   - vendor/filament/filament/src/Auth/Http/Responses/Contracts/LoginResponse.php
@@ -56,6 +57,7 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | `authGuard()`, `auth()`, `getAuthGuard()`, `authPasswordBroker()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | skipped | — | [diverges](#a-firewall-replaces-the-guard-and-the-panel-gate) |
 | `authMiddleware()`, `getAuthMiddleware()` and the `Authenticate` and `AuthenticateSession` middleware, with `CanDiscardForeignReferer` | [`HasMiddleware`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php), [`Authenticate`](../../../vendor/filament/filament/src/Http/Middleware/Authenticate.php), [`AuthenticateSession`](../../../vendor/filament/filament/src/Http/Middleware/AuthenticateSession.php), [`CanDiscardForeignReferer`](../../../vendor/filament/filament/src/Http/Middleware/Concerns/CanDiscardForeignReferer.php) | skipped | — | [diverges](#a-firewall-authenticates-keeps-the-session-and-saves-the-target-path) |
 | [`FilamentUser`](../../../vendor/filament/filament/src/Models/Contracts/FilamentUser.php) and `canAccessPanel()` | the same | skipped | — | [diverges](#who-may-enter-a-panel-is-an-access_control-rule-not-a-method-on-the-user) |
+| [`LogoutController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/LogoutController.php) | the same | skipped | — | [diverges](#a-firewall-authenticates-keeps-the-session-and-saves-the-target-path) |
 | `LoginResponse` and `LogoutResponse`, their contracts and the response binding | [`Auth/Http/Responses/`](../../../vendor/filament/filament/src/Auth/Http/Responses) | skipped | — | [diverges](#where-a-sign-in-or-a-sign-out-lands-is-the-firewalls-configuration) |
 | `make:filament-user` | [`MakeUserCommand`](../../../vendor/filament/filament/src/Commands/MakeUserCommand.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
 | `AccountWidget` and its view | [`AccountWidget`](../../../vendor/filament/filament/src/Widgets/AccountWidget.php), [`account-widget.blade.php`](../../../vendor/filament/filament/resources/views/widgets/account-widget.blade.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
@@ -126,6 +128,7 @@ Filament reads the user through the `auth()` facade.
 Filament's `Authenticate` middleware redirects a guest to the login page and `AuthenticateSession` signs a user out when the password hash changes; `CanDiscardForeignReferer` keeps a foreign referer from becoming the post-login target.
 SecurityBundle does each: the entry point of the firewall sends a guest to the login route, the session carries the token and refreshes it against the user provider (a user class serializes its password hash's checksum to end other sessions when it changes), and `TargetPathTrait` saves a path of the application's own firewall only.
 A panel therefore has no `authMiddleware()` or `getAuthMiddleware()`: its `access_control` rules are the gate, and they hold for its live requests too.
+Filament's `LogoutController` is not ported either: the firewall's logout listener answers the `POST` to the `auth.logout` route, which has no controller.
 
 ### Who may enter a panel is an access_control rule, not a method on the user
 

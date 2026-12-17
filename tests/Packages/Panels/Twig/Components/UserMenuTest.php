@@ -30,6 +30,15 @@ beforeEach(function (): void {
 
         return $client->request('GET', $uri);
     };
+
+    $this->replay = function (KernelBrowser $client, string $url, array $props, string $action, array $args = []): Crawler {
+        $client->request('POST', $url . '/' . $action, ['data' => json_encode(['props' => $props, 'args' => $args], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return new Crawler((string) $client->getResponse()->getContent(), 'http://localhost' . $url);
+    };
 });
 
 it('opens a dropdown at the bottom end from a user icon button, holding the theme switcher', function (): void {
@@ -213,12 +222,8 @@ it("runs an item's action on a live request of the topbar that drew it, for the 
     ($this->signedIn)('/plain-desk', 'main', new User('ada'));
     $topbar = $this->client->getCrawler()->filter(Selectors::LIVE_TOPBAR);
     $url = (string) $topbar->attr('data-live-url-value');
-    $props = $this::liveProps($topbar);
-    $mount = function (KernelBrowser $client, string $name) use ($url, $props): array {
-        $client->request('POST', $url . '/mountAction', ['data' => json_encode(['props' => $props, 'args' => ['name' => $name]], JSON_THROW_ON_ERROR)], server: [
-            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
-            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
-        ]);
+    $mount = function (KernelBrowser $client, string $name) use ($url, $topbar): array {
+        ($this->replay)($client, $url, $this::liveProps($topbar), 'mountAction', ['name' => $name]);
 
         return $this::getContainer()->get(HookLog::class)->hooks;
     };
@@ -227,6 +232,34 @@ it("runs an item's action on a live request of the topbar that drew it, for the 
         ->and($mount($this->client, 'ping'))->toBe(['ping'])
         ->and($mount($this->client, 'secret'))->toBe([])
         ->and($mount($this::getContainer()->get('test.client'), 'ping'))->toBe([]);
+});
+
+it("opens an item's confirmation in the live topbar's own modals and runs the item once it is confirmed", function (): void {
+    ($this->signedIn)('/plain-desk', 'main', new User('ada'));
+    $topbar = $this->client->getCrawler()->filter(Selectors::LIVE_TOPBAR);
+    $url = (string) $topbar->attr('data-live-url-value');
+
+    $opened = ($this->replay)($this->client, $url, $this::liveProps($topbar), 'mountAction', ['name' => 'wipe']);
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($opened->filter('[id$="-w-wipe"]'))->toHaveCount(1)
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+
+    ($this->replay)($this->client, $url, $this::liveProps($opened), 'callMountedAction');
+
+    expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['wipe']);
+});
+
+it("mounts the host's own copy of an action the panel holds, so a request's arguments never reach the next on the same kernel", function (): void {
+    ($this->signedIn)('/plain-desk', 'main', new User('ada'));
+    $topbar = $this->client->getCrawler()->filter(Selectors::LIVE_TOPBAR);
+    $url = (string) $topbar->attr('data-live-url-value');
+    $this->client->disableReboot();
+
+    ($this->replay)($this->client, $url, $this::liveProps($topbar), 'mountAction', ['name' => 'ping', 'arguments' => ['note' => 'first']]);
+    ($this->replay)($this->client, $url, $this::liveProps($topbar), 'mountAction', ['name' => 'ping']);
+
+    expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['ping {"note":"first"}', 'ping']);
 });
 
 it('renders the profile hooks around the header', function (): void {

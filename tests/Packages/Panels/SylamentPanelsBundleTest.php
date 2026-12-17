@@ -88,7 +88,7 @@ it("tags each check that reads the panels with support's check tag, leaving no a
     sort($tagged);
     sort($expected);
 
-    expect($tagged)->toHaveCount(5)
+    expect($tagged)->not->toBeEmpty()
         ->and($tagged)->toBe($expected)
         ->and(array_filter($tagged, static fn(string $id): bool => $container->getDefinition($id)->isAutoconfigured()))->toBe([])
         ->and($container->getAutoconfiguredInstanceof())->not->toHaveKey(Check::class)

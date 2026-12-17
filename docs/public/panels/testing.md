@@ -14,7 +14,8 @@ Its live URL holds the page's path, which only the trait of Sylament puts on the
 Every request the tester sends goes to the live route under the path of the page it drives, `/admin/posts/_live/…` for the page at `/admin/posts`.
 The search and the user menu of a panel post under its home path instead.
 The `access_control` rules that [Installation](../getting-started/installation.md#restricting-access-to-the-panel) explains therefore apply to a test as they do to a browser.
-A test of a gated panel signs in with `actingAs()`, as the actions package's [Testing](../actions/testing.md#passing-a-client-with-a-signed-in-user) page explains, and an anonymous call fails with Symfony's `AccessDeniedException`.
+A test of a gated panel signs in with `actingAs()`, as the actions package's [Testing](../actions/testing.md#passing-a-client-with-a-signed-in-user) page explains, and an anonymous call on a panel behind `form_login` is redirected to the login page.
+A call fails with Symfony's `AccessDeniedException` for a signed-in user the rule refuses, and for a firewall with no entry point.
 
 The examples mount the pages of the `PostResource` of [Resources](resources.md), which the default panel serves.
 The first example tests the `ListPosts` page of [List records](list-records.md).
@@ -57,7 +58,7 @@ The page's notification has the title `Created`, which `assertNotified()` takes,
 `PostResource` requires a title, a status, a publication date, the views and a position, and its featured toggle holds `false` until set.
 `assertHasNoFormErrors()` asserts that no field shows an error, as the forms package's [Testing](../forms/testing.md#asserting-validation-errors) page explains.
 With the title alone, it fails with a message that begins `Component has errors: "data.status" => ["This value should not be blank."]`.
-The `create` call itself throws no `ValidationException`: the page answers as a browser sees it, with the status 422, as the actions package's [Testing](../actions/testing.md#reading-the-component-and-its-response) page explains.
+A failed validation answers the `create` call as a browser sees it, with the status 422, and leaves the errors for `assertHasFormErrors()`, as the actions package's [Testing](../actions/testing.md#reading-the-component-and-its-response) page explains.
 
 The example tests the `CreatePost` page of [Create record](create-record.md).
 It fills the form's six fields and calls `create`.

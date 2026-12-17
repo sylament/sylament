@@ -199,7 +199,7 @@ A page that panel does not route, or a manager's owner page, is placed in the on
 Mount data that cannot fill the page's route (a key that fails its requirement, a missing placeholder, the owner key of a nested owner page naming no record) is left as it is, so the component's own mount refuses it, and one that mounts anyway fails to generate its live URL.
 An owner record that the nested owner page's parent keys cannot be read off, its parent unset or reached through a many-to-many association, makes the preparer throw a `LogicException` naming that page instead, since the manager mounts on such a record and its live requests would have no path.
 What no page holds posts under its panel's home, where the panel-wide rule holds and no page's does: a page no panel routes, a manager whose `pageClass` is no resource page, and any other component mounted with no page request on the stack, or with one pushed with `_sylament_panel` alone.
-So a page the tester drives with `actingAs()` runs under the `access_control` rules of its own path wherever its mount data leaves its panel, and an anonymous call rethrows the firewall's `AccessDeniedException`.
+So a page the tester drives with `actingAs()` runs under the `access_control` rules of its own path wherever its mount data leaves its panel, and an anonymous call rethrows the firewall's `AccessDeniedException` where the firewall has no entry point (no test pins an anonymous call under a `form_login` firewall, where the entry point answers with a redirect to the login page).
 A component on UX's own route is left as it is.
 
 ### The controller reads the document values off the un-mounted page

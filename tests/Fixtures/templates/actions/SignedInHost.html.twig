@@ -1,3 +1,4 @@
 <div {{ attributes }}>
     <p>{{ app.user ? app.user.userIdentifier : 'nobody' }}</p>
+    <p>{{ is_granted('ROLE_ADMIN') ? 'granted' : 'denied' }} ROLE_ADMIN</p>
 </div>

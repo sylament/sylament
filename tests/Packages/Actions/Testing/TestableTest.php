@@ -141,12 +141,13 @@ it('signs the client in as the user it acts as', function (): void {
     expect($tester->actingAs($user, 'admin'))->toBe($tester);
 });
 
-it('keeps the user it acts as signed in on the live requests that follow', function (): void {
+it('keeps the user it acts as signed in, with the roles it was built with, on the live requests that follow', function (): void {
     $tester = $this->createLiveComponent(SignedInHost::class)
-        ->actingAs(new User('ada@example.com'))
+        ->actingAs(new User('ada@example.com', ['ROLE_ADMIN']))
         ->call('ping');
 
-    expect($tester->render()->crawler())->toContainElement('p', 'ada@example.com');
+    expect($tester->render()->crawler())->toContainElement('p', 'ada@example.com')
+        ->and($tester->render()->crawler())->toContainElement('p', 'granted ROLE_ADMIN');
 });
 
 it('reads the events the last response emitted to the page and the browser events it dispatched', function (): void {

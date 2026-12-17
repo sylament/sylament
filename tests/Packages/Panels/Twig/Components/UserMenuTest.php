@@ -110,7 +110,7 @@ it('falls back to the identifier and the default avatar', function (): void {
 
 it('signs out through a post form carrying the firewall token', function (): void {
     $page = ($this->signedIn)('/signin-desk', 'signin_desk');
-    $form = $page->filter('form.sy-pa-user-menu-logout');
+    $form = $page->filter(Selectors::USER_MENU_LOGOUT_FORM);
 
     expect($form)->toHaveCount(1)
         ->and($form->attr('action'))->toBe('/signin-desk/logout')
@@ -145,7 +145,7 @@ it("keeps the user's avatar, name and sign-out when the live topbar and sidebar 
         $render = new Crawler((string) $client->getResponse()->getContent(), 'http://localhost' . $page);
         $live = $render->filter(Selectors::LIVE_USER_MENU);
         $menu = $render->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
-        $form = $menu->filter('form.sy-pa-user-menu-logout');
+        $form = $menu->filter(Selectors::USER_MENU_LOGOUT_FORM);
 
         expect($url)->toStartWith($page . '/_live/')
             ->and($client->getResponse()->getStatusCode())->toBe(200)
@@ -172,7 +172,7 @@ it('draws no sign-out item when the firewall has no logout', function (): void {
     $page = ($this->signedIn)('/plain-desk', 'main', new User('ada'));
 
     expect($page->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
-        ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0)
+        ->and($page->filter(Selectors::USER_MENU_LOGOUT_FORM))->toHaveCount(0)
         ->and($page->filter('.sy-pa-user-menu')->text())->not->toContain('Sign out');
 });
 

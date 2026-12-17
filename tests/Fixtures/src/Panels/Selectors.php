@@ -14,7 +14,7 @@ namespace Sylament\Tests\Fixtures\Panels;
  * its navigation landmark, a navigation group, any, by its label or the label-less one, with
  * its label and disclosure toggle, a navigation item with its label, the list of its child
  * items, the parent of the active item, and the active item; the topbar, the user menu
- * trigger, and the logo with its light and dark renditions; the
+ * trigger and its sign-out form, and the logo with its light and dark renditions; the
  * sub-navigation band beside a page and its active item, the top band's tab strip and the
  * band's narrow-screen menu; the global search's live root, its field and
  * controller, its results panel, a category and its heading, and a result's link and heading;
@@ -139,6 +139,12 @@ final class Selectors
      * The button opening the user menu (`UserMenu`), in the topbar or a simple layout's strip.
      */
     public const string USER_MENU_TRIGGER = 'button[aria-label="Open user menu"]';
+
+    /**
+     * The request firewall's logout form the user menu draws around its Sign out entry (`partials/UserMenu/Logout.html.twig`);
+     * its class is its one hook.
+     */
+    public const string USER_MENU_LOGOUT_FORM = 'form.sy-pa-user-menu-logout';
 
     /**
      * The brand's logo, name or image (`Logo`), in the sidebar header, the topbar or a simple page's header; its class is its one hook.

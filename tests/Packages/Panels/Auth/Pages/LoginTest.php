@@ -79,7 +79,7 @@ it("refuses a signed-in user the panel's rule refuses with a 403", function (): 
 
 it("signs out a user the panel's rule refuses, through a rule above it that admits the logout path to any signed-in user", function (): void {
     ($this->signIn)('bob');
-    $form = $this->client->request('GET', '/signin-desk/secure')->filter('form.sy-pa-user-menu-logout');
+    $form = $this->client->request('GET', '/signin-desk/secure')->filter(Selectors::USER_MENU_LOGOUT_FORM);
 
     expect($form)->toHaveCount(1);
 

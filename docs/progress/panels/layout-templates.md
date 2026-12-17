@@ -15,8 +15,12 @@ ports:
   - vendor/filament/filament/src/Livewire/Topbar.php
   - vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php
   - vendor/filament/filament/src/Enums/UserMenuPosition.php
+  - vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php
+  - vendor/filament/filament/resources/views/components/avatar/user.blade.php
 owns:
   - packages/panels/src/Concerns/RendersShellInPageRequest.php
+  - packages/panels/src/Enums/UserMenuPosition.php
+  - packages/panels/src/Panel/Concerns/HasUserMenu.php
   - packages/panels/src/Panel/LayoutVariant.php
   - packages/panels/src/Twig/Components/Sidebar.php
   - packages/panels/src/Twig/Components/Topbar.php
@@ -24,6 +28,7 @@ owns:
   - packages/panels/src/Twig/PanelsRenderHook.php
   - packages/panels/templates/components/
   - packages/panels/templates/partials/SidebarScript/
+  - packages/panels/templates/partials/UserMenu/
 ---
 # Layout templates (panels)
 
@@ -52,22 +57,27 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | The mobile drawer's focus trap, its `inert` background and focus restored on close | `sidebar.js`, `sidebar-background.js` and `stores/sidebar.js` | todo | — | [detail](#the-drawer-does-not-trap-focus) |
 | The logo's link home, to `getHomeUrl() ?? getUrl()`, in the topbar and the sidebar | the `filament()->getHomeUrl()` links of `livewire/topbar.blade.php` and `livewire/sidebar.blade.php`, and [`FilamentManager::getHomeUrl()`](../../../vendor/filament/filament/src/FilamentManager.php) | done | — | [diverges](#the-logo-links-to-the-panels-homeurl-or-home-on-a-page-of-the-panel-serving-it-and-only-when-it-renders-something) · [routing.md](routing.md#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
-| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
-| `userMenu(position:)` and `UserMenuPosition` | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php) | todo | — | [detail](#the-user-menu-follows-the-topbar-and-takes-no-position) |
-| The user menu's account half — the user name, avatar, `getUserMenuItems()` and the topbar's `auth()->check()` gate | same | blocked | auth | [detail](#the-user-menu-is-a-stub-until-auth-is-ported) |
+| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the signed-in user's account half and the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| `userMenu()`, `hasUserMenu()`, `getUserMenuPosition()` and [`UserMenuPosition`](../../../packages/panels/src/Enums/UserMenuPosition.php) | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php), [`Enums/UserMenuPosition.php`](../../../vendor/filament/filament/src/Enums/UserMenuPosition.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) |
+| `userMenuItems()` and `getUserMenuItems()`, with the `profile`, `account` and `logout` keys | the same, and [`Livewire/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php) | done | — | [diverges](#a-menu-item-is-a-navigationitem-and-the-items-form-one-group) |
+| `hasMultipleUserMenuItemGroups()` and the item groups | the same | skipped | — | [diverges](#a-menu-item-is-a-navigationitem-and-the-items-form-one-group) |
+| The user menu's account half: the avatar trigger, the user's name, the items and Sign out, drawn only for a signed-in user | `user-menu.blade.php` and the topbar's `auth()->check()` gate | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [diverges](#the-sidebar-trigger-has-no-chevron) |
 | The theme switcher in the user menu, support's [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), behind the panel's `hasDarkMode()`, `isDarkModeForced()` and `hasThemeSwitcher()` and seeded with `getDefaultThemeMode()` | the gate in `user-menu.blade.php` and the seed in `theme-switcher/index.blade.php` | done | — | [semantics](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) · [theme-switcher.md](../support/theme-switcher.md) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
 | `SIDEBAR_COLLAPSE_BUTTON_RTL`, `SIDEBAR_EXPAND_BUTTON_RTL` | the same | todo | — | [detail](#a-right-to-left-page-mirrors-the-collapse-chevrons-and-the-rtl-aliases-wait) |
 | [`PanelsRenderHook`](../../../packages/panels/src/Twig/PanelsRenderHook.php) — the constants of every position a panels template renders | [`View/PanelsRenderHook.php`](../../../vendor/filament/filament/src/View/PanelsRenderHook.php) | done | — | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) · [semantics](#the-shell-renders-filaments-layout-positions) |
 | The tenant menu's render-hook positions (`TENANT_MENU_BEFORE`, `_AFTER`) | the pair around `tenant-menu.blade.php` | blocked | tenancy | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
-| The user menu's profile positions (`USER_MENU_PROFILE_BEFORE`, `_AFTER`) | the pairs around the profile item in `user-menu.blade.php` | blocked | auth | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
+| The user menu's profile positions (`USER_MENU_PROFILE_BEFORE`, `_AFTER`) | the pairs around the profile item in `user-menu.blade.php` | done | — | [semantics](#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | The layout contract on [`Layout`](../../../packages/panels/templates/components/Layout/index.html.twig) and [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | the props `layout/index.blade.php` and `layout/simple.blade.php` read | done | — | [custom-pages.md](custom-pages.md#every-layout-takes-one-five-prop-contract) |
 | `PanelsIconAlias::USER_MENU_TRIGGER` | no counterpart | done | — | [diverges](#user_menu_trigger-is-an-addition-not-a-rename) |
+| `USER_MENU_PROFILE_ITEM`, `USER_MENU_LOGOUT_BUTTON` | the same in [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
+| `USER_MENU_TOGGLE_BUTTON` | the same | skipped | — | [diverges](#the-sidebar-trigger-has-no-chevron) |
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
 | Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | done | — | [semantics](#a-sidebar-item-lists-its-children-while-it-has-no-link-is-current-or-holds-the-current-one) |
 | The database-notifications triggers | `sidebar/` and `topbar/database-notifications-trigger.blade.php` | blocked | database notifications | — |
-| The user and tenant avatars | `avatar/user.blade.php` / `avatar/tenant.blade.php` | blocked | auth | — |
+| [`UserAvatar`](../../../packages/panels/templates/components/UserAvatar/index.html.twig): the signed-in user's avatar image, named by its alt | [`avatar/user.blade.php`](../../../vendor/filament/filament/resources/views/components/avatar/user.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) |
+| The tenant avatar | `avatar/tenant.blade.php` | blocked | tenancy | — |
 | The tenant menu | `tenant-menu.blade.php` | blocked | tenancy | — |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -85,14 +95,14 @@ An application overrides a shell component's block through its own component dir
 | `topbar_logo` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the brand | the `Logo` call, inside its home link when it has one, inside `.sy-pa-topbar-start` | no |
 | `topbar_navigation` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | top navigation | `<ul class="sy-pa-topbar-nav-groups">` inside `{% if hasTopNavigation and hasNavigation %}` | no |
 | `topbar_global_search` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | global search | the `GlobalSearch` call inside `{% if hasGlobalSearch %}` | no |
-| `topbar_user_menu` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the user menu | the `UserMenu` call, last in `.sy-pa-topbar-end` | no |
+| `topbar_user_menu` | [`Topbar`](../../../packages/panels/templates/components/Topbar/index.html.twig) | the user menu | the `UserMenu` call inside `{% if %}` the panel's user menu position is the topbar, last in `.sy-pa-topbar-end` | no |
 | `sidebar_logo` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the brand | `<div class="sy-pa-sidebar-header-logo-ctn">`, holding the `Logo` call inside its home link when it has one, inside `<header class="sy-pa-sidebar-header">` | no |
 | `sidebar_header_controls` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | Filament's `fi-sidebar-header-controls` region: global search in the sidebar, and the tenant menu once tenancy is ported | `<div class="sy-pa-sidebar-header-controls">` holding the `GlobalSearch` call inside `{% if hasGlobalSearch %}`; the collapse buttons sit in the header outside it, as Filament's do | no |
 | `sidebar_nav` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the navigation | `<nav class="sy-pa-sidebar-nav">` | no |
-| `sidebar_footer` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the sidebar's user menu | `<div class="sy-pa-sidebar-footer">` holding the `UserMenu` call inside `{% if not hasTopbar %}` | no |
+| `sidebar_footer` | [`Sidebar`](../../../packages/panels/templates/components/Sidebar/index.html.twig) | the sidebar's user menu | `<div class="sy-pa-sidebar-footer">` holding the `UserMenu` call inside `{% if %}` the panel's user menu draws in the sidebar (on a page without a panel, when `hasTopbar` is off) | no |
 | `sidebar_group_label` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's label with its icon and chevron | the `sy-pa-sidebar-group-btn` element inside `{% if group.getLabel %}` | no |
 | `sidebar_group_items` | [`SidebarGroup`](../../../packages/panels/templates/components/SidebarGroup/index.html.twig) | the group's items | `<ul class="sy-pa-sidebar-group-items">` | no |
-| `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
+| `user_menu_trigger` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the trigger | the avatar button of a signed-in user, else the `IconButton` call, printed in the `Dropdown`'s `trigger` slot | yes |
 | `user_menu_theme_switcher` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the theme switcher list | `<div class="sy-dropdown-list">` holding the `ThemeSwitcher` call inside `{% if hasThemeSwitcher %}`, printed in the `Dropdown`'s `content` slot | yes |
 | `user_menu_dropdown` | [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) | the menu | the `Dropdown` call, after the two captures | no |
 
@@ -114,23 +124,11 @@ Only the live topbar and sidebar listen: the static shell of a hand-built panel,
 Filament's mobile drawer moves focus into itself when it opens, traps Tab inside it, makes the page behind it `inert` and returns focus to the opener when it closes.
 Sylament's drawer is out of the tab order while closed (it is `invisible` below `lg`), and Escape and the overlay close it, but focus stays on the toggle when it opens and Tab walks out of it into the page.
 
-### The user menu follows the topbar and takes no position
-
-Filament's `userMenu(position:)` and `globalSearch(position:)` default to the topbar when the panel has one and to the sidebar otherwise, and the port renders exactly those defaults: the user menu in the topbar's end group or the sidebar's footer, global search beside it or under the sidebar's header.
-The setters and the `UserMenuPosition` and `GlobalSearchPosition` enums that would move them against the topbar are not ported ([global-search.md](global-search.md#the-search-sits-in-the-topbar-or-without-one-in-the-sidebar-and-takes-no-position)).
-
 ### A right-to-left page mirrors the collapse chevrons, and the RTL aliases wait
 
 Filament picks `SIDEBAR_EXPAND_BUTTON_RTL` and `SIDEBAR_COLLAPSE_BUTTON_RTL`, and a left- or right-pointing chevron, from its `layout.direction` catalogue key.
 Sylament's direction comes from ICU on the request ([routing.md](routing.md)), not from a catalogue key, so the collapse and expand buttons always draw `SIDEBAR_EXPAND_BUTTON`'s right chevron and `SIDEBAR_COLLAPSE_BUTTON`'s left one, and the stylesheet mirrors both under `rtl:`.
 The two `_RTL` aliases wait for a server-known direction the templates can read.
-
-### The user menu is a stub until auth is ported
-
-`UserMenu` is a support `Dropdown` whose trigger is an `IconButton` and whose panel holds only the theme switcher.
-There is no user name, no avatar, no menu items and no `getUserMenuItems()`, and no topbar `auth()->check()` gate around it, so the menu renders for an anonymous visitor too.
-A panel whose switcher [Filament's gate hides](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) therefore renders the trigger over an empty dropdown, where Filament's menu would still hold the account items.
-The account half lands with auth.
 
 ## Semantics
 
@@ -146,6 +144,22 @@ Four of Filament's constants are not shipped at all, because no Filament templat
 Every `Layout` position passes the `renderHookScopes` prop, the page's scopes, as `layout/index.blade.php` passes `$livewire?->getRenderHookScopes()`, and the topbar's two render only with the topbar, as Filament's do.
 The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
 The simple layout's positions are [simple-page.md](simple-page.md#the-simple-layout-renders-filaments-positions-around-its-strip-and-main)'s.
+
+### The account half draws for a signed-in user and a guest keeps the theme switcher
+
+`UserMenu` reads the signed-in user through `CurrentUser` and the panel from the request.
+For a signed-in user its trigger is the avatar in a button labelled `Open user menu`, or, in the sidebar's footer, the avatar and the user's name in a button labelled by the name, and its dropdown holds, in Filament's order, the profile header with the name, the items that sort below zero, the theme switcher and the items from zero up, Sign out last.
+A guest keeps the trigger icon and the theme switcher alone, so a guest's menu on the login page is what it was before authentication.
+`userMenu(false)` hides the whole menu, in the topbar, the sidebar and the simple layout's strip, and `userMenu(position:)` moves it: the topbar and the sidebar draw it when their position is the panel's, which defaults to the topbar for a panel with one and the sidebar otherwise, and the simple layout's strip, which has no position, always holds it.
+The profile item has no page to link to until profile editing is ported, so it draws as the header Filament draws for an item without a URL, with its pair of `USER_MENU_PROFILE_BEFORE` and `_AFTER` positions around it, and as a link with the pair around that when an application gives it a URL.
+A profile item without a label shows the user's name, which `HasName::getSylamentName()` gives and a user without it takes from `getUserIdentifier()`.
+`UserAvatar` is the avatar image: the user's own `HasAvatar` URL, else the panel's default provider's, with the alt `Avatar of <name>`.
+
+### The sign-out item posts the firewall's own logout form
+
+Sign out is the form `LogoutUrlGenerator::getLogoutForm()` gives for the request's firewall: its action, its fields and the CSRF field under the firewall's own token id, submitted by a dropdown item, so the logout is a `POST` carrying the firewall's token and the application's `logout:` configuration decides everything else.
+A firewall without `logout` draws no item, because `FirewallConfig::getLogout()` is null there.
+The `logout` key of `userMenuItems()` restyles the item (its label, icon, sort or visibility) and never gives it another target.
 
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 
@@ -226,7 +240,7 @@ Filament's `fi-sidebar-item-has-url`, `fi-sidebar-close-sidebar-btn` and `fi-sid
 
 On a panel with `topbar(false)`, `Layout` renders no topbar and none of its hooks, and a floating button opens the drawer below `lg`; the sidebar runs the full height, keeps its header with the logo on a wide screen, draws global search under the header (`sidebar_header_controls`) and the user menu in a footer (`sidebar_footer`), as Filament's sidebar does when its positions default away from the missing topbar.
 Global search there renders without `panels::global-search.before` and `.after`, which only Filament's topbar renders.
-The footer's user menu opens `top-start` and teleported, where Filament's opens `top-end` in place: the stub trigger is an icon at the footer's start rather than Filament's full-width avatar and name, so the panel aligns to it, and the fixed strategy keeps the rail and the drawer from clipping it.
+The footer's user menu opens `top-start` and teleported, where Filament's opens `top-end` in place: a guest's trigger is an icon at the footer's start, so the panel aligns to it, and the fixed strategy keeps the rail and the drawer from clipping it.
 
 ### Top navigation draws labeled groups as dropdowns and loose items as links
 
@@ -390,9 +404,20 @@ A string logo's `<img>` `src` goes through `asset()` unless it is a `data:` URI,
 Every fixed text the layout, the topbar, the sidebar, the user menu and the global search render is a `'<key>'|trans(domain: 'sylament-panels')` call, with Filament's key path in the catalogue's shape where Filament has one ([panel.md](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) lists the keys whose English differs).
 The skip link reads one key in both shells, the drawer's one toggle button reads [a port-added key](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders), and the collapse and expand buttons read Filament's `layout.actions.sidebar.collapse.label` and `.expand.label`.
 
+### A menu item is a NavigationItem, and the items form one group
+
+Filament's menu items are `Action` or `MenuItem` objects, and its menu holds several groups after the theme switcher.
+`userMenuItems()` takes `NavigationItem` objects, or closures returning one (the `profile`, `account` and `logout` keys receive the default as `$item`), because the shell already draws and sorts that object and a menu entry needs only a label, an icon, a URL, a sort and a visibility.
+The items form one list: `hasMultipleUserMenuItemGroups()` and `getUserMenuItemGroupsAfterTheme()` are not ported, and a nested group array is not read as groups.
+An item that has no URL draws as an inert button, since a `NavigationItem` carries no action.
+
+### The sidebar trigger has no chevron
+
+Filament's sidebar trigger ends in a chevron under `USER_MENU_TOGGLE_BUTTON`; ours shows the avatar and the name alone, and the alias is not ported.
+
 ### `USER_MENU_TRIGGER` is an addition, not a rename
 
 Every other value in [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) is a Filament constant with its `panels::` prefix dropped ([rename](../renames.md)).
 This one has no Filament counterpart at all: v5's user-menu trigger is an `<x-filament::avatar>`, an image, so there is no icon slot to alias and its `USER_MENU_TOGGLE_BUTTON` names the *sidebar* variant's chevron instead.
-Ours renders an `IconButton` holding `heroicons:user-circle` as a stand-in for the unported Avatar, sized to the avatar's 32px by a `user-menu.css` rule rather than the icon-button default's 20px, and the alias exists so an application can swap that stand-in without waiting for the avatar.
-It is therefore surface a migrating user cannot have been using, and it goes away — or becomes an avatar setting — when ported auth brings a real user to render.
+Ours renders an `IconButton` holding `heroicons:user-circle` as a stand-in for a guest's missing avatar, sized to the avatar's 32px by a `user-menu.css` rule rather than the icon-button default's 20px, and the alias exists so an application can swap that stand-in without waiting for the avatar.
+It is therefore surface a migrating user cannot have been using; it now draws for a guest only, because a signed-in user's trigger is the avatar.

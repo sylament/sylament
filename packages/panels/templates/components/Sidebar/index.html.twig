@@ -18,6 +18,8 @@
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
 
+{% set userMenuPanel = sy_current_panel() %}
+
 <aside
     {{ sy_attrs({
         id: 'sy-pa-sidebar',
@@ -92,10 +94,10 @@
         </nav>
     {% endblock sidebar_nav %}
 
-    {% if not hasTopbar %}
+    {% if userMenuPanel ? (userMenuPanel.hasUserMenu and userMenuPanel.getUserMenuPosition.name == 'Sidebar') : not hasTopbar %}
         {% block sidebar_footer %}
             <div class="sy-pa-sidebar-footer">
-                <twig:SylamentPanels:UserMenu placement="top-start" :teleport="true" :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />
+                <twig:SylamentPanels:UserMenu position="sidebar" placement="top-start" :teleport="true" :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />
             </div>
         {% endblock sidebar_footer %}
     {% endif %}

@@ -6,3 +6,23 @@
         @apply size-8;
     }
 }
+
+.sy-pa-user-avatar {
+    @apply size-8 shrink-0 rounded-full object-cover object-center;
+}
+
+.sy-pa-sidebar-footer .sy-pa-user-menu {
+    @apply w-full;
+}
+
+.sy-pa-sidebar-footer button.sy-pa-user-menu-trigger {
+    @apply flex w-full items-center gap-x-3 rounded-lg p-2 text-start text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5;
+
+    & .sy-pa-user-menu-trigger-text {
+        @apply flex-1 truncate;
+    }
+}
+
+.sy-pa-user-menu-logout {
+    @apply contents;
+}

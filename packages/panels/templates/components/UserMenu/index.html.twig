@@ -2,21 +2,43 @@
     hasThemeSwitcher = true,
     defaultThemeMode = 'system',
 
+    position = 'topbar',
     placement = 'bottom-end',
     teleport = false
 %}
 
+{% set panel = sy_current_panel() %}
+{% set user = panel ? sy_current_user() : null %}
+{% set userName = user ? sy_user_name(user) : null %}
+
 {% set userMenuTrigger %}
     {% block user_menu_trigger %}
-        <twig:SylamentSupport:IconButton
-            class="sy-pa-user-menu-trigger"
-            color="gray"
-            icon="heroicons:user-circle"
-            :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_TRIGGER')"
-            :label="'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')"
-        />
+        {% if user %}
+            <button
+                type="button"
+                class="sy-pa-user-menu-trigger"
+                aria-label="{{ (position == 'sidebar' and userName is sy_filled ? userName : 'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')) }}"
+            >
+                <twig:SylamentPanels:UserAvatar :user="user" :panel="panel" />
+
+                {% if position == 'sidebar' %}
+                    <span class="sy-pa-user-menu-trigger-text">{{ userName }}</span>
+                {% endif %}
+            </button>
+        {% else %}
+            <twig:SylamentSupport:IconButton
+                class="sy-pa-user-menu-trigger"
+                color="gray"
+                icon="heroicons:user-circle"
+                :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_TRIGGER')"
+                :label="'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')"
+            />
+        {% endif %}
     {% endblock user_menu_trigger %}
 {% endset %}
+
+{% set userMenuItems = user ? panel.getUserMenuItems : [] %}
+{% set logoutForm = user ? sy_logout_form() : null %}
 
 {% set userMenuThemeSwitcher %}
     {% if hasThemeSwitcher %}
@@ -28,14 +50,52 @@
     {% endif %}
 {% endset %}
 
-{{ sy_render_hook('panels::user-menu.before') }}
+{% set profileItem = userMenuItems.profile ?? null %}
+{% set hasProfileHeader = profileItem and not profileItem.getUrl %}
+{% set itemsBefore = userMenuItems|filter((item, key) => item.getSort < 0 and not (key == 'profile' and hasProfileHeader)) %}
+{% set itemsAfter = userMenuItems|filter((item, key) => item.getSort >= 0 and (key != 'logout' or logoutForm)) %}
 
-{% block user_menu_dropdown %}
-    <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" :class="sy_classes('sy-pa-user-menu', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
-        <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
+{% set userMenuAccountBefore %}
+    {% if hasProfileHeader %}
+        {{ sy_render_hook('panels::user-menu.profile.before') }}
 
-        <twig:block name="content">{{ userMenuThemeSwitcher }}</twig:block>
-    </twig:SylamentSupport:Dropdown>
-{% endblock user_menu_dropdown %}
+        <twig:SylamentSupport:DropdownHeader
+            :icon="profileItem.getIcon"
+            :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_PROFILE_ITEM')"
+        >{{ profileItem.getLabel is sy_filled ? profileItem.getLabel : userName }}</twig:SylamentSupport:DropdownHeader>
 
-{{ sy_render_hook('panels::user-menu.after') }}
+        {{ sy_render_hook('panels::user-menu.profile.after') }}
+    {% endif %}
+
+    {% if itemsBefore|length > 0 %}
+        <div class="sy-dropdown-list">
+            {% for key, item in itemsBefore %}
+                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item, logoutForm: logoutForm, userName: userName} only %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endset %}
+
+{% set userMenuAccountAfter %}
+    {% if itemsAfter|length > 0 %}
+        <div class="sy-dropdown-list">
+            {% for key, item in itemsAfter %}
+                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item, logoutForm: logoutForm, userName: userName} only %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endset %}
+
+{% if panel is null or panel.hasUserMenu %}
+    {{ sy_render_hook('panels::user-menu.before') }}
+
+    {% block user_menu_dropdown %}
+        <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" :class="sy_classes('sy-pa-user-menu', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
+            <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
+
+            <twig:block name="content">{{ userMenuAccountBefore }}{{ userMenuThemeSwitcher }}{{ userMenuAccountAfter }}</twig:block>
+        </twig:SylamentSupport:Dropdown>
+    {% endblock user_menu_dropdown %}
+
+    {{ sy_render_hook('panels::user-menu.after') }}
+{% endif %}

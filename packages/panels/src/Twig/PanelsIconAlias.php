@@ -34,5 +34,9 @@ class PanelsIconAlias
 
     public const string TOPBAR_OPEN_SIDEBAR_BUTTON = 'topbar.open-sidebar-button';
 
+    public const string USER_MENU_LOGOUT_BUTTON = 'user-menu.logout-button';
+
+    public const string USER_MENU_PROFILE_ITEM = 'user-menu.profile-item';
+
     public const string USER_MENU_TRIGGER = 'user-menu.trigger';
 }

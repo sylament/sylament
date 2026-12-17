@@ -1,0 +1,15 @@
+{% props
+    user = sy_current_user(),
+    panel = sy_current_panel(),
+
+    loading = 'lazy'
+%}
+
+<img
+    {{ attributes.defaults({
+        class: sy_classes('sy sy-pa-user-avatar'),
+        src: sy_user_avatar_url(user, panel),
+        alt: 'layout.avatar.alt'|trans({name: sy_user_name(user)}, domain: 'sylament-panels'),
+        loading: loading,
+    }) }}
+>

@@ -32,6 +32,7 @@ use Sylament\Panels\Panel\Concerns\HasTheme;
 use Sylament\Panels\Panel\Concerns\HasTopbar;
 use Sylament\Panels\Panel\Concerns\HasTopNavigation;
 use Sylament\Panels\Panel\Concerns\HasUnsavedChangesAlerts;
+use Sylament\Panels\Panel\Concerns\HasUserMenu;
 use Sylament\Panels\Panel\LayoutVariant;
 use Sylament\Support\Components\Component;
 
@@ -64,6 +65,7 @@ class Panel extends Component
     use HasTopbar;
     use HasTopNavigation;
     use HasUnsavedChangesAlerts;
+    use HasUserMenu;
 
     protected bool|Closure $isDefault = false;
 

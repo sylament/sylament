@@ -2,9 +2,34 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Twig\PanelsRenderHook;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Panels\SignInDesk\NamedUser;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
+
+beforeEach(function (): void {
+    $this->signedIn = function (string $uri, string $firewall, ?object $user = null): Crawler {
+        $client = $this::getContainer()->get('test.client');
+        assert($client instanceof KernelBrowser);
+
+        $this->client = $client;
+
+        if ($user === null) {
+            $client->request('GET', '/signin-desk');
+            $form = $client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret']);
+            $client->submit($form);
+        } else {
+            $client->loginUser($user, $firewall);
+        }
+
+        return $client->request('GET', $uri);
+    };
+});
 
 it('opens a dropdown at the bottom end from a user icon button, holding the theme switcher', function (): void {
     $menu = $this->renderTwigComponent('SylamentPanels:UserMenu')->crawler()->filter(SupportSelectors::DROPDOWN . SupportSelectors::dropdownValue('placement', 'bottom-end'));
@@ -34,4 +59,107 @@ it("forwards the caller's class to its dropdown beside its own", function (): vo
 
     expect($menu->filter('.caller-class'))->toHaveCount(1)
         ->and($menu->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu.caller-class'))->toHaveCount(1);
+});
+
+it("shows the signed-in user's name and avatar", function (): void {
+    $user = new NamedUser('grace@example.com', 'Grace Hopper', 'https://cdn.example.com/grace.png');
+    $menu = ($this->signedIn)('/plain-desk', 'main', $user)->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+
+    expect($menu->filter('.sy-dropdown-header-label')->text())->toBe('Grace Hopper')
+        ->and($menu->filter(Selectors::USER_MENU_TRIGGER . ' img')->attr('src'))->toBe('https://cdn.example.com/grace.png')
+        ->and($menu->filter(Selectors::USER_MENU_TRIGGER . ' img')->attr('alt'))->toBe('Avatar of Grace Hopper');
+});
+
+it('reads a user name that is markup as plain text', function (): void {
+    $user = new NamedUser('grace@example.com', new Markup('Grace &amp; <b>Hopper</b>', 'UTF-8'));
+    $menu = ($this->signedIn)('/plain-desk', 'main', $user)->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+
+    expect($menu->filter('.sy-dropdown-header-label')->text())->toBe('Grace & Hopper');
+});
+
+it('falls back to the identifier and the default avatar', function (): void {
+    $menu = ($this->signedIn)('/signin-desk', 'signin_desk')->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+    $src = $menu->filter(Selectors::USER_MENU_TRIGGER . ' img')->attr('src');
+
+    expect($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
+        ->and($src)->toContain('ui-avatars.com')
+        ->and($src)->toContain('name=A');
+});
+
+it('signs out through a post form carrying the firewall token', function (): void {
+    $page = ($this->signedIn)('/signin-desk', 'signin_desk');
+    $form = $page->filter('form.sy-pa-user-menu-logout');
+
+    expect($form)->toHaveCount(1)
+        ->and($form->attr('action'))->toBe('/signin-desk/logout')
+        ->and($form->attr('method'))->toBe('post')
+        ->and($form->filter('input[name="_csrf_token"][type="hidden"]')->attr('value'))->not->toBeEmpty()
+        ->and($form->filter('button[type="submit"] .sy-dropdown-item-label')->text())->toBe('Sign out');
+
+    $client = $this->client;
+    $client->submit($form->form());
+
+    expect($client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+
+    $client->request('GET', '/signin-desk');
+
+    expect($client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+});
+
+it('refuses a sign-out post without the token', function (): void {
+    ($this->signedIn)('/signin-desk', 'signin_desk');
+    $client = $this->client;
+
+    $client->request('POST', '/signin-desk/logout');
+    $client->request('GET', '/signin-desk');
+
+    expect($client->getResponse()->getStatusCode())->toBe(200);
+});
+
+it('draws no sign-out item when the firewall has no logout', function (): void {
+    $page = ($this->signedIn)('/plain-desk', 'main', new User('ada'));
+
+    expect($page->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
+        ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0);
+});
+
+it('draws no account half for a guest', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    assert($client instanceof KernelBrowser);
+    $page = $client->request('GET', '/plain-desk');
+    $menu = $page->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+
+    expect($menu->filter(SupportSelectors::THEME_SWITCHER))->toHaveCount(1)
+        ->and($menu->filter('img'))->toHaveCount(0)
+        ->and($menu->filter('.sy-dropdown-header'))->toHaveCount(0)
+        ->and($menu->filter('form'))->toHaveCount(0);
+});
+
+it('draws no menu at all when the panel turns its user menu off', function (): void {
+    expect($this->visit('/user-menu-off'))->not->toContainElement('.sy-pa-user-menu')
+        ->and($this->visit('/user-menu-off'))->toContainElement('.sy-pa-topbar');
+});
+
+it('moves the menu to the sidebar footer when the panel puts it there, naming the user on the trigger', function (): void {
+    $user = new NamedUser('grace@example.com', 'Grace Hopper', 'https://cdn.example.com/grace.png');
+    $page = ($this->signedIn)('/user-menu-sidebar', 'main', $user);
+
+    expect($page->filter('.sy-pa-topbar .sy-pa-user-menu'))->toHaveCount(0)
+        ->and($page->filter('.sy-pa-sidebar-footer .sy-pa-user-menu button[aria-label="Grace Hopper"]'))->toHaveCount(1)
+        ->and($page->filter('.sy-pa-sidebar-footer .sy-pa-user-menu-trigger-text')->text())->toBe('Grace Hopper');
+});
+
+it('orders the menu items with profile first and logout last', function (): void {
+    $items = ($this->signedIn)('/signin-desk', 'signin_desk')->filter('.sy-pa-user-menu .sy-dropdown-panel')->filter('.sy-dropdown-header-label, .sy-dropdown-item-label')->each(static fn(Crawler $node): string => mb_trim($node->text()));
+
+    expect($items)->toContain('Billing')
+        ->and($items[0])->toBe('ada')
+        ->and(array_last($items))->toBe('Sign out');
+});
+
+it('renders the profile hooks around the header', function (): void {
+    $page = ($this->signedIn)('/signin-desk', 'signin_desk');
+    $order = RenderHooksPanelProvider::markersAround($page->filter('.sy-pa-user-menu'), '.sy-dropdown-header', '[data-fixture-hook^="panels::user-menu.profile"]');
+
+    expect($order)->toBe([PanelsRenderHook::USER_MENU_PROFILE_BEFORE, '.sy-dropdown-header', PanelsRenderHook::USER_MENU_PROFILE_AFTER]);
 });

@@ -38,7 +38,7 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`getLayoutData()`](../../../packages/panels/src/Pages/SimplePage.php) | the same | done | — | [diverges](#getlayoutdata-answers-two-keys-where-filaments-answers-three) |
 | [`$shouldRegisterNavigation = false`](../../../packages/panels/src/Pages/SimplePage.php) | no counterpart — Filament's `SimplePage` is unroutable | done | — | [diverges](#simplepage-extends-page-so-it-is-routable-and-hides-itself-from-navigation) |
 | [`Pages\Concerns\HasTopbar`](../../../packages/panels/src/Pages/Concerns/HasTopbar.php) — `$hasTopbar` + `hasTopbar()` | [`Pages/Concerns/HasTopbar.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasTopbar.php) | done | — | [semantics](#a-simple-pages-hastopbar-is-the-simple-layouts-and-the-panels-topbar-the-shells) |
-| [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
+| [`SimpleLayout`](../../../packages/panels/templates/components/SimpleLayout/index.html.twig) | [`layout/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/layout/simple.blade.php) | done | — | [diverges](#the-simple-layouts-strip-is-gated-on-the-topbar-flag-and-holds-the-ordinary-user-menu) |
 | [`SimpleHeader`](../../../packages/panels/templates/components/SimpleHeader/index.html.twig) | [`header/simple.blade.php`](../../../vendor/filament/filament/resources/views/components/header/simple.blade.php) | done | — | [semantics](#the-simple-headers-logo-is-no-link-as-filaments) |
 | The simple page's render-hook positions (`panels::simple-page.start`, `.end`) | `page/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-page-renders-filaments-positions-at-its-roots-edges) |
 | The simple layout's render-hook positions (`panels::simple-layout.start`, `panels::footer`, `panels::simple-layout.end`) | `layout/simple.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-simple-layout-renders-filaments-positions-around-its-strip-and-main) |
@@ -47,9 +47,9 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | [`Panel\Concerns\HasMaxContentWidth`](../../../packages/panels/src/Panel/Concerns/HasMaxContentWidth.php) — `maxContentWidth()` / `simplePageMaxContentWidth()` and their getters | [`Panel/Concerns/HasMaxContentWidth.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMaxContentWidth.php) | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
 | The `sy-width-<token>` ladder in [`layout.css`](../../../packages/panels/assets/src/styles/components/layout.css) | the `fi-width-*` rules in Filament's `layout/index.blade.php` | done | — | [semantics](#the-ladder-shares-one-class-vocabulary-with-schemas-and-cannot-collide) |
 | A raw string emitted verbatim as the consumer's own class | the same escape hatch | done | — | [semantics](#the-width-resolution-is-one-ladder-in-the-controller) |
-| `SimpleUserMenu` | [`Livewire/SimpleUserMenu.php`](../../../vendor/filament/filament/src/Livewire/SimpleUserMenu.php) | skipped | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) · [renames.md](../renames.md#renames) |
-| The strip's database-notifications trigger | the `@livewire('database-notifications')` arm | blocked | database notifications | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
-| The `auth()->check()` gates on the strip | the same two | blocked | panel authentication | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
+| `SimpleUserMenu` | [`Livewire/SimpleUserMenu.php`](../../../vendor/filament/filament/src/Livewire/SimpleUserMenu.php) | skipped | — | [diverges](#the-simple-layouts-strip-is-gated-on-the-topbar-flag-and-holds-the-ordinary-user-menu) · [renames.md](../renames.md#renames) |
+| The strip's database-notifications trigger | the `@livewire('database-notifications')` arm | blocked | database notifications | [diverges](#the-simple-layouts-strip-is-gated-on-the-topbar-flag-and-holds-the-ordinary-user-menu) |
+| The `auth()->check()` gates on the strip | the same two | done | — | [diverges](#the-simple-layouts-strip-is-gated-on-the-topbar-flag-and-holds-the-ordinary-user-menu) |
 | The login page's render-hook positions (`AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER`) | the `RenderHook` pair in the login page's `content()` | done | — | [authentication.md](authentication.md#surface) |
 | The other auth pages' render-hook positions (`AUTH_REGISTER_FORM_*`, `AUTH_PASSWORD_RESET_REQUEST_FORM_*`, `AUTH_PASSWORD_RESET_RESET_FORM_*`) | the `RenderHook` pairs in the auth pages' `content()` | blocked | panel authentication | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | _rest not audited yet_ | — | — | — | — |
@@ -139,11 +139,11 @@ Ours returns `hasTopbar` and `maxContentWidth` only: our [`SimpleLayout`](../../
 
 `getLayoutData()` is also **public** here where Filament's is protected: the controller reads it off the page rather than the page merging it into its own `render()`.
 
-### The simple layout's auth gates are absent, and the strip holds the ordinary user menu
+### The simple layout's strip is gated on the topbar flag, and holds the ordinary user menu
 
 Filament's `layout/simple.blade.php` gates its top strip twice on `auth()->check()` and fills it with database notifications and a `SimpleUserMenu` — a cut-down menu built for a page with no topbar.
-With no authentication ported, ours gates the strip on `hasTopbar()` alone and puts the existing [`UserMenu`](layout-templates.md) in it, whose one item is the theme switcher: a simple page has no topbar, so without the strip it would have no theme affordance at all.
-The switcher renders behind Filament's gate, `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` ([semantics](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)), so on a panel whose dark mode is off or forced, or whose switcher is off, the strip's menu opens empty, as the topbar's does.
+Ours gates the strip on `hasTopbar()` alone, so a guest on the login page still has the theme switcher, and puts the ordinary [`UserMenu`](layout-templates.md) in it, which draws its account half only for a signed-in user: a simple page has no topbar, so without the strip it would have no theme affordance at all.
+The switcher renders behind Filament's gate, `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` ([semantics](layout-templates.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)), so on a panel whose dark mode is off or forced, or whose switcher is off, a guest's strip menu opens empty.
 
 Two consequences follow.
 `SimpleUserMenu` is **not ported** and takes a [not-ported row](../renames.md#renames) rather than a todo, because the component it would cut down is already the cut-down one.

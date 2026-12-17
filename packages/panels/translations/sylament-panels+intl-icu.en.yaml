@@ -29,6 +29,8 @@ global_search:
     results_label: 'Global search results'
 layout:
     actions:
+        logout:
+            label: 'Sign out'
         open_user_menu:
             label: 'Open user menu'
         sidebar:
@@ -38,6 +40,8 @@ layout:
                 label: 'Expand sidebar'
             toggle:
                 label: 'Toggle sidebar'
+    avatar:
+        alt: 'Avatar of {name}'
     logo:
         alt: '{name} logo'
     navigation:

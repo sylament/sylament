@@ -21,6 +21,8 @@
 
 {% set sidebarController = 'sylament--panels--sidebar' %}
 
+{% set userMenuPanel = sy_current_panel() %}
+
 <div {{ sy_attrs({class: 'sy sy-pa-topbar-ctn'}, attributes.all) }}>
     <nav id="sy-pa-topbar" class="sy-pa-topbar" aria-label="{{ 'layout.topbar.label'|trans(domain: 'sylament-panels') }}">
         {{ sy_render_hook('panels::topbar.start') }}
@@ -185,7 +187,9 @@
                 {{ end }}
             {% endif %}
 
-            {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />{% endblock topbar_user_menu %}
+            {% if userMenuPanel is null or userMenuPanel.getUserMenuPosition.name == 'Topbar' %}
+                {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />{% endblock topbar_user_menu %}
+            {% endif %}
         </div>
 
         {{ sy_render_hook('panels::topbar.end') }}

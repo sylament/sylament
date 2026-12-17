@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Panels\SignInDesk;
 
+use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\Twig\PanelsRenderHook;
@@ -23,6 +24,9 @@ final class SignInDeskPanelProvider extends PanelProvider
             ->login()
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER))
+            ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::USER_MENU_PROFILE_BEFORE))
+            ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::USER_MENU_PROFILE_AFTER))
+            ->userMenuItems([NavigationItem::make('Billing')->url('/signin-desk/billing')->sort(5)])
             ->pages([DeskHomePage::class]);
     }
 }

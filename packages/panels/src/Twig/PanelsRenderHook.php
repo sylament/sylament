@@ -127,4 +127,8 @@ class PanelsRenderHook
     public const string USER_MENU_AFTER = 'panels::user-menu.after';
 
     public const string USER_MENU_BEFORE = 'panels::user-menu.before';
+
+    public const string USER_MENU_PROFILE_AFTER = 'panels::user-menu.profile.after';
+
+    public const string USER_MENU_PROFILE_BEFORE = 'panels::user-menu.profile.before';
 }

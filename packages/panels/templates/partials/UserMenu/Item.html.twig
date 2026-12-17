@@ -1,0 +1,33 @@
+{% if key == 'logout' %}
+    {% if logoutForm %}
+        <form class="sy-pa-user-menu-logout" method="post" action="{{ logoutForm.action }}">
+            {% for name, value in logoutForm.fields %}
+                <input type="hidden" name="{{ name }}" value="{{ value }}">
+            {% endfor %}
+
+            <twig:SylamentSupport:DropdownItem
+                type="submit"
+                :icon="item.getIcon"
+                :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_LOGOUT_BUTTON')"
+            >{{ item.getLabel }}</twig:SylamentSupport:DropdownItem>
+        </form>
+    {% endif %}
+{% else %}
+    {% if key == 'profile' %}
+        {{ sy_render_hook('panels::user-menu.profile.before') }}
+    {% endif %}
+
+    <twig:SylamentSupport:DropdownItem
+        :tag="item.getUrl ? 'a' : 'button'"
+        :href="item.getUrl"
+        :target="item.shouldOpenUrlInNewTab ? '_blank' : null"
+        :icon="item.getIcon"
+        :iconAlias="key == 'profile' ? constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_PROFILE_ITEM') : null"
+        :badge="item.getBadge"
+        {{ ...(item.getUrl ? {'data-turbo': 'false'} : {}) }}
+    >{{ item.getLabel is sy_filled ? item.getLabel : userName }}</twig:SylamentSupport:DropdownItem>
+
+    {% if key == 'profile' %}
+        {{ sy_render_hook('panels::user-menu.profile.after') }}
+    {% endif %}
+{% endif %}

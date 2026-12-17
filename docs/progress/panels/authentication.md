@@ -7,6 +7,17 @@ ports:
   - vendor/filament/filament/src/Models/Contracts/HasAvatar.php
   - vendor/filament/filament/src/AvatarProviders/
   - vendor/filament/filament/src/Auth/Pages/Login.php
+  - vendor/filament/filament/src/Http/Middleware/Authenticate.php
+  - vendor/filament/filament/src/Http/Middleware/AuthenticateSession.php
+  - vendor/filament/filament/src/Http/Middleware/Concerns/CanDiscardForeignReferer.php
+  - vendor/filament/filament/src/Models/Contracts/FilamentUser.php
+  - vendor/filament/filament/src/Auth/Http/Responses/LoginResponse.php
+  - vendor/filament/filament/src/Auth/Http/Responses/LogoutResponse.php
+  - vendor/filament/filament/src/Auth/Http/Responses/Contracts/LoginResponse.php
+  - vendor/filament/filament/src/Auth/Http/Responses/Contracts/LogoutResponse.php
+  - vendor/filament/filament/src/Commands/MakeUserCommand.php
+  - vendor/filament/filament/src/Widgets/AccountWidget.php
+  - vendor/filament/filament/resources/views/widgets/account-widget.blade.php
 owns:
   - packages/panels/src/Auth/CurrentUser.php
   - packages/panels/src/Auth/LoginController.php
@@ -43,6 +54,11 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | The login render-hook positions `AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER` | the `RenderHook` pair in `Login::content()` | done | — | [simple-page.md](simple-page.md#surface) |
 | The routes `sylament.<panel>.auth.login` and `sylament.<panel>.auth.logout`, and [`LoginController`](../../../packages/panels/src/Auth/LoginController.php) | the `auth.login` and `auth.logout` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-login-and-logout-routes-are-mounted-for-a-login-panel) · [routing.md](routing.md#surface) |
 | `authGuard()`, `auth()`, `getAuthGuard()`, `authPasswordBroker()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | skipped | — | [diverges](#a-firewall-replaces-the-guard-and-the-panel-gate) |
+| `authMiddleware()`, `getAuthMiddleware()` and the `Authenticate` and `AuthenticateSession` middleware, with `CanDiscardForeignReferer` | [`HasMiddleware`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php), [`Authenticate`](../../../vendor/filament/filament/src/Http/Middleware/Authenticate.php), [`AuthenticateSession`](../../../vendor/filament/filament/src/Http/Middleware/AuthenticateSession.php), [`CanDiscardForeignReferer`](../../../vendor/filament/filament/src/Http/Middleware/Concerns/CanDiscardForeignReferer.php) | skipped | — | [diverges](#a-firewall-authenticates-keeps-the-session-and-saves-the-target-path) |
+| [`FilamentUser`](../../../vendor/filament/filament/src/Models/Contracts/FilamentUser.php) and `canAccessPanel()` | the same | skipped | — | [diverges](#who-may-enter-a-panel-is-an-access_control-rule-not-a-method-on-the-user) |
+| `LoginResponse` and `LogoutResponse`, their contracts and the response binding | [`Auth/Http/Responses/`](../../../vendor/filament/filament/src/Auth/Http/Responses) | skipped | — | [diverges](#where-a-sign-in-or-a-sign-out-lands-is-the-firewalls-configuration) |
+| `make:filament-user` | [`MakeUserCommand`](../../../vendor/filament/filament/src/Commands/MakeUserCommand.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
+| `AccountWidget` and its view | [`AccountWidget`](../../../vendor/filament/filament/src/Widgets/AccountWidget.php), [`account-widget.blade.php`](../../../vendor/filament/filament/resources/views/widgets/account-widget.blade.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
 | `emailVerification()`, `registration()`, `passwordReset()`, `profile()`, `multiFactorAuthentication()`, `strictAuthorization()` and their getters | the same | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
@@ -103,3 +119,23 @@ Filament reads the user through the `auth()` facade.
 ### A firewall replaces the guard and the panel gate
 
 `authGuard()`, `auth()`, `getAuthGuard()` and `authPasswordBroker()` are not ported: a Symfony firewall and its user provider are what a guard and a broker are, and the application configures them in `security.yaml`, where a panel's `access_control` rules decide who enters.
+
+### A firewall authenticates, keeps the session and saves the target path
+
+Filament's `Authenticate` middleware redirects a guest to the login page and `AuthenticateSession` signs a user out when the password hash changes; `CanDiscardForeignReferer` keeps a foreign referer from becoming the post-login target.
+SecurityBundle does each: the entry point of the firewall sends a guest to the login route, the session carries the token and refreshes it against the user provider (a user class serializes its password hash's checksum to end other sessions when it changes), and `TargetPathTrait` saves a path of the application's own firewall only.
+A panel therefore has no `authMiddleware()` or `getAuthMiddleware()`: its `access_control` rules are the gate, and they hold for its live requests too.
+
+### Who may enter a panel is an access_control rule, not a method on the user
+
+Filament asks `FilamentUser::canAccessPanel()` on the user and answers a 403 otherwise.
+Here an application states who enters a panel in `access_control` (a role, or any attribute a voter decides), and a user the rule refuses signs in and meets that rule's 403, as everywhere in Symfony; the docs show `access_denied_url`, an `error403` template carrying `logout_button()` and a `user_checker` for refusing at sign-in.
+
+### Where a sign-in or a sign-out lands is the firewall's configuration
+
+Filament's `LoginResponse` and `LogoutResponse` are bound contracts an application replaces.
+`form_login` lands a user on the saved target path or `default_target_path`, and `logout.target` names the page after a sign-out; nothing in the panel decides it.
+
+### The application makes its own users
+
+`make:filament-user` and `AccountWidget` are not ported: SecurityBundle's `make:user` creates the user class, which implements `HasName` and `HasAvatar` when it wants a name and an avatar, and the user menu already shows the signed-in user's name and avatar and signs out.

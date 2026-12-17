@@ -97,10 +97,11 @@ Each lands with the `Panel/Concerns` trait that configures it, in the region the
 
 ### A panel's access rules do not reach its live requests
 
-Every live component Sylament draws on a page posts under that page's path ([semantics](#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)); what the panel's rules still miss is an application's own live component used in a panel page that keeps UX's `ux_live_component` route, and a rule they cannot match.
+Every live component Sylament draws on a page posts under that page's path ([semantics](#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)); what the panel's rules still miss is an application's own live component used in a panel page that keeps UX's `ux_live_component` route, a rule they cannot match, and the global search of a public page.
 Such a component boots the page's panel through its signed `data-sy-panel` ([semantics](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests)), while its live requests go to UX's prefix (`/_components` in the recipe), where only a rule on that prefix covers them; naming `SylamentPanelsBundle::LIVE_ROUTE` in its `#[AsLiveComponent(route:)]` puts it under its page's path.
 A rule that is not prefix-shaped, anchored with `$` or keyed on `route`, `attributes` or `methods`, draws another answer for a page's live URL than for its page URL, and nothing reports it.
-**Next step:** a `sylament:check` check reporting a page whose live URL draws other `access_control` attributes than its page URL, and the setup guide telling an application to opt in the live components it uses in panel pages.
+The global search a public page of a gated panel draws posts under that page's public rule, and a search answers what the page load never drew: a guest there can search every resource the panel registers and read the titles and links of records the panel-wide rule refuses them, which no `access_control` rule on the panel's path prevents.
+**Next step:** a `sylament:check` check reporting a page whose live URL draws other `access_control` attributes than its page URL, the setup guide telling an application to opt in the live components it uses in panel pages, and a choice of what a guest's global search runs under: the panel's home path, under the panel-wide rule, or no search drawn for a guest.
 
 ## Semantics
 
@@ -124,7 +125,7 @@ It compares two strings and does nothing else, because the props are unverified 
 It checks the main request alone, since a sub-request on the route is UX's batch running one action of a request it already checked.
 
 So props a page handed out run only under that page's path: an anonymous replay meets the firewall's rule on that path, a replay under another page's or panel's path meets the guard, a rule on one page (`^/admin/settings`) holds for its live requests, and a guest page's live requests fall under its own `PUBLIC_ACCESS` rule.
-Those of the shell a page draws are its own too, so a public page in a gated panel serves a guest the live sidebar's navigation and badges and the global search under its public rule, as its page load already draws them.
+Those of the shell a page draws are its own too, so a public page in a gated panel serves a guest the refresh of the live sidebar and topbar, whose navigation and badges its page load already draws, under its public rule, and its global search as well ([detail](#a-panels-access-rules-do-not-reach-its-live-requests)).
 Only a prefix-shaped rule holds: one anchored with `$`, or keyed on `route`, `attributes` or `methods`, draws another answer for the live URL than for the page URL.
 Filament applies a panel's `authMiddleware()` to every Livewire update as persistent middleware ([`HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)); here the application's `access_control` reaches the same requests by their path.
 UX's props checksum still binds no user, session or time, so the path's rules, not the props, decide who a live request runs for, and a table action's record key, which travels in the action's arguments outside the checksum, has authorization check the record itself on every call.

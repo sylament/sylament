@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\Twig\PanelsRenderHook;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -170,24 +171,47 @@ it('shows the form to a fully signed-in user the firewall sends to re-authentica
         ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1);
 });
 
-it('holds the ordinary user menu in its strip, never the live one whose items run actions, for a user who reaches it signed in', function (Crawler $page): void {
-    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+it("holds the live user menu in its strip for a user who reaches it signed in, posting under the panel's home path, where the panel's rule judges its actions", function (Closure $reach, int $status, ?string $location, array $hooks): void {
+    $page = $reach->call($this);
+    $loaded = $this->client->getResponse()->getStatusCode();
+    $menu = $page->filter(Selectors::LIVE_SIMPLE_USER_MENU);
+    $props = $this::liveProps($menu);
+    $mount = function (string $url) use ($props): int {
+        $this->client->request('POST', $url . '/mountAction', ['data' => json_encode(['props' => $props, 'args' => ['name' => 'ping']], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return $this->client->getResponse()->getStatusCode();
+    };
+
+    expect($loaded)->toBe(200)
         ->and($page->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
-        ->and($page->filter(Selectors::LIVE_SIMPLE_USER_MENU))->toHaveCount(0)
-        ->and($page->filter('.sy-pa-simple-layout-header .sy-pa-user-menu'))->toHaveCount(1);
+        ->and($menu->attr('data-live-url-value'))->toBe('/signin-desk/_live/SylamentPanels:SimpleUserMenu')
+        ->and($props['@attributes']['data-sy-page'] ?? null)->toBe('/signin-desk')
+        ->and($mount('/signin-desk/login/_live/SylamentPanels:SimpleUserMenu'))->toBe(404)
+        ->and($mount('/signin-desk/_live/SylamentPanels:SimpleUserMenu'))->toBe($status)
+        ->and($this->client->getResponse()->headers->get('Location'))->toBe($location)
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe($hooks);
 })->with([
     'a remembered user the panel refuses, opening it' => [function (): Crawler {
         ($this->signIn)('bob', remember: true);
         $this->client->getCookieJar()->expire('MOCKSESSID');
 
         return $this->client->request('GET', '/signin-desk/login');
-    }],
+    }, 204, 'http://localhost/signin-desk/login', []],
+    'a remembered user the panel admits, opening it' => [function (): Crawler {
+        ($this->signIn)('ada', remember: true);
+        $this->client->getCookieJar()->expire('MOCKSESSID');
+
+        return $this->client->request('GET', '/signin-desk/login');
+    }, 200, null, ['ping']],
     'a signed-in user the firewall sends to re-authenticate' => [function (): Crawler {
         ($this->signIn)('ada');
         $this->client->request('GET', '/signin-desk/fresh');
 
         return $this->client->followRedirect();
-    }],
+    }, 200, null, ['ping']],
 ]);
 
 it('refuses a forged login token and leaves the user signed out', function (): void {

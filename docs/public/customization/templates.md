@@ -341,7 +341,6 @@ The example prints an Account label before the trigger, in `templates/bundles/Sy
 | `defaultThemeMode` | Names the mode whose button the switcher presses on a page without the theme script, as [Dark mode](../styling/dark-mode.md#adding-the-theme-script-to-your-own-page) explains |
 | `placement` | Sets where the dropdown opens, `bottom-end` unless you set it |
 | `teleport` | Positions the dropdown's panel against the viewport, as [Dropdown](../support/dropdown.md#escaping-a-clipping-container) explains |
-| `live` | Renders a signed-in user's menu as its Live Component, `true` unless you set it; `false` draws the items that link and Sign out, and leaves out the items that run an action |
 
 `TopbarItem` takes these props.
 

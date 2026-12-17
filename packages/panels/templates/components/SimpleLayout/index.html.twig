@@ -24,7 +24,6 @@
                 <twig:SylamentPanels:UserMenu
                     :hasThemeSwitcher="panel ? (panel.hasDarkMode and not panel.isDarkModeForced and panel.hasThemeSwitcher) : true"
                     :defaultThemeMode="panel ? panel.getDefaultThemeMode.value : 'system'"
-                    :live="layoutData.hasLiveUserMenu ?? true"
                 />
             </div>
         {% endblock simple_layout_header %}

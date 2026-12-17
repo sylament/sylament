@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Twig\Components;
 
-use Sylament\Actions\Action;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\CurrentPanel;
@@ -13,11 +12,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\ComponentStack;
 
-use function Sylament\Support\filled;
-
 /**
  * The user menu's dropdown, which for a signed-in user renders as `SimpleUserMenu`, the live host its items' actions run
- * on, and inside it lists that host's actions; where it draws no host, its account half lists the items that need none.
+ * on, and inside it lists that host's actions.
  *
  * @internal the tag and its props are the promise, this class is how it finds its host
  */
@@ -36,13 +33,6 @@ class UserMenu
     public string $placement = 'bottom-end';
 
     public bool $teleport = false;
-
-    public bool $live = true;
-
-    /**
-     * @var list<array<string, Action>>|null
-     */
-    private ?array $itemGroupsWithoutHost = null;
 
     public function __construct(
         #[Autowire(service: 'ux.twig_component.component_stack')]
@@ -71,91 +61,15 @@ class UserMenu
     }
 
     /**
-     * Whether the menu renders as its live host, for a signed-in user of a panel whose menu is on, unless it is told
-     * not to be live or already renders inside its host.
+     * Whether the menu renders as its live host, for a signed-in user of a panel whose menu is on, unless it already
+     * renders inside its host.
      *
      * @internal
      */
     public function rendersLiveHost(): bool
     {
-        return $this->live
-            && $this->currentPanel->get()?->hasUserMenu() === true
+        return $this->currentPanel->get()?->hasUserMenu() === true
             && $this->currentUser->getUser() instanceof UserInterface
             && !$this->getLiveComponent() instanceof SimpleUserMenu;
-    }
-
-    /**
-     * The items the menu lists where no live host draws it, sorted: those of the panel's visible items that need no
-     * host, a link, Sign out and the profile header.
-     *
-     * @return array<string, Action>
-     *
-     * @internal
-     */
-    public function getUserMenuItems(): array
-    {
-        return $this->sortUserMenuItems(array_merge(...$this->getUserMenuItemGroupsWithoutHost()));
-    }
-
-    /**
-     * @internal
-     */
-    public function hasMultipleUserMenuItemGroups(): bool
-    {
-        return $this->currentPanel->get()?->hasMultipleUserMenuItemGroups() ?? false;
-    }
-
-    /**
-     * Each group's items from sort zero up, of those {@see getUserMenuItems()} lists, once the panel has more than one
-     * group.
-     *
-     * @return list<array<string, Action>>
-     *
-     * @internal
-     */
-    public function getUserMenuItemGroupsAfterTheme(): array
-    {
-        if (! $this->hasMultipleUserMenuItemGroups()) {
-            return [];
-        }
-
-        return array_values(array_filter(array_map(
-            fn(array $group): array => $this->sortUserMenuItems(array_filter($group, static fn(Action $action): bool => $action->getSort() >= 0)),
-            $this->getUserMenuItemGroupsWithoutHost(),
-        )));
-    }
-
-    /**
-     * @return list<array<string, Action>>
-     */
-    private function getUserMenuItemGroupsWithoutHost(): array
-    {
-        if ($this->itemGroupsWithoutHost !== null) {
-            return $this->itemGroupsWithoutHost;
-        }
-
-        $groups = [];
-
-        foreach ($this->currentPanel->get()?->getUserMenuItemGroups() ?? [] as $group) {
-            $groups[] = array_filter(
-                array_map(static fn(Action $action): Action => $action->getClone()->defaultTemplate(Action::GROUPED_TEMPLATE), $group),
-                static fn(Action $action, string $key): bool => $action->isVisible() && (filled($action->getUrl()) || ($key === 'profile' && ! $action->hasAction())),
-                ARRAY_FILTER_USE_BOTH,
-            );
-        }
-
-        return $this->itemGroupsWithoutHost = $groups;
-    }
-
-    /**
-     * @param array<string, Action> $items
-     *
-     * @return array<string, Action>
-     */
-    private function sortUserMenuItems(array $items): array
-    {
-        uasort($items, static fn(Action $a, Action $b): int => $a->getSort() <=> $b->getSort());
-
-        return $items;
     }
 }

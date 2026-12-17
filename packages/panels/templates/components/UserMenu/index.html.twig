@@ -10,7 +10,7 @@
 {% else %}
     {% set panel = sy_current_panel() %}
     {% set user = panel ? sy_current_user() : null %}
-    {% set itemSource = user ? (this.liveComponent ?? this) : null %}
+    {% set itemSource = user ? this.liveComponent : null %}
     {% set userName = user ? sy_user_name(user) : null %}
 
     {% set userMenuTrigger %}

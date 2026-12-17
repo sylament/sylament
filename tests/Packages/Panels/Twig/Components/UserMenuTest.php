@@ -201,20 +201,6 @@ it("draws a signed-in user's menu as a live root of its own under its panel's ho
         ->and($menu->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]')->text())->toBe('Ping');
 });
 
-it("draws a signed-in user's ordinary menu when told not to be live, keeping the items that link and leaving out those that run an action", function (): void {
-    ($this->inPlainDeskRequest)();
-
-    $render = $this->renderTwigComponent('SylamentPanels:UserMenu', ['live' => false])->crawler();
-    $menu = $render->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
-
-    expect($render->filter('[data-controller~="live"]'))->toHaveCount(0)
-        ->and($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
-        ->and($menu->filter(Selectors::USER_MENU_TRIGGER . ' img'))->toHaveCount(1)
-        ->and($menu)->toContainElement('a.sy-dropdown-item[href="/plain-desk/docs"] .sy-dropdown-item-label', 'Docs')
-        ->and($menu->text())->not->toContain('Ping')
-        ->and($menu->filter('[data-live-action-param]'))->toHaveCount(0);
-});
-
 it('draws no account half for a guest', function (): void {
     $client = $this::getContainer()->get('test.client');
     assert($client instanceof KernelBrowser);
@@ -252,7 +238,7 @@ it('orders the menu items with profile first and logout last', function (): void
 it('draws each group of items as a list of its own after the theme switcher, the logout item closing the last', function (): void {
     $lists = ($this->signedIn)('/signin-desk', 'signin_desk')->filter('.sy-pa-user-menu .sy-dropdown-panel .sy-dropdown-list')->each(static fn(Crawler $list): array => $list->filter('.sy-dropdown-item-label')->each(static fn(Crawler $label): string => mb_trim($label->text())));
 
-    expect(array_slice($lists, -2))->toBe([['Billing'], ['Help', 'Sign out']]);
+    expect(array_slice($lists, -2))->toBe([['Billing'], ['Help', 'Ping', 'Sign out']]);
 });
 
 it('draws the profile item in the list, linking where it points, once it has a URL', function (): void {

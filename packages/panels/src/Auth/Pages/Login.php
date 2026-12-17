@@ -77,14 +77,6 @@ class Login extends SimplePage
             ]);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function getLayoutData(): array
-    {
-        return [...parent::getLayoutData(), 'hasLiveUserMenu' => false];
-    }
-
     public function getTitle(): string|Markup
     {
         return static::$title ?? new TranslatableMessage('auth.pages.login.title', [], 'sylament-panels')->trans($this->getTranslator());

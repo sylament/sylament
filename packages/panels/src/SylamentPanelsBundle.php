@@ -201,6 +201,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
                 ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 31])
                 ->tag('kernel.event_listener', ['event' => KernelEvents::FINISH_REQUEST, 'method' => 'onKernelFinishRequest'])
+                ->tag('kernel.event_listener', ['event' => KernelEvents::EXCEPTION, 'method' => 'onKernelException', 'priority' => 64])
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'beforeLiveAttributes', 'priority' => 10])
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'afterLiveAttributes', 'priority' => -10])
                 ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])

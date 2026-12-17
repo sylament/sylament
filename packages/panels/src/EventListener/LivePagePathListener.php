@@ -11,6 +11,7 @@ use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
@@ -103,6 +104,23 @@ class LivePagePathListener
         }
 
         $this->setPrefix(array_pop($this->putAsidePrefixes));
+    }
+
+    /**
+     * Runs before any listener renders a response for a failure: when a search's or a menu's root element failed to
+     * write, the listener after UX's write never ran, so this puts back the failed request's own prefix, else its main
+     * request's, where the stamp `getCurrentPagePath()` writes points.
+     */
+    public function onKernelException(ExceptionEvent $event): void
+    {
+        if ($this->putAsidePrefixes === []) {
+            return;
+        }
+
+        $this->putAsidePrefixes = [];
+        $prefix = $event->getRequest()->attributes->get(PanelRouteLoader::LIVE_PREFIX) ?? $this->requests->getMainRequest()?->attributes->get(PanelRouteLoader::LIVE_PREFIX);
+
+        $this->setPrefix(is_string($prefix) ? $prefix : null);
     }
 
     public function onKernelFinishRequest(FinishRequestEvent $event): void

@@ -23,6 +23,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginSecurityBundleCheck`: a panel with `login()` in a kernel that does not register SecurityBundle | no counterpart | done | — | [semantics](#a-login-panel-needs-securitybundle-registered) |
 | `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
 | `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
+| `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 
 ## Semantics
 
@@ -98,3 +99,10 @@ A rule written `^/admin/login` opens `/admin/logins` and every route of the pane
 It warns when the sibling is public too and the home path is refused a guest, which only a rule that is too wide explains, and a panel a rule opens whole, with a public home, stays silent.
 The repair is the rule anchored to the page and what is under it, `^/admin/login(?:/|$)`.
 A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule is reported all the same, since the probe cannot tell it from the wide rule, which is why the finding is a warning.
+
+### A login panel whose home URL no rule covers may be public, so it is a warning
+
+`PanelAccessRuleCheck` asks the context for the access of a `GET` to the home path of each `login()` panel, the panel's path, on its first domain, and warns when no rule covers it, or no firewall secures it.
+A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
+It is a warning, since an application may gate by `#[IsGranted]` on its own controllers or by an `ips` rule, which the probe, a request with no client address, cannot match.
+A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.

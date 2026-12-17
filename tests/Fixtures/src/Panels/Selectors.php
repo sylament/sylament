@@ -182,6 +182,11 @@ final class Selectors
     public const string SIMPLE_LAYOUT = '.sy-pa-simple-layout';
 
     /**
+     * A signed-in user's live menu in the simple layout's strip (`SimpleUserMenu`), by its live name.
+     */
+    public const string LIVE_SIMPLE_USER_MENU = '.sy-pa-simple-layout-header [data-controller~="live"][data-live-name-value="SylamentPanels:SimpleUserMenu"]';
+
+    /**
      * A relation manager's live root (`partials/RelationManager/index.html.twig`), holding its tabs, table and modals; its
      * class is its one hook.
      */

@@ -88,9 +88,5 @@
         </twig:SylamentSupport:Dropdown>
     {% endblock user_menu_dropdown %}
 
-    {% if user %}
-        <twig:SylamentActions:Modals :liveComponent="host" />
-    {% endif %}
-
     {{ sy_render_hook('panels::user-menu.after') }}
 {% endif %}

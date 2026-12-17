@@ -103,4 +103,7 @@
     {% endif %}
 
     {{ sy_render_hook('panels::sidebar.footer') }}
+
+    {% set modals %}{% if attributes.all['data-live-name-value'] is defined %}<twig:SylamentActions:Modals />{% endif %}{% endset %}
+    {% if modals is sy_filled %}{{ modals }}{% endif %}
 </aside>

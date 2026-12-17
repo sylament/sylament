@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
@@ -11,7 +12,7 @@ it("holds a signed-in user's menu in a simple page's strip as a live root under 
     assert($client instanceof KernelBrowser);
     $client->loginUser(new User('ada'));
 
-    $menu = $this->visit('/plain-desk/simple', $client)->filter('.sy-pa-simple-layout-header [data-live-name-value="SylamentPanels:SimpleUserMenu"]');
+    $menu = $this->visit('/plain-desk/simple', $client)->filter(Selectors::LIVE_SIMPLE_USER_MENU);
     $url = (string) $menu->attr('data-live-url-value');
 
     $client->request('POST', $url . '/mountAction', ['data' => json_encode(['props' => $this::liveProps($menu), 'args' => ['name' => 'ping']], JSON_THROW_ON_ERROR)], server: [

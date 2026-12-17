@@ -156,7 +156,6 @@ For a signed-in user its trigger is the avatar in a button labelled `Open user m
 A guest keeps the trigger icon and the theme switcher alone, so a guest's menu on the login page is what it was before authentication.
 A `UserMenu` rendered in no live host, alone or in the static topbar and sidebar, draws the guest's half whoever is signed in, because its items are actions only a live host mounts.
 `userMenu(false)` hides the whole menu, in the topbar, the sidebar and the simple layout's strip, and `userMenu(position:)` moves it: the topbar and the sidebar draw it when their position is the panel's, which defaults to the topbar for a panel with one and the sidebar otherwise, and the simple layout's strip, which has no position, always holds it.
-The menu renders its host's action modals after its dropdown, inside the host's root, where Filament's topbar and sidebar render theirs at their end.
 `UserAvatar` is the avatar image: the user's own `HasAvatar` URL, else the panel's default provider's, with the alt `Avatar of <name>`.
 
 ### The items are actions the live host mounts, in groups sorted by their sort
@@ -183,7 +182,9 @@ Each host lists no schema of its own, since the only schemas it holds are its mo
 On every live request, before the host resolves the actions it holds mounted, `bootHasUserMenu()` caches the menu's visible actions under their names, as Filament's boot does, and only when a user is signed in and the panel has a user menu, so a guest's request finds no menu action to mount whatever name it sends.
 A cached action is mounted only under the host's own [`getAction()` rules](../actions/has-actions.md#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name), and a hidden one is refused at mount besides, because a hidden action is disabled.
 The host caches a copy of each action ([diverges](#the-host-mounts-its-own-copy-of-each-action-the-panel-holds)).
-Pinned by client replays of a signed-in user's topbar props: the user's `mountAction` runs the item, a hidden item's name runs nothing, a guest replaying the same props runs nothing, an item asking for confirmation opens its modal in the topbar and runs on `callMountedAction`, and two mounts on one kernel, the first with arguments, show the second without them.
+Each host renders its action modals at the end of its root, as Filament's `livewire/topbar.blade.php`, `livewire/sidebar.blade.php` and `livewire/simple-user-menu.blade.php` do, never inside the menu, so a menu action mounted on the live shell that does not draw the menu, which caches the items as well, opens its modal there too.
+The anonymous `Topbar` and `Sidebar` render the modals only as the live shell's root, which they tell by the `data-live-name-value` attribute the live shell prints on them, and print them only while one is open, so the live root's markup stays the static shell's; a static shell sits in a page, which renders its own modals.
+Pinned by client replays of a signed-in user's topbar props: the user's `mountAction` runs the item, a hidden item's name runs nothing, a guest replaying the same props runs nothing, and two mounts on one kernel, the first with arguments, show the second without them; and by replays of an item asking for confirmation on the live topbar, the live sidebar of the same page, which does not draw the menu, and a simple page's strip menu, each opening its modal and running the item on `callMountedAction`.
 
 ### The sign-out item posts the firewall's own logout form
 
@@ -342,6 +343,7 @@ Give it a `key` unique on the page and free of dots: one template rendered at tw
 
 Filament's Livewire views wrap the shell in a `<div>` of their own, so an override of the inner view cannot lose the component's root.
 Sylament adds no wrapper, which would break an application's direct-child CSS, so an override of `Topbar` or `Sidebar` must print `{{ attributes }}` on its one root element: without them the root never refreshes, and anything else at the root breaks the refresh in the browser or never updates.
+A whole-file override keeps the shipped root's last lines too, the modals the live shell renders there ([semantics](#a-menu-action-runs-on-the-live-host-that-drew-it-and-only-for-a-signed-in-user)), or a user menu item asking for confirmation fails its live request.
 After rendering, the live component parses its output with `\Dom\HTMLDocument` (panels requires `ext-dom`) and requires exactly one root element, whitespace and comments around it allowed, carrying `live` in `data-controller` and its own `data-live-name-value`; otherwise it throws a `Twig\Error\RuntimeError` with the override's source, so the error page shows the override, and the message `The "SylamentPanels:Sidebar" component cannot be refreshed by "SylamentPanels:LiveSidebar": its root <div> does not print the component's attributes. Render one root element that prints {{ attributes }}, and nothing but whitespace or comments around it ("<path>").`, the problem reading `it renders 2 root nodes (<aside>, <script>)` or `it renders no root element` for the other shapes.
 The check runs always, at a fraction of a millisecond per render, and refuses trailing text too, which the browser would drop silently; an override that `{% extends '@!SylamentPanels/…' %}` and changes a block passes, since the shipped root keeps printing the attributes.
 

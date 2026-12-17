@@ -1,3 +1,7 @@
-<div {{ attributes.defaults({class: 'sy-pa-simple-user-menu-ctn'}) }}>
-    <twig:SylamentPanels:UserMenu :hasThemeSwitcher="this.hasThemeSwitcher" :defaultThemeMode="this.defaultThemeMode" />
+<div {{ attributes }}>
+    <div class="sy-pa-simple-user-menu-ctn">
+        <twig:SylamentPanels:UserMenu :hasThemeSwitcher="this.hasThemeSwitcher" :defaultThemeMode="this.defaultThemeMode" />
+    </div>
+
+    <twig:SylamentActions:Modals :liveComponent="this" />
 </div>

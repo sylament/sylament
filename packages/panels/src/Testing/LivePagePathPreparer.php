@@ -14,7 +14,9 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Pages\Page as ResourcePage;
 use Sylament\Panels\Resources\Pages\PageRegistration;
+use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
@@ -31,9 +33,10 @@ use Symfony\UX\TwigComponent\ComponentFactory;
  * Stamps a component on the live route with the path of the page it belongs to, and puts that page's live prefix on
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
  * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
- * alike, the home of its panel for the global search, the page request on the stack for any other component, else the
- * home of the component's panel. It refuses to guess between several panels that route a page, and leaves a mount
- * whose data cannot fill its page's route to the component's own checks.
+ * alike, a nested one's parent keys read off the owner record, the home of its panel for the global search, the page
+ * request on the stack for any other component, else the home of the component's panel. It refuses to guess between
+ * several panels that route a page, or a nested owner page's parent keys its owner record does not lead to, and leaves
+ * a mount whose data cannot fill its page's route to the component's own checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -60,13 +63,12 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         $panel = $this->resolvePanel($data['panelId'] ?? null);
         $class = $metadata->getClass();
         $pageClass = $data['pageClass'] ?? null;
-        $ownerRecord = $data['ownerRecord'] ?? null;
 
         try {
             $path = match (true) {
                 is_subclass_of($class, Page::class) => $this->generatePagePath($class, $class, $panel, $this->readRouteParameters($data)),
                 is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
-                    ? $this->generatePagePath($class, $pageClass, $panel, is_scalar($ownerRecord) ? ['record' => $ownerRecord] : [])
+                    ? $this->generateOwnerPagePath($class, $pageClass, $panel, $data['ownerRecord'] ?? null)
                     : null,
                 is_a($class, GlobalSearch::class, true) => null,
                 default => $this->readServedPath(),
@@ -138,13 +140,48 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
+     * The path of the manager's owner page for its owner record: a nested page's parent keys are read off the record its
+     * key names, as the page's own URL fills them, and a key naming no record is left to the manager's mount, which
+     * refuses it.
+     *
+     * @param class-string               $manager
+     * @param class-string<ResourcePage> $pageClass
+     *
+     * @throws LogicException when the owner record leads to no parent key the nested page's path needs
+     */
+    private function generateOwnerPagePath(string $manager, string $pageClass, ?Panel $panel, mixed $ownerRecord): ?string
+    {
+        $key = is_string($ownerRecord) || is_int($ownerRecord) ? $ownerRecord : null;
+        $resource = $this->findResource($pageClass);
+        $record = $key !== null && $resource?->getParentResourceRegistration() instanceof ParentResourceRegistration
+            ? $resource->resolveRecordRouteBinding($key)
+            : null;
+
+        if ($record === null) {
+            return $this->generatePagePath($manager, $pageClass, $panel, $key === null ? [] : ['record' => $key]);
+        }
+
+        try {
+            return $this->generatePagePath($manager, $pageClass, $panel, ['record' => $record]);
+        } catch (MissingMandatoryParametersException $exception) {
+            throw new LogicException(sprintf(
+                'The tester cannot place the component [%s] on its owner page: the path of the nested page [%s] needs parent keys ("%s") that cannot be read off its owner record [%s], whose parent is unset or reached through a many-to-many association.',
+                $manager,
+                $pageClass,
+                implode('", "', $exception->getMissingParameters()),
+                $key,
+            ), previous: $exception);
+        }
+    }
+
+    /**
      * The path of the page's route in the panel, else in the one panel that routes the page, as a browser reaches the
      * page only there; a page several other panels route is the test's to place by its `panelId`, and one no panel
      * routes has no path of its own.
      *
-     * @param class-string          $component the component the test mounts: the page, or a relation manager it embeds
-     * @param class-string<Page>    $class
-     * @param array<string, scalar> $parameters
+     * @param class-string                 $component the component the test mounts: the page, or a relation manager it embeds
+     * @param class-string<Page>           $class
+     * @param array<string, object|scalar> $parameters
      */
     private function generatePagePath(string $component, string $class, ?Panel $panel, array $parameters): ?string
     {
@@ -178,56 +215,51 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
-     * The path of the page's route in the panel, or null when the panel does not route the page; a route the mount data
-     * cannot fill throws, naming the parameter it lacks.
+     * The path of the page's route in the panel, or null when the panel does not route the page: a resource page's
+     * through its resource's URL builder, which reads a nested page's parent keys off a record it is given, as the
+     * page's own URL does; a route the parameters cannot fill throws, naming the parameter it lacks.
      *
-     * @param class-string<Page>    $class
-     * @param array<string, scalar> $parameters
+     * @param class-string<Page>           $class
+     * @param array<string, object|scalar> $parameters
      */
     private function generatePagePathIn(string $class, Panel $panel, array $parameters): ?string
     {
-        $routeName = is_subclass_of($class, ResourcePage::class)
-            ? $this->findResourcePageRouteName($class, $panel)
-            : $class::getRouteName($panel);
-
-        if ($routeName === null) {
-            return null;
-        }
-
         try {
-            return $this->generatePath($routeName, $parameters);
+            if (! is_subclass_of($class, ResourcePage::class)) {
+                return $this->readPath($this->router->generate($class::getRouteName($panel), $parameters));
+            }
+
+            $resource = $this->findResource($class);
+
+            if (! $resource instanceof Resource) {
+                return null;
+            }
+
+            $key = array_find_key($resource->getPages(), static fn(PageRegistration $registration): bool => $registration->page === $class);
+
+            return $key === null ? null : $this->readPath($resource->getUrl($key, $parameters, isAbsolute: false, panel: $panel, shouldGuessMissingParameters: true));
         } catch (RouteNotFoundException) {
             return null;
         }
     }
 
     /**
-     * The route of the resource page the class registers as.
+     * The resource the page belongs to, or null when it is not a registered one.
      *
      * @param class-string<ResourcePage> $class
      */
-    private function findResourcePageRouteName(string $class, Panel $panel): ?string
+    private function findResource(string $class): ?Resource
     {
         $resourceClass = $class::getResource();
 
-        if (! $this->resources->has($resourceClass)) {
-            return null;
-        }
-
-        $resource = $this->resources->get($resourceClass);
-        $key = array_find_key($resource->getPages(), static fn(PageRegistration $registration): bool => $registration->page === $class);
-
-        return $key === null ? null : $resource->getRouteBaseName($panel) . '.' . $key;
+        return $this->resources->has($resourceClass) ? $this->resources->get($resourceClass) : null;
     }
 
     /**
-     * The path info a request for the route's URL arrives with: below the base URL, on whatever host the route names.
-     *
-     * @param array<string, scalar> $parameters
+     * The path info a request for the URL arrives with: below the base URL, on whatever host the route names.
      */
-    private function generatePath(string $routeName, array $parameters): string
+    private function readPath(string $url): string
     {
-        $url = $this->router->generate($routeName, $parameters);
         $path = (string) parse_url($url, PHP_URL_PATH);
         $baseUrl = $this->router->getContext()->getBaseUrl();
 

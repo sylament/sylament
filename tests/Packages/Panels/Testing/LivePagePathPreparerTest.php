@@ -211,3 +211,17 @@ it('posts the user menu under its panel’s home inside a page request, so the p
         ->and($client->getRequest()->getPathInfo())->toStartWith('/gated-desk/_live/SylamentPanels:SimpleUserMenu')
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
 });
+
+it('runs an admitted user’s menu action through the tester under its panel’s home, the menu mounted inside a page request', function (): void {
+    $request = Request::create('/gated-desk/open-page');
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+    $client = $this::getContainer()->get('test.client');
+
+    $this->createLiveComponent(SimpleUserMenu::class, client: $client)
+        ->actingAs(new User('ada@example.com', ['ROLE_ADMIN']))
+        ->call('mountAction', ['name' => 'ping']);
+
+    expect($client->getRequest()->getPathInfo())->toBe('/gated-desk/_live/SylamentPanels:SimpleUserMenu/mountAction')
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['ping']);
+});

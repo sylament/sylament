@@ -22,6 +22,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | The kernel's firewalls and `access_control` as a source of the checks: what they make of a request a check fabricates, null without SecurityBundle | no counterpart | done | — | [semantics](#a-check-asks-the-kernels-firewalls-and-rules-about-a-request-it-fabricates) |
 | `LoginSecurityBundleCheck`: a panel with `login()` in a kernel that does not register SecurityBundle | no counterpart | done | — | [semantics](#a-login-panel-needs-securitybundle-registered) |
 | `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
+| `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
 
 ## Semantics
 
@@ -89,3 +90,11 @@ A guest passes a request that no rule covers, one a firewall without security co
 The firewall then redirects a guest who opens the login page to the login page, and nobody can sign in.
 The repair names the rule to add ahead of the rule that gates the panel, `^<login path>(?:/|$)` with `PUBLIC_ACCESS`.
 A login path no rule covers, a rule an `allow_if` expression decides and a kernel without SecurityBundle find nothing: the first is open, the second cannot be judged, and the third is `LoginSecurityBundleCheck`'s.
+
+### A PUBLIC_ACCESS rule that opens the login page must not open the routes beside it
+
+A rule written `^/admin/login` opens `/admin/logins` and every route of the panel whose path starts with the login path, because a `path` rule is an unanchored regular expression.
+`LoginGuestAccessCheck` cannot read the rule, since the access map answers only for a request, so it asks about a request: when a `PUBLIC_ACCESS` rule covers the login page, it asks the same of the login path with an `s` appended, and of the panel's home path.
+It warns when the sibling is public too and the home path is refused a guest, which only a rule that is too wide explains, and a panel a rule opens whole, with a public home, stays silent.
+The repair is the rule anchored to the page and what is under it, `^/admin/login(?:/|$)`.
+A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule is reported all the same, since the probe cannot tell it from the wide rule, which is why the finding is a warning.

@@ -16,7 +16,12 @@ use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\AccessMap;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 /**
@@ -27,8 +32,9 @@ final class SecurityCheckContext
 {
     /**
      * @param array<string, string>|null $bundles the `kernel.bundles` parameter, from the container when null
+     * @param list<AccessMapInterface>    $rules  rules tried before the kernel's own, a first match deciding as in `access_control`: `access_control` of two files cannot merge, so a case that needs a rule the fixture kernel lacks puts it first here
      */
-    public static function of(ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true, ?array $bundles = null): PanelCheckContext
+    public static function of(ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true, ?array $bundles = null, array $rules = []): PanelCheckContext
     {
         $project = WorkerDirectory::path() . '/storage/security-checks';
         $router = $container->get('router');
@@ -52,16 +58,71 @@ final class SecurityCheckContext
             installedPackageReader: FixtureInstalledPackageReader::of($project, []),
             panelRegistry: $panels,
             security: ($withSecurity && $security instanceof Security) ? $security : null,
-            accessMap: ($withSecurity && $accessMap instanceof AccessMapInterface) ? $accessMap : null,
+            accessMap: ($withSecurity && $accessMap instanceof AccessMapInterface) ? self::prepend($rules, $accessMap) : null,
         );
     }
 
     /**
+     * A rule on a path, built as SecurityBundle builds a `path` rule.
+     */
+    public static function pathRule(string $pattern, string $attribute): AccessMapInterface
+    {
+        return self::rule(new PathRequestMatcher($pattern), $attribute);
+    }
+
+    /**
+     * A rule on a route name, built as SecurityBundle builds a `route` rule: a pattern on the request's `_route` attribute.
+     */
+    public static function routeRule(string $pattern, string $attribute): AccessMapInterface
+    {
+        return self::rule(new AttributesRequestMatcher(['_route' => $pattern]), $attribute);
+    }
+
+    /**
+     * @param list<AccessMapInterface> $rules
+     *
      * @return list<Finding>
      */
-    public static function findings(Check $check, ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true): array
+    public static function findings(Check $check, ContainerInterface $container, ?PanelRegistry $panels = null, bool $withSecurity = true, array $rules = []): array
     {
-        return array_values([...$check->check(self::of($container, $panels, $withSecurity))]);
+        return array_values([...$check->check(self::of($container, $panels, $withSecurity, rules: $rules))]);
+    }
+
+    /**
+     * @param list<AccessMapInterface> $rules
+     */
+    private static function prepend(array $rules, AccessMapInterface $kernelMap): AccessMapInterface
+    {
+        return new readonly class ($rules, $kernelMap) implements AccessMapInterface {
+            /**
+             * @param list<AccessMapInterface> $rules
+             */
+            public function __construct(private array $rules, private AccessMapInterface $kernelMap) {}
+
+            /**
+             * @return array{0: array<mixed>|null, 1: string|null}
+             */
+            public function getPatterns(Request $request): array
+            {
+                foreach ($this->rules as $rule) {
+                    $patterns = $rule->getPatterns($request);
+
+                    if ($patterns[0] !== null) {
+                        return $patterns;
+                    }
+                }
+
+                return $this->kernelMap->getPatterns($request);
+            }
+        };
+    }
+
+    private static function rule(RequestMatcherInterface $matcher, string $attribute): AccessMapInterface
+    {
+        $map = new AccessMap();
+        $map->add($matcher, [$attribute]);
+
+        return $map;
     }
 
     /**

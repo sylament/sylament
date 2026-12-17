@@ -155,16 +155,19 @@ it('refuses a live request without a stamp', function () use ($load, $post, $adm
         ->and($client->getResponse()->getContent())->not->toContain('pinged by');
 });
 
-it('refuses a live request whose path differs from its stamped page path under an import prefix', function () use ($load, $post): void {
-    $this::bootKernel(['environment' => 'prefixed_panel_routes']);
+it('refuses a live request whose path differs from its stamped page path under an import prefix', function (string $environment, string $replayed) use ($load, $post): void {
+    $this::bootKernel(['environment' => $environment]);
     $client = $this::getContainer()->get('test.client');
     $ledger = $load->call($this, $client, '/en/gated-desk/ledger-page');
 
     expect($ledger['url'])->toBe('/en/gated-desk/ledger-page/_live/' . LedgerPage::getComponentName())
-        ->and($post($client, '/en/en/gated-desk/ledger-page/_live/' . LedgerPage::getComponentName() . '/ping', $ledger['props']))->toBe(404)
+        ->and($post($client, $replayed . '/_live/' . LedgerPage::getComponentName() . '/ping', $ledger['props']))->toBe(404)
         ->and($post($client, $ledger['url'] . '/ping', $ledger['props']))->toBe(200)
         ->and($client->getResponse()->getContent())->toContain('pinged by nobody');
-});
+})->with([
+    'the prefix written twice' => ['prefixed_panel_routes', '/en/en/gated-desk/ledger-page'],
+    'another locale’s prefix' => ['localized_panel_routes', '/fr/gated-desk/ledger-page'],
+]);
 
 it('reads the stamp of a live GET from its query, ahead of UX refusing the method a page does not take', function () use ($load, $admin): void {
     $ledger = $load->call($this, $this::getContainer()->get('test.client'), '/gated-desk/ledger-page', $admin());

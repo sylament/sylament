@@ -19,13 +19,16 @@ it('writes the live URL under the page path', function (): void {
         ->and($page->filter('[data-sy-page]'))->toHaveCount(0);
 });
 
-it('writes the live URL under an import prefix', function (): void {
-    $this::bootKernel(['environment' => 'prefixed_panel_routes']);
+it('writes the live URL under an import prefix', function (string $environment, string $path): void {
+    $this::bootKernel(['environment' => $environment]);
 
-    $page = $this->visit('/en/gated-desk/ledger-page');
+    $page = $this->visit($path);
 
-    expect($page->filter(Selectors::PAGE . TablesSelectors::LIVE_PROPS)->attr('data-live-url-value'))->toBe('/en/gated-desk/ledger-page/_live/' . LedgerPage::getComponentName());
-});
+    expect($page->filter(Selectors::PAGE . TablesSelectors::LIVE_PROPS)->attr('data-live-url-value'))->toBe($path . '/_live/' . LedgerPage::getComponentName());
+})->with([
+    'a prefix' => ['prefixed_panel_routes', '/en/gated-desk/ledger-page'],
+    'a localized prefix' => ['localized_panel_routes', '/fr/gated-desk/ledger-page'],
+]);
 
 it('forgets the page path after the request that set it', function (): void {
     $client = $this::getContainer()->get('test.client');

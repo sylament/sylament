@@ -21,7 +21,7 @@ beforeEach(function (): void {
 
         if ($user === null) {
             $client->request('GET', '/signin-desk');
-            $form = $client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret']);
+            $form = $client->followRedirect()->filter(Selectors::LOGIN_FORM)->form(['_username' => 'ada', '_password' => 'secret']);
             $client->submit($form);
         } else {
             $client->loginUser($user, $firewall);
@@ -121,7 +121,8 @@ it('draws no sign-out item when the firewall has no logout', function (): void {
     $page = ($this->signedIn)('/plain-desk', 'main', new User('ada'));
 
     expect($page->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
-        ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0);
+        ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0)
+        ->and($page->filter('.sy-pa-user-menu')->text())->not->toContain('Sign out');
 });
 
 it('draws no account half for a guest', function (): void {

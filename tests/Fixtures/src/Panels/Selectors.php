@@ -300,6 +300,11 @@ final class Selectors
      */
     public const string RELATION_MANAGER_TAB = '[role="tab"][id^="content.relationManagerTabs."]';
 
+    /**
+     * The login page's native form, which posts to the firewall's `form_login`.
+     */
+    public const string LOGIN_FORM = 'form.sy-pa-login-form';
+
     public static function field(string $name): string
     {
         return "input[name=\"{$name}\"]";

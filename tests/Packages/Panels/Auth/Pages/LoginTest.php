@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Twig\PanelsRenderHook;
+use Sylament\Tests\Fixtures\Panels\Selectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -13,7 +14,7 @@ beforeEach(function (): void {
     $this->client = $client;
     $this->signIn = function (string $username, string $password = 'secret'): void {
         $this->client->request('GET', '/signin-desk');
-        $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form([
+        $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form([
             '_username' => $username,
             '_password' => $password,
         ]);
@@ -30,7 +31,7 @@ it('sends a guest to the login page', function (): void {
 
 it("renders a form posting to form_login's own fields", function (): void {
     $crawler = $this->client->request('GET', '/signin-desk/login');
-    $form = $crawler->filter('form.sy-pa-login-form');
+    $form = $crawler->filter(Selectors::LOGIN_FORM);
 
     expect($this->client->getResponse()->getStatusCode())->toBe(200)
         ->and($form)->toHaveCount(1)
@@ -85,9 +86,18 @@ it('draws no remember box when the firewall has no remember-me', function (): vo
     $plain = $this->client->request('GET', '/plain-desk/login');
     $desk = $this->client->request('GET', '/signin-desk/login');
 
-    expect($plain->filter('form.sy-pa-login-form'))->toHaveCount(1)
+    expect($plain->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
         ->and($plain->filter('input[name="_remember_me"]'))->toHaveCount(0)
         ->and($desk->filter('input[name="_remember_me"]'))->toHaveCount(1);
+});
+
+it('draws a password reveal switch unless the panel turns it off', function (): void {
+    $desk = $this->client->request('GET', '/signin-desk/login');
+    $slug = $this->client->request('GET', '/slug-desk/sign-in');
+
+    expect($desk->filter('input[name="_password"].sy-revealable'))->toHaveCount(1)
+        ->and($slug->filter('input[name="_password"]'))->toHaveCount(1)
+        ->and($slug->filter('input[name="_password"].sy-revealable'))->toHaveCount(0);
 });
 
 it('renders the login form hooks', function (): void {
@@ -109,7 +119,7 @@ it('answers the logout path with a post only', function (): void {
 
 it('shows the form to a user the firewall only remembers, and ends there when a rule asks for full authentication', function (): void {
     $this->client->request('GET', '/signin-desk');
-    $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret', '_remember_me' => true]);
+    $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form(['_username' => 'ada', '_password' => 'secret', '_remember_me' => true]);
     $this->client->submit($form);
     $this->client->getCookieJar()->expire('MOCKSESSID');
 
@@ -120,12 +130,12 @@ it('shows the form to a user the firewall only remembers, and ends there when a 
     $crawler = $this->client->followRedirect();
 
     expect($this->client->getResponse()->getStatusCode())->toBe(200)
-        ->and($crawler->filter('form.sy-pa-login-form'))->toHaveCount(1);
+        ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1);
 });
 
 it('refuses a forged login token and leaves the user signed out', function (): void {
     $this->client->request('GET', '/signin-desk');
-    $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret']);
+    $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form(['_username' => 'ada', '_password' => 'secret']);
     $form['_csrf_token']->setValue('forged');
     $this->client->submit($form);
 

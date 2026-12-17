@@ -10,6 +10,10 @@ The field opens the end group of the topbar, before the user menu.
 On a panel without a topbar, which [Layout](layout.md#hiding-the-topbar) explains, it sits under the header of the sidebar.
 It appears while the panel has global search on and either at least one of its resources can be searched or it has a provider of your own.
 In a panel with [SPA mode](spa-mode.md) on, the field keeps its term and its results across a visit.
+Each search is a request under the panel's home path, whichever page draws the field.
+The `access_control` rule for the whole panel therefore governs it, as [Installation](../getting-started/installation.md#covering-the-live-requests-of-a-page) explains.
+A guest on a public page of a gated panel meets the firewall's answer to a keystroke.
+A panel that no rule gates keeps the search for everyone.
 
 While the search shows its results panel, Down in the field moves to the first result.
 Up and Down then move through the results and their actions, and wrap around at either end.
@@ -101,7 +105,7 @@ The first returns the query to search, and the second changes it with `andWhere(
 
 > [!WARNING]
 > Global search checks no access.
-> Every user who can open the panel finds every record this query returns.
+> Every user the panel-wide rule admits finds every record this query returns.
 > Narrow the query to the records every user of the panel may see.
 
 The example searches only the published posts: `symfony` finds "Getting started with Symfony", the one of its three posts that is published.

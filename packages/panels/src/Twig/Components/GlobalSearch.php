@@ -10,6 +10,7 @@ use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -20,6 +21,7 @@ use Twig\Markup;
 #[AsLiveComponent(
     name: 'SylamentPanels:GlobalSearch',
     template: '@SylamentPanels/components/GlobalSearch/index.html.twig',
+    route: SylamentPanelsBundle::LIVE_ROUTE,
 )]
 class GlobalSearch
 {

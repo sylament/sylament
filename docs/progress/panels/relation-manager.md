@@ -67,7 +67,7 @@ The hook's default stays `true` until authorization lands, and nothing else in t
 Stated plainly: **a registered relation manager whose hook is left at its default is a POST-reachable live component that mutates another record's associations, gated by nothing.**
 That is the same exposure the resource pages carry, doubled: a manager reaches records the page itself never names.
 `getDefaultActionAuthorizationResponse()` and its resolver park with the rest, and so does `isReadOnly()` (and the `canReorder()` arm that consults it): it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
-A visible manager's snapshot replayed from another client is the panel-wide gap [routing.md](routing.md#a-panels-access-rules-do-not-reach-its-live-requests) records.
+A visible manager's snapshot replayed from another client meets the `access_control` rules on its owner page's path, where the manager posts ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), and past them only this hook.
 
 ### Lazy-loaded tab badges are not ported yet
 
@@ -231,6 +231,7 @@ So a bare form helper after a completed action, such as `assertHasNoFormErrors()
 
 Concrete manager classes carry a bare `#[AsLiveComponent]`, exactly as concrete pages do: UX recognizes a live component by reflecting for the attribute, and without it a manager nested in a page is silently re-created on every parent re-render, losing its sort, page and selection with no error anywhere.
 [`RelationManagerComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/RelationManagerComponentPass.php) turns that into a compile-time `LogicException`: it walks the `sylament.panels.relation_manager` tag, skips abstract definitions, refuses a class without the attribute, a class whose attribute carries an argument, which the re-added tag would drop, and two managers deriving one component name, then clears the keyless `twig.component` tag the attribute autoconfiguration materialized and re-adds the full eight-key live one keyed by `getComponentName()`.
+That tag names the live route, `SylamentPanelsBundle::LIVE_ROUTE`, so a manager is stamped with its owner page's path and posts under it ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), a child mounted by the page's own live request included.
 It then hands each `#[AsDecorator]` of a manager to `LiveComponentDecorators`, which requires the decorator's own bare `#[AsLiveComponent]` as well ([semantics](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props)).
 It is [`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) minus the `PageController` locator: a manager has no route and no controller.
 The authoring-surface cost (one attribute line Filament does not ask for) is the deliberate trade recorded there.

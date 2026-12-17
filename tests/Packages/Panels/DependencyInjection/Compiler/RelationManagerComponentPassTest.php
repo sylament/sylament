@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
+use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -22,7 +23,7 @@ it('registers a manager as a live component under the name it derives, replacing
     expect($container->getDefinition('seedlings')->getTag('twig.component'))->toBe([[
         'key' => SeedlingsRelationManager::getComponentName(),
         'live' => true,
-        'route' => 'ux_live_component',
+        'route' => SylamentPanelsBundle::LIVE_ROUTE,
         'method' => 'post',
         'url_reference_type' => UrlGeneratorInterface::ABSOLUTE_PATH,
         'expose_public_props' => true,

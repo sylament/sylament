@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Twig\Error\RuntimeError;
 
 /*
  * Every request goes through a client, as a browser's would, and every live request replays the props a page load
@@ -31,6 +37,17 @@ $load = function (KernelBrowser $client, string $page, ?User $user = null): arra
         'url' => (string) $markup->filter(Selectors::PAGE . TablesSelectors::LIVE_PROPS)->attr('data-live-url-value'),
         'props' => $this::renderedLiveProps($markup),
     ];
+};
+
+/**
+ * The live URL and props of the live root the selector finds in the markup.
+ *
+ * @return array{url: string, props: array<string, mixed>}
+ */
+$read = function (Crawler $markup, string $selector): array {
+    $root = $markup->filter($selector);
+
+    return ['url' => (string) $root->attr('data-live-url-value'), 'props' => $this::liveProps($root)];
 };
 
 /**
@@ -140,3 +157,52 @@ it('reads the stamp of a live GET from its query, ahead of UX refusing the metho
     expect($get('/gated-desk/open-page/_live/' . LedgerPage::getComponentName(), $ledger['props']))->toBe(404)
         ->and($get($open['url'], $open['props']))->toBe(405);
 });
+
+it('puts an application’s opted-in component under its page’s path', function () use ($read, $post, $admin): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->loginUser($admin());
+    $tally = $read->call($this, $this->visit('/gated-desk/tally-page', $client), '[data-live-name-value="Panels:TallyCounter"]');
+
+    expect($tally['url'])->toBe('/gated-desk/tally-page/_live/Panels:TallyCounter')
+        ->and($tally['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk/tally-page')
+        ->and($post($this::getContainer()->get('test.client'), $tally['url'] . '/increment', $tally['props']))->toBe(401)
+        ->and($post($client, $tally['url'] . '/increment', $tally['props']))->toBe(200)
+        ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
+});
+
+it('refuses to render an opted-in component outside a panel page', function (): void {
+    expect(fn(): mixed => $this->renderTwigComponent('Panels:TallyCounter'))
+        ->toThrow(static function (RuntimeError $error): void {
+            expect($error->getPrevious())->toBeInstanceOf(MissingMandatoryParametersException::class)
+                ->and($error->getPrevious()?->getMessage())->toContain('"_sylament_live_prefix"');
+        });
+});
+
+it('puts a relation manager’s live requests under its owner page’s path', function () use ($read, $post, $admin): void {
+    $garden = new Garden('Kitchen');
+    $kale = new Seedling('Kale');
+    $kale->garden = $garden;
+    $this->seed($garden, $kale);
+    $client = $this::getContainer()->get('test.client');
+    $client->loginUser($admin());
+    $manager = $read->call($this, $this->visit("/gated-desk/gardens/{$garden->id}/edit", $client), Selectors::relationManager(SeedlingsRelationManager::class));
+
+    expect($manager['url'])->toBe("/gated-desk/gardens/{$garden->id}/edit/_live/" . SeedlingsRelationManager::getComponentName())
+        ->and($post($this::getContainer()->get('test.client'), $manager['url'], $manager['props']))->toBe(401)
+        ->and($post($client, $manager['url'], $manager['props']))->toBe(200)
+        ->and($client->getCrawler())->toContainElement(TablesSelectors::cell((string) $kale->id, 'name'), 'Kale');
+});
+
+it('puts the live sidebar, topbar and global search under the page they were drawn on', function (string $selector, string $name) use ($read, $post, $admin): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->loginUser($admin());
+    $root = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), $selector);
+
+    expect($root['url'])->toBe('/gated-desk/ledger-page/_live/' . $name)
+        ->and($post($this::getContainer()->get('test.client'), $root['url'], $root['props']))->toBe(401)
+        ->and($post($client, $root['url'], $root['props']))->toBe(200);
+})->with([
+    'the sidebar' => [Selectors::LIVE_SIDEBAR, 'SylamentPanels:LiveSidebar'],
+    'the topbar' => [Selectors::LIVE_TOPBAR, 'SylamentPanels:LiveTopbar'],
+    'the global search' => [Selectors::GLOBAL_SEARCH, 'SylamentPanels:GlobalSearch'],
+]);

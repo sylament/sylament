@@ -95,16 +95,18 @@ Each lands with the `Panel/Concerns` trait that configures it, in the region the
 
 ### A panel's access rules do not reach its live requests
 
-Relation managers, the global search and the live sidebar and topbar (`SylamentPanels:LiveSidebar`, `SylamentPanels:LiveTopbar`) register on UX's `ux_live_component` route under the application's live prefix (`/_components` in the recipe), not on the [live route](#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) a page posts to, so a rule on the panel's path guards the page they sit on and none of their live requests.
-Any visitor who can load a page of the panel may refresh the live sidebar and topbar, rendering the panel's navigation with its badges; as `BelongsToPanel` components they pass the live host check, which is no authorization.
-A relation manager checks its own `canViewForRecord()` ([semantics](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), and nothing else of the panel's runs on these live requests; an `access_control` rule on the live prefix covers them, as it covers every live component of the application's own.
-**Next step:** name the live route in `RelationManagerComponentPass` and in the `#[AsLiveComponent]` of `GlobalSearch`, `Sidebar` and `Topbar`, so the stamp, the guard and the page's own rules cover them as they cover a page.
+Every live component Sylament draws on a page posts under that page's path ([semantics](#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)); what the panel's rules still miss is an application's own live component used in a panel page that keeps UX's `ux_live_component` route, and a rule they cannot match.
+Such a component boots the page's panel through its signed `data-sy-panel` ([semantics](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests)), while its live requests go to UX's prefix (`/_components` in the recipe), where only a rule on that prefix covers them; naming `SylamentPanelsBundle::LIVE_ROUTE` in its `#[AsLiveComponent(route:)]` puts it under its page's path.
+A rule that is not prefix-shaped, anchored with `$` or keyed on `route`, `attributes` or `methods`, draws another answer for a page's live URL than for its page URL, and nothing reports it.
+**Next step:** a `sylament:check` check reporting a page whose live URL draws other `access_control` attributes than its page URL, and the setup guide telling an application to opt in the live components it uses in panel pages.
 
 ## Semantics
 
 ### A page's live requests go to its own path, under the application's path rules
 
 Every page names the live route, `SylamentPanelsBundle::LIVE_ROUTE` (`sylament_live`), in its tag ([`PageComponentPass`](page.md#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute)), and UX serves a component only on the route its tag names, so a page's props answer 404 on `/_components`.
+So does every other live component Sylament draws on a page: a relation manager in the tag [`RelationManagerComponentPass`](relation-manager.md#a-manager-must-carry-aslivecomponent-and-the-pass-enforces-it) writes, the [global search](global-search.md#the-field-posts-under-the-page-it-is-drawn-on) and the [live sidebar and topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) in their `#[AsLiveComponent]`.
+An application's own live component used in panel pages opts in by naming the route in its own `#[AsLiveComponent(route:)]`, and is then stamped and posts under its page's path like Sylament's; one that keeps UX's route stays under the rules on UX's prefix ([detail](#a-panels-access-rules-do-not-reach-its-live-requests)).
 [`PanelRouteLoader`](../../../packages/panels/src/Routing/PanelRouteLoader.php) mounts that route after every panel's routes at `/{_sylament_live_prefix}/{_live_component}/{_live_action}`, so a live request of the page at `/admin/settings` posts to `/admin/settings/_live/<component>/<action>`: the page's path, the segment `_live`, then UX's own two parts.
 The segment is Sylament's own rather than UX's `_components`, so a page at the site root, which every panel without `path()` has, posts to `/_live/…` beside UX's route rather than onto it.
 The prefix's requirement admits only a path under a registered panel's path, so the route never claims an application URL that merely holds the segment; once a panel sits at the root, every path is under it, on every host, since one route serves every panel.
@@ -120,6 +122,7 @@ It compares two strings and does nothing else, because the props are unverified 
 It checks the main request alone, since a sub-request on the route is UX's batch running one action of a request it already checked.
 
 So props a page handed out run only under that page's path: an anonymous replay meets the firewall's rule on that path, a replay under another page's or panel's path meets the guard, a rule on one page (`^/admin/settings`) holds for its live requests, and a guest page's live requests fall under its own `PUBLIC_ACCESS` rule.
+Those of the shell a page draws are its own too, so a public page in a gated panel serves a guest the live sidebar's navigation and badges and the global search under its public rule, as its page load already draws them.
 Only a prefix-shaped rule holds: one anchored with `$`, or keyed on `route`, `attributes` or `methods`, draws another answer for the live URL than for the page URL.
 Filament applies a panel's `authMiddleware()` to every Livewire update as persistent middleware ([`HasMiddleware.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasMiddleware.php)); here the application's `access_control` reaches the same requests by their path.
 UX's props checksum still binds no user, session or time, so the path's rules, not the props, decide who a live request runs for, and a table action's record key, which travels in the action's arguments outside the checksum, has authorization check the record itself on every call.

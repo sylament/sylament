@@ -6,6 +6,7 @@ namespace Sylament\Panels\Twig\Components;
 
 use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Concerns\RendersShellInPageRequest;
+use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveListener;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -18,6 +19,7 @@ use Twig\Markup;
 #[AsLiveComponent(
     name: 'SylamentPanels:LiveSidebar',
     template: '@SylamentPanels/components/LiveSidebar/index.html.twig',
+    route: SylamentPanelsBundle::LIVE_ROUTE,
 )]
 class Sidebar
 {

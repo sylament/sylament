@@ -6,6 +6,7 @@ use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -31,6 +32,7 @@ it("renders the shell of the panel serving the page live, its markup the static 
     $request = Request::create($uri);
     $request->attributes->add(array_diff_key($this::getContainer()->get('router')->matchRequest($request), ['_sylament_panel' => true]));
     $this::getContainer()->get('request_stack')->push($request);
+    $this::getContainer()->get('router')->getContext()->setParameter(PanelRouteLoader::LIVE_PREFIX, mb_ltrim($uri, '/') . '/_live');
     $static = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
 
     $roots = array_values(array_filter([Selectors::TOPBAR_ROOT, Selectors::SIDEBAR], fn(string $root): bool => $live->filter($root)->count() > 0));

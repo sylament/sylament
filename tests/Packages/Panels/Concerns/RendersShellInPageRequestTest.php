@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -67,6 +68,7 @@ describe('the override check', function (): void {
         $request = Request::create('/shell/shelf');
         $request->attributes->set('_sylament_panel', 'shell');
         $this::getContainer()->get('request_stack')->push($request);
+        $this::getContainer()->get('router')->getContext()->setParameter(PanelRouteLoader::LIVE_PREFIX, 'shell/shelf/_live');
 
         $override = dirname(__DIR__, 3) . '/Fixtures/templates_overrides_live_shell/' . $environment . '/components/SylamentPanels/Sidebar.html.twig';
 

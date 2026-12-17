@@ -86,6 +86,7 @@ The example names the storefront panel and gives it a logo.
 
 `route()` returns the URL of one of the panel's routes from its short name.
 The short name is `pages.<slug>` for a page, `resources.<slug>.<page>` for a page of a resource, and its own name for a route of your own.
+A panel with a login page also has `auth.login` and `auth.logout`.
 It takes the route's parameters as an array keyed by name, and `absolute: false` returns the path without the scheme and host.
 The example returns the URL of the helpdesk panel's dashboard, in a service of your application.
 
@@ -100,6 +101,8 @@ On a panel served on two or more domains, every name also holds the domain after
 | --- | --- |
 | `sylament.<panel>.pages.<slug>` | Shows a page, at the panel's path followed by the page's slug |
 | `sylament.<panel>.resources.<slug>.<page>` | Shows a page of a resource, at the panel's path, the resource's slug and the page's path |
+| `sylament.<panel>.auth.login` | Shows the login page of a panel that calls `login()`, at the panel's path followed by the login slug, `/login` unless `loginRouteSlug()` sets another, and takes its sign-in `POST` |
+| `sylament.<panel>.auth.logout` | Takes the sign-out `POST` of a panel that calls `login()`, at the panel's path followed by `/logout`, which the firewall's logout listener answers |
 | `sylament.<panel>.<name>` | Answers a route of your own, at the panel's path followed by the route's path |
 | `sylament.<panel>.home` | Redirects to the first entry of the sidebar, on a panel with no page or route of your own at its root, and names the page or your own route at the root when one answers there |
 
@@ -172,7 +175,7 @@ Take `CurrentPanel` in your service's constructor to call it.
 On the live requests of a Live Component of your own inside a panel page, the panel the component first rendered in is current while it renders and while its actions run.
 It is not current yet while the component hydrates, so a `#[PostHydrate]` method of yours, a filterable table's `table()`, the schemas and the mounted actions, which the hydration builds, see no panel, and what they build keeps what they read for the request.
 Read the panel while the component renders to follow it, as a render hook does.
-In a Twig template, `sy_current_panel()` returns the same panel.
+In a Twig template, `sy_current_panel()` returns the same panel, and `sy_current_page_path()` returns the path of the page the request renders.
 A page's and a resource's `getPanel()`, which [Pages](pages.md#linking-to-the-page) and [Resources](resources.md#getting-the-url-of-a-resources-page) explain, return the panel too, and the default panel outside one.
 A plugin's `get()` returns the plugin the current panel holds, as [Plugins](plugins.md#configuring-the-plugin-per-panel) explains.
 The example returns the ID of the panel a request runs in, in a service of your application.
@@ -183,6 +186,10 @@ The example returns the ID of the panel a request runs in, in a service of your 
 | --- | --- |
 | `PanelRegistry::all()` | Returns every panel keyed by its ID, in the order of their providers |
 | `PanelRegistry::get()` | Returns the panel of an ID, or `null` |
+
+| Function | What it does |
+| --- | --- |
+| `sy_current_page_path()` | Returns the path of the page the request renders, decoded and without a trailing slash, `/` for a page at the root, and `null` outside a page. On a live request of a page it returns the page's path, without `/_live` and what follows |
 
 ## Adding another panel
 

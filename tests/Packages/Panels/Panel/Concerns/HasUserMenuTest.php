@@ -11,12 +11,12 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 beforeEach(function (): void {
-    $this->signInDeskPanel = function (): Panel {
-        $request = new Request(attributes: ['_sylament_panel' => 'signin-desk'], server: ['REQUEST_URI' => '/signin-desk']);
+    $this->deskPanel = function (string $id): Panel {
+        $request = new Request(attributes: ['_sylament_panel' => $id], server: ['REQUEST_URI' => '/' . $id]);
         $request->setSession(new Session(new MockArraySessionStorage()));
         $this::getContainer()->get('request_stack')->push($request);
 
-        $panel = $this::getContainer()->get(PanelRegistry::class)->get('signin-desk');
+        $panel = $this::getContainer()->get(PanelRegistry::class)->get($id);
         assert($panel instanceof Panel);
 
         return $panel;
@@ -100,7 +100,7 @@ it("refuses the default logout item restyled by its closure so it could not post
 ]);
 
 it("refuses a logout item that links to its panel's logout route, which takes only a POST, naming the restriction", function (Closure $items): void {
-    $panel = ($this->signInDeskPanel)();
+    $panel = ($this->deskPanel)('signin-desk');
 
     $panel->userMenuItems($items($panel))->getUserMenuItemGroups();
 })->throws(LogicException::class, 'The user menu item "logout" links to its panel\'s logout route')->with([
@@ -108,10 +108,18 @@ it("refuses a logout item that links to its panel's logout route, which takes on
     "an action of the application's own given the panel's logout URL" => [static fn(Panel $panel): array => [Action::make('logout')->url($panel->getLogoutUrl())]],
 ]);
 
+it("refuses a logout item that links to its firewall's logout path, another route than its panel's, without the CSRF token that path's form posts, naming the restriction", function (Closure $items): void {
+    ($this->deskPanel)('exit-desk')->userMenuItems($items())->getUserMenuItemGroups();
+})->throws(LogicException::class, 'The user menu item "logout" links to its firewall\'s logout path, /exit-desk/sign-out,')->with([
+    'a clone of the default restyled as a button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->getClone()->button()]],
+    'a clone of the default restyled as a link' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->getClone()->link()]],
+    "an action of the application's own given that path" => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out')]],
+]);
+
 it("takes an action of the application's own named logout as its sign-out on a panel with a logout route, when it links elsewhere or runs", function (Closure $make): void {
     $action = $make();
 
-    expect(($this->signInDeskPanel)()->userMenuItems([$action])->getUserMenuItemGroups()[1]['logout'] ?? null)->toBe($action);
+    expect(($this->deskPanel)('signin-desk')->userMenuItems([$action])->getUserMenuItemGroups()[1]['logout'] ?? null)->toBe($action);
 })->with([
     "a link to the logout route's path on another host" => [static fn(): Action => Action::make('logout')->url('https://id.example.com/signin-desk/logout')],
     'an action it runs' => [static fn(): Action => Action::make('logout')->action(static fn(): null => null)],

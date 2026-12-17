@@ -191,7 +191,7 @@ trait HasUserMenu
 
         $resolved = $this->resolveUserMenuDefaultItem($item, $action);
 
-        $this->assertUserLogoutMenuItem($resolved, isDefault: $resolved === $action, logoutUrl: $logoutForm['action'] ?? null);
+        $this->assertUserLogoutMenuItem($resolved, isDefault: $resolved === $action, logoutUrl: $logoutForm['action'] ?? null, logoutFormHasFields: ($logoutForm['fields'] ?? []) !== []);
 
         return $resolved;
     }
@@ -212,12 +212,14 @@ trait HasUserMenu
      * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
      * action a closure gives that item, or a clone of it that keeps the look, would ever take effect; any other action
      * named `logout` is the application's own sign-out and draws as it does, save a link to the panel's own logout
-     * route, which takes only a `POST`.
+     * route, which takes only a `POST`, or to the firewall's logout path when its form posts fields, the CSRF token,
+     * which a link never sends.
      *
      * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
-     *     confirmation or run an action of its own, or when the item links to the panel's logout route
+     *     confirmation or run an action of its own, or when the item links to the panel's logout route or to the
+     *     firewall's logout path whose form posts fields
      */
-    private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?string $logoutUrl): void
+    private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?string $logoutUrl, bool $logoutFormHasFields): void
     {
         $url = $item->getUrl();
 
@@ -231,6 +233,10 @@ trait HasUserMenu
 
         if ($url !== null && $this->isLogoutRouteUrl($url)) {
             throw new LogicException(sprintf('The user menu item "logout" links to its panel\'s logout route, %s, which takes only a POST, so the link never signs anyone out: keep the default item\'s look, which posts the firewall\'s logout form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $url));
+        }
+
+        if ($url !== null && $url === $logoutUrl && $logoutFormHasFields) {
+            throw new LogicException(sprintf('The user menu item "logout" links to its firewall\'s logout path, %s, whose logout form posts the CSRF token the firewall checks, which a link never sends, so the link never signs anyone out: keep the default item\'s look, which posts that form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $url));
         }
     }
 

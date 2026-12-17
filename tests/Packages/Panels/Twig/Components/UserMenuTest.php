@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Twig\Markup;
 
 beforeEach(function (): void {
@@ -174,6 +175,18 @@ it('draws no sign-out item when the firewall has no logout', function (): void {
         ->and($page->filter('form.sy-pa-user-menu-logout'))->toHaveCount(0)
         ->and($page->filter('.sy-pa-user-menu')->text())->not->toContain('Sign out');
 });
+
+it("draws an application's own logout action as that action draws, in place of the firewall's form", function (Closure $items): void {
+    $this::getContainer()->get(PanelRegistry::class)->get('signin-desk')?->userMenuItems($items());
+
+    $menu = ($this->signedIn)('/signin-desk', 'signin_desk', new InMemoryUser('ada', 'secret', ['ROLE_ADMIN']))->filter(Selectors::LIVE_USER_MENU . ' .sy-pa-user-menu');
+
+    expect($menu)->toContainElement('a.sy-dropdown-item[href="/sso/logout"] .sy-dropdown-item-label', 'Leave')
+        ->and($menu->filter('form'))->toHaveCount(0);
+})->with([
+    'an action registered under its name' => [static fn(): array => [Action::make('logout')->label('Leave')->url('/sso/logout')]],
+    'a closure under the logout key returning another action' => [static fn(): array => ['logout' => static fn(Action $action): Action => Action::make('logout')->label('Leave')->url('/sso/logout')]],
+]);
 
 it("draws a signed-in user's menu as a live root of its own under its panel's home path wherever it is drawn, the static topbar included", function (): void {
     ($this->inPlainDeskRequest)();

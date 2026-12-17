@@ -152,12 +152,6 @@ trait HasUserMenu
             $groups[count($groups) - 1] += ['logout' => $this->getUserLogoutMenuItem()];
         }
 
-        foreach ($groups as $group) {
-            if (isset($group['logout'])) {
-                $this->assertUserLogoutMenuItem($group['logout']);
-            }
-        }
-
         return $groups;
     }
 
@@ -195,7 +189,13 @@ trait HasUserMenu
             ->visible($logoutForm !== null)
             ->sort(PHP_INT_MAX);
 
-        return $this->resolveUserMenuDefaultItem($item, $action);
+        $resolved = $this->resolveUserMenuDefaultItem($item, $action);
+
+        if ($resolved === $action) {
+            $this->assertUserLogoutMenuItem($action, $logoutForm['action'] ?? null);
+        }
+
+        return $resolved;
     }
 
     /**
@@ -211,21 +211,22 @@ trait HasUserMenu
     }
 
     /**
-     * The logout item's look posts the request firewall's logout form, and no other look, target, confirmation or action
-     * of the item would ever take effect.
+     * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
+     * action a closure gives that item would ever take effect; an action of the application's own replaces the item
+     * instead, and draws as it does.
      *
-     * @throws LogicException when the item draws another look, names another URL, asks for a confirmation or runs an
-     *     action of its own
+     * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
+     *     confirmation or run an action of its own
      */
-    private function assertUserLogoutMenuItem(Action $item): void
+    private function assertUserLogoutMenuItem(Action $item, ?string $logoutUrl): void
     {
         $url = $item->getUrl();
 
-        if ($item->getTemplate() === self::USER_LOGOUT_MENU_ITEM_TEMPLATE && ! $item->hasAction() && ! $item->isConfirmationRequiredByCaller() && ($url === null || $url === ($this->currentUser?->getLogoutForm()['action'] ?? null))) {
+        if ($item->getTemplate() === self::USER_LOGOUT_MENU_ITEM_TEMPLATE && ! $item->hasAction() && ! $item->isConfirmationRequiredByCaller() && ($url === null || $url === $logoutUrl)) {
             return;
         }
 
-        throw new LogicException('The user menu item "logout" posts the firewall\'s logout form, so it keeps the look that draws the form, the firewall\'s logout path, no confirmation and no action of its own: restyle it through the "logout" key with its label, icon, color, sort or visibility, and register any other sign-out entry under a name of its own.');
+        throw new LogicException('The default user menu item "logout" posts the firewall\'s logout form, so a closure under the "logout" key that changes it keeps the look that draws the form, the firewall\'s logout path, no confirmation and no action of its own: restyle it there with its label, icon, color, sort or visibility, or return an action of your own from the closure, which replaces it and draws as it does.');
     }
 
     private function resolveUserMenuDefaultItem(Action|Closure|null $item, Action $default): Action

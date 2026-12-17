@@ -69,9 +69,9 @@ it('falls back to the default item when a closure of a default key returns null'
     expect($groups[0]['logout']->getLabel())->toBe('Sign out');
 });
 
-it("refuses a logout item that could not post the firewall's logout form, naming the restriction", function (Closure $make): void {
+it("refuses the default logout item restyled by its closure so it could not post the firewall's logout form, naming the restriction", function (Closure $make): void {
     Panel::make()->userMenuItems($make())->getUserMenuItemGroups();
-})->throws(LogicException::class, 'The user menu item "logout" posts the firewall\'s logout form')->with([
+})->throws(LogicException::class, 'The default user menu item "logout" posts the firewall\'s logout form')->with([
     'a button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->button()]],
     'a link' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->link()]],
     'an icon button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->iconButton()]],
@@ -79,5 +79,4 @@ it("refuses a logout item that could not post the firewall's logout form, naming
     'a URL of its own' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->url('/goodbye')]],
     'a confirmation' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->requiresConfirmation()]],
     'an action of its own' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->action(static fn(): null => null)]],
-    'an action registered in its place' => [static fn(): array => [Action::make('logout')->label('Leave')]],
 ]);

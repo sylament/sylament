@@ -144,7 +144,7 @@ describe('fillForm()', function (): void {
     });
 
     it('refuses a key naming no writable LiveProp of the host when the form under test has no state path', function (array $state, string $key): void {
-        expect(fn(): Testable => $this->createLiveComponent(NotesPage::class)->fillForm($state))
+        expect(fn(): Testable => $this->createLiveComponent(NotesPage::class, ['panelId' => 'pages'])->fillForm($state))
             ->toThrow(LogicException::class, sprintf('The [content] schema of the [%s] component has no state path, so fillForm() writes the [%s] key onto the component, which has no writable LiveProp of that name.', NotesPage::class, $key));
     })->with([
         'a scalar' => [['title' => 'Draft'], 'title'],

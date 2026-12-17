@@ -325,7 +325,7 @@ describe('render hooks', function (): void {
 
 describe('hosts', function (): void {
     it('round-trips a page that declares no schema, whose content its form helpers test by default', function (): void {
-        $page = $this->createLiveComponent(NotesPage::class)->call('refresh');
+        $page = $this->createLiveComponent(NotesPage::class, ['panelId' => 'pages'])->call('refresh');
 
         expect($page->render()->crawler()->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page')
             ->and($page->assertHasNoFormErrors())->toBe($page);
@@ -390,7 +390,7 @@ describe('hosts', function (): void {
         expect($refreshed->filter(Selectors::PAGE_HEADING)->text())->toBe('Configure the site')
             ->and($refreshed->filter(Selectors::HEADER_ACTIONS . ' ' . ActionsSelectors::trigger('reset')))->toHaveCount(1)
             ->and($refreshed->filter(ActionsSelectors::mountedModal(0) . ActionsSelectors::OPEN))->toHaveCount(1)
-            ->and($this->createLiveComponent(NotesPage::class)->emit('refresh-page')->render()->crawler()->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page');
+            ->and($this->createLiveComponent(NotesPage::class, ['panelId' => 'pages'])->emit('refresh-page')->render()->crawler()->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page');
     });
 });
 

@@ -8,6 +8,7 @@ use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGardenSeedling;
@@ -90,17 +91,27 @@ it('posts the live sidebar’s live requests under the request it renders in', f
     expect($client->getRequest()->getPathInfo())->toBe('/panel-live-shell/publishing-desk/_live/SylamentPanels:LiveSidebar');
 });
 
-it('posts a component no page of its panel holds under the panel’s home', function (): void {
+it('posts a page under the one panel that routes it when the panel its mount data resolves does not', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $vault = $this->createLiveComponent(VaultPage::class, client: $client)->actingAs(new User('ada@example.com', ['ROLE_ADMIN']));
+
+    expect(fn(): mixed => $vault->call('ping'))->toThrow(AccessDeniedException::class)
+        ->and($client->getRequest()->getPathInfo())->toBe('/gated-desk/vault-page/_live/' . VaultPage::getComponentName());
+});
+
+it('refuses to guess the page of a page several panels route and its mount data resolves to none of them', function (): void {
+    expect(fn(): mixed => $this->createLiveComponent(NotesPage::class))
+        ->toThrow(LogicException::class, sprintf('panel "admin" does not route [%s], and several panels do', NotesPage::class));
+});
+
+it('posts a component no page holds under its panel’s home when no page request is on the stack', function (): void {
     $client = $this::getContainer()->get('test.client');
 
-    $this->createLiveComponent(NotesPage::class, client: $client)->refresh();
-    $pagePath = $client->getRequest()->getPathInfo();
     $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search'], client: $client)->refresh();
     $searchPath = $client->getRequest()->getPathInfo();
     $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'search']));
     $this->createLiveComponent(GlobalSearch::class, client: $client)->refresh();
 
-    expect($pagePath)->toBe('/admin/_live/' . NotesPage::getComponentName())
-        ->and($searchPath)->toBe('/search/_live/SylamentPanels:GlobalSearch')
+    expect($searchPath)->toBe('/search/_live/SylamentPanels:GlobalSearch')
         ->and($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
 });

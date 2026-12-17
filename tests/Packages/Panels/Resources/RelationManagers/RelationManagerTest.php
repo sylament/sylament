@@ -54,12 +54,12 @@ beforeEach(function (): void {
 
     $this->seed($this->garden, $this->kale, $this->leek, $this->rhubarb->garden, $this->rhubarb);
 
-    $this->seedlings = fn(): object => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class]);
+    $this->seedlings = fn(): object => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations']);
 });
 
 describe('as a live component', function (): void {
     it('translates a title, badge and badge tooltip it returns as messages, in its table heading and its tab', function (): void {
-        $tester = $this->createLiveComponent(SproutsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class]);
+        $tester = $this->createLiveComponent(SproutsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations']);
         $tab = SproutsRelationManager::getTabComponent($this->garden, EditGarden::class);
 
         expect($tester->render()->crawler())->toContainElement(TablesSelectors::HEADER . ' h2', 'Sprouts (translated)')
@@ -107,7 +107,7 @@ describe('as a live component', function (): void {
         $this->seed($owner, $neighbor, $mine, $theirs);
         $key = RecordKey::of($this->entityManager(), $owner);
 
-        $tester = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass])
+        $tester = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass, 'panelId' => 'relations'])
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs])
             ->callAction(TestAction::make('create')->table(), data: ['name' => 'Chard']);
@@ -126,7 +126,7 @@ describe('as a live component', function (): void {
     ]);
 
     it('refuses to resolve an owner it cannot find, with a not-found error', function (string $key, string $pageClass, string $message): void {
-        expect(fn() => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass])->render())
+        expect(fn() => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => $key, 'pageClass' => $pageClass, 'panelId' => 'relations'])->render())
             ->toThrow(NotFoundHttpException::class, $message);
     })->with([
         'a key no garden has' => ['999', EditGarden::class, 'No record matching [999] exists for the resource'],
@@ -135,7 +135,7 @@ describe('as a live component', function (): void {
     ]);
 
     it('refuses to mount for an owner its canViewForRecord() leaves out, with an access-denied error', function (): void {
-        expect(fn() => $this->createLiveComponent(HiddenRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render())
+        expect(fn() => $this->createLiveComponent(HiddenRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render())
             ->toThrow(AccessDeniedHttpException::class);
     });
 
@@ -143,7 +143,7 @@ describe('as a live component', function (): void {
         $client = $this::getContainer()->get('test.client');
         expect($client)->toBeInstanceOf(KernelBrowser::class);
 
-        $root = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler()->filter(Selectors::relationManager(SealableRowsRelationManager::class));
+        $root = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render()->crawler()->filter(Selectors::relationManager(SealableRowsRelationManager::class));
         $props = $this->liveProps($root);
 
         $garden = $this->entityManager()->find(Garden::class, $this->garden->id);
@@ -170,7 +170,7 @@ describe('as a live component', function (): void {
     });
 
     it('scopes its render hooks to its own class and the class of the page embedding it', function (): void {
-        $manager = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->component();
+        $manager = $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->component();
 
         expect($manager->getRenderHookScopes())->toBe([SeedlingsRelationManager::class, EditGarden::class]);
     });
@@ -201,7 +201,7 @@ describe("its access check before a live request's onUpdated hooks", function ()
             $client = $this::getContainer()->get('test.client');
             expect($client)->toBeInstanceOf(KernelBrowser::class);
 
-            $root = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler()->filter(Selectors::relationManager($manager));
+            $root = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render()->crawler()->filter(Selectors::relationManager($manager));
             $props = $this->liveProps($root);
 
             if ($sealed) {
@@ -366,7 +366,7 @@ describe('its tabs and its title', function (): void {
             protected static string $relationship = 'raisedBeds';
         };
 
-        expect($this->createLiveComponent(TaggedPlantsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class])->render()->crawler())
+        expect($this->createLiveComponent(TaggedPlantsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render()->crawler())
             ->toContainElement(TablesSelectors::HEADER . ' h2', 'Planted')
             ->and($raisedBeds::getTitle($this->garden, EditGarden::class))->toBe('Raised Beds');
     });

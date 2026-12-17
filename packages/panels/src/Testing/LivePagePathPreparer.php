@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Testing;
 
+use LogicException;
 use Sylament\Actions\Testing\Contracts\PreparesLiveComponentMount;
 use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\EventListener\LivePagePathListener;
@@ -20,14 +21,19 @@ use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
+use Symfony\Component\Routing\Exception\InvalidParameterException;
+use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\UX\TwigComponent\ComponentFactory;
 
 /**
  * Stamps a component on the live route with the path of the page it belongs to, and puts that page's live prefix on
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
- * request: a page's own route in its panel, a relation manager's owner page, the page request on the stack for any
- * other component, else the home of the component's panel.
+ * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
+ * alike, the page request on the stack for any other component, else the home of the component's panel. It refuses
+ * to guess between several panels that route a page, and leaves a mount whose data cannot fill its page's route to the
+ * component's own checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -55,13 +61,20 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         $class = $metadata->getClass();
         $pageClass = $data['pageClass'] ?? null;
         $ownerRecord = $data['ownerRecord'] ?? null;
-        $path = match (true) {
-            is_subclass_of($class, Page::class) => $this->generatePagePath($class, $panel, $this->readRouteParameters($data)),
-            is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, Page::class)
-                ? $this->generatePagePath($pageClass, $panel, is_scalar($ownerRecord) ? ['record' => $ownerRecord] : [])
-                : null,
-            default => $this->readServedPath(),
-        };
+
+        try {
+            $path = match (true) {
+                is_subclass_of($class, Page::class) => $this->generatePagePath($class, $class, $panel, $this->readRouteParameters($data)),
+                is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
+                    ? $this->generatePagePath($class, $pageClass, $panel, is_scalar($ownerRecord) ? ['record' => $ownerRecord] : [])
+                    : null,
+                default => $this->readServedPath(),
+            };
+        } catch (MissingMandatoryParametersException|InvalidParameterException) {
+            // The component's own mount refuses the data it lacks; one that mounts anyway fails to generate its live URL.
+            return $data;
+        }
+
         $page = ($path === null ? null : $this->pagePaths->readPagePath($path)) ?? $this->readHomePagePath($panel);
 
         if ($page === null) {
@@ -91,15 +104,24 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
-     * Where a component no page of its panel holds posts: the panel's home, under the panel-wide rule and no page's.
+     * Where a component no page holds posts, the shell or the search mounted with no page request on the stack: its
+     * panel's home, under the panel-wide rule and no page's.
      *
      * @return array{string, string}|null the home's path and its live prefix
      */
     private function readHomePagePath(?Panel $panel): ?array
     {
-        $path = $panel instanceof Panel ? $this->generatePath($panel->generateRouteName('home'), []) : null;
+        if (! $panel instanceof Panel) {
+            return null;
+        }
 
-        return $path === null ? null : $this->pagePaths->readPagePath($path);
+        try {
+            $path = $this->generatePath($panel->generateRouteName('home'), []);
+        } catch (RoutingException) {
+            return null;
+        }
+
+        return $this->pagePaths->readPagePath($path);
     }
 
     /**
@@ -136,20 +158,67 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
+     * The path of the page's route in the panel, else in the one panel that routes the page, as a browser reaches the
+     * page only there; a page several other panels route is the test's to place by its `panelId`, and one no panel
+     * routes has no path of its own.
+     *
+     * @param class-string          $component the component the test mounts: the page, or a relation manager it embeds
      * @param class-string<Page>    $class
      * @param array<string, scalar> $parameters
      */
-    private function generatePagePath(string $class, ?Panel $panel, array $parameters): ?string
+    private function generatePagePath(string $component, string $class, ?Panel $panel, array $parameters): ?string
     {
-        if (! $panel instanceof Panel) {
-            return null;
+        $path = $panel instanceof Panel ? $this->generatePagePathIn($class, $panel, $parameters) : null;
+
+        if ($path !== null) {
+            return $path;
         }
 
+        $routing = [];
+
+        foreach ($this->panels->all() as $candidate) {
+            $candidatePath = $this->generatePagePathIn($class, $candidate, $parameters);
+
+            if ($candidatePath !== null) {
+                $routing[$candidate->getId()] = $candidatePath;
+            }
+        }
+
+        if (count($routing) <= 1) {
+            return array_first($routing);
+        }
+
+        throw new LogicException(sprintf(
+            'The tester cannot tell which page [%s] posts its live requests under: %s does not route [%s], and several panels do ("%s"). Mount it with the "panelId" of the panel whose page the test drives.',
+            $component,
+            $panel instanceof Panel ? sprintf('panel "%s"', $panel->getId()) : 'no panel is current or default, and none',
+            $class,
+            implode('", "', array_keys($routing)),
+        ));
+    }
+
+    /**
+     * The path of the page's route in the panel, or null when the panel does not route the page; a route the mount data
+     * cannot fill throws, naming the parameter it lacks.
+     *
+     * @param class-string<Page>    $class
+     * @param array<string, scalar> $parameters
+     */
+    private function generatePagePathIn(string $class, Panel $panel, array $parameters): ?string
+    {
         $routeName = is_subclass_of($class, ResourcePage::class)
             ? $this->findResourcePageRouteName($class, $panel)
             : $class::getRouteName($panel);
 
-        return $routeName === null ? null : $this->generatePath($routeName, $parameters);
+        if ($routeName === null) {
+            return null;
+        }
+
+        try {
+            return $this->generatePath($routeName, $parameters);
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     /**
@@ -176,14 +245,9 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
      *
      * @param array<string, scalar> $parameters
      */
-    private function generatePath(string $routeName, array $parameters): ?string
+    private function generatePath(string $routeName, array $parameters): string
     {
-        try {
-            $url = $this->router->generate($routeName, $parameters);
-        } catch (RoutingException) {
-            return null;
-        }
-
+        $url = $this->router->generate($routeName, $parameters);
         $path = (string) parse_url($url, PHP_URL_PATH);
         $baseUrl = $this->router->getContext()->getBaseUrl();
 

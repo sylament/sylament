@@ -20,7 +20,7 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 it('makes a registered page a live component that renders and answers its route', function (): void {
-    expect($this->createLiveComponent(NotesPage::class)->call('refresh')->render()->crawler()->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page')
+    expect($this->createLiveComponent(NotesPage::class, ['panelId' => 'pages'])->call('refresh')->render()->crawler()->filter(Selectors::PAGE_HEADING)->text())->toBe('Notes Page')
         ->and($this->visit('/pages/notes-page')->filter(Selectors::PAGE . ' ' . Selectors::PAGE_HEADING)->text())->toBe('Notes Page');
 });
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
+
 use function Sylament\Support\filled;
 
 /**
@@ -13,8 +15,6 @@ use function Sylament\Support\filled;
  */
 final readonly class RequestAccess
 {
-    public const string PUBLIC_ACCESS = 'PUBLIC_ACCESS';
-
     private const string EXPRESSION_PREFIX = 'allow_if ';
 
     /**
@@ -42,7 +42,7 @@ final readonly class RequestAccess
      */
     public function isOpenToGuests(): ?bool
     {
-        if (! $this->isRuled() || in_array(self::PUBLIC_ACCESS, $this->attributes ?? [], true)) {
+        if (! $this->isRuled() || in_array(AuthenticatedVoter::PUBLIC_ACCESS, $this->attributes ?? [], true)) {
             return true;
         }
 
@@ -57,7 +57,7 @@ final readonly class RequestAccess
 
     public function isPublic(): bool
     {
-        return $this->isRuled() && in_array(self::PUBLIC_ACCESS, $this->attributes ?? [], true);
+        return $this->isRuled() && in_array(AuthenticatedVoter::PUBLIC_ACCESS, $this->attributes ?? [], true);
     }
 
     /**

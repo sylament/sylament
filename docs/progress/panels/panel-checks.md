@@ -119,6 +119,7 @@ It reports an error when the two draw another firewall or other attributes, sinc
 The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
 The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
+The pattern it names is built from the route's path, each placeholder a `[^/]+`, so it covers every record of a record page and not the sample the probe filled in.
 The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.
 
 ### A rule on /_components is a note, since it covers only the application's own components

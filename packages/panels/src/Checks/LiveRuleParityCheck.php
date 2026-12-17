@@ -9,6 +9,7 @@ use Sylament\Support\Checks\Check;
 use Sylament\Support\Checks\CheckContext;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
+use Symfony\Component\Routing\Route;
 
 /**
  * @internal
@@ -36,12 +37,13 @@ class LiveRuleParityCheck implements Check
                 continue;
             }
 
-            $pagePath = $context->getSamplePath($route);
-            $host = $route->getHost() === '' || str_contains($route->getHost(), '{') ? null : $route->getHost();
+            $url = $context->getProbeUrl($route);
 
-            if ($pagePath === null) {
+            if ($url === null) {
                 continue;
             }
+
+            ['path' => $pagePath, 'host' => $host] = $url;
 
             $livePath = mb_rtrim($pagePath, '/') . '/' . PanelRouteLoader::LIVE_SEGMENT . '/component/get';
             $page = $context->getRequestAccess('GET', $pagePath, $host);
@@ -54,8 +56,19 @@ class LiveRuleParityCheck implements Check
             yield new Finding(
                 Severity::Error,
                 sprintf('A rule of panel "%s" holds for its page but not for the page\'s live requests: GET %s asks for %s, POST %s asks for %s, so a client who replays a page\'s props reaches the live component under the other rule.', $panel, $pagePath, $page->describe(), $livePath, $live->describe()),
-                sprintf('Write the rule as a prefix of the page\'s path (^%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', str_replace('\-', '-', preg_quote($pagePath, '#')), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
+                sprintf('Write the rule as a prefix of the page\'s path (%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', $this->prefixPattern($route), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
             );
         }
+    }
+
+    /**
+     * The route's path as a rule's pattern: its static parts quoted, each placeholder any segment, so the rule covers every
+     * record of a record page and not the sample the probe filled in.
+     */
+    private function prefixPattern(Route $route): string
+    {
+        $parts = preg_split('/\{\w+\}/', $route->getPath()) ?: [];
+
+        return '^' . implode('[^/]+', array_map(static fn(string $part): string => str_replace('\\-', '-', preg_quote($part, '#')), $parts));
     }
 }

@@ -161,7 +161,7 @@ Without it the provider would silently search the **default** panel's resources 
 ### The field posts under the page it is drawn on
 
 The component names `SylamentPanelsBundle::LIVE_ROUTE` in its `#[AsLiveComponent]`, so it is stamped with the path of the page that drew it, and every search posts under that path, where the page's `access_control` rules hold for it ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)).
-It renders only inside a panel page: the static topbar or sidebar of a panel with search on, drawn by a request no panel page serves (an application's own route rendering `Layout` with a registered panel), throws `MissingMandatoryParametersException` for the route's prefix, since there is no page path to post under.
+It posts only from a panel page, so `Layout` draws it in the static topbar or sidebar only when the request carries a page path (`LivePagePathListener::PAGE_PATH_ATTRIBUTE`): a static shell drawn by a request no panel page serves, such as an application's own route rendering `Layout` with a registered panel, has no search field, since there is no page path to post under, and the field rendered by hand there throws `MissingMandatoryParametersException` for the route's prefix.
 
 ### The status region is written by the controller alone
 
@@ -181,6 +181,7 @@ The search controller still sits on the inner `.sy-pa-global-search` element, be
 
 Filament's topbar blade asks the `filament()` facade (`isGlobalSearchEnabled()`) mid-template.
 There is no facade here, and the shell receives its panel as `Layout`'s `panel` prop, so the answer is computed once where the panel already is — `Layout`, or the live topbar and sidebar, which read their panel on every render — and threaded down as `hasGlobalSearch` into `Topbar`, or into `Sidebar` on a panel without a topbar, defaulting to `false` so a shell rendered outside a panel — a `Layout` handed no panel or a `Topbar` invoked as a bare tag — carries no field.
+`Layout` threads it as `true` only into a request carrying a page path, since the field [posts under the page that drew it](#the-field-posts-under-the-page-it-is-drawn-on).
 The position inside `.sy-pa-topbar-end` is Filament's: the search opens the group, ahead of the end slot and the user menu.
 
 ### The field is a live child of the live topbar or sidebar

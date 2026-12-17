@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\EventListener\LivePagePathListener;
 use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
@@ -31,6 +32,7 @@ it("renders the shell of the panel serving the page live, its markup the static 
 
     $request = Request::create($uri);
     $request->attributes->add(array_diff_key($this::getContainer()->get('router')->matchRequest($request), ['_sylament_panel' => true]));
+    $request->attributes->set(LivePagePathListener::PAGE_PATH_ATTRIBUTE, $uri);
     $this::getContainer()->get('request_stack')->push($request);
     $this::getContainer()->get('router')->getContext()->setParameter(PanelRouteLoader::LIVE_PREFIX, mb_ltrim($uri, '/') . '/_live');
     $static = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
@@ -71,6 +73,16 @@ it('renders the static shell for a panel built by hand, though the request carri
         ->and($layout->filter(Selectors::SIDEBAR . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Handmade'])
         ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', '/handmade'], ['Handmade', '/handmade']]);
 });
+
+it('draws the static shell of a panel with global search outside a panel page, without the search it could not post from', function (string $panelId, string $region): void {
+    $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
+
+    expect($layout->filter($region))->toHaveCount(1)
+        ->and($layout->filter(Selectors::GLOBAL_SEARCH))->toHaveCount(0);
+})->with([
+    'in the topbar' => ['gated-desk', Selectors::TOPBAR_ROOT],
+    'in the sidebar of a panel without a topbar' => ['panel-topbarless', Selectors::SIDEBAR],
+]);
 
 it("leaves the static shell's logo unlinked for a panel with no homeUrl, whatever routes it has", function (): void {
     $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => Panel::make()->id('unrouted')->brandName('Unrouted')])->crawler();

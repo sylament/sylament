@@ -638,6 +638,10 @@ These classes are in the order the layout draws them, from the skip link to the 
 | `sy-pa-logo` | The brand: an `<img>` for a logo URL, a `<span>` with the brand name, or a logo that is a `Markup` |
 | `sy-pa-global-search` | The element that holds the global search field and its results, drawn while the panel has global search |
 | `sy-pa-user-menu` | The user menu's dropdown: in the topbar, else in the sidebar's footer, and in a simple page's header strip |
+| `sy-pa-user-menu-trigger` | The button that opens the user menu: the signed-in user's avatar, or an icon for a guest |
+| `sy-pa-user-menu-trigger-text` | The signed-in user's name beside the avatar, drawn when the menu sits in the sidebar |
+| `sy-pa-user-avatar` | The `<img>` of a user's avatar |
+| `sy-pa-user-menu-logout` | The sign-out form of the user menu's Sign out item |
 | `sy-pa-layout` | The row after the topbar that holds the sidebar's overlay, the sidebar and the content column |
 | `sy-pa-sidebar-overlay` | The backdrop behind the open drawer below the `lg` breakpoint, drawn while the panel has navigation |
 | `sy-pa-sidebar` | The `<aside>` that is the sidebar on a wide screen and the drawer on a narrow one, drawn while the panel has navigation |

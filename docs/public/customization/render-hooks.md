@@ -188,7 +188,7 @@ The positions of the topbar, the sidebar, the user menu and global search pass n
 | `SIDEBAR_LOGO_AFTER` | After the logo in the sidebar's header |
 | `SIDEBAR_NAV_START` | First in the sidebar's navigation |
 | `SIDEBAR_NAV_END` | Last in the sidebar's navigation |
-| `SIDEBAR_FOOTER` | Last in the sidebar, after the user menu of a panel without a topbar |
+| `SIDEBAR_FOOTER` | Last in the sidebar, after the user menu when the sidebar holds it |
 | `USER_MENU_BEFORE` | Before the user menu, wherever it is drawn |
 | `USER_MENU_AFTER` | After the user menu, wherever it is drawn |
 | `USER_MENU_PROFILE_BEFORE` | Before the signed-in user's name at the top of the user menu, or before the profile item when it has a URL |

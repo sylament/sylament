@@ -297,7 +297,8 @@ The sidebar's templates pass these, so an override of `sidebar_nav` or `sidebar_
 `group` and `item` have no default, so every call passes them.
 `Logo`, `SidebarItem` and `TopbarItem` declare no block, so a block that draws one, such as `sidebar_group_items`, is where you change it.
 
-The user menu's dropdown shows the `user_menu_theme_switcher` block, and its trigger is the signed-in user's avatar, or an icon button for a guest.
+The user menu's dropdown shows the `user_menu_theme_switcher` block.
+Its trigger is the signed-in user's avatar, which also prints the user's name in the sidebar, or an icon button for a guest.
 Wherever you write `<twig:SylamentPanels:UserMenu>` on a page of a panel, it renders a signed-in user's menu as a Live Component of its own, `SylamentPanels:SimpleUserMenu`.
 That component runs the actions of the menu's items and draws their modals.
 It renders the tag again inside it, so your override applies there too.
@@ -313,11 +314,11 @@ The example prints an Account label before the trigger, in `templates/bundles/Sy
 | `topbar_logo` | The brand logo, inside a link to `homeUrl` when the tag receives one |
 | `topbar_navigation` | The navigation groups, on a panel whose navigation sits in the topbar |
 | `topbar_global_search` | The global search field, on a panel with global search |
-| `topbar_user_menu` | The user menu, last in the topbar |
+| `topbar_user_menu` | The user menu, last in the topbar, on a panel whose user menu sits there |
 | `sidebar_logo` | The brand logo in the sidebar's header |
 | `sidebar_header_controls` | The global search field, on a panel with global search and no topbar |
 | `sidebar_nav` | The navigation, a `<twig:SylamentPanels:SidebarGroup>` for each group |
-| `sidebar_footer` | The user menu at the bottom of the sidebar, on a panel without a topbar |
+| `sidebar_footer` | The user menu at the bottom of the sidebar, on a panel whose user menu sits there, which is a panel without a topbar unless it sets a position |
 | `sidebar_group_label` | A group's label with its icon and chevron, on a group that has a label |
 | `sidebar_group_items` | A group's list of items, a `<twig:SylamentPanels:SidebarItem>` for each |
 | `user_menu_trigger` | The button that opens the menu |
@@ -339,6 +340,7 @@ The example prints an Account label before the trigger, in `templates/bundles/Sy
 | --- | --- |
 | `hasThemeSwitcher` | Draws the theme switcher in the menu |
 | `defaultThemeMode` | Names the mode whose button the switcher presses on a page without the theme script, as [Dark mode](../styling/dark-mode.md#adding-the-theme-script-to-your-own-page) explains |
+| `position` | Names where the menu is drawn, `topbar` unless you set it; `sidebar` prints the user's name beside the avatar |
 | `placement` | Sets where the dropdown opens, `bottom-end` unless you set it |
 | `teleport` | Positions the dropdown's panel against the viewport, as [Dropdown](../support/dropdown.md#escaping-a-clipping-container) explains |
 
@@ -401,7 +403,7 @@ The user menu draws the modals of its items itself, so the header needs no `<twi
 | `darkModeBrandLogo` | Holds the logo drawn in dark mode |
 | `brandLogoHeight` | Holds the CSS height of the logo |
 | `homeUrl` | Holds the URL the logo links to |
-| `hasTopbar` | Tells the sidebar whether the panel has a topbar, which decides where the collapse buttons and the user menu draw |
+| `hasTopbar` | Tells the sidebar whether the panel has a topbar, which decides where the collapse buttons draw and, on a request no panel serves, whether the sidebar holds the user menu |
 | `hasTopNavigation` | Tells each sidebar group that the navigation sits in the topbar |
 | `isSidebarCollapsibleOnDesktop` | Draws the buttons that collapse the sidebar on a wide screen, in a sidebar without a topbar |
 | `isSidebarFullyCollapsibleOnDesktop` | Draws the button that collapses the sidebar out of view, in a sidebar without a topbar |

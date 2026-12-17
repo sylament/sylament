@@ -48,6 +48,7 @@ return static function (ContainerConfigurator $container): void {
         ],
         'access_control' => [
             ['path' => '^/signin-desk/login', 'roles' => 'PUBLIC_ACCESS'],
+            ['path' => '^/signin-desk/secure', 'roles' => 'IS_AUTHENTICATED_FULLY'],
             ['path' => '^/signin-desk', 'roles' => 'ROLE_ADMIN'],
             ['path' => '^/gated-desk/open', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/gated-desk/vault', 'roles' => 'ROLE_SUPER'],

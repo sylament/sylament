@@ -13,8 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Answers `GET` on a panel's login route: a visitor who is already signed in is sent on to the panel, as Filament's
- * `mount()` does, and anyone else gets the login page. The `POST` never arrives here: `form_login` takes it first.
+ * Answers a request to a panel's login route that no authenticator took: a visitor who is fully signed in is sent on
+ * to the panel, as Filament's `mount()` does, unless the firewall sent them here to re-authenticate. Anyone else,
+ * a user the firewall only remembers included, gets the login page.
  *
  * @internal
  */
@@ -30,7 +31,7 @@ readonly class LoginController
     {
         $panel = $this->currentPanel->get();
 
-        if ($panel instanceof Panel && $this->currentUser->getUser() instanceof UserInterface) {
+        if ($panel instanceof Panel && $this->currentUser->getUser() instanceof UserInterface && $this->currentUser->isFullyAuthenticated() && $this->currentUser->getReAuthenticationAttribute() === null) {
             return new RedirectResponse($panel->getUrl());
         }
 

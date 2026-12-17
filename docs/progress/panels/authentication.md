@@ -74,7 +74,7 @@ The browser's `required` and `type=email` checks still run, and Sylament's serve
 
 ### The login and logout routes are mounted for a login panel
 
-A panel with `login()` mounts `sylament.<panel>.auth.login` at `<path><slug>` for `GET` and `POST`, answered by `LoginController`, which sends a visitor who is already signed in on to the panel's URL and otherwise renders the page, and `sylament.<panel>.auth.logout` at `<path>/logout` for `POST` alone with no controller, because the firewall's logout listener answers it.
+A panel with `login()` mounts `sylament.<panel>.auth.login` at `<path><slug>` for `GET` and `POST`, answered by `LoginController`, which sends a visitor who is fully signed in on to the panel's URL, as Filament's `mount()` does, and otherwise renders the page: a user the firewall only remembers, or one it sent here to re-authenticate (`AuthenticationUtils::getReAuthenticationAttribute()`), gets the form, because redirecting them would loop with a rule that asks for `IS_AUTHENTICATED_FULLY`, which Laravel has no word for, and `sylament.<panel>.auth.logout` at `<path>/logout` for `POST` alone with no controller, because the firewall's logout listener answers it.
 Both names are the ones an application's `form_login.login_path`, `check_path` and `logout.path` name.
 The login page's action may be a page class or a controller given as a string or an array; a `Closure` is refused when the routes load, since a cached route cannot keep it.
 

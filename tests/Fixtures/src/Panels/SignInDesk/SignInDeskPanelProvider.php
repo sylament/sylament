@@ -27,6 +27,6 @@ final class SignInDeskPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::USER_MENU_PROFILE_BEFORE))
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, static fn(): string => RenderHooksPanelProvider::marker(PanelsRenderHook::USER_MENU_PROFILE_AFTER))
             ->userMenuItems([NavigationItem::make('Billing')->url('/signin-desk/billing')->sort(5)])
-            ->pages([DeskHomePage::class]);
+            ->pages([DeskHomePage::class, SecurePage::class]);
     }
 }

@@ -105,3 +105,34 @@ it('answers the logout path with a post only', function (): void {
 
     expect($this->client->getResponse()->getStatusCode())->toBe(405);
 });
+
+it('shows the form to a user the firewall only remembers, and ends there when a rule asks for full authentication', function (): void {
+    $this->client->request('GET', '/signin-desk');
+    $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret', '_remember_me' => true]);
+    $this->client->submit($form);
+    $this->client->getCookieJar()->expire('MOCKSESSID');
+
+    $this->client->request('GET', '/signin-desk/secure');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+
+    $crawler = $this->client->followRedirect();
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($crawler->filter('form.sy-pa-login-form'))->toHaveCount(1);
+});
+
+it('refuses a forged login token and leaves the user signed out', function (): void {
+    $this->client->request('GET', '/signin-desk');
+    $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form(['_username' => 'ada', '_password' => 'secret']);
+    $form['_csrf_token']->setValue('forged');
+    $this->client->submit($form);
+
+    $crawler = $this->client->followRedirect();
+
+    expect($crawler->filter('.sy-fo-field')->first()->text())->toContain('Invalid CSRF token.');
+
+    $this->client->request('GET', '/signin-desk');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+});

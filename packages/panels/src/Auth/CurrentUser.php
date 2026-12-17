@@ -56,6 +56,19 @@ class CurrentUser
         return $this->security?->getUser();
     }
 
+    public function isFullyAuthenticated(): bool
+    {
+        return $this->security?->isGranted('IS_AUTHENTICATED_FULLY') ?? false;
+    }
+
+    /**
+     * The attribute a voter asked the user to re-authenticate for, when the firewall sent them to the login page for it.
+     */
+    public function getReAuthenticationAttribute(): ?string
+    {
+        return $this->authenticationUtils?->getReAuthenticationAttribute();
+    }
+
     public function getName(UserInterface $user): string
     {
         if (! $user instanceof HasName) {
@@ -116,7 +129,7 @@ class CurrentUser
 
     public function hasRememberMe(): bool
     {
-        return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => is_string($authenticator) && str_contains($authenticator, 'remember_me'));
+        return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => $authenticator === 'remember_me');
     }
 
     private function getFirewallConfig(): ?FirewallConfig

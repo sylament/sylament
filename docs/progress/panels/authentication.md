@@ -110,6 +110,7 @@ A provider is a container service that autoconfiguration tags (`SylamentPanelsBu
 
 `getLogoutUrl()` returns `?string`, `null` when the panel has no `login()`, because the route it names is mounted only for a panel with one; Filament's always answers.
 The user menu's Sign out does not read it: it renders the logout form of the request's firewall, whose path and CSRF field the application's `logout:` configuration owns.
+For a panel with a login it answers the panel's own `auth.logout` route, not the logout path of the request's firewall (`LogoutUrlGenerator`) as the design's section 5 describes, because a `Panel` is no service and reaches no security class; a firewall whose `logout.path` names another route is therefore answered by no listener at this URL, and the divergence from the design awaits Martin's ruling.
 
 ### The current user is read through a service that needs no SecurityBundle to exist
 

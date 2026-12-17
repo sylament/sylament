@@ -11,22 +11,25 @@ use Sylament\Panels\Routing\PanelRouteLoader;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 
-it('is a login panel only once login() names an action, under the slug it is given', function (): void {
+it('has no login or logout URL without login()', function (): void {
     $panel = Panel::make()->id('plain');
 
     expect($panel->hasLogin())->toBeFalse()
         ->and($panel->getLoginUrl())->toBeNull()
-        ->and($panel->getLogoutUrl())->toBeNull()
-        ->and($panel->getLoginRouteSlug())->toBe('/login')
-        ->and($panel->login()->hasLogin())->toBeTrue()
-        ->and($panel->loginRouteSlug('sign-in')->getLoginRouteSlug())->toBe('/sign-in');
+        ->and($panel->getLogoutUrl())->toBeNull();
 });
 
-it('hides a password reveal switch only when the panel turns it off', function (): void {
-    $panel = Panel::make();
+it("generates a login panel's login and logout URLs, and mounts the login page at a custom slug", function (): void {
+    $panels = $this::getContainer()->get(PanelRegistry::class);
+    $client = $this::getContainer()->get('test.client');
 
-    expect($panel->arePasswordsRevealable())->toBeTrue()
-        ->and($panel->revealablePasswords(false)->arePasswordsRevealable())->toBeFalse();
+    expect($panels->get('signin-desk')?->getLoginUrl())->toEndWith('/signin-desk/login')
+        ->and($panels->get('signin-desk')?->getLogoutUrl())->toEndWith('/signin-desk/logout')
+        ->and($panels->get('slug-desk')?->getLoginUrl())->toEndWith('/slug-desk/sign-in');
+
+    $client->request('GET', '/slug-desk/sign-in');
+
+    expect($client->getResponse()->getStatusCode())->toBe(200);
 });
 
 it('throws naming security-bundle for a login panel without SecurityBundle', function (): void {

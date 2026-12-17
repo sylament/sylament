@@ -318,7 +318,7 @@ The example prints an Account label before the trigger, in `templates/bundles/Sy
 | `sidebar_logo` | The brand logo in the sidebar's header |
 | `sidebar_header_controls` | The global search field, on a panel with global search and no topbar |
 | `sidebar_nav` | The navigation, a `<twig:SylamentPanels:SidebarGroup>` for each group |
-| `sidebar_footer` | The user menu at the bottom of the sidebar, on a panel whose user menu sits there, which is a panel without a topbar unless it sets a position |
+| `sidebar_footer` | The user menu at the bottom of the sidebar, on a panel whose user menu sits there, which is a panel without a topbar unless it sets a position, as [Layout](../panels/layout.md#placing-the-user-menu) explains |
 | `sidebar_group_label` | A group's label with its icon and chevron, on a group that has a label |
 | `sidebar_group_items` | A group's list of items, a `<twig:SylamentPanels:SidebarItem>` for each |
 | `user_menu_trigger` | The button that opens the menu |

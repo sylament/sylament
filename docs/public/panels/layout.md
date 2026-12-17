@@ -99,6 +99,17 @@ The example hides the topbar of the console panel.
 
 <Example name="panels/layout/no-topbar" no-preview />
 
+## Placing the user menu
+
+The user menu sits last in the topbar, and at the bottom of the sidebar on a panel without a topbar.
+`userMenu()` takes a `position`, `UserMenuPosition::Topbar` or `UserMenuPosition::Sidebar`, which puts the menu there whether or not the panel has a topbar.
+`userMenu(false)` removes the menu.
+The menu shows its account half, the user's name, the items and Sign out, only to a signed-in user.
+[Installation](../getting-started/installation.md#naming-and-picturing-the-signed-in-user) explains the name and the avatar it shows.
+The example puts the menu of the studio panel at the bottom of its sidebar, though the panel has a topbar.
+
+<Example name="panels/layout/user-menu" no-preview />
+
 ## Hiding the breadcrumbs
 
 `breadcrumbs(false)` hides the breadcrumbs that a page shows in its header, on every page of the panel.

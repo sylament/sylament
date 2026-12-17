@@ -25,6 +25,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
 | `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
+| `LiveComponentsRuleCheck`: a rule on UX's `/_components`, which now covers only the application's own live components | no counterpart | done | — | [semantics](#a-rule-on-_components-is-a-note-since-it-covers-only-the-applications-own-components) |
 
 ## Semantics
 
@@ -116,3 +117,10 @@ The routes come from the router's collection, so an import prefix is already in 
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
 The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
 The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.
+
+### A rule on /_components is a note, since it covers only the application's own components
+
+Every component a panel registers posts to the live route under its page's path, so a rule on UX's `/_components` is correct and covers only the application's own live components.
+`LiveComponentsRuleCheck` reports it as a note, never a warning, because the rule may be exactly what the application wants, and says how an application component joins its page's rule, `#[AsLiveComponent(route: SylamentPanelsBundle::LIVE_ROUTE)]`.
+The rule's pattern is not readable, so the check asks for the access of a `POST` to a sample of the route `ux_live_component` and of a path no rule singles out, and reports a rule when the first is ruled and the second differs, which is why a rule covering the whole site, `^/`, stays silent.
+It is silent in an application with no panel and in a kernel without SecurityBundle.

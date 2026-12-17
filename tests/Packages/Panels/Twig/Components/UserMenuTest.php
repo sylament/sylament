@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Twig\PanelsRenderHook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
@@ -215,6 +217,15 @@ it('draws the profile item in the list, linking where it points, once it has a U
 
     expect($menu->filter('.sy-dropdown-header'))->toHaveCount(0)
         ->and($menu)->toContainElement('a.sy-dropdown-item[href="/user-menu-sidebar/me"] .sy-dropdown-item-label', 'Grace Hopper');
+});
+
+it('draws the profile item as an entry mounting its action, and no header, once the profile key gives it one', function (): void {
+    $this::getContainer()->get(PanelRegistry::class)->get('plain-desk')?->userMenuItems(['profile' => fn(Action $action): Action => $action->action(fn(): null => null)]);
+
+    $menu = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_TOPBAR . ' .sy-pa-user-menu');
+
+    expect($menu->filter('.sy-dropdown-header'))->toHaveCount(0)
+        ->and($menu)->toContainElement('.sy-dropdown-item[data-live-name-param="profile"] .sy-dropdown-item-label', 'ada');
 });
 
 it('draws an item that runs an action as an entry mounting it on the live topbar, and no hidden item', function (): void {

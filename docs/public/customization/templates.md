@@ -298,7 +298,7 @@ The sidebar's templates pass these, so an override of `sidebar_nav` or `sidebar_
 `Logo`, `SidebarItem` and `TopbarItem` declare no block, so a block that draws one, such as `sidebar_group_items`, is where you change it.
 
 The user menu's dropdown shows the `user_menu_theme_switcher` block, and its trigger is the signed-in user's avatar, or an icon button for a guest.
-For a signed-in user, `<twig:SylamentPanels:UserMenu>` renders as a Live Component of its own, `SylamentPanels:SimpleUserMenu`, wherever you write the tag.
+Wherever you write `<twig:SylamentPanels:UserMenu>` on a page of a panel, it renders a signed-in user's menu as a Live Component of its own, `SylamentPanels:SimpleUserMenu`.
 That component runs the actions of the menu's items and draws their modals.
 It renders the tag again inside it, so your override applies there too.
 The example prints an Account label before the trigger, in `templates/bundles/SylamentPanelsBundle/components/UserMenu/index.html.twig`.

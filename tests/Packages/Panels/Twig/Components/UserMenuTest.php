@@ -107,6 +107,31 @@ it('signs out through a post form carrying the firewall token', function (): voi
     expect($client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
 });
 
+it("keeps the user's avatar, name and sign-out when the live topbar and sidebar refresh under the page's path", function (): void {
+    ($this->signedIn)('/signin-desk', 'signin_desk');
+    $client = $this->client;
+
+    foreach (['/signin-desk' => Selectors::LIVE_TOPBAR, '/signin-desk-rail' => Selectors::LIVE_SIDEBAR] as $page => $root) {
+        $shell = $client->request('GET', $page)->filter($root);
+        $url = (string) $shell->attr('data-live-url-value');
+
+        $client->request('POST', $url . '/refresh', ['data' => json_encode(['props' => $this::liveProps($shell)], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        $menu = new Crawler((string) $client->getResponse()->getContent(), 'http://localhost' . $page)->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+        $form = $menu->filter('form.sy-pa-user-menu-logout');
+
+        expect($url)->toStartWith($page . '/_live/')
+            ->and($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($menu->filter('.sy-pa-user-menu-trigger img')->attr('src'))->toContain('ui-avatars.com')
+            ->and($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
+            ->and($form->attr('action'))->toBe('/signin-desk/logout')
+            ->and($form->filter('input[name="_csrf_token"]')->attr('value'))->not->toBeEmpty();
+    }
+});
+
 it('refuses a sign-out post without the token', function (): void {
     ($this->signedIn)('/signin-desk', 'signin_desk');
     $client = $this->client;

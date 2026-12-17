@@ -297,6 +297,8 @@ A refresh is a live request to the live route under the page's path, not to the 
 Around the render of a refresh, the [`@internal` trait](../../../packages/panels/src/Concerns/RendersShellInPageRequest.php) re-matches the page's URI, stored at mount, through the router, pushes that request on the `RequestStack`, and stamps the main request's `_route` and `_route_params` with the page's, restoring both in a `finally`, so a closure reading the current request or the main one answers for the page.
 A query string the client rewrote after the page loaded is not seen, since the URI is the one the page was rendered with.
 Filament reaches the same end through `original_request()`, a request it rebuilds from the page's path.
+Because the refresh posts under the page's path, the page's own firewall restores the signed-in user for it, so the user menu's avatar, name and Sign out survive the refresh, the sign-out naming that firewall's logout.
+Pinned by a client replay of both refreshes, from the page's props, for a user signed in behind a firewall with a logout.
 
 ### A live component in a shell hook takes a key of its own
 

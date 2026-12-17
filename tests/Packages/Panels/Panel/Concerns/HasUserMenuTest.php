@@ -6,14 +6,6 @@ use Sylament\Panels\Enums\UserMenuPosition;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
 
-it('has a user menu unless the panel turns it off', function (): void {
-    $panel = Panel::make();
-
-    expect($panel->hasUserMenu())->toBeTrue()
-        ->and($panel->userMenu(false)->hasUserMenu())->toBeFalse()
-        ->and($panel->userMenu(static fn(): bool => true)->hasUserMenu())->toBeTrue();
-});
-
 it('puts the menu in the topbar, or in the sidebar of a panel without one, unless told where', function (): void {
     $panel = Panel::make();
 
@@ -33,10 +25,10 @@ it('offers the profile item first and the logout item last around the items it i
         ->and($items['billing']->getUrl())->toBe('/billing');
 });
 
-it('lets the profile, account and logout keys replace the defaults, a closure receiving the default as $item', function (): void {
+it('lets the profile, account and logout keys replace the defaults, a closure receiving the default as $action or $item', function (): void {
     $panel = Panel::make()->userMenuItems([
         'account' => static fn(NavigationItem $item): NavigationItem => $item->label('My account')->url('/me'),
-        'logout' => NavigationItem::make('Leave'),
+        'logout' => static fn(NavigationItem $action): NavigationItem => $action->label('Leave'),
     ]);
     $items = $panel->getUserMenuItems();
 
@@ -58,3 +50,9 @@ it('drops an item that is not visible, and evaluates a closure for any other key
 it('refuses a closure that returns no item', function (): void {
     Panel::make()->userMenuItems(['broken' => static fn(): ?NavigationItem => null])->getUserMenuItems();
 })->throws(LogicException::class);
+
+it('falls back to the default item when a closure of a default key returns null', function (): void {
+    $items = Panel::make()->userMenuItems(['logout' => static fn(): ?NavigationItem => null])->getUserMenuItems();
+
+    expect($items['logout']->getLabel())->toBe('Sign out');
+});

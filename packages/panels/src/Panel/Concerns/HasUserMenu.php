@@ -100,7 +100,8 @@ trait HasUserMenu
 
     private function resolveUserMenuItem(int|string $key, NavigationItem|Closure $item, ?NavigationItem $default = null): NavigationItem
     {
-        $resolved = $item instanceof Closure ? $this->evaluate($item, $default instanceof NavigationItem ? ['item' => $default] : []) : $item;
+        $resolved = $item instanceof Closure ? $this->evaluate($item, $default instanceof NavigationItem ? ['action' => $default, 'item' => $default] : []) : $item;
+        $resolved ??= $default;
 
         if (! $resolved instanceof NavigationItem) {
             throw new LogicException(sprintf('The user menu item "%s" is no %s: a closure there returns one.', $key, NavigationItem::class));

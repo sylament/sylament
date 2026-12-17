@@ -407,7 +407,8 @@ The skip link reads one key in both shells, the drawer's one toggle button reads
 ### A menu item is a NavigationItem, and the items form one group
 
 Filament's menu items are `Action` or `MenuItem` objects, and its menu holds several groups after the theme switcher.
-`userMenuItems()` takes `NavigationItem` objects, or closures returning one (the `profile`, `account` and `logout` keys receive the default as `$item`), because the shell already draws and sorts that object and a menu entry needs only a label, an icon, a URL, a sort and a visibility.
+`userMenuItems()` takes `NavigationItem` objects, or closures returning one (the `profile`, `account` and `logout` keys receive the default as `$action`, Filament's parameter name, and as `$item`; a closure that returns null leaves the default), because the shell already draws and sorts that object and a menu entry needs only a label, an icon, a URL, a sort and a visibility.
+That a ported `Action::make(...)` item is refused with a `TypeError` is a departure from Filament's API that awaits Martin's ruling.
 The items form one list: `hasMultipleUserMenuItemGroups()` and `getUserMenuItemGroupsAfterTheme()` are not ported, and a nested group array is not read as groups.
 An item that has no URL draws as an inert button, since a `NavigationItem` carries no action.
 

@@ -106,6 +106,7 @@ it("refuses a logout item that links to its panel's logout route, which takes on
 })->throws(LogicException::class, 'The user menu item "logout" links to its panel\'s logout route')->with([
     'a clone of the default restyled by its closure' => [static fn(Panel $panel): array => ['logout' => static fn(Action $action): Action => $action->getClone()->button()]],
     "an action of the application's own given the panel's logout URL" => [static fn(Panel $panel): array => [Action::make('logout')->url($panel->getLogoutUrl())]],
+    "an action of the application's own given the panel's logout URL by a closure under another key" => [static fn(Panel $panel): array => ['signout' => static fn(): Action => Action::make('logout')->url($panel->getLogoutUrl())]],
 ]);
 
 it("refuses a logout item that links to its firewall's logout path, another route than its panel's, without the CSRF token that path's form posts, naming the restriction", function (Closure $items): void {
@@ -124,3 +125,12 @@ it("takes an action of the application's own named logout as its sign-out on a p
     "a link to the logout route's path on another host" => [static fn(): Action => Action::make('logout')->url('https://id.example.com/signin-desk/logout')],
     'an action it runs' => [static fn(): Action => Action::make('logout')->action(static fn(): null => null)],
 ]);
+
+it('takes an action named logout that a closure under another key returns as the sign-out in place of the default', function (): void {
+    $action = Action::make('logout')->url('/sso/logout');
+
+    $groups = ($this->deskPanel)('signin-desk')->userMenuItems(['signout' => static fn(): Action => $action])->getUserMenuItemGroups();
+
+    expect(array_map(array_keys(...), $groups))->toBe([['profile', 'billing'], ['help', 'ping', 'logout']])
+        ->and($groups[1]['logout'])->toBe($action);
+});

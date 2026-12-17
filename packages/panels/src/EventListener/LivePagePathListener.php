@@ -14,7 +14,6 @@ use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\UX\TwigComponent\Event\PostRenderEvent;
 use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 
 /**
@@ -22,7 +21,8 @@ use Symfony\UX\TwigComponent\Event\PreRenderEvent;
  * so every URL generated for a component on the live route is that page's path followed by the segment, under any
  * prefix the application imports the panel routes with; and records that page's path on the request, which the stamp
  * signs into the component's props and the guard compares a live request's props with. The global search posts under
- * its panel's home instead, whatever page draws it, so the listener puts the home's prefix there while it renders.
+ * its panel's home instead, whatever page draws it, so the listener puts the home's prefix there while UX writes its
+ * root element.
  *
  * @internal
  */
@@ -35,7 +35,7 @@ class LivePagePathListener
     public const string PAGE_PATH_ATTRIBUTE = '_sylament_page_path';
 
     /**
-     * @var list<string|null> the prefix each global search being rendered put aside, innermost last
+     * @var list<string|null> the prefix a global search's root element put aside while UX writes it
      */
     private array $putAsidePrefixes = [];
 
@@ -75,7 +75,7 @@ class LivePagePathListener
      * Runs before UX writes the root element's live URL, so the search posts under its panel's home path, where its
      * stamp points.
      */
-    public function onPreRender(PreRenderEvent $event): void
+    public function beforeLiveAttributes(PreRenderEvent $event): void
     {
         $component = $event->getComponent();
 
@@ -89,9 +89,13 @@ class LivePagePathListener
         $this->setPrefix($this->readHomePagePath($component->getPanel())[1] ?? null);
     }
 
-    public function onPostRender(PostRenderEvent $event): void
+    /**
+     * Runs once UX has written that URL, before the search's template renders, so a live component a hook or a block
+     * draws inside the search posts under the page that drew it, where its own stamp points.
+     */
+    public function afterLiveAttributes(PreRenderEvent $event): void
     {
-        if (! $event->getMountedComponent()->getComponent() instanceof GlobalSearch || $this->putAsidePrefixes === []) {
+        if (! $event->getComponent() instanceof GlobalSearch || $this->putAsidePrefixes === []) {
             return;
         }
 

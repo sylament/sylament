@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Seedling;
@@ -272,7 +273,7 @@ it('puts the live sidebar and topbar under the page they were drawn on', functio
     'the topbar' => [Selectors::LIVE_TOPBAR, 'SylamentPanels:LiveTopbar'],
 ]);
 
-describe('the global search', function () use ($read, $admin): void {
+describe('the global search', function () use ($read, $post, $admin): void {
     /**
      * Posts a search for the term with the props to the URL, as the field's keystroke does, and answers the status.
      *
@@ -337,5 +338,21 @@ describe('the global search', function () use ($read, $admin): void {
         expect(array_map(static fn(array $field): array => [$field['url'], $field['props']['@attributes']['data-sy-page'] ?? null], $fields))
             ->toBe([['/spa/_live/SylamentPanels:GlobalSearch', '/spa'], ['/spa/_live/SylamentPanels:GlobalSearch', '/spa']])
             ->and($search($client, $fields[0]['url'], $fields[0]['props'], 'Moon'))->toBe(200);
+    });
+
+    it('leaves a live component a hook draws inside it under the page that drew it', function () use ($read, $post, $admin): void {
+        $container = $this::getContainer();
+        $client = $container->get('test.client');
+        $client->disableReboot();
+        $client->loginUser($admin());
+        $twig = $container->get('twig');
+        $container->get(PanelRegistry::class)->get('gated-desk')->renderHook('panels::global-search.start', static fn(): string => $twig->createTemplate("{{ component('Panels:TallyCounter') }}")->render());
+
+        $tally = $read->call($this, $this->visit('/gated-desk/ledger-page', $client), Selectors::GLOBAL_SEARCH . ' [data-live-name-value="Panels:TallyCounter"]');
+
+        expect($tally['url'])->toBe('/gated-desk/ledger-page/_live/Panels:TallyCounter')
+            ->and($tally['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk/ledger-page')
+            ->and($post($client, $tally['url'] . '/increment', $tally['props']))->toBe(200)
+            ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
     });
 });

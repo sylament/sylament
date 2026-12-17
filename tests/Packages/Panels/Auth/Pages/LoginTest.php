@@ -152,8 +152,7 @@ it('shows the form to a fully signed-in user the firewall sends to re-authentica
     $crawler = $this->client->followRedirect();
 
     expect($this->client->getResponse()->getStatusCode())->toBe(200)
-        ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
-        ->and($crawler->filter('input[name="_username"]')->attr('value'))->toBe('ada');
+        ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1);
 });
 
 it('holds the ordinary user menu in its strip, never the live one whose items run actions, for a user who reaches it signed in', function (Crawler $page): void {

@@ -9,6 +9,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 
 it('has no login or logout URL without login()', function (): void {
@@ -76,4 +77,21 @@ it('refuses a login action that is a Closure, which a cached route cannot keep',
 
     expect(fn(): mixed => new PanelRouteLoader(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([])), $routeFileLoader, $environment)())
         ->toThrow(LogicException::class, 'The login() action of panel "closure-login" has to name a page class or a controller');
+});
+
+it('refuses a routes() closure that answers GET where the login page is mounted', function (): void {
+    $provider = new class extends PanelProvider {
+        public function panel(Panel $panel): Panel
+        {
+            return $panel->id('login-clash')->path('login-clash')->login()->routes(static function (RoutingConfigurator $routes): void {
+                $routes->add('mine', '/login')->controller('report');
+            });
+        }
+    };
+
+    $routeFileLoader = $this::getContainer()->get('routing.loader.php');
+    $environment = $this::getContainer()->getParameter('kernel.environment');
+
+    expect(fn(): mixed => new PanelRouteLoader(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([])), $routeFileLoader, $environment)())
+        ->toThrow(LogicException::class, 'answers GET at "/login-clash/login", where the login page is mounted');
 });

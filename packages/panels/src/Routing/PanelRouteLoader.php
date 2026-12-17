@@ -121,7 +121,7 @@ readonly class PanelRouteLoader
         $routes->addCollection($own);
 
         if ($panel->hasLogin()) {
-            $this->addAuthRoutes($routes, $owners, $paths, $domain, $panel, $panelPath);
+            $this->addAuthRoutes($routes, $own, $owners, $paths, $domain, $panel, $panelPath);
         }
 
         foreach ($panel->getPages() as $pageClass) {
@@ -218,7 +218,7 @@ readonly class PanelRouteLoader
      * @param array<string, string> $owners
      * @param array<string, string> $paths
      */
-    private function addAuthRoutes(RouteCollection $routes, array &$owners, array &$paths, ?string $domain, Panel $panel, string $panelPath): void
+    private function addAuthRoutes(RouteCollection $routes, RouteCollection $own, array &$owners, array &$paths, ?string $domain, Panel $panel, string $panelPath): void
     {
         $action = $panel->getLoginRouteAction();
         $loginPath = '/' . mb_ltrim(mb_rtrim($panelPath, '/') . $panel->getLoginRouteSlug(), '/');
@@ -233,6 +233,7 @@ readonly class PanelRouteLoader
             throw new LogicException(sprintf('The login() action of panel "%s" has to name a page class or a controller: a Closure cannot be kept in a cached route.', $panel->getId()));
         }
 
+        $this->assertOwnRoutesLeavePathFree($own, $panel, $loginPath, 'the login page');
         $this->claimAuthRoute($owners, $paths, $domain, $panel, 'auth.login', $loginPath, ['GET', 'POST']);
         $routes->add($panel->generateRouteName('auth.login'), new Route($loginPath, $loginDefaults, methods: ['GET', 'POST']));
 

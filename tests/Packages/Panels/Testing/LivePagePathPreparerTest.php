@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Greenhouse;
 use Sylament\Tests\Fixtures\Entity\GreenhouseVent;
@@ -22,6 +23,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGreenhouseVent;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLarderBin;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -196,4 +198,16 @@ it('posts the global search under its panel’s home inside a page request', fun
     $this->createLiveComponent(GlobalSearch::class, client: $client)->refresh();
 
     expect($client->getRequest()->getPathInfo())->toBe('/search/_live/SylamentPanels:GlobalSearch');
+});
+
+it('posts the user menu under its panel’s home inside a page request, so the panel-wide rule refuses a user it does not admit', function (): void {
+    $request = Request::create('/gated-desk/open-page');
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+    $client = $this::getContainer()->get('test.client');
+    $menu = $this->createLiveComponent(SimpleUserMenu::class, client: $client)->actingAs(new User('bob@example.com', ['ROLE_USER']));
+
+    expect(fn(): mixed => $menu->call('mountAction', ['name' => 'ping']))->toThrow(AccessDeniedException::class)
+        ->and($client->getRequest()->getPathInfo())->toStartWith('/gated-desk/_live/SylamentPanels:SimpleUserMenu')
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
 });

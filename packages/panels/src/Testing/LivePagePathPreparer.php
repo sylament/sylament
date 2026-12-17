@@ -21,6 +21,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
@@ -33,11 +34,12 @@ use Symfony\UX\TwigComponent\ComponentFactory;
  * Stamps a component on the live route with the path of the page it belongs to, and puts that page's live prefix on
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
  * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
- * alike, a nested one's parent keys read off the owner record, the home of its panel for the global search, the page
- * request on the stack for any other component, else the home of the component's panel. A component it places in a
- * panel other than the one its mount data resolves is mounted with that panel's `panelId`, as a browser's would be. It
- * refuses to guess between several panels that route a page, or a nested owner page's parent keys its owner record
- * does not lead to, and leaves a mount whose data cannot fill its page's route to the component's own checks.
+ * alike, a nested one's parent keys read off the owner record, the home of its panel for the global search and the user
+ * menu, the page request on the stack for any other component, else the home of the component's panel. A component it
+ * places in a panel other than the one its mount data resolves is mounted with that panel's `panelId`, as a browser's
+ * would be. It refuses to guess between several panels that route a page, or a nested owner page's parent keys its
+ * owner record does not lead to, and leaves a mount whose data cannot fill its page's route to the component's own
+ * checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -71,7 +73,7 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
                 is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
                     ? $this->generateOwnerPagePath($class, $pageClass, $panel, $data['ownerRecord'] ?? null)
                     : null,
-                is_a($class, GlobalSearch::class, true) => null,
+                is_a($class, GlobalSearch::class, true), is_a($class, SimpleUserMenu::class, true) => null,
                 default => [$this->readServedPath(), $panel],
             } ?? [null, $panel];
         } catch (MissingMandatoryParametersException|InvalidParameterException) {

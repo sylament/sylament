@@ -8,6 +8,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\FinishRequestEvent;
@@ -20,9 +21,9 @@ use Symfony\UX\TwigComponent\Event\PreRenderEvent;
  * Puts the live prefix of the page a request renders on the router context, as `LocaleListener` puts `_locale` there,
  * so every URL generated for a component on the live route is that page's path followed by the segment, under any
  * prefix the application imports the panel routes with; and records that page's path on the request, which the stamp
- * signs into the component's props and the guard compares a live request's props with. The global search posts under
- * its panel's home instead, whatever page draws it, so the listener puts the home's prefix there while UX writes its
- * root element.
+ * signs into the component's props and the guard compares a live request's props with. The global search and the user
+ * menu post under their panel's home instead, whatever page draws them, so the listener puts the home's prefix there
+ * while UX writes their root element.
  *
  * @internal
  */
@@ -35,7 +36,7 @@ class LivePagePathListener
     public const string PAGE_PATH_ATTRIBUTE = '_sylament_page_path';
 
     /**
-     * @var list<string|null> the prefix a global search's root element put aside while UX writes it
+     * @var list<string|null> the prefix a global search's or a user menu's root element put aside while UX writes it
      */
     private array $putAsidePrefixes = [];
 
@@ -72,14 +73,14 @@ class LivePagePathListener
     }
 
     /**
-     * Runs before UX writes the root element's live URL, so the search posts under its panel's home path, where its
-     * stamp points.
+     * Runs before UX writes the root element's live URL, so the search or the user menu posts under its panel's home
+     * path, where its stamp points.
      */
     public function beforeLiveAttributes(PreRenderEvent $event): void
     {
         $component = $event->getComponent();
 
-        if (! $component instanceof GlobalSearch) {
+        if (! $component instanceof GlobalSearch && ! $component instanceof SimpleUserMenu) {
             return;
         }
 
@@ -90,12 +91,14 @@ class LivePagePathListener
     }
 
     /**
-     * Runs once UX has written that URL, before the search's template renders, so a live component a hook or a block
-     * draws inside the search posts under the page that drew it, where its own stamp points.
+     * Runs once UX has written that URL, before the search's or the menu's template renders, so a live component a hook
+     * or a block draws inside them posts under the page that drew it, where its own stamp points.
      */
     public function afterLiveAttributes(PreRenderEvent $event): void
     {
-        if (! $event->getComponent() instanceof GlobalSearch || $this->putAsidePrefixes === []) {
+        $component = $event->getComponent();
+
+        if ((! $component instanceof GlobalSearch && ! $component instanceof SimpleUserMenu) || $this->putAsidePrefixes === []) {
             return;
         }
 

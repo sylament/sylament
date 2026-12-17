@@ -297,7 +297,10 @@ The sidebar's templates pass these, so an override of `sidebar_nav` or `sidebar_
 `group` and `item` have no default, so every call passes them.
 `Logo`, `SidebarItem` and `TopbarItem` declare no block, so a block that draws one, such as `sidebar_group_items`, is where you change it.
 
-The user menu's dropdown shows the `user_menu_theme_switcher` block, and its trigger is an icon button.
+The user menu's dropdown shows the `user_menu_theme_switcher` block, and its trigger is the signed-in user's avatar, or an icon button for a guest.
+For a signed-in user, `<twig:SylamentPanels:UserMenu>` renders as a Live Component of its own, `SylamentPanels:SimpleUserMenu`, wherever you write the tag.
+That component runs the actions of the menu's items and draws their modals.
+It renders the tag again inside it, so your override applies there too.
 The example prints an Account label before the trigger, in `templates/bundles/SylamentPanelsBundle/components/UserMenu/index.html.twig`.
 
 <Example name="customization/templates/user-menu-trigger" no-preview />
@@ -338,6 +341,7 @@ The example prints an Account label before the trigger, in `templates/bundles/Sy
 | `defaultThemeMode` | Names the mode whose button the switcher presses on a page without the theme script, as [Dark mode](../styling/dark-mode.md#adding-the-theme-script-to-your-own-page) explains |
 | `placement` | Sets where the dropdown opens, `bottom-end` unless you set it |
 | `teleport` | Positions the dropdown's panel against the viewport, as [Dropdown](../support/dropdown.md#escaping-a-clipping-container) explains |
+| `live` | Renders a signed-in user's menu as its Live Component, `true` unless you set it; `false` draws the items that link and Sign out, and leaves out the items that run an action |
 
 `TopbarItem` takes these props.
 
@@ -365,6 +369,7 @@ The replacement declares every prop that the `Topbar` and `Sidebar` tables list.
 A prop it leaves out stays in `attributes`, which its root prints as HTML attributes.
 The example replaces the topbar with a header that holds the logo, the `end` slot and the user menu.
 It draws no sidebar toggle, search or navigation.
+The user menu draws the modals of its items itself, so the header needs no `<twig:SylamentActions:Modals />`.
 
 <Example name="customization/templates/topbar" no-preview />
 

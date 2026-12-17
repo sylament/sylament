@@ -35,6 +35,13 @@ beforeEach(function (): void {
 
         return $client->request('GET', $uri);
     };
+
+    $this->inPlainDeskRequest = function (): void {
+        $request = new Request(attributes: ['_sylament_panel' => 'plain-desk'], server: ['REQUEST_URI' => '/plain-desk']);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this::getContainer()->get('request_stack')->push($request);
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada'), 'main'));
+    };
 });
 
 it('opens a dropdown at the bottom end from a user icon button, holding the theme switcher', function (): void {
@@ -60,12 +67,20 @@ it("renders Filament's user-menu positions around its dropdown, in the topbar an
         ->and($around('/render-hooks/hooked-simple-page'))->toBe(['panels::user-menu.before', Selectors::USER_MENU_TRIGGER, 'panels::user-menu.after']);
 });
 
-it("forwards the caller's class to its dropdown beside its own", function (): void {
-    $menu = $this->renderTwigComponent('SylamentPanels:UserMenu', ['class' => 'caller-class'])->crawler();
+it("forwards the caller's class and attributes to its dropdown beside its own, inside a signed-in user's live menu too", function (bool $signedIn): void {
+    if ($signedIn) {
+        ($this->inPlainDeskRequest)();
+    }
+
+    $menu = $this->renderTwigComponent('SylamentPanels:UserMenu', ['class' => 'caller-class', 'data-fixture' => 'kept'])->crawler();
 
     expect($menu->filter('.caller-class'))->toHaveCount(1)
-        ->and($menu->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu.caller-class'))->toHaveCount(1);
-});
+        ->and($menu->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu.caller-class[data-fixture="kept"]'))->toHaveCount(1)
+        ->and($menu->filter(Selectors::LIVE_USER_MENU . ' ' . SupportSelectors::DROPDOWN . '.caller-class'))->toHaveCount($signedIn ? 1 : 0);
+})->with([
+    'a guest' => [false],
+    'a signed-in user' => [true],
+]);
 
 it("shows the signed-in user's name and avatar", function (): void {
     $user = new NamedUser('grace@example.com', 'Grace Hopper', 'https://cdn.example.com/grace.png');
@@ -156,15 +171,27 @@ it('draws no sign-out item when the firewall has no logout', function (): void {
         ->and($page->filter('.sy-pa-user-menu')->text())->not->toContain('Sign out');
 });
 
-it("draws a signed-in user's account half where no live host draws the menu, keeping the items that link and leaving out those that run an action", function (): void {
-    $request = new Request(attributes: ['_sylament_panel' => 'plain-desk'], server: ['REQUEST_URI' => '/plain-desk']);
-    $request->setSession(new Session(new MockArraySessionStorage()));
-    $this::getContainer()->get('request_stack')->push($request);
-    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada'), 'main'));
+it("draws a signed-in user's menu as a live root of its own under its panel's home path wherever it is drawn, the static topbar included", function (): void {
+    ($this->inPlainDeskRequest)();
 
-    $menu = $this->renderTwigComponent('SylamentPanels:Topbar')->crawler()->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+    $end = $this->renderTwigComponent('SylamentPanels:Topbar')->crawler()->filter('.sy-pa-topbar-end');
+    $menu = $end->filter(Selectors::LIVE_USER_MENU);
 
-    expect($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
+    expect($menu)->toHaveCount(1)
+        ->and($menu->attr('data-live-url-value'))->toBe('/plain-desk/_live/SylamentPanels:SimpleUserMenu')
+        ->and($this::liveProps($menu)['@attributes']['data-sy-page'] ?? null)->toBe('/plain-desk')
+        ->and($menu->filter('.sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('ada')
+        ->and($menu->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]')->text())->toBe('Ping');
+});
+
+it("draws a signed-in user's ordinary menu when told not to be live, keeping the items that link and leaving out those that run an action", function (): void {
+    ($this->inPlainDeskRequest)();
+
+    $render = $this->renderTwigComponent('SylamentPanels:UserMenu', ['live' => false])->crawler();
+    $menu = $render->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+
+    expect($render->filter('[data-controller~="live"]'))->toHaveCount(0)
+        ->and($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
         ->and($menu->filter(Selectors::USER_MENU_TRIGGER . ' img'))->toHaveCount(1)
         ->and($menu)->toContainElement('a.sy-dropdown-item[href="/plain-desk/docs"] .sy-dropdown-item-label', 'Docs')
         ->and($menu->text())->not->toContain('Ping')
@@ -222,20 +249,20 @@ it('draws the profile item in the list, linking where it points, once it has a U
 it('draws the profile item as an entry mounting its action, and no header, once the profile key gives it one', function (): void {
     $this::getContainer()->get(PanelRegistry::class)->get('plain-desk')?->userMenuItems(['profile' => fn(Action $action): Action => $action->action(fn(): null => null)]);
 
-    $menu = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_TOPBAR . ' .sy-pa-user-menu');
+    $menu = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_USER_MENU . ' .sy-pa-user-menu');
 
     expect($menu->filter('.sy-dropdown-header'))->toHaveCount(0)
         ->and($menu)->toContainElement('.sy-dropdown-item[data-live-name-param="profile"] .sy-dropdown-item-label', 'ada');
 });
 
-it('draws an item that runs an action as an entry mounting it on the live topbar, and no hidden item', function (): void {
-    $topbar = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_TOPBAR);
-    $ping = $topbar->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]');
+it("draws an item that runs an action as an entry mounting it on the menu's own live root, and no hidden item", function (): void {
+    $menu = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_USER_MENU);
+    $ping = $menu->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]');
 
     expect($ping->text())->toBe('Ping')
         ->and($ping->attr('data-live-action-param'))->toBe('mountAction')
         ->and(explode(' ', (string) $ping->attr('data-action')))->toContain('live#action')
-        ->and($topbar->filter('.sy-pa-user-menu')->text())->not->toContain('Secret');
+        ->and($menu->filter('.sy-pa-user-menu')->text())->not->toContain('Secret');
 });
 
 it('renders the profile hooks around the header', function (): void {

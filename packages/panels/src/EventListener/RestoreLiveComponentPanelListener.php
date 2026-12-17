@@ -9,6 +9,7 @@ use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\Panel;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\UX\TwigComponent\ComponentAttributes;
 use Symfony\UX\TwigComponent\Event\PostMountEvent;
@@ -21,8 +22,8 @@ use Symfony\UX\TwigComponent\MountedComponent;
  * attributes, which UX signs into the props the browser sends back, and the first live request's controller event
  * makes that panel current and boots it, once UX has checked the signature.
  *
- * A component on the live route is stamped the same way with the path of the page it mounts in, the global search with
- * its panel's home path, which `LivePagePathGuard` compares a live request's path with.
+ * A component on the live route is stamped the same way with the path of the page it mounts in, the global search and
+ * the user menu with their panel's home path, which `LivePagePathGuard` compares a live request's path with.
  *
  * @internal
  */
@@ -55,7 +56,7 @@ class RestoreLiveComponentPanelListener
 
         if ($metadata->get('route') === SylamentPanelsBundle::LIVE_ROUTE && ! array_key_exists(self::PAGE_ATTRIBUTE, $data)) {
             $component = $event->getComponent();
-            $pagePath = $component instanceof GlobalSearch
+            $pagePath = $component instanceof GlobalSearch || $component instanceof SimpleUserMenu
                 ? $this->pagePaths->readHomePagePath($component->getPanel())[0] ?? null
                 : $this->pagePaths->getCurrentPagePath();
 

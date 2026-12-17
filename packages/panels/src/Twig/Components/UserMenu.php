@@ -6,16 +6,19 @@ namespace Sylament\Panels\Twig\Components;
 
 use Sylament\Actions\Action;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\EventListener\LivePagePathListener;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Symfony\UX\TwigComponent\ComponentStack;
 
 use function Sylament\Support\filled;
 
 /**
- * The user menu's dropdown, whose account half lists the actions of the live host that draws it, or, where none does,
- * the items that need no host.
+ * The user menu's dropdown, which for a signed-in user renders as `SimpleUserMenu`, the live host its items' actions run
+ * on, and inside it lists that host's actions; where it draws no host, its account half lists the items that need none.
  *
  * @internal the tag and its props are the promise, this class is how it finds its host
  */
@@ -35,6 +38,8 @@ class UserMenu
 
     public bool $teleport = false;
 
+    public bool $live = true;
+
     /**
      * @var list<array<string, Action>>|null
      */
@@ -44,25 +49,45 @@ class UserMenu
         #[Autowire(service: 'ux.twig_component.component_stack')]
         private readonly ComponentStack $componentStack,
         private readonly CurrentPanel $currentPanel,
+        private readonly CurrentUser $currentUser,
+        #[Autowire(service: 'sylament_panels.live_page_path_listener')]
+        private readonly LivePagePathListener $pagePaths,
     ) {}
 
     /**
-     * The live topbar, sidebar or simple user menu the menu renders in, whose actions its items are, or null when the
-     * nearest action host is none of them or there is none.
+     * The live user menu the menu renders in, whose actions its items are, or null when the nearest action host is
+     * another or there is none.
      *
      * @internal
      */
-    public function getLiveComponent(): Topbar|Sidebar|SimpleUserMenu|null
+    public function getLiveComponent(): ?SimpleUserMenu
     {
         foreach ($this->componentStack as $mounted) {
             $component = $mounted->getComponent();
 
             if ($component instanceof InteractsWithActions) {
-                return ($component instanceof Topbar || $component instanceof Sidebar || $component instanceof SimpleUserMenu) ? $component : null;
+                return $component instanceof SimpleUserMenu ? $component : null;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Whether the menu renders as its live host, for a signed-in user of a panel whose menu is on and whose home its
+     * live requests can post under, unless it is told not to be live or already renders inside its host.
+     *
+     * @internal
+     */
+    public function rendersLiveHost(): bool
+    {
+        $panel = $this->currentPanel->get();
+
+        return $this->live
+            && $panel?->hasUserMenu() === true
+            && $this->currentUser->getUser() instanceof UserInterface
+            && !$this->getLiveComponent() instanceof SimpleUserMenu
+            && $this->pagePaths->readHomePagePath($panel) !== null;
     }
 
     /**

@@ -359,3 +359,73 @@ describe('the global search', function () use ($read, $post, $admin): void {
             ->and($client->getCrawler())->toContainElement('.fixture-tally', 'Tallied 1');
     });
 });
+
+describe('the user menu', function () use ($read, $admin): void {
+    /**
+     * Mounts the menu item named with the props under the URL, as a click on the item does, and answers the status.
+     *
+     * @param array<string, mixed> $props
+     */
+    $mount = static function (KernelBrowser $client, string $url, array $props, string $name): int {
+        $client->request('POST', $url . '/mountAction', ['data' => json_encode(['props' => $props, 'args' => ['name' => $name]], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return $client->getResponse()->getStatusCode();
+    };
+
+    $bob = static fn(): User => new User('bob@example.com', ['ROLE_USER']);
+
+    it('posts under its panel’s home path, so a signed-in user the panel-wide rule refuses meets it on a public page', function () use ($read, $mount, $bob): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($bob());
+        $page = $this->visit('/gated-desk/open-page', $client);
+        $menu = $read->call($this, $page, Selectors::LIVE_USER_MENU);
+        $refused = $mount($client, $menu['url'], $menu['props'], 'ping');
+        $hooks = $this::getContainer()->get(HookLog::class)->hooks;
+
+        expect($page->filter(Selectors::LIVE_USER_MENU . ' .sy-pa-user-menu .sy-dropdown-header-label')->text())->toBe('bob@example.com')
+            ->and($menu['url'])->toBe('/gated-desk/_live/SylamentPanels:SimpleUserMenu')
+            ->and($menu['props']['@attributes']['data-sy-page'] ?? null)->toBe('/gated-desk')
+            ->and($refused)->toBe(403)
+            ->and($hooks)->toBe([])
+            ->and($mount($client, '/gated-desk/open-page/_live/SylamentPanels:SimpleUserMenu', $menu['props'], 'ping'))->toBe(404);
+    });
+
+    it('runs the admitted user’s menu action under its panel’s home path, from a public page too', function () use ($read, $mount, $admin): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($admin());
+        $menu = $read->call($this, $this->visit('/gated-desk/open-page', $client), Selectors::LIVE_USER_MENU);
+
+        expect($mount($client, $menu['url'], $menu['props'], 'ping'))->toBe(200)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['ping']);
+    });
+
+    it('draws a guest no live menu, and refuses a guest the replay of a signed-in user’s', function () use ($read, $mount, $admin): void {
+        $guest = $this::getContainer()->get('test.client');
+        $page = $this->visit('/gated-desk/open-page', $guest);
+
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($admin());
+        $menu = $read->call($this, $this->visit('/gated-desk/open-page', $client), Selectors::LIVE_USER_MENU);
+
+        expect($page->filter(Selectors::LIVE_USER_MENU))->toHaveCount(0)
+            ->and($page->filter('.sy-pa-user-menu .sy-dropdown-header'))->toHaveCount(0)
+            ->and($mount($guest, $menu['url'], $menu['props'], 'ping'))->toBe(401)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it('leaves no menu action to the live sidebar and topbar of a public page', function (string $selector) use ($read, $mount, $bob): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($bob());
+        $shell = $read->call($this, $this->visit('/gated-desk/open-page', $client), $selector);
+        $mount($client, $shell['url'], $shell['props'], 'ping');
+
+        expect($client->getResponse()->isSuccessful())->toBeFalse()
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with([
+        'the sidebar' => [Selectors::LIVE_SIDEBAR],
+        'the topbar' => [Selectors::LIVE_TOPBAR],
+    ]);
+});

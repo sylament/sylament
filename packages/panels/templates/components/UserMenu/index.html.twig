@@ -1,92 +1,103 @@
-{% set panel = sy_current_panel() %}
-{% set user = panel ? sy_current_user() : null %}
-{% set itemSource = user ? (this.liveComponent ?? this) : null %}
-{% set userName = user ? sy_user_name(user) : null %}
+{% if this.rendersLiveHost %}
+    <twig:SylamentPanels:SimpleUserMenu
+        :hasThemeSwitcher="hasThemeSwitcher"
+        :defaultThemeMode="defaultThemeMode"
+        :position="position"
+        :placement="placement"
+        :teleport="teleport"
+        :menuAttributes="attributes.all"
+    />
+{% else %}
+    {% set panel = sy_current_panel() %}
+    {% set user = panel ? sy_current_user() : null %}
+    {% set itemSource = user ? (this.liveComponent ?? this) : null %}
+    {% set userName = user ? sy_user_name(user) : null %}
 
-{% set userMenuTrigger %}
-    {% block user_menu_trigger %}
-        {% if user %}
-            <button
-                type="button"
-                class="sy-pa-user-menu-trigger"
-                aria-label="{{ (position == 'sidebar' and userName is sy_filled ? userName : 'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')) }}"
-            >
-                <twig:SylamentPanels:UserAvatar :user="user" :panel="panel" />
+    {% set userMenuTrigger %}
+        {% block user_menu_trigger %}
+            {% if user %}
+                <button
+                    type="button"
+                    class="sy-pa-user-menu-trigger"
+                    aria-label="{{ (position == 'sidebar' and userName is sy_filled ? userName : 'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')) }}"
+                >
+                    <twig:SylamentPanels:UserAvatar :user="user" :panel="panel" />
 
-                {% if position == 'sidebar' %}
-                    <span class="sy-pa-user-menu-trigger-text">{{ userName }}</span>
-                {% endif %}
-            </button>
-        {% else %}
-            <twig:SylamentSupport:IconButton
-                class="sy-pa-user-menu-trigger"
-                color="gray"
-                icon="heroicons:user-circle"
-                :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_TRIGGER')"
-                :label="'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')"
-            />
+                    {% if position == 'sidebar' %}
+                        <span class="sy-pa-user-menu-trigger-text">{{ userName }}</span>
+                    {% endif %}
+                </button>
+            {% else %}
+                <twig:SylamentSupport:IconButton
+                    class="sy-pa-user-menu-trigger"
+                    color="gray"
+                    icon="heroicons:user-circle"
+                    :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_TRIGGER')"
+                    :label="'layout.actions.open_user_menu.label'|trans(domain: 'sylament-panels')"
+                />
+            {% endif %}
+        {% endblock user_menu_trigger %}
+    {% endset %}
+
+    {% set userMenuItems = itemSource ? itemSource.getUserMenuItems : [] %}
+    {% set itemsBefore = userMenuItems|filter(item => item.getSort < 0) %}
+    {% set itemsAfter = userMenuItems|filter(item => item.getSort >= 0) %}
+    {% set firstItemBefore = itemsBefore|first %}
+    {% set hasProfileHeader = itemsBefore.profile is defined and firstItemBefore.getUrl is not sy_filled and not firstItemBefore.hasAction %}
+    {% set itemsBefore = itemsBefore.profile is defined ? {profile: itemsBefore.profile}|merge(itemsBefore) : itemsBefore %}
+    {% set itemGroupsAfter = itemSource and itemSource.hasMultipleUserMenuItemGroups ? itemSource.getUserMenuItemGroupsAfterTheme : [itemsAfter]|filter(group => group is not empty) %}
+
+    {% set userMenuThemeSwitcher %}
+        {% if hasThemeSwitcher %}
+            {% block user_menu_theme_switcher %}
+                <div class="sy-dropdown-list">
+                    <twig:SylamentSupport:ThemeSwitcher :defaultMode="defaultThemeMode" />
+                </div>
+            {% endblock user_menu_theme_switcher %}
         {% endif %}
-    {% endblock user_menu_trigger %}
-{% endset %}
+    {% endset %}
 
-{% set userMenuItems = itemSource ? itemSource.getUserMenuItems : [] %}
-{% set itemsBefore = userMenuItems|filter(item => item.getSort < 0) %}
-{% set itemsAfter = userMenuItems|filter(item => item.getSort >= 0) %}
-{% set firstItemBefore = itemsBefore|first %}
-{% set hasProfileHeader = itemsBefore.profile is defined and firstItemBefore.getUrl is not sy_filled and not firstItemBefore.hasAction %}
-{% set itemsBefore = itemsBefore.profile is defined ? {profile: itemsBefore.profile}|merge(itemsBefore) : itemsBefore %}
-{% set itemGroupsAfter = itemSource and itemSource.hasMultipleUserMenuItemGroups ? itemSource.getUserMenuItemGroupsAfterTheme : [itemsAfter]|filter(group => group is not empty) %}
+    {% set userMenuAccountBefore %}
+        {% if hasProfileHeader %}
+            {{ sy_render_hook('panels::user-menu.profile.before') }}
 
-{% set userMenuThemeSwitcher %}
-    {% if hasThemeSwitcher %}
-        {% block user_menu_theme_switcher %}
+            <twig:SylamentSupport:DropdownHeader :icon="itemsBefore.profile.getIcon">{{ itemsBefore.profile.getLabel }}</twig:SylamentSupport:DropdownHeader>
+
+            {{ sy_render_hook('panels::user-menu.profile.after') }}
+        {% endif %}
+
+        {% set listBefore = hasProfileHeader ? itemsBefore|filter((item, key) => key != 'profile') : itemsBefore %}
+
+        {% if listBefore is not empty %}
             <div class="sy-dropdown-list">
-                <twig:SylamentSupport:ThemeSwitcher :defaultMode="defaultThemeMode" />
+                {% for key, item in listBefore %}
+                    {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
+                {% endfor %}
             </div>
-        {% endblock user_menu_theme_switcher %}
+        {% endif %}
+    {% endset %}
+
+    {% set userMenuAccountAfter %}
+        {% for group in itemGroupsAfter %}
+            <div class="sy-dropdown-list">
+                {% for key, item in group %}
+                    {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endset %}
+
+    {% if panel is null or panel.hasUserMenu %}
+        {{ sy_render_hook('panels::user-menu.before') }}
+
+        {% block user_menu_dropdown %}
+            <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" :class="sy_classes('sy-pa-user-menu', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
+                <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
+
+                <twig:block name="content">{{ userMenuAccountBefore }}{{ userMenuThemeSwitcher }}{{ userMenuAccountAfter }}</twig:block>
+            </twig:SylamentSupport:Dropdown>
+        {% endblock user_menu_dropdown %}
+
+        {{ sy_render_hook('panels::user-menu.after') }}
     {% endif %}
-{% endset %}
-
-{% set userMenuAccountBefore %}
-    {% if hasProfileHeader %}
-        {{ sy_render_hook('panels::user-menu.profile.before') }}
-
-        <twig:SylamentSupport:DropdownHeader :icon="itemsBefore.profile.getIcon">{{ itemsBefore.profile.getLabel }}</twig:SylamentSupport:DropdownHeader>
-
-        {{ sy_render_hook('panels::user-menu.profile.after') }}
-    {% endif %}
-
-    {% set listBefore = hasProfileHeader ? itemsBefore|filter((item, key) => key != 'profile') : itemsBefore %}
-
-    {% if listBefore is not empty %}
-        <div class="sy-dropdown-list">
-            {% for key, item in listBefore %}
-                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
-            {% endfor %}
-        </div>
-    {% endif %}
-{% endset %}
-
-{% set userMenuAccountAfter %}
-    {% for group in itemGroupsAfter %}
-        <div class="sy-dropdown-list">
-            {% for key, item in group %}
-                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
-            {% endfor %}
-        </div>
-    {% endfor %}
-{% endset %}
-
-{% if panel is null or panel.hasUserMenu %}
-    {{ sy_render_hook('panels::user-menu.before') }}
-
-    {% block user_menu_dropdown %}
-        <twig:SylamentSupport:Dropdown :placement="placement" :teleport="teleport" :class="sy_classes('sy-pa-user-menu', attributes.all.class ?? null)" {{ ...attributes.without('class').all }}>
-            <twig:block name="trigger">{{ userMenuTrigger }}</twig:block>
-
-            <twig:block name="content">{{ userMenuAccountBefore }}{{ userMenuThemeSwitcher }}{{ userMenuAccountAfter }}</twig:block>
-        </twig:SylamentSupport:Dropdown>
-    {% endblock user_menu_dropdown %}
-
-    {{ sy_render_hook('panels::user-menu.after') }}
 {% endif %}

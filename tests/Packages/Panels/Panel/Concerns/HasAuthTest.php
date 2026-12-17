@@ -36,19 +36,24 @@ it("generates a login panel's login and logout URLs, and mounts the login page a
     expect($client->getResponse()->getStatusCode())->toBe(200);
 });
 
-it("answers the logout path of the request's firewall, a route other than the panel's own included", function (): void {
-    $panel = $this::getContainer()->get(PanelRegistry::class)->get('exit-desk');
+it("answers the logout URL of the request's firewall, a route other than the panel's own included, and the panel's own route where no request or no logout of the firewall names one", function (): void {
+    $panels = $this::getContainer()->get(PanelRegistry::class);
     $stack = $this::getContainer()->get('request_stack');
-    $request = Request::create('/exit-desk');
-    $request->setSession(new Session(new MockArraySessionStorage()));
+    $logoutUrlDuring = function (string $panelId, string $path) use ($panels, $stack): ?string {
+        $request = Request::create($path);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $stack->push($request);
 
-    expect(parse_url((string) $panel?->getLogoutUrl(), PHP_URL_PATH))->toBe('/exit-desk/logout');
+        try {
+            return $panels->get($panelId)?->getLogoutUrl();
+        } finally {
+            $stack->pop();
+        }
+    };
 
-    $stack->push($request);
-
-    expect(parse_url((string) $panel?->getLogoutUrl(), PHP_URL_PATH))->toBe('/exit-desk/sign-out');
-
-    $stack->pop();
+    expect($panels->get('exit-desk')?->getLogoutUrl())->toBe('http://localhost/exit-desk/logout')
+        ->and($logoutUrlDuring('exit-desk', '/exit-desk'))->toMatch('~^http://localhost/exit-desk/sign-out\?_csrf_token=[^&]+$~')
+        ->and($logoutUrlDuring('plain-desk', '/plain-desk'))->toBe('http://localhost/plain-desk/logout');
 });
 
 it('throws naming security-bundle for a login panel without SecurityBundle', function (): void {

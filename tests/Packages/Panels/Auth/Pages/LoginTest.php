@@ -12,11 +12,12 @@ beforeEach(function (): void {
     assert($client instanceof KernelBrowser);
 
     $this->client = $client;
-    $this->signIn = function (string $username, string $password = 'secret'): void {
+    $this->signIn = function (string $username, string $password = 'secret', bool $remember = false): void {
         $this->client->request('GET', '/signin-desk');
         $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form([
             '_username' => $username,
             '_password' => $password,
+            '_remember_me' => $remember,
         ]);
 
         $this->client->submit($form);
@@ -118,9 +119,7 @@ it('answers the logout path with a post only', function (): void {
 });
 
 it('shows the form to a user the firewall only remembers, and ends there when a rule asks for full authentication', function (): void {
-    $this->client->request('GET', '/signin-desk');
-    $form = $this->client->followRedirect()->filter(Selectors::LOGIN_FORM)->form(['_username' => 'ada', '_password' => 'secret', '_remember_me' => true]);
-    $this->client->submit($form);
+    ($this->signIn)('ada', remember: true);
     $this->client->getCookieJar()->expire('MOCKSESSID');
 
     $this->client->request('GET', '/signin-desk/secure');
@@ -130,7 +129,31 @@ it('shows the form to a user the firewall only remembers, and ends there when a 
     $crawler = $this->client->followRedirect();
 
     expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
+        ->and($crawler->filter('input[name="_username"]')->attr('value'))->toBe('ada');
+});
+
+it('shows the form to a user the firewall only remembers who opens the login page', function (): void {
+    ($this->signIn)('ada', remember: true);
+    $this->client->getCookieJar()->expire('MOCKSESSID');
+
+    $crawler = $this->client->request('GET', '/signin-desk/login');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
         ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1);
+});
+
+it('shows the form to a fully signed-in user the firewall sends to re-authenticate', function (): void {
+    ($this->signIn)('ada');
+    $this->client->request('GET', '/signin-desk/fresh');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+
+    $crawler = $this->client->followRedirect();
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($crawler->filter(Selectors::LOGIN_FORM))->toHaveCount(1)
+        ->and($crawler->filter('input[name="_username"]')->attr('value'))->toBe('ada');
 });
 
 it('refuses a forged login token and leaves the user signed out', function (): void {

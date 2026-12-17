@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Infrastructure\UserProvider;
+use Sylament\Tests\Fixtures\Panels\SignInDesk\FreshSignInVoter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
@@ -58,6 +59,7 @@ return static function (ContainerConfigurator $container): void {
         'access_control' => [
             ['path' => '^/signin-desk/login', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/signin-desk/secure', 'roles' => 'IS_AUTHENTICATED_FULLY'],
+            ['path' => '^/signin-desk/fresh', 'roles' => FreshSignInVoter::ATTRIBUTE],
             ['path' => '^/signin-desk', 'roles' => 'ROLE_ADMIN'],
             ['path' => '^/gated-desk/open', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/gated-desk/vault', 'roles' => 'ROLE_SUPER'],

@@ -17,8 +17,18 @@ final readonly class RequestAccess
 {
     private const string EXPRESSION_PREFIX = 'allow_if ';
 
+    private const array AUTHENTICATION_LEVELS = [
+        AuthenticatedVoter::PUBLIC_ACCESS,
+        AuthenticatedVoter::IS_AUTHENTICATED,
+        AuthenticatedVoter::IS_AUTHENTICATED_REMEMBERED,
+        AuthenticatedVoter::IS_AUTHENTICATED_FULLY,
+        AuthenticatedVoter::IS_AUTHENTICATED_RECENTLY,
+        AuthenticatedVoter::IS_AUTHENTICATED_VERY_RECENTLY,
+    ];
+
     /**
      * @param list<string>|null $attributes the attributes of the first rule that matches, null when none does; an `allow_if` expression reads as `allow_if <expression>`
+     * @param string|null       $logoutPath the `logout.path` of the firewall that matches, a route name or a path, null when it has no logout
      */
     public function __construct(
         public string $method,
@@ -26,6 +36,7 @@ final readonly class RequestAccess
         public ?string $firewall,
         public bool $isSecured,
         public ?array $attributes,
+        public ?string $logoutPath = null,
     ) {}
 
     /**
@@ -53,6 +64,27 @@ final readonly class RequestAccess
         }
 
         return false;
+    }
+
+    /**
+     * Whether every signed-in user passes: true without a rule or for one that asks only for `PUBLIC_ACCESS` or an
+     * authentication level (`IS_AUTHENTICATED`, `IS_AUTHENTICATED_FULLY`, …), which sends a user who lacks the level to
+     * sign in again rather than refusing them, false when the rule asks for anything else, a role among them, null when
+     * an `allow_if` expression decides.
+     */
+    public function isOpenToSignedInUsers(): ?bool
+    {
+        $isOpen = true;
+
+        foreach ($this->isRuled() ? $this->attributes ?? [] : [] as $attribute) {
+            if (str_starts_with($attribute, self::EXPRESSION_PREFIX)) {
+                return null;
+            }
+
+            $isOpen = $isOpen && in_array($attribute, self::AUTHENTICATION_LEVELS, true);
+        }
+
+        return $isOpen;
     }
 
     public function isPublic(): bool

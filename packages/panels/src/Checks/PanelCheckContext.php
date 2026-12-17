@@ -115,6 +115,7 @@ final class PanelCheckContext extends CheckContext
         $this->matchRoute($request);
 
         $firewall = $this->security->getFirewallConfig($request);
+        $logoutPath = $firewall?->getLogout()['path'] ?? null;
         [$attributes] = $this->accessMap->getPatterns($request);
 
         return new RequestAccess(
@@ -123,6 +124,7 @@ final class PanelCheckContext extends CheckContext
             $firewall?->getName(),
             $firewall?->isSecurityEnabled() ?? false,
             $attributes === null ? null : array_values(array_map(static fn(mixed $attribute): string => $attribute instanceof Stringable ? 'allow_if ' . $attribute : (is_scalar($attribute) ? (string) $attribute : get_debug_type($attribute)), $attributes)),
+            is_string($logoutPath) && $logoutPath !== '' ? $logoutPath : null,
         );
     }
 
@@ -134,7 +136,29 @@ final class PanelCheckContext extends CheckContext
      */
     public function getPanelRoutes(Panel $panel, string $name): array
     {
-        $target = $panel->generateRouteName($name);
+        return $this->getNamedRoutes($panel->generateRouteName($name));
+    }
+
+    /**
+     * The URLs a firewall's path option (`logout.path`) stands for, which names a route or a path: each route the router
+     * holds under the name, read as {@see getPanelRoutes()} reads a panel's, or the path itself on the host given.
+     *
+     * @return list<array{path: string, host: string|null}>
+     */
+    public function getFirewallPathUrls(string $routeOrPath, ?string $host = null): array
+    {
+        if (str_starts_with($routeOrPath, '/')) {
+            return [['path' => $routeOrPath, 'host' => $host]];
+        }
+
+        return array_values(array_filter(array_map($this->getProbeUrl(...), $this->getNamedRoutes($routeOrPath))));
+    }
+
+    /**
+     * @return list<Route>
+     */
+    private function getNamedRoutes(string $target): array
+    {
         $routes = $this->getRoutes();
         $found = [];
 

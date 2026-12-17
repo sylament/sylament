@@ -24,6 +24,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
 | `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
 | `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
+| `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
 | `LiveComponentsRuleCheck`: a rule on UX's `/_components`, which now covers only the application's own live components | no counterpart | done | — | [semantics](#a-rule-on-_components-is-a-note-since-it-covers-only-the-applications-own-components) |
 
@@ -88,6 +89,8 @@ The request carries a client address from RFC 5737's documentation range, `192.0
 The routes load first, through the context's `getRoutes()`, so a route loader that throws is the one "routes could not be loaded" failure and never one more per check that probes.
 `AccessMapInterface` exposes no rule, only `getPatterns()` for a request, so a check that asks which rule covers a URL asks about the URL and compares answers, and never reads a pattern.
 A guest passes a request that no rule covers, one a firewall without security covers, and one a `PUBLIC_ACCESS` rule covers; a rule with any other attribute refuses a guest; a rule whose `allow_if` expression decides is unknown, which `isOpenToGuests()` answers as null, so a check that reports an error never reports an expression it cannot evaluate.
+A signed-in user passes a request no rule covers and one whose rule asks only for `PUBLIC_ACCESS` or an authentication level, which `isOpenToSignedInUsers()` answers, as null for an `allow_if` expression too.
+The answer carries the matching firewall's `logout.path`, a route name or a path, null for a firewall with no logout, and `getFirewallPathUrls()` turns such a path into the URLs to probe: each route the router holds under the name, read as `getPanelRoutes()` reads a panel's, or the path itself on the host the caller gives.
 
 ### A login page a guest cannot open redirects to itself
 
@@ -113,6 +116,15 @@ It reads the home URL through `getPanelRoutes()` as the login check reads the lo
 A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
 It is a warning, since an application may gate by `#[IsGranted]` on its own controllers or by an `ips` rule that opens it to the network the probe is not on.
 A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.
+
+### A logout URL under a rule a signed-in user can fail keeps a refused user signed in
+
+`LogoutAccessCheck` asks the context which firewall answers a `GET` to each `login()` panel's home route and where that firewall signs out, its `logout.path`, and asks for the access of a `POST` to each URL that path stands for, on the home URL's host.
+It warns when the rule covering the logout URL asks for anything a signed-in user can lack, a role or a voter's attribute, because a lazy firewall judges `access_control` before its logout listener, so a user the panel's rule refuses gets a 403 for the sign-out and stays signed in ([authentication.md](authentication.md#a-user-the-panels-rule-refuses-signs-out-only-through-a-rule-that-admits-the-logout-path)).
+The repair names the rule to add ahead of the one covering the logout URL, `^<logout path>(?:/|$)` with `IS_AUTHENTICATED`.
+A rule that asks only for `PUBLIC_ACCESS` or an authentication level (`IS_AUTHENTICATED`, `IS_AUTHENTICATED_REMEMBERED`, `IS_AUTHENTICATED_FULLY`, `IS_AUTHENTICATED_RECENTLY`, `IS_AUTHENTICATED_VERY_RECENTLY`) stays silent, since the firewall sends a user who lacks the level to sign in again rather than refusing them, and so does a rule an `allow_if` expression decides, which a check cannot evaluate.
+It judges the firewall's logout path, never the panel's `auth.logout` route alone, so a firewall whose `logout.path` names another route is judged where its users sign out, and a firewall with no logout, where nobody signs out, is not judged.
+It is a warning, because `FirewallConfig` does not say whether a firewall is lazy, and a firewall that is not runs its logout listener ahead of `access_control`.
 
 ### A rule must hold for a page's live requests as for the page
 

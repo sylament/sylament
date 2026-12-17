@@ -105,6 +105,14 @@ describe('request access', function (): void {
         expect($paths)->toBe(['/en/plain-desk', '/fr/plain-desk']);
     });
 
+    it("answers the URLs a firewall's path option stands for, each route under a name or a path on the host given", function (): void {
+        $context = $this::securityCheckContext();
+
+        expect($context->getFirewallPathUrls('sylament.exit-desk.sign-out'))->toBe([['path' => '/exit-desk/sign-out', 'host' => null]])
+            ->and($context->getFirewallPathUrls('/desk/sign-out', 'desk.example.test'))->toBe([['path' => '/desk/sign-out', 'host' => 'desk.example.test']])
+            ->and($context->getFirewallPathUrls('sylament.exit-desk'))->toBe([]);
+    });
+
     it('answers null where the kernel wires no security', function (): void {
         expect($this::securityCheckContext(withSecurity: false)->getRequestAccess('GET', '/gated-desk/ledger-page'))->toBeNull();
     });

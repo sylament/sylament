@@ -84,7 +84,7 @@ trait HasUserMenu
         $copies = [];
 
         foreach ($panel?->getUserMenuItemGroups() ?? [] as $group) {
-            // Security: a panel outlives its request in a worker, so each request mounts copies, and no user's arguments or data reach the next.
+            // Security: a panel outlives its request in a worker, so each request mounts its own (shallow) copies, and no user's arguments or data on an item reach the next.
             $groups[] = array_map(static function (Action $action) use (&$copies): Action {
                 return $copies[spl_object_id($action)] ??= $action->getClone();
             }, $group);

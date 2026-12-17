@@ -441,6 +441,7 @@ The skip link reads one key in both shells, the drawer's one toggle button reads
 
 Filament's host caches the very `Action` instances the panel holds; ours caches a copy of each, made once per request so the flat list and the groups after the theme switcher share it.
 A panel outlives its request in a long-running worker (FrankenPHP, RoadRunner, Swoole), and mounting merges a request's arguments into the action and binds its record, data and status, so the panel's own instance would carry them into the next request, another user's included.
+The copy is as shallow as `getClone()`: an action the item holds as an object, such as a modal action registered as an instance rather than built by a closure, is still the panel's, and a mount of it keeps its state on that shared object.
 
 ### The sidebar trigger has no chevron
 

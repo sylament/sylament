@@ -25,7 +25,7 @@ The command, every class under `Checks\` and the [`InstalledPackageReader`](../.
 | The checks are tagged by the bundles' own definitions; an application's `Check` class is never run | no counterpart | done | — | [semantics](#only-the-bundles-own-definitions-tag-a-check) |
 | `BundleRegistrationCheck`: a bundle installed and missing from `kernel.bundles` | no counterpart | done | — | [semantics](#an-unregistered-bundle-is-an-error-for-sylament-a-warning-for-a-plugin-and-a-note-for-a-placeholder) |
 | `StimulusSetupCheck`: the bootstrap file and the `@symfony/stimulus-bundle` entry | no counterpart | done | — | [semantics](#the-stimulus-setup-is-the-precondition-install-runs-first) |
-| `LiveComponentRouteCheck`: the `ux_live_component` route | no counterpart | done | — | [semantics](#a-missing-live-component-route-is-an-error-because-every-panel-page-is-live) |
+| `LiveComponentRouteCheck`: the `ux_live_component` route | no counterpart | done | — | [semantics](#a-missing-live-component-route-is-an-error-because-the-applications-own-live-components-post-to-it) |
 | `CatalogueFormatCheck`: an application catalogue overriding an ICU domain without `+intl-icu` | no counterpart | done | — | [semantics](#an-override-of-an-icu-domain-without-intl-icu-prints-its-placeholders-as-written) |
 | `ControllerRegistrationCheck`: a controller a package declares and `controllers.json` lacks or sets to `enabled: false` | no counterpart | done | — | [semantics](#a-controller-a-package-declares-and-controllersjson-lacks-renders-without-behavior) |
 | `SymfonyUxKeywordCheck`: a package that declares controllers or entries without the `symfony-ux` keyword | no counterpart | done | — | [semantics](#flex-ignores-a-package-without-the-symfony-ux-keyword-and-deletes-the-controller-entries-added-by-hand) |
@@ -60,7 +60,7 @@ A check tests that an import map entry's file exists through `AssetMapperReposit
 
 An error is something the application's owner can fix and without which the application breaks; a warning may be deliberate, degrades only part of the application, or is a third party's to fix, such as a plugin's; a note is advice.
 That rule is why a plugin's bundle, catalogue or controller is at most a warning, since a continuous integration job would otherwise fail on a defect its owner cannot repair.
-A missing `ux_live_component` route is therefore an error, because every live request of a form, a table or an action fails without it.
+A missing `ux_live_component` route is therefore an error, because every live request of a form, a table or an action whose host keeps UX's route fails without it.
 
 ### A source that cannot be read is one error naming the checks it skipped
 
@@ -94,9 +94,10 @@ Support and schemas never reach this check when unregistered, because the contai
 `sylament:install` runs this one check first and stops before any write when it finds the error, so it is the one check that also guards a write ([semantics](install-command.md#a-missing-stimulus-setup-fails-before-anything-is-written)).
 The bootstrap file's name is the recipe's convention, so an application that renamed it fails the check without being broken.
 
-### A missing live-component route is an error because every panel page is live
+### A missing live-component route is an error because the application's own live components post to it
 
 `LiveComponentRouteCheck` reports a route collection without `ux_live_component`, which UX LiveComponent's recipe creates in `config/routes/ux_live_component.yaml`, and advises the recipe with the caveat that `composer recipes:install --force` rewrites every file it owns.
+Every live component a panel draws posts to the panels' own live route under its page's path ([routing.md](../panels/routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), so the route this check asks for serves the application's own live components that keep UX's route, the hosts of its forms, actions and tables among them.
 The command exists only under Flex, so the repair also names the route file to write by hand, as SpaTurboCheck's repair names the hand path of its recipe.
 
 ### An override of an ICU domain without intl-icu prints its placeholders as written

@@ -48,7 +48,7 @@ It checks both before it writes anything, because without them a panel page stil
 
 It leaves what other recipes own to [the checks](check-command.md): after the sync, the panels' half and the scaffold line it runs every check on a fresh context, so each one reads `importmap.php` and `assets/controllers.json` as the run left them, and a controller the sync just added is not reported.
 It exits `Command::FAILURE` when an error remains, as `sylament:check` does, and keeps every file it wrote; warnings and notes print and exit 0.
-A missing `ux_live_component` route, which UX LiveComponent's recipe owns in `config/routes/ux_live_component.yaml` and every live request needs, is therefore an error that fails the run.
+A missing `ux_live_component` route, which UX LiveComponent's recipe owns in `config/routes/ux_live_component.yaml` and every live request of a component on UX's route needs, is therefore an error that fails the run.
 A missing `assets/controllers.json` is an error of the checks, since the sync adds nothing without it.
 The controller sync fills an empty or whitespace-only `assets/controllers.json` as a file holding no controller; any other content that is no JSON fails the sync with a `RuntimeException` naming the file and carrying the decoder's message, before the panels' half writes anything, because the sync's own exceptions stop a write the checks could not make safe.
 The controller sync adds a missing controller to that file but never edits one it holds ([semantics](#a-missing-controller-is-added-as-its-package-declares-it-and-an-existing-one-is-never-changed)).

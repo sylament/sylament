@@ -22,12 +22,12 @@ beforeEach(function (): void {
     });
 });
 
-it('reports a missing ux_live_component route as an error, since no panel page can make a live request without it', function (): void {
+it('reports a missing ux_live_component route as an error, since no live component of the application’s own on that route can make a live request without it', function (): void {
     $findings = $this::findings(new LiveComponentRouteCheck(), WorkerDirectory::path() . '/storage/check-route', router: ($this->router)(['home']));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
-        ->and($findings[0]->message)->toContain('ux_live_component')
+        ->and($findings[0]->message)->toContain('ux_live_component', "live component of the application's own that keeps UX's route")
         ->and($findings[0]->fix)->toContain('config/routes/ux_live_component.yaml');
 });
 

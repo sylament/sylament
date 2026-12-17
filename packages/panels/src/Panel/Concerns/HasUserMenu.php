@@ -113,7 +113,7 @@ trait HasUserMenu
 
             foreach ($group as $key => $item) {
                 if ($item instanceof Action) {
-                    $actions[$item->getName()] = $item;
+                    $actions[$item->getName()] = $item->getName() === 'logout' ? $this->getUserLogoutMenuItem($item) : $item;
 
                     continue;
                 }
@@ -136,7 +136,7 @@ trait HasUserMenu
                     throw new LogicException(sprintf('The user menu item "%s" is no %s: a closure there returns one.', $key, Action::class));
                 }
 
-                $actions[$action->getName()] = $action;
+                $actions[$action->getName()] = $action->getName() === 'logout' ? $this->getUserLogoutMenuItem($action) : $action;
             }
 
             $groups[] = $actions;
@@ -191,9 +191,7 @@ trait HasUserMenu
 
         $resolved = $this->resolveUserMenuDefaultItem($item, $action);
 
-        if ($resolved === $action) {
-            $this->assertUserLogoutMenuItem($action, $logoutForm['action'] ?? null);
-        }
+        $this->assertUserLogoutMenuItem($resolved, isDefault: $resolved === $action, logoutUrl: $logoutForm['action'] ?? null);
 
         return $resolved;
     }
@@ -212,21 +210,40 @@ trait HasUserMenu
 
     /**
      * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
-     * action a closure gives that item would ever take effect; an action of the application's own replaces the item
-     * instead, and draws as it does.
+     * action a closure gives that item, or a clone of it that keeps the look, would ever take effect; any other action
+     * named `logout` is the application's own sign-out and draws as it does, save a link to the panel's own logout
+     * route, which takes only a `POST`.
      *
      * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
-     *     confirmation or run an action of its own
+     *     confirmation or run an action of its own, or when the item links to the panel's logout route
      */
-    private function assertUserLogoutMenuItem(Action $item, ?string $logoutUrl): void
+    private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?string $logoutUrl): void
     {
         $url = $item->getUrl();
 
-        if ($item->getTemplate() === self::USER_LOGOUT_MENU_ITEM_TEMPLATE && ! $item->hasAction() && ! $item->isConfirmationRequiredByCaller() && ($url === null || $url === $logoutUrl)) {
-            return;
+        if ($isDefault || $item->getTemplate() === self::USER_LOGOUT_MENU_ITEM_TEMPLATE) {
+            if ($item->getTemplate() === self::USER_LOGOUT_MENU_ITEM_TEMPLATE && ! $item->hasAction() && ! $item->isConfirmationRequiredByCaller() && ($url === null || $url === $logoutUrl)) {
+                return;
+            }
+
+            throw new LogicException('The default user menu item "logout", or a clone of it, posts the firewall\'s logout form, so a closure under the "logout" key that changes it keeps the look that draws the form, the firewall\'s logout path, no confirmation and no action of its own: restyle it there with its label, icon, color, sort or visibility, or return an action of your own made with Action::make(\'logout\'), which replaces it and draws as it does.');
         }
 
-        throw new LogicException('The default user menu item "logout" posts the firewall\'s logout form, so a closure under the "logout" key that changes it keeps the look that draws the form, the firewall\'s logout path, no confirmation and no action of its own: restyle it there with its label, icon, color, sort or visibility, or return an action of your own from the closure, which replaces it and draws as it does.');
+        if ($url !== null && $this->isLogoutRouteUrl($url)) {
+            throw new LogicException(sprintf('The user menu item "logout" links to its panel\'s logout route, %s, which takes only a POST, so the link never signs anyone out: keep the default item\'s look, which posts the firewall\'s logout form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $url));
+        }
+    }
+
+    private function isLogoutRouteUrl(string $url): bool
+    {
+        if (! $this->hasLogin()) {
+            return false;
+        }
+
+        $logoutRouteUrl = $this->route('auth.logout');
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return parse_url($url, PHP_URL_PATH) === parse_url($logoutRouteUrl, PHP_URL_PATH) && ($host === null || $host === parse_url($logoutRouteUrl, PHP_URL_HOST));
     }
 
     private function resolveUserMenuDefaultItem(Action|Closure|null $item, Action $default): Action

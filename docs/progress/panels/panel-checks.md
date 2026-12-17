@@ -19,6 +19,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `DiscoveryRegistrationCheck`: a resource or page in a discovery directory that no service registers | no counterpart | done | — | [semantics](#a-class-in-a-discovery-directory-that-no-service-registers-is-left-out-of-the-panel) |
 | `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
 | `StylesheetAssetCheck`: a stylesheet a panel's `assets()` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
+| `LoginSecurityBundleCheck`: a panel with `login()` in a kernel that does not register SecurityBundle | no counterpart | done | — | [semantics](#a-login-panel-needs-securitybundle-registered) |
 
 ## Semantics
 
@@ -65,3 +66,9 @@ Its pages then fail with TailwindBundle's own "run `tailwind:build`" message, a 
 `StylesheetAssetCheck` reads `getAssets()` of every panel and reports an error for a stylesheet whose path no asset path holds, or that has none, since `sylament_styles()` throws for it on every page of the panel ([why](../support/color-manager.md#a-stylesheet-path-assetmapper-does-not-know-fails-loudly-and-a-remote-url-prints-unchanged)); support's [`AppWideStylesheetAssetCheck`](../support/check-command.md#a-stylesheet-sylamentstylesheets-registers-must-be-a-path-an-asset-path-holds) checks the app-wide `sylament.stylesheets`.
 Its finding names the panel, the package, the id and the path.
 It looks the path up as `ThemeAssetCheck` does, through `AssetMapperRepository::find()` and never `AssetMapper::getAsset()` or `getPublicPath()`, which compile, and skips a remote URL, which has no file to look up.
+
+### A login panel needs SecurityBundle registered
+
+`LoginSecurityBundleCheck` reads `hasLogin()` of every panel and the kernel's bundles, and reports one error for a panel with `login()` in a kernel that does not register `SecurityBundle`, which is the case the panels' route loader refuses with a `LogicException` when it builds the routes.
+It reads neither the routes nor the access map, so the finding names the cause where the routes' loading failure would hide it behind a generic one.
+The repair is `composer require symfony/security-bundle` when the package is missing, and the registration in `config/bundles.php` when it is installed.

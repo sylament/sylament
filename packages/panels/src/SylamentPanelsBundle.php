@@ -6,6 +6,9 @@ namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Actions\SylamentActionsBundle;
+use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
+use Sylament\Panels\AvatarProviders\UiAvatarsProvider;
 use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Commands\MakePageCommand;
 use Sylament\Panels\Commands\MakePanelCommand;
@@ -46,6 +49,7 @@ use Sylament\Support\DependencyInjection\Compiler\RemoveTestOnlyServicesPass;
 use Sylament\Support\SylamentBundle;
 use Sylament\Support\SylamentSupportBundle;
 use Symfony\Bundle\MakerBundle\MakerBundle;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -56,6 +60,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_se
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 class SylamentPanelsBundle extends SylamentBundle
 {
@@ -72,6 +77,8 @@ class SylamentPanelsBundle extends SylamentBundle
     public const string GLOBAL_SEARCH_PROVIDER_TAG = 'sylament.panels.global_search_provider';
 
     public const string PLUGIN_TAG = 'sylament.panels.plugin';
+
+    public const string AVATAR_PROVIDER_TAG = 'sylament.panels.avatar_provider';
 
     /**
      * The bundle a kernel that wants a theme built on tailwind:build runs; its class is not installed here, so the guard
@@ -100,6 +107,9 @@ class SylamentPanelsBundle extends SylamentBundle
 
         $container->registerForAutoconfiguration(Plugin::class)
             ->addTag(self::PLUGIN_TAG);
+
+        $container->registerForAutoconfiguration(AvatarProvider::class)
+            ->addTag(self::AVATAR_PROVIDER_TAG);
 
         $container->addCompilerPass(new PageComponentPass(), priority: 10);
         $container->addCompilerPass(new RelationManagerComponentPass(), priority: 10);
@@ -160,6 +170,12 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(PageController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
+            ->set(UiAvatarsProvider::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(CurrentUser::class)
+                ->autowire()
+                ->args(['$avatarProviders' => tagged_locator(self::AVATAR_PROVIDER_TAG)])
             ->set(RedirectToHomeController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
@@ -191,6 +207,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->args([
                     '$routeFileLoader' => service('routing.loader.php'),
                     '$environment' => param('kernel.environment'),
+                    '$hasSecurityBundle' => $this->hasKernelBundle($container, SecurityBundle::class),
                 ])
                 ->tag('routing.route_loader')
             ->load(__NAMESPACE__ . '\\Checks\\', __DIR__ . '/Checks/*Check.php')
@@ -221,6 +238,12 @@ class SylamentPanelsBundle extends SylamentBundle
             ->load(__NAMESPACE__ . '\\Twig\\Components\\', __DIR__ . '/Twig/Components/')
                 ->autowire()
                 ->autoconfigure();
+
+        if ($this->hasKernelBundle($container, SecurityBundle::class)) {
+            $configurator->services()
+                ->get(CurrentUser::class)
+                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator')]);
+        }
 
         $this->loadMakers($configurator, $container);
     }

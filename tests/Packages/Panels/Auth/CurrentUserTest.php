@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Panels\Panel;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\SignInDesk\CurrentUserProbe;
+use Sylament\Tests\Fixtures\Panels\SignInDesk\NamedUser;
+use Symfony\Component\HttpFoundation\Request;
+use Twig\Markup;
+
+beforeEach(function (): void {
+    $this->currentUser = $this::getContainer()->get(CurrentUserProbe::class)->currentUser;
+});
+
+it("names a user by getSylamentName(), else its identifier, reducing a Markup name to its text", function (): void {
+    $currentUser = $this->currentUser;
+
+    expect($currentUser->getName(new NamedUser('jane@example.com', 'Jane Doe')))->toBe('Jane Doe')
+        ->and($currentUser->getName(new NamedUser('jane@example.com', new Markup('<b>Jane</b> &amp; Co', 'UTF-8'))))->toBe('Jane & Co')
+        ->and($currentUser->getName(new User('ada')))->toBe('ada');
+});
+
+it("takes a user's own avatar URL before the default provider", function (): void {
+    $currentUser = $this->currentUser;
+    $panel = Panel::make();
+
+    expect($currentUser->getAvatarUrl(new NamedUser('jane@example.com', 'Jane', '/avatars/jane.png'), $panel))->toBe('/avatars/jane.png')
+        ->and($currentUser->getAvatarUrl(new NamedUser('jane@example.com', 'Jane', 'data:image/png;base64,AAAA'), $panel))->toBe('data:image/png;base64,AAAA')
+        ->and($currentUser->getAvatarUrl(new NamedUser('jane@example.com', 'Jane Doe'), $panel))->toContain('https://ui-avatars.com/api/?name=J+D&')
+        ->and($currentUser->getAvatarUrl(new User('ada'), $panel))->toContain('?name=A&');
+});
+
+it('refuses a default avatar provider that is no tagged service, naming the contract', function (): void {
+    $panel = Panel::make()->id('avatars')->defaultAvatarProvider(stdClass::class);
+
+    expect(fn(): string => $this->currentUser->getAvatarUrl(new User('ada'), $panel))
+        ->toThrow(LogicException::class, 'The default avatar provider "stdClass" of panel "avatars" is no Sylament\Panels\AvatarProviders\Contracts\AvatarProvider service');
+});
+
+it("reads whether the request's firewall has remember-me, and nothing without a request", function (): void {
+    $currentUser = $this->currentUser;
+    $stack = $this::getContainer()->get('request_stack');
+
+    expect($currentUser->hasRememberMe())->toBeFalse();
+
+    $stack->push(Request::create('/signin-desk/login'));
+    expect($currentUser->hasRememberMe())->toBeTrue();
+    $stack->pop();
+
+    $stack->push(Request::create('/elsewhere'));
+    expect($currentUser->hasRememberMe())->toBeFalse();
+});

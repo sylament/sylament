@@ -62,12 +62,14 @@ it("names the tags an application's classes carry by the values row C2 promises"
         SylamentPanelsBundle::RESOURCE_TAG,
         SylamentPanelsBundle::RELATION_MANAGER_TAG,
         SylamentPanelsBundle::GLOBAL_SEARCH_PROVIDER_TAG,
+        SylamentPanelsBundle::AVATAR_PROVIDER_TAG,
     ])->toBe([
         'sylament.panels.panel_provider',
         'sylament.panels.page',
         'sylament.panels.resource',
         'sylament.panels.relation_manager',
         'sylament.panels.global_search_provider',
+        'sylament.panels.avatar_provider',
     ]);
 });
 

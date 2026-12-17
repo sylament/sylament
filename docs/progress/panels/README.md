@@ -8,6 +8,7 @@ Ports [`filament/filament`](../../../vendor/filament/filament), the package Fila
 | File | Status | Open | Ports | Description |
 | --- | --- | --- | --- | --- |
 | [assets.md](assets.md) | in progress | 2 blocked · 3 todo | `resources/js/stores/sidebar.js`, `resources/js/scroll-sidebar.js`, `resources/js/error-notifications.js`, `resources/js/echo.js`, `resources/js/reset-restored-resource-create-record-pages.js`, `resources/css/base.css`, `resources/css/utilities.css`, `resources/css/components/layout.css`, `resources/css/components/logo.css`, `resources/css/components/sidebar.css`, `resources/css/components/topbar.css`, `resources/css/components/user-menu.css`, `resources/css/components/header.css`, `resources/css/components/page.css`, `resources/css/components/tenant-menu.css` | The @sylament/panels asset workspace: the sidebar Stimulus controller and the sy-pa-* shell stylesheets compiled into support. |
+| [authentication.md](authentication.md) | in progress | 1 in progress · 1 todo · unaudited | `Panel/Concerns/HasAuth.php`, `Panel/Concerns/HasAvatars.php`, `Models/Contracts/HasName.php`, `Models/Contracts/HasAvatar.php`, `AvatarProviders/`, `Auth/Pages/Login.php` | Panel authentication on SecurityBundle: the login half of HasAuth, the user name and avatar contracts, the avatar providers and the CurrentUser reader the user menu and the login page share. |
 | [create-record.md](create-record.md) | in progress | 2 blocked · 5 todo | `Resources/Pages/CreateRecord.php` | The resource's create page, which binds the resource form to the record class, builds and persists the record, then redirects. |
 | [custom-pages.md](custom-pages.md) | in progress | 5 blocked · 4 todo | `Pages/BasePage.php`, `Pages/Page.php`, `Pages/Concerns/InteractsWithHeaderActions.php`, `Pages/Concerns/CanAuthorizeAccess.php`, `resources/views/components/page/index.blade.php`, `Resources/Pages/Page.php` | The panel page as a surface a user writes against, with its action and schema hosts, the chrome blocks, header actions and the page-level seams. |
 | [dashboard.md](dashboard.md) | in progress | 1 blocked | `Pages/Dashboard.php` | The dashboard, the one concrete page the package ships, mounted at the panel root. |
@@ -54,19 +55,13 @@ Ports [`filament/filament`](../../../vendor/filament/filament), the package Fila
 | [`Auth/Notifications/`](../../../vendor/filament/filament/src/Auth/Notifications) | todo | — | — |
 | [`Auth/Pages/EditProfile.php`](../../../vendor/filament/filament/src/Auth/Pages/EditProfile.php) | todo | — | — |
 | [`Auth/Pages/EmailVerification/`](../../../vendor/filament/filament/src/Auth/Pages/EmailVerification) | todo | — | — |
-| [`Auth/Pages/Login.php`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | todo | — | — |
 | [`Auth/Pages/PasswordReset/`](../../../vendor/filament/filament/src/Auth/Pages/PasswordReset) | todo | — | — |
 | [`Auth/Pages/Register.php`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) | todo | — | — |
-| [`AvatarProviders/`](../../../vendor/filament/filament/src/AvatarProviders) | todo | — | — |
 | [`Commands/MakeUserCommand.php`](../../../vendor/filament/filament/src/Commands/MakeUserCommand.php) | todo | — | — |
 | [`Http/Middleware/Authenticate.php`](../../../vendor/filament/filament/src/Http/Middleware/Authenticate.php) | todo | — | — |
 | [`Http/Middleware/AuthenticateSession.php`](../../../vendor/filament/filament/src/Http/Middleware/AuthenticateSession.php) | todo | — | — |
 | [`Livewire/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php) | todo | — | — |
 | [`Models/Contracts/FilamentUser.php`](../../../vendor/filament/filament/src/Models/Contracts/FilamentUser.php) | todo | — | — |
-| [`Models/Contracts/HasAvatar.php`](../../../vendor/filament/filament/src/Models/Contracts/HasAvatar.php) | todo | — | — |
-| [`Models/Contracts/HasName.php`](../../../vendor/filament/filament/src/Models/Contracts/HasName.php) | todo | — | — |
-| [`Panel/Concerns/HasAuth.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | todo | — | — |
-| [`Panel/Concerns/HasAvatars.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasAvatars.php) | todo | — | — |
 | [`Resources/Pages/ManageRecords.php`](../../../vendor/filament/filament/src/Resources/Pages/ManageRecords.php) | todo | — | — |
 | [`Resources/Pages/ViewRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/ViewRecord.php) | todo | — | — |
 | [`Widgets/AccountWidget.php`](../../../vendor/filament/filament/src/Widgets/AccountWidget.php) | todo | — | — |

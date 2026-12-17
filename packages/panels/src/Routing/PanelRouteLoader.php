@@ -45,6 +45,7 @@ readonly class PanelRouteLoader
         private ResourceRegistry $resources,
         private PhpFileLoader $routeFileLoader,
         private string $environment,
+        private bool $hasSecurityBundle = true,
     ) {}
 
     public function __invoke(): RouteCollection
@@ -111,6 +112,10 @@ readonly class PanelRouteLoader
      */
     private function loadPanel(Panel $panel, string $panelPath, ?string $domain, RouteCollection $routes, array &$owners, array &$paths): void
     {
+        if ($panel->hasLogin() && ! $this->hasSecurityBundle) {
+            throw new LogicException(sprintf('Panel "%s" calls login(), which signs in through SecurityBundle: install symfony/security-bundle and register it, or remove the call.', $panel->getId()));
+        }
+
         $own = $this->loadOwnRoutes($panel, $panelPath, $owners);
         $routes->addCollection($own);
 

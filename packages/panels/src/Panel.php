@@ -6,6 +6,8 @@ namespace Sylament\Panels;
 
 use Closure;
 use Sylament\Panels\Panel\Concerns\HasAssets;
+use Sylament\Panels\Panel\Concerns\HasAuth;
+use Sylament\Panels\Panel\Concerns\HasAvatars;
 use Sylament\Panels\Panel\Concerns\HasBrandLogo;
 use Sylament\Panels\Panel\Concerns\HasBrandName;
 use Sylament\Panels\Panel\Concerns\HasBreadcrumbs;
@@ -36,6 +38,8 @@ use Sylament\Support\Components\Component;
 class Panel extends Component
 {
     use HasAssets;
+    use HasAuth;
+    use HasAvatars;
     use HasBrandLogo;
     use HasBrandName;
     use HasBreadcrumbs;

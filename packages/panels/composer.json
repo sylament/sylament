@@ -53,6 +53,9 @@
     },
     "suggest": {
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
+        "symfony/security-bundle": "Panel::login(), the login page, the logout form and the user menu's account half; without it a panel that calls login() throws.",
+        "symfony/security-core": "The signed-in user the user menu and the login page read; installed with symfony/security-bundle.",
+        "symfony/security-http": "The logout form the user menu renders; installed with symfony/security-bundle.",
         "symfony/ux-turbo": "Turbo Drive for Panel::spa(); without it a panel that calls spa() throws."
     },
     "autoload": {

@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Auth;
+
+use LogicException;
+use Psr\Container\ContainerInterface;
+use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
+use Sylament\Panels\Models\Contracts\HasAvatar;
+use Sylament\Panels\Models\Contracts\HasName;
+use Sylament\Panels\Panel;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
+use Twig\Markup;
+
+use function Sylament\Support\filled;
+
+/**
+ * Reads the signed-in user, its name and avatar, and the request's firewall, for the user menu and the login page.
+ * Without SecurityBundle it reads nobody and offers nothing.
+ *
+ * @internal
+ */
+class CurrentUser
+{
+    private ?Security $security = null;
+
+    private ?LogoutUrlGenerator $logoutUrlGenerator = null;
+
+    public function __construct(
+        private readonly RequestStack $requestStack,
+        private readonly ContainerInterface $avatarProviders,
+    ) {}
+
+    /**
+     * Wired by the bundle only when the kernel runs SecurityBundle, so the services it takes are never autowired without it.
+     */
+    public function setSecurity(Security $security, LogoutUrlGenerator $logoutUrlGenerator): void
+    {
+        $this->security = $security;
+        $this->logoutUrlGenerator = $logoutUrlGenerator;
+    }
+
+    public function getUser(): ?UserInterface
+    {
+        return $this->security?->getUser();
+    }
+
+    public function getName(UserInterface $user): string
+    {
+        if (! $user instanceof HasName) {
+            return $user->getUserIdentifier();
+        }
+
+        $name = $user->getSylamentName();
+
+        return $name instanceof Markup ? html_entity_decode(strip_tags((string) $name), ENT_QUOTES | ENT_HTML5, 'UTF-8') : $name;
+    }
+
+    public function getAvatarUrl(UserInterface $user, Panel $panel): string
+    {
+        $avatar = $user instanceof HasAvatar ? $user->getSylamentAvatarUrl() : null;
+
+        if (filled($avatar)) {
+            return $avatar;
+        }
+
+        $class = $panel->getDefaultAvatarProvider();
+        $provider = $this->avatarProviders->has($class) ? $this->avatarProviders->get($class) : null;
+
+        if (! $provider instanceof AvatarProvider) {
+            throw new LogicException(sprintf('The default avatar provider "%s" of panel "%s" is no %s service: implement the contract, and let autoconfiguration tag the class.', $class, $panel->getId(), AvatarProvider::class));
+        }
+
+        return $provider->get($user);
+    }
+
+    /**
+     * The firewall's own logout form (action, fields, CSRF field), or null when the request's firewall has no logout.
+     *
+     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}|null
+     */
+    public function getLogoutForm(): ?array
+    {
+        $config = $this->getFirewallConfig();
+
+        if (!$config instanceof FirewallConfig || $config->getLogout() === null || !$this->logoutUrlGenerator instanceof LogoutUrlGenerator) {
+            return null;
+        }
+
+        return $this->logoutUrlGenerator->getLogoutForm($config->getName());
+    }
+
+    public function hasRememberMe(): bool
+    {
+        return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => is_string($authenticator) && str_contains($authenticator, 'remember_me'));
+    }
+
+    private function getFirewallConfig(): ?FirewallConfig
+    {
+        $request = $this->requestStack->getCurrentRequest();
+
+        return $request instanceof Request ? $this->security?->getFirewallConfig($request) : null;
+    }
+}

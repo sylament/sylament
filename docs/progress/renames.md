@@ -137,6 +137,8 @@ Every row is a name a migrating user could **not** derive from [the translations
 | `Section::formBefore()` / `isFormBefore()` | — not ported | method | — | [Deprecated](#a-deprecated-filament-member-is-not-ported) for `contentBefore()`, which ships under Filament's name. |
 | `Section::isContentBefore()` | `hasContentBefore()` | method | `Sylament\Schemas\Components\Concerns\HasContentBefore` | The getter is named after the trait `HasContentBefore`, which holds `contentBefore()`. |
 | `ButtonComponent::make(isOutlined: true)` | `OutlinedButtonComponent` | class | `Sylament\Support\Colors\Components\OutlinedButtonComponent` | The outlined variant is a subclass, not constructor state ([color-policies.md](support/color-policies.md#the-outlined-button-is-a-subclass-not-a-constructor-flag)). |
+| `HasName::getFilamentName()` | `getSylamentName()` | method | `Sylament\Panels\Models\Contracts\HasName` | The `Filament` in a method name is the product's, so it takes the toolkit's name; it returns `string\|Markup` for Filament's `string\|Htmlable`, as [authentication.md](panels/authentication.md#the-user-contracts-carry-the-toolkits-name-and-twigs-markup) explains. |
+| `HasAvatar::getFilamentAvatarUrl()` | `getSylamentAvatarUrl()` | method | `Sylament\Panels\Models\Contracts\HasAvatar` | The same rename, [explained](panels/authentication.md#the-user-contracts-carry-the-toolkits-name-and-twigs-markup). |
 
 ### Interface and trait names are swapped
 

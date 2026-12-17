@@ -9,8 +9,12 @@ A test creates each with `createLiveComponent()` and drives it with the helpers 
 The test case uses `Sylament\Tables\Testing\InteractsWithLiveComponents`, because a list page and a relation manager hold a table, as the tables package's [Testing](../tables/testing.md) page explains.
 The actions package's [Testing](../actions/testing.md#creating-a-live-component-in-a-test) page explains how a test creates the tester with `createLiveComponent()`.
 
-Every request the tester sends goes to the live route under `/_components`, which [Installation](../getting-started/installation.md#restricting-access-to-the-panel) tells you to guard.
-A test of a guarded application therefore passes a client with a signed-in user, as the actions package's [Testing](../actions/testing.md#passing-a-client-with-a-signed-in-user) page explains.
+UX's own `InteractsWithLiveComponents` trait cannot create a page or a relation manager of a panel.
+Its live URL holds the page's path, which only the trait of Sylament puts on the router context.
+Every request the tester sends goes to the live route under the path of the page it drives, `/admin/posts/_live/…` for the page at `/admin/posts`.
+The search and the user menu of a panel post under its home path instead.
+The `access_control` rules that [Installation](../getting-started/installation.md#restricting-access-to-the-panel) explains therefore apply to a test as they do to a browser.
+A test of a gated panel signs in with `actingAs()`, as the actions package's [Testing](../actions/testing.md#passing-a-client-with-a-signed-in-user) page explains, and an anonymous call fails with Symfony's `AccessDeniedException`.
 
 The examples mount the pages of the `PostResource` of [Resources](resources.md), which the default panel serves.
 The first example tests the `ListPosts` page of [List records](list-records.md).
@@ -53,6 +57,7 @@ The page's notification has the title `Created`, which `assertNotified()` takes,
 `PostResource` requires a title, a status, a publication date, the views and a position, and its featured toggle holds `false` until set.
 `assertHasNoFormErrors()` asserts that no field shows an error, as the forms package's [Testing](../forms/testing.md#asserting-validation-errors) page explains.
 With the title alone, it fails with a message that begins `Component has errors: "data.status" => ["This value should not be blank."]`.
+The `create` call itself throws no `ValidationException`: the page answers as a browser sees it, with the status 422, as the actions package's [Testing](../actions/testing.md#reading-the-component-and-its-response) page explains.
 
 The example tests the `CreatePost` page of [Create record](create-record.md).
 It fills the form's six fields and calls `create`.
@@ -95,6 +100,8 @@ It asserts the notification and the redirect to the list, and that the post is g
 
 A relation manager takes `ownerRecord` and `pageClass` to create it with, as [Relation managers](relation-managers.md#passing-properties-to-a-relation-manager) explains.
 `ownerRecord` takes the owner's route key as an int or a string.
+The manager's live requests post under the path of its owner page, which `pageClass` and `ownerRecord` give the tester.
+An owner page that several panels route also needs the manager's `panelId`, as [Testing a page of another panel](#testing-a-page-of-another-panel) explains.
 Without `ownerRecord`, the first call on the tester fails with a `NotFoundHttpException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no owner record key to resolve.`
 Without `pageClass`, the first call on the tester fails with a `LogicException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no page class — mount it with the class of the page that embeds it.`
 
@@ -146,6 +153,9 @@ The panel's `id()` sets it, as [Panel](panel.md#setting-the-id-and-the-path) exp
 Without it, the page answers for the default panel, as [Panel](panel.md#choosing-the-default-panel) explains, so a page of the default panel needs none.
 A test of a page that reads the booted panel, as a plugin does, passes `panelId` for the default panel too.
 A page of another panel passes it, or the page builds the default panel's URLs.
+A page the default panel does not route needs no `panelId` when one other panel routes it: the tester mounts the page with that panel's ID.
+When several panels route it, `createLiveComponent()` throws a `LogicException` that names them.
+Pass the `panelId` of the panel whose page the test drives.
 Without `panelId`, the redirect of the example fails with `Failed asserting that the Response has header "Location" matching "/catalog/posts".`
 
 A helper that reads the mounted action rebuilds the page's URLs for the default panel.

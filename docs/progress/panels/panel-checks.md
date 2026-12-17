@@ -24,6 +24,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
 | `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
 | `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
+| `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
 
 ## Semantics
 
@@ -106,3 +107,12 @@ A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule i
 A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
 It is a warning, since an application may gate by `#[IsGranted]` on its own controllers or by an `ips` rule, which the probe, a request with no client address, cannot match.
 A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.
+
+### A rule must hold for a page's live requests as for the page
+
+`LiveRuleParityCheck` walks the route collection for each route with a `_sylament_page` that answers `GET`, fills its placeholders with a sample (`{record}` takes `1`) through `getSamplePath()`, and asks the context for the access of `GET <page>` and of `POST <page>/_live/component/get`, the URL every component of the page posts to, on the route's host.
+It reports an error when the two draw another firewall or other attributes, since a rule the developer wrote for the page then does not hold for the page's live requests: a rule anchored with `$`, one keyed on `route`, `attributes` or `methods`, since the live request's route is `sylament_live` and its method is `POST`.
+The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
+A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
+The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
+The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.

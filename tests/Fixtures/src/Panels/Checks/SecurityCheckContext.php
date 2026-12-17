@@ -18,6 +18,7 @@ use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcher\MethodRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -115,6 +116,14 @@ final class SecurityCheckContext
                 return $this->kernelMap->getPatterns($request);
             }
         };
+    }
+
+    /**
+     * A rule on the request method, built as SecurityBundle builds a `methods` rule.
+     */
+    public static function methodRule(string $method, string $attribute): AccessMapInterface
+    {
+        return self::rule(new MethodRequestMatcher([$method]), $attribute);
     }
 
     private static function rule(RequestMatcherInterface $matcher, string $attribute): AccessMapInterface

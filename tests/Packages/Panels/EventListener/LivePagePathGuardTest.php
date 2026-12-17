@@ -13,8 +13,10 @@ use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelati
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
 use Twig\Error\RuntimeError;
 
@@ -200,6 +202,10 @@ it('puts an application’s opted-in component under its page’s path', functio
 });
 
 it('refuses to render an opted-in component outside a panel page', function (): void {
+    $request = Request::create(TablePageController::url('Tables:AlignedColumnsTable'));
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+
     expect(fn(): mixed => $this->renderTwigComponent('Panels:TallyCounter'))
         ->toThrow(static function (RuntimeError $error): void {
             expect($error->getPrevious())->toBeInstanceOf(MissingMandatoryParametersException::class)

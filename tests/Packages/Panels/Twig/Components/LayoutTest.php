@@ -10,6 +10,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -74,7 +75,11 @@ it('renders the static shell for a panel built by hand, though the request carri
         ->and($layout->filter(Selectors::LOGO)->each(fn(Crawler $logo): array => [$logo->text(), $logo->closest('a')?->attr('href')]))->toBe([['Handmade', '/handmade'], ['Handmade', '/handmade']]);
 });
 
-it('draws the static shell of a panel with global search outside a panel page, without the search it could not post from', function (string $panelId, string $region): void {
+it('draws the static shell of a panel with global search on a route no panel page serves, without the search it could not post from', function (string $panelId, string $region): void {
+    $request = Request::create(TablePageController::url('Tables:AlignedColumnsTable'));
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $this::getContainer()->get('request_stack')->push($request);
+
     $layout = $this->renderTwigComponent('SylamentPanels:Layout', ['panel' => $this::getContainer()->get(PanelRegistry::class)->get($panelId)])->crawler();
 
     expect($layout->filter($region))->toHaveCount(1)

@@ -6,14 +6,13 @@ use Sylament\Panels\Checks\LiveRuleParityCheck;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
-use Sylament\Tests\Fixtures\Panels\Checks\SecurityCheckContext;
 use Symfony\Component\HttpFoundation\RequestMatcher\MethodRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
-    $this->check = fn(AccessMapInterface ...$rules): array => SecurityCheckContext::findings(new LiveRuleParityCheck(), $this::getContainer(), rules: array_values($rules));
+    $this->check = fn(AccessMapInterface ...$rules): array => $this::securityFindings(new LiveRuleParityCheck(), rules: array_values($rules));
 });
 
 it("stays silent on the fixture kernel's prefix rules, which hold for a page's live requests as for its page", function (): void {
@@ -21,7 +20,7 @@ it("stays silent on the fixture kernel's prefix rules, which hold for a page's l
 });
 
 it('reports a page rule anchored with $, which the live URL under the page never matches', function (): void {
-    $findings = ($this->check)(SecurityCheckContext::pathRule('^/gated-desk/ledger-page$', 'ROLE_SUPER'));
+    $findings = ($this->check)($this::pathAccessRule('^/gated-desk/ledger-page$', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
@@ -30,7 +29,7 @@ it('reports a page rule anchored with $, which the live URL under the page never
 });
 
 it("reports a rule keyed on a page's route, which its live requests carry the live route's name instead of", function (): void {
-    $findings = ($this->check)(SecurityCheckContext::routeRule('^sylament\.gated-desk\.pages\.tally-page$', 'ROLE_SUPER'));
+    $findings = ($this->check)($this::routeAccessRule('^sylament\.gated-desk\.pages\.tally-page$', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
@@ -38,7 +37,7 @@ it("reports a rule keyed on a page's route, which its live requests carry the li
 });
 
 it("reports a rule keyed on the live route, which only a page's live requests are matched to", function (): void {
-    $findings = ($this->check)(SecurityCheckContext::routeRule('^' . SylamentPanelsBundle::LIVE_ROUTE . '$', 'ROLE_SUPER'));
+    $findings = ($this->check)($this::routeAccessRule('^' . SylamentPanelsBundle::LIVE_ROUTE . '$', 'ROLE_SUPER'));
 
     expect($findings)->not->toBe([])
         ->and(array_map(static fn(Finding $finding): bool => str_contains($finding->message, 'POST /gated-desk/ledger-page/_live/component/get asks for ROLE_SUPER, '), $findings))->toContain(true);
@@ -47,21 +46,21 @@ it("reports a rule keyed on the live route, which only a page's live requests ar
 it("matches the page's route on the host the panel is served on, so a rule keyed on it is judged for that host", function (): void {
     $routes = $this::getContainer()->get('router')->getRouteCollection()->all();
     $names = array_keys(array_filter($routes, static fn(Route $route): bool => $route->getDefault('_sylament_panel') === 'root-desk' && is_string($route->getDefault('_sylament_page'))));
-    $findings = ($this->check)(SecurityCheckContext::routeRule('^' . preg_quote($names[0], '#') . '$', 'ROLE_SUPER'));
+    $findings = ($this->check)($this::routeAccessRule('^' . preg_quote($names[0], '#') . '$', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('panel "root-desk"', 'GET /', 'ROLE_SUPER', 'POST /_live/');
 });
 
 it("reports a page's own rule that answers GET only, since its live requests are POSTs", function (): void {
-    $findings = ($this->check)(SecurityCheckContext::rule('ROLE_USER', new PathRequestMatcher('^/gated-desk/vault-page'), new MethodRequestMatcher(['GET'])));
+    $findings = ($this->check)($this::accessRule('ROLE_USER', new PathRequestMatcher('^/gated-desk/vault-page'), new MethodRequestMatcher(['GET'])));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('GET /gated-desk/vault-page asks for ROLE_USER', 'POST /gated-desk/vault-page/_live/', 'ROLE_SUPER');
 });
 
 it("fills a record page's placeholder to judge it", function (): void {
-    $findings = ($this->check)(SecurityCheckContext::pathRule('^/gated-desk/gardens/[^/]+/edit$', 'ROLE_SUPER'));
+    $findings = ($this->check)($this::pathAccessRule('^/gated-desk/gardens/[^/]+/edit$', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('GET /gated-desk/gardens/1/edit')
@@ -69,5 +68,5 @@ it("fills a record page's placeholder to judge it", function (): void {
 });
 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {
-    expect(SecurityCheckContext::findings(new LiveRuleParityCheck(), $this::getContainer(), withSecurity: false, rules: [SecurityCheckContext::pathRule('^/gated-desk/ledger-page$', 'ROLE_SUPER')]))->toBe([]);
+    expect($this::securityFindings(new LiveRuleParityCheck(), withSecurity: false, rules: [$this::pathAccessRule('^/gated-desk/ledger-page$', 'ROLE_SUPER')]))->toBe([]);
 });

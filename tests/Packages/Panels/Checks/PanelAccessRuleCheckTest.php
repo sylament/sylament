@@ -5,12 +5,11 @@ declare(strict_types=1);
 use Sylament\Panels\Checks\PanelAccessRuleCheck;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
-use Sylament\Tests\Fixtures\Panels\Checks\SecurityCheckContext;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
     $this->check = fn(string $panelId, bool $withSecurity = true, AccessMapInterface ...$rules): array => array_values(array_filter(
-        SecurityCheckContext::findings(new PanelAccessRuleCheck(), $this::getContainer(), withSecurity: $withSecurity, rules: array_values($rules)),
+        $this::securityFindings(new PanelAccessRuleCheck(), withSecurity: $withSecurity, rules: array_values($rules)),
         static fn(Finding $finding): bool => str_contains($finding->message, sprintf('Panel "%s"', $panelId)),
     ));
 });
@@ -34,7 +33,7 @@ it('warns of a login() panel whose home URL no access_control rule covers, and s
 });
 
 it('finds nothing once a rule covers the home URL', function (): void {
-    expect(($this->check)('plain-desk', true, SecurityCheckContext::pathRule('^/plain-desk', 'ROLE_USER')))->toBe([]);
+    expect(($this->check)('plain-desk', true, $this::pathAccessRule('^/plain-desk', 'ROLE_USER')))->toBe([]);
 });
 
 it('judges the home URL the routes are imported with, under a prefix', function (): void {

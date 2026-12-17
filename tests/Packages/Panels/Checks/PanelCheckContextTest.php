@@ -8,7 +8,6 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\SourceUnavailable;
-use Sylament\Tests\Fixtures\Panels\Checks\SecurityCheckContext;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\HttpFoundation\RequestMatcher\IpsRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
@@ -30,14 +29,14 @@ it('reads the panels before the routes, so a provider that throws is one failure
 });
 
 it('reports a route loader that throws as the routes failing, from the context a check probes a request on', function (): void {
-    $context = SecurityCheckContext::of($this::getContainer(), router: new Router(new ClosureLoader(), static fn(): never => throw new RuntimeException('The routes are broken.')));
+    $context = $this::securityCheckContext(router: new Router(new ClosureLoader(), static fn(): never => throw new RuntimeException('The routes are broken.')));
 
     expect(fn(): ?RequestAccess => $context->getRequestAccess('GET', '/gated-desk/ledger-page'))->toThrow(SourceUnavailable::class, 'The routes could not be loaded: The routes are broken.');
 });
 
 describe('request access', function (): void {
     it('reads the firewall and the first rule that match a request', function (string $method, string $path, string $firewall, ?array $attributes): void {
-        $access = SecurityCheckContext::of($this::getContainer())->getRequestAccess($method, $path);
+        $access = $this::securityCheckContext()->getRequestAccess($method, $path);
 
         expect($access)->toBeInstanceOf(RequestAccess::class)
             ->and($access->firewall)->toBe($firewall)
@@ -52,21 +51,21 @@ describe('request access', function (): void {
     ]);
 
     it('matches a request through the router first, so a fabricated live request is answered by the live route', function (): void {
-        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::routeRule('^' . SylamentPanelsBundle::LIVE_ROUTE . '$', 'ROLE_LIVE')]);
+        $context = $this::securityCheckContext(rules: [$this::routeAccessRule('^' . SylamentPanelsBundle::LIVE_ROUTE . '$', 'ROLE_LIVE')]);
 
         expect($context->getRequestAccess('POST', '/gated-desk/ledger-page/_live/component/get')?->attributes)->toBe(['ROLE_LIVE'])
             ->and($context->getRequestAccess('GET', '/gated-desk/ledger-page')?->attributes)->toBe(['ROLE_ADMIN']);
     });
 
     it('matches a request on the host it names', function (): void {
-        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::routeRule('^sylament\.root-desk\.', 'ROLE_HOSTED')]);
+        $context = $this::securityCheckContext(rules: [$this::routeAccessRule('^sylament\.root-desk\.', 'ROLE_HOSTED')]);
 
         expect($context->getRequestAccess('GET', '/', 'root-desk.localhost')?->attributes)->toBe(['ROLE_HOSTED'])
             ->and($context->getRequestAccess('GET', '/')?->attributes)->not->toBe(['ROLE_HOSTED']);
     });
 
     it('probes as a client of the documentation range, which no ips rule of an application names', function (): void {
-        $context = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::rule('ROLE_LOCAL', new IpsRequestMatcher(['127.0.0.1', '::1']))]);
+        $context = $this::securityCheckContext(rules: [$this::accessRule('ROLE_LOCAL', new IpsRequestMatcher(['127.0.0.1', '::1']))]);
 
         expect($context->getRequestAccess('GET', '/gated-desk/ledger-page')?->attributes)->toBe(['ROLE_ADMIN']);
     });
@@ -78,14 +77,14 @@ describe('request access', function (): void {
                 return 'is_granted("ROLE_ADMIN")';
             }
         };
-        $access = SecurityCheckContext::of($this::getContainer(), rules: [SecurityCheckContext::rule($expression, new PathRequestMatcher('^/gated-desk'))])->getRequestAccess('GET', '/gated-desk/ledger-page');
+        $access = $this::securityCheckContext(rules: [$this::accessRule($expression, new PathRequestMatcher('^/gated-desk'))])->getRequestAccess('GET', '/gated-desk/ledger-page');
 
         expect($access?->attributes)->toBe(['allow_if is_granted("ROLE_ADMIN")'])
             ->and($access?->isOpenToGuests())->toBeNull();
     });
 
     it('answers the routes the router holds under a name of the panel, an alias resolved', function (): void {
-        $context = SecurityCheckContext::of($this::getContainer());
+        $context = $this::securityCheckContext();
         $panel = $this::getContainer()->get(PanelRegistry::class)->get('plain-desk');
         $paths = [
             ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'auth.login')),
@@ -97,11 +96,11 @@ describe('request access', function (): void {
     });
 
     it('answers null where the kernel wires no security', function (): void {
-        expect(SecurityCheckContext::of($this::getContainer(), withSecurity: false)->getRequestAccess('GET', '/gated-desk/ledger-page'))->toBeNull();
+        expect($this::securityCheckContext(withSecurity: false)->getRequestAccess('GET', '/gated-desk/ledger-page'))->toBeNull();
     });
 
     it('answers a guest question per rule', function (string $path, ?bool $open): void {
-        expect(SecurityCheckContext::of($this::getContainer())->getRequestAccess('GET', $path)?->isOpenToGuests())->toBe($open);
+        expect($this::securityCheckContext()->getRequestAccess('GET', $path)?->isOpenToGuests())->toBe($open);
     })->with([
         'public' => ['/signin-desk/login', true],
         'unruled' => ['/nobody-covers-this', true],
@@ -110,7 +109,7 @@ describe('request access', function (): void {
     ]);
 
     it('fills the placeholders of a route with their defaults or a sample the requirements accept', function (): void {
-        $context = SecurityCheckContext::of($this::getContainer());
+        $context = $this::securityCheckContext();
 
         expect($context->getSamplePath(new Route('/gardens/{record}/edit')))->toBe('/gardens/1/edit')
             ->and($context->getSamplePath(new Route('/{_live_component}/{_live_action}', ['_live_action' => 'get'])))->toBe('/1/get')

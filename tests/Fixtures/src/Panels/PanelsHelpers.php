@@ -12,6 +12,7 @@ use Doctrine\Persistence\AbstractManagerRegistry;
 use Doctrine\Persistence\ManagerRegistry;
 use DOMElement;
 use LogicException;
+use Stringable;
 use Sylament\Panels\Checks\DiscoveryRegistrationCheck;
 use Sylament\Panels\Checks\ImportmapEntrypointCheck;
 use Sylament\Panels\Checks\PanelCheckContext;
@@ -33,16 +34,26 @@ use Sylament\Support\Checks\CheckRunner;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\StimulusSetupCheck;
 use Sylament\Support\Twig\Extension\ColorExtension;
+use Sylament\Tests\Fixtures\Panels\Checks\PrependedAccessMap;
 use Sylament\Tests\Fixtures\Support\FixtureInstalledPackageReader;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\ChainRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\AccessMap;
+use Symfony\Component\Security\Http\AccessMapInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
@@ -361,6 +372,94 @@ trait PanelsHelpers
         string $environment = 'dev',
     ): array {
         return array_values([...$check->check(static::panelCheckContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment))]);
+    }
+
+    /**
+     * The sources of a security check as the panels' runner wires them in the kernel under test: its router, its firewalls
+     * and its `access_control`, over the panels the test hands over, the kernel's when null.
+     *
+     * @param array<string, string>|null $bundles the `kernel.bundles` parameter, the kernel's when null
+     * @param list<AccessMapInterface>   $rules   rules tried before the kernel's own, through a {@see PrependedAccessMap}
+     */
+    protected static function securityCheckContext(
+        ?PanelRegistry $panelRegistry = null,
+        bool $withSecurity = true,
+        ?array $bundles = null,
+        array $rules = [],
+        ?RouterInterface $router = null,
+    ): PanelCheckContext {
+        $container = static::getContainer();
+        $project = WorkerDirectory::path() . '/storage/security-checks';
+        $router ??= $container->get('router');
+        $panelRegistry ??= $container->get(PanelRegistry::class);
+
+        if ((! $router instanceof RouterInterface) || (! $panelRegistry instanceof PanelRegistry)) {
+            throw new LogicException('The kernel holds no router or no panel registry.');
+        }
+
+        $security = $container->get('security.helper');
+        $accessMap = $container->get('security.access_map');
+
+        return new PanelCheckContext(
+            projectDirectory: $project,
+            bundles: $bundles ?? static::kernelBundles(),
+            environment: 'test',
+            isDebug: true,
+            importMapConfigReader: new ImportMapConfigReader($project . '/importmap.php', new RemotePackageStorage($project . '/assets/vendor')),
+            assetMapperRepository: new AssetMapperRepository([], $project),
+            router: $router,
+            installedPackageReader: FixtureInstalledPackageReader::of($project, []),
+            panelRegistry: $panelRegistry,
+            security: ($withSecurity && $security instanceof Security) ? $security : null,
+            accessMap: ($withSecurity && $accessMap instanceof AccessMapInterface) ? new PrependedAccessMap($rules, $accessMap) : null,
+        );
+    }
+
+    /**
+     * What one security check finds over {@see securityCheckContext()}, in the order it yields.
+     *
+     * @param list<AccessMapInterface> $rules
+     *
+     * @return list<Finding>
+     */
+    protected static function securityFindings(
+        Check $check,
+        ?PanelRegistry $panelRegistry = null,
+        bool $withSecurity = true,
+        array $rules = [],
+        ?RouterInterface $router = null,
+    ): array {
+        return array_values([...$check->check(static::securityCheckContext($panelRegistry, $withSecurity, rules: $rules, router: $router))]);
+    }
+
+    /**
+     * An `access_control` rule on a path, built as SecurityBundle builds a `path` rule.
+     */
+    protected static function pathAccessRule(string $pattern, string $attribute): AccessMapInterface
+    {
+        return static::accessRule($attribute, new PathRequestMatcher($pattern));
+    }
+
+    /**
+     * An `access_control` rule on a route name, built as SecurityBundle builds a `route` rule: a pattern on the request's
+     * `_route` attribute.
+     */
+    protected static function routeAccessRule(string $pattern, string $attribute): AccessMapInterface
+    {
+        return static::accessRule($attribute, new AttributesRequestMatcher(['_route' => $pattern]));
+    }
+
+    /**
+     * An `access_control` rule whose matchers all have to match, as SecurityBundle's `ChainRequestMatcher` holds the keys
+     * of one rule (`path` with `methods`, `ips`, `route`); an attribute that is a `Stringable` stands in for an `allow_if`
+     * expression.
+     */
+    protected static function accessRule(string|Stringable $attribute, RequestMatcherInterface ...$matchers): AccessMapInterface
+    {
+        $map = new AccessMap();
+        $map->add(count($matchers) === 1 ? $matchers[0] : new ChainRequestMatcher($matchers), [$attribute]);
+
+        return $map;
     }
 
     /**

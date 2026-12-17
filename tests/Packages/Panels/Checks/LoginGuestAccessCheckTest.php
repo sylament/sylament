@@ -5,14 +5,13 @@ declare(strict_types=1);
 use Sylament\Panels\Checks\LoginGuestAccessCheck;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
-use Sylament\Tests\Fixtures\Panels\Checks\SecurityCheckContext;
 use Symfony\Component\HttpFoundation\RequestMatcher\IpsRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
     $this->check = fn(string $panelId, AccessMapInterface ...$rules): array => array_values(array_filter(
-        SecurityCheckContext::findings(new LoginGuestAccessCheck(), $this::getContainer(), rules: array_values($rules)),
+        $this::securityFindings(new LoginGuestAccessCheck(), rules: array_values($rules)),
         static fn(Finding $finding): bool => str_contains($finding->message, sprintf('panel "%s"', $panelId)),
     ));
 });
@@ -26,7 +25,7 @@ it('finds nothing in a login panel no rule covers', function (): void {
 });
 
 it('reports a login URL that a rule keeps from a guest, naming the rule it falls under and the rule to add', function (): void {
-    $findings = ($this->check)('plain-desk', SecurityCheckContext::pathRule('^/plain-desk', 'ROLE_ADMIN'));
+    $findings = ($this->check)('plain-desk', $this::pathAccessRule('^/plain-desk', 'ROLE_ADMIN'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
@@ -35,7 +34,7 @@ it('reports a login URL that a rule keeps from a guest, naming the rule it falls
 });
 
 it('judges the login slug the panel sets', function (): void {
-    $findings = ($this->check)('slug-desk', SecurityCheckContext::pathRule('^/slug-desk', 'ROLE_SUPER'));
+    $findings = ($this->check)('slug-desk', $this::pathAccessRule('^/slug-desk', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('/slug-desk/sign-in', 'ROLE_SUPER');
@@ -44,7 +43,7 @@ it('judges the login slug the panel sets', function (): void {
 it('judges the login URL the routes are imported with, under a prefix', function (): void {
     $this::bootKernel(['environment' => 'prefixed_panel_routes']);
 
-    $findings = ($this->check)('signin-desk', SecurityCheckContext::pathRule('^/en/signin-desk', 'ROLE_ADMIN'));
+    $findings = ($this->check)('signin-desk', $this::pathAccessRule('^/en/signin-desk', 'ROLE_ADMIN'));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
@@ -55,7 +54,7 @@ it('judges the login URL the routes are imported with, under a prefix', function
 it('judges the login URL of each locale a localized import gives it', function (): void {
     $this::bootKernel(['environment' => 'localized_panel_routes']);
 
-    $findings = ($this->check)('plain-desk', SecurityCheckContext::pathRule('^/(?:en|fr)/plain-desk', 'ROLE_ADMIN'));
+    $findings = ($this->check)('plain-desk', $this::pathAccessRule('^/(?:en|fr)/plain-desk', 'ROLE_ADMIN'));
 
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->message . $findings[1]->message)->toContain('/en/plain-desk/login', '/fr/plain-desk/login');
@@ -71,18 +70,18 @@ it('warns of a PUBLIC_ACCESS rule that would open a route beside the login page 
 });
 
 it('stays silent on a PUBLIC_ACCESS rule anchored to the login page and what is under it', function (): void {
-    expect(($this->check)('plain-desk', SecurityCheckContext::pathRule('^/plain-desk/login(?:/|$)', 'PUBLIC_ACCESS'), SecurityCheckContext::pathRule('^/plain-desk', 'ROLE_USER')))->toBe([]);
+    expect(($this->check)('plain-desk', $this::pathAccessRule('^/plain-desk/login(?:/|$)', 'PUBLIC_ACCESS'), $this::pathAccessRule('^/plain-desk', 'ROLE_USER')))->toBe([]);
 });
 
 it('stays silent on a panel a rule opens whole, whose login page no rule singles out', function (): void {
-    expect(($this->check)('plain-desk', SecurityCheckContext::pathRule('^/plain-desk', 'PUBLIC_ACCESS')))->toBe([]);
+    expect(($this->check)('plain-desk', $this::pathAccessRule('^/plain-desk', 'PUBLIC_ACCESS')))->toBe([]);
 });
 
 it("probes as a client no ips rule names, so a localhost rule does not hide a remote guest's loop", function (): void {
     $findings = ($this->check)(
         'plain-desk',
-        SecurityCheckContext::rule('PUBLIC_ACCESS', new PathRequestMatcher('^/plain-desk'), new IpsRequestMatcher(['127.0.0.1', '::1'])),
-        SecurityCheckContext::pathRule('^/plain-desk', 'ROLE_ADMIN'),
+        $this::accessRule('PUBLIC_ACCESS', new PathRequestMatcher('^/plain-desk'), new IpsRequestMatcher(['127.0.0.1', '::1'])),
+        $this::pathAccessRule('^/plain-desk', 'ROLE_ADMIN'),
     );
 
     expect($findings)->toHaveCount(1)
@@ -97,9 +96,9 @@ it('stays silent on a rule an allow_if expression decides, which a check cannot 
         }
     };
 
-    expect(($this->check)('plain-desk', SecurityCheckContext::rule($expression, new PathRequestMatcher('^/plain-desk/login'))))->toBe([]);
+    expect(($this->check)('plain-desk', $this::accessRule($expression, new PathRequestMatcher('^/plain-desk/login'))))->toBe([]);
 });
 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {
-    expect(SecurityCheckContext::findings(new LoginGuestAccessCheck(), $this::getContainer(), withSecurity: false, rules: [SecurityCheckContext::pathRule('^/plain-desk', 'ROLE_ADMIN')]))->toBe([]);
+    expect($this::securityFindings(new LoginGuestAccessCheck(), withSecurity: false, rules: [$this::pathAccessRule('^/plain-desk', 'ROLE_ADMIN')]))->toBe([]);
 });

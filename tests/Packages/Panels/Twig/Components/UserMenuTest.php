@@ -128,11 +128,11 @@ it('signs out through a post form carrying the firewall token', function (): voi
     expect($client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
 });
 
-it("keeps the user's avatar, name and sign-out when the live topbar and sidebar refresh under the page's path", function (): void {
+it("keeps the user's avatar, name and sign-out when the live topbar and sidebar refresh under the page's path, the menu still under its panel's home", function (): void {
     ($this->signedIn)('/signin-desk', 'signin_desk');
     $client = $this->client;
 
-    foreach (['/signin-desk' => Selectors::LIVE_TOPBAR, '/signin-desk-rail' => Selectors::LIVE_SIDEBAR] as $page => $root) {
+    foreach ([['/signin-desk', Selectors::LIVE_TOPBAR, '/signin-desk'], ['/signin-desk/secure', Selectors::LIVE_TOPBAR, '/signin-desk'], ['/signin-desk-rail', Selectors::LIVE_SIDEBAR, '/signin-desk-rail']] as [$page, $root, $home]) {
         $shell = $client->request('GET', $page)->filter($root);
         $url = (string) $shell->attr('data-live-url-value');
 
@@ -141,11 +141,15 @@ it("keeps the user's avatar, name and sign-out when the live topbar and sidebar 
             'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
         ]);
 
-        $menu = new Crawler((string) $client->getResponse()->getContent(), 'http://localhost' . $page)->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
+        $render = new Crawler((string) $client->getResponse()->getContent(), 'http://localhost' . $page);
+        $live = $render->filter(Selectors::LIVE_USER_MENU);
+        $menu = $render->filter(SupportSelectors::DROPDOWN . '.sy-pa-user-menu');
         $form = $menu->filter('form.sy-pa-user-menu-logout');
 
         expect($url)->toStartWith($page . '/_live/')
             ->and($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($live->attr('data-live-url-value'))->toBe($home . '/_live/SylamentPanels:SimpleUserMenu')
+            ->and($this::liveProps($live)['@attributes']['data-sy-page'] ?? null)->toBe($home)
             ->and($menu->filter('.sy-pa-user-menu-trigger img')->attr('src'))->toContain('ui-avatars.com')
             ->and($menu->filter('.sy-dropdown-header-label')->text())->toBe('ada')
             ->and($form->attr('action'))->toBe('/signin-desk/logout')

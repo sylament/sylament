@@ -341,7 +341,8 @@ Around the render of a refresh, the [`@internal` trait](../../../packages/panels
 A query string the client rewrote after the page loaded is not seen, since the URI is the one the page was rendered with.
 Filament reaches the same end through `original_request()`, a request it rebuilds from the page's path.
 Because the refresh posts under the page's path, the page's own firewall restores the signed-in user for it, so the user menu's avatar, name and Sign out survive the refresh, the sign-out naming that firewall's logout.
-Pinned by a client replay of both refreshes, from the page's props, for a user signed in behind a firewall with a logout.
+The menu the refresh draws again is still [its own live host](#a-menu-action-runs-on-the-menus-own-live-root-under-its-panels-home-path-and-only-for-a-signed-in-user), stamped with its panel's home path and posting under it, whichever page's path the refresh posted under.
+Pinned by a client replay of both refreshes, from the page's props, for a user signed in behind a firewall with a logout, the topbar's from the panel's home and from a page that is not its home.
 
 ### A live component in a shell hook takes a key of its own
 

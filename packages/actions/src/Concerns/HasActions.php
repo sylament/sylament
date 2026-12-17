@@ -11,6 +11,7 @@ use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
 use Sylament\Actions\Action;
+use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Actions\Enums\ActionStatus;
 use Sylament\Actions\Exceptions\ActionNotResolvableException;
 use Sylament\Schemas\Components\Component;
@@ -705,9 +706,13 @@ trait HasActions
             return null;
         }
 
+        // Security: a client names the method through mountAction()'s $name, so refuse before invoking any method of the host's contract (getMountedAction() resolves the stack that names it, and so recurses), any that needs an argument or any that does not declare an action.
+        if (method_exists(InteractsWithActions::class, $methodName)) {
+            return null;
+        }
+
         $methodReflection = new ReflectionMethod($this, $methodName);
 
-        // Security: a client names the method through mountAction()'s $name, so refuse before invoking any method that needs an argument or does not declare an action.
         if ($methodReflection->getNumberOfRequiredParameters() > 0) {
             return null;
         }

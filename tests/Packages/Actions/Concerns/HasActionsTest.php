@@ -224,6 +224,15 @@ describe('resolving', function (): void {
         $this->createLiveComponent(RecordActionsHost::class)->mountAction('charm')->assertActionNotMounted();
     });
 
+    it('never invokes a method of the actions contract, mounting nothing by its name', function (string $name): void {
+        $this->createLiveComponent(ActionStackHost::class)
+            ->call('mountAction', ['name' => $name])
+            ->assertActionNotMounted();
+    })->with([
+        'the mounted action by its bare name' => ['getMounted'],
+        'the mounted action by its method' => ['getMountedAction'],
+    ]);
+
     it('throws for a factory that answers no action at run time, and mounts nothing through it', function (): void {
         $tester = $this->createLiveComponent(ActionStackHost::class);
 

@@ -102,7 +102,7 @@ it('draws a password reveal switch unless the panel turns it off', function (): 
 });
 
 it('renders the login form hooks', function (): void {
-    $markers = static fn(Crawler $crawler): array => $crawler->filter('[data-fixture-hook], form.sy-pa-login-form')->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? 'form');
+    $markers = static fn(Crawler $crawler): array => $crawler->filter('[data-fixture-hook], ' . Selectors::LOGIN_FORM)->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? 'form');
 
     expect($markers($this->client->request('GET', '/signin-desk/login')))->toBe([
         PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,

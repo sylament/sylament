@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -220,6 +221,36 @@ it('puts a relation manager’s live requests under its owner page’s path', fu
         ->and($post($client, $manager['url'], $manager['props']))->toBe(200)
         ->and($client->getCrawler())->toContainElement(TablesSelectors::cell((string) $kale->id, 'name'), 'Kale');
 });
+
+it('puts a relation manager its page mounts on a live request under the page’s path', function () use ($load, $read, $post, $admin): void {
+    $garden = new Garden('Kitchen');
+    $this->seed($garden);
+    $client = $this::getContainer()->get('test.client');
+    $edit = $load->call($this, $client, "/gated-desk/gardens/{$garden->id}/edit", $admin());
+
+    $client->request('POST', $edit['url'], ['data' => json_encode(['props' => $edit['props'], 'updated' => ['activeRelationManager' => 'plants']], JSON_THROW_ON_ERROR)], server: [
+        'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+    ]);
+    $manager = $read->call($this, new Crawler((string) $client->getResponse()->getContent()), Selectors::relationManager(TaggedPlantsRelationManager::class));
+
+    expect($client->getResponse()->getStatusCode())->toBe(200)
+        ->and($manager['url'])->toBe("/gated-desk/gardens/{$garden->id}/edit/_live/" . TaggedPlantsRelationManager::getComponentName())
+        ->and($manager['props']['@attributes']['data-sy-page'] ?? null)->toBe("/gated-desk/gardens/{$garden->id}/edit")
+        ->and($post($this::getContainer()->get('test.client'), $manager['url'], $manager['props']))->toBe(401)
+        ->and($post($client, $manager['url'], $manager['props']))->toBe(200);
+});
+
+it('serves a guest the live sidebar and topbar of a public page under its public rule', function (string $selector, string $name) use ($read, $post): void {
+    $client = $this::getContainer()->get('test.client');
+    $root = $read->call($this, $this->visit('/gated-desk/open-page', $client), $selector);
+
+    expect($root['url'])->toBe('/gated-desk/open-page/_live/' . $name)
+        ->and($post($client, $root['url'], $root['props']))->toBe(200);
+})->with([
+    'the sidebar' => [Selectors::LIVE_SIDEBAR, 'SylamentPanels:LiveSidebar'],
+    'the topbar' => [Selectors::LIVE_TOPBAR, 'SylamentPanels:LiveTopbar'],
+]);
 
 it('puts the live sidebar, topbar and global search under the page they were drawn on', function (string $selector, string $name) use ($read, $post, $admin): void {
     $client = $this::getContainer()->get('test.client');

@@ -14,7 +14,9 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Twig\Markup;
 
@@ -32,6 +34,8 @@ class CurrentUser
 
     private ?LogoutUrlGenerator $logoutUrlGenerator = null;
 
+    private ?AuthenticationUtils $authenticationUtils = null;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ContainerInterface $avatarProviders,
@@ -40,10 +44,11 @@ class CurrentUser
     /**
      * Wired by the bundle only when the kernel runs SecurityBundle, so the services it takes are never autowired without it.
      */
-    public function setSecurity(Security $security, LogoutUrlGenerator $logoutUrlGenerator): void
+    public function setSecurity(Security $security, LogoutUrlGenerator $logoutUrlGenerator, AuthenticationUtils $authenticationUtils): void
     {
         $this->security = $security;
         $this->logoutUrlGenerator = $logoutUrlGenerator;
+        $this->authenticationUtils = $authenticationUtils;
     }
 
     public function getUser(): ?UserInterface
@@ -94,6 +99,19 @@ class CurrentUser
         }
 
         return $this->logoutUrlGenerator->getLogoutForm($config->getName());
+    }
+
+    /**
+     * The failure the last sign-in attempt left in the session, which reading clears.
+     */
+    public function getLastAuthenticationError(): ?AuthenticationException
+    {
+        return $this->authenticationUtils?->getLastAuthenticationError();
+    }
+
+    public function getLastUsername(): string
+    {
+        return $this->authenticationUtils?->getLastUsername() ?? '';
     }
 
     public function hasRememberMe(): bool

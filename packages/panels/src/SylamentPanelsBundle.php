@@ -7,6 +7,8 @@ namespace Sylament\Panels;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Actions\SylamentActionsBundle;
 use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Panels\Auth\LoginController;
+use Sylament\Panels\Auth\Pages\Login;
 use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
 use Sylament\Panels\AvatarProviders\UiAvatarsProvider;
 use Sylament\Panels\Checks\PanelCheckRunner;
@@ -170,6 +172,12 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(PageController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
+            ->set(Login::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(LoginController::class)
+                ->autowire()
+                ->tag('controller.service_arguments')
             ->set(UiAvatarsProvider::class)
                 ->autowire()
                 ->autoconfigure()
@@ -242,7 +250,7 @@ class SylamentPanelsBundle extends SylamentBundle
         if ($this->hasKernelBundle($container, SecurityBundle::class)) {
             $configurator->services()
                 ->get(CurrentUser::class)
-                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator')]);
+                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils')]);
         }
 
         $this->loadMakers($configurator, $container);

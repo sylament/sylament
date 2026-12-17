@@ -1,3 +1,20 @@
+auth:
+    pages:
+        login:
+            form:
+                actions:
+                    authenticate:
+                        label: 'Sign in'
+                email:
+                    label: 'Email address'
+                password:
+                    label: 'Password'
+                remember:
+                    label: 'Remember me'
+            heading: 'Sign in'
+            messages:
+                failed: 'These credentials do not match our records.'
+            title: 'Login'
 global_search:
     failure_message: 'Search has not completed. Reload the page to try again.'
     field:

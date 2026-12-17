@@ -6,6 +6,10 @@ namespace Sylament\Panels\Twig;
 
 class PanelsRenderHook
 {
+    public const string AUTH_LOGIN_FORM_AFTER = 'panels::auth.login.form.after';
+
+    public const string AUTH_LOGIN_FORM_BEFORE = 'panels::auth.login.form.before';
+
     public const string BODY_END = 'panels::body.end';
 
     public const string BODY_START = 'panels::body.start';

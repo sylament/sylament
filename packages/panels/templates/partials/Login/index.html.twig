@@ -1,0 +1,19 @@
+{% extends '@SylamentPanels/partials/SimplePage/index.html.twig' %}
+
+{% block simple_page_content %}
+    {% set submitLabel = this.getSubmitLabel %}
+
+    {{ sy_render_hook('panels::auth.login.form.before', scopes: this.getRenderHookScopes) }}
+
+    {# A native post to form_login's check path: SecurityBundle judges the credentials, so the fields carry its default
+       names and the CSRF token its default id, and nothing here is a live action. #}
+    <form class="sy-pa-form sy-pa-login-form" method="post" action="{{ this.getFormAction }}">
+        {{ sy_render_schema('form') }}
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <twig:SylamentSupport:Button type="submit" class="sy-pa-login-submit">{{ submitLabel }}</twig:SylamentSupport:Button>
+    </form>
+
+    {{ sy_render_hook('panels::auth.login.form.after', scopes: this.getRenderHookScopes) }}
+{% endblock simple_page_content %}

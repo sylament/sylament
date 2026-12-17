@@ -50,7 +50,8 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | `SimpleUserMenu` | [`Livewire/SimpleUserMenu.php`](../../../vendor/filament/filament/src/Livewire/SimpleUserMenu.php) | skipped | — | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) · [renames.md](../renames.md#renames) |
 | The strip's database-notifications trigger | the `@livewire('database-notifications')` arm | blocked | database notifications | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
 | The `auth()->check()` gates on the strip | the same two | blocked | panel authentication | [diverges](#the-simple-layouts-auth-gates-are-absent-and-the-strip-holds-the-ordinary-user-menu) |
-| The auth pages' render-hook positions (`AUTH_LOGIN_FORM_*`, `AUTH_REGISTER_FORM_*`, `AUTH_PASSWORD_RESET_REQUEST_FORM_*`, `AUTH_PASSWORD_RESET_RESET_FORM_*`) | the `RenderHook` pairs in the auth pages' `content()` | blocked | panel authentication | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
+| The login page's render-hook positions (`AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER`) | the `RenderHook` pair in the login page's `content()` | done | — | [authentication.md](authentication.md#surface) |
+| The other auth pages' render-hook positions (`AUTH_REGISTER_FORM_*`, `AUTH_PASSWORD_RESET_REQUEST_FORM_*`, `AUTH_PASSWORD_RESET_RESET_FORM_*`) | the `RenderHook` pairs in the auth pages' `content()` | blocked | panel authentication | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks

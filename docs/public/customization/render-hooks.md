@@ -207,6 +207,8 @@ The sub-navigation's positions draw only on a page that has sub-navigation ([Sub
 | `PAGE_END` | Last in the page |
 | `SIMPLE_PAGE_START` | First in a [simple page](../panels/pages.md#showing-a-page-without-the-sidebar) |
 | `SIMPLE_PAGE_END` | Last in a simple page |
+| `AUTH_LOGIN_FORM_BEFORE` | Before the form of a panel's login page |
+| `AUTH_LOGIN_FORM_AFTER` | After the form of a panel's login page |
 | `PAGE_SUB_NAVIGATION_START_BEFORE` | Before the sub-navigation at the start of the page |
 | `PAGE_SUB_NAVIGATION_START_AFTER` | After the sub-navigation at the start of the page |
 | `PAGE_SUB_NAVIGATION_TOP_BEFORE` | Before the sub-navigation's tabs at the top of the page |

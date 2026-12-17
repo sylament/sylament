@@ -1,5 +1,5 @@
 ---
-description: 'Panel authentication on SecurityBundle: the login half of HasAuth, the user name and avatar contracts, the avatar providers and the CurrentUser reader the user menu and the login page share.'
+description: 'Panel authentication on SecurityBundle: the login half of HasAuth, the login page and its routes, the user name and avatar contracts, the avatar providers and the CurrentUser reader the user menu and the login page share.'
 ports:
   - vendor/filament/filament/src/Panel/Concerns/HasAuth.php
   - vendor/filament/filament/src/Panel/Concerns/HasAvatars.php
@@ -9,11 +9,13 @@ ports:
   - vendor/filament/filament/src/Auth/Pages/Login.php
 owns:
   - packages/panels/src/Auth/CurrentUser.php
+  - packages/panels/src/Auth/LoginController.php
   - packages/panels/src/Auth/Pages/Login.php
   - packages/panels/src/AvatarProviders/
   - packages/panels/src/Models/Contracts/
   - packages/panels/src/Panel/Concerns/HasAuth.php
   - packages/panels/src/Panel/Concerns/HasAvatars.php
+  - packages/panels/templates/partials/Login/
 ---
 # Authentication (panels)
 
@@ -37,18 +39,28 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | [`AvatarProviders\UiAvatarsProvider`](../../../packages/panels/src/AvatarProviders/UiAvatarsProvider.php) | [`UiAvatarsProvider`](../../../vendor/filament/filament/src/AvatarProviders/UiAvatarsProvider.php) | done | — | [semantics](#the-default-avatar-is-a-request-to-ui-avatarscom) · [diverges](#an-avatar-provider-takes-any-user-and-is-a-tagged-service) |
 | [`defaultAvatarProvider()`](../../../packages/panels/src/Panel/Concerns/HasAvatars.php), `getDefaultAvatarProvider()` | [`HasAvatars`](../../../vendor/filament/filament/src/Panel/Concerns/HasAvatars.php) | done | — | — |
 | [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php) | `FilamentManager::getUserName()` and `getUserAvatarUrl()` | done | — | [diverges](#the-current-user-is-read-through-a-service-that-needs-no-securitybundle-to-exist) |
-| [`Auth\Pages\Login`](../../../packages/panels/src/Auth/Pages/Login.php) | [`Login`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | in progress | — | [detail](#the-login-page-is-a-bare-simple-page-until-its-form-lands) |
+| [`Auth\Pages\Login`](../../../packages/panels/src/Auth/Pages/Login.php): the form, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getRememberFormComponent()`, the title and the heading | [`Login`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | done | — | [semantics](#the-login-form-posts-natively-to-form_login) · [diverges](#form_login-judges-the-credentials-where-the-login-page-authenticates) |
+| The login render-hook positions `AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER` | the `RenderHook` pair in `Login::content()` | done | — | [simple-page.md](simple-page.md#surface) |
+| The routes `sylament.<panel>.auth.login` and `sylament.<panel>.auth.logout`, and [`LoginController`](../../../packages/panels/src/Auth/LoginController.php) | the `auth.login` and `auth.logout` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-login-and-logout-routes-are-mounted-for-a-login-panel) · [routing.md](routing.md#surface) |
 | `authGuard()`, `auth()`, `getAuthGuard()`, `authPasswordBroker()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | skipped | — | [diverges](#a-firewall-replaces-the-guard-and-the-panel-gate) |
 | `emailVerification()`, `registration()`, `passwordReset()`, `profile()`, `multiFactorAuthentication()`, `strictAuthorization()` and their getters | the same | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
-## Details
-
-### The login page is a bare simple page until its form lands
-
-`Login` is the class `login()` names by default, so a panel can already declare the call; it has no form, routes or title yet.
-
 ## Semantics
+
+### The login form posts natively to form_login
+
+The page renders its fields through the schema and wraps them in a plain `<form method="post">` whose action is the login route's path, so a `POST` is taken by `form_login` before routing reaches the page.
+The fields carry `form_login`'s default names (`_username`, `_password`, `_remember_me`) and a hidden `_csrf_token` for the `authenticate` token id, drawn as the recipe's login template draws it, so an application needs no parameter options and a stateless CSRF configuration keeps working.
+The remember box is drawn only when the request's firewall has `remember_me`, never as a box with no effect.
+The page reads the last failure and username from the session through `CurrentUser` and shows the failure on the email field and the username in it; a refusal that is no bad credential (an invalid CSRF token, a throttled login) shows the security domain's own message.
+The browser's `required` and `type=email` checks still run, and Sylament's server-side validation does not.
+
+### The login and logout routes are mounted for a login panel
+
+A panel with `login()` mounts `sylament.<panel>.auth.login` at `<path><slug>` for `GET` and `POST`, answered by `LoginController`, which sends a visitor who is already signed in on to the panel's URL and otherwise renders the page, and `sylament.<panel>.auth.logout` at `<path>/logout` for `POST` alone with no controller, because the firewall's logout listener answers it.
+Both names are the ones an application's `form_login.login_path`, `check_path` and `logout.path` name.
+The login page's action may be a page class or a controller given as a string or an array; a `Closure` is refused when the routes load, since a cached route cannot keep it.
 
 ### `login()` without SecurityBundle throws where the panel is read
 
@@ -60,6 +72,11 @@ The route loader learns whether the kernel runs SecurityBundle from `kernel.bund
 The browser fetches it, so ui-avatars.com sees the user's IP address and the page as `Referer`, and a strict Content Security Policy has to allow the host; a user class avoids it through `HasAvatar`, or an application through `defaultAvatarProvider()`.
 
 ## Divergences
+
+### form_login judges the credentials where the login page authenticates
+
+Filament's `authenticate()`, its rate limit, the `Timebox`, `throwFailureValidationException()`, `LoginResponse` and the multi-factor hooks are not ported: `form_login` authenticates, `login_throttling` limits attempts, the failure handler reports and `default_target_path` or the saved target path decides where the user lands.
+The page therefore has no live action, and `Login::mount()` fills the username field instead of the form.
 
 ### The user contracts carry the toolkit's name and Twig's markup
 
@@ -81,7 +98,7 @@ The user menu's Sign out does not read it: it renders the logout form of the req
 ### The current user is read through a service that needs no SecurityBundle to exist
 
 Filament reads the user through the `auth()` facade.
-`CurrentUser` is a service that gets SecurityBundle's `Security` and `LogoutUrlGenerator` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service and every reader answers no user, no logout form and no remember-me.
+`CurrentUser` is a service that gets SecurityBundle's `Security`, `LogoutUrlGenerator` and `AuthenticationUtils` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service and every reader answers no user, no logout form and no remember-me.
 
 ### A firewall replaces the guard and the panel gate
 

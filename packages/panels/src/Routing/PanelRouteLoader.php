@@ -8,6 +8,7 @@ use LogicException;
 use ReflectionClass;
 use ReflectionFunction;
 use ReflectionParameter;
+use Sylament\Panels\Auth\LoginController;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Controllers\RedirectToHomeController;
 use Sylament\Panels\Pages\Page;
@@ -119,6 +120,10 @@ readonly class PanelRouteLoader
         $own = $this->loadOwnRoutes($panel, $panelPath, $owners);
         $routes->addCollection($own);
 
+        if ($panel->hasLogin()) {
+            $this->addAuthRoutes($routes, $owners, $paths, $domain, $panel, $panelPath);
+        }
+
         foreach ($panel->getPages() as $pageClass) {
             if (! is_subclass_of($pageClass, Page::class)) {
                 throw new LogicException(sprintf('The pages() entry "%s" on panel "%s" is not a %s subclass.', $pageClass, $panel->getId(), Page::class));
@@ -203,6 +208,60 @@ readonly class PanelRouteLoader
             '_controller' => RedirectToHomeController::class,
             '_sylament_panel' => $panel->getId(),
         ], methods: ['GET']));
+    }
+
+    /**
+     * The login page, and the logout path a firewall's `logout.path` can name: SecurityBundle's listeners answer both
+     * the `POST`s (`form_login` the login, the firewall's logout the logout) before routing reaches a controller, so the
+     * logout route has none and takes only `POST`, which is how a logout stays out of reach of a link or an image.
+     *
+     * @param array<string, string> $owners
+     * @param array<string, string> $paths
+     */
+    private function addAuthRoutes(RouteCollection $routes, array &$owners, array &$paths, ?string $domain, Panel $panel, string $panelPath): void
+    {
+        $action = $panel->getLoginRouteAction();
+        $loginPath = '/' . mb_ltrim(mb_rtrim($panelPath, '/') . $panel->getLoginRouteSlug(), '/');
+        $loginDefaults = ['_sylament_panel' => $panel->getId()];
+
+        if (is_string($action) && is_subclass_of($action, Page::class)) {
+            $loginDefaults += ['_controller' => LoginController::class, '_sylament_page' => $action];
+            $this->trackClassFile($routes, $action);
+        } elseif (is_string($action) || is_array($action)) {
+            $loginDefaults['_controller'] = $action;
+        } else {
+            throw new LogicException(sprintf('The login() action of panel "%s" has to name a page class or a controller: a Closure cannot be kept in a cached route.', $panel->getId()));
+        }
+
+        $this->claimAuthRoute($owners, $paths, $domain, $panel, 'auth.login', $loginPath, ['GET', 'POST']);
+        $routes->add($panel->generateRouteName('auth.login'), new Route($loginPath, $loginDefaults, methods: ['GET', 'POST']));
+
+        $logoutPath = '/' . mb_ltrim(mb_rtrim($panelPath, '/') . '/logout', '/');
+
+        $this->claimAuthRoute($owners, $paths, $domain, $panel, 'auth.logout', $logoutPath, ['POST']);
+        $routes->add($panel->generateRouteName('auth.logout'), new Route($logoutPath, ['_sylament_panel' => $panel->getId()], methods: ['POST']));
+    }
+
+    /**
+     * @param array<string, string> $owners
+     * @param array<string, string> $paths
+     * @param list<string>          $methods
+     */
+    private function claimAuthRoute(array &$owners, array &$paths, ?string $domain, Panel $panel, string $name, string $path, array $methods): void
+    {
+        $owner = sprintf('the %s route of panel "%s"', $name, $panel->getId());
+
+        $this->claimRouteName($owners, $panel->generateRouteName($name), $owner);
+
+        foreach ($methods as $method) {
+            $pathKey = $method . ' ' . mb_strtolower($domain ?? '') . $path;
+
+            if (isset($paths[$pathKey])) {
+                throw new LogicException(sprintf('%s and %s both mount at "%s" on panel "%s"; give one a different slug.', $paths[$pathKey], $owner, $path, $panel->getId()));
+            }
+
+            $paths[$pathKey] = $owner;
+        }
     }
 
     /**

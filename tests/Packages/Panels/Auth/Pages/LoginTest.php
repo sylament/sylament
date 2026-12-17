@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Panels\Twig\PanelsRenderHook;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
+
+beforeEach(function (): void {
+    $client = $this::getContainer()->get('test.client');
+    assert($client instanceof KernelBrowser);
+
+    $this->client = $client;
+    $this->signIn = function (string $username, string $password = 'secret'): void {
+        $this->client->request('GET', '/signin-desk');
+        $form = $this->client->followRedirect()->filter('form.sy-pa-login-form')->form([
+            '_username' => $username,
+            '_password' => $password,
+        ]);
+
+        $this->client->submit($form);
+    };
+});
+
+it('sends a guest to the login page', function (): void {
+    $this->client->request('GET', '/signin-desk');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+});
+
+it("renders a form posting to form_login's own fields", function (): void {
+    $crawler = $this->client->request('GET', '/signin-desk/login');
+    $form = $crawler->filter('form.sy-pa-login-form');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200)
+        ->and($form)->toHaveCount(1)
+        ->and($form->attr('action'))->toBe('/signin-desk/login')
+        ->and($form->attr('method'))->toBe('post')
+        ->and($form->filter('input[name="_username"]'))->toHaveCount(1)
+        ->and($form->filter('input[name="_password"][type="password"]'))->toHaveCount(1)
+        ->and($form->filter('input[name="_remember_me"][type="checkbox"]'))->toHaveCount(1)
+        ->and($form->filter('input[name="_csrf_token"][type="hidden"]')->attr('value'))->not->toBeEmpty()
+        ->and($form->filter('button[type="submit"]'))->toHaveCount(1)
+        ->and($crawler->filter('h1')->text())->toBe('Sign in')
+        ->and($crawler->filter('title')->text())->toContain('Login');
+});
+
+it('signs a user in and lands on the saved target', function (): void {
+    ($this->signIn)('ada');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk'))->toBeTrue();
+
+    $this->client->followRedirect();
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(200);
+});
+
+it('shows the failure on the email field and keeps the username', function (): void {
+    ($this->signIn)('ada', 'wrong');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+
+    $crawler = $this->client->followRedirect();
+
+    expect($crawler->filter('input[name="_username"]')->attr('value'))->toBe('ada')
+        ->and($crawler->filter('.sy-fo-field')->first()->text())->toContain('These credentials do not match our records.');
+});
+
+it("refuses a signed-in user the panel's rule refuses with a 403", function (): void {
+    ($this->signIn)('bob');
+    $this->client->followRedirect();
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(403);
+});
+
+it('sends a signed-in visitor on from the login page', function (): void {
+    ($this->signIn)('ada');
+    $this->client->request('GET', '/signin-desk/login');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk'))->toBeTrue();
+});
+
+it('draws no remember box when the firewall has no remember-me', function (): void {
+    $plain = $this->client->request('GET', '/plain-desk/login');
+    $desk = $this->client->request('GET', '/signin-desk/login');
+
+    expect($plain->filter('form.sy-pa-login-form'))->toHaveCount(1)
+        ->and($plain->filter('input[name="_remember_me"]'))->toHaveCount(0)
+        ->and($desk->filter('input[name="_remember_me"]'))->toHaveCount(1);
+});
+
+it('renders the login form hooks', function (): void {
+    $markers = static fn(Crawler $crawler): array => $crawler->filter('[data-fixture-hook], form.sy-pa-login-form')->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? 'form');
+
+    expect($markers($this->client->request('GET', '/signin-desk/login')))->toBe([
+        PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+        'form',
+        PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+    ]);
+});
+
+it('answers the logout path with a post only', function (): void {
+    ($this->signIn)('ada');
+    $this->client->request('GET', '/signin-desk/logout');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(405);
+});

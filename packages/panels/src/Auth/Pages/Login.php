@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Auth\Pages;
 
+use LogicException;
 use Sylament\Forms\Components\Checkbox;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Panels\Auth\CurrentUser;
@@ -34,7 +35,7 @@ class Login extends SimplePage
 
     protected string $template = '@SylamentPanels/partials/Login/index.html.twig';
 
-    private CurrentUser $currentUser;
+    private ?CurrentUser $currentUser = null;
 
     private ?string $failure = null;
 
@@ -46,7 +47,7 @@ class Login extends SimplePage
 
     public function mount(): void
     {
-        $error = $this->currentUser->getLastAuthenticationError();
+        $error = $this->getCurrentUser()->getLastAuthenticationError();
 
         if ($error instanceof AuthenticationException) {
             $this->failure = $error instanceof BadCredentialsException
@@ -54,7 +55,7 @@ class Login extends SimplePage
                 : $this->getTranslator()->trans($error->getMessageKey(), $error->getMessageData(), 'security');
         }
 
-        $this->getSchema('form')->fill(['_username' => $this->currentUser->getLastUsername()]);
+        $this->getSchema('form')->fill(['_username' => $this->getCurrentUser()->getLastUsername()]);
     }
 
     /**
@@ -133,6 +134,11 @@ class Login extends SimplePage
         return Checkbox::make('_remember_me')
             ->name('_remember_me')
             ->label(new TranslatableMessage('auth.pages.login.form.remember.label', [], 'sylament-panels'))
-            ->visible(fn(): bool => $this->currentUser->hasRememberMe());
+            ->visible(fn(): bool => $this->getCurrentUser()->hasRememberMe());
+    }
+
+    private function getCurrentUser(): CurrentUser
+    {
+        return $this->currentUser ?? throw new LogicException(sprintf('%s needs the %s service: register the class as a service with autowiring, as the bundle does for the login page.', static::class, CurrentUser::class));
     }
 }

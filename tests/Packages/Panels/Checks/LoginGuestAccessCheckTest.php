@@ -3,10 +3,17 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\LoginGuestAccessCheck;
+use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
+use Sylament\Tests\Fixtures\Panels\Checks\DomainDeskPanelProvider;
+use Symfony\Component\HttpFoundation\RequestMatcher\HostRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\IpsRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\Routing\Loader\ClosureLoader;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
@@ -58,6 +65,17 @@ it('judges the login URL of each locale a localized import gives it', function (
 
     expect($findings)->toHaveCount(2)
         ->and($findings[0]->message . $findings[1]->message)->toContain('/en/plain-desk/login', '/fr/plain-desk/login');
+});
+
+it('judges the login URL on the domain the panel is served on, so a rule on that host holds for it', function (): void {
+    $panels = new PanelRegistry([new DomainDeskPanelProvider()]);
+    $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+
+    $findings = $this::securityFindings(new LoginGuestAccessCheck(), $panels, rules: [$this::accessRule('ROLE_ADMIN', new HostRequestMatcher('^desk\\.example\\.test$'))], router: $router);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('panel "domain-desk"', '/domain-desk/login', 'ROLE_ADMIN');
 });
 
 it('warns of a PUBLIC_ACCESS rule that would open a route beside the login page too, and names the anchored rule', function (): void {

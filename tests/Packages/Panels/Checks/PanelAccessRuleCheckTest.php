@@ -3,8 +3,15 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\PanelAccessRuleCheck;
+use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
+use Sylament\Tests\Fixtures\Panels\Checks\DomainDeskPanelProvider;
+use Symfony\Component\HttpFoundation\RequestMatcher\HostRequestMatcher;
+use Symfony\Component\Routing\Loader\ClosureLoader;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
@@ -44,6 +51,15 @@ it('judges the home URL the routes are imported with, under a prefix', function 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('/en/plain-desk')
         ->and($findings[0]->fix)->toContain('^/en/plain-desk');
+});
+
+it('judges the home URL on the domain the panel is served on, so a rule on that host covers it', function (): void {
+    $panels = new PanelRegistry([new DomainDeskPanelProvider()]);
+    $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+    $findings = fn(AccessMapInterface ...$rules): array => $this::securityFindings(new PanelAccessRuleCheck(), $panels, rules: array_values($rules), router: $router);
+
+    expect($findings())->toHaveCount(1)
+        ->and($findings($this::accessRule('ROLE_ADMIN', new HostRequestMatcher('^desk\\.example\\.test$'))))->toBe([]);
 });
 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {

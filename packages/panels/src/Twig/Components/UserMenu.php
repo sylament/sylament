@@ -8,7 +8,6 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\CurrentPanel;
-use Sylament\Panels\EventListener\LivePagePathListener;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -50,8 +49,6 @@ class UserMenu
         private readonly ComponentStack $componentStack,
         private readonly CurrentPanel $currentPanel,
         private readonly CurrentUser $currentUser,
-        #[Autowire(service: 'sylament_panels.live_page_path_listener')]
-        private readonly LivePagePathListener $pagePaths,
     ) {}
 
     /**
@@ -74,20 +71,17 @@ class UserMenu
     }
 
     /**
-     * Whether the menu renders as its live host, for a signed-in user of a panel whose menu is on and whose home its
-     * live requests can post under, unless it is told not to be live or already renders inside its host.
+     * Whether the menu renders as its live host, for a signed-in user of a panel whose menu is on, unless it is told
+     * not to be live or already renders inside its host.
      *
      * @internal
      */
     public function rendersLiveHost(): bool
     {
-        $panel = $this->currentPanel->get();
-
         return $this->live
-            && $panel?->hasUserMenu() === true
+            && $this->currentPanel->get()?->hasUserMenu() === true
             && $this->currentUser->getUser() instanceof UserInterface
-            && !$this->getLiveComponent() instanceof SimpleUserMenu
-            && $this->pagePaths->readHomePagePath($panel) !== null;
+            && !$this->getLiveComponent() instanceof SimpleUserMenu;
     }
 
     /**

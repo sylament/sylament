@@ -12,10 +12,14 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Pages\PageRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\RootDeskPage;
 use Sylament\Tests\Fixtures\Panels\Pages\SluggedSettingsPage;
+use Sylament\Tests\Fixtures\Panels\PanelTrackingFilterableTable;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
@@ -24,8 +28,11 @@ use Sylament\Tests\Fixtures\Panels\Resources\SeparatedPathResource;
 use Sylament\Tests\Fixtures\Panels\RoutingImportedController;
 use Sylament\Tests\Fixtures\Panels\RoutingPanelProvider;
 use Sylament\Tests\Fixtures\Panels\RoutingReportController;
+use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
@@ -425,6 +432,7 @@ describe('routes of its own', function (): void {
             'sylament.routing-own.b.routing.test.export',
             'sylament.routing-own.b.routing.test.overview',
             'sylament.routing-own.b.routing.test.pages.settings',
+            SylamentPanelsBundle::LIVE_ROUTE,
         ])
             ->and(array_map(static fn(string $domain): ?string => $routes->getAlias("sylament.routing-own.{$domain}.home")?->getId(), ['a.routing.test', 'b.routing.test']))
             ->toBe(['sylament.routing-own.a.routing.test.overview', 'sylament.routing-own.b.routing.test.overview'])
@@ -500,5 +508,62 @@ describe('the home route', function (): void {
 
         expect(fn(): RouteCollection => $this->loadPanelRoutes(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([]))))
             ->toThrow(LogicException::class, 'The route name "sylament.routing-home-clash.home" is already mounted by a routes() closure of panel "routing-home-clash" — the home route of panel "routing-home-clash" derives the same name.');
+    });
+});
+
+describe('the live route', function (): void {
+    it('serves the live requests of a page at the site root', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->setServerParameter('HTTP_HOST', 'root-desk.localhost');
+
+        $page = $this->visit('/', $client);
+        $url = $page->filter(Selectors::PAGE . TablesSelectors::LIVE_PROPS)->attr('data-live-url-value');
+        $client->request('POST', $url . '/ping', ['data' => json_encode(['props' => $this::renderedLiveProps($page)], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+        $ping = [$client->getResponse()->getStatusCode(), $client->getResponse()->getContent()];
+
+        $this->createLiveComponent(PanelTrackingFilterableTable::class, client: $client)->refresh();
+
+        expect($url)->toBe('/_live/' . RootDeskPage::getComponentName())
+            ->and($ping[0])->toBe(200)
+            ->and($ping[1])->toContain('pinged by nobody')
+            ->and($client->getRequest()->getHttpHost())->toBe('root-desk.localhost')
+            ->and($client->getRequest()->getPathInfo())->toStartWith('/_components/Panels:PanelTrackingFilterableTable')
+            ->and($client->getResponse()->getStatusCode())->toBe(200);
+    });
+
+    it("claims for live requests only the paths under a panel's path, every path once a panel sits at the root", function (): void {
+        $desk = static fn(string $id, string $path): PanelProvider => new class ($id, $path) extends PanelProvider {
+            public function __construct(private readonly string $id, private readonly string $path) {}
+
+            public function panel(Panel $panel): Panel
+            {
+                return $panel->id($this->id)->path($this->path)->pages([Dashboard::class]);
+            }
+        };
+        $resources = new ResourceRegistry(new ServiceLocator([]));
+        $live = static function (RouteCollection $routes, string $path): ?string {
+            try {
+                $match = new UrlMatcher($routes, new RequestContext(method: 'POST'))->match($path);
+            } catch (ResourceNotFoundException) {
+                return null;
+            }
+
+            return $match['_route'] === SylamentPanelsBundle::LIVE_ROUTE ? $match[PanelRouteLoader::LIVE_PREFIX] : null;
+        };
+
+        $nested = $this->loadPanelRoutes(new PanelRegistry([$desk('live-desk', 'desk'), $desk('live-annex', 'desk/annex')]), $resources);
+        $rooted = $this->loadPanelRoutes(new PanelRegistry([$desk('live-desk', 'desk'), $desk('live-root', '')]), $resources);
+
+        expect($live($nested, '/desk/_live/Panel:Page'))->toBe('desk/_live')
+            ->and($live($nested, '/desk/ledger/7/edit/_live/Panel:Page/save'))->toBe('desk/ledger/7/edit/_live')
+            ->and($live($nested, '/desk/annex/_live/Panel:Page'))->toBe('desk/annex/_live')
+            ->and($live($nested, '/desks/_live/Panel:Page'))->toBeNull()
+            ->and($live($nested, '/blog/_live/Panel:Page'))->toBeNull()
+            ->and($live($nested, '/_live/Panel:Page'))->toBeNull()
+            ->and($live($rooted, '/_live/Panel:Page'))->toBe('_live')
+            ->and($live($rooted, '/blog/_live/Panel:Page'))->toBe('blog/_live');
     });
 });

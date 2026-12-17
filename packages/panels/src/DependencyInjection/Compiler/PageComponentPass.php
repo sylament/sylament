@@ -76,7 +76,7 @@ final class PageComponentPass implements CompilerPassInterface
                 ->addTag('twig.component', [
                     'key' => $name,
                     'live' => true,
-                    'route' => 'ux_live_component',
+                    'route' => SylamentPanelsBundle::LIVE_ROUTE,
                     'method' => 'post',
                     'url_reference_type' => UrlGeneratorInterface::ABSOLUTE_PATH,
                     'expose_public_props' => true,

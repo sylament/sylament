@@ -126,7 +126,8 @@ class Kernel extends BaseKernel
         $live = $this->getConfigDir() . '/routes/live_component.php';
 
         $routes->import($live);
-        $routes->import('sylament_panels.route_loader', 'service');
+        $routes->import('sylament_panels.route_loader', 'service')
+            ->prefix($this->environment === 'prefixed_panel_routes' ? '/en' : '');
         $routes->import($this->getConfigDir() . '/routes/*.php', exclude: $live);
     }
 }

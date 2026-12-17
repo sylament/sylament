@@ -420,7 +420,7 @@ describe('panel', function (): void {
         $props = $this->renderedLiveProps($this->visit('/panel-booting/booted-text-page', client: $client));
         $locate = ['name' => 'mountAction', 'args' => ['name' => 'locate']];
 
-        $client->request('POST', '/_components/' . str_replace('\\', ':', BootedTextPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$locate, $locate]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        $client->request('POST', '/panel-booting/booted-text-page/_live/' . str_replace('\\', ':', BootedTextPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$locate, $locate]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
 
         expect($client->getResponse()->getStatusCode())->toBe(200)
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['boot', '/panel-booting/booted-text-page', '/panel-booting/booted-text-page']);

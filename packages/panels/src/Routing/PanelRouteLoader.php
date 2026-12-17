@@ -16,6 +16,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -28,6 +29,17 @@ use Symfony\Component\Routing\RouteCompiler;
  */
 readonly class PanelRouteLoader
 {
+    /**
+     * The live route's leading variable, which the router context fills: the page's path below any import prefix,
+     * without its leading slash, then the segment.
+     */
+    public const string LIVE_PREFIX = '_sylament_live_prefix';
+
+    /**
+     * The path segment between a page's path and the component a live request names.
+     */
+    public const string LIVE_SEGMENT = '_live';
+
     public function __construct(
         private PanelRegistry $registry,
         private ResourceRegistry $resources,
@@ -42,11 +54,13 @@ readonly class PanelRouteLoader
         $owners = [];
         $paths = [];
         $mounts = [];
+        $livePaths = [];
         $routes = new RouteCollection();
 
         foreach ($this->registry->all() as $panel) {
             $domains = $panel->getDomains();
             $panelPath = '/' . mb_trim($panel->getPath(), '/');
+            $livePaths[mb_ltrim($panelPath, '/')] = true;
 
             foreach ($domains === [] ? [null] : $domains as $domain) {
                 $mount = sprintf('"%s" on %s', $panelPath, $domain === null ? 'every host' : sprintf('host "%s"', mb_strtolower($domain)));
@@ -77,6 +91,10 @@ readonly class PanelRouteLoader
 
         foreach ([...$hosted, ...$hostless] as $collection) {
             $routes->addCollection($collection);
+        }
+
+        if ($livePaths !== []) {
+            $routes->add(SylamentPanelsBundle::LIVE_ROUTE, $this->createLiveRoute(array_map(strval(...), array_keys($livePaths))));
         }
 
         return $routes;
@@ -389,5 +407,26 @@ readonly class PanelRouteLoader
         if ($file !== false) {
             $routes->addResource(new FileResource($file));
         }
+    }
+
+    /**
+     * The one route that serves every live request of a panel page, under the page's own path: its prefix admits only
+     * a path under a panel's path, so it never claims an application URL that merely holds the segment, and admits
+     * every path once a panel sits at the root.
+     *
+     * @param list<string> $panelPaths every panel's path, without its slashes
+     */
+    private function createLiveRoute(array $panelPaths): Route
+    {
+        $segment = preg_quote(self::LIVE_SEGMENT, '#');
+        $requirement = in_array('', $panelPaths, true)
+            ? '(?:.+/)?' . $segment
+            : '(?:' . implode('|', array_map(static fn(string $path): string => preg_quote($path, '#'), $panelPaths)) . ')(?:/.+)?/' . $segment;
+
+        return new Route(
+            '/{' . self::LIVE_PREFIX . '}/{_live_component}/{_live_action}',
+            ['_live_action' => 'get'],
+            [self::LIVE_PREFIX => $requirement],
+        );
     }
 }

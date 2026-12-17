@@ -184,7 +184,7 @@ describe('as a live component', function (): void {
         $manager = $page->filter(Selectors::relationManager(SeedlingsRelationManager::class));
         $children = [(string) $manager->attr('id') => ['fingerprint' => $manager->attr('data-live-fingerprint-value') ?? '', 'tag' => $manager->nodeName()]];
 
-        $client->request('POST', '/_components/' . str_replace('\\', ':', EditGarden::class), ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'updated' => new stdClass(), 'children' => $children], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        $client->request('POST', "/relations/gardens/{$this->garden->id}/edit/_live/" . str_replace('\\', ':', EditGarden::class), ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'updated' => new stdClass(), 'children' => $children], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
         $rerendered = $client->getCrawler();
 
         expect($page)->toContainElement(Selectors::PAGE . '[data-live-name-value="' . str_replace('\\', ':', EditGarden::class) . '"] ' . Selectors::PAGE_HEADING, 'Decorated garden')

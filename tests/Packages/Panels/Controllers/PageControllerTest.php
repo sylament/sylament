@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Notifications\NotifyingHost;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationsSelectors;
@@ -277,6 +278,7 @@ describe('boot', function (): void {
         $hookLog = $this::getContainer()->get(HookLog::class);
         $attributes = ['_sylament_panel' => 'panel-booting', '_sylament_page' => BootedTextPage::class];
 
+        $this::getContainer()->get('router')->getContext()->setParameter(PanelRouteLoader::LIVE_PREFIX, 'panel-booting/booted-text-page/_live');
         $requests->push($request = new Request(attributes: $attributes));
         $request->setSession(new Session(new MockArraySessionStorage()));
         $controller($request);

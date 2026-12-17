@@ -60,7 +60,7 @@ it("resolves the panel's icons and shades inside every action of a batch", funct
     $props = $this->renderedLiveProps($this->visit('/palette-b/palette-page', client: $client));
     $stamp = ['name' => 'mountAction', 'args' => ['name' => 'stamp']];
 
-    $client->request('POST', '/_components/' . str_replace('\\', ':', PalettePage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$stamp, $stamp]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+    $client->request('POST', '/palette-b/palette-page/_live/' . str_replace('\\', ':', PalettePage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$stamp, $stamp]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
 
     expect($client->getResponse()->getStatusCode())->toBe(200)
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['support:star-lg', 'sy-color sy-color-primary sy-text-color-500 dark:sy-text-color-300', 'support:star-lg', 'sy-color sy-color-primary sy-text-color-500 dark:sy-text-color-300']);

@@ -72,7 +72,7 @@ describe('a per-panel locale', function (): void {
         $props = $this->renderedLiveProps($this->visit('/localized/localized-page', client: $client));
         $greet = ['name' => 'mountAction', 'args' => ['name' => 'greet']];
 
-        $client->request('POST', '/_components/' . str_replace('\\', ':', LocalizedPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$greet, $greet]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        $client->request('POST', '/localized/localized-page/_live/' . str_replace('\\', ':', LocalizedPage::class) . '/_batch', ['data' => json_encode(['props' => $props, 'actions' => [$greet, $greet]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
 
         expect($client->getResponse()->getStatusCode())->toBe(200)
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Ahoj (preložené)', 'Ahoj (preložené)'])

@@ -23,6 +23,8 @@ use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\DependencyInjection\PluginResolver;
 use Sylament\Panels\EventListener\BootCurrentPanelListener;
+use Sylament\Panels\EventListener\LivePagePathGuard;
+use Sylament\Panels\EventListener\LivePagePathListener;
 use Sylament\Panels\EventListener\RestoreLiveComponentPanelListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
@@ -54,6 +56,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
 
 class SylamentPanelsBundle extends SylamentBundle
 {
+    public const string LIVE_ROUTE = 'sylament_live';
+
     public const string PANEL_PROVIDER_TAG = 'sylament.panels.panel_provider';
 
     public const string PAGE_TAG = 'sylament.panels.page';
@@ -165,6 +169,12 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'hide', 'priority' => -10])
                 ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])
                 ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER, 'method' => 'restore', 'priority' => 9])
+            ->set('sylament_panels.live_page_path_listener', LivePagePathListener::class)
+                ->autowire()
+                ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 31])
+                ->tag('kernel.event_listener', ['event' => KernelEvents::FINISH_REQUEST, 'method' => 'onKernelFinishRequest'])
+            ->set('sylament_panels.live_page_path_guard', LivePagePathGuard::class)
+                ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 4])
             ->set('sylament_panels.route_loader', PanelRouteLoader::class)
                 ->autowire()
                 ->args([

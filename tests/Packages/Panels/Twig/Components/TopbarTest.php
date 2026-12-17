@@ -9,6 +9,8 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 it('opens the sidebar from one toggle button and ends on the user menu, holding no live root of its own on a panel with nothing to search', function (): void {
     $page = $this->visit('/shell/shelf');
@@ -69,6 +71,7 @@ it("re-renders top navigation's badges on refresh-topbar and on the window's sy:
     $this->seed(new Article('First'));
     $request = Request::create('/panel-top-navigation/notes-page');
     $request->attributes->set('_sylament_panel', 'panel-top-navigation');
+    $request->setSession(new Session(new MockArraySessionStorage()));
     $this::getContainer()->get('request_stack')->push($request);
 
     $topbar = $this->createLiveComponent('SylamentPanels:LiveTopbar');

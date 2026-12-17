@@ -6,20 +6,24 @@ namespace Sylament\Panels\Panel\Concerns;
 
 use Closure;
 use LogicException;
+use Sylament\Actions\Action;
 use Sylament\Panels\Enums\UserMenuPosition;
-use Sylament\Panels\Navigation\NavigationItem;
+use Sylament\Panels\Twig\PanelsIconAlias;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Symfony\Component\Translation\TranslatableMessage;
 
 trait HasUserMenu
 {
+    use HasIconManager;
+
     protected UserMenuPosition|Closure|null $userMenuPosition = null;
 
     protected bool|Closure $hasUserMenu = true;
 
     /**
-     * @var array<int|string, NavigationItem|Closure>
+     * @var array<int, array<int|string, Action|Closure>>
      */
-    protected array $userMenuItems = [];
+    protected array $userMenuItemGroups = [];
 
     public function userMenu(bool|Closure $condition = true, UserMenuPosition|Closure|null $position = null): static
     {
@@ -30,13 +34,123 @@ trait HasUserMenu
     }
 
     /**
-     * @param array<int|string, NavigationItem|Closure> $items
+     * @param array<int|string, Action|Closure>|array<int, array<int|string, Action|Closure>> $items
      */
     public function userMenuItems(array $items): static
     {
-        $this->userMenuItems = [...$this->userMenuItems, ...$items];
+        if ($items === []) {
+            return $this;
+        }
+
+        $registrationGroups = $this->splitUserMenuRegistrationGroups($items);
+
+        if ($registrationGroups !== null) {
+            foreach ($registrationGroups as $group) {
+                $this->userMenuItemGroups[] = $group;
+            }
+
+            return $this;
+        }
+
+        $items = $this->assertUserMenuItems($items);
+
+        if ($this->userMenuItemGroups === []) {
+            $this->userMenuItemGroups[] = $items;
+
+            return $this;
+        }
+
+        $lastIndex = array_key_last($this->userMenuItemGroups);
+
+        $this->userMenuItemGroups[$lastIndex] = [
+            ...$this->userMenuItemGroups[$lastIndex],
+            ...$items,
+        ];
 
         return $this;
+    }
+
+    /**
+     * @param array<mixed> $items
+     *
+     * @return list<array<int|string, Action|Closure>>|null
+     */
+    protected function splitUserMenuRegistrationGroups(array $items): ?array
+    {
+        if (! array_is_list($items) || $items === []) {
+            return null;
+        }
+
+        $groups = [];
+
+        foreach ($items as $entry) {
+            if (! is_array($entry)) {
+                return null;
+            }
+
+            $groups[] = $this->assertUserMenuItems($entry);
+        }
+
+        return $groups;
+    }
+
+    public function hasMultipleUserMenuItemGroups(): bool
+    {
+        return count($this->userMenuItemGroups) > 1;
+    }
+
+    /**
+     * @return list<array<string, Action>>
+     */
+    public function getUserMenuItemGroups(): array
+    {
+        $groups = [];
+
+        foreach ($this->userMenuItemGroups as $group) {
+            $actions = [];
+
+            foreach ($group as $key => $item) {
+                if ($item instanceof Action) {
+                    $actions[$item->getName()] = $item;
+
+                    continue;
+                }
+
+                if (in_array($key, ['profile', 'account'], true)) {
+                    $actions['profile'] = $this->getUserProfileMenuItem($item);
+
+                    continue;
+                }
+
+                if ($key === 'logout') {
+                    $actions['logout'] = $this->getUserLogoutMenuItem($item);
+
+                    continue;
+                }
+
+                $action = $this->evaluate($item);
+
+                if (! $action instanceof Action) {
+                    throw new LogicException(sprintf('The user menu item "%s" is no %s: a closure there returns one.', $key, Action::class));
+                }
+
+                $actions[$action->getName()] = $action;
+            }
+
+            $groups[] = $actions;
+        }
+
+        $isRegistered = static fn(string $name): bool => array_any($groups, static fn(array $group): bool => array_key_exists($name, $group));
+
+        if (! $isRegistered('profile')) {
+            $groups[0] = ['profile' => $this->getUserProfileMenuItem()] + ($groups[0] ?? []);
+        }
+
+        if (! $isRegistered('logout')) {
+            $groups[count($groups) - 1] += ['logout' => $this->getUserLogoutMenuItem()];
+        }
+
+        return $groups;
     }
 
     public function hasUserMenu(): bool
@@ -49,64 +163,67 @@ trait HasUserMenu
         return $this->evaluate($this->userMenuPosition) ?? ($this->hasTopbar() ? UserMenuPosition::Topbar : UserMenuPosition::Sidebar);
     }
 
+    protected function getUserProfileMenuItem(Action|Closure|null $item = null): Action
+    {
+        $user = $this->currentUser?->getUser();
+
+        $action = Action::make('profile')
+            ->label($user !== null ? $this->currentUser->getName($user) : null)
+            ->icon($this->resolveIcon(PanelsIconAlias::USER_MENU_PROFILE_ITEM, 'heroicons:user-circle'))
+            ->sort(-1);
+
+        return $this->resolveUserMenuDefaultItem($item, $action);
+    }
+
+    protected function getUserLogoutMenuItem(Action|Closure|null $item = null): Action
+    {
+        $logoutForm = $this->currentUser?->getLogoutForm();
+
+        $action = Action::make('logout')
+            ->label(new TranslatableMessage('layout.actions.logout.label', [], 'sylament-panels'))
+            ->icon($this->resolveIcon(PanelsIconAlias::USER_MENU_LOGOUT_BUTTON, 'heroicons:arrow-left-end-on-rectangle'))
+            ->url($logoutForm['action'] ?? null)
+            ->template('@SylamentPanels/partials/UserMenu/Logout.html.twig')
+            ->visible($logoutForm !== null)
+            ->sort(PHP_INT_MAX);
+
+        return $this->resolveUserMenuDefaultItem($item, $action);
+    }
+
     /**
-     * The visible items in menu order, keyed by name: the profile item first and the logout item last unless the
-     * application sorts them elsewhere. The default profile item has no label, the menu names the signed-in user there.
-     *
-     * @return array<int|string, NavigationItem>
+     * @return array<string, Action>
      */
     public function getUserMenuItems(): array
     {
-        $items = [];
+        $items = array_filter(array_merge(...$this->getUserMenuItemGroups()), static fn(Action $item): bool => $item->isVisible());
 
-        foreach ($this->userMenuItems as $key => $item) {
-            if (in_array($key, ['profile', 'account'], true)) {
-                $items['profile'] = $this->resolveUserMenuItem($key, $item, $this->getUserProfileMenuItem());
-
-                continue;
-            }
-
-            if ($key === 'logout') {
-                $items['logout'] = $this->resolveUserMenuItem($key, $item, $this->getUserLogoutMenuItem());
-
-                continue;
-            }
-
-            $items[$key] = $this->resolveUserMenuItem($key, $item);
-        }
-
-        $items += ['profile' => $this->getUserProfileMenuItem(), 'logout' => $this->getUserLogoutMenuItem()];
-
-        $items = array_filter($items, static fn(NavigationItem $item): bool => $item->isVisible());
-        uasort($items, static fn(NavigationItem $a, NavigationItem $b): int => $a->getSort() <=> $b->getSort());
+        uasort($items, static fn(Action $a, Action $b): int => $a->getSort() <=> $b->getSort());
 
         return $items;
     }
 
-    protected function getUserProfileMenuItem(): NavigationItem
+    private function resolveUserMenuDefaultItem(Action|Closure|null $item, Action $default): Action
     {
-        return NavigationItem::make()
-            ->label('')
-            ->icon('heroicons:user-circle')
-            ->sort(PHP_INT_MIN);
+        return $this->evaluate($item, ['action' => $default]) ?? $default;
     }
 
-    protected function getUserLogoutMenuItem(): NavigationItem
+    /**
+     * @param array<mixed> $items
+     *
+     * @return array<int|string, Action|Closure>
+     */
+    private function assertUserMenuItems(array $items): array
     {
-        return NavigationItem::make(new TranslatableMessage('layout.actions.logout.label', [], 'sylament-panels'))
-            ->icon('heroicons:arrow-left-end-on-rectangle')
-            ->sort(PHP_INT_MAX);
-    }
+        $checked = [];
 
-    private function resolveUserMenuItem(int|string $key, NavigationItem|Closure $item, ?NavigationItem $default = null): NavigationItem
-    {
-        $resolved = $item instanceof Closure ? $this->evaluate($item, $default instanceof NavigationItem ? ['action' => $default, 'item' => $default] : []) : $item;
-        $resolved ??= $default;
+        foreach ($items as $key => $item) {
+            if (! $item instanceof Action && ! $item instanceof Closure) {
+                throw new LogicException(sprintf('The user menu item "%s" is a %s: an item is an %s or a closure returning one, and a group is a list of them.', $key, get_debug_type($item), Action::class));
+            }
 
-        if (! $resolved instanceof NavigationItem) {
-            throw new LogicException(sprintf('The user menu item "%s" is no %s: a closure there returns one.', $key, NavigationItem::class));
+            $checked[$key] = $item;
         }
 
-        return $resolved;
+        return $checked;
     }
 }

@@ -1,0 +1,23 @@
+{# The logout item's look: the request firewall's own logout form, its CSRF field marked for the `csrf-protection`
+   controller, around the item as a dropdown entry that submits it. #}
+{% set logoutForm = sy_logout_form() %}
+
+{% if logoutForm %}
+    {% set extraAttributes = component.getExtraAttributeBag.toScalarAttributes %}
+
+    <form {{ sy_attrs({class: sy_classes('sy-ac sy-pa-user-menu-logout', extraAttributes.class ?? null), method: 'post', action: logoutForm.action}) }}>
+        {% for name, value in logoutForm.fields %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}"{% if name == logoutForm.csrf_field %} data-controller="csrf-protection"{% endif %}>
+        {% endfor %}
+
+        <twig:SylamentSupport:DropdownItem
+            type="submit"
+            :icon="component.getIcon(component.getGroupedIcon)"
+            :iconSize="component.getIconSize ?? 'sm'"
+            :color="component.getColor"
+            :disabled="component.isDisabled"
+            {{ ...(component.getTooltip ? {title: component.getTooltip} : {}) }}
+            {{ ...(extraAttributes|filter((value, name) => name != 'class')) }}
+        >{{ component.getLabel ?? component.getName }}</twig:SylamentSupport:DropdownItem>
+    </form>
+{% endif %}

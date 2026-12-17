@@ -18,12 +18,14 @@ ports:
   - vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php
   - vendor/filament/filament/resources/views/components/avatar/user.blade.php
 owns:
+  - packages/panels/src/Concerns/HasUserMenu.php
   - packages/panels/src/Concerns/RendersShellInPageRequest.php
   - packages/panels/src/Enums/UserMenuPosition.php
   - packages/panels/src/Panel/Concerns/HasUserMenu.php
   - packages/panels/src/Panel/LayoutVariant.php
   - packages/panels/src/Twig/Components/Sidebar.php
   - packages/panels/src/Twig/Components/Topbar.php
+  - packages/panels/src/Twig/Components/UserMenu.php
   - packages/panels/src/Twig/PanelsIconAlias.php
   - packages/panels/src/Twig/PanelsRenderHook.php
   - packages/panels/templates/components/
@@ -57,11 +59,12 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | The mobile drawer's focus trap, its `inert` background and focus restored on close | `sidebar.js`, `sidebar-background.js` and `stores/sidebar.js` | todo | — | [detail](#the-drawer-does-not-trap-focus) |
 | The logo's link home, to `getHomeUrl() ?? getUrl()`, in the topbar and the sidebar | the `filament()->getHomeUrl()` links of `livewire/topbar.blade.php` and `livewire/sidebar.blade.php`, and [`FilamentManager::getHomeUrl()`](../../../vendor/filament/filament/src/FilamentManager.php) | done | — | [diverges](#the-logo-links-to-the-panels-homeurl-or-home-on-a-page-of-the-panel-serving-it-and-only-when-it-renders-something) · [routing.md](routing.md#geturl-is-the-home-route-or-the-root-page-and-gethomeurl-only-the-panels-own-value) |
 | [`Logo`](../../../packages/panels/templates/components/Logo/index.html.twig) | [`logo.blade.php`](../../../vendor/filament/filament/resources/views/components/logo.blade.php) | done | — | [diverges](#the-brand-settings-thread-down-as-props-where-filaments-blades-read-the-facade) |
-| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the signed-in user's account half and the theme switcher | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
-| `userMenu()`, `hasUserMenu()`, `getUserMenuPosition()` and [`UserMenuPosition`](../../../packages/panels/src/Enums/UserMenuPosition.php) | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php), [`Enums/UserMenuPosition.php`](../../../vendor/filament/filament/src/Enums/UserMenuPosition.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) |
-| `userMenuItems()` and `getUserMenuItems()`, with the `profile`, `account` and `logout` keys | the same, and [`Livewire/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php) | done | — | [diverges](#a-menu-item-is-a-navigationitem-and-the-items-form-one-group) |
-| `hasMultipleUserMenuItemGroups()` and the item groups | the same | skipped | — | [diverges](#a-menu-item-is-a-navigationitem-and-the-items-form-one-group) |
-| The user menu's account half: the avatar trigger, the user's name, the items and Sign out, drawn only for a signed-in user | `user-menu.blade.php` and the topbar's `auth()->check()` gate | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [diverges](#the-sidebar-trigger-has-no-chevron) |
+| [`UserMenu`](../../../packages/panels/templates/components/UserMenu/index.html.twig) — the dropdown holding the signed-in user's account half and the theme switcher, backed by [a class](../../../packages/panels/src/Twig/Components/UserMenu.php) that finds the live host drawing it | [`user-menu.blade.php`](../../../vendor/filament/filament/resources/views/components/user-menu.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-in-a-live-host-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-items-are-actions-the-live-host-mounts-in-groups-sorted-by-their-sort) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [semantics](#the-topbar-the-sidebar-and-the-user-menu-render-filaments-positions-unscoped) · [diverges](#the-theme-switchers-dropdown-is-not-teleported) · [diverges](#the-shells-fixed-texts-are-catalogue-keys) |
+| `userMenu()`, `hasUserMenu()`, `getUserMenuPosition()` and [`UserMenuPosition`](../../../packages/panels/src/Enums/UserMenuPosition.php) | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php), [`Enums/UserMenuPosition.php`](../../../vendor/filament/filament/src/Enums/UserMenuPosition.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-in-a-live-host-and-a-guest-keeps-the-theme-switcher) |
+| [`userMenuItems()`, `getUserMenuItemGroups()` and `getUserMenuItems()`](../../../packages/panels/src/Panel/Concerns/HasUserMenu.php), with `Action` and closure items and the `profile`, `account` and `logout` keys | [`Panel/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php) | done | — | [semantics](#the-items-are-actions-the-live-host-mounts-in-groups-sorted-by-their-sort) · [semantics](#the-profile-item-is-the-menus-header-while-it-has-no-url-and-no-action) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) |
+| `hasMultipleUserMenuItemGroups()` and the item groups, each a list after the theme switcher | the same, and [`Livewire/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php)'s `getUserMenuItemGroupsAfterTheme()` | done | — | [semantics](#the-items-are-actions-the-live-host-mounts-in-groups-sorted-by-their-sort) |
+| The live topbar and sidebar as action hosts, whose [host concern](../../../packages/panels/src/Concerns/HasUserMenu.php) caches the menu's actions for a signed-in user | [`Livewire/Topbar.php`](../../../vendor/filament/filament/src/Livewire/Topbar.php), [`Livewire/Sidebar.php`](../../../vendor/filament/filament/src/Livewire/Sidebar.php) and [`Livewire/Concerns/HasUserMenu.php`](../../../vendor/filament/filament/src/Livewire/Concerns/HasUserMenu.php) | done | — | [semantics](#a-menu-action-runs-on-the-live-host-that-drew-it-and-only-for-a-signed-in-user) |
+| The user menu's account half: the avatar trigger, the user's name, the items and Sign out, drawn only for a signed-in user | `user-menu.blade.php` and the topbar's `auth()->check()` gate | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-in-a-live-host-and-a-guest-keeps-the-theme-switcher) · [semantics](#the-sign-out-item-posts-the-firewalls-own-logout-form) · [diverges](#the-sidebar-trigger-has-no-chevron) |
 | The theme switcher in the user menu, support's [`ThemeSwitcher`](../../../packages/support/templates/components/ThemeSwitcher/index.html.twig), behind the panel's `hasDarkMode()`, `isDarkModeForced()` and `hasThemeSwitcher()` and seeded with `getDefaultThemeMode()` | the gate in `user-menu.blade.php` and the seed in `theme-switcher/index.blade.php` | done | — | [semantics](#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props) · [theme-switcher.md](../support/theme-switcher.md) |
 | `hasDarkModeForced()` | the gate in `user-menu.blade.php` | skipped | — | [deprecated for `isDarkModeForced()`](../README.md#statuses) |
 | [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) — the constants the shell, the dashboard, global search, the band and the related-records page read | [`View/PanelsIconAlias.php`](../../../vendor/filament/filament/src/View/PanelsIconAlias.php) | done | — | [semantics](#the-shells-icons-are-overridable-aliases) |
@@ -76,7 +79,7 @@ The simple shell (`SimpleLayout`, `SimpleHeader`) is [simple-page.md](simple-pag
 | `TOPBAR_CLOSE_SIDEBAR_BUTTON` | the same | skipped | — | [diverges](#one-toggle-button-replaces-v5s-shownhidden-pair) |
 | Child items under an active sidebar item | `sidebar/item.blade.php`'s `childItems` arm | done | — | [semantics](#a-sidebar-item-lists-its-children-while-it-has-no-link-is-current-or-holds-the-current-one) |
 | The database-notifications triggers | `sidebar/` and `topbar/database-notifications-trigger.blade.php` | blocked | database notifications | — |
-| [`UserAvatar`](../../../packages/panels/templates/components/UserAvatar/index.html.twig): the signed-in user's avatar image, named by its alt | [`avatar/user.blade.php`](../../../vendor/filament/filament/resources/views/components/avatar/user.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher) |
+| [`UserAvatar`](../../../packages/panels/templates/components/UserAvatar/index.html.twig): the signed-in user's avatar image, named by its alt | [`avatar/user.blade.php`](../../../vendor/filament/filament/resources/views/components/avatar/user.blade.php) | done | — | [semantics](#the-account-half-draws-for-a-signed-in-user-in-a-live-host-and-a-guest-keeps-the-theme-switcher) |
 | The tenant avatar | `avatar/tenant.blade.php` | blocked | tenancy | — |
 | The tenant menu | `tenant-menu.blade.php` | blocked | tenancy | — |
 | _rest not audited yet_ | — | — | — | — |
@@ -145,21 +148,47 @@ Every `Layout` position passes the `renderHookScopes` prop, the page's scopes, a
 The Document's own positions are [routing.md](routing.md#the-document-is-six-region-blocks-around-its-render-hook-positions)'s.
 The simple layout's positions are [simple-page.md](simple-page.md#the-simple-layout-renders-filaments-positions-around-its-strip-and-main)'s.
 
-### The account half draws for a signed-in user and a guest keeps the theme switcher
+### The account half draws for a signed-in user in a live host, and a guest keeps the theme switcher
 
-`UserMenu` reads the signed-in user through `CurrentUser` and the panel from the request.
+`UserMenu` reads the signed-in user through `CurrentUser`, the panel from the request, and its items from the live host it renders in: the live topbar, the live sidebar, or a simple page's [`SimpleUserMenu`](simple-page.md#the-simple-layouts-strip-holds-a-signed-in-users-live-menu-and-a-guests-ordinary-one), the nearest action host on UX's component stack, as Blade's `$this` is Filament's Livewire host there.
 For a signed-in user its trigger is the avatar in a button labelled `Open user menu`, or, in the sidebar's footer, the avatar and the user's name in a button labelled by the name, and its dropdown holds, in Filament's order, the profile header with the name, the items that sort below zero, the theme switcher and the items from zero up, Sign out last.
 A guest keeps the trigger icon and the theme switcher alone, so a guest's menu on the login page is what it was before authentication.
+A `UserMenu` rendered in no live host, alone or in the static topbar and sidebar, draws the guest's half whoever is signed in, because its items are actions only a live host mounts.
 `userMenu(false)` hides the whole menu, in the topbar, the sidebar and the simple layout's strip, and `userMenu(position:)` moves it: the topbar and the sidebar draw it when their position is the panel's, which defaults to the topbar for a panel with one and the sidebar otherwise, and the simple layout's strip, which has no position, always holds it.
-The profile item has no page to link to until profile editing is ported, so it draws as the header Filament draws for an item without a URL, with its pair of `USER_MENU_PROFILE_BEFORE` and `_AFTER` positions around it, and as a link with the pair around that when an application gives it a URL.
-A profile item without a label shows the user's name, which `HasName::getSylamentName()` gives and a user without it takes from `getUserIdentifier()`.
+The menu renders its host's action modals after its dropdown, inside the host's root, where Filament's topbar and sidebar render theirs at their end.
 `UserAvatar` is the avatar image: the user's own `HasAvatar` URL, else the panel's default provider's, with the alt `Avatar of <name>`.
+
+### The items are actions the live host mounts, in groups sorted by their sort
+
+`userMenuItems()` takes Filament's `Action` items and closures returning one, keyed by the action's own name; `MenuItem` is `@deprecated` in Filament and is not ported.
+A list of arrays is a list of groups, and a call with a flat list adds its items to the last group, so `userMenuItems([[$billing], [$help]])` makes two groups and a later `userMenuItems([$status])` joins `$help`'s.
+An item that is neither, as in a list mixing items and groups, is refused with a `LogicException` naming its key, where Filament's typed closure fails with a `TypeError`, and a closure under any other key that returns no action is refused alike.
+`getUserMenuItemGroups()` puts the profile item first in the first group and Sign out last in the last unless the application registered them, and `getUserMenuItems()` flattens the groups, drops the hidden items and orders the rest by their `sort()`, the profile at -1 and Sign out at `PHP_INT_MAX`.
+The live host caches each visible item under its name, in the grouped look, and with more than one group draws each group's visible items from sort zero up as a list of its own after the theme switcher, as Filament's `getUserMenuItemGroupsAfterTheme()` does, while the items that sort below zero stay in one list before it.
+An item that runs an action draws as an entry whose click mounts it on that host, a URL item as a link.
+The `profile`, `account` and `logout` keys restyle a default item: a closure there receives it as `$action` and returns it changed, and one that returns null leaves the default.
+The icons of the profile item and of Sign out are resolved when the item is built, under `USER_MENU_PROFILE_ITEM` and `USER_MENU_LOGOUT_BUTTON`.
+
+### The profile item is the menu's header while it has no URL and no action
+
+The profile item has no page to link to until profile editing is ported, so its label is the user's name, which `HasName::getSylamentName()` gives and a user without it takes from `getUserIdentifier()`.
+While the first item below zero has neither a URL nor an action, the profile item draws as the header Filament draws, with its pair of `USER_MENU_PROFILE_BEFORE` and `_AFTER` positions around it; given a URL or an action through the `profile` key, it draws as an entry of the first list with the pair around that.
+The header reads `hasAction()`, which [the actions package ports](../actions/has-action.md) for it.
+
+### A menu action runs on the live host that drew it, and only for a signed-in user
+
+The live topbar, the live sidebar and `SimpleUserMenu` compose `HasActions` and `HasSchemas`, as Filament's `Topbar`, `Sidebar` and `SimpleUserMenu` compose `InteractsWithActions` and `InteractsWithSchemas`, so an item's `->action()` closure runs on a live request of the host that drew it, under the page's path and its `access_control` rules, and an item's modal and its form open there.
+Each host lists no schema of its own, since the only schemas it holds are its mounted actions'.
+On every live request, before the host resolves the actions it holds mounted, `bootHasUserMenu()` caches the menu's visible actions under their names, as Filament's boot does, and only when a user is signed in and the panel has a user menu, so a guest's request finds no menu action to mount whatever name it sends.
+A cached action is mounted only under the host's own [`getAction()` rules](../actions/has-actions.md#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name), and a hidden one is refused at mount besides, because a hidden action is disabled.
+Pinned by client replays of a signed-in user's topbar props: the user's `mountAction` runs the item, a hidden item's name runs nothing, and a guest replaying the same props runs nothing.
 
 ### The sign-out item posts the firewall's own logout form
 
-Sign out is the form `LogoutUrlGenerator::getLogoutForm()` gives for the request's firewall: its action, its fields and the CSRF field under the firewall's own token id, submitted by a dropdown item, so the logout is a `POST` carrying the firewall's token and the application's `logout:` configuration decides everything else.
-A firewall without `logout` draws no item, because `FirewallConfig::getLogout()` is null there.
-The `logout` key of `userMenuItems()` restyles the item (its label, icon, sort or visibility) and never gives it another target.
+Sign out is an `Action` named `logout` whose look is [`partials/UserMenu/Logout.html.twig`](../../../packages/panels/templates/partials/UserMenu/Logout.html.twig): the form `LogoutUrlGenerator::getLogoutForm()` gives for the request's firewall, its action, its fields and the CSRF field under the firewall's own token id, submitted by a dropdown item, so the logout is a `POST` carrying the firewall's token and the application's `logout:` configuration decides everything else.
+Filament's logout item is `->url(Filament::getLogoutUrl())->postToUrl()`, a form carrying Laravel's session token; the port keeps the firewall's form, since Symfony has no application-wide token and `postToUrl()` is [not ported](../actions/can-open-url.md#post-to-url-support-is-not-ported), and sets the form's action as the item's URL, so a live request naming the item mounts nothing.
+A firewall without `logout` hides the item, because `FirewallConfig::getLogout()` is null there.
+The `logout` key of `userMenuItems()` restyles the item (its label, icon, sort or visibility) and never gives it another target, since the look reads the firewall's form, not the item's URL.
 
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 
@@ -405,14 +434,6 @@ A string logo's `<img>` `src` goes through `asset()` unless it is a `data:` URI,
 
 Every fixed text the layout, the topbar, the sidebar, the user menu and the global search render is a `'<key>'|trans(domain: 'sylament-panels')` call, with Filament's key path in the catalogue's shape where Filament has one ([panel.md](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders) lists the keys whose English differs).
 The skip link reads one key in both shells, the drawer's one toggle button reads [a port-added key](panel.md#the-catalogue-is-found-by-the-bundles-translations-directory-and-holds-the-texts-panels-renders), and the collapse and expand buttons read Filament's `layout.actions.sidebar.collapse.label` and `.expand.label`.
-
-### A menu item is a NavigationItem, and the items form one group
-
-Filament's menu items are `Action` or `MenuItem` objects, and its menu holds several groups after the theme switcher.
-`userMenuItems()` takes `NavigationItem` objects, or closures returning one (the `profile`, `account` and `logout` keys receive the default as `$action`, Filament's parameter name, and as `$item`; a closure that returns null leaves the default), because the shell already draws and sorts that object and a menu entry needs only a label, an icon, a URL, a sort and a visibility.
-That a ported `Action::make(...)` item is refused with a `TypeError` is a departure from Filament's API that awaits Martin's ruling.
-The items form one list: `hasMultipleUserMenuItemGroups()` and `getUserMenuItemGroupsAfterTheme()` are not ported, and a nested group array is not read as groups.
-An item that has no URL draws as an inert button, since a `NavigationItem` carries no action.
 
 ### The sidebar trigger has no chevron
 

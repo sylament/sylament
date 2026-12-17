@@ -7,6 +7,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Panels\SignInDesk\NamedUser;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
@@ -182,6 +183,50 @@ it('orders the menu items with profile first and logout last', function (): void
     expect($items)->toContain('Billing')
         ->and($items[0])->toBe('ada')
         ->and(array_last($items))->toBe('Sign out');
+});
+
+it('draws each group of items as a list of its own after the theme switcher, the logout item closing the last', function (): void {
+    $lists = ($this->signedIn)('/signin-desk', 'signin_desk')->filter('.sy-pa-user-menu .sy-dropdown-panel .sy-dropdown-list')->each(static fn(Crawler $list): array => $list->filter('.sy-dropdown-item-label')->each(static fn(Crawler $label): string => mb_trim($label->text())));
+
+    expect(array_slice($lists, -2))->toBe([['Billing'], ['Help', 'Sign out']]);
+});
+
+it('draws the profile item in the list, linking where it points, once it has a URL', function (): void {
+    $user = new NamedUser('grace@example.com', 'Grace Hopper', 'https://cdn.example.com/grace.png');
+    $menu = ($this->signedIn)('/user-menu-sidebar', 'main', $user)->filter('.sy-pa-sidebar-footer .sy-pa-user-menu');
+
+    expect($menu->filter('.sy-dropdown-header'))->toHaveCount(0)
+        ->and($menu)->toContainElement('a.sy-dropdown-item[href="/user-menu-sidebar/me"] .sy-dropdown-item-label', 'Grace Hopper');
+});
+
+it('draws an item that runs an action as an entry mounting it on the live topbar, and no hidden item', function (): void {
+    $topbar = ($this->signedIn)('/plain-desk', 'main', new User('ada'))->filter(Selectors::LIVE_TOPBAR);
+    $ping = $topbar->filter('.sy-pa-user-menu .sy-dropdown-item[data-live-name-param="ping"]');
+
+    expect($ping->text())->toBe('Ping')
+        ->and($ping->attr('data-live-action-param'))->toBe('mountAction')
+        ->and(explode(' ', (string) $ping->attr('data-action')))->toContain('live#action')
+        ->and($topbar->filter('.sy-pa-user-menu')->text())->not->toContain('Secret');
+});
+
+it("runs an item's action on a live request of the topbar that drew it, for the signed-in user alone and never for a hidden item", function (): void {
+    ($this->signedIn)('/plain-desk', 'main', new User('ada'));
+    $topbar = $this->client->getCrawler()->filter(Selectors::LIVE_TOPBAR);
+    $url = (string) $topbar->attr('data-live-url-value');
+    $props = $this::liveProps($topbar);
+    $mount = function (KernelBrowser $client, string $name) use ($url, $props): array {
+        $client->request('POST', $url . '/mountAction', ['data' => json_encode(['props' => $props, 'args' => ['name' => $name]], JSON_THROW_ON_ERROR)], server: [
+            'HTTP_ACCEPT' => 'application/vnd.live-component+html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
+
+        return $this::getContainer()->get(HookLog::class)->hooks;
+    };
+
+    expect($url)->toStartWith('/plain-desk/_live/')
+        ->and($mount($this->client, 'ping'))->toBe(['ping'])
+        ->and($mount($this->client, 'secret'))->toBe([])
+        ->and($mount($this::getContainer()->get('test.client'), 'ping'))->toBe([]);
 });
 
 it('renders the profile hooks around the header', function (): void {

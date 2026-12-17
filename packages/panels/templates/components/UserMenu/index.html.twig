@@ -1,14 +1,6 @@
-{% props
-    hasThemeSwitcher = true,
-    defaultThemeMode = 'system',
-
-    position = 'topbar',
-    placement = 'bottom-end',
-    teleport = false
-%}
-
 {% set panel = sy_current_panel() %}
-{% set user = panel ? sy_current_user() : null %}
+{% set host = panel ? this.liveComponent : null %}
+{% set user = host ? sy_current_user() : null %}
 {% set userName = user ? sy_user_name(user) : null %}
 
 {% set userMenuTrigger %}
@@ -37,8 +29,13 @@
     {% endblock user_menu_trigger %}
 {% endset %}
 
-{% set userMenuItems = user ? panel.getUserMenuItems : [] %}
-{% set logoutForm = user ? sy_logout_form() : null %}
+{% set userMenuItems = user ? host.getUserMenuItems : [] %}
+{% set itemsBefore = userMenuItems|filter(item => item.getSort < 0) %}
+{% set itemsAfter = userMenuItems|filter(item => item.getSort >= 0) %}
+{% set firstItemBefore = itemsBefore|first %}
+{% set hasProfileHeader = itemsBefore.profile is defined and firstItemBefore.getUrl is not sy_filled and not firstItemBefore.hasAction %}
+{% set itemsBefore = itemsBefore.profile is defined ? {profile: itemsBefore.profile}|merge(itemsBefore) : itemsBefore %}
+{% set itemGroupsAfter = user and host.hasMultipleUserMenuItemGroups ? host.getUserMenuItemGroupsAfterTheme : [itemsAfter]|filter(group => group is not empty) %}
 
 {% set userMenuThemeSwitcher %}
     {% if hasThemeSwitcher %}
@@ -50,40 +47,34 @@
     {% endif %}
 {% endset %}
 
-{% set profileItem = userMenuItems.profile ?? null %}
-{% set hasProfileHeader = profileItem and not profileItem.getUrl %}
-{% set itemsBefore = userMenuItems|filter((item, key) => item.getSort < 0 and not (key == 'profile' and hasProfileHeader)) %}
-{% set itemsAfter = userMenuItems|filter((item, key) => item.getSort >= 0 and (key != 'logout' or logoutForm)) %}
-
 {% set userMenuAccountBefore %}
     {% if hasProfileHeader %}
         {{ sy_render_hook('panels::user-menu.profile.before') }}
 
-        <twig:SylamentSupport:DropdownHeader
-            :icon="profileItem.getIcon"
-            :iconAlias="constant('Sylament\\Panels\\Twig\\PanelsIconAlias::USER_MENU_PROFILE_ITEM')"
-        >{{ profileItem.getLabel is sy_filled ? profileItem.getLabel : userName }}</twig:SylamentSupport:DropdownHeader>
+        <twig:SylamentSupport:DropdownHeader :icon="itemsBefore.profile.getIcon">{{ itemsBefore.profile.getLabel }}</twig:SylamentSupport:DropdownHeader>
 
         {{ sy_render_hook('panels::user-menu.profile.after') }}
     {% endif %}
 
-    {% if itemsBefore|length > 0 %}
+    {% set listBefore = hasProfileHeader ? itemsBefore|filter((item, key) => key != 'profile') : itemsBefore %}
+
+    {% if listBefore is not empty %}
         <div class="sy-dropdown-list">
-            {% for key, item in itemsBefore %}
-                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item, logoutForm: logoutForm, userName: userName} only %}
+            {% for key, item in listBefore %}
+                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
             {% endfor %}
         </div>
     {% endif %}
 {% endset %}
 
 {% set userMenuAccountAfter %}
-    {% if itemsAfter|length > 0 %}
+    {% for group in itemGroupsAfter %}
         <div class="sy-dropdown-list">
-            {% for key, item in itemsAfter %}
-                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item, logoutForm: logoutForm, userName: userName} only %}
+            {% for key, item in group %}
+                {% include '@SylamentPanels/partials/UserMenu/Item.html.twig' with {key: key, item: item} only %}
             {% endfor %}
         </div>
-    {% endif %}
+    {% endfor %}
 {% endset %}
 
 {% if panel is null or panel.hasUserMenu %}
@@ -96,6 +87,10 @@
             <twig:block name="content">{{ userMenuAccountBefore }}{{ userMenuThemeSwitcher }}{{ userMenuAccountAfter }}</twig:block>
         </twig:SylamentSupport:Dropdown>
     {% endblock user_menu_dropdown %}
+
+    {% if user %}
+        <twig:SylamentActions:Modals :liveComponent="host" />
+    {% endif %}
 
     {{ sy_render_hook('panels::user-menu.after') }}
 {% endif %}

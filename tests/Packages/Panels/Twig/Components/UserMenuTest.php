@@ -94,6 +94,7 @@ it('signs out through a post form carrying the firewall token', function (): voi
         ->and($form->attr('action'))->toBe('/signin-desk/logout')
         ->and($form->attr('method'))->toBe('post')
         ->and($form->filter('input[name="_csrf_token"][type="hidden"]')->attr('value'))->not->toBeEmpty()
+        ->and($form->filter('input[name="_csrf_token"]')->attr('data-controller'))->toBe('csrf-protection')
         ->and($form->filter('button[type="submit"] .sy-dropdown-item-label')->text())->toBe('Sign out');
 
     $client = $this->client;

@@ -67,7 +67,7 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 ### The login form posts natively to form_login
 
 The page renders its fields through the schema and wraps them in a plain `<form method="post">` whose action is the login route's path, so a `POST` is taken by `form_login` before routing reaches the page.
-The fields carry `form_login`'s default names (`_username`, `_password`, `_remember_me`) and a hidden `_csrf_token` for the `authenticate` token id, drawn as the recipe's login template draws it, so an application needs no parameter options and a stateless CSRF configuration keeps working.
+The fields carry `form_login`'s default names (`_username`, `_password`, `_remember_me`) and a hidden `_csrf_token` for the `authenticate` token id, drawn as the recipe's login template draws it (with `data-controller="csrf-protection"`, the attribute Symfony's `csrf_protection.field_attr` defaults to, so the double-submit controller of a stateless CSRF setup fills it; the sign-out form's token input carries it too), so an application needs no parameter options and a stateless CSRF configuration keeps working.
 The remember box is drawn only when the request's firewall has `remember_me`, never as a box with no effect.
 The page reads the last failure and username from the session through `CurrentUser` and shows the failure on the email field and the username in it; a refusal that is no bad credential (an invalid CSRF token, a throttled login) shows the security domain's own message.
 The browser's `required` and `type=email` checks still run, and Sylament's server-side validation does not.

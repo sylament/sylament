@@ -40,6 +40,7 @@ it("renders a form posting to form_login's own fields", function (): void {
         ->and($form->filter('input[name="_password"][type="password"]'))->toHaveCount(1)
         ->and($form->filter('input[name="_remember_me"][type="checkbox"]'))->toHaveCount(1)
         ->and($form->filter('input[name="_csrf_token"][type="hidden"]')->attr('value'))->not->toBeEmpty()
+        ->and($form->filter('input[name="_csrf_token"]')->attr('data-controller'))->toBe('csrf-protection')
         ->and($form->filter('button[type="submit"]'))->toHaveCount(1)
         ->and($crawler->filter('h1')->text())->toBe('Sign in')
         ->and($crawler->filter('title')->text())->toContain('Login');

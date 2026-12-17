@@ -2,7 +2,7 @@
     {% if logoutForm %}
         <form class="sy-pa-user-menu-logout" method="post" action="{{ logoutForm.action }}">
             {% for name, value in logoutForm.fields %}
-                <input type="hidden" name="{{ name }}" value="{{ value }}">
+                <input type="hidden" name="{{ name }}" value="{{ value }}"{% if name == logoutForm.csrf_field %} data-controller="csrf-protection"{% endif %}>
             {% endfor %}
 
             <twig:SylamentSupport:DropdownItem

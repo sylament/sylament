@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Greenhouse;
+use Sylament\Tests\Fixtures\Entity\GreenhouseVent;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\Seedling;
@@ -16,13 +18,17 @@ use Sylament\Tests\Fixtures\Panels\Pages\HookedPage;
 use Sylament\Tests\Fixtures\Panels\Pages\NotesPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGardenSeedling;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGreenhouseVent;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLarderBin;
+use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Uid\Uuid;
 
 it('drives a page of a gated panel as a signed-in user', function (): void {
     $render = $this->createLiveComponent(LedgerPage::class, ['panelId' => 'gated-desk'])
@@ -136,6 +142,21 @@ it('mounts a page it places in a panel other than the one its mount data resolve
         ->each(static fn(Crawler $crumb): string => (string) $crumb->attr('href'));
 
     expect($crumbs)->toContain("http://localhost/nested/stocked-larders/{$pantry->id}/bins");
+});
+
+it('mounts a relation manager it places on an owner page in another panel with that panel’s id', function (): void {
+    $greenhouse = new Greenhouse(Uuid::v7());
+    $vent = new GreenhouseVent($greenhouse);
+    $garden = new Garden('Kitchen');
+    $kale = new Seedling('Kale');
+    $kale->garden = $garden;
+    $kale->vent = $vent;
+    $this->seed($greenhouse, $vent, $garden, $kale);
+
+    $render = $this->createLiveComponent(LinkedSeedlingsRelationManager::class, ['ownerRecord' => (string) $greenhouse->id, 'pageClass' => EditGreenhouseVent::class])->refresh()->render();
+
+    expect($render->crawler()->filter(TablesSelectors::row((string) $kale->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' a')->attr('href'))
+        ->toBe("http://localhost/nested/gardens/{$garden->id}/garden-seedlings/{$kale->id}/edit");
 });
 
 it('mounts a page with the id of the one panel that routes it in place of the panel its mount data names', function (): void {

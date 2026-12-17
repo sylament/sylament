@@ -123,7 +123,12 @@ it('posts a page under the one panel that routes it when the panel its mount dat
 
 it('refuses to guess the page of a page several panels route and its mount data resolves to none of them', function (): void {
     expect(fn(): mixed => $this->createLiveComponent(NotesPage::class))
-        ->toThrow(LogicException::class, sprintf('panel "admin" does not route [%s], and several panels do', NotesPage::class));
+        ->toThrow(LogicException::class, sprintf('which page the component [%1$s] posts its live requests under: panel "admin" does not route [%1$s], and several panels do', NotesPage::class));
+});
+
+it('names the relation manager it cannot place and the owner page several panels route', function (): void {
+    expect(fn(): mixed => $this->createLiveComponent(SeedlingsRelationManager::class, ['ownerRecord' => '1', 'pageClass' => EditGarden::class]))
+        ->toThrow(LogicException::class, sprintf('which page the component [%s] posts its live requests under: panel "admin" does not route [%s], and several panels do', SeedlingsRelationManager::class, EditGarden::class));
 });
 
 it('posts a component no page holds under its panel’s home when no page request is on the stack', function (): void {

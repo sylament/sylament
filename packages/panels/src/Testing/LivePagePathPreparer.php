@@ -206,10 +206,11 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         }
 
         throw new LogicException(sprintf(
-            'The tester cannot tell which page [%s] posts its live requests under: %s does not route [%s], and several panels do ("%s"). Mount it with the "panelId" of the panel whose page the test drives.',
+            'The tester cannot tell which page the component [%s] posts its live requests under: %s ("%s"). Mount it with the "panelId" of the panel whose page the test drives.',
             $component,
-            $panel instanceof Panel ? sprintf('panel "%s"', $panel->getId()) : 'no panel is current or default, and none',
-            $class,
+            $panel instanceof Panel
+                ? sprintf('panel "%s" does not route [%s], and several panels do', $panel->getId(), $class)
+                : sprintf('its mount data names no registered panel, none is current or default, and several panels route [%s]', $class),
             implode('", "', array_keys($routing)),
         ));
     }

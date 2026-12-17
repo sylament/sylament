@@ -36,7 +36,7 @@ it('warns of a login() panel whose home URL no access_control rule covers, and s
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Warning)
         ->and($findings[0]->message)->toContain('Panel "plain-desk"', '/plain-desk', 'no access_control rule')
-        ->and($findings[0]->fix)->toContain('^/plain-desk', 'IsGranted');
+        ->and($findings[0]->fix)->toContain('^/plain-desk', 'ips rule');
 });
 
 it('finds nothing once a rule covers the home URL', function (): void {

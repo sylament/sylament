@@ -43,7 +43,7 @@ class PanelAccessRuleCheck implements Check
                 yield new Finding(
                     Severity::Warning,
                     sprintf('Panel "%s" has a login page, but no access_control rule covers its home URL, %s, so a guest opens the panel without signing in.', $id, $url['path']),
-                    sprintf('Gate the panel in config/packages/security.yaml with { path: ^%s, roles: ROLE_USER } after the rule for its login page; leave it open only when #[IsGranted], a host or an ips rule gates it.', str_replace('\-', '-', preg_quote($url['path'], '#'))),
+                    sprintf('Gate the panel in config/packages/security.yaml with { path: ^%s, roles: ROLE_USER } after the rule for its login page; leave it open only when a host or an ips rule gates it; #[IsGranted] guards no page of a panel.', str_replace('\-', '-', preg_quote($url['path'], '#'))),
                 );
             }
         }

@@ -56,6 +56,10 @@ Where Filament uses a Laravel package, Sylament uses its Symfony, Twig or Doctri
 | Rebinding the `LoadingIndicator` contract | `#[AsAlias(LoadingIndicator::class)]` on a class of your own that implements it, as [Overriding a component](../customization/components.md#replacing-the-loading-indicator) explains. |
 | The `FilamentColor`, `FilamentIcon` and `FilamentAsset` facades | Configuration: `sylament.colors`, `sylament.icons` and `sylament.stylesheets`, or the `ColorManager` and `IconManager` services, as [Colors](../styling/colors.md#changing-the-colors), [Icons](../styling/icons.md#replacing-sylaments-icons) and [Themes](../styling/themes.md#adding-a-stylesheet) explain. |
 | `Filament::getCurrentPanel()` | The `CurrentPanel` service, whose `get()` returns the panel serving the request, and `sy_current_panel()` in a Twig template, as [Panel](../panels/panel.md#reading-the-current-panel) explains. |
+| `authGuard()` and the guard of `config/auth.php` | A firewall of `config/packages/security.yaml`, with its user provider and `form_login`, as [Installation](installation.md#signing-in-through-the-panels-login-page) explains. A panel calls `login()` for its login page and names no guard. |
+| `authMiddleware()` and `FilamentUser::canAccessPanel()` | `access_control` rules and voters of Symfony's [Security](https://symfony.com/doc/current/security.html): the rule that gates the panel's path decides who enters, and holds for the panel's live requests, as [Installation](installation.md#ordering-the-access-rules) explains. |
+| `FilamentUser` on the user model | Nothing: the user class implements `UserInterface` and nothing of Sylament's, and `HasName` and `HasAvatar` are optional, as [Installation](installation.md#naming-and-picturing-the-signed-in-user) explains. |
+| `LoginResponse` and `LogoutResponse` | The firewall's `default_target_path` and the saved target path for the page after a sign-in, and its `logout.target` or a `LogoutEvent` listener for the page after a sign-out, as Symfony's [Security](https://symfony.com/doc/current/security.html) explains. |
 | `FilamentView::registerRenderHook()` in a service provider | A class that extends `RenderHookProvider`, whose `renderHooks()` registers each hook, as [Render hooks](../customization/render-hooks.md#registering-a-hook-on-every-page) explains, or a panel's `renderHook()` for that panel alone. |
 | `FilamentView::renderHook()` in a Blade view | `sy_render_hook()` in a Twig template, as [Render hooks](../customization/render-hooks.md#rendering-a-hook-position-in-your-own-template) explains. |
 | Vite | [AssetMapper](https://symfony.com/doc/current/frontend/asset_mapper.html) and a Tailwind CLI: `theme()` takes the compiled theme's AssetMapper path, as [Themes](../styling/themes.md) explains. |
@@ -127,6 +131,15 @@ A Live Component of your own swaps Filament's trait and interface names, and kee
 | `InteractsWithSchemas` (trait), `HasSchemas` (interface) | `HasSchemas` (trait), `InteractsWithSchemas` (interface) | a live component that hosts schemas, as [Rendering a schema in a Live Component](../live-components/schemas.md) explains |
 | `InteractsWithTable` (trait), `HasTable` (interface) | `HasTable` (trait), `InteractsWithTable` (interface) | a live component that hosts a table, as [Rendering a table in a Live Component](../live-components/tables.md) explains |
 | `mountedActions.{i}.data` | `mountedActionsData.{i}` | the live prop a mounted action's modal form binds, as [Controllers and events](../customization/javascript.md#binding-your-markup-to-sylaments-live-props) explains |
+
+### Names on your user class
+
+Filament's two contracts for a user keep their roles and take the toolkit's name in their method.
+
+| Filament | Sylament | On |
+| --- | --- | --- |
+| `getFilamentName()` | `getSylamentName()` | `HasName`, as [Installation](installation.md#naming-and-picturing-the-signed-in-user) explains |
+| `getFilamentAvatarUrl()` | `getSylamentAvatarUrl()` | `HasAvatar`, as [Installation](installation.md#naming-and-picturing-the-signed-in-user) explains |
 
 ### Names in templates, stylesheets and icons
 

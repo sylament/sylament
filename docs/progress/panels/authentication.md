@@ -43,7 +43,7 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | [`login()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `getLoginRouteAction()`, `hasLogin()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | done | — | [semantics](#login-without-securitybundle-throws-where-the-panel-is-read) |
 | [`loginRouteSlug()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `getLoginRouteSlug()` | the same | done | — | — |
 | [`getLoginUrl()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php) | the same | done | — | — |
-| [`getLogoutUrl()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php) | the same | done | — | [diverges](#the-logout-url-answers-null-for-a-panel-without-a-login) |
+| [`getLogoutUrl()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php) | the same | done | — | [semantics](#the-logout-url-is-the-logout-path-of-the-requests-firewall) · [diverges](#the-logout-url-answers-null-for-a-panel-without-a-login) |
 | [`revealablePasswords()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `arePasswordsRevealable()` | the same | done | — | — |
 | [`Models\Contracts\HasName`](../../../packages/panels/src/Models/Contracts/HasName.php) | [`HasName`](../../../vendor/filament/filament/src/Models/Contracts/HasName.php) | done | — | [renamed](../renames.md#renames) · [diverges](#the-user-contracts-carry-the-toolkits-name-and-twigs-markup) |
 | [`Models\Contracts\HasAvatar`](../../../packages/panels/src/Models/Contracts/HasAvatar.php) | [`HasAvatar`](../../../vendor/filament/filament/src/Models/Contracts/HasAvatar.php) | done | — | [renamed](../renames.md#renames) · [diverges](#the-user-contracts-carry-the-toolkits-name-and-twigs-markup) |
@@ -81,6 +81,12 @@ A panel with `login()` mounts `sylament.<panel>.auth.login` at `<path><slug>` fo
 Both names are the ones an application's `form_login.login_path`, `check_path` and `logout.path` name.
 The login page's action may be a page class or a controller given as a string or an array; a `Closure` is refused when the routes load, since a cached route cannot keep it.
 
+### The logout URL is the logout path of the request's firewall
+
+For a panel with a login, `getLogoutUrl()` answers the absolute logout URL of the request's firewall, which `CurrentUser` asks `LogoutUrlGenerator::getLogoutUrl()` for under that firewall's name, so the URL is the one the firewall's logout listener answers, also when its `logout.path` names another route than the panel's `auth.logout`, or a path.
+With no request, or under a firewall without a `logout:`, it answers the panel's own `auth.logout` route, the one an application's `logout.path` names in the usual setup, and only that route takes the `$parameters`.
+The firewall's URL carries its CSRF token in the query when the logout enables CSRF, as Symfony's `logout_url()` does; the user menu posts through the firewall's logout form instead, which keeps the token in a field.
+
 ### `login()` without SecurityBundle throws where the panel is read
 
 The route loader learns whether the kernel runs SecurityBundle from `kernel.bundles` and throws a `LogicException` naming `symfony/security-bundle` for a panel whose `hasLogin()` is true, so a misconfiguration surfaces when the routes are built, not at the first request.
@@ -111,14 +117,13 @@ A provider is a container service that autoconfiguration tags (`SylamentPanelsBu
 
 ### The logout URL answers null for a panel without a login
 
-`getLogoutUrl()` returns `?string`, `null` when the panel has no `login()`, because the route it names is mounted only for a panel with one; Filament's always answers.
-The user menu's Sign out does not read it: it renders the logout form of the request's firewall, whose path and CSRF field the application's `logout:` configuration owns.
-For a panel with a login it answers the panel's own `auth.logout` route, not the logout path of the request's firewall (`LogoutUrlGenerator`) as the design's section 5 describes, because a `Panel` is no service and reaches no security class; a firewall whose `logout.path` names another route is therefore answered by no listener at this URL, and the divergence from the design awaits Martin's ruling.
+`getLogoutUrl()` returns `?string`, `null` when the panel has no `login()`, whose fallback route is mounted only for a panel with one, so a panel without a login answers as it does on a kernel without SecurityBundle; Filament's always answers, since it mounts a logout route for every panel.
+The user menu's Sign out does not read it: it renders the logout form of the request's firewall, whose path and CSRF field the application's `logout:` configuration owns, so a panel without a login still shows Sign out when its firewall has a logout.
 
 ### The current user is read through a service that needs no SecurityBundle to exist
 
 Filament reads the user through the `auth()` facade.
-`CurrentUser` is a service that gets SecurityBundle's `Security`, `LogoutUrlGenerator` and `AuthenticationUtils` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service and every reader answers no user, no logout form and no remember-me.
+`CurrentUser` is a service that gets SecurityBundle's `Security`, `LogoutUrlGenerator` and `AuthenticationUtils` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service and every reader answers no user, no logout form or URL and no remember-me.
 
 ### A firewall replaces the guard and the panel gate
 

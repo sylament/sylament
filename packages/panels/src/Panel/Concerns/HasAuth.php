@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Sylament\Panels\Panel\Concerns;
 
 use Closure;
+use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\Pages\Login;
+use Symfony\Contracts\Service\Attribute\Required;
 
 use function Sylament\Support\filled;
 
@@ -19,6 +21,17 @@ trait HasAuth
     protected string $loginRouteSlug = 'login';
 
     protected bool|Closure $arePasswordsRevealable = true;
+
+    private ?CurrentUser $currentUser = null;
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setCurrentUser(CurrentUser $currentUser): void
+    {
+        $this->currentUser = $currentUser;
+    }
 
     /**
      * @param string|Closure|array<array-key, mixed>|null $action
@@ -76,7 +89,7 @@ trait HasAuth
             return null;
         }
 
-        return $this->route('auth.logout', $parameters);
+        return $this->currentUser?->getLogoutUrl() ?? $this->route('auth.logout', $parameters);
     }
 
     public function revealablePasswords(bool|Closure $condition = true): static

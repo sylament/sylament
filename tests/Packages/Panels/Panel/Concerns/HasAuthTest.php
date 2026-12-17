@@ -9,6 +9,9 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 
@@ -31,6 +34,21 @@ it("generates a login panel's login and logout URLs, and mounts the login page a
     $client->request('GET', '/slug-desk/sign-in');
 
     expect($client->getResponse()->getStatusCode())->toBe(200);
+});
+
+it("answers the logout path of the request's firewall, a route other than the panel's own included", function (): void {
+    $panel = $this::getContainer()->get(PanelRegistry::class)->get('exit-desk');
+    $stack = $this::getContainer()->get('request_stack');
+    $request = Request::create('/exit-desk');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+
+    expect(parse_url((string) $panel?->getLogoutUrl(), PHP_URL_PATH))->toBe('/exit-desk/logout');
+
+    $stack->push($request);
+
+    expect(parse_url((string) $panel?->getLogoutUrl(), PHP_URL_PATH))->toBe('/exit-desk/sign-out');
+
+    $stack->pop();
 });
 
 it('throws naming security-bundle for a login panel without SecurityBundle', function (): void {

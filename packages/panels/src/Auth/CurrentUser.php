@@ -105,13 +105,20 @@ class CurrentUser
      */
     public function getLogoutForm(): ?array
     {
-        $config = $this->getFirewallConfig();
+        $firewall = $this->getLogoutFirewallName();
 
-        if (!$config instanceof FirewallConfig || $config->getLogout() === null || !$this->logoutUrlGenerator instanceof LogoutUrlGenerator) {
-            return null;
-        }
+        return $firewall !== null ? $this->logoutUrlGenerator?->getLogoutForm($firewall) : null;
+    }
 
-        return $this->logoutUrlGenerator->getLogoutForm($config->getName());
+    /**
+     * The firewall's own absolute logout URL, with its CSRF token in the query when the firewall's logout asks for one,
+     * or null when the request's firewall has no logout.
+     */
+    public function getLogoutUrl(): ?string
+    {
+        $firewall = $this->getLogoutFirewallName();
+
+        return $firewall !== null ? $this->logoutUrlGenerator?->getLogoutUrl($firewall) : null;
     }
 
     /**
@@ -130,6 +137,13 @@ class CurrentUser
     public function hasRememberMe(): bool
     {
         return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => $authenticator === 'remember_me');
+    }
+
+    private function getLogoutFirewallName(): ?string
+    {
+        $config = $this->getFirewallConfig();
+
+        return $config instanceof FirewallConfig && $config->getLogout() !== null ? $config->getName() : null;
     }
 
     private function getFirewallConfig(): ?FirewallConfig

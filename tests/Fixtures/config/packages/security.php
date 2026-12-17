@@ -41,6 +41,15 @@ return static function (ContainerConfigurator $container): void {
                     'secret' => '%kernel.secret%',
                 ],
             ],
+            'exit_desk' => [
+                'pattern' => '^/exit-desk',
+                'lazy' => true,
+                'provider' => 'desk_users',
+                'logout' => [
+                    'path' => 'sylament.exit-desk.sign-out',
+                    'enable_csrf' => true,
+                ],
+            ],
             'main' => [
                 'lazy' => true,
                 'provider' => 'users',

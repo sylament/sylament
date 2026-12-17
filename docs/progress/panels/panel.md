@@ -255,7 +255,7 @@ While `PanelRegistry` builds the panels, the contract answers app-wide: a provid
 
 ### An application's own live component in a panel page carries the panel through its live requests
 
-A page, a relation manager, the global search and the live sidebar and topbar carry the panel as [a `LiveProp` that boots it while it hydrates](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates), so their live requests, which go to `ux_live_component` and carry no `_sylament_panel` attribute, still know their panel.
+A page, a relation manager, the global search and the live sidebar and topbar carry the panel as [a `LiveProp` that boots it while it hydrates](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates), so their live requests, which go to the panels' live route, `sylament_live`, and carry no `_sylament_panel` attribute, still know their panel.
 An application's own live component declares no such prop, so [`RestoreLiveComponentPanelListener`](../../../packages/panels/src/EventListener/RestoreLiveComponentPanelListener.php), an `@internal` listener, carries the panel for it.
 When a live component that composes no `BelongsToPanel` mounts while a panel is current, the listener adds that panel's id to the component's attributes as `data-sy-panel`, and UX signs the attributes into the props the browser sends back, so the id reaches the live request under the checksum.
 The root element does not print the attribute, which a `PreRenderEvent` listener drops once UX has put the props into `data-live-props-value`, so no markup name is promised.

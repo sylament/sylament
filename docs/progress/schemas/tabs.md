@@ -175,7 +175,7 @@ The value is read off `query->all()` rather than `query->get()`: `InputBag::get(
 
 ### The query-string arm resets on the first live round trip, and is left that way
 
-`getActiveTab()`'s query-string read goes through `RequestStack::getMainRequest()`, and on a **live** round trip the main request is the live route's — UX posts to `/_components/…`, and the page's query string is not carried onto it.
+`getActiveTab()`'s query-string read goes through `RequestStack::getMainRequest()`, and on a **live** round trip the main request is the live route's — UX posts to the host's live URL, `<page path>/_live/…` for a panel page and `/_components/…` on UX's own route, and the page's query string is not carried onto it.
 So the read finds no `tab` key, falls through to `$this->activeTab`, and the server renders the *declared* tab rather than the one the URL named.
 
 Whether that is visible depends on what the controller has recorded.

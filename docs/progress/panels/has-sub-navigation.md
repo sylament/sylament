@@ -199,7 +199,7 @@ And the band therefore routes *around* the parked static-shape decision rather t
 ### The active state is page-class identity, not a route match
 
 Filament's item is active when `original_request()->routeIs(<the page's route>)`.
-A route match is wrong here for a reason that only shows up after the first click: our pages **are** live components, so on every live re-render the current route is `ux_live_component` and no band item would match — the band would lose its active tab the moment the page did anything.
+A route match is wrong here for a reason that only shows up after the first click: our pages **are** live components, so on every live re-render the current route is the panels' live route, `sylament_live`, and no band item would match — the band would lose its active tab the moment the page did anything.
 
 `generateNavigationItems()` builds each item with `->activeWhen(fn (): bool => $component === $this->getRegisteredClass())`, evaluated against the page doing the rendering, whose registered class is its own, or for a [page decorator](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) the class it decorates, which the panel and the resource list it under, where `static::class` would name the decorator and leave its own item dark.
 Deterministic, live-safe, and equivalent for every item the generator builds: an item for page X is active exactly when X is rendering.

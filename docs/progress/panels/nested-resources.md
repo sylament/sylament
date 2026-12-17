@@ -237,7 +237,7 @@ The child's own slug stays its slug (`sections`): the nesting lives in the route
 
 `getUrl(..., shouldGuessMissingParameters: true)` keeps Filament's parameter name and fills missing ancestor parameters by a different mechanism.
 Filament copies them off the current HTTP request through `original_request()`, a Livewire helper that reconstructs the request that rendered the component.
-Our live requests carry the `ux_live_component` route and none of the page's own parameters, and that is where guessing is needed (an action URL resolved during a live render).
+Our live requests carry the panels' live route, `sylament_live`, whose one prefix variable holds the page's path, and none of the page's own parameters, and that is where guessing is needed (an action URL resolved during a live render).
 Filament's own guessing arm admits the same wall: under its Livewire test endpoint it returns an empty string, commented *"it is unable to resolve the missing URL parameters from the parent records as it does not have access to the original request"*.
 
 So the walk is over the data.

@@ -75,7 +75,9 @@ it("refuses a logout item that could not post the firewall's logout form, naming
     'a button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->button()]],
     'a link' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->link()]],
     'an icon button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->iconButton()]],
+    'the grouped look' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->grouped()]],
     'a URL of its own' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->url('/goodbye')]],
+    'a confirmation' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->requiresConfirmation()]],
     'an action of its own' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->action(static fn(): null => null)]],
     'an action registered in its place' => [static fn(): array => [Action::make('logout')->label('Leave')]],
 ]);

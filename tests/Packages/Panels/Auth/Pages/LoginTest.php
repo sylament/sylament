@@ -76,6 +76,21 @@ it("refuses a signed-in user the panel's rule refuses with a 403", function (): 
     expect($this->client->getResponse()->getStatusCode())->toBe(403);
 });
 
+it("signs out a user the panel's rule refuses, through a rule above it that admits the logout path to any signed-in user", function (): void {
+    ($this->signIn)('bob');
+    $form = $this->client->request('GET', '/signin-desk/secure')->filter('form.sy-pa-user-menu-logout');
+
+    expect($form)->toHaveCount(1);
+
+    $this->client->submit($form->form());
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+
+    $this->client->request('GET', '/signin-desk/secure');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/signin-desk/login'))->toBeTrue();
+});
+
 it('sends a signed-in visitor on from the login page', function (): void {
     ($this->signIn)('ada');
     $this->client->request('GET', '/signin-desk/login');

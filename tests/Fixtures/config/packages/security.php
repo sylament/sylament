@@ -58,6 +58,7 @@ return static function (ContainerConfigurator $container): void {
         ],
         'access_control' => [
             ['path' => '^/signin-desk/login', 'roles' => 'PUBLIC_ACCESS'],
+            ['path' => '^/signin-desk/logout(?:/|$)', 'roles' => 'IS_AUTHENTICATED'],
             ['path' => '^/signin-desk/secure', 'roles' => 'IS_AUTHENTICATED_FULLY'],
             ['path' => '^/signin-desk/fresh', 'roles' => FreshSignInVoter::ATTRIBUTE],
             ['path' => '^/signin-desk', 'roles' => 'ROLE_ADMIN'],

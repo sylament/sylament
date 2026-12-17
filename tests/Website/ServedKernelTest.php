@@ -500,8 +500,12 @@ describe('bin/smoke', function (): void {
             ->and($process->getOutput())->toContain('ok    GET /health')
             ->and($process->getOutput())->toContain('ok    GET /docs-preview/x/settings/served-kernel-test-settings')
             ->and($process->getOutput())->toContain('ok    POST /_components/Docs:ActionExample (content/docs/index.md)')
-            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestSettings (public/docs-frames/index/3.html)')
-            ->and($process->getOutput())->toContain('ok    POST /_components/ServedKernelTestTagsRelationManager (public/docs-frames/index/5.html)')
+            ->and($process->getOutput())->toContain('ok    POST /docs-preview/x/settings/served-kernel-test-settings/_live/ServedKernelTestSettings (public/docs-frames/index/3.html)')
+            ->and($process->getOutput())->toContain('ok    POST /docs-preview/x/settings/served-kernel-test-settings/_live/SylamentPanels:LiveSidebar (public/docs-frames/index/3.html)')
+            ->and($process->getOutput())->toContain('ok    POST /docs-preview/x/settings/served-kernel-test-settings/_live/SylamentPanels:LiveTopbar (public/docs-frames/index/3.html)')
+            ->and($process->getOutput())->toContain('ok    POST /docs-preview/x/posts/posts/1/edit/_live/ServedKernelTestEditPost (public/docs-frames/index/5.html)')
+            ->and($process->getOutput())->toContain('ok    POST /docs-preview/x/posts/posts/1/edit/_live/ServedKernelTestTagsRelationManager (public/docs-frames/index/5.html)')
+            ->and($process->getOutput())->not->toMatch('#POST /_components/(ServedKernelTest|SylamentPanels:)#')
             ->and($process->getOutput())->toContain('ok    create-option (');
     });
 

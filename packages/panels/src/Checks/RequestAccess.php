@@ -67,24 +67,25 @@ final readonly class RequestAccess
     }
 
     /**
-     * Whether every signed-in user passes: true without a rule or for one that asks only for `PUBLIC_ACCESS` or an
+     * Whether every signed-in user passes: true without a rule or for one that lists `PUBLIC_ACCESS` or an
      * authentication level (`IS_AUTHENTICATED`, `IS_AUTHENTICATED_FULLY`, …), which sends a user who lacks the level to
-     * sign in again rather than refusing them, false when the rule asks for anything else, a role among them, null when
-     * an `allow_if` expression decides.
+     * sign in again rather than refusing them, null when an `allow_if` expression decides, false when the rule asks
+     * only for anything else, a role among them. A rule that lists several attributes grants on any one of them, as the
+     * default affirmative strategy decides it.
      */
     public function isOpenToSignedInUsers(): ?bool
     {
-        $isOpen = true;
+        if (! $this->isRuled() || array_intersect($this->attributes ?? [], self::AUTHENTICATION_LEVELS) !== []) {
+            return true;
+        }
 
-        foreach ($this->isRuled() ? $this->attributes ?? [] : [] as $attribute) {
+        foreach ($this->attributes ?? [] as $attribute) {
             if (str_starts_with($attribute, self::EXPRESSION_PREFIX)) {
                 return null;
             }
-
-            $isOpen = $isOpen && in_array($attribute, self::AUTHENTICATION_LEVELS, true);
         }
 
-        return $isOpen;
+        return false;
     }
 
     public function isPublic(): bool

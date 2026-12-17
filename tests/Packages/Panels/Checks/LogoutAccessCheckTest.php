@@ -6,6 +6,7 @@ use Sylament\Panels\Checks\LogoutAccessCheck;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
+use Symfony\Component\Security\Http\AccessMap;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
@@ -51,6 +52,13 @@ it('stays silent on a rule that asks only for an authentication level, and on on
 
     expect(($this->check)('signin-desk', $this::pathAccessRule('^/signin-desk', 'IS_AUTHENTICATED_FULLY')))->toBe([])
         ->and(($this->check)('signin-desk', $this::accessRule($expression, new PathRequestMatcher('^/signin-desk'))))->toBe([]);
+});
+
+it('stays silent on a rule that lists an authentication level beside a role, since a level any signed-in user holds grants it', function (): void {
+    $rule = new AccessMap();
+    $rule->add(new PathRequestMatcher('^/signin-desk'), ['IS_AUTHENTICATED', 'ROLE_ADMIN']);
+
+    expect(($this->check)('signin-desk', $rule))->toBe([]);
 });
 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {

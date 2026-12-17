@@ -94,6 +94,7 @@ A guest passes a request that no rule covers, one a firewall without security co
 `LoginGuestAccessCheck` asks the context for the access of a `GET` to each `login()` panel's login route, `auth.login`, and reports an error when the rule that matches it asks a guest for a role or an authentication level.
 The firewall then redirects a guest who opens the login page to the login page, and nobody can sign in.
 The URLs come from the router's route collection through `getPanelRoutes()`, which answers the routes under a name of the panel, an alias resolved and a localized import's locales each one, so an import prefix is in the path the rule is judged on, and a panel served on a host is probed on it.
+A route counts as a locale's only when the suffix after the name is a locale it carries, its `_locale` default or a `_locale` requirement it meets, as a localized import gives each route, so a route whose name merely continues the name (`auth.login` under `auth`, a `home.feed` a panel's `routes()` adds under `home`) is never probed for it.
 The repair names the rule to add ahead of the rule that gates the panel, `^<login path>(?:/|$)` with `PUBLIC_ACCESS`.
 A login path no rule covers, a rule an `allow_if` expression decides and a kernel without SecurityBundle find nothing: the first is open, the second cannot be judged, and the third is `LoginSecurityBundleCheck`'s.
 

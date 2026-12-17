@@ -139,10 +139,9 @@ final class PanelCheckContext extends CheckContext
         $found = [];
 
         foreach ([...array_keys($routes->all()), ...array_keys($routes->getAliases())] as $routeName) {
-            $isTarget = $routeName === $target || (str_starts_with($routeName, $target . '.') && ! str_contains(mb_substr($routeName, mb_strlen($target) + 1), '.'));
-            $route = $isTarget ? $routes->get($routeName) : null;
+            $route = ($routeName === $target || str_starts_with($routeName, $target . '.')) ? $routes->get($routeName) : null;
 
-            if ($route instanceof Route) {
+            if ($route instanceof Route && ($routeName === $target || $this->carriesLocale($route, mb_substr($routeName, mb_strlen($target) + 1)))) {
                 $found[$routeName] = $route;
             }
         }
@@ -187,6 +186,17 @@ final class PanelCheckContext extends CheckContext
         }, $route->getPath());
 
         return ($failed || $path === null) ? null : $path;
+    }
+
+    /**
+     * Whether the route carries the locale as its `_locale` default or a `_locale` requirement it meets, which a localized
+     * import gives each route it names after a locale.
+     */
+    private function carriesLocale(Route $route, string $locale): bool
+    {
+        $requirement = $route->getRequirement('_locale');
+
+        return $route->getDefault('_locale') === $locale || ($requirement !== null && preg_match('#^(?:' . $requirement . ')$#', $locale) === 1);
     }
 
     /**

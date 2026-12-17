@@ -83,16 +83,26 @@ describe('request access', function (): void {
             ->and($access?->isOpenToGuests())->toBeNull();
     });
 
-    it('answers the routes the router holds under a name of the panel, an alias resolved', function (): void {
+    it('answers the routes the router holds under a name of the panel, an alias resolved, and none whose name only begins with it', function (): void {
         $context = $this::securityCheckContext();
         $panel = $this::getContainer()->get(PanelRegistry::class)->get('plain-desk');
         $paths = [
             ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'auth.login')),
             ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'home')),
             ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'nothing')),
+            ...array_map(static fn(Route $route): string => $route->getPath(), $context->getPanelRoutes($panel, 'auth')),
         ];
 
         expect($paths)->toBe(['/plain-desk/login', '/plain-desk']);
+    });
+
+    it("answers a localized import's route, an alias resolved, under each locale it carries", function (): void {
+        $this::bootKernel(['environment' => 'localized_panel_routes']);
+
+        $panel = $this::getContainer()->get(PanelRegistry::class)->get('plain-desk');
+        $paths = array_map(static fn(Route $route): string => $route->getPath(), $this::securityCheckContext()->getPanelRoutes($panel, 'home'));
+
+        expect($paths)->toBe(['/en/plain-desk', '/fr/plain-desk']);
     });
 
     it('answers null where the kernel wires no security', function (): void {

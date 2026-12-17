@@ -288,7 +288,7 @@ The example puts a note above the tags manager's table.
 The panel's layout draws the topbar, the sidebar and the page's `<main>` element.
 The topbar and the sidebar draw the user menu, the logo and the navigation.
 Each is a block of its tag's template.
-An override lives where Overriding a block of a Twig component says.
+An override of the topbar or the sidebar lives where Overriding a block of a Twig component says.
 
 The tags that the blocks hold take props, which an override copies when it writes the call again.
 `<twig:SylamentPanels:Logo>` draws the brand, `<twig:SylamentPanels:UserMenu>` the user menu and `<twig:SylamentPanels:TopbarItem>` one entry of the topbar's navigation.
@@ -302,7 +302,10 @@ Its trigger is the signed-in user's avatar, which also prints the user's name in
 Wherever you write `<twig:SylamentPanels:UserMenu>` on a page of a panel, it renders a signed-in user's menu as a Live Component of its own, `SylamentPanels:SimpleUserMenu`.
 That component runs the actions of the menu's items and draws their modals.
 It renders the tag again inside it, so your override applies there too.
-The example prints an Account label before the trigger, in `templates/bundles/SylamentPanelsBundle/components/UserMenu/index.html.twig`.
+
+The class behind `<twig:SylamentPanels:UserMenu>` declares its template, `@SylamentPanels/components/UserMenu/index.html.twig`.
+Its override therefore lives at `templates/bundles/SylamentPanelsBundle/components/UserMenu/index.html.twig`, and a file in `templates/components/SylamentPanels/` is never read.
+The example prints an Account label before the trigger.
 
 <Example name="customization/templates/user-menu-trigger" no-preview />
 

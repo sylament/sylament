@@ -74,6 +74,20 @@ it('limits a row action per record', function (string $class, object $first, obj
     'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
 ]);
 
+it("counts an action nested in a row action's modal once for the whole table", function (): void {
+    $this->seed($first = new OrderLine(order: 7, line: 1, note: 'first'), $second = new OrderLine(order: 7, line: 2, note: 'second'));
+
+    $ada = new User('ada@example.com');
+
+    $this->createLiveComponent(RateLimitedLineTable::class)->actingAs($ada)->mountAction([TestAction::make('review')->table($first), 'confirm'])->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['confirm: first']);
+
+    $this->createLiveComponent(RateLimitedLineTable::class)->actingAs($ada)->mountAction([TestAction::make('review')->table($second), 'confirm'])->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+});
+
 it('keys an action of a host without a table by its name alone, whichever record its key resolves', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
 

@@ -39,8 +39,10 @@ The stack beneath the called action is no part of the key, because the client sh
 Two actions of one host that share a name therefore share one window, whichever modal opens them.
 A row or column action's limit is per record, as Filament's is: the host's `resolveTableAction()` binds a client's key only to a record or column action, and only to a row its table lists, so picking among them is that limit's meaning, not a way around it.
 Any other action is limited by its name alone, whatever record it holds, because a host's `resolveMountedActionRecord()` binds the record a frame's key names to any action it resolves outside a table, so a key there would open a fresh bucket per record the host can resolve; a record action of a host without a table therefore shares one bucket across its records.
+An action nested in a table record action's modal is keyed without a record, because the port's `prepareModalAction()` hands a modal child no table ([detail](can-open-modal.md#preparemodalaction-drops-filaments-table-binding)), so its `hasTable()` is false.
+It therefore counts once for the whole table, where Filament, whose key holds the parent's frame, counts per row; that fails closed, since a user meets the limit sooner, never later.
 Behind a proxy, the application's `framework.trusted_proxies` decides which address `getClientIp()` answers; with no current request the key has no address.
-Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor, two records of a host without a table, keyed and not, one user on two addresses and two users on one, two guests on two addresses, a forged argument and context entry, and a schema component's action called at the root, over another action's modal and under itself.
+Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor, two records of a host without a table, keyed and not, one user on two addresses and two users on one, two guests on two addresses, a forged argument and context entry, a schema component's action called at the root, over another action's modal and under itself, and an action nested in a row action's modal under two rows.
 
 ### The storage and the lock are the application's builder configuration
 

@@ -26,7 +26,7 @@ trait CanBeAuthorized
     // `authorize()`, `visible()` or `hidden()`.
 
     /**
-     * @internal the answer `authorize()` stores: `null`, a bool, a closure or a decision as given, else the abilities to ask
+     * The answer `authorize()` stores: `null`, a bool, a closure or a decision as given, else the abilities to ask.
      *
      * @var bool|Closure|AccessDecision|array{type: 'all'|'any', abilities: list<mixed>, arguments: object|string|array<mixed>|null}|null
      */

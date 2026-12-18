@@ -32,6 +32,7 @@
         "symfony/http-foundation": "^8.2",
         "symfony/polyfill-php86": "^1.37",
         "symfony/property-access": "^8.2",
+        "symfony/security-core": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",

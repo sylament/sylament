@@ -93,8 +93,9 @@ trait HasColumns
      * turns the write down, are filed against this cell for the re-render to
      * paint.
      *
-     * The write is deliberately not authorization-checked — see
-     * {@see \Sylament\Tables\Columns\Concerns\CanUpdateState::updateState()}.
+     * The write is authorization-checked only when the column opts in through
+     * `authorize()`, whose denial `isDisabled()` carries — see
+     * {@see \Sylament\Tables\Columns\Concerns\CanBeAuthorized}.
      */
     #[LiveAction]
     public function updateTableColumnState(#[LiveArg] string $column, #[LiveArg] string $record, #[LiveArg] mixed $input): void

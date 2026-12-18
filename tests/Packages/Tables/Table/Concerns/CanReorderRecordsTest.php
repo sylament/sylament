@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Authorization\ClosedChromeLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ReorderableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -58,6 +61,15 @@ it('offers no reordering, and opens no mode on request, until a column is named,
     'a false condition a later call without one leaves standing' => [['reorderCondition' => false, 'reorderedAgain' => true]],
     'unauthorized' => [['reorderAuthorized' => false]],
 ]);
+
+it('shows its trigger to a host whose default hook denies every action', function (): void {
+    $crawler = $this->createLiveComponent(ClosedChromeLarderJarTable::class)->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+
+    expect([
+        'trigger' => $crawler->filter(Selectors::REORDER_TRIGGER . '[data-live-action-param="toggleTableReordering"]:not([disabled])')->count(),
+        'the host asked' => $crawler->filter(ActionsSelectors::trigger('audit'))->count(),
+    ])->toBe(['trigger' => 1, 'the host asked' => 0]);
+});
 
 it('names each row to a screen reader by its key, or by its title where the table names one, with its place and a move up and down disabled at the ends, behind a drag handle hidden from it', function (?string $titleAttribute): void {
     $this->seed($apricot = new LarderJar('Apricot', position: 1), $bramble = new LarderJar('Bramble', position: 2), $cherry = new LarderJar('Cherry', position: 3));

@@ -5,11 +5,14 @@ declare(strict_types=1);
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Filters\Filter;
 use Sylament\Tables\Table;
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\ArrangedJarFilterTable;
+use Sylament\Tests\Fixtures\Tables\Authorization\ClosedChromeLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\FilterableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
@@ -46,6 +49,17 @@ describe('the trigger', function (): void {
             ->and($trigger->attr('data-action'))->toBeNull()
             ->and($crawler)->toContainElement(Selectors::FILTERS_MODAL . ' ' . SupportSelectors::BUTTON . SupportSelectors::size('sm') . '[data-live-action-param="applyTableFilters"]', 'Filter jars')
             ->and($crawler)->toContainElement(SupportSelectors::SMALL_ICON_BUTTON . '.sy-ta-filter-indicators-remove-all-btn[data-customized="remove-all"][aria-label="Clear jar filters"] title', 'x-mark-20-solid');
+    });
+
+    it('shows its trigger, apply and remove-all buttons to a host whose default hook denies every action', function (): void {
+        $crawler = $this->createLiveComponent(ClosedChromeLarderJarTable::class)->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+
+        expect([
+            'trigger' => $crawler->filter('button' . Selectors::FILTERS_TRIGGER . ':not([disabled])')->count(),
+            'apply' => $crawler->filter(Selectors::FILTERS . ' button[data-live-action-param="applyTableFilters"]:not([disabled])')->count(),
+            'remove all' => $crawler->filter(Selectors::REMOVE_ALL_FILTERS_BUTTON . '[data-live-action-param="removeTableFilters"]:not([disabled])')->count(),
+            'the host asked' => $crawler->filter(ActionsSelectors::trigger('audit'))->count(),
+        ])->toBe(['trigger' => 1, 'apply' => 1, 'remove all' => 1, 'the host asked' => 0]);
     });
 });
 

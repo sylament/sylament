@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Table;
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Authorization\ClosedChromeLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\GroupableLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -123,6 +126,15 @@ describe('the grouping settings', function (): void {
         'as shipped' => [[], 'Group'],
         'modified' => [['relabeledTrigger'], 'Regroup'],
     ]);
+
+    it('shows its trigger to a host whose default hook denies every action', function (): void {
+        $crawler = $this->createLiveComponent(ClosedChromeLarderJarTable::class)->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+
+        expect([
+            'trigger' => $crawler->filter(Selectors::GROUP_TRIGGER . ':not([disabled])')->count(),
+            'the host asked' => $crawler->filter(ActionsSelectors::trigger('audit'))->count(),
+        ])->toBe(['trigger' => 1, 'the host asked' => 0]);
+    });
 
     it('selects the group and the direction the user chose in both copies, hiding the direction while the user has chosen no group, under a default they cannot select too', function (array $props, string $group, string $direction): void {
         $crawler = $this->createLiveComponent(GroupableLarderJarTable::class, $props)->render()->crawler();

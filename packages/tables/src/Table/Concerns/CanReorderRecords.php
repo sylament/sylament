@@ -114,7 +114,8 @@ trait CanReorderRecords
                 : $this->resolveIcon(TablesIconAlias::ACTIONS_ENABLE_REORDERING, 'heroicons:arrows-up-down'))
             ->color('gray')
             ->action('toggleTableReordering')
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         return $this->evaluate($this->modifyReorderRecordsTriggerActionUsing, [
             'action' => $action,

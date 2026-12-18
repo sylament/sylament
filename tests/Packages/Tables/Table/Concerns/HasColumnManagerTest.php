@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Authorization\ClosedChromeLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ColumnManagerProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -44,6 +47,16 @@ describe('the trigger', function (): void {
             ->and($trigger->attr('commandfor'))->toBe($tester->component()->getTableHostId() . '.table.column-manager')
             ->and($crawler->filter(Selectors::COLUMN_MANAGER_TRIGGER))->toHaveCount(0)
             ->and($crawler)->toContainElement(Selectors::COLUMN_MANAGER_MODAL . ' ' . Selectors::COLUMN_MANAGER_APPLY, 'Show these columns');
+    });
+
+    it('shows its trigger and apply button to a host whose default hook denies every action', function (): void {
+        $crawler = $this->createLiveComponent(ClosedChromeLarderJarTable::class)->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+
+        expect([
+            'trigger' => $crawler->filter(Selectors::COLUMN_MANAGER_TRIGGER . ':not([disabled])')->count(),
+            'apply' => $crawler->filter(Selectors::COLUMN_MANAGER_APPLY . ':not([disabled])')->count(),
+            'the host asked' => $crawler->filter(ActionsSelectors::trigger('audit'))->count(),
+        ])->toBe(['trigger' => 1, 'apply' => 1, 'the host asked' => 0]);
     });
 });
 

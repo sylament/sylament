@@ -23,7 +23,7 @@ The preview binds the table to the posts.
 
 `$records` holds the records the user ticked that the table lets them select, as `checkIfRecordIsSelectableUsing()` decides, which [Table actions](../tables/actions.md#preventing-records-from-being-selected) explains.
 `$recordsQuery`, or a parameter typed with `QueryBuilder`, receives a query for the same records as `$records`, whatever `fetchSelectedRecords()` says.
-A write through it reaches only the records the table lets the user select.
+A write through it reaches only the records the table lets the user select, which [Authorizing each record](#authorizing-each-record) qualifies.
 The names an action's closures receive are in [Utility injection](../support/utility-injection.md#what-each-context-passes).
 A table that lists `records()` rows, which [Records](../tables/records.md#listing-records-from-outside-doctrine) explains, gives `$records` as the rows' arrays.
 
@@ -77,6 +77,48 @@ The preview binds the table to the posts.
 | --- | --- |
 | `reportBulkProcessingSuccessfulRecordsCount()` | Sets how many of the selected records succeeded, for a closure that learns the count from one call |
 | `reportCompleteBulkProcessingFailure()` | Counts every selected record as failed, for a closure whose one write failed as a whole |
+
+## Authorizing each record
+
+`authorizeIndividualRecords()` asks whether the user may act on each selected record, and `$records` then holds only the records it grants.
+Pass an ability as a string or an enum, which the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) answer for each record, or a closure that receives the record as `$record`, or by its own class, and answers a bool or an `AccessDecision`.
+The call with no argument asks the Live Component's answer, as [Rendering actions in a Live Component](../live-components/actions.md#authorizing-the-components-actions) explains, and throws a `LogicException` when the component gives none.
+`false` and `null` leave the selection as it is.
+A record the user may not act on counts as a failed record, so the action ends as a failure, as [Reporting the records the action could not process](#reporting-the-records-the-action-could-not-process) explains.
+It does not combine with `fetchSelectedRecords(false)` or with a table of `records()` rows, and the action throws a `LogicException` there, because a voter decides on a record.
+
+A denial that is a `DenyResponse` carries a key and a message, and the failure notification lists the message of each key once, with its count.
+A closure given to `DenyResponse::getMessageUsing()` receives `$count`, `$failureCount`, `$isAll`, `$total` and `$totalCount`.
+A denial with no message, such as a voter's, and a key whose message is empty are counted and not listed.
+`missingBulkAuthorizationFailureNotificationMessage()` adds one message for them, as [Writing the failure notification's body](#writing-the-failure-notifications-body) explains.
+The example deletes the draft posts the user ticks and refuses the published ones.
+Tick a draft post and a published post and click Delete selected and then Delete, and a warning reads "Deleted 1 of 2" and lists "Published posts cannot be deleted.".
+
+<Example name="actions/bulk-actions/authorize-individual-records" record="Post" />
+
+The preview binds the table to the posts.
+
+> [!CAUTION]
+> `$recordsQuery` stays unfiltered under `authorizeIndividualRecords()`, so a write through it reaches records the user may not act on.
+> Write through `$records` when you authorize each record.
+
+## Writing the failure notification's body
+
+`failureNotificationBody()` sets the body of the failure notification in place of the list of reported messages.
+It takes a string, a message or a closure that receives `$failureCount`, `$isAll`, `$successCount`, `$totalCount`, `$authorizationFailureMessages`, `$missingAuthorizationFailureMessageCount`, `$processingFailureMessages`, `$failureMessages` and `$missingProcessingFailureMessageCount`.
+The body is HTML, and the notification sanitizes it as it does every body.
+The message injections hold the text as it was reported, so a closure that joins them escapes each string, or joins `Markup` it builds itself.
+The example replaces the body with a count in bold.
+Tick two posts and click Export, and the notification reads "Export failed" with "2 posts were not exported."
+
+<Example name="actions/bulk-actions/failure-body" record="Post" />
+
+The preview binds the table to the posts.
+
+| Method | What it does |
+| --- | --- |
+| `missingBulkAuthorizationFailureNotificationMessage()` | Sets the line that counts the denied records no message explains, which a closure receives `$count`, `$failureCount`, `$isAll`, `$total` and `$totalCount` for; `DeleteBulkAction` sets one |
+| `missingBulkProcessingFailureNotificationMessage()` | Sets the line that counts the reported failures no message explains, with the same closure names |
 
 ## Accessing the selected records from any action
 

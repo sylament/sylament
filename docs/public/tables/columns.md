@@ -382,7 +382,7 @@ The preview binds the table to the posts, writes to its own database, and keeps 
 
 > [!WARNING]
 > An editable column writes to any record the table lists, and the write checks no access.
-> `disabled()` is the only gate, as [Disabling an editable column](#disabling-an-editable-column) explains.
+> `disabled()` and `authorize()` are the gates, as [Disabling an editable column](#disabling-an-editable-column) and [Authorizing an editable column](#authorizing-an-editable-column) explain.
 
 ## Disabling an editable column
 
@@ -396,6 +396,23 @@ The example locks the status of the published posts.
 <UtilityInjection set="column" />
 
 The preview binds the table to the posts.
+
+## Authorizing an editable column
+
+`authorize()` on `SelectColumn`, `ToggleColumn`, `CheckboxColumn` and `TextInputColumn` asks the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) whether the user may change the cell's record.
+The ability defaults to `update`, and the voters decide on the row's record.
+A cell the user may not change is drawn disabled, and the table refuses a write to it that a browser forges.
+`authorize()` also takes an enum, `true`, `false`, and a closure that answers a bool, `null` (a denial) or an `AccessDecision`, and a string ability needs `symfony/security-bundle`.
+A column with no `authorize()` call writes for every user.
+The example allows a change to the status of the draft posts only.
+
+<Example name="tables/columns/authorize" record="Post" />
+
+<UtilityInjection set="column" />
+
+The preview binds the table to the posts, and its kernel has no SecurityBundle, so it answers through a closure.
+
+A column that `hidden()` or `visible()` hides for one record also refuses the write and the click on that record's cell, and the cells of its other records work.
 
 ## Running code when a cell is updated
 

@@ -134,6 +134,17 @@ The example sends the user to a review queue after the Approve action and leaves
 | `getDefaultActionFailureRedirectUrl()` | Answers the URL after an action whose closure called `failure()`, unless the action sets its own `failureRedirectUrl()` or its closure calls `redirect()`. |
 | `getDefaultActionUrl()` | Answers the URL an action with no `url()` and no `modal()` links to, as [Action features](../actions/actions.md#opening-a-url) explains. The action then draws as a link and never mounts, so `requiresConfirmation()` opens nothing. Answer only for the actions that link. |
 
+## Authorizing the component's actions
+
+`getDefaultActionAuthorizationResponse()` answers whether an action that has no `authorize()` call is allowed.
+Override it in the component: it receives the action and returns an `AccessDecision`, or `null` to allow the action.
+An action with its own `authorize()`, `authorize(true)` included, never asks it.
+`getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers the closure that decides for each selected record when a bulk action calls `authorizeIndividualRecords()` with no argument, as [Bulk actions](../actions/bulk-actions.md#authorizing-each-record) explains.
+It receives the action, and its closure receives the record as `$record`.
+The example allows the actions of a draft post and denies those of any other with a message that the tooltip of its Approve action shows.
+
+<Example name="live-components/actions/authorization" no-preview />
+
 ## Replacing the mounted action
 
 `replaceMountedAction()` closes every open modal of the component and mounts the action you name in their place.

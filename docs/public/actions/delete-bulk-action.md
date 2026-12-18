@@ -32,6 +32,8 @@ Your closure reports each record it could not delete with `reportBulkProcessingF
 The default delete needs Doctrine entities.
 On a `records()` table, as [Records](../tables/records.md#listing-records-from-outside-doctrine) explains, a row that is no Doctrine entity fails the delete, and the action sends the failure notification.
 
+`authorizeIndividualRecords()` leaves each record the user may not delete out of the delete and counts it in the failure notification, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
+
 [Action features](actions.md) explains the names every action has, such as its label, its look and its notifications.
 
 ## Reporting a failed delete

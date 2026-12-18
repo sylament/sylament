@@ -124,6 +124,7 @@ The example explains what Publish does when the user rests the pointer on it.
 `hidden()` hides the action while its condition holds, and `visible()` shows it only while its condition holds.
 A true `hidden()` wins over `visible()`.
 A hidden action also counts as disabled, so the host refuses to mount or call it.
+An action the user is not authorized to use is hidden too, as [Authorizing an action](#authorizing-an-action) explains.
 A table leaves a hidden action out of the row whose record hides it.
 The example shows Publish on draft posts only, which are two posts of the first page.
 
@@ -141,6 +142,96 @@ A disabled action with a `url()` renders its link without the URL, so neither a 
 The example draws a disabled Publish button.
 
 <Example name="actions/actions/disabled" />
+
+### Authorizing an action
+
+`authorize()` asks the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) whether the signed-in user may use the action, through `isGranted()`.
+Pass an ability as a string, as an enum or as a list of them: a backed enum asks its value, any other enum its case name, and a list needs every ability granted.
+The voters decide on the action's record, or on its record class as a string when it has none, so a voter's `supports()` tests the subject with `is_a($subject, Post::class, true)`.
+A voter that narrows `supportsType()` to `Post` abstains on the class name, and an abstaining voter denies by Symfony's default strategy.
+A denied action is hidden, as `hidden()` hides it, and the host refuses it on every live request, including a mounted action a user replays after you revoke their access.
+The example grants Publish to users with `ROLE_EDITOR` and denies it to everyone else, so the voter of the example decides which rows show the action.
+
+<Example name="actions/actions/authorize" no-preview />
+
+`authorize()` also takes `true` or `false`, a closure that answers a bool, `null` (a denial) or an `AccessDecision`, and an `AccessDecision` itself.
+Any other answer, such as the int a voter returns, throws a `LogicException` when the action first evaluates it.
+A string, an enum or an object ability needs `symfony/security-bundle`, and the action throws a `LogicException` that names it without the bundle.
+The example shows Publish on the draft posts only, which are two posts of the first page.
+
+<Example name="actions/actions/authorize-closure" record="Post" />
+
+<UtilityInjection set="action" />
+
+The preview binds the table to the posts, and its kernel has no SecurityBundle, so it can answer only through a closure.
+
+> [!WARNING]
+> An action with no `authorize()`, `hidden()` or `visible()` call runs for every user who reaches its page.
+> A Live Component can answer for its actions in one place, as [Rendering actions in a Live Component](../live-components/actions.md#authorizing-the-components-actions) explains.
+
+| Method | What it does |
+| --- | --- |
+| `authorizeAny()` | Takes an ability or a list of them and grants when any one of them is granted, where `authorize()` with a list needs all |
+| `authorize()` with a second argument | Replaces the subject the voters decide on, the record or its class, with the object, class name or array you pass; an array reaches a voter as one array |
+| `authorize()` with an object | Hands an object that is no closure or decision, such as an `Expression`, to the voters as the attribute, once `symfony/expression-language` is installed |
+
+### Showing the authorization message
+
+`authorizationMessage()` sets the text a user reads when the action is denied.
+A voter's denial carries no message for a user, because its reasons are text for developers, so a denied action with no message is hidden.
+`authorizationTooltip()` keeps the denied action on the page, draws it disabled, and shows the message as its tooltip in place of the action's own.
+The example draws a denied Publish button that explains itself.
+
+<Example name="actions/actions/authorization-tooltip" />
+
+`authorizationNotification()` keeps the denied action enabled, and a click sends a persistent notification with the message as its title in place of running the action.
+The notification needs the notifications package (`sylament/notifications`), as [Sending a success notification](#sending-a-success-notification) explains.
+`unauthorizedNotificationTitle()` replaces the title.
+The example sends "You cannot publish this post" on a click.
+
+<Example name="actions/actions/authorization-notification" />
+
+A closure can return a `DenyResponse`, which carries a message of its own, so the closure alone explains the denial.
+`DenyResponse::make()` takes a key and the message, and the action's `authorizationMessage()` replaces it.
+The key groups the denials of a bulk action's records, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
+The example shows a message that asks for an editor.
+
+<Example name="actions/actions/authorization-deny-response" />
+
+| Method | What it does |
+| --- | --- |
+| `unauthorizedNotification()` | Takes a closure that receives the notification as `$notification` and the denial as `$response`, and returns the notification to send; `null` sends none |
+
+### Rate limiting an action
+
+`rateLimit()` takes the number of calls the action accepts in a minute.
+Past it, the action does not run: it sends a danger notification that names the wait, the call changes nothing, and a modal stays open for a later try.
+The limit counts after the action's availability check and before its schema or its body runs.
+`null` and `0` mean no limit.
+The example accepts five publishes a minute.
+
+<Example name="actions/actions/rate-limit" no-preview />
+
+An action is limited per record only in a table's record action or column action, and by its name in every other place.
+It is limited per signed-in user, and per client address when nobody is signed in.
+Behind a proxy, your `framework.trusted_proxies` setting decides which address that is.
+Arguments and context a browser adds to a request never open a new count.
+
+`rateLimit()` needs `symfony/rate-limiter`:
+
+```console
+composer require symfony/rate-limiter symfony/lock
+```
+
+Without the package, or with `framework.rate_limiter: false`, the first call of an action with a limit throws a `LogicException` that names both.
+The count lives in the `cache.rate_limiter` pool, and `symfony/lock` makes the count exact: without it, calls that arrive together can pass the limit.
+
+| Method | What it does |
+| --- | --- |
+| `rateLimitedNotificationTitle()` | Replaces the title "Too many attempts" of the notification; its closure receives `$exception`, `$minutes` and `$seconds` |
+| `rateLimitedNotification()` | Takes a closure that receives `$notification`, `$exception`, `$minutes` and `$seconds` and returns the notification to send; `null` sends none |
+
+The seconds can read 61 and the minutes 2, because Symfony rounds the wait up.
 
 ### Sending a success notification
 

@@ -414,8 +414,9 @@ The example allows a change to the status of the draft posts only.
 
 The preview binds the table to the posts, and its kernel has no SecurityBundle, so it answers through a closure.
 
-A column whose `hidden()` or `visible()` closure reads `$record` still draws every record's cell.
-The table silently refuses a write to a cell the closure hides.
+`hidden()` and `visible()` decide for the whole table whether a column shows, so their closure receives `$record` as `null` when the table draws.
+A closure that reads `$record` therefore cannot hide one record's cell.
+The table still silently refuses a write or a click to a cell that the closure hides for its record.
 To gate a cell for one record, use `authorize()`, which draws it disabled.
 
 ## Running code when a cell is updated

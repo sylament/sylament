@@ -85,7 +85,9 @@ That is why the `finally` restores the control's `disabled` **unconditionally** 
 
 Both live actions refuse a column whose `isHidden()` answers true, and they refuse the **whole** call rather than only the write: a silent early `return`, no error-bag entry and no exception.
 Vendor's `callTableColumnAction()` returns `null` there the same way, and its `updateTableColumnState()` answers the `unavailable` error its cell paints, which the port's cell [does not paint](#the-cell-paints-no-failure-text-and-no-error-the-write-answers).
-A column the user cannot see was never offered by a rendered page, so a name posted for one is a forged argument like any other, and the shape a forged argument earns here is the shape every other refusal in these two actions already has.
+A column hidden outright was never offered by a rendered page, so a name posted for one is a forged argument like any other, and the shape a forged argument earns here is the shape every other refusal in these two actions already has.
+A column hidden for some records is offered: it still draws those records' cells, as Filament's does, because the table decides [with no record bound](column.md#a-table-wide-read-asks-a-copy-of-the-column-with-no-record-bound) which columns it draws.
+So its refusal meets a real user's edit or click, and meets it silently, since the cell paints no `unavailable` error.
 
 The gate reads the **column's own** hidden state — the `hidden()` / `visible()` closures [`CanBeHidden`](column.md) evaluates against this host — never a client-supplied column set and never the column manager's applied state.
 A column toggled off through the manager is `isToggledHidden()`, which is a different question and deliberately not asked: the user chose to stop looking at it, which is not the same as being forbidden it.

@@ -38,7 +38,7 @@ The port hashes, with `sha256`, a keyed encoding of what the server resolved and
 A record the host resolves under another spelling of its key therefore counts in that record's bucket, and an action over records no context key names (a composite identifier, or one field not named `id`, on a host without a table) shares one bucket across them.
 A row action's limit is per record, as Filament's is: a client may pick among the rows its host lists, which is that limit's meaning, not a way around it.
 Behind a proxy, the application's `framework.trusted_proxies` decides which address `getClientIp()` answers; with no current request the key has no address.
-Pinned by `CanBeRateLimitedTest.php`: two records, two users on one address, two guests on two addresses, and a forged argument, a forged context entry and a respelled record key, each through live requests.
+Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor and two records of a host without a table, one user on two addresses and two users on one, two guests on two addresses, and a forged argument, a forged context entry and a respelled record key.
 
 ### The storage and the lock are the application's builder configuration
 

@@ -3,12 +3,17 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Testing\Testable;
+use Sylament\Actions\Testing\TestAction;
 use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Actions\Authorization\BuilderlessRateLimitedHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\RateLimitedHost;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Invoice;
+use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Tables\RateLimitedLineTable;
 
 beforeEach(function (): void {
     $this->hooks = fn(): array => $this::getContainer()->get(HookLog::class)->hooks;
@@ -50,7 +55,26 @@ it("keeps a refused action's modal open", function (): void {
         ->and(($this->mountedNames)($tester))->toBe(['exportReport']);
 });
 
-it('limits a record action per record', function (): void {
+it('limits a row action per record', function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+
+    foreach (['first' => $first, 'second' => $second] as $note => $line) {
+        $tester->mountAction(TestAction::make('export')->table($line))->assertNotNotified();
+
+        expect(($this->hooks)())->toBe(["export: {$note}"]);
+    }
+
+    $tester->mountAction(TestAction::make('export')->table($first))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
+]);
+
+it('limits a record action of a host without a table per record', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
 
     $tester = $this->createLiveComponent(RateLimitedHost::class);
@@ -66,12 +90,15 @@ it('limits a record action per record', function (): void {
     expect(($this->hooks)())->toBe([]);
 });
 
-it('keys a signed-in user apart from another user on one address', function (): void {
-    $this->createLiveComponent(RateLimitedHost::class)
-        ->actingAs(new User('ada@example.com'))
-        ->call('mountAction', ['name' => 'exportRetitled'])
-        ->call('mountAction', ['name' => 'exportRetitled'])
-        ->assertNotified('Limited to 1 a minute');
+it('keys a signed-in user by the user alone, apart from another user on one address', function (): void {
+    $ada = new User('ada@example.com');
+
+    $this->createLiveComponent(RateLimitedHost::class)->actingAs($ada)->call('mountAction', ['name' => 'exportRetitled']);
+
+    $client = $this::getContainer()->get('test.client');
+    $client->setServerParameter('REMOTE_ADDR', '192.0.2.10');
+
+    $this->createLiveComponent(RateLimitedHost::class, client: $client)->actingAs($ada)->call('mountAction', ['name' => 'exportRetitled'])->assertNotified('Limited to 1 a minute');
 
     $this->createLiveComponent(RateLimitedHost::class)->actingAs(new User('bob@example.com'))->call('mountAction', ['name' => 'exportRetitled'])->assertNotNotified();
 

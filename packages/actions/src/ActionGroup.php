@@ -340,7 +340,7 @@ class ActionGroup extends ViewComponent
             return true;
         }
 
-        return array_all($this->getActions(), static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
+        return array_all($this->actions, static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
     }
 
     protected function resolveIsHiddenInGroup(): bool
@@ -353,7 +353,7 @@ class ActionGroup extends ViewComponent
             return true;
         }
 
-        return array_all($this->getActions(), static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
+        return array_all($this->actions, static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
     }
 
     public function liveComponent(?InteractsWithActions $liveComponent = null): static

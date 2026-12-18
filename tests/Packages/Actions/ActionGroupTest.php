@@ -375,13 +375,14 @@ describe('members', function (): void {
             Action::make('edit'),
             ActionGroup::make([Action::make('view')])->label('More'),
             Action::make('drop')->hidden(),
-            ActionGroup::make([Action::make('copy'), Action::make('purge')->hidden(), Action::make('share')->link()])->dropdown(false),
+            ActionGroup::make([Action::make('copy'), Action::make('purge')->hidden(), Action::make('share')->link(), Action::make('move')])->dropdown(false),
             Action::make('archive'),
         ]));
 
-        expect($render->filter('.sy-dropdown-list')->each(static fn(Crawler $section): string => $section->text()))->toBe(['Edit More View', 'View', 'Copy Share', 'Archive'])
+        expect($render->filter('.sy-dropdown-list')->each(static fn(Crawler $section): string => $section->text()))->toBe(['Edit More View', 'View', 'Copy Share Move', 'Archive'])
             ->and($render)->toContainElement(SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER, 'Copy')
-            ->toContainElement(SupportSelectors::LINK . Selectors::TRIGGER, 'Share');
+            ->toContainElement(SupportSelectors::LINK . Selectors::TRIGGER, 'Share')
+            ->toContainElement(SupportSelectors::DROPDOWN_ITEM . Selectors::TRIGGER, 'Move');
     });
 });
 

@@ -64,7 +64,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`make()` / `getDefaultName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | — |
-| [`call()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](bulk-action.md#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) · [detail](#canbehidden-omits-group-and-table-cache-integration) |
+| [`call()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](bulk-action.md#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) · [detail](#canbehidden-omits-the-tables-visibility-cache) |
 | [`cancel()` / `halt()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [cancel.md](../support/cancel.md) · [halt.md](../support/halt.md) |
 | `hold()` (deprecated) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](#the-deprecated-hold-and-withattributes-aliases-are-not-ported) |
 | [`success()` / `failure()` / `getStatus()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [bulk-action.md](bulk-action.md) |
@@ -96,7 +96,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`HasTooltip`](../../../packages/support/src/Components/Concerns/HasTooltip.php) (support, through the actions tier's) | [`Concerns/HasTooltip.php`](../../../vendor/filament/support/src/Concerns/HasTooltip.php) | done | — | [view-component.md](../support/view-component.md) · [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) | [`Concerns/BelongsToLivewire.php`](../../../vendor/filament/actions/src/Concerns/BelongsToLivewire.php) | done | — | [diverges](#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter) |
 | [`CanBeDisabled`](../../../packages/actions/src/Concerns/CanBeDisabled.php) | [`Concerns/CanBeDisabled.php`](../../../vendor/filament/actions/src/Concerns/CanBeDisabled.php) | done | — | [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
-| [`CanBeHidden`](../../../packages/actions/src/Concerns/CanBeHidden.php) | [`Concerns/CanBeHidden.php`](../../../vendor/filament/actions/src/Concerns/CanBeHidden.php) | in progress | — | [detail](#canbehidden-omits-group-and-table-cache-integration) · [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
+| [`CanBeHidden`](../../../packages/actions/src/Concerns/CanBeHidden.php) | [`Concerns/CanBeHidden.php`](../../../vendor/filament/actions/src/Concerns/CanBeHidden.php) | in progress | — | [detail](#canbehidden-omits-the-tables-visibility-cache) · [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`CanBeMounted`](../../../packages/actions/src/Concerns/CanBeMounted.php) (`mount()` / `mountUsing()` / `getMountUsing()` / `fillForm()`) | [`Concerns/CanBeMounted.php`](../../../vendor/filament/actions/src/Concerns/CanBeMounted.php) | done | — | [diverges](#fillform-forwards-the-mounted-schema-and-mount-clears-no-visibility-cache) |
 | [`CanBeMarkedAsRead`](../../../packages/actions/src/Concerns/CanBeMarkedAsRead.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`markAsRead()` and its five siblings) | in progress | — | [detail](#canbemarkedasread-carries-the-flags-nothing-reads-them-yet) |
 | [`CanBeOutlined`](../../../packages/actions/src/Concerns/CanBeOutlined.php) | [`Concerns/CanBeOutlined.php`](../../../vendor/filament/actions/src/Concerns/CanBeOutlined.php) | done | — | [button.md](../support/button.md#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
@@ -153,19 +153,16 @@ The port has `getParentAction()` but neither the setter nor the host stamp.
 
 Pinned by a case per injection name and type, `liveComponent` included, a real table host answering the two selected-record names, a form's action answering the mounted stack and the schema's operation, and an action outside a schema answering no operation.
 
-### CanBeHidden omits group and table-cache integration
+### CanBeHidden omits the table's visibility cache
 
-**In:** `hidden()`, `visible()`, `isHidden()` and `isVisible()`, resolved as Filament's base resolution is: an evaluated `$isHidden` that is true wins, then `! evaluate($isVisible)`, then the [authorization fallback](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) `! isAuthorizedOrNotHiddenWhenUnauthorized()`.
-Pinned through the render: a hidden or not visible action is left out of it.
+**In:** `hidden()`, `visible()`, `isHidden()`, `isHiddenInGroup()` and `isVisible()`, resolved as Filament's are: `isHidden()` is true when the action's group answers `baseIsHidden()`, the trait's `isHidden()` under Filament's alias on [`ActionGroup`](action-group.md#the-visibility-answers-are-not-cached-and-a-groups-child-walk-is-an-override), and asks `isHiddenInGroup()` otherwise, where an evaluated `$isHidden` that is true wins, then `! evaluate($isVisible)`, then the [authorization fallback](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) `! isAuthorizedOrNotHiddenWhenUnauthorized()`.
+Pinned through the render: a hidden or not visible action is left out of it; and through live requests: a row action of a group its user may not see is refused ([has-actions.md](has-actions.md#a-hidden-group-field-or-column-refuses-its-action)).
 
-**Missing vs Filament:** Filament's `isHidden()` short-circuits true when the action's group reports `baseIsHidden()`, then defers to `isHiddenInGroup()`, and both cache their answer per record when the action has a table (`prepareVisibilityCache()`, `clearVisibilityCache()`, keyed by `getCurrentVisibilityRecordKey()`), as `isAuthorized()` and `isAuthorizedOrNotHiddenWhenUnauthorized()` do.
-Under the cache, `resolveIsHiddenInGroup()` hides an `ActionGroup` whose children all report `isHiddenInGroup()`.
-The port's `isHidden()` is `resolveIsHiddenInGroup()` without the `ActionGroup` branch; the child walk lives on [`ActionGroup::isHidden()`](../../../packages/actions/src/ActionGroup.php) as an override ([see there](action-group.md#no-ishiddeningroup-or-visibility-caching)).
-So an action with no `hidden()` or `visible()` call is visible even where Filament would hide it because its group is hidden, and every call asks the voters afresh.
+**Missing vs Filament:** both answers are cached per record when the action has a table (`prepareVisibilityCache()`, `clearVisibilityCache()`, keyed by `getCurrentVisibilityRecordKey()`), as `isAuthorized()` and `isAuthorizedOrNotHiddenWhenUnauthorized()` are.
+The port caches nothing, so every call asks the voters afresh.
 With nothing cached, `call()`'s `finally` carries no `clearVisibilityCache()` call, which is the second branch of Filament's.
 
-**Next step:** the group short-circuit needs the port's `ActionGroup` to expose its own base flag, which Filament's group does by aliasing the trait's `isHidden` as `baseIsHidden` in [`ActionGroup`](../../../vendor/filament/actions/src/ActionGroup.php)'s `use` block.
-The record-keyed cache can key on `getRecord()` and `hasTable()` as they stand.
+**Next step:** the record-keyed cache can key on `getRecord()` and `hasTable()` as they stand.
 
 ### CanBeMarkedAsRead carries the flags; nothing reads them yet
 

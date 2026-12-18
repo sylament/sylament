@@ -17,10 +17,14 @@ use Sylament\Support\Enums\Size;
 use Sylament\Tests\Fixtures\Actions\InjectedNamesForm;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Icons\Icon;
 use Sylament\Tests\Fixtures\Support\Icons\SizedIcon;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\AdminGroupLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\InjectedGroupTable;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Translation\Loader\ArrayLoader;
@@ -88,6 +92,38 @@ describe('visibility', function (): void {
         $hidden = true;
 
         expect($this->renderViewComponent($group)->filter(SupportSelectors::DROPDOWN_ITEM)->each(static fn(Crawler $item): string => $item->text()))->toBe(['Edit']);
+    });
+
+    it('refuses a row action whose group its user may not see, on a forged mount and on a call replayed by that user, running nothing', function (): void {
+        $this->seed($jar = new LarderJar('Plum'));
+        $relabel = ['name' => 'relabel', 'context' => ['table' => true, 'recordKey' => (string) $jar->id]];
+        $admin = new User('ada@example.com', ['ROLE_ADMIN']);
+        $user = new User('bob@example.com');
+
+        $this->createLiveComponent(AdminGroupLarderJarTable::class)
+            ->actingAs($user)
+            ->call('mountAction', $relabel)
+            ->assertActionNotMounted()
+            ->call('callMountedAction');
+
+        $forged = $this::getContainer()->get(HookLog::class)->hooks;
+
+        $this->createLiveComponent(AdminGroupLarderJarTable::class)
+            ->actingAs($admin)
+            ->call('mountAction', $relabel)
+            ->actingAs($user)
+            ->call('callMountedAction')
+            ->assertActionNotMounted();
+
+        $replayed = $this::getContainer()->get(HookLog::class)->hooks;
+
+        $this->createLiveComponent(AdminGroupLarderJarTable::class)
+            ->actingAs($admin)
+            ->call('mountAction', $relabel)
+            ->call('callMountedAction');
+
+        expect(['forged' => $forged, 'replayed' => $replayed, 'admin' => $this::getContainer()->get(HookLog::class)->hooks])
+            ->toBe(['forged' => [], 'replayed' => [], 'admin' => ['relabel Plum']]);
     });
 });
 

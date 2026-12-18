@@ -28,6 +28,20 @@ trait CanBeHidden
 
     public function isHidden(): bool
     {
+        if ($this->getGroup()?->baseIsHidden()) {
+            return true;
+        }
+
+        return $this->isHiddenInGroup();
+    }
+
+    public function isHiddenInGroup(): bool
+    {
+        return $this->resolveIsHiddenInGroup();
+    }
+
+    protected function resolveIsHiddenInGroup(): bool
+    {
         if ($this->evaluate($this->isHidden)) {
             return true;
         }

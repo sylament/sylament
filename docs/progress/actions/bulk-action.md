@@ -73,7 +73,7 @@ When the table checks selectability, handing the query out hydrates the selected
 
 ### The post-call deselect reaches its host through the nullable accessor
 
-`call()`'s `finally` is Filament's, minus the second branch, because the port's [`CanBeHidden`](action.md#canbehidden-omits-group-and-table-cache-integration) has no visibility cache to clear, and plus a narrowing:
+`call()`'s `finally` is Filament's, minus the second branch, because the port's [`CanBeHidden`](action.md#canbehidden-omits-the-tables-visibility-cache) has no visibility cache to clear, and plus a narrowing:
 
 ```php
 if ($this->shouldDeselectRecordsAfterCompletion() && ($host = $this->getLiveComponentOrNull()) instanceof InteractsWithTable) {

@@ -48,7 +48,9 @@ class ActionGroup extends ViewComponent
     use BelongsToSchemaComponent;
     use BelongsToTable;
     use CanAccessProperties;
-    use CanBeHidden;
+    use CanBeHidden {
+        isHidden as baseIsHidden;
+    }
     use CanBeOutlined;
     use HasColor;
     use HasDropdown;
@@ -329,6 +331,20 @@ class ActionGroup extends ViewComponent
 
     public function isHidden(): bool
     {
+        return $this->resolveIsHidden();
+    }
+
+    protected function resolveIsHidden(): bool
+    {
+        if ($this->baseIsHidden()) {
+            return true;
+        }
+
+        return array_all($this->getActions(), static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
+    }
+
+    protected function resolveIsHiddenInGroup(): bool
+    {
         if ($this->evaluate($this->isHidden)) {
             return true;
         }
@@ -337,7 +353,7 @@ class ActionGroup extends ViewComponent
             return true;
         }
 
-        return array_all($this->actions, fn(Action|ActionGroup $action): bool => !$action->isVisible());
+        return array_all($this->getActions(), static fn(Action|ActionGroup $action): bool => $action->isHiddenInGroup());
     }
 
     public function liveComponent(?InteractsWithActions $liveComponent = null): static

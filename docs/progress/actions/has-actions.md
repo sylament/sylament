@@ -24,7 +24,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | [`getMountedAction(?int $actionNestingIndex = null)`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getMountedAction()` | done | — | [diverges](#getmountedaction-never-guards-its-own-read-with-a-catch) |
 | [`getMountedActions()`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getMountedActions()` | done | — | [diverges](#the-mountedactions-liveprop-dehydrates-through-a-bridge-method) |
 | Resolved-frame cache ([`$cachedMountedActions`](../../../packages/actions/src/Concerns/HasActions.php), `cacheMountedActions()`) | `Concerns/InteractsWithActions.php` `$cachedMountedActions` / `truncateCachedMountedActions()` | done | — | [semantics](#an-unauthorized-action-is-refused-on-every-live-request) |
-| [`isMountedActionAvailable()`](../../../packages/actions/src/Concerns/HasActions.php) / `unmountUnavailableActions()` | `Concerns/InteractsWithActions.php` `isMountedActionAvailable()` / `unmountUnavailableActions()` | in progress | — | [detail](#the-availability-check-omits-a-hidden-group) · [semantics](#an-unauthorized-action-is-refused-on-every-live-request) |
+| [`isMountedActionAvailable()`](../../../packages/actions/src/Concerns/HasActions.php) / `unmountUnavailableActions()` | `Concerns/InteractsWithActions.php` `isMountedActionAvailable()` / `unmountUnavailableActions()` | done | — | [semantics](#a-hidden-group-field-or-column-refuses-its-action) · [semantics](#an-unauthorized-action-is-refused-on-every-live-request) |
 | `isActionMounted()` | `Concerns/InteractsWithActions.php` `isActionMounted()` | todo | — | — |
 | The stale-stack self-heal ([`afterMountedActionsHydrated()`](../../../packages/actions/src/Concerns/HasActions.php)) | `Concerns/InteractsWithActions.php` `bootedInteractsWithActions()` | done | — | [diverges](#the-stale-stack-self-heal-is-a-posthydrate-hook-not-a-boot-hook) · [semantics](#an-unauthorized-action-is-refused-on-every-live-request) |
 | Per-frame schema re-cache at hydrate | `Concerns/InteractsWithActions.php` `resolveActions()` | done | — | [diverges](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities) · [semantics](#a-mounted-modals-validation-errors-survive-an-unrelated-live-update) |
@@ -111,13 +111,6 @@ The port flushes only in [`callMountedAction()`](../../../packages/actions/src/C
 So a modal-less action whose `mountUsing()` changes a selected record's selectability runs `action()` over the selection `mountUsing()` resolved, in the same request.
 **Next step:** flush before the mount and before the call for an action that accesses selected records, once `flushCachedTableRecords()` also clears both selection memos, which the tables trail owns.
 
-### The availability check omits a hidden group
-
-Filament's `isMountedActionAvailable()` also refuses an action whose containing schema component or container is hidden, or whose table column is hidden, and its `Action::isHidden()`, which `isDisabled()` asks, hides an action whose group's own `hidden()` answers true (`getGroup()?->baseIsHidden()`).
-The port refuses the first two at every resolution, which the check follows: an action on a hidden field, because [`Schema::getAction()`](../schemas/schema.md#getaction-searches-visible-components-depth-first-by-nested-key) walks visible components only and a schema has no `hidden()` of its own, and a hidden column's action, which `resolveTableAction()` refuses with the record bound to the column first, as Filament's `resolveActions()` does (pinned by a column only an admin sees, mounted as a user, and by a column hidden for one record, mounted with that record's key).
-A row action of a hidden `ActionGroup` still mounts and runs, probed through a live mount ([action.md](action.md#canbehidden-omits-group-and-table-cache-integration)).
-**Next step:** refuse a hidden group's action once `ActionGroup` has a `baseIsHidden()`.
-
 ## Semantics
 
 ### The `getDefaultAction*` host override hooks default to `null` on the trait
@@ -131,10 +124,16 @@ The record label and title hooks may answer a message ([interacts-with-actions.m
 
 [`CanBeAuthorized::getAuthorizationResponse()`](can-be-authorized.md#an-action-with-no-authorize-call-takes-its-hosts-default-answer) reads `getDefaultActionAuthorizationResponse()`; [per-record authorization](can-be-authorized.md#a-record-is-asked-by-its-ability-its-closure-or-its-hosts-resolver) reads `getDefaultActionIndividualRecordAuthorizationResponseResolver()`.
 
+### A hidden group, field or column refuses its action
+
+Filament's `isMountedActionAvailable()` also refuses an action whose containing schema component or container is hidden, or whose table column is hidden, and its `isDisabled()` term covers an action whose group is hidden, because `Action::isHidden()` asks the group's `baseIsHidden()` first ([action.md](action.md#canbehidden-omits-the-tables-visibility-cache)).
+The port's check carries that term, so a row action of a group its user may not see is refused at its mount and on a call that user replays (pinned through a group only an admin sees).
+It refuses the other two at every resolution, which the check follows: an action on a hidden field, because [`Schema::getAction()`](../schemas/schema.md#getaction-searches-visible-components-depth-first-by-nested-key) walks visible components only and a schema has no `hidden()` of its own, and a hidden column's action, which `resolveTableAction()` refuses with the record bound to the column first, as Filament's `resolveActions()` does (pinned by a column only an admin sees, mounted as a user, and by a column hidden for one record, mounted with that record's key).
+
 ### An unauthorized action is refused on every live request
 
 Every live request asks the voters again about the whole mounted stack, so a stack replayed by another user, or after a revoked access, is refused whatever the page shows.
-[`afterMountedActionsHydrated()`](../../../packages/actions/src/Concerns/HasActions.php) refuses a stack that no longer resolves or holds an action `isMountedActionAvailable()` refuses: disabled, unauthorized, or a link whose click handler is off, three of Filament's terms ([detail](#the-availability-check-omits-a-hidden-group)); an action with `authorizationNotification()` stays enabled while unauthorized, so only `isAuthorized()` refuses it.
+[`afterMountedActionsHydrated()`](../../../packages/actions/src/Concerns/HasActions.php) refuses a stack that no longer resolves or holds an action `isMountedActionAvailable()` refuses: disabled, unauthorized, or a link whose click handler is off, three of Filament's terms ([semantics](#a-hidden-group-field-or-column-refuses-its-action)); an action with `authorizationNotification()` stays enabled while unauthorized, so only `isAuthorized()` refuses it.
 `resolveActions()` refuses a frame under a disabled or unauthorized parent at every resolution.
 `mountAction()` sends a denied action's [unauthorized notification](can-notify.md#the-unauthorized-notification-is-titled-by-the-denials-message), if it has one, and cancels; any other unauthorized action is hidden, hence disabled.
 `callMountedAction()` merges the call's arguments and binds the record before it asks every mounted action again, so a closure is judged on what the body would run on; a refused top action stays mounted, as a disabled one did, and a refused parent unmounts the stack.

@@ -9,6 +9,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tables\Columns\TextInputColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
@@ -18,9 +19,10 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * A table of larder jars whose position column, and the `restack` action a click on it mounts, is hidden for the
- * jar labelled "Plum" alone, and shown with no record bound, as the table's header asks it; the action records the
- * jar it restacked in the `HookLog`.
+ * A table of larder jars whose three columns are hidden for the jar labelled "Plum" alone, and shown with no record
+ * bound, as the table's header asks them: the editable label, the opener whose click runs a closure, and the position,
+ * whose click mounts the `restack` action. The label's write, the opener's closure and the action each record the jar
+ * they were handed in the `HookLog`.
  */
 #[AsLiveComponent(name: 'Tables:RecordHiddenColumnLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class RecordHiddenColumnLarderJarTable implements InteractsWithActions, InteractsWithTable
@@ -39,7 +41,17 @@ class RecordHiddenColumnLarderJarTable implements InteractsWithActions, Interact
         return $table
             ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
             ->columns([
-                TextColumn::make('label'),
+                TextInputColumn::make('label')
+                    ->hidden(static fn(?LarderJar $record): bool => $record?->label === 'Plum')
+                    ->updateStateUsing(function (LarderJar $record): void {
+                        $this->hookLog->record("relabel {$record->label}");
+                    }),
+                TextColumn::make('opener')
+                    ->state('Open')
+                    ->hidden(static fn(?LarderJar $record): bool => $record?->label === 'Plum')
+                    ->action(function (LarderJar $record): void {
+                        $this->hookLog->record("open {$record->label}");
+                    }),
                 TextColumn::make('position')
                     ->hidden(static fn(?LarderJar $record): bool => $record?->label === 'Plum')
                     ->action(Action::make('restack')->action(function (LarderJar $record): void {

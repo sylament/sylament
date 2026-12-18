@@ -6,8 +6,10 @@ use Sylament\Tables\Exceptions\RecordWriteException;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\EditableLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\RecordsLaneCellsTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\WriteLog;
@@ -160,6 +162,23 @@ describe('updateTableColumnState', function (): void {
     })->with([
         'the write' => ['updateTableColumnState', ['column' => 'secret', 'record' => 'north', 'input' => 'Spare'], ['column' => 'aside', 'record' => 'north', 'input' => 'Spare'], 'aside', "write aside of north: 'Spare'"],
         'the column action' => ['callTableColumnAction', ['name' => 'hiddenOpener', 'recordKey' => 'north'], ['name' => 'shyOpener', 'recordKey' => 'north'], 'shy-opener', 'open shy north'],
+    ]);
+
+    it("judges the row it was handed, so a hidden() closure refuses one row's write or click and lets its neighbor's land, on either action", function (string $action, Closure $arguments, string $answer): void {
+        $this->seed($plum = new LarderJar('Plum'), $pear = new LarderJar('Pear'));
+
+        $tester = $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->call($action, $arguments($plum));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+
+        $tester->call($action, $arguments($pear));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([$answer]);
+    })->with([
+        'the write' => ['updateTableColumnState', static fn(LarderJar $jar): array => ['column' => 'label', 'record' => (string) $jar->id, 'input' => 'Forged'], 'relabel Pear'],
+        'the column action' => ['callTableColumnAction', static fn(LarderJar $jar): array => ['name' => 'opener', 'recordKey' => (string) $jar->id], 'open Pear'],
     ]);
 });
 

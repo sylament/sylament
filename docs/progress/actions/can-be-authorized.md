@@ -1,0 +1,113 @@
+---
+description: The action trait that answers Filament's authorization API through the application's Symfony voters, and the actions-tier tooltip that shows a denial's message.
+ports:
+  - vendor/filament/actions/src/Concerns/CanBeAuthorized.php
+  - vendor/filament/actions/src/Concerns/HasTooltip.php
+owns:
+  - packages/actions/src/Concerns/CanBeAuthorized.php
+  - packages/actions/src/Concerns/HasTooltip.php
+---
+# CanBeAuthorized (actions)
+
+[`Sylament\Actions\Concerns\CanBeAuthorized`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) ports Filament's trait onto `Action`: an action asks the application's voters through Symfony's `AuthorizationCheckerInterface::isGranted()`, and every answer is Symfony's `AccessDecision`, support's [`DenyResponse`](../support/deny-response.md) included.
+The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTooltip.php) composes support's and shows a denial's message in place of the action's own tooltip.
+
+## Surface
+
+| Feature | Ports | Status | Blocked by | Detail |
+| --- | --- | --- | --- | --- |
+| [`authorize()` / `authorizeAny()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#every-ability-is-asked-with-a-fresh-decision) · [diverges](#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it) · [diverges](#an-ability-that-is-an-object-goes-to-the-voters-as-the-attribute) |
+| [`isAuthorized()` / `getAuthorizationResponse()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws) · [diverges](#a-voters-denial-carries-no-message-a-user-reads) · [diverges](#a-voters-re-authentication-request-is-dropped) · [detail](action.md#canbehidden-omits-group-and-table-cache-integration) |
+| The host's default answer for an action with no `authorize()` call | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | todo | — | [detail](#an-action-with-no-authorize-call-is-allowed-without-asking-its-host) |
+| [`setAuthorizationChecker()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | — | done | — | [diverges](#an-ability-without-securitybundle-throws) |
+| [`getAuthorizationResponseWithMessage()` / `authorizationMessage()` / `getAuthorizationMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#the-actions-message-replaces-a-denials-its-closure-included) |
+| [`getDenialMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) (`message()`) | done | — | [diverges](../support/deny-response.md#the-action-evaluates-a-message-closure-not-the-denial) |
+| [`authorizationTooltip()` / `authorizationNotification()` / `hasAuthorizationTooltip()` / `hasAuthorizationNotification()` / `isAuthorizedOrNotHiddenWhenUnauthorized()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
+| [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) (actions tier) | [`Concerns/HasTooltip.php`](../../../vendor/filament/actions/src/Concerns/HasTooltip.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
+| [`authorizeIndividualRecords()` / `shouldAuthorizeIndividualRecords()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) / `getIndividualRecordAuthorizationResponse()` | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | in progress | — | [detail](#per-record-authorization-is-stored-and-never-asked) |
+| [`hasAuthorization()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#hasauthorization-has-no-reader) |
+
+## Details
+
+### An action with no `authorize()` call is allowed without asking its host
+
+Filament's `getAuthorizationResponse()` asks its host's `getDefaultActionAuthorizationResponse($this)` when no `authorize()` call stored an answer, and allows when the host answers `null`.
+The port answers a granted decision without asking, because the hook is not on [the contract](interacts-with-actions.md) yet; it lands with the host's enforcement of authorization ([has-actions.md](has-actions.md)).
+A detached action, which has no host, answers allowed either way, so the hook is read through the nullable host accessor.
+
+### Per-record authorization is stored and never asked
+
+`authorizeIndividualRecords()` stores its ability, closure or flag and `shouldAuthorizeIndividualRecords()` answers whether one was given, as Filament's do.
+`getIndividualRecordAuthorizationResponse()` and the filter it feeds, which drops a denied record from the `records` and `selectedRecords` injections, are not ported, so a bulk action still receives every selected record ([bulk-action.md](bulk-action.md)).
+
+## Semantics
+
+### Every ability is asked with a fresh decision
+
+`authorize()` and `authorizeAny()` ask `isGranted($ability, $subject, $decision)` once per ability, each with a `new AccessDecision()`, because `AuthorizationChecker::isGranted()` called inside a voter otherwise fills the decision on top of its stack.
+`authorize()` with several abilities answers the first denied decision, else the last granted one, and `authorizeAny()` the first granted, else the first denied; each is the decision the voters filled, so its votes reach the profiler.
+A `BackedEnum` ability is asked as its value and any other `UnitEnum` as its name, inside a list too.
+Pinned through a live render signed in as a user the fixture voter grants and one it denies: one ability granted on the record and denied, one no voter supports, and any of two abilities against both of them.
+
+### An unauthorized action is hidden unless a tooltip or a notification shows its message
+
+[`CanBeHidden::isHidden()`](../../../packages/actions/src/Concerns/CanBeHidden.php) ends with Filament's `! isAuthorizedOrNotHiddenWhenUnauthorized()`, so a denied action with neither `authorizationTooltip()` nor `authorizationNotification()` is hidden, and so is one with either when neither `authorizationMessage()` nor a `DenyResponse` gives it a message.
+[`ActionGroup`](../../../packages/actions/src/ActionGroup.php) overrides `isHidden()` and composes no `CanBeAuthorized`, so a group is hidden only when each of its actions is ([action-group.md](action-group.md)).
+[`CanBeDisabled::isDisabled()`](../../../packages/actions/src/Concerns/CanBeDisabled.php) adds Filament's three branches past `isHidden()`: an action with a notification stays enabled, so its click mounts it and its host can send the notification; one with a tooltip alone is disabled when denied; any other is enabled, because `isHidden()` has already hidden it when denied.
+So only an explicit `isAuthorized()` check keeps an enabled action with a notification from running.
+[`CanOpenUrl::getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) answers `null` for a denied action with a tooltip or a notification, so it renders a button, never a link the browser follows.
+The actions tier's [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) answers the denial's message, from `getAuthorizationResponseWithMessage()`, in place of the action's own tooltip whenever the action has `authorizationTooltip()`, and support's tooltip otherwise.
+Pinned through a live render signed in as a user the fixture voter denies: a plain denied action left out, a tooltip's disabled trigger titled with its message, a notification's enabled trigger, a bare tooltip's action left out, and two denied links rendered as buttons.
+
+### `hasAuthorization()` has no reader
+
+`hasAuthorization()` answers whether any of the five authorization settings was given, as Filament's does.
+Filament reads it only in the guards of its `toHtml()` fast paths, which the port [does not have](action.md#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths), so nothing in the port reads it.
+
+## Divergences
+
+### The voters' subject is the record, else its class, and explicit arguments replace it
+
+Filament hands Laravel's `Gate` the record, else the model class, prepended to the `$arguments` of `authorize()`.
+A Symfony voter votes on one subject, so the port asks about the action's record, else its record class as a string (`App\Entity\Post`, which a voter's `supports()` tests with `is_a($subject, Post::class, true)`), and `authorize('publish', $arguments)` passes explicit arguments in place of the record, as given.
+An array stays one array subject, so a Filament-style `[$post]` reaches a voter as an array, which a voter expecting a `Post` abstains on, and abstaining denies by Symfony's default strategy.
+A class-string subject reaches Symfony's voter selection as type `string`, so a voter that narrows `supportsType()` to `Post` abstains on `Post::class`.
+Pinned through a live render: the record class asked for an action with no record, and explicit arguments asked in place of a record and alone.
+
+### A closure answers a bool, null or a decision, and anything else throws
+
+Filament casts any answer that is not a `Response` with `(bool)`, so a closure answering an int or an object is allowed.
+The port reads `true`, `false`, `null` (denied, as Filament's cast reads it) and an `AccessDecision` whose `isGranted` is set, a `DenyResponse` included; any other answer, such as an int like `VoterInterface::ACCESS_DENIED`, a `Vote` or an `AccessDecision` no checker filled, throws a `LogicException` naming the action at the first evaluation, never read as allowed.
+`authorize()` given a number, which is never an ability or a decision, throws at the call.
+Pinned through a live render: a closure answering an int, a `Vote` and an undecided `AccessDecision` throws, and one answering `null` leaves its action out.
+
+### An ability that is an object goes to the voters as the attribute
+
+Filament stores an `authorize()` argument that is neither a string nor an array as the answer, so an object passes its `(bool)` cast as allowed.
+The port hands any object that is neither a closure nor a decision to `isGranted()` as the attribute, with the subject above, as `#[IsGranted(new Expression(…))]` does, so an `Expression` reaches SecurityBundle's expression voter and an object no voter supports is denied; a list may mix such objects with strings and enums.
+
+### A voter's denial carries no message a user reads
+
+A Laravel policy may deny with a message; a Symfony voter returns a vote, whose reasons are developer text (`RoleVoter`'s "The user doesn't have ROLE_ADMIN.", an expression's source).
+So a string ability's denial is a plain `AccessDecision`, for which `getDenialMessage()` answers `null`: a tooltip or a notification on such an action needs `authorizationMessage()`, else the action is hidden.
+No shipped code reads `AccessDecision::getMessage()`, which joins the votes' reasons, and PHPStan's `disallowedMethodCalls` refuses a call to it outside `tests/`; no message travels through `Vote::$extraData`.
+Pinned through a live render of denied actions with a tooltip and with a notification, which shows the action's message and neither the voter's reason nor "Access Denied".
+
+### A voter's re-authentication request is dropped
+
+A voter's `requestReAuthentication()` asks the firewall to start a fresh sign-in, which the firewall does only for an `AccessDeniedException`.
+An action's denial throws none, so the request has no effect on an action.
+
+### The action's message replaces a denial's, its closure included
+
+Filament's `getAuthorizationResponseWithMessage()` overwrites a denial's static message with a filled `authorizationMessage()`, and a `DenyResponse`'s message closure, which `message()` asks first, still wins whenever it answers.
+The port never changes a decision: for a denial it returns a new `DenyResponse` carrying the action's message, the denial's key, votes and strategy, so the action's message always wins.
+A denial with neither that message nor a `DenyResponse` message throws Filament's `LogicException` ("An authorization was denied without a message.").
+Pinned through a live render: a `DenyResponse`'s message titles its tooltip, and the action's own message titles it in its place.
+
+### An ability without SecurityBundle throws
+
+Filament's `Gate` always exists.
+The checker reaches an action through `setAuthorizationChecker()`, a nullable `#[Required]` setter that receives `null` in a kernel without SecurityBundle, such as the docs site's.
+There `true`, `false`, a decision and a closure still answer, and a string, an enum or an object ability throws a `LogicException` naming `symfony/security-bundle` at its first evaluation, the first render or live call, never allowing or denying in silence.
+Pinned on the root suite's kernel by an action whose checker was taken away, through a live render, and on the docs kernel by [`KernelTest`](../../../tests/Website/KernelTest.php).

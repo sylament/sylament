@@ -1,0 +1,5 @@
+<div {{ attributes }}>
+    {% for actionName in actionNames %}
+        <div data-slot="{{ actionName }}">{{ sy_render_action(actionName) }}</div>
+    {% endfor %}
+</div>

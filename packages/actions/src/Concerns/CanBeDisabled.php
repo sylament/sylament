@@ -23,7 +23,19 @@ trait CanBeDisabled
             return true;
         }
 
-        return $this->isHidden();
+        if ($this->isHidden()) {
+            return true;
+        }
+
+        if ($this->hasAuthorizationNotification()) {
+            return false;
+        }
+
+        if (! $this->hasAuthorizationTooltip()) {
+            return false;
+        }
+
+        return ! $this->isAuthorized();
     }
 
     public function isEnabled(): bool

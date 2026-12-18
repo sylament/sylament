@@ -17,7 +17,7 @@ owns:
 | [`getFailureNotificationNamedInjections()`'s four counting injections](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | — |
 | `getFailureNotificationNamedInjections()`'s five message injections | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets and `CanBeAuthorized` | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
 | `missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()` and the message list of `getFailureNotificationBody()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
-| `unauthorizedNotification()` / `unauthorizedNotificationTitle()` / `getUnauthorizedNotificationTitle()` / `sendUnauthorizedNotification()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | `CanBeAuthorized` | [detail](#the-unauthorized-and-rate-limited-notifications-wait-on-their-concerns) |
+| `unauthorizedNotification()` / `unauthorizedNotificationTitle()` / `getUnauthorizedNotificationTitle()` / `sendUnauthorizedNotification()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | todo | — | [detail](#the-unauthorized-and-rate-limited-notifications-wait-on-their-concerns) |
 | `rateLimitedNotification()` / `rateLimitedNotificationTitle()` / `getRateLimitedNotificationTitle()` / `sendRateLimitedNotification()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | `CanBeRateLimited` | [detail](#the-unauthorized-and-rate-limited-notifications-wait-on-their-concerns) |
 | `successNotificationMessage()` / `failureNotificationMessage()` (deprecated) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | skipped | — | [diverges](#the-deprecated-notificationmessage-aliases-are-not-ported) |
 
@@ -42,7 +42,7 @@ The keyed buckets, the five injections and the message list land together, with 
 ### The unauthorized and rate-limited notifications wait on their concerns
 
 Filament's host sends `sendUnauthorizedNotification()` when an authorization check refuses a mount, passing Laravel's `Illuminate\Auth\Access\Response`, and `sendRateLimitedNotification()` when a call is throttled, passing `DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException`.
-The actions port has no `CanBeAuthorized` and no `CanBeRateLimited` (both are unported rows in the [package README](README.md)), so neither notification has a caller or an argument to read.
+The actions host refuses no unauthorized mount, and `CanBeRateLimited` is an unported row in the [package README](README.md), so neither notification has a caller, and the rate-limited one no argument to read.
 Each is the same build, evaluate and send body the success and failure arms run, so each lands with its concern.
 
 ## Semantics

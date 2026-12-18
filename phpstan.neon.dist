@@ -70,6 +70,11 @@ parameters:
                 -
                     position: 1
                     name: name
+        -
+            method: 'Symfony\Component\Security\Core\Authorization\AccessDecision::getMessage()'
+            message: 'a voter''s reasons are developer text no user may read; show authorizationMessage() or a DenyResponse''s message'
+            allowIn:
+                - tests/*
 
     disallowedNamespaces:
         -

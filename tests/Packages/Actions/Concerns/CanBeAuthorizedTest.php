@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Tests\Fixtures\Actions\Authorization\AuthorizationHost;
+use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
+use Sylament\Tests\Fixtures\Actions\Selectors;
+use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Twig\Error\RuntimeError;
+
+beforeEach(function (): void {
+    $this->seed(new Article('Draft'));
+
+    $this->admin = new User('ada@example.com', ['ROLE_ADMIN']);
+    $this->user = new User('bob@example.com');
+});
+
+it('grants an ability the voter grants on the record', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publish']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish'])
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publish']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, []);
+});
+
+it('denies an ability no voter supports', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publish', 'archive']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish']);
+});
+
+it('asks the record class when the action has no record', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['draft']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Draft'])
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['draft']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, []);
+});
+
+it('asks the explicit arguments in place of the record', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishListed', 'publishArticles']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish articles']);
+});
+
+it('grants any of several abilities', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishOrArchive', 'publishAndArchive']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish or archive'])
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishOrArchive']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, []);
+});
+
+it('refuses a closure answer that is no decision', function (string $answer): void {
+    expect(fn() => $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['answer'], 'answer' => $answer])->actingAs($this->admin)->refresh())
+        ->toThrow(static function (RuntimeError $error): void {
+            expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
+                ->and($error->getPrevious()?->getMessage())->toContain('The authorization of the action [answer] answered a [')->toContain('which is no decision');
+        });
+})->with(['an int', 'a Vote', 'an undecided AccessDecision']);
+
+it('reads a null closure answer as denied', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['answer', 'publish'], 'answer' => 'null'])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish']);
+});
+
+it('hides an unauthorized action with neither a tooltip nor a notification', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publish', 'publishWithTooltip', 'publishWithNotification']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish with tooltip', 'Publish with notification']);
+});
+
+it('disables an unauthorized action with a tooltip showing its message', function (): void {
+    $refused = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithTooltip']])->actingAs($this->user)->refresh()->render()->crawler();
+    $granted = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithTooltip']])->actingAs($this->admin)->refresh()->render()->crawler();
+
+    expect($refused)->toContainElement('button[disabled][title="' . AuthorizationHost::MESSAGE . '"]' . Selectors::TRIGGER . SupportSelectors::DISABLED, 'Publish with tooltip')
+        ->and($granted)->toContainElement(Selectors::trigger('publishWithTooltip') . ':not([disabled]):not([title])', 'Publish with tooltip');
+});
+
+it('keeps an unauthorized action with a notification enabled', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithNotification']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainElement(Selectors::trigger('publishWithNotification') . ':not([disabled]):not([title])', 'Publish with notification');
+});
+
+it('hides an unauthorized action whose tooltip has no message', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithBareTooltip', 'publishWithTooltip']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish with tooltip'])
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithBareTooltip']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish with bare tooltip']);
+});
+
+it("uses the authorization message over a DenyResponse's", function (): void {
+    $render = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['lock', 'lockWithMessage']])->actingAs($this->admin)->refresh()->render()->crawler();
+
+    expect($render)->toContainElement('[data-slot="lock"] button[disabled][title="Its editor has locked it."]', 'Lock')
+        ->and($render)->toContainElement('[data-slot="lockWithMessage"] button[disabled][title="Ask its editor to unlock it."]', 'Lock with message');
+});
+
+it("never shows a voter's reason", function (): void {
+    $html = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithTooltip', 'publishWithNotification', 'openWithTooltip']])->actingAs($this->user)->refresh()->render()->toString();
+
+    expect($html)->toContain(AuthorizationHost::MESSAGE)
+        ->not->toContain(PublishVoter::REASON)
+        ->not->toContain('Access Denied');
+});
+
+it('drops the URL of an unauthorized action with a tooltip or a notification', function (): void {
+    $refused = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['openWithTooltip', 'openWithNotification']])->actingAs($this->user)->refresh()->render()->crawler();
+
+    expect($refused->filter('a'))->toHaveCount(0)
+        ->and($refused)->toContainElement('button[disabled]' . Selectors::TRIGGER, 'Open with tooltip')
+        ->and($refused)->toContainElement(Selectors::trigger('openWithNotification') . ':not([disabled])', 'Open with notification')
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['openWithTooltip']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainElement('a[href="/articles/publish"]' . Selectors::TRIGGER, 'Open with tooltip');
+});
+
+it('throws for a string ability without a checker', function (): void {
+    expect(fn() => $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishUnchecked']])->actingAs($this->admin)->refresh())
+        ->toThrow(static function (RuntimeError $error): void {
+            expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
+                ->and($error->getPrevious()?->getMessage())->toContain('The action [publishUnchecked] authorizes the ability [publish]')->toContain('symfony/security-bundle');
+        });
+});

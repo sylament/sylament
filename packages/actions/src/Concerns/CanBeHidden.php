@@ -32,7 +32,11 @@ trait CanBeHidden
             return true;
         }
 
-        return ! $this->evaluate($this->isVisible);
+        if (! $this->evaluate($this->isVisible)) {
+            return true;
+        }
+
+        return ! $this->isAuthorizedOrNotHiddenWhenUnauthorized();
     }
 
     public function isVisible(): bool

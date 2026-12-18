@@ -38,7 +38,7 @@ This file covers the contract's method inventory and signatures; the behavior of
 | [`getDefaultActionSuccessRedirectUrl(Action $action)` / `getDefaultActionFailureRedirectUrl(Action $action)`](../../../packages/actions/src/Contracts/InteractsWithActions.php) | [`Contracts/HasActions.php`](../../../vendor/filament/actions/src/Contracts/HasActions.php) | done | — | [semantics](#a-host-answering-the-url-hook-must-discriminate-by-action) |
 | [`getDefaultActionSchemaResolver()`, `getDefaultActionRecord()`, `getDefaultActionRecordTitle()`, `getDefaultActionRecordClass()`, `getDefaultActionRecordLabel()`](../../../packages/actions/src/Contracts/InteractsWithActions.php) | [`Contracts/HasActions.php`](../../../vendor/filament/actions/src/Contracts/HasActions.php) | done | — | [detail](#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred) · [semantics](#a-host-answering-the-url-hook-must-discriminate-by-action) · [diverges](#the-host-record-hooks-may-answer-a-message) |
 | [`getDefaultActionRelationship(Action $action)`](../../../packages/actions/src/Contracts/InteractsWithActions.php) | [`Contracts/HasActions.php`](../../../vendor/filament/actions/src/Contracts/HasActions.php) | done | — | [detail](#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred) · [semantics](#a-host-answering-the-url-hook-must-discriminate-by-action) |
-| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | [`Contracts/HasActions.php`](../../../vendor/filament/actions/src/Contracts/HasActions.php) | blocked | `CanBeAuthorized` | [detail](#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred) |
+| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | [`Contracts/HasActions.php`](../../../vendor/filament/actions/src/Contracts/HasActions.php) | todo | — | [detail](#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred) |
 
 ## Details
 
@@ -60,7 +60,7 @@ Each lands with the `Action`-side reader that consults it: `getDefaultActionUrl(
 `getDefaultActionModel` and `getDefaultActionModelLabel` speak the [record vocabulary](../renames.md#the-model-vocabulary-collapses-onto-record) here as `getDefaultActionRecordClass()` and `getDefaultActionRecordLabel()`; the other record hooks already spoke "record" and carry over unchanged.
 `getDefaultActionRelationship(Action $action): ?Relationship` is read by [`CreateAction::getRelationship()`](create-action.md#the-created-record-joins-the-relationship-in-the-same-flush) and typed by [`Sylament\Schemas\State\Relationship`](../schemas/association-reader.md), which is where Filament's `Relation` return type lands under Doctrine.
 
-The two authorization hooks stay out because nothing on this side reads them: they wait on `CanBeAuthorized`, parked like the rest of authorization.
+The two authorization hooks stay out because nothing on this side reads them: [`CanBeAuthorized`](can-be-authorized.md#an-action-with-no-authorize-call-is-allowed-without-asking-its-host) allows an action with no `authorize()` call without asking its host, and the hooks land with the host's enforcement of authorization.
 **Next step:** each lands with the `Action`-side concern that reads it.
 
 ## Semantics

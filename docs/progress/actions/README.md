@@ -16,8 +16,9 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [belongs-to-schema-component.md](belongs-to-schema-component.md) | done | — | `Concerns/BelongsToSchemaComponent.php` | The trait binding an action or group to the schema component and container it renders inside, with the fallback chain the `$get` / `$set` utilities read. |
 | [belongs-to-table.md](belongs-to-table.md) | done | — | `Concerns/BelongsToTable.php` | The trait binding an action or action group to the table that renders it, and why its Table reference needs no Composer require. |
 | [bulk-action.md](bulk-action.md) | in progress | 1 blocked · 1 todo | `BulkAction.php`, `Concerns/InteractsWithSelectedRecords.php`, `Concerns/CanFetchSelectedRecords.php`, `Concerns/CanDeselectRecordsAfterCompletion.php` | The preset that runs an action over a table's selected records, and the three selected-records concerns it turns on. |
+| [can-be-authorized.md](can-be-authorized.md) | in progress | 1 in progress · 1 todo | `Concerns/CanBeAuthorized.php`, `Concerns/HasTooltip.php` | The action trait that answers Filament's authorization API through the application's Symfony voters, and the actions-tier tooltip that shows a denial's message. |
 | [can-dispatch-event.md](can-dispatch-event.md) | done | — | `Concerns/CanDispatchEvent.php` | The trait that makes an action emit a Live Component event on click, rendered as payload attributes on its trigger. |
-| [can-notify.md](can-notify.md) | in progress | 4 blocked · 1 todo | `Concerns/CanNotify.php` | The trait that builds and sends an action's success and failure notifications through the optional notifications package. |
+| [can-notify.md](can-notify.md) | in progress | 3 blocked · 2 todo | `Concerns/CanNotify.php` | The trait that builds and sends an action's success and failure notifications through the optional notifications package. |
 | [can-open-modal.md](can-open-modal.md) | in progress | 1 in progress · 2 todo | `Concerns/CanOpenModal.php`, `Concerns/CanRequireConfirmation.php`, `resources/views/action-modal.blade.php`, `View/ActionsRenderHook.php` | The trait that configures an action's modal, the confirmation flag that tunes its defaults, and the ActionModal template that renders it. |
 | [can-open-url.md](can-open-url.md) | done | — | `Concerns/CanOpenUrl.php` | The trait that gives an action a URL, opened in the same or a new tab, with the host's default URL as fallback. |
 | [can-submit-form.md](can-submit-form.md) | done | — | `Concerns/CanSubmitForm.php` | The CanSubmitForm concern on Action, which turns an action's trigger into a submit button for a form. |
@@ -30,10 +31,10 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [enums.md](enums.md) | done | — | `Enums/ActionStatus.php` | The actions package's enums, which hold ActionStatus, the outcome an action reports after it runs. |
 | [exceptions.md](exceptions.md) | done | — | `Exceptions/ActionNotResolvableException.php` | The actions package's exceptions, which hold ActionNotResolvableException, the signal that a mounted action cannot be resolved. |
 | [has-action.md](has-action.md) | done | — | `Concerns/HasAction.php`, `Concerns/CanClose.php`, `Action.php` | The trait holding an action's closure or live-action name and its click gate, with CanClose's client-side dismiss. |
-| [has-actions.md](has-actions.md) | in progress | 5 in progress · 2 blocked · 2 todo · unaudited | `Concerns/InteractsWithActions.php` | The host-side trait a UX LiveComponent page composes to mount, resolve, call and unmount a stack of Actions. |
+| [has-actions.md](has-actions.md) | in progress | 5 in progress · 1 blocked · 3 todo · unaudited | `Concerns/InteractsWithActions.php` | The host-side trait a UX LiveComponent page composes to mount, resolve, call and unmount a stack of Actions. |
 | [has-id.md](has-id.md) | blocked | 1 blocked | `Concerns/HasId.php` | The actions package's HasId concern, which gives an action an id that falls back to its name. |
 | [has-schema.md](has-schema.md) | done | — | `Concerns/HasSchema.php`, `Concerns/HasWizard.php` | The action-side schema declaration, `schema()` and `getSchema()`, with its wizard arm and the `HasWizard` concern that configures it. |
-| [interacts-with-actions.md](interacts-with-actions.md) | in progress | 1 blocked · 1 todo | `Contracts/HasActions.php`, `Concerns/InteractsWithActions.php` | The `InteractsWithActions` host contract a live component implements to mount and render actions, ported from Filament's `Contracts\HasActions`. |
+| [interacts-with-actions.md](interacts-with-actions.md) | in progress | 2 todo | `Contracts/HasActions.php`, `Concerns/InteractsWithActions.php` | The `InteractsWithActions` host contract a live component implements to mount and render actions, ported from Filament's `Contracts\HasActions`. |
 | [interacts-with-record.md](interacts-with-record.md) | done | — | `Concerns/InteractsWithRecord.php` | The trait that binds an action to a record and resolves its record, class, label and title chains, plus the record key it emits. |
 | [modals.md](modals.md) | done | — | `resources/views/components/modals.blade.php`, `resources/views/action-modal.blade.php`, `Concerns/InteractsWithActions.php`, `resources/js/components/modals.js`, `resources/js/index.js` | The `<twig:SylamentActions:Modals />` component that renders one ActionModal per mounted frame, and the host's per-frame id and open-state helpers it reads. |
 | [replicate-action.md](replicate-action.md) | done | — | `ReplicateAction.php`, `Concerns/CanCustomizeProcess.php`, `resources/lang/en/replicate.php` | The prebuilt per-record duplicate that copies the bound record through Doctrine metadata, optionally opens a form on the copy, and saves it. |
@@ -58,7 +59,6 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`RestoreBulkAction.php`](../../../vendor/filament/actions/src/RestoreBulkAction.php) | skipped | — | [diverges](delete-action.md#there-is-no-soft-delete-arm-to-hide-behind) |
 | [`SelectAction.php`](../../../vendor/filament/actions/src/SelectAction.php) | todo | — | — |
 | [`ActionName.php`](../../../vendor/filament/actions/src/ActionName.php) | todo | — | — |
-| [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | todo | — | — |
 | [`Concerns/CanBeBooted.php`](../../../vendor/filament/actions/src/Concerns/CanBeBooted.php) | todo | — | — |
 | [`Concerns/CanBeLabeledFrom.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFrom.php) | skipped | — | [deprecated for `CanBeLabeledFromBreakpoint`](../README.md#statuses) |
 | [`Concerns/CanBeLabeledFromBreakpoint.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFromBreakpoint.php) | todo | — | — |
@@ -67,7 +67,6 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`Concerns/HasInfolist.php`](../../../vendor/filament/actions/src/Concerns/HasInfolist.php) | skipped | — | [deprecated for `schema()`](../README.md#statuses) |
 | [`Concerns/HasKeyBindings.php`](../../../vendor/filament/actions/src/Concerns/HasKeyBindings.php) | todo | — | — |
 | [`Concerns/HasTableIcon.php`](../../../vendor/filament/actions/src/Concerns/HasTableIcon.php) | todo | — | — |
-| [`Concerns/HasTooltip.php`](../../../vendor/filament/actions/src/Concerns/HasTooltip.php) | todo | — | — |
 | [`Exports/Exporter.php`](../../../vendor/filament/actions/src/Exports/Exporter.php) | todo | — | — |
 | [`Exports/ExportColumn.php`](../../../vendor/filament/actions/src/Exports/ExportColumn.php) | todo | — | — |
 | [`Exports/ExportDispatcher.php`](../../../vendor/filament/actions/src/Exports/ExportDispatcher.php) | todo | — | — |

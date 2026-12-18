@@ -65,7 +65,7 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 ### nextStep() refuses no unauthorized Next until CanBeAuthorized lands
 
 Filament's `nextStep()` returns when `$nextAction->isDisabled() || (! $nextAction->isAuthorized())`, and the port asks `isDisabled()` alone, because `Action` has no `isAuthorized()` until `CanBeAuthorized` is ported ([actions/README.md](../actions/README.md)).
-Porting it does not close the gap by itself: Filament's `isDisabled()` answers false for an unauthorized action that has `authorizationNotification()`, so that the action stays enabled and sends its notification ([action.md](../actions/action.md#canbedisabled-drops-the-authorization-short-circuits)), and only the explicit `isAuthorized()` check keeps such a Next from advancing.
+Porting it does not close the gap by itself: Filament's `isDisabled()` answers false for an unauthorized action that has `authorizationNotification()`, so that the action stays enabled and sends its notification ([semantics](../actions/can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message)), and only the explicit `isAuthorized()` check keeps such a Next from advancing.
 When `CanBeAuthorized` lands, `nextStep()` adds Filament's `isAuthorized()` check beside its `isDisabled()` one.
 
 ### nextStep() validates every step's schema until a schema can be hidden

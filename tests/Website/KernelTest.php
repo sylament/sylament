@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -19,6 +20,15 @@ describe('without SecurityBundle', function (): void {
         $this::getContainer();
 
         expect(fn(): array => TextInput::make('current')->password()->currentPassword()->getValidationConstraints())
+            ->toThrow(LogicException::class, 'symfony/security-bundle');
+    });
+
+    it('authorizes an action by a bool or a closure, and refuses an ability it has no checker to ask', function (): void {
+        $this::getContainer();
+
+        expect($this->renderViewComponent(Action::make('publish')->authorize(true)))->toContainElement('button:not([disabled])', 'Publish')
+            ->and($this->renderViewComponent(Action::make('archive')->authorize(static fn(): bool => true)))->toContainElement('button:not([disabled])', 'Archive')
+            ->and(fn(): bool => Action::make('publish')->authorize('publish')->isAuthorized())
             ->toThrow(LogicException::class, 'symfony/security-bundle');
     });
 });

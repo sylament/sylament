@@ -43,7 +43,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | [`getDefaultActionSuccessRedirectUrl()`](../../../packages/actions/src/Concerns/HasActions.php) / [`getDefaultActionFailureRedirectUrl()`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getDefaultActionSuccessRedirectUrl()` / `getDefaultActionFailureRedirectUrl()` | done | — | — |
 | [`getDefaultActionSchemaResolver()`](../../../packages/actions/src/Concerns/HasActions.php) / [`getDefaultActionRecord()`](../../../packages/actions/src/Concerns/HasActions.php) / [`getDefaultActionRecordTitle()`](../../../packages/actions/src/Concerns/HasActions.php) / [`getDefaultActionRecordClass()`](../../../packages/actions/src/Concerns/HasActions.php) / [`getDefaultActionRecordLabel()`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getDefaultActionSchemaResolver()` / `getDefaultActionRecord()` / `getDefaultActionRecordTitle()` / `getDefaultActionModel()` / `getDefaultActionModelLabel()` | done | — | [semantics](#getdefaultactionrecord-answers-a-record-never-a-bare-key) · [interacts-with-actions.md](interacts-with-actions.md#the-host-record-hooks-may-answer-a-message) |
 | [`getDefaultActionRelationship()`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getDefaultActionRelationship()` | done | — | — |
-| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | `Concerns/InteractsWithActions.php` (same names) | blocked | `CanBeAuthorized` | [detail](#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred) |
+| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | `Concerns/InteractsWithActions.php` (same names) | todo | — | [detail](#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred) |
 | `forceRender()` / `partiallyRenderActionParentSchema()` | `Concerns/InteractsWithActions.php` `forceRender()` / `partiallyRenderActionParentSchema()` | blocked | schemas partial-render infrastructure (`PartialsComponentHook`) | [detail](#partial-re-render-is-not-ported) |
 | [`afterActionCalled()`](../../../packages/actions/src/Concerns/HasActions.php) hook | `Concerns/InteractsWithActions.php` `afterActionCalled()` | done | — | — |
 | `bootedInteractsWithActions()` boot wiring / `WithRateLimiting` | `Concerns/InteractsWithActions.php` `bootedInteractsWithActions()`, `DanHarrin\LivewireRateLimiting\WithRateLimiting` | skipped | — | [diverges](#there-is-no-boot-hook-or-rate-limiting-trait) |
@@ -56,7 +56,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 ### `mountAction()` drops authorization
 
 Filament's `mountAction()` checks `hasAuthorizationNotification()` / `getAuthorizationResponseWithMessage()` before the mount lifecycle, sending an unauthorized notification and a `Cancel` on denial, and validates the child schemas of an `ExposesStateToActionData` schema component first.
-The port has neither: `CanBeAuthorized` is not composed onto `Action`, and no `ExposesStateToActionData` interface exists.
+The port has neither: it reads no authorization before the mount lifecycle, and no `ExposesStateToActionData` interface exists.
 Two later arms are absent as well: Filament stores `hasUnsavedChangesAlert()` on the descriptor (the [unsaved-changes row](can-open-modal.md#surface)), and refuses to auto-run a modal-less action mounted with `mountedFromUrl` (the [default-action state](#url-bound-default-action-state-is-not-ported)).
 Everything else runs in Filament's order: push, resolve, unmount the pushed frame with `cancelParentActions: false` on a miss, a disabled action, or a URL action whose click handler is off, `callBeforeFormFilled()` → `mount(['form' => $schema, 'schema' => $schema])` → `callAfterFormFilled()`, and the modal-open gate, whose modal-less arm calls the action and then unmounts it with `cancelParentActions: false` if it is still the mounted action.
 The port also seeds the frame's [data bag slot](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) before anything can render.
@@ -64,7 +64,7 @@ The port also seeds the frame's [data bag slot](#per-mount-form-state-lives-in-a
 ### `callMountedAction()` lacks rate limiting, authorization and the `ExposesStateToActionData` merge
 
 Filament's `callMountedAction()` returns early when `hasAuthorizationNotification()` and `isAuthorized()` deny, applies `getRateLimit()` through `WithRateLimiting::rateLimit()` (a rate-limited notification on `TooManyRequestsException`), and merges the state of an `ExposesStateToActionData` component's child schemas into the action's data.
-None of the three is in the port: neither `CanBeRateLimited` nor `CanBeAuthorized` is composed onto `Action`, and with no `ExposesStateToActionData` interface the data is the schema's own state.
+None of the three is in the port: it reads no authorization, `CanBeRateLimited` is not ported, and with no `ExposesStateToActionData` interface the data is the schema's own state.
 Two of Filament's statements differ as well, with no recorded reason: Filament's successful run ends with `$action->resetData()` after restoring the arguments, which the port omits, and its modal-less `ValidationException` catch unmounts with `cancelParentActions: false`, where the port's `unmountAction()` call in the same catch consults the action's cancel cascade.
 Filament's `mergeMountedActionArguments()`, which writes merged arguments back into the persisted descriptor, is [tracked on the contract](interacts-with-actions.md#schema-mount-plumbing-is-not-on-the-contract); this method's transient merge-and-restore is not it.
 
@@ -106,7 +106,7 @@ Two are renames, `getDefaultActionModel` and `getDefaultActionModelLabel`, under
 A host answering any of them [must discriminate by action](interacts-with-actions.md#a-host-answering-the-url-hook-must-discriminate-by-action).
 The record label and title hooks may answer a message ([interacts-with-actions.md](interacts-with-actions.md#the-host-record-hooks-may-answer-a-message)).
 
-The authorization pair, `getDefaultActionAuthorizationResponse()` and `getDefaultActionIndividualRecordAuthorizationResponseResolver()`, has no reader, because `CanBeAuthorized` is not ported; each lands with it.
+The authorization pair, `getDefaultActionAuthorizationResponse()` and `getDefaultActionIndividualRecordAuthorizationResponseResolver()`, has no reader: [`CanBeAuthorized`](can-be-authorized.md#an-action-with-no-authorize-call-is-allowed-without-asking-its-host) allows an action with no `authorize()` call without asking its host, and the pair lands with the host's enforcement of authorization.
 
 ### Partial re-render is not ported
 

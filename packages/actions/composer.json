@@ -28,6 +28,7 @@
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
         "symfony/property-access": "^8.2",
+        "symfony/security-core": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
@@ -47,8 +48,7 @@
         "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through.",
         "symfony/rate-limiter": "The RateLimiterBuilder Action::rateLimit() limits calls through; without it, or with framework.rate_limiter disabled, an action with a rate limit throws at its first call.",
         "symfony/routing": "The router context the testing API in src/Testing puts a mount preparer's parameters on for each request.",
-        "symfony/security-bundle": "The authorization checker a string ability or an expression in authorize(), authorizeAny() or authorizeIndividualRecords() asks; without it such an action throws at its first evaluation.",
-        "symfony/security-core": "The user type KernelBrowser::loginUser() signs in, which the testing API's actingAs() in src/Testing needs."
+        "symfony/security-bundle": "The authorization checker a string ability or an expression in authorize(), authorizeAny() or authorizeIndividualRecords() asks; without it such an action throws at its first evaluation."
     },
     "autoload": {
         "psr-4": {

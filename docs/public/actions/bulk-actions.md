@@ -87,6 +87,8 @@ The preview binds the table to the posts.
 | `reportBulkProcessingSuccessfulRecordsCount()` | Sets how many of the selected records succeeded, for a closure that learns the count from one call |
 | `reportCompleteBulkProcessingFailure()` | Counts every selected record as failed, for a closure whose one write failed as a whole; takes the same key and message as `reportBulkProcessingFailure()` |
 
+<UtilityInjection set="action" extras="Action::reportCompleteBulkProcessingFailure" />
+
 ## Authorizing each record
 
 `authorizeIndividualRecords()` asks whether the user may act on each selected record, and `$records` then holds only the records it grants.

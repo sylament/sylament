@@ -158,7 +158,8 @@ The example grants Publish to users with `ROLE_EDITOR` and denies it to everyone
 <Example name="actions/actions/authorize" no-preview />
 
 `authorize()` also takes `true`, `false`, an `AccessDecision`, or a closure that answers a bool, an `AccessDecision` or `null`, which denies.
-`authorize(null)` removes the check.
+`authorize(null)` removes the action's own check.
+The action then follows the answer its Live Component gives for its actions, and is allowed when the component gives none.
 Any other answer, such as the int a voter returns, throws a `LogicException` when the action first evaluates it.
 A string, an enum or an object ability needs `symfony/security-bundle`, and the action throws a `LogicException` that names it without the bundle.
 The example shows Publish on the draft posts only, which are two posts of the first page.

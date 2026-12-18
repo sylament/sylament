@@ -48,6 +48,13 @@ it('grants any of several abilities', function (): void {
         ->toContainButtons(Selectors::TRIGGER, []);
 });
 
+it('asks the voters about an ability that is an object, as an expression is', function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishByCheck']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish by check'])
+        ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishByCheck']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, []);
+});
+
 it('refuses a closure answer that is no decision', function (string $answer): void {
     expect(fn() => $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['answer'], 'answer' => $answer])->actingAs($this->admin)->refresh())
         ->toThrow(static function (RuntimeError $error): void {

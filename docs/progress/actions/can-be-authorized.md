@@ -85,6 +85,7 @@ Pinned through a live render: a closure answering an int, a `Vote` and an undeci
 
 Filament stores an `authorize()` argument that is neither a string nor an array as the answer, so an object passes its `(bool)` cast as allowed.
 The port hands any object that is neither a closure nor a decision to `isGranted()` as the attribute, with the subject above, as `#[IsGranted(new Expression(…))]` does, so an `Expression` reaches SecurityBundle's expression voter and an object no voter supports is denied; a list may mix such objects with strings and enums.
+Pinned through a live render of an action asking a fixture attribute object that only a voter of its own answers, granting it to one user and denying it to another.
 
 ### A voter's denial carries no message a user reads
 

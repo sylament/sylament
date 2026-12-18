@@ -20,11 +20,12 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * Renders the actions it is mounted with by name, each in a slot of its own, over the first seeded `Article`, which
  * `PublishVoter` lets only an admin publish: `publish` asks that of the article, `archive` an ability no voter
  * supports, `draft` asks it of the `Article` class, having no record, `publishListed` asks it of a list naming that
- * class, given as its arguments in place of the article, `publishArticles` of the class given so, `publishOrArchive` any of both
- * abilities and `publishAndArchive` both; `answer` answers what its `answer` prop names (`an int`, `a Vote`, `an
- * undecided AccessDecision`, `null`); the `publishWith…` variants add a tooltip or a notification, with a message
- * or none, `lock` and `lockWithMessage` deny through a `DenyResponse`, the second with a message of its own,
- * `openWith…` are links, and `publishUnchecked` has its checker taken away.
+ * class, given as its arguments in place of the article, `publishArticles` of the class given so, `publishByCheck`
+ * asks an `EditorialCheck` object, `publishOrArchive` any of both abilities and `publishAndArchive` both; `answer`
+ * answers what its `answer` prop names (`an int`, `a Vote`, `an undecided AccessDecision`, `null`); the
+ * `publishWith…` variants add a tooltip or a notification, with a message or none, `lock` and `lockWithMessage` deny
+ * through a `DenyResponse`, the second with a message of its own, `openWith…` are links, and `publishUnchecked` has
+ * its checker taken away.
  */
 #[AsLiveComponent(name: 'Actions:AuthorizationHost', template: '@Fixtures/actions/AuthorizationHost.html.twig')]
 class AuthorizationHost implements InteractsWithActions
@@ -70,6 +71,11 @@ class AuthorizationHost implements InteractsWithActions
     public function publishArticlesAction(): Action
     {
         return Action::make('publishArticles')->authorize('publish', Article::class);
+    }
+
+    public function publishByCheckAction(): Action
+    {
+        return $this->onArticle(Action::make('publishByCheck'))->authorize(new EditorialCheck());
     }
 
     public function publishOrArchiveAction(): Action

@@ -102,7 +102,8 @@ Pinned through a live render of an action asking a fixture attribute object that
 ### A per-record closure is evaluated, not called with the record
 
 Filament calls an `authorizeIndividualRecords()` closure, or its host's resolver, with the record as its one argument, so any parameter name receives it.
-The port evaluates either through the action's `evaluate()`, with the record injected as `record` and by its class, so a parameter receives it when named `$record` or typed with the record's class, and the action's other injections (`$action`, `$table`) reach the closure as well.
+The port evaluates either through the action's `evaluate()`, with the record injected as `record` and by its class, so a parameter receives it when named `$record` or typed with the record's own class, not a parent or an interface, and the action's other injections (`$action`, `$table`) reach the closure as well.
+Pinned through a live call whose host resolver takes the record under another name, typed with its class.
 
 ### A voter's denial carries no message a user reads
 

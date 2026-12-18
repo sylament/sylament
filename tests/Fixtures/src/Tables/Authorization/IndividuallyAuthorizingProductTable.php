@@ -84,7 +84,7 @@ class IndividuallyAuthorizingProductTable implements InteractsWithActions, Inter
     public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
     {
         return ($action->getName() === 'byHost')
-            ? static fn(Product $record): bool => $record->name !== 'Heirloom'
+            ? static fn(Product $product): bool => $product->name !== 'Heirloom'
             : null;
     }
 

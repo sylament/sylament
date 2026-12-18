@@ -33,7 +33,7 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 
 Filament's `getAuthorizationResponse()` asks its host's `getDefaultActionAuthorizationResponse($this)` when no `authorize()` call stored an answer, and allows when the host answers `null`.
 The port answers a granted decision without asking, because the hook is not on [the contract](interacts-with-actions.md) yet; it lands with the host's enforcement of authorization ([has-actions.md](has-actions.md)).
-A detached action, which has no host, answers allowed either way, so the hook is read through the nullable host accessor.
+A detached action has no host to ask, so it is allowed either way.
 
 ### Per-record authorization is stored and never asked
 

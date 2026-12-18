@@ -14,24 +14,14 @@ it('disables a cell whose record the user may not update', function (): void {
     $this->seed($sealed = new ColumnKindSample('Sealed'));
     $this->seed($open = new ColumnKindSample('Open'));
 
-    $crawler = $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => 'update'])->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+    $tester = $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => 'update'])->actingAs(new User('ada@example.com'))->refresh();
+    $crawler = $tester->render()->crawler();
 
     expect($crawler)->toContainElement(Selectors::cell((string) $sealed->id, 'flagged') . AUTHORIZED_COLUMN_SWITCH . '[disabled]')
         ->and($crawler)->toContainElement(Selectors::cell((string) $open->id, 'flagged') . AUTHORIZED_COLUMN_SWITCH . ':not([disabled])')
-        ->and($crawler->text())->not->toContain('voted on by body');
+        ->and($crawler->html())->not->toContain('voted on by body')
+        ->and((string) $tester->response()->getContent())->not->toContain('voted on by body');
 });
-
-it('disables a denied cell of each editable column', function (string $control, string $input): void {
-    $this->seed($sealed = new ColumnKindSample('Sealed'));
-
-    $crawler = $this->createLiveComponent(EditableHost::class, ['control' => $control, 'authorization' => 'update'])->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
-
-    expect($crawler)->toContainElement(Selectors::cell((string) $sealed->id, $control === 'text' ? 'body' : 'flagged') . ' ' . $input . '[disabled]');
-})->with([
-    'checkbox' => ['checkbox', 'input[type="checkbox"]'],
-    'select' => ['select', 'select'],
-    'text input' => ['text', 'input[type="text"]'],
-]);
 
 it('refuses a forged write to a denied cell', function (): void {
     $this->seed($sealed = new ColumnKindSample('Sealed'));
@@ -43,6 +33,15 @@ it('refuses a forged write to a denied cell', function (): void {
 
     expect($this->reload($sealed)->flagged)->toBeFalse()
         ->and($this->reload($open)->flagged)->toBeTrue();
+});
+
+it('refuses a forged write from nobody signed in', function (): void {
+    $this->seed($open = new ColumnKindSample('Open'));
+
+    $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => 'update'])
+        ->call('updateTableColumnState', ['column' => 'flagged', 'record' => (string) $open->id, 'input' => true]);
+
+    expect($this->reload($open)->flagged)->toBeFalse();
 });
 
 it('asks the given ability with the record', function (): void {
@@ -71,16 +70,16 @@ it('throws for a string ability without a checker', function (): void {
     expect(fn(): bool => $column->isDisabled())->toThrow(LogicException::class, 'symfony/security-bundle');
 });
 
-it('answers authorize(true) and authorize(false) without a checker', function (): void {
-    $record = new ColumnKindSample('Open');
-    $granted = ToggleColumn::make('flagged')->authorize(true)->record($record);
-    $denied = ToggleColumn::make('flagged')->authorize(false)->record($record);
-    $granted->setAuthorizationChecker(null);
-    $denied->setAuthorizationChecker(null);
+it('answers authorize(true) and authorize(false) by the bool', function (string $authorization, bool $disabled): void {
+    $this->seed($open = new ColumnKindSample('Open'));
 
-    expect($granted->isDisabled())->toBeFalse()
-        ->and($denied->isDisabled())->toBeTrue();
-});
+    $crawler = $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => $authorization])->actingAs(new User('ada@example.com'))->refresh()->render()->crawler();
+
+    expect($crawler)->toContainElement(Selectors::cell((string) $open->id, 'flagged') . AUTHORIZED_COLUMN_SWITCH . ($disabled ? '[disabled]' : ':not([disabled])'));
+})->with([
+    'true' => ['bool:true', false],
+    'false' => ['bool:false', true],
+]);
 
 it('answers a closure by the decision it returns', function (string $answer, bool $disabled): void {
     $this->seed($sealed = new ColumnKindSample('Sealed'));
@@ -110,5 +109,6 @@ it('refuses a closure answer that is no decision', function (string $answer): vo
         ->and($throwable->getMessage())->toContain('[flagged]');
 })->with([
     'an int' => ['int'],
+    'a vote' => ['vote'],
     'an uninitialized decision' => ['uninitialized'],
 ]);

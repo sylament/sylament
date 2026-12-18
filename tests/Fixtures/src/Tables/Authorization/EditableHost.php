@@ -17,14 +17,15 @@ use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * Samples whose `flagged` boolean is edited by one of the four editable columns, each given the `authorize()`
- * call the `authorization` prop names: `none` calls nothing, a voter ability calls it with that string, and
- * `closure:<answer>` calls it with a closure that answers the named value.
+ * call the `authorization` prop names: `none` calls nothing, `bool:true` and `bool:false` call it with that bool, a voter ability calls it with
+ * that string, and `closure:<answer>` calls it with a closure that answers the named value.
  */
 #[AsLiveComponent(name: 'Tables:EditableAuthorizationHost', template: '@Fixtures/tables/table.html.twig')]
 class EditableHost implements InteractsWithTable
@@ -60,6 +61,7 @@ class EditableHost implements InteractsWithTable
 
         return match (true) {
             $this->authorization === 'none' => $column,
+            str_starts_with($this->authorization, 'bool:') => $column->authorize($this->authorization === 'bool:true'),
             str_starts_with($this->authorization, 'closure:') => $column->authorize($this->answer(mb_substr($this->authorization, 8))),
             default => $column->authorize($this->authorization),
         };
@@ -70,6 +72,7 @@ class EditableHost implements InteractsWithTable
         return match ($name) {
             'int' => static fn(): int => -1,
             'null' => static fn(): null => null,
+            'vote' => static fn(): Vote => new Vote(),
             'uninitialized' => static fn(): AccessDecision => new AccessDecision(),
             'deny' => static fn(): DenyResponse => DenyResponse::make('sealed', 'Sealed'),
             'granted' => static fn(): bool => true,

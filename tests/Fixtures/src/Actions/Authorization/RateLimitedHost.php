@@ -8,11 +8,16 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Forms\Components\TextInput;
 use Sylament\Notifications\Notification;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
@@ -21,19 +26,45 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * notification is handed, `exportArticle` twice a minute on whichever article its key names, `exportReport` opens a
  * modal and runs once a minute, `exportUnlimited` has no limit and `exportUnlimitedByZero` a limit of 0,
  * `exportRetitled` runs once a minute with its rate-limited notification retitled from the exception and given a body,
- * and `exportSilenced` once a minute with that notification switched off.
+ * and `exportSilenced` once a minute with that notification switched off. Its form's `title` field holds `stamp`, which
+ * opens a modal and runs once a minute.
  */
 #[AsLiveComponent(name: 'Actions:RateLimitedHost', template: '@Fixtures/actions/MountedActionsHost.html.twig')]
-class RateLimitedHost implements InteractsWithActions
+class RateLimitedHost implements InteractsWithActions, InteractsWithSchemas
 {
     use DefaultActionTrait;
     use HasActions;
+    use HasSchemas;
+
+    /**
+     * @var array<string, mixed>
+     */
+    #[LiveProp(writable: true)]
+    public array $data = [];
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
     ) {
         $this->resolveRecordUsing(fn(string $key): ?Article => $this->entityManager->find(Article::class, (int) $key));
+    }
+
+    public function schemas(): array
+    {
+        return ['form'];
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                TextInput::make('title')->registerActions([
+                    $this->recorded(Action::make('stamp'))
+                        ->rateLimit(1)
+                        ->modalHeading('Stamp'),
+                ]),
+            ]);
     }
 
     public function exportAction(): Action

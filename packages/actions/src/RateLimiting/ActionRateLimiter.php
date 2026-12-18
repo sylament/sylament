@@ -27,38 +27,31 @@ class ActionRateLimiter
     ) {}
 
     /**
-     * Counts a call of the top mounted action against a one-minute fixed window.
-     *
-     * @param array<Action> $mountedActions the stack as the host resolved it
+     * Counts a call of the action against a one-minute fixed window.
      *
      * @throws RateLimitExceededException past the limit
      * @throws LogicException             without the builder
      */
-    public function hit(InteractsWithActions $host, array $mountedActions, int $maxAttempts): void
+    public function hit(InteractsWithActions $host, Action $action, int $maxAttempts): void
     {
         $builder = $this->builder
             ?? throw new LogicException("An action's rateLimit() counts its calls through the RateLimiterBuilder of symfony/rate-limiter: install the package, and leave framework.rate_limiter enabled.");
 
         $builder->fixedWindow('sylament_action', $maxAttempts, '1 minute')
-            ->create($this->getKey($host, $mountedActions))
+            ->create($this->getKey($host, $action))
             ->consume()
             ->ensureAccepted();
     }
 
-    /**
-     * @param array<Action> $mountedActions
-     */
-    private function getKey(InteractsWithActions $host, array $mountedActions): string
+    private function getKey(InteractsWithActions $host, Action $action): string
     {
         $userIdentifier = $this->tokenStorage?->getToken()?->getUserIdentifier();
 
-        // Security: the key holds only what the server resolved (the host, each mounted action's name, the key a table action's record mints, the signed-in user or else the address), never the arguments or context the client wrote, so a forged one opens no fresh bucket; a record bound outside a table came from a key the host resolves for any action, so it keys nothing.
+        // Security: the key holds only what the server resolved of the called action (the host, the action's name, the key a table action's record mints, the signed-in user or else the address), never the stack beneath it, which a client shapes, nor the arguments or context it wrote, so neither opens a fresh bucket; a record bound outside a table came from a key the host resolves for any action, so it keys nothing.
         return hash('sha256', json_encode([
             'host' => $host::class,
-            'actions' => array_map(static fn(Action $action): array => [
-                'name' => $action->getName(),
-                'record' => $action->hasTable() ? ($action->getContext()['recordKey'] ?? null) : null,
-            ], array_values($mountedActions)),
+            'action' => $action->getName(),
+            'record' => $action->hasTable() ? ($action->getContext()['recordKey'] ?? null) : null,
             'caller' => filled($userIdentifier)
                 ? ['user' => $userIdentifier]
                 : ['address' => $this->requestStack->getMainRequest()?->getClientIp()],

@@ -225,6 +225,7 @@ The example accepts five publishes a minute.
 <Example name="actions/actions/rate-limit" no-preview />
 
 An action is limited per record only in a table's record action or column action, and by its name in every other place.
+Two actions of one Live Component with the same name share one count, even in different modals.
 It is limited per signed-in user, and per client address when nobody is signed in.
 Behind a proxy, your `framework.trusted_proxies` setting decides which address that is.
 Arguments and context a browser adds to a request never open a new count.

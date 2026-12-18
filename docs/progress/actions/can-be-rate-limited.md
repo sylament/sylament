@@ -33,12 +33,14 @@ The limiter reaches the host through the `@internal` `#[Required]` `setActionRat
 
 ### The key holds what the server resolved, and names the user before the address
 
-Filament's `WithRateLimiting` keys a call by `sha1()` of the host class, the `json_encode()`d mounted stack without its data, and `request()->ip()`, so an extra argument a client forges onto a frame opens a fresh bucket, and every user behind one address shares one.
-The port hashes, with `sha256`, a keyed encoding of what the server resolved and never what the client wrote into a frame's arguments or context: the host class; each mounted action's name, and for a table action the key its record mints in `Action::getContext()` (the table's `getRecordKey()`); and the signed-in user's identifier, else the main request's `getClientIp()`.
+Filament's `WithRateLimiting` keys a call by `sha1()` of the host class, the `json_encode()`d mounted stack without its data, and `request()->ip()`, so an extra argument a client forges onto a frame, or a frame it mounts beneath the action, opens a fresh bucket, and every user behind one address shares one.
+The port hashes, with `sha256`, a keyed encoding of what the server resolved of the called action and never what the client wrote into a frame's arguments or context: the host class; the called action's name, and for a table action the key its record mints in `Action::getContext()` (the table's `getRecordKey()`); and the signed-in user's identifier, else the main request's `getClientIp()`.
+The stack beneath the called action is no part of the key, because the client shapes it: a schema component's action resolves under any parent once its schema is cached, so the action mounted over another action's modal, or nested under itself, would open a fresh bucket per stack.
+Two actions of one host that share a name therefore share one window, whichever modal opens them.
 A row or column action's limit is per record, as Filament's is: the host's `resolveTableAction()` binds a client's key only to a record or column action, and only to a row its table lists, so picking among them is that limit's meaning, not a way around it.
 Any other action is limited by its name alone, whatever record it holds, because a host's `resolveMountedActionRecord()` binds the record a frame's key names to any action it resolves outside a table, so a key there would open a fresh bucket per record the host can resolve; a record action of a host without a table therefore shares one bucket across its records.
 Behind a proxy, the application's `framework.trusted_proxies` decides which address `getClientIp()` answers; with no current request the key has no address.
-Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor, two records of a host without a table, keyed and not, one user on two addresses and two users on one, two guests on two addresses, and a forged argument and context entry.
+Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor, two records of a host without a table, keyed and not, one user on two addresses and two users on one, two guests on two addresses, a forged argument and context entry, and a schema component's action called at the root, over another action's modal and under itself.
 
 ### The storage and the lock are the application's builder configuration
 

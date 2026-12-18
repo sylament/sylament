@@ -293,7 +293,7 @@ trait HasActions
                 ?? throw new LogicException(sprintf('The action [%s] has a rate limit, which needs the container-built [%s], whose setActionRateLimiter() injects the rate limiter.', $action->getName(), static::class));
 
             try {
-                $rateLimiter->hit($this, $mountedActions, $rateLimit);
+                $rateLimiter->hit($this, $action, $rateLimit);
             } catch (RateLimitExceededException $exception) {
                 $action->arguments($originalArguments);
                 $action->sendRateLimitedNotification($exception);

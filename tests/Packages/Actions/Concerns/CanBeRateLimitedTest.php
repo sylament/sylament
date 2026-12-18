@@ -134,6 +134,25 @@ it('ignores a forged argument or context entry in the key', function (): void {
     expect(($this->hooks)())->toBe([]);
 });
 
+it('counts an action in one window whatever stack a client mounts it on', function (): void {
+    $stamp = ['name' => 'stamp', 'context' => ['schemaComponent' => 'form.title']];
+
+    $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', $stamp)->call('callMountedAction')->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['stamp']);
+
+    foreach (['over another modal' => 'exportReport', 'under itself' => 'stamp'] as $parent) {
+        $tester = $this->createLiveComponent(RateLimitedHost::class)
+            ->call('mountAction', ($parent === 'stamp') ? $stamp : ['name' => $parent])
+            ->call('mountAction', $stamp)
+            ->call('callMountedAction')
+            ->assertNotified('Too many attempts');
+
+        expect(($this->hooks)())->toBe([])
+            ->and(($this->mountedNames)($tester))->toBe([$parent, 'stamp']);
+    }
+});
+
 it('throws for a rate limit without the builder', function (): void {
     expect(fn() => $this->createLiveComponent(BuilderlessRateLimitedHost::class)->call('mountAction', ['name' => 'export']))
         ->toThrow(static function (LogicException $exception): void {

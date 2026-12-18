@@ -45,7 +45,9 @@
         "symfony/browser-kit": "KernelBrowser, which the testing API in src/Testing drives a live host through, runs on it.",
         "symfony/css-selector": "The CSS filter every request of the tester after the first runs the Live Component's render through, which the testing API in src/Testing needs.",
         "symfony/framework-bundle": "KernelBrowser, which the testing API in src/Testing drives a live host through.",
+        "symfony/rate-limiter": "The RateLimiterBuilder Action::rateLimit() limits calls through; without it, or with framework.rate_limiter disabled, an action with a rate limit throws at its first call.",
         "symfony/routing": "The router context the testing API in src/Testing puts a mount preparer's parameters on for each request.",
+        "symfony/security-bundle": "The authorization checker a string ability or an expression in authorize(), authorizeAny() or authorizeIndividualRecords() asks; without it such an action throws at its first evaluation.",
         "symfony/security-core": "The user type KernelBrowser::loginUser() signs in, which the testing API's actingAs() in src/Testing needs."
     },
     "autoload": {

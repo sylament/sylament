@@ -51,6 +51,7 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/maker-bundle": "^1.68",
         "symfony/process": "^8.2",
+        "symfony/rate-limiter": "^8.2",
         "symfony/security-bundle": "^8.2",
         "symfony/security-core": "^8.2",
         "symfony/test-pack": "^1.2",

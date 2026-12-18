@@ -166,7 +166,7 @@ describe('failure body', function (): void {
             ->callAction(TestAction::make($action)->table()->bulk())
             ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body($body));
     })->with([
-        'a text, escaped' => ['custom', '2 failed, 1 with a message &amp; a reason'],
+        'a text, as HTML' => ['custom', '2 failed, 1 with a message & a reason'],
         'a rendered template, kept' => ['customMarkup', "<span>VAT for Rug</span>\n"],
     ]);
 

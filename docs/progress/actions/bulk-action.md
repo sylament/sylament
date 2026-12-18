@@ -89,7 +89,7 @@ The deselect is in a `finally`, so it also runs when the body throws or halts: a
 `reportBulkProcessingFailure($key, $message)` and `reportCompleteBulkProcessingFailure($key, $message)` bucket the failures of one key, so [`getBulkProcessingFailureMessages()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) lists a key once, its message evaluated with that bucket's `count`, `failureCount`, `isAll`, `total` and `totalCount`, rendered and translated.
 A later report under the same key replaces the message; `reportBulkProcessingFailure()` adds one to the key's count and `reportCompleteBulkProcessingFailure()` sets it to the whole selection, as Filament's do.
 A key whose message is blank counts toward the failure and shows nothing, as in Filament.
-A report without a key is counted apart, and `reportBulkProcessingSuccessfulRecordsCount()` counts the records it leaves out of the success as failures without a message; the [failure body](can-notify.md#a-failure-body-is-human-text-a-string-is-escaped-and-a-markup-is-kept) shows them only through `missingBulkProcessingFailureNotificationMessage()`.
+A report without a key is counted apart, and `reportBulkProcessingSuccessfulRecordsCount()` counts the records it leaves out of the success as failures without a message; the [failure body](can-notify.md#a-reported-failure-message-is-escaped-in-a-paragraph-of-its-own) shows them only through `missingBulkProcessingFailureNotificationMessage()`.
 
 ## Divergences
 

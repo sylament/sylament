@@ -114,16 +114,16 @@ trait CanNotify
     }
 
     /**
-     * The custom body when one is set, else each reported failure message as a paragraph. A
-     * string is text and is escaped; a `Markup`, a rendered `Template` included, is kept.
-     * The notification sanitizes the result as it does every body.
+     * The custom body when one is set, as HTML, as `Notification::body()` takes a string; else each
+     * reported failure message as a paragraph, a string escaped and a `Markup` kept. The notification
+     * sanitizes the result as it does every body.
      */
     public function getFailureNotificationBody(): ?Markup
     {
         $body = $this->translateText($this->renderTemplate($this->evaluate($this->failureNotificationBody, $this->getFailureNotificationNamedInjections())));
 
         if (filled($body)) {
-            return $this->escapeMessage($body);
+            return ($body instanceof Markup) ? $body : new Markup($body, 'UTF-8');
         }
 
         $messages = [

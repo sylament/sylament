@@ -16,7 +16,7 @@ return fn(Table $table): Table => $table
     ->toolbarActions([
         DeleteBulkAction::make()
             ->authorizeIndividualRecords(
-                fn(Post $record): bool|DenyResponse => $record->getStatus() === 'draft'
+                fn(Post $record): bool|DenyResponse => $record->getStatus() !== 'published'
                     ?: DenyResponse::make(
                         'published',
                         'Published posts cannot be deleted.',

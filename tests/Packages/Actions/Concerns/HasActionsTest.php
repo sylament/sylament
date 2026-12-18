@@ -188,6 +188,16 @@ describe('resolving', function (): void {
             ->and($empty->getMountedActions())->toBe([]);
     });
 
+    it('opens twenty nested frames and refuses a twenty-first, keeping the frames beneath it', function (): void {
+        $tester = $this->createLiveComponent(SchemaModalHost::class);
+
+        foreach (range(1, 21) as $level) {
+            $tester->call('mountAction', ['name' => 'annotate', 'context' => ['schemaComponent' => 'form']]);
+        }
+
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(array_fill(0, 20, 'annotate'));
+    });
+
     it('finds an action by its factory before a bare method, by a bare method alone, by its own name when it ends in Action, by a factory declaring a union with an action, and once per request', function (): void {
         $host = $this->createLiveComponent(ActionStackHost::class)->component();
         $archive = $host->getAction('archive');

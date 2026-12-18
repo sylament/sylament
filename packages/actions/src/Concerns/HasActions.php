@@ -519,6 +519,11 @@ trait HasActions
             return null;
         }
 
+        // A stack over the limit never resolves, and resolving its top here would fail and forget the schemas, and their validation, of every frame beneath it.
+        if (count($this->mountedActions) > $this->getMaxMountedActions()) {
+            return null;
+        }
+
         $actionNestingIndex ??= array_key_last($this->mountedActions);
 
         if (array_key_exists((string) $actionNestingIndex, $this->cachedMountedActions ?? [])) {
@@ -728,12 +733,22 @@ trait HasActions
             && (!filled($action->getUrl()) || $action->isLiveComponentClickHandlerEnabled());
     }
 
+    protected function getMaxMountedActions(): int
+    {
+        return 20;
+    }
+
     /**
      * @param array<int, array{name: string, arguments: array<string, mixed>, context: array<string, mixed>}> $actions
      * @return array<Action>
      */
     protected function resolveActions(array $actions): array
     {
+        // Security: a client grows the stack by one frame per mountAction() call, and a schema component's action resolves under any parent, so a stack of any depth would otherwise be resolved on every later request, at a cost that grows with its depth.
+        if (count($actions) > $this->getMaxMountedActions()) {
+            throw new ActionNotResolvableException('Too many actions are mounted.');
+        }
+
         $resolvedActions = [];
 
         foreach ($actions as $actionNestingIndex => $descriptor) {

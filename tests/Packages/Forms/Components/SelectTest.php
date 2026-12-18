@@ -329,21 +329,37 @@ describe('multiple()', function (): void {
 });
 
 describe('getOptionLabel()', function (): void {
-    it("answers the selected option's label off the map or through the label closure, else the state itself or null when no default is asked for", function (string $field, mixed $state, bool $withDefault, ?string $label): void {
-        $tester = $this->createLiveComponent(SelectForm::class)
-            ->fillForm([$field => $state])
-            ->call('callSchemaComponentMethod', ['componentKey' => "form.{$field}", 'method' => 'getOptionLabel', 'arguments' => ['withDefault' => $withDefault]]);
+    it("renders the selected option's label off the map or through the label closure, else the state itself", function (Closure $make, mixed $state, array $selected): void {
+        $render = $this->renderSchemaComponent($make()->native(false), ['field' => $state]);
 
-        expect(array_column($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'), 'result', 'method'))->toBe(['getOptionLabel' => $label]);
+        expect($this->selectControllerValue($render, 'selectedOptions'))->toBe($selected);
     })->with([
-        'a numeric-string state on an int key' => ['single', '2', true, 'Two'],
-        'an enum state' => ['enum', 'c', true, 'C'],
-        'a boolean state' => ['boolean', '1', true, 'Yes'],
-        'an unmatched state' => ['single', '9', true, '9'],
-        'an unmatched state without a default' => ['single', '9', false, null],
-        'a state the closure labels' => ['labeled', 'fern', true, 'Fern'],
-        'a state the closure does not label' => ['labeled', 'yew', false, null],
-        'a state inside a group' => ['grouped', 'bracken', true, 'Bracken'],
+        'a numeric-string state on an int key' => [fn(): Select => Select::make('field')->options([1 => 'One', 2 => 'Two']), '2', [['value' => '2', 'label' => 'Two']]],
+        'an enum state' => [fn(): Select => Select::make('field')->enum(StringBackedLetter::class), 'c', [['value' => 'c', 'label' => 'C']]],
+        'a boolean state' => [fn(): Select => Select::make('field')->boolean(), '1', [['value' => '1', 'label' => 'Yes']]],
+        'an unmatched state' => [fn(): Select => Select::make('field')->options([1 => 'One', 2 => 'Two']), '9', [['value' => '9', 'label' => '9']]],
+        'a state the closure labels' => [fn(): Select => Select::make('field')->getOptionLabelUsing(static fn(mixed $value): ?string => $value === 'fern' ? 'Fern' : null), 'fern', [['value' => 'fern', 'label' => 'Fern']]],
+        'a state the closure does not label' => [fn(): Select => Select::make('field')->getOptionLabelUsing(static fn(): ?string => null), 'yew', [['value' => 'yew', 'label' => 'yew']]],
+        'a state inside a group' => [fn(): Select => Select::make('field')->options(['Ferns' => ['fern' => 'Fern', 'bracken' => 'Bracken'], 'moss' => 'Moss']), 'bracken', [['value' => 'bracken', 'label' => 'Bracken']]],
+    ]);
+
+    it('answers no label to a client, whatever method asks for it', function (string $method): void {
+        $tester = $this->createLiveComponent(SelectForm::class)
+            ->fillForm(['single' => '2'])
+            ->call('callSchemaComponentMethod', ['componentKey' => 'form.single', 'method' => $method, 'arguments' => []]);
+
+        expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
+            ['componentKey' => 'form.single', 'method' => $method, 'fileKey' => null, 'result' => null],
+        ]);
+    })->with(['getOptionLabel', 'getOptionLabelsForJs']);
+
+    it('answers a state without a default as null, off the map and through the closure', function (string $field, string $state): void {
+        $form = $this->createLiveComponent(SelectForm::class)->fillForm([$field => $state])->component()->getSchema('form');
+
+        expect($form->getComponent($field)->getOptionLabel(withDefault: false))->toBeNull();
+    })->with([
+        'an unmatched state' => ['single', '9'],
+        'a state the closure does not label' => ['labeled', 'yew'],
     ]);
 
     it('answers the translation of a message the label closure gives, and of a translatable enum it gives', function (): void {
@@ -617,7 +633,7 @@ describe('search', function (): void {
             ]);
     });
 
-    it('answers no search result and no option list to a forged request for a disabled select, and still the label of its own value', function (): void {
+    it('answers no search result and no option list to a forged request for a disabled select', function (): void {
         $fern = new Garden('Fern');
         $this->seed($fern);
 
@@ -625,7 +641,7 @@ describe('search', function (): void {
 
         $answers = [];
 
-        foreach (['getSearchResultsForJs' => ['search' => 'Fern'], 'getOptionsForJs' => [], 'getOptionLabelsForJs' => []] as $method => $arguments) {
+        foreach (['getSearchResultsForJs' => ['search' => 'Fern'], 'getOptionsForJs' => []] as $method => $arguments) {
             $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.locked', 'method' => $method, 'arguments' => $arguments]);
             $answers[$method] = $this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'] ?? null;
         }
@@ -633,7 +649,6 @@ describe('search', function (): void {
         expect($answers)->toBe([
             'getSearchResultsForJs' => [],
             'getOptionsForJs' => [],
-            'getOptionLabelsForJs' => [['label' => 'Fern', 'value' => (string) $fern->id, 'isDisabled' => false]],
         ]);
     });
 

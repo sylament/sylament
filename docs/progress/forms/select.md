@@ -195,7 +195,7 @@ What the comparison never sees is a raw `getState()`: the normalization is one m
 
 ### `getOptionLabel()` resolves off the map or through `getOptionLabelUsing()`
 
-`getOptionLabel(bool $withDefault = true)` is a thin `#[Exposed]` wrapper over `resolveOptionLabel($withDefault, ?array $options)`, Filament's shape, and the two arms are Filament's too.
+`getOptionLabel(bool $withDefault = true)` is a thin wrapper over `resolveOptionLabel($withDefault, ?array $options)`, Filament's shape, and the two arms are Filament's too.
 
 **The map arm** — no `getOptionLabelUsing()` — looks the selected value up in the option map (the one given, else `getOptions()`), walking both the flat and the grouped shape.
 The match is an array-key lookup rather than a comparison, which is what Filament's `$options[$state]` is: PHP canonicalizes a numeric-string key to an int, so a state of `'1'` finds the `1` option however the field's casts spell it.
@@ -421,9 +421,9 @@ The row stays done for the same reason.
 Filament's `getSearchResultsForJs()` and `getOptionsForJs()` answer whether or not the field is disabled, so a forged `callSchemaComponentMethod` request still searches a field the page shows as disabled; `disabled()` there keeps the value out of the saved state and guards no read.
 The port's two methods return `[]` while `isDisabled()` is true, because `callSchemaComponentMethod()` refuses only a hidden component ([why](../schemas/has-schemas.md#callschemacomponentmethod-refuses-a-hidden-component-never-a-disabled-one)) and a lookup behind a disabled field is otherwise enumerable by anyone who can reach the live endpoint.
 The browser never asks: the controller calls `select.disable()` on a disabled field, so no search round-trip leaves it and the guard breaks no legitimate use; `getOptionsForJs()` is never called by the port's JS at all ([the server render holds the options](#nativefalse-switches-to-the-js-control)).
-`getOptionLabelsForJs()` stays unguarded: it answers only the labels of the field's own value, which a disabled Select still shows.
-That value is client-writable ([a disabled field keeps its request write](../schemas/can-be-disabled.md#disabling-keeps-a-field-out-of-the-saved-state-not-out-of-the-request)), so `getOptionLabelsForJs()` and `getOptionLabel()` answer the label of any key a forged request wrote, and a record a user must not see is kept out by the relationship's query, not by `disabled()`.
-A field whose options a user must not see at all is hidden, not disabled.
+`getOptionLabel()` and `getOptionLabelsForJs()` are not `#[Exposed]`, where Filament exposes both: the labels of the field's own value reach the browser through the render (`initialOptionLabel` and `initialOptionLabels`), so no client asks for them, and an exposed label lookup would answer the label of any key a forged request wrote, a disabled field's included ([the request write](../schemas/can-be-disabled.md#disabling-keeps-a-field-out-of-the-saved-state-not-out-of-the-request)).
+The divergence is that an application's own JavaScript cannot fetch either label over `callSchemaComponentMethod`; it reads the rendered `selectedOptions`, or exposes a method of its own on a subclass.
+A record a user must not see is kept out by the relationship's query, not by `disabled()`, and a field whose options a user must not see at all is hidden, not disabled.
 
 ### `loadingMessage()` has no render site
 

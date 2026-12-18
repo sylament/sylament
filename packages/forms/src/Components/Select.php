@@ -661,7 +661,6 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
     /**
      * @return array<array<string, mixed>>
      */
-    #[Exposed]
     public function getOptionLabelsForJs(): array
     {
         return $this->transformOptionsForJs($this->getOptionLabels());
@@ -997,7 +996,6 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         return $this->cachedSelectedRecord = $this->requireSelectedRecord($this->evaluate($this->getSelectedRecordUsing));
     }
 
-    #[Exposed]
     public function getOptionLabel(bool $withDefault = true): string|Markup|null
     {
         return $this->resolveOptionLabel($withDefault);

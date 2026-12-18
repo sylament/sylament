@@ -82,7 +82,7 @@ Filament reads it only in the guards of its `toHtml()` fast paths, which the por
 
 Filament hands Laravel's `Gate` the record, else the model class, prepended to the `$arguments` of `authorize()`.
 A Symfony voter votes on one subject, so the port asks about the action's record, else its record class as a string (`App\Entity\Post`, which a voter's `supports()` tests with `is_a($subject, Post::class, true)`), and `authorize('publish', $arguments)` passes explicit arguments in place of the record, as given.
-An array stays one array subject, so a Filament-style `[$post]` reaches a voter as an array, which a voter expecting a `Post` abstains on, and abstaining denies by Symfony's default strategy.
+An array stays one array subject, so a Filament-style `[$post]` reaches a voter as an array, which a voter expecting a `Post` abstains on, and a decision where every voter abstains is a denial by Symfony's default strategy.
 A class-string subject reaches Symfony's voter selection as type `string`, so a voter that narrows `supportsType()` to `Post` abstains on `Post::class`.
 Pinned through a live render: the record class asked for an action with no record, and explicit arguments asked in place of a record and alone.
 

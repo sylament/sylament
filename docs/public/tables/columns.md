@@ -402,7 +402,8 @@ The preview binds the table to the posts.
 `authorize()` on `SelectColumn`, `ToggleColumn`, `CheckboxColumn` and `TextInputColumn` asks the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) whether the user may change the cell's record.
 The ability defaults to `update`, and the voters decide on the row's record.
 A cell the user may not change is drawn disabled, and the table refuses a write to it that a browser forges.
-`authorize()` also takes `true`, `false`, an `AccessDecision`, or a closure that answers a bool, an `AccessDecision` or `null`, which denies.
+`authorize()` also takes `true`, `false`, a string or enum ability, or a closure that answers a bool, an `AccessDecision` or `null`, which denies.
+It takes no `AccessDecision` directly.
 `authorize(null)` removes the check.
 A string or backed enum ability needs `symfony/security-bundle`.
 A column with no `authorize()` call writes for every user.

@@ -91,7 +91,7 @@ The descriptor-list form lands when a caller wants it.
 Filament exposes `defaultAction`, `defaultActionArguments`, `defaultActionContext`, `defaultTableAction`, `defaultTableActionRecord` and `defaultTableActionArguments` as `#[Url(as: …)]`-bound public properties, so an action can be pre-mounted from the query string on page load, with `getDefaultActionUrlContext()` / `getDefaultTableActionUrlContext()` stamping `mountedFromUrl` on the context (`unmountAction()` resets them to `[]`, not `null`, to avoid Livewire's `'null'`-string URL bug).
 The port has none of these properties and nothing that reads them to auto-mount an action.
 
-The mechanism is not the blocker: UX LiveComponent's `#[LiveProp(url: …)]`, static or through a [per-prop `modifier:`](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) where the parameter name is computed, is Livewire's `#[Url]`.
+The mechanism is not the blocker: UX LiveComponent's `#[LiveProp(url: …)]`, static or through a [per-prop `modifier:`](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) where the parameter name is computed, is the counterpart of Livewire's `#[Url]`.
 What is missing is everything the binding feeds.
 Filament calls `mountAction()` from those properties before the first render; the port has no such moment, and its design questions are its own: a mounted action's schema filled and validated on a GET rather than a live action, six parameters (a client-supplied action name, arguments and record key) that need the untrusted-edge treatment a live mount gets, and a URL-opened modal surviving a refresh without re-firing its side effects.
 The four `defaultTableAction*` members land with it or not at all: they deep-link a table row action, the same machinery one context over.
@@ -271,7 +271,7 @@ So `callMountedAction()` calls [`flushCachedTableRecords()`](../tables/has-table
 
 It runs in a `finally` around the whole run, so success, an explicit `failure()`, a `Halt` out of a create-another, a `Cancel` and a rethrown `ValidationException` all reach it.
 A success-only flush would be wrong: an action that halted or failed after its write has still written, and the stale cache is what the user would see.
-Filament flushes only before an action that accesses selected records ([detail](#no-table-cache-flush-runs-before-a-selected-records-action-mounts-or-is-called)), never after a run, because Livewire re-renders from a fresh component instance each request, so its table cache cannot outlive the call.
+Filament flushes before an action that accesses selected records ([detail](#no-table-cache-flush-runs-before-a-selected-records-action-mounts-or-is-called)), never after a run, because Livewire re-renders from a fresh component instance each request, so its table cache cannot outlive the call.
 
 ### Schema-context resolution returns null instead of throwing
 
@@ -308,7 +308,7 @@ Here a [refused deeper frame](#resolution-stops-at-the-first-null-frame-and-a-de
 
 Filament populates `$cachedActions` from three sources: `cacheAction()` (called by `resolveAction()` on every method-resolved action, and directly by external registrars), `mergeCachedActions()` (bulk registration), and `cacheTraitActions()` (a `class_uses_recursive()` walk on Livewire boot that lets sibling `*Actions`-suffixed traits register their own actions).
 The port ships `cacheAction()` and the `$cachedActions` property: `getAction()` consults the cache before calling the `{name}Action()` factory and caches an action it resolves under its own name (a mismatched one is [answered uncached](#getaction-answers-a-mismatched-action-uncached-where-filaments-answers-null)), so the trigger button and the confirm modal share one `Action` instance per name per request.
-Both `mergeCachedActions()` and `cacheTraitActions()` register in bulk, with no Sylament consumer (no `*Actions` sibling traits exist), and the Livewire boot hook `cacheTraitActions()` rides has [no equivalent here](#there-is-no-boot-hook).
+Both `mergeCachedActions()` and `cacheTraitActions()` register in bulk, with no Sylament consumer (no `*Actions` sibling traits exist), and `cacheTraitActions()` rides Livewire's boot hook, which has [no equivalent here](#there-is-no-boot-hook).
 Both return with their first bulk consumer (e.g. a table-actions trait).
 
 ### There is no boot hook

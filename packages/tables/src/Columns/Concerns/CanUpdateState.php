@@ -108,8 +108,8 @@ trait CanUpdateState
         }
 
         // Security: Inline editing requires explicit `authorize()` configuration
-        // to restrict access; the host checks `isDisabled()`, which it folds in,
-        // before it calls here.
+        // to restrict access; the host refuses the write at `isDisabled()`, which
+        // folds in `authorize()`'s denial, before it calls here.
         $this->writeStateOntoRecord($record, $state);
 
         $manager = $this->getEntityManagerForRecord($record);

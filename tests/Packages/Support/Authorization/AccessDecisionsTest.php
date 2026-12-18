@@ -8,17 +8,19 @@ use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 
-it('narrows a bool, a null and a decided AccessDecision to a decision', function (mixed $answer, bool $isGranted): void {
-    $decision = AccessDecisions::narrow($answer, owner: 'the action [publish]');
-
-    expect($decision->isGranted)->toBe($isGranted)
-        ->and($decision)->toBeInstanceOf($answer instanceof DenyResponse ? DenyResponse::class : AccessDecision::class);
+it('narrows a bool and a null to a decision', function (?bool $answer, bool $isGranted): void {
+    expect(AccessDecisions::narrow($answer, owner: 'the action [publish]')->isGranted)->toBe($isGranted);
 })->with([
     'true' => [true, true],
     'false' => [false, false],
     'null, as denied' => [null, false],
-    'a DenyResponse, as given' => [DenyResponse::make('locked', 'Locked'), false],
 ]);
+
+it('keeps a decided AccessDecision as given', function (): void {
+    $denial = DenyResponse::make('locked', 'Locked');
+
+    expect(AccessDecisions::narrow($denial, owner: 'the action [publish]'))->toBe($denial);
+});
 
 it('refuses an answer that is no decision, naming its owner', function (Closure $answer): void {
     expect(fn(): AccessDecision => AccessDecisions::narrow($answer(), owner: 'the column [flagged]'))

@@ -1150,7 +1150,7 @@ extras:
         description: The authorization messages followed by the processing messages.
       - name: missingProcessingFailureMessageCount
         type: int
-        description: The number of reported failures no message explains.
+        description: The number of failures reported with no key; reportBulkProcessingSuccessfulRecordsCount() sets it to the number of records that call leaves unprocessed.
   'Action::failureNotificationTitle':
     class: Sylament\Actions\Action
     names:
@@ -1180,7 +1180,7 @@ extras:
         description: The authorization messages followed by the processing messages.
       - name: missingProcessingFailureMessageCount
         type: int
-        description: The number of reported failures no message explains.
+        description: The number of failures reported with no key; reportBulkProcessingSuccessfulRecordsCount() sets it to the number of records that call leaves unprocessed.
   'Action::recordTitle':
     class: Sylament\Actions\Action
     names:
@@ -1312,7 +1312,7 @@ extras:
         description: The authorization messages followed by the processing messages.
       - name: missingProcessingFailureMessageCount
         type: int
-        description: The number of reported failures no message explains.
+        description: The number of failures reported with no key; reportBulkProcessingSuccessfulRecordsCount() sets it to the number of records that call leaves unprocessed.
   'Action::reportBulkProcessingFailure':
     class: Sylament\Actions\Action
     names:
@@ -1390,7 +1390,7 @@ extras:
     names:
       - name: count
         type: int
-        description: The number of reported failures no message explains.
+        description: The number of failures reported with no key; reportBulkProcessingSuccessfulRecordsCount() sets it to the number of records that call leaves unprocessed.
       - name: failureCount
         type: int
         description: The same count as count.

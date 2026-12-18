@@ -139,7 +139,7 @@ The preview binds the table to the posts.
 | Method | What it does |
 | --- | --- |
 | `missingBulkAuthorizationFailureNotificationMessage()` | Sets the line that counts the denied records no message explains; `DeleteBulkAction` sets one |
-| `missingBulkProcessingFailureNotificationMessage()` | Sets the line that counts the reported failures no message explains |
+| `missingBulkProcessingFailureNotificationMessage()` | Sets the line that counts the failures reported with no key |
 
 <UtilityInjection set="action" extras="Action::missingBulkAuthorizationFailureNotificationMessage" />
 

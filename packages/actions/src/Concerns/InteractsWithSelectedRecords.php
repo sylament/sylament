@@ -12,6 +12,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
+use function Sylament\Support\filled;
 
 trait InteractsWithSelectedRecords
 {

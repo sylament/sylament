@@ -17,7 +17,7 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`authorize()` / `authorizeAny()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#every-ability-is-asked-with-a-fresh-decision) · [diverges](#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it) · [diverges](#an-ability-that-is-an-object-goes-to-the-voters-as-the-attribute) |
-| [`isAuthorized()` / `getAuthorizationResponse()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws) · [diverges](#a-voters-denial-carries-no-message-a-user-reads) · [diverges](#a-voters-re-authentication-request-is-dropped) · [detail](action.md#canbehidden-omits-the-tables-visibility-cache) |
+| [`isAuthorized()` / `getAuthorizationResponse()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws) · [diverges](#a-voters-denial-carries-no-message-a-user-reads) · [diverges](#a-voters-re-authentication-request-is-dropped) · [detail](action.md#canbehidden-omits-the-tables-visibility-cache) · [semantics](#an-action-asks-the-voters-several-times-per-render) |
 | [The host's default answer for an action with no `authorize()` call](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#an-action-with-no-authorize-call-takes-its-hosts-default-answer) |
 | [`setAuthorizationChecker()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | — | done | — | [diverges](#an-ability-without-securitybundle-throws) |
 | [`getAuthorizationResponseWithMessage()` / `authorizationMessage()` / `getAuthorizationMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#the-actions-message-replaces-a-denials-its-closure-included) |
@@ -75,6 +75,12 @@ Pinned through live calls of a signed-in user: a host's resolver that refuses on
 
 `hasAuthorization()` answers whether any of the five authorization settings was given, as Filament's does.
 Filament reads it only in the guards of its `toHtml()` fast paths, which the port [does not have](action.md#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths), so nothing in the port reads it.
+
+### An action asks the voters several times per render
+
+`isHidden()`, `isDisabled()`, `getUrl()` and `getTooltip()` each ask `isAuthorized()`, and the port has no per-render cache of the answer, where Filament caches it per table render pass ([action.md](action.md#canbehidden-omits-the-tables-visibility-cache)).
+Measured on the demo's actions showcase page signed in as its admin, through the profiler's security panel: one page load makes 68 access decisions, 58 for `publish` over eight actions (three in a schema, one row action on five rows), about seven per action, and 10 for `update` over two editable columns on five rows, one per cell.
+Each decision is one call into the voters, so a voter that queries a database runs its query about seven times per action and row.
 
 ## Divergences
 

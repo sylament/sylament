@@ -10,30 +10,40 @@ use Sylament\Tests\Fixtures\Tables\Selectors;
 
 const AUTHORIZED_COLUMN_SWITCH = ' input[role="switch"]';
 
-it('disables a cell whose record the user may not update', function (): void {
+it('disables a cell whose record the user may not update', function (string $control, string $field, string $input): void {
     $this->seed($sealed = new ColumnKindSample('Sealed'));
     $this->seed($open = new ColumnKindSample('Open'));
 
-    $tester = $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => 'update'])->actingAs(new User('ada@example.com'))->refresh();
+    $tester = $this->createLiveComponent(EditableHost::class, ['control' => $control, 'authorization' => 'update'])->actingAs(new User('ada@example.com'))->refresh();
     $crawler = $tester->render()->crawler();
 
-    expect($crawler)->toContainElement(Selectors::cell((string) $sealed->id, 'flagged') . AUTHORIZED_COLUMN_SWITCH . '[disabled]')
-        ->and($crawler)->toContainElement(Selectors::cell((string) $open->id, 'flagged') . AUTHORIZED_COLUMN_SWITCH . ':not([disabled])')
+    expect($crawler)->toContainElement(Selectors::cell((string) $sealed->id, $field) . " {$input}[disabled]")
+        ->and($crawler)->toContainElement(Selectors::cell((string) $open->id, $field) . " {$input}:not([disabled])")
         ->and($crawler->html())->not->toContain('voted on by body')
         ->and((string) $tester->response()->getContent())->not->toContain('voted on by body');
-});
+})->with([
+    'checkbox' => ['checkbox', 'flagged', 'input[type="checkbox"]'],
+    'select' => ['select', 'flagged', 'select'],
+    'text input' => ['text', 'body', 'input[type="text"]'],
+    'toggle' => ['toggle', 'flagged', 'input[role="switch"]'],
+]);
 
-it('refuses a forged write to a denied cell', function (): void {
+it('refuses a forged write to a denied cell', function (string $control, string $field, bool|string $input, bool|string $denied, bool|string $granted): void {
     $this->seed($sealed = new ColumnKindSample('Sealed'));
     $this->seed($open = new ColumnKindSample('Open'));
 
-    $this->createLiveComponent(EditableHost::class, ['control' => 'toggle', 'authorization' => 'update'])->actingAs(new User('ada@example.com'))
-        ->call('updateTableColumnState', ['column' => 'flagged', 'record' => (string) $sealed->id, 'input' => true])
-        ->call('updateTableColumnState', ['column' => 'flagged', 'record' => (string) $open->id, 'input' => true]);
+    $this->createLiveComponent(EditableHost::class, ['control' => $control, 'authorization' => 'update'])->actingAs(new User('ada@example.com'))
+        ->call('updateTableColumnState', ['column' => $field, 'record' => (string) $sealed->id, 'input' => $input])
+        ->call('updateTableColumnState', ['column' => $field, 'record' => (string) $open->id, 'input' => $input]);
 
-    expect($this->reload($sealed)->flagged)->toBeFalse()
-        ->and($this->reload($open)->flagged)->toBeTrue();
-});
+    expect($this->reload($sealed)->{$field})->toBe($denied)
+        ->and($this->reload($open)->{$field})->toBe($granted);
+})->with([
+    'checkbox' => ['checkbox', 'flagged', true, false, true],
+    'select' => ['select', 'flagged', '1', false, true],
+    'text input' => ['text', 'body', 'Changed', 'Sealed', 'Changed'],
+    'toggle' => ['toggle', 'flagged', true, false, true],
+]);
 
 it('refuses a forged write from nobody signed in', function (): void {
     $this->seed($open = new ColumnKindSample('Open'));

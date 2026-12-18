@@ -21,7 +21,7 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 | The host's default answer for an action with no `authorize()` call | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | todo | — | [detail](#an-action-with-no-authorize-call-is-allowed-without-asking-its-host) |
 | [`setAuthorizationChecker()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | — | done | — | [diverges](#an-ability-without-securitybundle-throws) |
 | [`getAuthorizationResponseWithMessage()` / `authorizationMessage()` / `getAuthorizationMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#the-actions-message-replaces-a-denials-its-closure-included) |
-| [`getDenialMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) (`message()`) | done | — | [diverges](../support/deny-response.md#the-action-evaluates-a-message-closure-not-the-denial) |
+| [`getDenialMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) (`message()`) | done | — | [diverges](../support/deny-response.md#the-action-evaluates-a-message-closure-not-the-denial) · [semantics](#a-denials-message-closure-is-evaluated-with-the-counts) |
 | [`authorizationTooltip()` / `authorizationNotification()` / `hasAuthorizationTooltip()` / `hasAuthorizationNotification()` / `isAuthorizedOrNotHiddenWhenUnauthorized()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) (actions tier) | [`Concerns/HasTooltip.php`](../../../vendor/filament/actions/src/Concerns/HasTooltip.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`authorizeIndividualRecords()` / `shouldAuthorizeIndividualRecords()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) / `getIndividualRecordAuthorizationResponse()` | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | in progress | — | [detail](#per-record-authorization-is-stored-and-never-asked) |
@@ -59,6 +59,14 @@ So only an explicit `isAuthorized()` check keeps an enabled action with a notifi
 [`CanOpenUrl::getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) answers `null` for a denied action with a tooltip or a notification, so it renders a button, never a link the browser follows.
 The actions tier's [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) answers the denial's message, from `getAuthorizationResponseWithMessage()`, in place of the action's own tooltip whenever the action has `authorizationTooltip()`, and support's tooltip otherwise.
 Pinned through a live render signed in as a user the fixture voter denies: a plain denied action left out, a tooltip's disabled trigger titled with its message, a notification's enabled trigger, a bare tooltip's action left out, and two denied links rendered as buttons.
+
+### A denial's message closure is evaluated with the counts
+
+`getDenialMessage()` evaluates a `DenyResponse`'s message closure through the action's `evaluate()`, with Filament's five injections, `count` and `failureCount`, `isAll`, `total` and `totalCount`, beside the action's own.
+A closure answering `null` falls back as Filament's `message()` does: to the static message, then, for a count or a total above one, to the message for one.
+It answers human text, rendered and translated as every human text is; any other answer throws a `LogicException` naming the action.
+A plain `AccessDecision` has no message, so it answers `null`.
+Pinned through a live render of a tooltip whose denial's message closure prints its count and total.
 
 ### `hasAuthorization()` has no reader
 

@@ -25,9 +25,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * asks an `EditorialCheck` object, `publishOrArchive` any of both abilities and `publishAndArchive` both; `answer`
  * answers what its `answer` prop names (`an int`, `a Vote`, `an undecided AccessDecision`, `null`); the
  * `publishWith…` variants add a tooltip or a notification, with a message or none, `lock` and `lockWithMessage` deny
- * through a `DenyResponse`, the second with a message of its own, `openWith…` are links, `publishUnchecked` has
- * its checker taken away, and `publishByOwnChecker` asks a checker of its own that answers without filling the
- * decision.
+ * through a `DenyResponse`, the second with a message of its own, `lockByCount` through one whose message is a
+ * closure of the counts, `openWith…` are links, `publishUnchecked` has its checker taken away, and
+ * `publishByOwnChecker` asks a checker of its own that answers without filling the decision.
  */
 #[AsLiveComponent(name: 'Actions:AuthorizationHost', template: '@Fixtures/actions/AuthorizationHost.html.twig')]
 class AuthorizationHost implements InteractsWithActions
@@ -125,6 +125,13 @@ class AuthorizationHost implements InteractsWithActions
     public function lockWithMessageAction(): Action
     {
         return $this->lockAction()->name('lockWithMessage')->authorizationMessage('Ask its editor to unlock it.');
+    }
+
+    public function lockByCountAction(): Action
+    {
+        return Action::make('lockByCount')
+            ->authorize(static fn(): DenyResponse => DenyResponse::make('locked', static fn(int $count, int $total): string => "Its editor has locked {$count} of {$total}."))
+            ->authorizationTooltip();
     }
 
     public function openWithTooltipAction(): Action

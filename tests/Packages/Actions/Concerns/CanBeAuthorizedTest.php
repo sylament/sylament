@@ -105,6 +105,11 @@ it("uses the authorization message over a DenyResponse's", function (): void {
         ->and($render)->toContainElement('[data-slot="lockWithMessage"] button[disabled][title="Ask its editor to unlock it."]', 'Lock with message');
 });
 
+it("evaluates a DenyResponse's message closure with the counts", function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['lockByCount']])->actingAs($this->admin)->refresh()->render()->crawler())
+        ->toContainElement('button[disabled][title="Its editor has locked 1 of 1."]' . Selectors::TRIGGER, 'Lock by count');
+});
+
 it("never shows a voter's reason", function (): void {
     $html = $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishWithTooltip', 'publishWithNotification', 'openWithTooltip']])->actingAs($this->user)->refresh()->render()->toString();
 

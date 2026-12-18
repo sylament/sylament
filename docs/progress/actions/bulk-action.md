@@ -118,7 +118,7 @@ A report from an action that accesses the selection also needs a table host, as 
 
 ### A denial with no message to show is counted with those that carry none
 
-Filament groups a denial by its `DenyResponse` key, else by the message of a Laravel `Response`, and lists a key's message even when it answers nothing, as an empty paragraph.
+Filament groups a denial by its `DenyResponse` key, else by the message of a Laravel `Response`, and a key whose message answers nothing reaches the body's paragraph closure, typed `string`, as `null`, a `TypeError`.
 A Symfony voter's denial carries no message a user reads ([diverges](can-be-authorized.md#a-voters-denial-carries-no-message-a-user-reads)), so the port groups by key alone and counts every other denial without a message.
 A key whose message answers nothing is counted there too, so `missingBulkAuthorizationFailureNotificationMessage()` still tells the user about those records.
 Pinned through a live call whose body lists a key with a message once and counts a plain denial and a key whose message answers nothing in the missing message.

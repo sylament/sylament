@@ -114,7 +114,7 @@ class Wizard extends Component
             throw new LogicException(sprintf('The wizard "%s" has no "%s" action.', $this->getKey(), $this->getNextActionName()));
         }
 
-        if ($nextAction->isDisabled()) {
+        if ($nextAction->isDisabled() || ! $nextAction->isAuthorized()) {
             return;
         }
 

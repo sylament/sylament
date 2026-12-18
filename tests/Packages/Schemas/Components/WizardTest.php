@@ -9,6 +9,7 @@ use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Components\Wizard\Step;
 use Sylament\Schemas\Schema;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Schemas\WizardForm;
@@ -316,6 +317,22 @@ describe('moving between steps', function (): void {
             ->assertHasNoFormErrors();
 
         expect($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
+            ->and($tester->component()->data)->toBe(['name' => 'Ada']);
+    });
+
+    it('keeps an unauthorized Next from advancing, though its notification leaves it enabled', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        Wizard::configureUsing(static fn(Wizard $wizard): Wizard => $wizard->nextAction(static fn(Action $action): Action => $action->authorize(false)->authorizationMessage('Not yet.')->authorizationNotification()));
+
+        $tester = $this->createLiveComponent(WizardForm::class, ['data' => ['name' => 'Ada']], client: $client)->actingAs(new User('ada@example.com'));
+        $render = $tester->refresh()->render()->crawler();
+
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'form.data::wizard', 'method' => 'nextStep', 'arguments' => ['currentStepIndex' => 0]])
+            ->assertHasNoFormErrors();
+
+        expect($render)->toContainElement('[data-sylament--schemas--wizard-target="nextSlot"][data-action="click->sylament--schemas--wizard#requestNextStep"] ' . SupportSelectors::BUTTON . ':not([disabled])', 'Next')
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:next-wizard-step'))->toBe([])
             ->and($tester->component()->data)->toBe(['name' => 'Ada']);
     });
 

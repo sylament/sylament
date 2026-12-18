@@ -25,7 +25,7 @@ Filament does the same with Alpine, from an `x-data` object plus `x-show`/`x-bin
 | [`getSteps(): list<Step>`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::getSteps()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#getsteps-is-public-where-filaments-is-protected) |
 | [Key derivation (`wizard` / `{statePath}::wizard` / `slug(label)::…`, non-inheritable)](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::setUp()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#the-key-keeps-filaments-state-path-segment-which-section-drops) · [diverges](#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key) · [semantics](section.md#a-translated-heading-keys-the-component-as-in-filament) · [diverges](section.md#the-locale-of-a-live-call-is-the-requests-so-a-url-locale-application-prefixes-its-live-route) |
 | [`nextStep(int, ?string)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [diverges](#nextstep-fills-the-next-step-through-the-schema-tier-walker) · [semantics](#the-step-index-moves-to-the-next-step-only-after-validation-passes) |
-| `nextStep()` refuses an unauthorized Next action | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | blocked | `CanBeAuthorized` | [detail](#nextstep-refuses-no-unauthorized-next-until-canbeauthorized-lands) |
+| [`nextStep()` refuses an unauthorized Next action](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#nextstep-refuses-an-unauthorized-next-that-its-notification-leaves-enabled) |
 | `nextStep()` skips validating a step whose schema is hidden | [`Wizard::nextStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | blocked | schemas' `CanBeHidden` | [detail](#nextstep-validates-every-steps-schema-until-a-schema-can-be-hidden) |
 | [`previousStep(int)` — `#[Exposed]`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::previousStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | [semantics](#previousstep-moves-the-server-index-and-announces-nothing) |
 | [`goToStep(string)`](../../../packages/schemas/src/Components/Wizard.php) | [`Wizard::goToStep()`](../../../vendor/filament/schemas/src/Components/Wizard.php) | done | — | — |
@@ -62,12 +62,6 @@ An application overrides a block by extending `@!SylamentSchemas/partials/Wizard
 
 ## Details
 
-### nextStep() refuses no unauthorized Next until CanBeAuthorized lands
-
-Filament's `nextStep()` returns when `$nextAction->isDisabled() || (! $nextAction->isAuthorized())`, and the port asks `isDisabled()` alone, because `Action` has no `isAuthorized()` until `CanBeAuthorized` is ported ([actions/README.md](../actions/README.md)).
-Porting it does not close the gap by itself: Filament's `isDisabled()` answers false for an unauthorized action that has `authorizationNotification()`, so that the action stays enabled and sends its notification ([semantics](../actions/can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message)), and only the explicit `isAuthorized()` check keeps such a Next from advancing.
-When `CanBeAuthorized` lands, `nextStep()` adds Filament's `isAuthorized()` check beside its `isDisabled()` one.
-
 ### nextStep() validates every step's schema until a schema can be hidden
 
 Filament's `nextStep()` skips validating the step it leaves when the step's child schema `isDirectlyHidden()`, as a submit of the whole form skips the fields of a hidden schema.
@@ -75,6 +69,11 @@ The port's `Schema` has no `hidden()`, because schemas' `CanBeHidden` is an unpo
 When it lands, `nextStep()` asks `isDirectlyHidden()` before it validates, as Filament does.
 
 ## Semantics
+
+### nextStep() refuses an unauthorized Next that its notification leaves enabled
+
+`nextStep()` returns when `$nextAction->isDisabled() || ! $nextAction->isAuthorized()`, as Filament's does.
+The second term is not redundant: `isDisabled()` answers false for an unauthorized action that has `authorizationNotification()`, so the Next stays enabled to send its notification ([semantics](../actions/can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message)), and only `isAuthorized()` keeps such a Next from advancing.
 
 ### The query string is written over the entry with Turbo's history state kept
 
@@ -113,7 +112,7 @@ Filament's `getSteps()` is `array_values(array_filter($this->getChildSchema()->g
 
 The next step's blank fill is `$nextStep->getChildSchema()?->fillStateWithNull()` rather than Filament's `$nextStep->fillStateWithNull()`: the component-tier walker here fills only the component's own path and does not recurse into its children, while the schema-tier one walks every descendant, which is what Filament's does.
 A wizard whose Next action is not registered throws a `LogicException` where Filament would call a method on `null`.
-The index, key, range and disabled-Next guards are Filament's, and its hidden-schema and authorization guards wait on their prerequisites ([detail](#nextstep-refuses-no-unauthorized-next-until-canbeauthorized-lands) · [detail](#nextstep-validates-every-steps-schema-until-a-schema-can-be-hidden)); Filament also takes both client arguments as `mixed` and returns on a non-integer index, where the port's `int` and `?string` types fail a wrong-typed argument on the type.
+The index, key, range, disabled-Next and unauthorized-Next guards are Filament's ([semantics](#nextstep-refuses-an-unauthorized-next-that-its-notification-leaves-enabled)), and its hidden-schema guard waits on its prerequisite ([detail](#nextstep-validates-every-steps-schema-until-a-schema-can-be-hidden)); Filament also takes both client arguments as `mixed` and returns on a non-integer index, where the port's `int` and `?string` types fail a wrong-typed argument on the type.
 
 ### A wizard keyed like an earlier wizard of its schema takes a numbered key
 

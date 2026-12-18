@@ -7,6 +7,7 @@ namespace Sylament\Actions\Concerns;
 use BackedEnum;
 use Closure;
 use LogicException;
+use Sylament\Support\Authorization\AccessDecisions;
 use Sylament\Support\Authorization\DenyResponse;
 use Sylament\Support\Twig\Template;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
@@ -102,11 +103,11 @@ trait CanBeAuthorized
         if ($this->authorization === null) {
             $response = $this->getLiveComponentOrNull()?->getDefaultActionAuthorizationResponse($this);
 
-            return ($response === null) ? $this->makeAuthorizationDecision(isGranted: true) : $this->narrowAuthorizationAnswer($response);
+            return ($response === null) ? AccessDecisions::make(isGranted: true) : AccessDecisions::narrow($response, owner: "the action [{$this->getName()}]");
         }
 
         if (! is_array($this->authorization)) {
-            return $this->narrowAuthorizationAnswer($this->evaluate($this->authorization));
+            return AccessDecisions::narrow($this->evaluate($this->authorization), owner: "the action [{$this->getName()}]");
         }
 
         $subject = $this->authorization['arguments'] ?? $this->getRecord() ?? $this->getRecordClass();
@@ -132,10 +133,10 @@ trait CanBeAuthorized
         }
 
         if ($this->authorization['type'] === 'any') {
-            return $firstDeniedResponse ?? $this->makeAuthorizationDecision(isGranted: false);
+            return $firstDeniedResponse ?? AccessDecisions::make(isGranted: false);
         }
 
-        return $response ?? $this->makeAuthorizationDecision(isGranted: true);
+        return $response ?? AccessDecisions::make(isGranted: true);
     }
 
     /**
@@ -303,34 +304,6 @@ trait CanBeAuthorized
             is_string($ability) ? $ability : get_debug_type($ability),
         ));
 
-        $decision = new AccessDecision();
-        $decision->isGranted = $checker->isGranted($ability, $subject, $decision);
-
-        return $decision;
-    }
-
-    /**
-     * @throws LogicException when the answer is no decision, which is never read as allowed
-     */
-    private function narrowAuthorizationAnswer(mixed $answer): AccessDecision
-    {
-        return match (true) {
-            is_bool($answer) => $this->makeAuthorizationDecision(isGranted: $answer),
-            $answer === null => $this->makeAuthorizationDecision(isGranted: false),
-            $answer instanceof AccessDecision && isset($answer->isGranted) => $answer,
-            default => throw new LogicException(sprintf(
-                'The authorization of the action [%s] answered a [%s], which is no decision: answer a bool, null or an AccessDecision with its isGranted set, such as a DenyResponse.',
-                $this->getName(),
-                get_debug_type($answer),
-            )),
-        };
-    }
-
-    private function makeAuthorizationDecision(bool $isGranted): AccessDecision
-    {
-        $decision = new AccessDecision();
-        $decision->isGranted = $isGranted;
-
-        return $decision;
+        return AccessDecisions::ask($checker, $ability, $subject);
     }
 }

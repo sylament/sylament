@@ -7,6 +7,7 @@ namespace Sylament\Tables\Columns\Concerns;
 use BackedEnum;
 use Closure;
 use LogicException;
+use Sylament\Support\Authorization\AccessDecisions;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 
 trait CanBeAuthorized
@@ -27,14 +28,14 @@ trait CanBeAuthorized
     public function getAuthorizationResponse(): AccessDecision
     {
         if ($this->authorization === null) {
-            return $this->makeAuthorizationDecision(true);
+            return AccessDecisions::make(isGranted: true);
         }
 
         if (is_string($this->authorization)) {
             return $this->askAuthorizationChecker($this->authorization);
         }
 
-        return $this->narrowAuthorizationAnswer($this->evaluate($this->authorization));
+        return AccessDecisions::narrow($this->evaluate($this->authorization), owner: "the column [{$this->getName()}]");
     }
 
     public function isAuthorized(): bool
@@ -55,20 +56,6 @@ trait CanBeAuthorized
         return !$this->isAuthorized();
     }
 
-    private function narrowAuthorizationAnswer(mixed $response): AccessDecision
-    {
-        return match (true) {
-            $response instanceof AccessDecision && isset($response->isGranted) => $response,
-            is_bool($response) => $this->makeAuthorizationDecision($response),
-            $response === null => $this->makeAuthorizationDecision(false),
-            default => throw new LogicException(sprintf(
-                'The authorize() closure of the column [%s] must answer a bool, null or an AccessDecision whose isGranted is set, [%s] given.',
-                $this->getName(),
-                get_debug_type($response),
-            )),
-        };
-    }
-
     private function askAuthorizationChecker(string $ability): AccessDecision
     {
         $checker = $this->authorizationChecker
@@ -78,17 +65,6 @@ trait CanBeAuthorized
                 $ability,
             ));
 
-        $decision = new AccessDecision();
-        $decision->isGranted = $checker->isGranted($ability, $this->getRecord(), $decision);
-
-        return $decision;
-    }
-
-    private function makeAuthorizationDecision(bool $isGranted): AccessDecision
-    {
-        $decision = new AccessDecision();
-        $decision->isGranted = $isGranted;
-
-        return $decision;
+        return AccessDecisions::ask($checker, $ability, $this->getRecord());
     }
 }

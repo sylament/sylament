@@ -1,5 +1,5 @@
 ---
-description: The authorization denial that groups bulk denials by a key and carries the message a user reads.
+description: The authorization denial that groups bulk denials by a key and carries the message a user reads, and the helper that builds every authorization decision.
 ports:
   - vendor/filament/support/src/Authorization/DenyResponse.php
 owns:
@@ -9,6 +9,7 @@ owns:
 
 `Sylament\Support\Authorization\DenyResponse` ports `Filament\Support\Authorization\DenyResponse`.
 An authorization closure returns one to deny with a message a user may read; a bulk action's per-record authorization groups its denials by the key and counts each group.
+The `@internal` `AccessDecisions` beside it builds the decision actions' and tables' `CanBeAuthorized` answer, from a bool, a closure's answer or the checker, so the two traits narrow and ask alike.
 
 ## Surface
 
@@ -17,6 +18,7 @@ An authorization closure returns one to deny with a message a user may read; a b
 | [`DenyResponse`](../../../packages/support/src/Authorization/DenyResponse.php), a denied decision | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) | done | — | [diverges](#a-denial-is-symfonys-accessdecision-not-laravels-response) |
 | [`make()`, `key()`, `getKey()`](../../../packages/support/src/Authorization/DenyResponse.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) | done | — | — |
 | [`getMessageUsing()`, `message()`](../../../packages/support/src/Authorization/DenyResponse.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) | done | — | [diverges](#the-action-evaluates-a-message-closure-not-the-denial) |
+| [`AccessDecisions` — the decision from a bool, a closure's answer or one ability asked of the checker (Sylament-only, `@internal`)](../../../packages/support/src/Authorization/AccessDecisions.php) | — | done | — | [diverges](../actions/can-be-authorized.md#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws) · [semantics](../actions/can-be-authorized.md#every-ability-is-asked-with-a-fresh-decision) · [diverges](../tables/has-columns.md#a-columns-authorize-asks-the-voters-and-narrows-a-closures-answer) |
 
 ## Divergences
 

@@ -97,9 +97,8 @@ Position is vendor's in both, and the two differ because the cheap check comes f
 `updateTableColumnState()` resolves the column by name, requires it to be a `Column` and `Editable`, **then** asks whether it is hidden, and only then resolves the record, binds it and asks `isDisabled()`.
 `callTableColumnAction()` resolves the record **first**, through [`getTableRecord()`](has-table.md), so the table's filters are re-applied and a record the user cannot reach is simply absent; then the column by name; **then** the hidden gate; then it binds the record and its key and asks `isClickDisabled()`, [refusing the call](#a-cell-drawn-without-its-button-refuses-the-call) for a cell drawn without its button; then the action, which must be a `Closure` — an `Action` instance mounts through the modal lane instead and a `null` action does nothing.
 
-The gate is the **closure lane and the write lane, not the wire as a whole**.
-[`Table::columns()`](table.md) caches an `Action` for every column it is handed, hidden ones included, so a hidden column's action object is still resolvable by name out of `$flatActions` and `mountAction` still opens its modal.
-Vendor caches unconditionally too and gates only these two live actions, so this is parity rather than a hole left behind, and it is why a column action that must be unreachable while its column is hidden carries its own `visible()` on the `Action`.
+The modal lane is refused too, though not here.
+[`Table::columns()`](table.md) caches an `Action` for every column it is handed, hidden ones included, so a hidden column's action object is resolvable by name out of `$flatActions`, and [`HasActions::resolveTableAction()`](../actions/has-actions.md) binds the row's record to the column and refuses the action of a hidden one ("belongs to a hidden table column"), as vendor's `resolveActions()` does, so `mountAction` opens no modal for it.
 
 The gate stays correct under a column reorder.
 A second `Table::columns()` call evicts the first set's column actions ([table.md](table.md)), and neither action reads that cache anyway: each resolves its column by name off the table as it stands after the manager's sync, so the column it asks `isHidden()` of is the one the current definition holds.
@@ -170,7 +169,6 @@ The editable columns write straight onto the record, with nothing between the po
 Authorization is opt-in, as in Filament, whose editable columns write unchecked unless `authorize()` is called and say so in a `// Security:` comment on each class and on `CanUpdateState` ([`CanUpdateState.php`](../../../vendor/filament/tables/src/Columns/Concerns/CanUpdateState.php)); the port keeps both comments.
 Once `authorize()` is called, `CanBeAuthorized::isDisabled()` answers true for a bound record the check denies, so the cell renders disabled and the host refuses a forged write at its `isDisabled()` check ([`CanBeAuthorized.php`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeAuthorized.php)).
 
-
 ## Divergences
 
 ### The after hook follows only a closure that returns
@@ -238,7 +236,6 @@ A string ability, or a backed enum's value, is asked through Symfony's `Authoriz
 The answer is Symfony's `AccessDecision`, built fresh for each ask so a voter's own nested check cannot fill it on top of its stack, where Filament returns a `Response`.
 A closure's answer is narrowed where Filament casts it with `(bool)`: it must be a `bool`, `null` (a denial, as Filament's cast reads it) or an `AccessDecision` whose `isGranted` is set, and anything else (an int such as `VoterInterface::ACCESS_DENIED`, a `Vote`, an uninitialized decision) throws a `LogicException` naming the column, because a cast would read it as allowed.
 Neither a voter's reasons nor `AccessDecision::getMessage()` is read: a cell shows no denial message.
-
 
 ### Validation speaks Symfony constraints and `rules()` is not ported
 

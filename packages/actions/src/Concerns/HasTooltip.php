@@ -12,7 +12,7 @@ use function Sylament\Support\filled;
 trait HasTooltip
 {
     use BaseHasTooltip {
-        getTooltip as getBaseTooltip;
+        getTooltip as protected getBaseTooltip;
     }
 
     public function getTooltip(): string|Markup|null

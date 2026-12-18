@@ -139,9 +139,11 @@ The example sends the user to a review queue after the Approve action and leaves
 `getDefaultActionAuthorizationResponse()` answers whether an action that has no `authorize()` call is allowed.
 Override it in the component: it receives the action and returns an `AccessDecision`, or `null` to allow the action.
 An action with its own `authorize()`, `authorize(true)` included, never asks it.
-`getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers the closure that decides for each selected record when a bulk action calls `authorizeIndividualRecords()` with no argument, as [Bulk actions](../actions/bulk-actions.md#authorizing-each-record) explains.
+`getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers the closure that decides for each selected record.
+A bulk action asks it when it calls `authorizeIndividualRecords()` with no argument, as [Bulk actions](../actions/bulk-actions.md#authorizing-each-record) explains.
 It receives the action, and its closure receives the record as `$record`.
-The example allows the actions of a draft post and denies those of any other with a message that the tooltip of its Approve action shows.
+The example allows the actions of a draft post and denies those of any other.
+The denial carries a message that the tooltip of its Approve action shows.
 
 <Example name="live-components/actions/authorization" no-preview />
 

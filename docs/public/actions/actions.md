@@ -146,15 +146,19 @@ The example draws a disabled Publish button.
 ### Authorizing an action
 
 `authorize()` asks the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) whether the signed-in user may use the action, through `isGranted()`.
-Pass an ability as a string, as an enum or as a list of them: a backed enum asks its value, any other enum its case name, and a list needs every ability granted.
-The voters decide on the action's record, or on its record class as a string when it has none, so a voter's `supports()` tests the subject with `is_a($subject, Post::class, true)`.
-A voter that narrows `supportsType()` to `Post` abstains on the class name, and an abstaining voter denies by Symfony's default strategy.
-A denied action is hidden, as `hidden()` hides it, and the host refuses it on every live request, including a mounted action a user replays after you revoke their access.
-The example grants Publish to users with `ROLE_EDITOR` and denies it to everyone else, so the voter of the example decides which rows show the action.
+Pass an ability as a string, as an enum or as a list of them.
+A backed enum asks its value, any other enum its case name, and a list needs every ability granted.
+The voters decide on the action's record, or on its record class as a string when it has none.
+A voter's `supports()` then tests the subject with `is_a($subject, Post::class, true)`, and `voteOnAttribute()` receives a post or the class name.
+A voter that narrows `supportsType()` to `Post` abstains on the class name, and when every voter abstains, Symfony's default strategy denies.
+A denied action is hidden, as `hidden()` hides it.
+The host refuses it on every live request, including a mounted action a user replays after you revoke their access.
+The example grants Publish to users with `ROLE_EDITOR` and denies it to everyone else, so the voter of the example decides whether the action shows.
 
 <Example name="actions/actions/authorize" no-preview />
 
-`authorize()` also takes `true` or `false`, a closure that answers a bool, `null` (a denial) or an `AccessDecision`, and an `AccessDecision` itself.
+`authorize()` also takes `true`, `false`, an `AccessDecision`, or a closure that answers a bool, an `AccessDecision` or `null`, which denies.
+`authorize(null)` removes the check.
 Any other answer, such as the int a voter returns, throws a `LogicException` when the action first evaluates it.
 A string, an enum or an object ability needs `symfony/security-bundle`, and the action throws a `LogicException` that names it without the bundle.
 The example shows Publish on the draft posts only, which are two posts of the first page.
@@ -200,13 +204,15 @@ The example shows a message that asks for an editor.
 
 | Method | What it does |
 | --- | --- |
-| `unauthorizedNotification()` | Takes a closure that receives the notification as `$notification` and the denial as `$response`, and returns the notification to send; `null` sends none |
+| `unauthorizedNotification()` | Takes a closure that receives the notification as `$notification` and the denial as `$response`, and returns the notification to send; `unauthorizedNotification(null)` sends none |
 
 ### Rate limiting an action
 
 `rateLimit()` takes the number of calls the action accepts in a minute.
-Past it, the action does not run: it sends a danger notification that names the wait, the call changes nothing, and a modal stays open for a later try.
-The limit counts after the action's availability check and before its schema or its body runs.
+Past it, the action does not run and the call changes nothing.
+It sends a danger notification that names the wait, and a modal stays open for a later try.
+A call counts when the action runs, after its availability check and before its form is validated.
+Opening the modal and filling its form are not counted.
 `null` and `0` mean no limit.
 The example accepts five publishes a minute.
 
@@ -224,14 +230,16 @@ composer require symfony/rate-limiter symfony/lock
 ```
 
 Without the package, or with `framework.rate_limiter: false`, the first call of an action with a limit throws a `LogicException` that names both.
-The count lives in the `cache.rate_limiter` pool, and `symfony/lock` makes the count exact: without it, calls that arrive together can pass the limit.
+The count lives in the `cache.rate_limiter` pool, which is a filesystem pool by default, so each server counts on its own.
+On several servers, point `framework.rate_limiter.builder.cache_pool` at a store they all share.
+With `symfony/lock` and a lock factory whose store every server reaches, calls that arrive together cannot pass the limit.
+Without a lock factory, they can.
+The seconds can read 61 and the minutes 2, because Symfony rounds the wait up.
 
 | Method | What it does |
 | --- | --- |
 | `rateLimitedNotificationTitle()` | Replaces the title "Too many attempts" of the notification; its closure receives `$exception`, `$minutes` and `$seconds` |
-| `rateLimitedNotification()` | Takes a closure that receives `$notification`, `$exception`, `$minutes` and `$seconds` and returns the notification to send; `null` sends none |
-
-The seconds can read 61 and the minutes 2, because Symfony rounds the wait up.
+| `rateLimitedNotification()` | Takes a closure that receives `$notification`, `$exception`, `$minutes` and `$seconds` and returns the notification to send; `rateLimitedNotification(null)` sends none |
 
 ### Sending a success notification
 

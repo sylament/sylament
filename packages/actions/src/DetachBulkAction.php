@@ -102,9 +102,11 @@ class DetachBulkAction extends BulkAction
             $this->getEntityManagerForRecord($relationship->owner)->flush();
             $action->reportBulkProcessingSuccessfulRecordsCount($count);
         } catch (Throwable) {
-            // One flush means the whole batch failed, and the danger toast is
-            // what says so instead of a 500 — the DeleteBulkAction shape.
-            $action->reportCompleteBulkProcessingFailure();
+            // One flush means none of the records the body was handed went, and
+            // the danger toast is what says so instead of a 500 — the
+            // DeleteBulkAction shape; the records per-record authorization left
+            // out are counted apart, as denials.
+            $action->reportBulkProcessingSuccessfulRecordsCount(0);
         }
     }
 }

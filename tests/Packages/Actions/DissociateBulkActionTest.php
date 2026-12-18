@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\CachedLantern;
@@ -21,6 +22,7 @@ use Sylament\Tests\Fixtures\Entity\TramGauge;
 use Sylament\Tests\Fixtures\Entity\TramParcel;
 use Sylament\Tests\Fixtures\Entity\TramTariff;
 use Sylament\Tests\Fixtures\Entity\TramToaster;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AssociableRelationTable;
@@ -130,6 +132,18 @@ describe('over a garden', function (): void {
 
         expect(($this->writes)())->toContain('"ROLLBACK"')
             ->and(($this->seedlingsOf)($this->kew))->toBe(['Bramble', 'Nettle', 'Thistle']);
+    });
+
+    it('counts a failed flush apart from the records the user may not dissociate', function (): void {
+        FailingWrite::afterUpdates($this->entityManager(), Seedling::class, 1);
+
+        ($this->table)(['authorizingBulk'])
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$this->bramble, $this->thistle, $this->nettle])
+            ->callAction(TestAction::make('dissociate')->table()->bulk())
+            ->assertNotified(Notification::make()->danger()->title('Failed to dissociate 3 records')->persistent()->body('<p>1 denied</p><p>2 failed</p>'));
+
+        expect(($this->seedlingsOf)($this->kew))->toBe(['Bramble', 'Nettle', 'Thistle']);
     });
 
     it('counts what a using() closure reports done in the failure title', function (): void {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Notifications\Notification;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Garden;
@@ -12,6 +13,7 @@ use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\LineManifest;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Plant;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\AttachableRelationTable;
@@ -167,6 +169,18 @@ it('detaches nothing when one join row fails to go, toasting that the whole sele
 
     expect($this->statementsRun())->toContain('"ROLLBACK"')
         ->and(($this->plantsOf)($this->kew))->toBe(['Fern', 'Moss', 'Rock']);
+});
+
+it('counts a failed flush apart from the records the user may not detach', function (): void {
+    FailingWrite::afterJoinTableDeletes($this->entityManager(), Garden::class, 'plants', 1);
+
+    ($this->table)(['authorizingBulk'])
+        ->actingAs(new User('ada@example.com'))
+        ->selectTableRecords([$this->rock, $this->moss, $this->fern])
+        ->callAction(TestAction::make('detach')->table()->bulk())
+        ->assertNotified(Notification::make()->danger()->title('Failed to detach 3 records')->persistent()->body('<p>1 denied</p><p>2 failed</p>'));
+
+    expect(($this->plantsOf)($this->kew))->toBe(['Fern', 'Moss', 'Rock']);
 });
 
 it('counts what a using() closure reports done in the failure title', function (): void {

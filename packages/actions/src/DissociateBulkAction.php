@@ -130,7 +130,9 @@ class DissociateBulkAction extends BulkAction
             $this->getEntityManagerForRecord($relationship->owner)->flush();
             $action->reportBulkProcessingSuccessfulRecordsCount($count);
         } catch (Throwable) {
-            $action->reportCompleteBulkProcessingFailure();
+            // One flush means none of the records the body was handed went; the
+            // records per-record authorization left out are counted apart.
+            $action->reportBulkProcessingSuccessfulRecordsCount(0);
         }
     }
 

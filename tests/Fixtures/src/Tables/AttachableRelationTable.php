@@ -42,7 +42,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * search they were handed in the {@see HookLog}), the titles (`tableTitleClosure` upper-cases
  * a plant's name, `actionTitleAttribute` gives the attach its own), the persistence steps
  * instead of writing (`recordingAttach` and `recordingBulk` record what they were handed,
- * `partialBulk` reports all but one record done), the bulk read (`noFetch`), the rows
+ * `partialBulk` reports all but one record done), the bulk's per-record authorization
+ * (`authorizingBulk` denies Moss and words both counts of failures without a message), the bulk read (`noFetch`), the rows
  * (`arrayRecords` lists plain arrays) and the relationship itself (`queryOnly` lists every
  * target through `query()` and declares none) and the actions (`cloned` registers a clone of each,
  * the one the table mounts, so a closure that captured its action runs on the original).
@@ -238,6 +239,13 @@ class AttachableRelationTable implements InteractsWithActions, InteractsWithSche
             $action->using(static function (DetachBulkAction $action, array $records): void {
                 $action->reportBulkProcessingSuccessfulRecordsCount(count($records) - 1);
             });
+        }
+
+        if ($this->has('authorizingBulk')) {
+            $action
+                ->authorizeIndividualRecords(static fn(Plant $record): bool => $record->name !== 'Moss')
+                ->missingBulkAuthorizationFailureNotificationMessage(static fn(int $count): string => "{$count} denied")
+                ->missingBulkProcessingFailureNotificationMessage(static fn(int $count): string => "{$count} failed");
         }
 
         return $this->has('cloned') ? $action->getClone() : $action;

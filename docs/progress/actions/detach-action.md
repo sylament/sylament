@@ -112,7 +112,8 @@ A key naming a row that is already detached therefore still counts, where Filame
 ### The bulk detach is atomic where Filament's fetching arm is per-record
 
 Filament's fetching arm deletes inside `$records->each(...)`, catching per record, so one failure reports a single failure and the rest still go.
-The port's body ends in **one** `flush()`, so the batch detaches whole or not at all: any `Throwable` becomes `reportCompleteBulkProcessingFailure()` and the danger toast says the whole selection failed.
+The port's body ends in **one** `flush()`, so the batch detaches whole or not at all: any `Throwable` reports every record the body was handed as failed (`reportBulkProcessingSuccessfulRecordsCount(0)`), and the danger toast says none of them went.
+The records [per-record authorization](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) left out are not among them, so they are counted as denials alone.
 Same shape and same reasoning as [`DeleteBulkAction`](delete-action.md#the-bulk-delete-is-atomic-where-filaments-is-per-record): a Doctrine `flush()` is the unit of work, so a per-record report would misstate what landed.
 
 ### The counting failure title is an addition Filament has neither of

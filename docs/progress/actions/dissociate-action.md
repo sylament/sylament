@@ -77,7 +77,7 @@ The none title is an ICU plural over the count and prints it as a locale-grouped
 ### The fetching arm is atomic where Filament's is per-record
 
 Filament dissociates and `save()`s record by record inside the loop, catching per record and counting partial success.
-The port writes every record in memory and flushes **once**, so the batch lands whole or not at all and any `Throwable` becomes `reportCompleteBulkProcessingFailure()`, the shape [`DeleteBulkAction`](delete-action.md#the-bulk-delete-is-atomic-where-filaments-is-per-record) carries, for the same reason: a Doctrine `flush()` is one transaction, and a failure part way through leaves the unit of work unusable rather than partially applied.
+The port writes every record in memory and flushes **once**, so the batch lands whole or not at all and any `Throwable` reports every record the body was handed as failed (`reportBulkProcessingSuccessfulRecordsCount(0)`), leaving the records [per-record authorization](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) left out to count as denials alone, the shape [`DeleteBulkAction`](delete-action.md#the-bulk-delete-is-atomic-where-filaments-is-per-record) carries, for the same reason: a Doctrine `flush()` is one transaction, and a failure part way through leaves the unit of work unusable rather than partially applied.
 
 ### The by-key arm is a DQL update, and a DBAL one where the foreign key spans several columns
 

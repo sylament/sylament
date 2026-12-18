@@ -43,7 +43,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * `recordTitle()`, `actionTitleClosure` prefixes them through the associate's own,
  * `actionTitleAttribute` gives the associate the table's attribute as its own), the persistence
  * steps instead of writing (`recordingAssociate` and `recordingBulk` record
- * what they were handed, `partialBulk` reports all but one record done), the bulk read
+ * what they were handed, `partialBulk` reports all but one record done), the bulk's per-record
+ * authorization (`authorizingBulk` denies every target titled Thistle and words both counts of
+ * failures without a message), the bulk read
  * (`noFetch`), the rows (`arrayRecords` lists plain arrays) and the relationship itself
  * (`queryOnly` lists every target through `query()` and declares none) and the actions (`cloned` registers a
  * clone of each, the one the table mounts, so a closure that captured its action runs on the original).
@@ -246,6 +248,13 @@ class AssociableRelationTable implements InteractsWithActions, InteractsWithSche
             $action->using(static function (DissociateBulkAction $action, array $records): void {
                 $action->reportBulkProcessingSuccessfulRecordsCount(count($records) - 1);
             });
+        }
+
+        if ($this->has('authorizingBulk')) {
+            $action
+                ->authorizeIndividualRecords(fn(object $record): bool => $this->title($record) !== 'Thistle')
+                ->missingBulkAuthorizationFailureNotificationMessage(static fn(int $count): string => "{$count} denied")
+                ->missingBulkProcessingFailureNotificationMessage(static fn(int $count): string => "{$count} failed");
         }
 
         return $this->has('cloned') ? $action->getClone() : $action;

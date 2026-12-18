@@ -13,9 +13,11 @@ use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\RawUuidCrate;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Authorization\IndividuallyAuthorizingProductTable;
 use Sylament\Tests\Fixtures\Tables\ByKeyDeletingCachedLanternTable;
 use Sylament\Tests\Fixtures\Tables\ByKeyDeletingInvoiceLineTable;
 use Sylament\Tests\Fixtures\Tables\ByKeyDeletingInvoiceTable;
@@ -108,7 +110,7 @@ describe('the fetching arm', function (): void {
         $this->createLiveComponent(DeletingProductTable::class)
             ->selectTableRecords([$lamp, $vase])
             ->callAction(TestAction::make('delete')->table()->bulk())
-            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent())
+            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent()->body('<p>2 could not be deleted.</p>'))
             ->assertCanSeeTableRecords([$lamp, $vase]);
     });
 
@@ -134,7 +136,7 @@ describe('the fetching arm', function (): void {
         $this->createLiveComponent(RecordsLaneDeletingTable::class)
             ->selectTableRecords(['lamp'])
             ->callAction(TestAction::make('delete')->table()->bulk())
-            ->assertNotified(Notification::make()->danger()->title('Failed to delete 1 record')->persistent());
+            ->assertNotified(Notification::make()->danger()->title('Failed to delete 1 record')->persistent()->body('<p>1 could not be deleted.</p>'));
     });
 
     it('refuses to delete from an instance the container did not build', function (): void {
@@ -144,6 +146,32 @@ describe('the fetching arm', function (): void {
             ->selectTableRecords([$lamp])
             ->callAction(TestAction::make('handBuilt')->table()->bulk()))
             ->toThrow(LogicException::class, 'DeleteBulkAction needs the container-built instance — register it as a service so the manager registry is injected.');
+    });
+});
+
+describe('per-record authorization', function (): void {
+    it('deletes only the records the user may delete', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $heirloom = new Product('Heirloom'));
+
+        $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$lamp, $vase, $heirloom])
+            ->callAction(TestAction::make('delete')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Deleted 2 of 3')->persistent()->body('<p>You don&#039;t have permission to delete 1.</p>'))
+            ->assertCanSeeTableRecords([$heirloom])
+            ->assertCanNotSeeTableRecords([$lamp, $vase]);
+    });
+
+    it('counts a failed delete apart from the records the user may not delete', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $heirloom = new Product('Heirloom'));
+        FailingWrite::afterDeletes($this->entityManager(), Product::class, allowed: 1);
+
+        $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$lamp, $vase, $heirloom])
+            ->callAction(TestAction::make('delete')->table()->bulk())
+            ->assertNotified(Notification::make()->danger()->title('Failed to delete 3 records')->persistent()->body('<p>You don&#039;t have permission to delete 1.</p><p>2 could not be deleted.</p>'))
+            ->assertCanSeeTableRecords([$lamp, $vase, $heirloom]);
     });
 });
 
@@ -232,7 +260,7 @@ describe('the by-key arm', function (): void {
         $this->createLiveComponent(ByKeyDeletingProductTable::class)
             ->selectTableRecords([$lamp, $vase])
             ->callAction(TestAction::make('deleteShort')->table()->bulk())
-            ->assertNotified(Notification::make()->warning()->title('Deleted 1 of 2')->persistent());
+            ->assertNotified(Notification::make()->warning()->title('Deleted 1 of 2')->persistent()->body('<p>1 could not be deleted.</p>'));
 
         expect($this->entityManager()->getRepository(Product::class)->count())->toBe(1);
     });
@@ -247,7 +275,7 @@ describe('the by-key arm', function (): void {
 
         $tester->selectTableRecords([$lamp, $vase])
             ->callAction(TestAction::make('deleteRefused')->table()->bulk())
-            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent())
+            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent()->body('<p>2 could not be deleted.</p>'))
             ->assertCanSeeTableRecords([$lamp, $vase]);
 
         expect($unselected)->toBe([])
@@ -260,7 +288,7 @@ describe('the by-key arm', function (): void {
         $this->createLiveComponent(ByKeyDeletingInvoiceTable::class)
             ->selectTableRecords([$referenced, $free])
             ->callAction(TestAction::make('delete')->table()->bulk())
-            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent())
+            ->assertNotified(Notification::make()->danger()->title('Failed to delete 2 records')->persistent()->body('<p>2 could not be deleted.</p>'))
             ->assertCanSeeTableRecords([$referenced, $free]);
     });
 

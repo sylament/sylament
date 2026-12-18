@@ -227,6 +227,36 @@ trait CanBeAuthorized
         return $this;
     }
 
+    /**
+     * The decision for one selected record: the stored ability asked about it, else the stored closure, else the
+     * host's resolver, each closure evaluated with the record by name and by its class.
+     *
+     * @throws LogicException when neither the action nor its host gives a closure
+     */
+    public function getIndividualRecordAuthorizationResponse(object $record): AccessDecision
+    {
+        if (is_string($this->authorizeIndividualRecords) || ($this->authorizeIndividualRecords instanceof UnitEnum)) {
+            return $this->inspectAuthorizationAbility(
+                $this->normalizeAuthorizationAbility($this->authorizeIndividualRecords),
+                $record,
+                instead: 'authorizeIndividualRecords() with a closure',
+            );
+        }
+
+        $resolver = ($this->authorizeIndividualRecords instanceof Closure)
+            ? $this->authorizeIndividualRecords
+            : $this->getLiveComponentOrNull()?->getDefaultActionIndividualRecordAuthorizationResponseResolver($this);
+
+        if (! $resolver instanceof Closure) {
+            throw new LogicException('No function was passed to [authorizeIndividualRecords()].');
+        }
+
+        return AccessDecisions::narrow(
+            $this->evaluate($resolver, namedInjections: ['record' => $record], typedInjections: [$record::class => $record]),
+            owner: "a record of the action [{$this->getName()}]",
+        );
+    }
+
     public function shouldAuthorizeIndividualRecords(): bool
     {
         return filled($this->authorizeIndividualRecords) && ($this->authorizeIndividualRecords !== false);
@@ -287,21 +317,30 @@ trait CanBeAuthorized
     private function normalizeAuthorizationAbilities(mixed $abilities): array
     {
         return array_map(
-            static fn(mixed $ability): mixed => match (true) {
-                $ability instanceof BackedEnum => (string) $ability->value,
-                $ability instanceof UnitEnum => $ability->name,
-                default => $ability,
-            },
+            $this->normalizeAuthorizationAbility(...),
             is_array($abilities) ? array_values($abilities) : [$abilities],
         );
     }
 
-    private function inspectAuthorizationAbility(mixed $ability, mixed $subject): AccessDecision
+    private function normalizeAuthorizationAbility(mixed $ability): mixed
+    {
+        return match (true) {
+            $ability instanceof BackedEnum => (string) $ability->value,
+            $ability instanceof UnitEnum => $ability->name,
+            default => $ability,
+        };
+    }
+
+    /**
+     * @param string $instead the call that answers without a checker, as the refusal names it
+     */
+    private function inspectAuthorizationAbility(mixed $ability, mixed $subject, string $instead = 'authorize() with a bool or a closure'): AccessDecision
     {
         $checker = $this->authorizationChecker ?? throw new LogicException(sprintf(
-            'The action [%s] authorizes the ability [%s], which only the authorization checker answers: install symfony/security-bundle and register its SecurityBundle, or authorize() with a bool or a closure.',
+            'The action [%s] authorizes the ability [%s], which only the authorization checker answers: install symfony/security-bundle and register its SecurityBundle, or %s.',
             $this->getName(),
             is_string($ability) ? $ability : get_debug_type($ability),
+            $instead,
         ));
 
         return AccessDecisions::ask($checker, $ability, $subject);

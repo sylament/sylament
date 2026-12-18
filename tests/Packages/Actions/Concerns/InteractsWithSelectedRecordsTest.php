@@ -11,7 +11,9 @@ use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tests\Fixtures\Actions\BulkBody\BodyReportingProductTable;
 use Sylament\Tests\Fixtures\Actions\TablelessBulkHost;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Tables\Authorization\IndividuallyAuthorizingProductTable;
 use Sylament\Tests\Fixtures\Tables\ConfiguredSelectionProductTable;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
 
@@ -208,5 +210,44 @@ describe('reporting a failure with a message', function (): void {
             ->selectTableRecords([$lamp, $vase, $rug])
             ->callAction(TestAction::make('silent')->table()->bulk())
             ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent());
+    });
+});
+
+describe('per-record authorization', function (): void {
+    it('groups denials by their DenyResponse key with a count', function (): void {
+        $this->seed($oldLamp = new Product('Old Lamp'), $oldVase = new Product('Old Vase'), $lockedRug = new Product('Locked Rug'), $silentMug = new Product('Silent Mug'), $heirloom = new Product('Heirloom'), $mat = new Product('Mat'), $desk = new Product('Desk'));
+
+        $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$oldLamp, $oldVase, $lockedRug, $silentMug, $heirloom, $mat, $desk])
+            ->callAction(TestAction::make('grouped')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('2 of 7 done')->persistent()->body('<p>2 of 7 are too old</p><p>One is locked</p><p>2 refused without a reason</p>'));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['grouped was handed Desk, Mat']);
+    });
+
+    it('refuses per-record authorization over record keys or array rows', function (bool $arrayRows, string $action, string $message): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        expect(fn(): mixed => $this->createLiveComponent(IndividuallyAuthorizingProductTable::class, ['arrayRows' => $arrayRows])
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$arrayRows ? 'lamp' : $lamp])
+            ->callAction(TestAction::make($action)->table()->bulk()))
+            ->toThrow(LogicException::class, $message)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with([
+        'record keys' => [false, 'byKey', 'The action [byKey] authorizes its selected records one by one, which needs the records: drop fetchSelectedRecords(false) or authorizeIndividualRecords().'],
+        'array rows' => [true, 'byHost', 'The action [byHost] authorizes its selected records one by one, which needs records, not [array] rows.'],
+    ]);
+
+    it('leaves the records query unfiltered', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $heirloom = new Product('Heirloom'));
+
+        $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->selectTableRecords([$lamp, $heirloom])
+            ->callAction(TestAction::make('queried')->table()->bulk());
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['queried was handed Lamp and its query reads Heirloom, Lamp']);
     });
 });

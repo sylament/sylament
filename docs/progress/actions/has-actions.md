@@ -129,7 +129,7 @@ Two are renames, `getDefaultActionModel` and `getDefaultActionModelLabel`, under
 A host answering any of them [must discriminate by action](interacts-with-actions.md#a-host-answering-the-url-hook-must-discriminate-by-action).
 The record label and title hooks may answer a message ([interacts-with-actions.md](interacts-with-actions.md#the-host-record-hooks-may-answer-a-message)).
 
-[`CanBeAuthorized::getAuthorizationResponse()`](can-be-authorized.md#an-action-with-no-authorize-call-takes-its-hosts-default-answer) reads `getDefaultActionAuthorizationResponse()`; `getDefaultActionIndividualRecordAuthorizationResponseResolver()` is declared ahead of [per-record authorization](can-be-authorized.md#per-record-authorization-is-stored-and-never-asked), which does not ask it yet.
+[`CanBeAuthorized::getAuthorizationResponse()`](can-be-authorized.md#an-action-with-no-authorize-call-takes-its-hosts-default-answer) reads `getDefaultActionAuthorizationResponse()`; [per-record authorization](can-be-authorized.md#a-record-is-asked-by-its-ability-its-closure-or-its-hosts-resolver) reads `getDefaultActionIndividualRecordAuthorizationResponseResolver()`.
 
 ### An unauthorized action is refused on every live request
 

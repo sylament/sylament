@@ -41,7 +41,7 @@ It extends [`BulkAction`](bulk-action.md), so it arrives with `bulk()` and `acce
 | [`deleteSelectedRecordsByKey()`](../../../packages/actions/src/DeleteBulkAction.php) — the `fetchSelectedRecords(false)` arm and its override point | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) (`getSelectedRecordsQuery()->delete()`) | done | — | [diverges](#the-by-key-arm-is-a-dql-delete-over-the-plucked-keys) · [chunk rule](../schemas/record-key-contract.md#the-chunk-rule) |
 | [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php) (`using()` / `process()`) | [`Concerns/CanCustomizeProcess.php`](../../../vendor/filament/actions/src/Concerns/CanCustomizeProcess.php) | done | — | — |
 | Reporting the swallowed exception | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) (`report($exception)`) | blocked | a logger on `Action` | [detail](#the-swallowed-exception-has-nowhere-to-go-yet) |
-| `missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()` | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | blocked | per-record authorization | [bulk-action.md](bulk-action.md#per-record-authorization-waits-until-authorization-lands) |
+| [`missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()`](../../../packages/actions/src/DeleteBulkAction.php) | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | done | — | [semantics](#a-denied-record-is-left-out-of-the-delete-and-counted-in-the-failure-body) · [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | `modalIcon()` | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | skipped | — | [diverges](#the-confirmation-chrome-is-left-to-the-defaults) |
 | `hidden()` for the trashed filter | [`DeleteBulkAction.php`](../../../vendor/filament/actions/src/DeleteBulkAction.php) | skipped | — | [diverges](#there-is-no-soft-delete-arm-to-hide-behind) |
 
@@ -87,16 +87,24 @@ A caller can have the redirect on any host by naming it per action with `->succe
 
 ### Both arms swallow and report the same failure
 
-`DeleteBulkAction`'s by-key statement is wrapped in the same `try { … } catch (Throwable) { reportCompleteBulkProcessingFailure(); }` its hydrating arm carries, and Filament wraps its `getSelectedRecordsQuery()->delete()` identically.
+`DeleteBulkAction`'s by-key statement is wrapped in a `try { … } catch (Throwable) { reportCompleteBulkProcessingFailure(); }`, as Filament wraps its `getSelectedRecordsQuery()->delete()`, and its hydrating arm's flush in a `catch (Throwable)` that reports every record it was handed as failed.
 It matters more than the symmetry suggests: a bulk write that is not caught leaves `callMountedAction()`'s own `catch (Throwable)` to roll the transaction back and rethrow, so a foreign key the delete violates would surface as a 500 with no toast at all, against the contract the bulk-notification family exists for.
-One transaction means the whole batch failed either way (one chunk is one statement, several chunks are one `transactional()`), so the complete-failure report is the right shape for both.
+One transaction means the whole batch failed either way (one chunk is one statement, several chunks are one `transactional()`), so reporting every record the arm was handed as failed is the right shape for both.
 
 The catch is **not** total.
 Everything a developer can get wrong is resolved before the `try`: the table, its entity manager, its record class and the shape of the keys, so a by-key delete on a `records()`-lane table propagates its `LogicException` instead of answering with the danger toast, the placement [`DissociateBulkAction`](dissociate-action.md#dissociatebulkaction-refuses-before-either-arm-writes) follows too.
 The keys are chunked inside the `try`, in the override point: the chunk rule's only refusal, an identifier `IdentifierFields` cannot read, has already run outside it while the selection plucked the keys, for the same manager and class, so a pre-`try` chunk could refuse nothing new.
 What the catch still covers is the statements themselves, anything an override of `deleteSelectedRecordsByKey()` throws, and the one guard that can only fire once the statements have run: a DQL delete that answers with something other than a row count.
-The hydrating arm keeps its non-object record guard inside its own catch, because that arm has no resolution step to hoist: a `records()` table whose rows are arrays reports a complete failure instead of fataling.
+The hydrating arm keeps its non-object record guard inside its own catch, because that arm has no resolution step to hoist: a `records()` table whose rows are arrays reports its rows as failed instead of fataling.
 Both swallows lose the exception's detail, which [a logger](#the-swallowed-exception-has-nowhere-to-go-yet) would keep.
+
+### A denied record is left out of the delete and counted in the failure body
+
+The body receives its records through the `records` injection, so under `authorizeIndividualRecords()` it deletes only the records the user may delete ([bulk-action.md](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records)).
+`setUp()` sets both of Filament's missing-message closures, so the failure body says how many records the user may not delete and how many could not be deleted, each from `delete.multiple.notifications.deleted_none.…` when it counts the whole selection, else from `deleted_partial.…`.
+A voter's denial carries no message of its own, so an ability's denials always show through the first ([diverges](can-be-authorized.md#a-voters-denial-carries-no-message-a-user-reads)).
+When the flush fails after a denial, the catch reports only the records it was handed as failed ([diverges](#the-bulk-delete-is-atomic-where-filaments-is-per-record)), so the two messages together count the selection once.
+Pinned through live calls signed in as a user the fixture voter refuses one product: the granted products go and the refused one stays under "You don't have permission to delete 1.", and a failing flush adds "2 could not be deleted."; every failure toast of the two arms carries the processing message.
 
 ## Divergences
 
@@ -161,6 +169,7 @@ Filament's `delete.single.modal.actions.delete.label` has no reader, since [`Del
 
 `DeleteBulkAction`'s failure title turns Filament's two `trans_choice` branches into two messages over the same `successCount` and `totalCount` injections: `delete.multiple.notifications.deleted_partial.title` (`Deleted {count} of {total}`) and `delete.multiple.notifications.deleted_none.title`, whose English, `{count, plural, one {Failed to delete # record} other {Failed to delete # records}}`, differs from Filament's countless `Failed to delete`: ours is an ICU plural over the count, and its plural prints the count as an ICU number, grouped by the locale.
 The partial title's counts are still passed as digits, so the ICU formatter adds no locale grouping there ([i18n.md](../../internals/i18n.md#plural-and-the-other-english-shapes-stay-english)).
+Its two missing-message closures keep Filament's four keys, `delete.multiple.notifications.deleted_{none,partial}.missing_{authorization,processing}_failure_message`, and their English, the count an ICU number.
 
 ### There is no soft-delete arm to hide behind
 
@@ -171,7 +180,8 @@ Doctrine ships no soft-delete concept, and the port has no equivalent (Filament'
 
 Filament deletes inside `$records->each(...)`, catching per record so one failed row reports a single failure and the rest still go: `$record->delete() || $action->reportBulkProcessingFailure()`.
 That shape presumes Eloquent's per-statement commit and a global error reporter.
-Doctrine's unit of work is not that: the port removes every record and issues **one** `flush()`, so any `Throwable` means the whole batch failed, and the catch calls `reportCompleteBulkProcessingFailure()`, the danger, persistent *"Failed to delete N records"* toast, and **swallows**, which is the ported bulk contract rather than a 500.
+Doctrine's unit of work is not that: the port removes every record and issues **one** `flush()`, so any `Throwable` means none of the records the body was handed went, and the catch reports them all as failed (`reportBulkProcessingSuccessfulRecordsCount(0)`), the danger, persistent *"Failed to delete N records"* toast, and **swallows**, which is the ported bulk contract rather than a 500.
+The records per-record authorization left out are not among them, so they are counted as denials alone.
 
 A rethrow would skip the notification machinery the bulk family exists for and turn one locked row into an unexplained error response.
 A per-record Doctrine port needs a flush per record, a `resetManager()` after each failure and a re-fetch of every entity the reset detached, complexity no shipped bulk action needs.

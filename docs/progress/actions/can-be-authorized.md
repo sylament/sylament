@@ -24,15 +24,8 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 | [`getDenialMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) (`message()`) | done | — | [diverges](../support/deny-response.md#the-action-evaluates-a-message-closure-not-the-denial) · [semantics](#a-denials-message-closure-is-evaluated-with-the-counts) |
 | [`authorizationTooltip()` / `authorizationNotification()` / `hasAuthorizationTooltip()` / `hasAuthorizationNotification()` / `isAuthorizedOrNotHiddenWhenUnauthorized()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) (actions tier) | [`Concerns/HasTooltip.php`](../../../vendor/filament/actions/src/Concerns/HasTooltip.php) | done | — | [semantics](#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
-| [`authorizeIndividualRecords()` / `shouldAuthorizeIndividualRecords()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) / `getIndividualRecordAuthorizationResponse()` | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | in progress | — | [detail](#per-record-authorization-is-stored-and-never-asked) |
+| [`authorizeIndividualRecords()` / `shouldAuthorizeIndividualRecords()` / `getIndividualRecordAuthorizationResponse()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#a-record-is-asked-by-its-ability-its-closure-or-its-hosts-resolver) · [diverges](#a-per-record-closure-is-evaluated-not-called-with-the-record) · [bulk-action.md](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) |
 | [`hasAuthorization()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#hasauthorization-has-no-reader) |
-
-## Details
-
-### Per-record authorization is stored and never asked
-
-`authorizeIndividualRecords()` stores its ability, closure or flag and `shouldAuthorizeIndividualRecords()` answers whether one was given, as Filament's do.
-`getIndividualRecordAuthorizationResponse()` and the filter it feeds, which drops a denied record from the `records` and `selectedRecords` injections, are not ported, so a bulk action still receives every selected record ([bulk-action.md](bulk-action.md)).
 
 ## Semantics
 
@@ -69,6 +62,15 @@ It answers human text, rendered and translated as every human text is; any other
 A plain `AccessDecision` has no message, so it answers `null`.
 Pinned through a live render of a tooltip whose denial's message closure prints its count and total.
 
+### A record is asked by its ability, its closure or its host's resolver
+
+`getIndividualRecordAuthorizationResponse()` answers for one selected record, as Filament's does, and [`getIndividuallyAuthorizedSelectedRecords()`](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) asks it once per record.
+A string or enum ability is asked of the voters about the record, with a fresh decision and the enum read as `authorize()` reads it ([semantics](#every-ability-is-asked-with-a-fresh-decision)).
+A closure answers for the record, and `authorizeIndividualRecords()` called with `true` hands the record to the host's [`getDefaultActionIndividualRecordAuthorizationResponseResolver($this)`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract), which answers the same way; with neither, it throws Filament's `LogicException` ("No function was passed to [authorizeIndividualRecords()].").
+Either closure's answer is read as `authorize()` reads a closure's ([diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws)), the refusal naming "a record of the action".
+`shouldAuthorizeIndividualRecords()` answers whether an ability, a closure or `true` was given, so `false` and `null` leave the selection unfiltered.
+Pinned through live calls of a signed-in user: a host's resolver that refuses one record leaves it out of `$records`, a host without one throws, a closure answering a number throws, and an ability the fixture voter denies for one record keeps that record from [`DeleteBulkAction`](delete-action.md#a-denied-record-is-left-out-of-the-delete-and-counted-in-the-failure-body).
+
 ### `hasAuthorization()` has no reader
 
 `hasAuthorization()` answers whether any of the five authorization settings was given, as Filament's does.
@@ -97,6 +99,11 @@ Filament stores an `authorize()` argument that is neither a string nor an array 
 The port hands any object that is neither a closure nor a decision to `isGranted()` as the attribute, with the subject above, as `#[IsGranted(new Expression(…))]` does, so an `Expression` reaches SecurityBundle's expression voter and an object no voter supports is denied; a list may mix such objects with strings and enums.
 Pinned through a live render of an action asking a fixture attribute object that only a voter of its own answers, granting it to one user and denying it to another.
 
+### A per-record closure is evaluated, not called with the record
+
+Filament calls an `authorizeIndividualRecords()` closure, or its host's resolver, with the record as its one argument, so any parameter name receives it.
+The port evaluates either through the action's `evaluate()`, with the record injected as `record` and by its class, so a parameter receives it when named `$record` or typed with the record's class, and the action's other injections (`$action`, `$table`) reach the closure as well.
+
 ### A voter's denial carries no message a user reads
 
 A Laravel policy may deny with a message; a Symfony voter returns a vote, whose reasons are developer text (`RoleVoter`'s "The user doesn't have ROLE_ADMIN.", an expression's source).
@@ -121,4 +128,5 @@ Pinned through a live render: a `DenyResponse`'s message titles its tooltip, and
 Filament's `Gate` always exists.
 The checker reaches an action through `setAuthorizationChecker()`, a nullable `#[Required]` setter that receives `null` in a kernel without SecurityBundle, such as the docs site's.
 There `true`, `false`, a decision and a closure still answer, and a string, an enum or an object ability throws a `LogicException` naming `symfony/security-bundle` at its first evaluation, the first render or live call, never allowing or denying in silence.
+`authorizeIndividualRecords()` with an ability throws the same when it asks about its first record.
 Pinned on the root suite's kernel by an action whose checker was taken away, through a live render, and on the docs kernel by [`KernelTest`](../../../tests/Website/KernelTest.php).

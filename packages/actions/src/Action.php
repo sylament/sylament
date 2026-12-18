@@ -704,7 +704,7 @@ class Action extends ViewComponent
             'mountedActions' => ClosureParameter::make($this->getLiveComponent()->getMountedActions()),
             'schemaOperation', 'context', 'operation' => ClosureParameter::make($this->getSchemaContainer()?->getOperation() ?? $this->getSchemaComponent()?->getContainer()->getOperation()),
             'records', 'selectedRecords' => $this->hasCanAccessSelectedRecords()
-                ? ClosureParameter::make($this->getSelectedRecords())
+                ? ClosureParameter::make($this->getIndividuallyAuthorizedSelectedRecords())
                 : parent::resolveDefaultClosureDependencyForEvaluationByName($parameterName),
             'recordsQuery', 'selectedRecordsQuery' => $this->hasCanAccessSelectedRecords()
                 ? ClosureParameter::make($this->getSelectedRecordsQuery())

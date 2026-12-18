@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\Authorization\AuthorizationHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\ClosedDeskHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Sylament\Tests\Fixtures\Tables\Authorization\IndividuallyAuthorizingProductTable;
 use Twig\Error\RuntimeError;
 
 beforeEach(function (): void {
@@ -143,4 +147,39 @@ it('throws for a string ability without a checker', function (): void {
             expect($error->getPrevious())->toBeInstanceOf(LogicException::class)
                 ->and($error->getPrevious()?->getMessage())->toContain('The action [publishUnchecked] authorizes the ability [publish]')->toContain('symfony/security-bundle');
         });
+});
+
+describe('per-record authorization', function (): void {
+    it("falls back to the host's default resolver for each record", function (): void {
+        $this->seed($lamp = new Product('Lamp'), $heirloom = new Product('Heirloom'));
+
+        $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs($this->user)
+            ->selectTableRecords([$lamp, $heirloom])
+            ->callAction(TestAction::make('byHost')->table()->bulk());
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['byHost was handed Lamp']);
+    });
+
+    it("throws with neither a resolver of its own nor its host's", function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        expect(fn(): mixed => $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs($this->user)
+            ->selectTableRecords([$lamp])
+            ->callAction(TestAction::make('unresolved')->table()->bulk()))
+            ->toThrow(LogicException::class, 'No function was passed to [authorizeIndividualRecords()].')
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it('refuses a per-record answer that is no decision', function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        expect(fn(): mixed => $this->createLiveComponent(IndividuallyAuthorizingProductTable::class)
+            ->actingAs($this->user)
+            ->selectTableRecords([$lamp])
+            ->callAction(TestAction::make('undecided')->table()->bulk()))
+            ->toThrow(LogicException::class, 'The authorization of a record of the action [undecided] answered a [int], which is no decision')
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
 });

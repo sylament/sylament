@@ -143,7 +143,7 @@ Filament's by-name resolver answers `arguments`, `data`, `livewire`, `model`, `m
 The port's [`resolveDefaultClosureDependencyForEvaluationByName()`](../../../packages/actions/src/Action.php) answers all of them but `parentAction`, with `livewire` as `liveComponent` and `model` as `recordClass` under the [record vocabulary](../renames.md#the-model-vocabulary-collapses-onto-record).
 `recordClass` resolves [`getRecordClass()`](#the-record-chain-reaches-the-schema-the-component-and-the-host), so a closure can name the class an action creates into before any record exists.
 `data` resolves [`HasData`](../../../packages/actions/src/Concerns/HasData.php)'s `getData()`, so a mounted action's callback reads its submitted form state as `$data`.
-The two selected-record names sit behind the [access-flag gate](#the-selected-record-injections-are-gated-on-the-access-flag), and they resolve the plain selection where Filament resolves the [individually authorized](bulk-action.md#per-record-authorization-waits-until-authorization-lands) one.
+The two selected-record names sit behind the [access-flag gate](#the-selected-record-injections-are-gated-on-the-access-flag), and they resolve the [individually authorized](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) selection, as Filament's do.
 
 `mountedActions` is the host's [`getMountedActions()`](../../../packages/actions/src/Contracts/InteractsWithActions.php), so a closure reads the stack it runs in.
 `schemaOperation`/`context`/`operation` read [`getOperation()`](../schemas/has-operation.md) off the bound schema container, falling back to the component's container, and are `null` on an action with neither.

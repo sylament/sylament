@@ -43,6 +43,18 @@ class DeleteBulkAction extends BulkAction
                 : new TranslatableMessage('delete.multiple.notifications.deleted_none.title', ['count' => $totalCount], 'sylament-actions'),
         );
 
+        $this->missingBulkAuthorizationFailureNotificationMessage(
+            static fn(int $failureCount, int $totalCount): TranslatableMessage => $failureCount === $totalCount
+                ? new TranslatableMessage('delete.multiple.notifications.deleted_none.missing_authorization_failure_message', ['count' => $failureCount], 'sylament-actions')
+                : new TranslatableMessage('delete.multiple.notifications.deleted_partial.missing_authorization_failure_message', ['count' => $failureCount], 'sylament-actions'),
+        );
+
+        $this->missingBulkProcessingFailureNotificationMessage(
+            static fn(int $failureCount, int $totalCount): TranslatableMessage => $failureCount === $totalCount
+                ? new TranslatableMessage('delete.multiple.notifications.deleted_none.missing_processing_failure_message', ['count' => $failureCount], 'sylament-actions')
+                : new TranslatableMessage('delete.multiple.notifications.deleted_partial.missing_processing_failure_message', ['count' => $failureCount], 'sylament-actions'),
+        );
+
         $this->defaultColor('danger');
 
         $this->icon($this->resolveIcon(ActionsIconAlias::DELETE_ACTION, 'heroicons:trash-20-solid'));
@@ -127,9 +139,11 @@ class DeleteBulkAction extends BulkAction
             $manager?->flush();
         } catch (Throwable) {
             // A bulk delete answers with the counting failure notification, not
-            // with a 500: the flush is atomic, so a throw means the whole batch
-            // failed and the danger toast is what says so.
-            $action->reportCompleteBulkProcessingFailure();
+            // with a 500: the flush is atomic, so a throw means none of the
+            // records it was handed went, and the danger toast is what says so;
+            // the records per-record authorization left out are counted apart,
+            // as denials, so the report covers the handed records alone.
+            $action->reportBulkProcessingSuccessfulRecordsCount(0);
         }
     }
 

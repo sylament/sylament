@@ -60,8 +60,12 @@ delete:
             deleted:
                 title: 'Deleted'
             deleted_none:
+                missing_authorization_failure_message: 'You don''t have permission to delete {count, number}.'
+                missing_processing_failure_message: '{count, number} could not be deleted.'
                 title: '{count, plural, one {Failed to delete # record} other {Failed to delete # records}}'
             deleted_partial:
+                missing_authorization_failure_message: 'You don''t have permission to delete {count, number}.'
+                missing_processing_failure_message: '{count, number} could not be deleted.'
                 title: 'Deleted {count} of {total}'
     single:
         label: 'Delete'

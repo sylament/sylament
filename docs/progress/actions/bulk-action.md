@@ -31,18 +31,19 @@ Every capability it presets lives on [`Action`](action.md) through the three con
 | `chunkSelectedRecords()` / `getSelectedRecordsChunkSize()` | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | skipped | — | [diverges](#chunking-is-not-ported) |
 | [`deselectRecordsAfterCompletion()` / `shouldDeselectRecordsAfterCompletion()`](../../../packages/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | [`Concerns/CanDeselectRecordsAfterCompletion.php`](../../../vendor/filament/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | done | — | [semantics](#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) |
 | [`getSelectedRecords()` / `getSelectedRecordsQuery()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) + their closure-injection arms | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#the-two-record-readers-share-one-gate-and-one-message) · [semantics](#recordsquery-is-always-the-non-fetching-query-so-it-honors-the-selectable-check) · [diverges](action.md#the-selected-record-injections-are-gated-on-the-access-flag) |
-| `getIndividuallyAuthorizedSelectedRecords()` + the grouped denial buckets | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | blocked | `CanBeAuthorized` | [detail](#per-record-authorization-waits-until-authorization-lands) |
+| [`getIndividuallyAuthorizedSelectedRecords()` + the grouped denial buckets](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#per-record-authorization-leaves-a-denied-record-out-of-records) · [diverges](#a-denial-with-no-message-to-show-is-counted-with-those-that-carry-none) · [diverges](#per-record-authorization-refuses-record-keys-and-array-rows) |
 | [`getBulkProcessingFailureMessages()` + the keyed `bulkProcessingFailureMessages` buckets](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#a-keyed-failure-is-listed-by-its-message-and-a-key-with-none-is-counted-and-not-shown) |
 
-## Details
-
-### Per-record authorization waits until authorization lands
-
-Filament's `getIndividuallyAuthorizedSelectedRecords()` filters the selected set through a per-record authorization response, decrementing the successful count and bucketing the grouped denial messages in a `finally`.
-The actions port has no `CanBeAuthorized`, so the `records` and `selectedRecords` injection arms resolve plain `getSelectedRecords()`, and there is no `shouldAuthorizeIndividualRecords()` to ask.
-The filter and its denial buckets land together with `CanBeAuthorized`.
-
 ## Semantics
+
+### Per-record authorization leaves a denied record out of `$records`
+
+Under `authorizeIndividualRecords()`, `getIndividuallyAuthorizedSelectedRecords()` reads the selection and asks [`getIndividualRecordAuthorizationResponse()`](can-be-authorized.md#a-record-is-asked-by-its-ability-its-closure-or-its-hosts-resolver) about each record, as Filament's does; without it, it answers `getSelectedRecords()`.
+The `records` and `selectedRecords` injections resolve it, behind the [access-flag gate](action.md#the-selected-record-injections-are-gated-on-the-access-flag), so a body receives only the records the user may act on, and each denied record lowers the successful count, so a denial makes the run a failure.
+The denials of one `DenyResponse` key are grouped under that response's message, evaluated with the key's count and the selection's total ([semantics](can-be-authorized.md#a-denials-message-closure-is-evaluated-with-the-counts)), in the order each key first denied, and every other denial is counted without a message; the failure body lists each key's message, then the others' count through [`missingBulkAuthorizationFailureNotificationMessage()`](can-notify.md#a-reported-failure-message-is-escaped-in-a-paragraph-of-its-own).
+Each read starts the buckets afresh, so a body that names `$records` twice is counted once.
+`recordsQuery` and `selectedRecordsQuery` stay unfiltered, as in Filament, so a body that writes through the query reaches a record the user may not act on.
+Pinned through live calls of a signed-in user: denials under two keys and without a message, listed with their counts while the body receives the granted records alone, and a body that reads both the records and their query.
 
 ### The two record readers share one gate and one message
 
@@ -114,6 +115,19 @@ That costs one key query for each body that reads the query, and under a selecta
 The host keeps those keys apart from the records it hands to a fetching read, so counting never changes what `$records` receives.
 Only an action that [accesses the selection](#the-two-record-readers-share-one-gate-and-one-message) counts: an ordinary action that reports a successful count reports against zero, as [can-notify.md](can-notify.md#the-warning-arm-also-needs-the-selected-records-access-flag) describes.
 A report from an action that accesses the selection also needs a table host, as the two readers do, and throws their `LogicException` on a host that is not one.
+
+### A denial with no message to show is counted with those that carry none
+
+Filament groups a denial by its `DenyResponse` key, else by the message of a Laravel `Response`, and lists a key's message even when it answers nothing, as an empty paragraph.
+A Symfony voter's denial carries no message a user reads ([diverges](can-be-authorized.md#a-voters-denial-carries-no-message-a-user-reads)), so the port groups by key alone and counts every other denial without a message.
+A key whose message answers nothing is counted there too, so `missingBulkAuthorizationFailureNotificationMessage()` still tells the user about those records.
+Pinned through a live call whose body lists a key with a message once and counts a plain denial and a key whose message answers nothing in the missing message.
+
+### Per-record authorization refuses record keys and array rows
+
+Under `fetchSelectedRecords(false)` the body receives record keys, and a `records()` table's rows may be arrays, while a voter or a resolver decides on a record; Filament hands either to its resolver, whose `Model` parameter refuses it with a `TypeError`.
+The port throws a `LogicException` naming the action: for record keys before it reads the selection, naming the two calls to drop, and for an array row when it meets one.
+Pinned through live calls of a signed-in user: a by-key action and an array row of a `records()` table each throw, and neither body runs.
 
 ### Chunking is not ported
 

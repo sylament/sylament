@@ -8,8 +8,8 @@ use Sylament\Actions\BulkAction;
 use Twig\Markup;
 
 /**
- * A bulk action that fills the authorization buckets the way per-record authorization does
- * once it lands, so the failure body's authorization half can be driven without it.
+ * A bulk action that fills the authorization buckets directly, as per-record authorization does,
+ * so the failure body's authorization half is driven apart from any voter or resolver.
  */
 class DenyingBulkAction extends BulkAction
 {

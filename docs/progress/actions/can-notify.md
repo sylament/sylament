@@ -57,7 +57,7 @@ The body's English counts in a plural (`1 second`, `60 seconds`), where Filament
 
 [`getFailureNotificationNamedInjections()`](../../../packages/actions/src/Concerns/CanNotify.php) returns Filament's nine: the counts `failureCount`, `isAll`, `successCount` and `totalCount`, and the messages `authorizationFailureMessages`, `missingAuthorizationFailureMessageCount`, `processingFailureMessages`, `failureMessages` (the authorization messages, then the processing ones) and `missingProcessingFailureMessageCount`.
 `getFailureNotificationTitle()`, `getFailureNotificationBody()` and the `failureNotification()` override all receive them.
-The two authorization injections read two properties [`InteractsWithSelectedRecords`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) declares and per-record authorization fills ([bulk-action.md](bulk-action.md#per-record-authorization-waits-until-authorization-lands)), so they are empty and zero until a bulk action authorizes its records one by one.
+The two authorization injections read two properties [`InteractsWithSelectedRecords`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) declares and [per-record authorization](bulk-action.md#per-record-authorization-leaves-a-denied-record-out-of-records) fills, so they are empty and zero for an action that does not authorize its records one by one.
 Each call evaluates the keyed messages' closures again, as Filament's does.
 
 ### A custom failure body is HTML, as a notification's body is

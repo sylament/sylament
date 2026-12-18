@@ -7,6 +7,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Tables\Columns\ToggleColumn;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 
 beforeEach(function (): void {
     DocsKernel::useSource(WorkerDirectory::path() . '/website/kernel', []);
@@ -30,6 +31,9 @@ describe('without SecurityBundle', function (): void {
         expect($this->renderViewComponent(Action::make('publish')->authorize(true)))->toContainElement('button:not([disabled])', 'Publish')
             ->and($this->renderViewComponent(Action::make('archive')->authorize(static fn(): bool => true)))->toContainElement('button:not([disabled])', 'Archive')
             ->and(fn(): bool => Action::make('publish')->authorize('publish')->isAuthorized())
+            ->toThrow(LogicException::class, 'symfony/security-bundle')
+            ->and(Action::make('archive')->authorizeIndividualRecords(static fn(): bool => true)->getIndividualRecordAuthorizationResponse(new stdClass())->isGranted)->toBeTrue()
+            ->and(fn(): AccessDecision => Action::make('delete')->authorizeIndividualRecords('delete')->getIndividualRecordAuthorizationResponse(new stdClass()))
             ->toThrow(LogicException::class, 'symfony/security-bundle');
     });
 

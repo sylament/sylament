@@ -383,7 +383,7 @@ Higher priority runs earlier (`vendor/symfony/ux-live-component/src/Attribute/Po
 
 The order fails silently: on a request that is not a `mountAction()` call, such as a field update inside an open modal, nothing else puts the mounted-action schema back before the state-hook walk, so with the order reversed `callAfterSchemaStateUpdated()` skips every field inside the open modal, and `live()` and `afterStateUpdated()` never fire there, with no error.
 Both hooks state a number although only their relative order matters, because equal priorities would sort by reverse declaration order, an artifact of trait composition on the host class rather than a contract.
-Filament needs none of this: Livewire re-runs its `resolveActions()` schema caching in its own request lifecycle, so the order is implicit.
+Filament needs none of this: Livewire re-runs Filament's `resolveActions()` schema caching in its own request lifecycle, so the order is implicit.
 
 ### `Set` and `Get` are unavailable to an action inside a mounted-action schema
 

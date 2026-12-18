@@ -60,15 +60,16 @@ Handing out `$recordsQuery` costs one query for the selected keys, and a table w
 Counting never changes the `$records` the action hands your closure.
 
 Both `reportBulkProcessingFailure()` and `reportCompleteBulkProcessingFailure()` take a key and a message.
-The failure notification lists the message of each key once, and reports under one key add up to its count.
-A message is a string, a translatable message or a closure that receives `$count`, `$failureCount`, `$isAll`, `$total` and `$totalCount`.
-A report with no key, or a key whose message is empty, counts without a message.
-`missingBulkProcessingFailureNotificationMessage()` adds one line for those, as [Writing the failure notification's body](#writing-the-failure-notifications-body) explains.
+The failure notification lists the message of each key once.
+A message is a string, a translatable message or a closure that receives the counts of its key.
+A report with no key counts without a message, and `missingBulkProcessingFailureNotificationMessage()` adds one line for those, as [Writing the failure notification's body](#writing-the-failure-notifications-body) explains.
+A keyed report with no message counts as a failure and adds no line.
+Reports of `reportBulkProcessingFailure()` under one key add up to its count, while `reportCompleteBulkProcessingFailure()` counts the whole selection under its key.
 
 An action that reported a failure ends as a failure.
 The action then sends its failure notification in place of the success one, as [Action features](actions.md#sending-a-failure-notification) explains.
 That notification is a warning when some records succeeded and danger when none did, and it stays until the user closes it.
-The closures of `failureNotificationTitle()` and `failureNotification()` receive the counts as `$successCount`, `$failureCount`, `$totalCount` and `$isAll`.
+The closures of `failureNotificationTitle()` and `failureNotification()` also receive the counts and the reported messages.
 The example reports each draft post as a record the export could not process.
 Tick "Getting started with Symfony" and "Writing reusable Twig components" and click Export, and a warning reads "Exported 1 of 2 posts".
 Ticking only published posts shows "Posts exported".
@@ -79,6 +80,8 @@ Ticking only published posts shows "Posts exported".
 
 The preview binds the table to the posts.
 
+<UtilityInjection set="action" extras="Action::reportBulkProcessingFailure" />
+
 | Method | What it does |
 | --- | --- |
 | `reportBulkProcessingSuccessfulRecordsCount()` | Sets how many of the selected records succeeded, for a closure that learns the count from one call |
@@ -87,7 +90,8 @@ The preview binds the table to the posts.
 ## Authorizing each record
 
 `authorizeIndividualRecords()` asks whether the user may act on each selected record, and `$records` then holds only the records it grants.
-Pass an ability as a string or a backed enum, which the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) answer for each record.
+Pass an ability as a string or an enum, which the voters of Symfony's [Security](https://symfony.com/doc/current/security.html) answer for each record.
+A backed enum asks its value, and any other enum its case name.
 Or pass a closure that receives the record as `$record`, or by its own class, and answers a bool or an `AccessDecision`.
 The call with no argument asks the Live Component's answer.
 It throws a `LogicException` when the component gives none, as [Rendering actions in a Live Component](../live-components/actions.md#authorizing-the-components-actions) explains.
@@ -99,7 +103,7 @@ The action throws a `LogicException` there, because a voter decides on a record.
 
 A denial that is a `DenyResponse` carries a key and a message.
 The failure notification lists the message of each key once, and a message closure receives that key's count.
-A closure given to `DenyResponse::getMessageUsing()` receives `$count`, `$failureCount`, `$isAll`, `$total` and `$totalCount`.
+A closure given to `DenyResponse::getMessageUsing()` receives the counts of its key.
 A denial with no message, such as a voter's, and a key whose message is empty are counted and not listed.
 `missingBulkAuthorizationFailureNotificationMessage()` adds one message for them, as [Writing the failure notification's body](#writing-the-failure-notifications-body) explains.
 The example deletes the posts the user ticks unless they are published.
@@ -107,6 +111,8 @@ Tick a draft post and a published post and click Delete selected and then Delete
 A warning reads "Deleted 1 of 2" and lists "Published posts cannot be deleted.".
 
 <Example name="actions/bulk-actions/authorize-individual-records" record="Post" />
+
+<UtilityInjection set="action" extras="DenyResponse::getMessageUsing" />
 
 The preview binds the table to the posts.
 
@@ -117,7 +123,7 @@ The preview binds the table to the posts.
 ## Writing the failure notification's body
 
 `failureNotificationBody()` sets the body of the failure notification in place of the list of reported messages.
-It takes a string, a message or a closure that receives `$failureCount`, `$isAll`, `$successCount`, `$totalCount`, `$authorizationFailureMessages`, `$missingAuthorizationFailureMessageCount`, `$processingFailureMessages`, `$failureMessages` and `$missingProcessingFailureMessageCount`.
+It takes a string, a message or a closure that receives the counts and the reported messages.
 The body is HTML, and the notification sanitizes it as it does every body.
 The message injections hold the text as it was reported, and only the default list escapes it.
 A closure that joins them must escape each string, for example with `htmlspecialchars()`, or join `Markup` it builds itself.
@@ -126,12 +132,18 @@ Tick two posts and click Export, and the notification reads "Export failed" with
 
 <Example name="actions/bulk-actions/failure-body" record="Post" />
 
+<UtilityInjection set="action" extras="Action::failureNotificationBody" />
+
 The preview binds the table to the posts.
 
 | Method | What it does |
 | --- | --- |
-| `missingBulkAuthorizationFailureNotificationMessage()` | Sets the line that counts the denied records no message explains, which a closure receives `$count`, `$failureCount`, `$isAll`, `$total` and `$totalCount` for; `DeleteBulkAction` sets one |
-| `missingBulkProcessingFailureNotificationMessage()` | Sets the line that counts the reported failures no message explains, with the same closure names |
+| `missingBulkAuthorizationFailureNotificationMessage()` | Sets the line that counts the denied records no message explains; `DeleteBulkAction` sets one |
+| `missingBulkProcessingFailureNotificationMessage()` | Sets the line that counts the reported failures no message explains |
+
+<UtilityInjection set="action" extras="Action::missingBulkAuthorizationFailureNotificationMessage" />
+
+<UtilityInjection set="action" extras="Action::missingBulkProcessingFailureNotificationMessage" />
 
 ## Accessing the selected records from any action
 

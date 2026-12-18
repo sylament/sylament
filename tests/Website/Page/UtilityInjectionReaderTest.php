@@ -16,6 +16,8 @@ use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Uploads\TemporaryUploads;
+use Sylament\Notifications\Delivery\SessionNotifications;
+use Sylament\Notifications\Notification;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Schemas\Components\Group as LayoutGroup;
 use Sylament\Schemas\Components\Section;
@@ -24,6 +26,7 @@ use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Components\Wizard\Step;
 use Sylament\Schemas\Schema;
+use Sylament\Support\Authorization\DenyResponse;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\Column;
@@ -66,6 +69,13 @@ use Sylament\Website\Page\UtilityInjectionReader;
 use Sylament\Website\Page\UtilityName;
 use Sylament\Website\Page\UtilitySet;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBag;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 const SOURCE_DATA = <<<'YAML'
     sets:
@@ -1584,19 +1594,144 @@ describe('the data file of the docs', function (): void {
             },
             'Action::failureNotification' => static function (): array {
                 $received = [];
-                Action::make('publish')->failureNotification(static function (mixed $notification, mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount) use (&$received): void {
-                    $received = ['notification' => $notification, 'failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount];
+                Action::make('publish')->failureNotification(static function (mixed $notification, mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount, mixed $authorizationFailureMessages, mixed $missingAuthorizationFailureMessageCount, mixed $processingFailureMessages, mixed $failureMessages, mixed $missingProcessingFailureMessageCount) use (&$received): void {
+                    $received = ['notification' => $notification, 'failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount, 'authorizationFailureMessages' => $authorizationFailureMessages, 'missingAuthorizationFailureMessageCount' => $missingAuthorizationFailureMessageCount, 'processingFailureMessages' => $processingFailureMessages, 'failureMessages' => $failureMessages, 'missingProcessingFailureMessageCount' => $missingProcessingFailureMessageCount];
                 })->sendFailureNotification();
 
                 return $received;
             },
             'Action::failureNotificationTitle' => static function (): array {
                 $received = [];
-                Action::make('publish')->failureNotificationTitle(static function (mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount) use (&$received): string {
-                    $received = ['failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount];
+                Action::make('publish')->failureNotificationTitle(static function (mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount, mixed $authorizationFailureMessages, mixed $missingAuthorizationFailureMessageCount, mixed $processingFailureMessages, mixed $failureMessages, mixed $missingProcessingFailureMessageCount) use (&$received): string {
+                    $received = ['failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount, 'authorizationFailureMessages' => $authorizationFailureMessages, 'missingAuthorizationFailureMessageCount' => $missingAuthorizationFailureMessageCount, 'processingFailureMessages' => $processingFailureMessages, 'failureMessages' => $failureMessages, 'missingProcessingFailureMessageCount' => $missingProcessingFailureMessageCount];
 
                     return 'Not published';
                 })->getFailureNotificationTitle();
+
+                return $received;
+            },
+            'Action::failureNotificationBody' => static function (): array {
+                $received = [];
+                Action::make('publish')->failureNotificationBody(static function (mixed $failureCount, mixed $isAll, mixed $successCount, mixed $totalCount, mixed $authorizationFailureMessages, mixed $missingAuthorizationFailureMessageCount, mixed $processingFailureMessages, mixed $failureMessages, mixed $missingProcessingFailureMessageCount) use (&$received): string {
+                    $received = ['failureCount' => $failureCount, 'isAll' => $isAll, 'successCount' => $successCount, 'totalCount' => $totalCount, 'authorizationFailureMessages' => $authorizationFailureMessages, 'missingAuthorizationFailureMessageCount' => $missingAuthorizationFailureMessageCount, 'processingFailureMessages' => $processingFailureMessages, 'failureMessages' => $failureMessages, 'missingProcessingFailureMessageCount' => $missingProcessingFailureMessageCount];
+
+                    return 'Not published';
+                })->getFailureNotificationBody();
+
+                return $received;
+            },
+            // The message of a keyed report is evaluated when the body reads it, with the key's own count.
+            'Action::reportBulkProcessingFailure' => static function (): array {
+                $received = [];
+                $action = Action::make('export');
+                $action->reportBulkProcessingFailure('draft', static function (mixed $count, mixed $failureCount, mixed $isAll, mixed $total, mixed $totalCount) use (&$received): string {
+                    $received = ['count' => $count, 'failureCount' => $failureCount, 'isAll' => $isAll, 'total' => $total, 'totalCount' => $totalCount];
+
+                    return 'Drafts stay';
+                });
+                $action->getBulkProcessingFailureMessages();
+
+                return $received;
+            },
+            'Action::reportCompleteBulkProcessingFailure' => static function (): array {
+                $received = [];
+                $action = Action::make('export');
+                $action->reportCompleteBulkProcessingFailure('write', static function (mixed $count, mixed $failureCount, mixed $isAll, mixed $total, mixed $totalCount) use (&$received): string {
+                    $received = ['count' => $count, 'failureCount' => $failureCount, 'isAll' => $isAll, 'total' => $total, 'totalCount' => $totalCount];
+
+                    return 'The write failed';
+                });
+                $action->getBulkProcessingFailureMessages();
+
+                return $received;
+            },
+            'DenyResponse::getMessageUsing' => static function (): array {
+                $received = [];
+                $denial = DenyResponse::make('published', 'Published posts stay.')->getMessageUsing(static function (mixed $count, mixed $failureCount, mixed $isAll, mixed $total, mixed $totalCount) use (&$received): string {
+                    $received = ['count' => $count, 'failureCount' => $failureCount, 'isAll' => $isAll, 'total' => $total, 'totalCount' => $totalCount];
+
+                    return 'Published posts stay.';
+                });
+                Action::make('delete')->getDenialMessage($denial, 2, 3);
+
+                return $received;
+            },
+            // The denied records no message explains are counted by the bulk authorization, which a plain action never runs, so the count is set the way it sets it.
+            'Action::missingBulkAuthorizationFailureNotificationMessage' => static function (): array {
+                $received = [];
+                $action = Action::make('delete')->missingBulkAuthorizationFailureNotificationMessage(static function (mixed $count, mixed $failureCount, mixed $isAll, mixed $total, mixed $totalCount) use (&$received): string {
+                    $received = ['count' => $count, 'failureCount' => $failureCount, 'isAll' => $isAll, 'total' => $total, 'totalCount' => $totalCount];
+
+                    return 'Some stay.';
+                });
+                new ReflectionProperty($action, 'bulkAuthorizationFailureWithoutMessageCount')->setValue($action, 2);
+                $action->getFailureNotificationBody();
+
+                return $received;
+            },
+            'Action::missingBulkProcessingFailureNotificationMessage' => static function (): array {
+                $received = [];
+                $action = Action::make('export')->missingBulkProcessingFailureNotificationMessage(static function (mixed $count, mixed $failureCount, mixed $isAll, mixed $total, mixed $totalCount) use (&$received): string {
+                    $received = ['count' => $count, 'failureCount' => $failureCount, 'isAll' => $isAll, 'total' => $total, 'totalCount' => $totalCount];
+
+                    return 'Some failed.';
+                });
+                $action->reportBulkProcessingFailure();
+                $action->getFailureNotificationBody();
+
+                return $received;
+            },
+            // A notification left without a title is never sent, so the closure answers one.
+            'Action::unauthorizedNotification' => static function (): array {
+                $received = [];
+                Action::make('publish')->unauthorizedNotification(static function (mixed $notification, mixed $response) use (&$received): Notification {
+                    $received = ['notification' => $notification, 'response' => $response];
+
+                    return Notification::make();
+                })->sendUnauthorizedNotification(DenyResponse::make('publish', 'Not yours.'));
+
+                return $received;
+            },
+            'Action::unauthorizedNotificationTitle' => static function (): array {
+                $received = [];
+                Action::make('publish')->unauthorizedNotificationTitle(static function (mixed $response) use (&$received): string {
+                    $received = ['response' => $response];
+
+                    return 'Not yours';
+                })->getUnauthorizedNotificationTitle(DenyResponse::make('publish', 'Not yours.'));
+
+                return $received;
+            },
+            // The rate limit's notification is sent whatever the closure answers, so the driver gives it a session to send to.
+            'Action::rateLimitedNotification' => function (): array {
+                $received = [];
+                $requests = $this::getContainer()->get(RequestStack::class);
+                $this->assertInstanceOf(RequestStack::class, $requests);
+                $request = new Request();
+                $session = new Session(new MockArraySessionStorage());
+                $bag = new FlashBag('_sylament_notifications');
+                $bag->setName(SessionNotifications::BAG_NAME);
+                $session->registerBag($bag);
+                $request->setSession($session);
+                $requests->push($request);
+
+                try {
+                    Action::make('publish')->rateLimitedNotification(static function (mixed $notification, mixed $exception, mixed $minutes, mixed $seconds) use (&$received): void {
+                        $received = ['notification' => $notification, 'exception' => $exception, 'minutes' => $minutes, 'seconds' => $seconds];
+                    })->sendRateLimitedNotification(new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+90 seconds'), false, 1)));
+                } finally {
+                    $requests->pop();
+                }
+
+                return $received;
+            },
+            'Action::rateLimitedNotificationTitle' => static function (): array {
+                $received = [];
+                Action::make('publish')->rateLimitedNotificationTitle(static function (mixed $exception, mixed $minutes, mixed $seconds) use (&$received): string {
+                    $received = ['exception' => $exception, 'minutes' => $minutes, 'seconds' => $seconds];
+
+                    return 'Slow down';
+                })->getRateLimitedNotificationTitle(new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+90 seconds'), false, 1)));
 
                 return $received;
             },

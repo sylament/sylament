@@ -1136,6 +1136,21 @@ extras:
       - name: totalCount
         type: int
         description: The number of selected records, counted once the action read $records; 0 until then.
+      - name: authorizationFailureMessages
+        type: array
+        description: The messages of the denied records, one for each key, as they were reported; empty until a denial carries one.
+      - name: missingAuthorizationFailureMessageCount
+        type: int
+        description: The number of denied records no message explains.
+      - name: processingFailureMessages
+        type: array
+        description: The messages of the reported processing failures, one for each key, as they were reported.
+      - name: failureMessages
+        type: array
+        description: The authorization messages followed by the processing messages.
+      - name: missingProcessingFailureMessageCount
+        type: int
+        description: The number of reported failures no message explains.
   'Action::failureNotificationTitle':
     class: Sylament\Actions\Action
     names:
@@ -1151,6 +1166,21 @@ extras:
       - name: totalCount
         type: int
         description: The number of selected records, counted once the action read $records; 0 until then.
+      - name: authorizationFailureMessages
+        type: array
+        description: The messages of the denied records, one for each key, as they were reported; empty until a denial carries one.
+      - name: missingAuthorizationFailureMessageCount
+        type: int
+        description: The number of denied records no message explains.
+      - name: processingFailureMessages
+        type: array
+        description: The messages of the reported processing failures, one for each key, as they were reported.
+      - name: failureMessages
+        type: array
+        description: The authorization messages followed by the processing messages.
+      - name: missingProcessingFailureMessageCount
+        type: int
+        description: The number of reported failures no message explains.
   'Action::recordTitle':
     class: Sylament\Actions\Action
     names:
@@ -1253,3 +1283,165 @@ extras:
       - name: replica
         type: object
         description: The copy of the record, not yet saved, less the attributes excludeAttributes() names, with the modal form's values written onto it when the action has a form; the closure changes it before it is saved, and what it returns is ignored.
+  'Action::failureNotificationBody':
+    class: Sylament\Actions\Action
+    names:
+      - name: failureCount
+        type: int
+        description: The number of selected records the action did not process, counted once it read $records; 0 until then.
+      - name: isAll
+        type: bool
+        description: True when the action processed none of the selected records, also on an action that never read $records.
+      - name: successCount
+        type: int
+        description: The number of selected records the action processed, counted once it read $records; 0 until then.
+      - name: totalCount
+        type: int
+        description: The number of selected records, counted once the action read $records; 0 until then.
+      - name: authorizationFailureMessages
+        type: array
+        description: The messages of the denied records, one for each key, as they were reported; empty until a denial carries one.
+      - name: missingAuthorizationFailureMessageCount
+        type: int
+        description: The number of denied records no message explains.
+      - name: processingFailureMessages
+        type: array
+        description: The messages of the reported processing failures, one for each key, as they were reported.
+      - name: failureMessages
+        type: array
+        description: The authorization messages followed by the processing messages.
+      - name: missingProcessingFailureMessageCount
+        type: int
+        description: The number of reported failures no message explains.
+  'Action::reportBulkProcessingFailure':
+    class: Sylament\Actions\Action
+    names:
+      - name: count
+        type: int
+        description: The number of records reported under this key.
+      - name: failureCount
+        type: int
+        description: The same count as count.
+      - name: isAll
+        type: bool
+        description: True when the count is the whole selection.
+      - name: total
+        type: int
+        description: The number of selected records.
+      - name: totalCount
+        type: int
+        description: The same count as total.
+  'Action::reportCompleteBulkProcessingFailure':
+    class: Sylament\Actions\Action
+    names:
+      - name: count
+        type: int
+        description: The number of records reported under this key.
+      - name: failureCount
+        type: int
+        description: The same count as count.
+      - name: isAll
+        type: bool
+        description: True when the count is the whole selection.
+      - name: total
+        type: int
+        description: The number of selected records.
+      - name: totalCount
+        type: int
+        description: The same count as total.
+  'DenyResponse::getMessageUsing':
+    class: Sylament\Support\Authorization\DenyResponse
+    names:
+      - name: count
+        type: int
+        description: The number of denied records the key counts.
+      - name: failureCount
+        type: int
+        description: The same count as count.
+      - name: isAll
+        type: bool
+        description: True when the count is the whole selection.
+      - name: total
+        type: int
+        description: The number of selected records.
+      - name: totalCount
+        type: int
+        description: The same count as total.
+  'Action::missingBulkAuthorizationFailureNotificationMessage':
+    class: Sylament\Actions\Action
+    names:
+      - name: count
+        type: int
+        description: The number of denied records no message explains.
+      - name: failureCount
+        type: int
+        description: The same count as count.
+      - name: isAll
+        type: bool
+        description: True when the count is the whole selection.
+      - name: total
+        type: int
+        description: The number of selected records.
+      - name: totalCount
+        type: int
+        description: The same count as total.
+  'Action::missingBulkProcessingFailureNotificationMessage':
+    class: Sylament\Actions\Action
+    names:
+      - name: count
+        type: int
+        description: The number of reported failures no message explains.
+      - name: failureCount
+        type: int
+        description: The same count as count.
+      - name: isAll
+        type: bool
+        description: True when the count is the whole selection.
+      - name: total
+        type: int
+        description: The number of selected records.
+      - name: totalCount
+        type: int
+        description: The same count as total.
+  'Action::unauthorizedNotification':
+    class: Sylament\Actions\Action
+    names:
+      - name: notification
+        type: Notification
+        description: The danger notification about to be sent, persistent, titled by the denial's message or unauthorizedNotificationTitle(); the closure returns it, a notification of its own, or nothing to keep it, and one left without a title is not sent.
+      - name: response
+        type: AccessDecision
+        description: The denial that stopped the action.
+  'Action::unauthorizedNotificationTitle':
+    class: Sylament\Actions\Action
+    names:
+      - name: response
+        type: AccessDecision
+        description: The denial that stopped the action.
+  'Action::rateLimitedNotification':
+    class: Sylament\Actions\Action
+    names:
+      - name: notification
+        type: Notification
+        description: The danger notification about to be sent, titled by rateLimitedNotificationTitle() or "Too many attempts"; the closure returns it, a notification of its own, or nothing to keep it.
+      - name: exception
+        type: RateLimitExceededException
+        description: The exception that says the limit was passed.
+      - name: minutes
+        type: int
+        description: The minutes to wait, rounded up.
+      - name: seconds
+        type: int
+        description: The seconds to wait.
+  'Action::rateLimitedNotificationTitle':
+    class: Sylament\Actions\Action
+    names:
+      - name: exception
+        type: RateLimitExceededException
+        description: The exception that says the limit was passed.
+      - name: minutes
+        type: int
+        description: The minutes to wait, rounded up.
+      - name: seconds
+        type: int
+        description: The seconds to wait.

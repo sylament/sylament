@@ -184,16 +184,20 @@ The preview binds the table to the posts, and its kernel has no SecurityBundle, 
 `authorizationMessage()` sets the text a user reads when the action is denied.
 A voter's denial carries no message for a user, because its reasons are text for developers, so a denied action with no message is hidden.
 `authorizationTooltip()` keeps the denied action on the page, draws it disabled, and shows the message as its tooltip in place of the action's own.
+It takes `true`, `false` or a closure that answers whether to draw it.
 The example draws a denied Publish button that explains itself.
 
 <Example name="actions/actions/authorization-tooltip" />
 
 `authorizationNotification()` keeps the denied action enabled, and a click sends a persistent notification with the message as its title in place of running the action.
+It takes `true`, `false` or a closure that answers whether to send it.
 The notification needs the notifications package (`sylament/notifications`), as [Sending a success notification](#sending-a-success-notification) explains.
 `unauthorizedNotificationTitle()` replaces the title.
 The example sends "You cannot publish this post" on a click.
 
 <Example name="actions/actions/authorization-notification" />
+
+<UtilityInjection set="action" extras="Action::unauthorizedNotificationTitle" />
 
 A closure can return a `DenyResponse`, which carries a message of its own, so the closure alone explains the denial.
 `DenyResponse::make()` takes a key and the message, and the action's `authorizationMessage()` replaces it.
@@ -204,7 +208,9 @@ The example shows a message that asks for an editor.
 
 | Method | What it does |
 | --- | --- |
-| `unauthorizedNotification()` | Takes a closure that receives the notification as `$notification` and the denial as `$response`, and returns the notification to send; `unauthorizedNotification(null)` sends none |
+| `unauthorizedNotification()` | Takes a closure that returns the notification to send; `unauthorizedNotification(null)` sends none |
+
+<UtilityInjection set="action" extras="Action::unauthorizedNotification" />
 
 ### Rate limiting an action
 
@@ -238,8 +244,12 @@ The seconds can read 61 and the minutes 2, because Symfony rounds the wait up.
 
 | Method | What it does |
 | --- | --- |
-| `rateLimitedNotificationTitle()` | Replaces the title "Too many attempts" of the notification; its closure receives `$exception`, `$minutes` and `$seconds` |
-| `rateLimitedNotification()` | Takes a closure that receives `$notification`, `$exception`, `$minutes` and `$seconds` and returns the notification to send; `rateLimitedNotification(null)` sends none |
+| `rateLimitedNotificationTitle()` | Replaces the title "Too many attempts" of the notification |
+| `rateLimitedNotification()` | Takes a closure that returns the notification to send; `rateLimitedNotification(null)` sends none |
+
+<UtilityInjection set="action" extras="Action::rateLimitedNotificationTitle" />
+
+<UtilityInjection set="action" extras="Action::rateLimitedNotification" />
 
 ### Sending a success notification
 

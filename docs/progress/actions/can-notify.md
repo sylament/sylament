@@ -64,6 +64,7 @@ Each call evaluates the keyed messages' closures again, as Filament's does.
 
 `failureNotificationBody()` takes `string|Markup|Template|TranslatableInterface|Closure|null`, evaluated with the nine injections, rendered and translated, and is the body when it has text, whatever messages were reported.
 As in Filament, it reaches the toast as HTML, as a string handed to `Notification::body()` does: [`getFailureNotificationBody()`](../../../packages/actions/src/Concerns/CanNotify.php) returns it as one `Markup`, and the toast sanitizes it as it does every body ([notification.md](../notifications/notification.md#the-default-sanitizer-is-stricter-than-the-one-filament-tunes)).
+The `authorizationFailureMessages`, `processingFailureMessages` and `failureMessages` injections hand the messages as the reports left them, a string unescaped, so a custom body that joins them escapes each string itself (or joins `Markup` it builds), because only the [default list](#a-reported-failure-message-is-escaped-in-a-paragraph-of-its-own) escapes; a denial's message that names a record would otherwise reach the toast as markup.
 
 ## Divergences
 

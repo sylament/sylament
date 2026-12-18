@@ -60,14 +60,14 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 
 Filament's `mountAction()` validates the child schemas of an `ExposesStateToActionData` schema component before the mount lifecycle, stores `hasUnsavedChangesAlert()` on the descriptor (the [unsaved-changes row](can-open-modal.md#surface)), and refuses to auto-run a modal-less action mounted with `mountedFromUrl` (the [default-action state](#url-bound-default-action-state-is-not-ported)).
 The port has none of the three, and no `ExposesStateToActionData` interface exists.
-Everything else runs in Filament's order: push, resolve, unmount the pushed frame with `cancelParentActions: false` on a miss, a disabled action, or a URL action whose click handler is off, send the [unauthorized notification](#an-unauthorized-action-is-refused-on-every-live-request) and cancel, `callBeforeFormFilled()` → `mount(['form' => $schema, 'schema' => $schema])` → `callAfterFormFilled()`, and the modal-open gate, whose modal-less arm calls the action and then unmounts it with `cancelParentActions: false` if it is still the mounted action.
+Everything else runs in Filament's order: push, resolve, unmount the pushed frame with `cancelParentActions: false` on a miss, a disabled action, or a URL action whose click handler is off, send the [unauthorized notification](#an-unauthorized-action-is-refused-on-every-live-request) and cancel, `callBeforeFormFilled()` → `mount(['form' => $schema, 'schema' => $schema])` → `callAfterFormFilled()`, and the modal-open gate, whose modal-less arm calls the action and unmounts it with `cancelParentActions: false` if it is still the mounted action.
 The port also seeds the frame's [data bag slot](#per-mount-form-state-lives-in-a-sibling-bag-not-in-the-stack-descriptor) before anything can render.
 
 ### `callMountedAction()` lacks the `ExposesStateToActionData` merge
 
 Filament's `callMountedAction()` merges the state of an `ExposesStateToActionData` component's child schemas into the action's data.
 Without that interface, the port's data is the schema's own state.
-Two of Filament's statements differ as well, with no recorded reason: Filament's successful run ends with `$action->resetData()` after restoring the arguments, which the port omits, and its modal-less `ValidationException` catch unmounts with `cancelParentActions: false`, where the port's `unmountAction()` call in the same catch consults the action's cancel cascade.
+Two of Filament's statements also differ, for no recorded reason: its successful run ends with `$action->resetData()` after restoring the arguments, which the port omits, and its modal-less `ValidationException` catch unmounts with `cancelParentActions: false`, where the port's `unmountAction()` call in the same catch consults the action's cancel cascade.
 Filament's `mergeMountedActionArguments()`, which writes merged arguments back into the persisted descriptor, is [tracked on the contract](interacts-with-actions.md#schema-mount-plumbing-is-not-on-the-contract); this method's transient merge-and-restore is not it.
 
 ### `unmountAction()` drops the default-action reset
@@ -80,8 +80,8 @@ Absent is Filament's reset of `defaultAction` / `defaultActionArguments` / `defa
 
 The port's `getAction(string $name)` carries Filament's generic arm: the `$cachedActions` lookup first, then `"{$name}Action"` preferred over the bare `"{$name}"` method (the suffixed form is skipped when the name already ends in `Action`), then a `ReflectionMethod` gate that refuses a method with a required parameter or one whose declared return type does not include `Action`, and an [`ActionNotResolvableException`](../../../packages/actions/src/Exceptions/ActionNotResolvableException.php) when a gate-passing factory returns a non-`Action` at runtime.
 An unknown name returns `null`.
-Reflecting before invoking is a security gate: `mountAction()`'s `$name` is a client-writable `#[LiveArg]`, and the required-parameter and return-type gates keep `getAction($clientName)` from invoking an arbitrary host method or one that would throw an `ArgumentCountError`.
-Before them it refuses a method the [`InteractsWithActions`](interacts-with-actions.md) contract declares, as [`resolveSchemaByName()`](../schemas/interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) refuses the schemas contract's, because `getMountedAction()` passes both gates and, mounted as `getMounted` or `getMountedAction`, resolves the stack whose frame names it, recursing until the process runs out of memory on any host; Filament's nested call answers `null` from its `$resolvingMountedActions` instead.
+Reflecting before invoking is a security gate: `mountAction()`'s `$name` is a client-writable `#[LiveArg]`, and the two gates keep `getAction($clientName)` from invoking an arbitrary host method or one that would throw an `ArgumentCountError`.
+Before them it refuses a method the [`InteractsWithActions`](interacts-with-actions.md) contract declares, as [`resolveSchemaByName()`](../schemas/interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) refuses the schemas contract's, because `getMountedAction()` passes both gates and, mounted as `getMounted` or `getMountedAction`, resolves the stack whose frame names it, recursing until memory runs out on any host; Filament's nested call answers `null` from its `$resolvingMountedActions` instead.
 `resolveAction()`'s root arm then answers `null` for a method whose action has another name, so `mountAction()` unmounts the frame as for an unknown name.
 `resolveActions()` carries Filament's blank-name guard, throwing the same exception.
 Absent: Filament's `string | array $actions` descriptor-list form and its `$isMounting` flag; the nesting and the table-scoped and schema-scoped branches live on `resolveActions()`, whose loop calls this method once per root frame.
@@ -94,21 +94,21 @@ The port has none of these properties and nothing that reads them to auto-mount 
 
 The mechanism is not the blocker: UX LiveComponent's `#[LiveProp(url: …)]`, static or through a [per-prop `modifier:`](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) where the parameter name is computed, is the counterpart of Livewire's `#[Url]`.
 What is missing is everything the binding feeds.
-Filament calls `mountAction()` from those properties before the first render; the port has no such moment, and its design questions are its own: a mounted action's schema filled and validated on a GET rather than a live action, six parameters (a client-supplied action name, arguments and record key) that need the untrusted-edge treatment a live mount gets, and a URL-opened modal surviving a refresh without re-firing its side effects.
+Filament calls `mountAction()` from those properties before the first render; the port has no such moment, and its design questions are its own: a mounted action's schema filled and validated on a GET, not a live action, six parameters (a client-supplied action name, arguments and record key) that need the untrusted-edge treatment a live mount gets, and a URL-opened modal surviving a refresh without re-firing its side effects.
 The four `defaultTableAction*` members land with it or not at all: they deep-link a table row action, the same machinery one context over.
 
 ### Partial re-render is not ported
 
 Filament's `forceRender()` (`app(PartialsComponentHook::class)->forceRender($this)`) and `partiallyRenderActionParentSchema()` walk up an action's schema and component ancestry to render only the affected schema after a successful `callMountedAction()`.
-Sylament has no `PartialsComponentHook` equivalent, so every action call re-renders as a LiveComponent normally does.
+Sylament has no `PartialsComponentHook` equivalent, so every action call re-renders the whole LiveComponent.
 It waits on a partial-render mechanism in schemas, and is low priority until render cost matters.
 
 ### No table-cache flush runs before a selected-records action mounts or is called
 
-Filament's `mountAction()` and `callMountedAction()` call `flushCachedTableRecords()` on a `HasTable` host before an action that `hasCanAccessSelectedRecords()` runs (`InteractsWithActions`), and that flush clears the cached selected records too ([`HasRecords::flushCachedTableRecords()`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)), so `mountUsing()` and `action()` each resolve the selection against the records as they stand.
+Filament's `mountAction()` and `callMountedAction()` call `flushCachedTableRecords()` on a `HasTable` host before an action that `hasCanAccessSelectedRecords()` runs (`InteractsWithActions`), and that flush clears the cached selected records too ([`HasRecords::flushCachedTableRecords()`](../../../vendor/filament/tables/src/Concerns/HasRecords.php)), so `mountUsing()` and `action()` each resolve the selection against the current records.
 The port flushes only in `callMountedAction()`'s `finally`, and its [`flushCachedTableRecords()`](../tables/has-table.md) leaves both selection memos, `$cachedSelectedTableRecords` and `$cachedSelectedTableRecordKeys`, set.
 So a modal-less action whose `mountUsing()` changes a selected record's selectability runs `action()` over the selection `mountUsing()` resolved, in the same request.
-**Next step:** flush before the mount and before the call for an action that accesses selected records, once `flushCachedTableRecords()` also clears both selection memos, which the tables trail owns.
+**Next step:** flush before the mount and the call of an action that accesses selected records, once `flushCachedTableRecords()` also clears both selection memos, which the tables trail owns.
 
 ## Semantics
 
@@ -125,7 +125,7 @@ The record label and title hooks may answer a message ([interacts-with-actions.m
 
 ### A hidden group, field or column refuses its action
 
-Filament's `isMountedActionAvailable()` also refuses an action whose containing schema component or container is hidden, or whose table column is hidden, and its `isDisabled()` term covers an action whose group is hidden, because `Action::isHidden()` asks the group's `baseIsHidden()` first ([action.md](action.md#canbehidden-omits-the-tables-visibility-cache)).
+Filament's `isMountedActionAvailable()` also refuses an action whose containing schema component, container or table column is hidden, and its `isDisabled()` term covers an action whose group is hidden, because `Action::isHidden()` asks the group's `baseIsHidden()` first ([action.md](action.md#canbehidden-omits-the-tables-visibility-cache)).
 The port's check carries that term, so a row action of a group its user may not see is refused at its mount and on a call that user replays (pinned through a group only an admin sees).
 It refuses the other two at every resolution, which the check follows: an action on a hidden field, because [`Schema::getAction()`](../schemas/schema.md#getaction-searches-visible-components-depth-first-by-nested-key) walks visible components only and a schema has no `hidden()` of its own, and a hidden column's action, which `resolveTableAction()` refuses with the record bound to the column first, as Filament's `resolveActions()` does (pinned by a column only an admin sees, mounted as a user, and by a column hidden for one record, mounted with that record's key).
 
@@ -155,20 +155,20 @@ Pinned by twenty nested frames opening and a twenty-first refused; `mountAction(
 ### `callMountedAction()` runs Filament's pipeline in Filament's order
 
 The port merges the caller's `#[LiveArg]` `$arguments` into the top action and restores the originals afterwards, binds the [host-resolved record](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there), refuses the call unless every mounted action is [available](#an-unauthorized-action-is-refused-on-every-live-request), counts it against the action's [rate limit](can-be-rate-limited.md#a-rate-limit-counts-a-minutes-calls-after-the-availability-check-and-before-the-schema), then opens the database transaction and runs, inside it: the schema arm, `call()`, `callAfter()`, `afterActionCalled()`, and the success or failure notification followed by the matching redirect, so the flashed notification survives the navigation.
-`Halt` keeps the action mounted, for `mountAction()` to unmount when it has no modal, `Cancel` falls through to the unmount, and after the commit the stack it started with is compared against the current one, by names and contexts only: a `replaceMountedAction()` mid-call returns without unmounting.
+`Halt` keeps the action mounted, for `mountAction()` to unmount when it has no modal, `Cancel` falls through to the unmount, and after the commit the starting stack is compared with the current one, by names and contexts only: a `replaceMountedAction()` mid-call returns without unmounting.
 The [redirect read](#a-redirect-leaves-the-pipeline-as-a-returned-response-not-through-a-framework-side-bag) sits above that comparison, in Filament's relative order.
 
-The schema arm, guarded by `mountedActionHasSchema()`, calls `callBeforeFormValidated()`, `$schema->getState()`, then `callAfterFormValidated()`, `data($state)` and `callBefore()`, so nothing downstream of validation runs when the state does not validate; a schema-less action calls `callBefore()` alone.
+The schema arm, guarded by `mountedActionHasSchema()`, calls `callBeforeFormValidated()`, `$schema->getState()`, then `callAfterFormValidated()`, `data($state)` and `callBefore()`, so nothing after validation runs when the state is invalid; a schema-less action calls `callBefore()` alone.
 Filament runs those three inside [`getState(afterValidate: …)`](../schemas/schema.md), the same behavior, since the callback is `getState()`'s last statement before its `return`.
 The port writes the state into a local because PHPStan reads no PHPDoc above a closure, so a closure parameter carries no key type for `Action::data()`'s `array<string, mixed>`.
 `call()` receives the mounted schema as both `form` and `schema`, so an `action()` closure can ask for `Schema $schema` as a `mount()` closure can; a schema-less action is [called with no arguments](#a-schema-less-action-is-called-with-no-arguments-not-with-a-pair-of-nulls).
 
 A [`ValidationException`](../schemas/can-be-validated.md) rolls back and propagates when the action has a modal to keep open, since the stack, the data bag and the error bag are already correct and the re-render is the retry; only the modal-less case first restores the arguments, calls `resetData()` and unmounts, because no dialog is left to hold the messages.
 
-As in Filament, `beginDatabaseTransaction()` is the first statement inside the `try`, so validation and the redirect resolution run inside the transaction too.
+As in Filament, `beginDatabaseTransaction()` is the first statement inside the `try`, so validation and the redirect resolution run in the transaction too.
 `Halt` and `Cancel` commit or roll back per the flag their exception carries ([the pair](../support/cancel.md)), `Cancel` marking the transaction finalized so the tail does not commit twice, and `ValidationException` and any other `Throwable` roll back and rethrow.
 That rollback is unguarded, as in Filament: when `beginDatabaseTransaction()` itself throws (an unreachable connection, a registry whose manager is not an ORM one), `rollBackDatabaseTransaction()` throws in turn and replaces the original cause.
-A `hasBegun` flag would keep the first exception but invent state Filament does not carry, on a path that is already an infrastructure failure.
+A `hasBegun` flag would keep the first exception but invent state Filament does not carry, on an infrastructure-failure path.
 
 ### The per-mount schema is seeded with the action's record and the dotted operation
 
@@ -180,7 +180,7 @@ The two action-side links take `withDefault: false` whenever a schema component 
 Filament's third link is the component's `getActionSchemaModel()`, which schemas' component `HasActions` does not port ([select.md](../forms/select.md#the-non-relationship-schema-record-is-read-off-the-field-not-off-a-getactionschemamodel)), so the chain reads `getRecord() ?? getRecordClass()` off the component instead.
 One link is narrowed: `Action::getRecord()` is `mixed` here, because a host's [`resolveRecordUsing()`](#record-resolution-is-a-single-host-callback-not-per-source) may answer a bare key, so a scalar binds nothing rather than reaching `record()`, where a string would mean a class.
 
-It is passed as a closure, which the schema tier's `record()` takes through its `object` arm and evaluates once, memoized ([`BelongsToRecord`](../schemas/belongs-to-record.md)), so the seed stays lazy: an eager read during `resolveActions()` would re-enter the resolution building the schema.
+It is passed as a closure, which the schema tier's `record()` takes through its `object` arm and evaluates once ([`BelongsToRecord`](../schemas/belongs-to-record.md)), so the seed stays lazy: an eager read during `resolveActions()` would re-enter the resolution building the schema.
 An action's own `->schema(fn (Schema $schema) => … $schema->record(…))` runs after the seed and wins.
 
 The operation is the dotted chain of mounted action names down to the frame (`edit`, or `edit.attachFile` one modal deeper), computed by `getMountedActionSchemaOperation()`.
@@ -189,11 +189,11 @@ Without it, [`Schema::getOperation()`](../schemas/has-operation.md)'s last fallb
 ### `getDefaultActionRecord()` answers a record, never a bare key
 
 `getDefaultActionRecord()` returns `object|array<string, mixed>|null`, narrower than the `record(mixed)` setter it feeds.
-The setter is wider so a host can bind a bare key for [`resolveRecordUsing()`](#record-resolution-is-a-single-host-callback-not-per-source) to resolve, but a host answering a default has no reason to hand back a key it would then have to resolve.
+The setter is wider so a host can bind a bare key for [`resolveRecordUsing()`](#record-resolution-is-a-single-host-callback-not-per-source) to resolve, but a host answering a default has no reason to answer a key it must then resolve.
 
 ### A client-supplied record key is type-checked before the lookup
 
-`resolveTableAction()` is Filament's body (the nested-frame `getModalAction()` hop, the bulk-then-record map read, and the record bind `$resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record)` that hands a grouped action's record to the group so every dropdown member shares one) with Filament's registered-record-action check: before the lookup, a filled key on an action that is neither in `getFlatRecordActions()` nor a column's `getAction()`, by identity, throws `ActionNotResolvableException` ("Action [%s] is not registered as a table record action."), so a header, toolbar or bulk action keeps its record class as the voters' [subject](can-be-authorized.md#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it).
+`resolveTableAction()` is Filament's body (the nested-frame `getModalAction()` hop, the bulk-then-record map read, and the record bind `$resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record)` that hands a grouped action's record to the group so every dropdown member shares one) with Filament's registered-record-action check: before the lookup, a filled key on an action neither in `getFlatRecordActions()` nor a column's `getAction()`, by identity, throws `ActionNotResolvableException` ("Action [%s] is not registered as a table record action."), so a header, toolbar or bulk action keeps its record class as the voters' [subject](can-be-authorized.md#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it).
 Pinned through a live mount of a header, a toolbar and a bulk action, each run without a key and refused with one.
 
 `context` is a client-writable `#[LiveArg]`, so the value reaching `getTableRecord(string $key)` could be an array or an object.
@@ -211,7 +211,7 @@ Only an action that asks for it is cleared: [`shouldClearRecordAfter()`](action.
 
 ### A mounted modal's validation errors survive an unrelated live update
 
-A modal that failed validation keeps its messages while the client types elsewhere on the page, through an ordering rather than code that preserves them.
+A modal that failed validation keeps its messages while the client types elsewhere on the page, through an ordering, not code that preserves them.
 [`HasSchemas::revalidateValidatedSchemas()`](../schemas/has-schemas.md) runs at `#[PostHydrate(priority: -20)]` and re-validates every schema named in `$validatedSchemas` (a `#[LiveProp]`, so the names ride the wire and the messages never do), reading each by name; `resolveActions()` re-registers each mounted frame's schema earlier, at [`#[PostHydrate(priority: 10)]`](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities).
 So the revalidation finds `mountedActionSchema0` in the cache and re-derives the same failures from the hydrated data on every request, which is also why fixing the field clears them without a submit.
 Reverse the two priorities and the modal's messages vanish on the next unrelated update.
@@ -219,7 +219,7 @@ Reverse the two priorities and the modal's messages vanish on the next unrelated
 ### The mounted-action descriptor is typed string-keyed, and the client fills two thirds of it
 
 The stack is `array<int, array{name: string, arguments: array<string, mixed>, context: array<string, mixed>}>`, and `arguments` / `context` arrive as `#[LiveArg]` values: the client controls both, so their key type is a claim, not a guarantee, and a hand-written client can post a JSON array where a map belongs.
-It is the right claim, since everything downstream declares it (`Action::$arguments`, `mergeArguments()` and `getArguments()` are `array<string, mixed>`), and needs no guard: a list merges by position into arguments no action asked for, with nothing to crash on, as [`tableFilters`](../tables/host-has-filters.md#the-filter-bags-are-arrays-never-null-and-carry-no-getters) does for its own client-writable bag.
+It is the right claim, since everything downstream declares it (`Action::$arguments`, `mergeArguments()` and `getArguments()` are `array<string, mixed>`), and needs no guard: a list merges by position into arguments no action asked for, crashing nothing, as [`tableFilters`](../tables/host-has-filters.md#the-filter-bags-are-arrays-never-null-and-carry-no-getters) does for its own client-writable bag.
 The cost differs: a filter slice is indexed by field name in `apply()` (`$data['isActive']`, and `$data['value']` / `$data['values']` on [`SelectFilter`](../../../packages/tables/src/Filters/SelectFilter.php)), so a posted list reads as silently absent filter state and the query comes back unfiltered.
 `arguments` is only merged (`mergeArguments()`) and handed whole to an evaluated closure, never indexed by a name the client did not supply, so the same wrong shape costs an action nothing.
 
@@ -231,11 +231,11 @@ The cost differs: a filter slice is indexed by field name in `apply()` (`$data['
 ### A redirect leaves the pipeline as a returned response, not through a framework-side bag
 
 Filament's `CanRedirect::redirect()` calls Livewire's `$component->redirect($url, navigate: …)`, which writes into Livewire's request store, and `callMountedAction()` reads `store($this)->has('redirect')` to decide whether to unmount and return early.
-UX LiveComponent has no such bag: a `#[LiveAction]` method is the controller (`LiveComponentSubscriber` sets `_controller` to it), so returning a `Symfony\Component\HttpFoundation\RedirectResponse` is the whole mechanism, which the subscriber turns into a `204` carrying `X-Live-Redirect` and the `Location` header for the client controller to navigate.
+UX LiveComponent has no such bag: a `#[LiveAction]` method is the controller (`LiveComponentSubscriber` sets `_controller` to it), so returning a `Symfony\Component\HttpFoundation\RedirectResponse` is the whole mechanism, which the subscriber turns into a `204` carrying `X-Live-Redirect` and the `Location` header the client controller follows.
 The port stores the resolved URL on the action ([`getPendingRedirectUrl()`](action.md), Sylament-only), and `callMountedAction()` reads it where Filament reads the store: after the commit, before the argument restore and the replaced-stack comparison, so an action that replaced the mounted stack still navigates.
 `mountAction()`'s auto-run path returns this method's value verbatim, so a modal-less action redirects too.
-The component is not re-rendered on that path, so `unmountAction()` runs before the return rather than being skipped, and Filament's `navigate:` (SPA-mode) argument has no analogue and is dropped: the browser is the one navigation channel.
-Storing the URL on the action costs what Filament's per-request bag never does: `$cachedActions` holds the same instance for the life of the host object, so a second run on that object would navigate on the first run's URL even where the host now answers `null`; a live request hydrates a fresh host, so only a host object kept across two runs of one cached action meets it.
+The component is not re-rendered on that path, so `unmountAction()` runs before the return, and Filament's `navigate:` (SPA-mode) argument has no analogue and is dropped: the browser is the one navigation channel.
+Storing the URL on the action costs what Filament's per-request bag never does: `$cachedActions` holds one instance for the host object's life, so a second run on that object would navigate on the first run's URL even where the host now answers `null`; a live request hydrates a fresh host, so only a host object kept across two runs of one cached action meets it.
 `callMountedAction()` therefore calls `resetPendingRedirect()` once it has read the URL, before unmounting.
 The read sits after the `catch (Halt)` that returns `null`, so a `halt()` after `redirect()` ends the run with no redirect, where Filament's already-stored redirect still navigates ([the action's entry](action.md#redirect-records-a-pending-url-instead-of-redirecting-the-host)).
 
@@ -247,7 +247,7 @@ The callback receives the key as a string; a key that is neither a string nor an
 A nested action gets no record from this seam: it inherits its parent's record by object propagation through [`prepareModalAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php), which the pipeline must leave standing rather than stamp a `null` over.
 It lets a plain host page (no table, no schema) mount a record-bound confirm action.
 
-The seam resolves one kind of frame, a root frame the host itself owns, behind [three guards](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there); a frame they turn away reads `null`, which already means "leave the action's record standing" for a nested frame.
+The seam resolves only a root frame the host itself owns, behind [three guards](#a-root-frames-record-key-is-resolved-when-the-action-resolves-and-only-there); a frame they turn away reads `null`, which already means "leave the action's record standing" for a nested frame.
 
 ### A root frame's record key is resolved when the action resolves, and only there
 
@@ -262,14 +262,14 @@ Only a scalar or array record still has to be non-blank, the arm the gate keeps.
 Three guards decide which frames reach the resolver.
 A frame carrying a `schemaComponent` context answers `null`, because the component chain owns that record.
 A frame carrying a `table` context on an `InteractsWithTable` host answers `null`, because [`resolveTableAction()`](#a-client-supplied-record-key-is-type-checked-before-the-lookup) bound it at resolve time, as Filament's does; the host check is the dispatch's `getActionsTableHostOrNull()`, so a plain host handed a stray `table` context still goes through `resolveRecordUsing()`, and a table host that registers a callback keeps it for the frames the table branch does not claim.
-`getMountedActionRecord()`, the call-time read, delegates only when the stack holds exactly one frame, because a nested frame has no key of its own and inherits its parent's record.
+`getMountedActionRecord()`, the call-time read, delegates only when the stack holds exactly one frame, because a nested frame has no key of its own.
 
 The first guard keeps the seam from firing on every schema host in the toolkit.
-[`Action::getContext()`](action.md) stamps `recordKey` from `getRecord(withDefault: false)`, whose chain reaches the action's schema container, so a `Select` option action inside a record-bound form emits its form's record key on a host that has no `resolveRecordUsing()` and no reason to grow one; without the guard, a host that registers a callback would resolve that key as its own.
-It emits that key only where the form's record is keyed by one scalar field, or where no mapping describes the record ([the mint's own gate](action.md#getcontext-drops-the-record-model-gate)); a record whose identifier is composite or an association emits nothing, which narrows what the guard has to catch rather than changing it.
+[`Action::getContext()`](action.md) stamps `recordKey` from `getRecord(withDefault: false)`, whose chain reaches the action's schema container, so a `Select` option action inside a record-bound form emits its form's record key on a host that has no `resolveRecordUsing()` and needs none; without the guard, a host that registers a callback would resolve that key as its own.
+It emits that key only where the form's record is keyed by one scalar field, or where no mapping describes the record ([the mint's own gate](action.md#getcontext-drops-the-record-model-gate)); a record whose identifier is composite or an association emits nothing, which narrows what the guard catches without changing it.
 Filament needs no such guard, because its generic branch never resolves a record.
 
-The resolver is `protected`, not a closure-only seam, so a host that knows how to find its records can override it instead of registering a callback: [panels'](../panels/README.md) resource pages answer it through the resource's own scoped binding.
+The resolver is `protected`, not a closure-only seam, so a host can override it instead of registering a callback: [panels'](../panels/README.md) resource pages answer it through the resource's own scoped binding.
 
 ### Every mounted-action run flushes a table host's records cache
 
@@ -279,18 +279,18 @@ So `callMountedAction()` calls [`flushCachedTableRecords()`](../tables/has-table
 
 It runs in a `finally` around the whole run, so success, an explicit `failure()`, a `Halt` out of a create-another, a `Cancel` and a rethrown `ValidationException` all reach it.
 A success-only flush would be wrong: an action that halted or failed after its write has still written, and the stale cache is what the user would see.
-Filament flushes before an action that accesses selected records ([detail](#no-table-cache-flush-runs-before-a-selected-records-action-mounts-or-is-called)), never after a run, because Livewire re-renders from a fresh component instance each request, so its table cache cannot outlive the call.
+Filament flushes before an action that accesses selected records ([detail](#no-table-cache-flush-runs-before-a-selected-records-action-mounts-or-is-called)), never after a run, because Livewire re-renders from a fresh component each request, so its table cache cannot outlive the call.
 
 ### Schema-context resolution returns null instead of throwing
 
 Filament folds every schema-context resolution failure (an unknown table, schema or action, a host missing the schemas contract) into the swallowable `ActionNotResolvableException` its mount pipeline catches.
 The port throws that exception on the generic arm (blank descriptor names, lying factories: [getAction()](#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name)), but a schema-context miss is a `null` return that `mountAction()`'s null branch turns into an unmount, the same outcome without the control-flow exception.
-A host that receives a `schemaComponent` context without implementing schemas' [`InteractsWithSchemas`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) is a wiring bug, not a client-data miss, so `resolveSchemaComponentAction()` throws a `LogicException` naming both fixes (implement the contract, compose the `HasSchemas` trait) where Filament throws its swallowable exception.
+A host that receives a `schemaComponent` context without implementing schemas' [`InteractsWithSchemas`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) is a wiring bug, not a client-data miss, so `resolveSchemaComponentAction()` throws a `LogicException` naming both fixes (implement the contract, compose the `HasSchemas` trait).
 An unknown schema name must stay a miss, but schemas' `HasSchemas::getSchema()` throws where Filament's returns `null`, so the resolver ports the discovery guard of Filament's `cacheSchema()`: it returns `null` without calling `getSchema()` unless the candidate `{$name}()` / `{$name}Schema()` method exists and is schema-shaped, its first parameter typed `Schema` or parameterless with a `Schema` return type.
 The shape check is a security gate: the context key is a client-writable `#[LiveArg]` and `getSchema()` invokes whatever method discovery finds, so a bare `method_exists` check would let a crafted context invoke any host method (`unmountAction`, a recursing `callMountedAction`, or a consumer's parameterless `save()`), all of which Filament no-ops; the guard misses exactly where Filament's `cacheSchema()` misses.
 A crash inside a real schema-builder method still propagates, uncaught.
-The guard is schemas' shared [`resolveSchemaByName()`](../schemas/interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source), which `getSchemaComponent()` calls too, so the two sites cannot drift apart.
-The `$parentActions` parameter is outside this divergence: Filament accepts and ignores it on the schema branch, while the port's `resolveSchemaComponentAction(array $descriptor, array $parentActions)` reads it to tell a root frame from a deeper one, the distinction the [deeper-frame gate](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) is stated in.
+The guard is schemas' shared [`resolveSchemaByName()`](../schemas/interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source), which `getSchemaComponent()` calls too, so the two sites cannot drift.
+The `$parentActions` parameter is outside this divergence: Filament accepts and ignores it on the schema branch, while the port's `resolveSchemaComponentAction(array $descriptor, array $parentActions)` reads it to tell a root frame from a deeper one, as the [deeper-frame gate](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) needs.
 Reverses, the schema path adopting the exception class, if a frame ever needs a typed failure signal the null return cannot carry.
 
 ### A schema-less action is called with no arguments, not with a pair of nulls
@@ -306,7 +306,7 @@ Reverses by passing the pair unconditionally once a caller wants `form` bound on
 ### `getMountedAction()` never guards its own read with a `catch`
 
 Filament wraps three `getMountedAction()` call sites (`mountAction()`, `unmountActionsWithoutModals()`, `unmountAction()`) in `try { … } catch (ActionNotResolvableException)`, dead code there too, since its `cacheMountedActions()` already catches that exception and caches `[]`.
-The port's `cacheMountedActions()` is the one place that swallows it, caching an unresolvable stack as `[]`, so `getMountedAction()` returns `null` rather than throwing, and the `catch` Filament writes around it in `unmountAction()` would be dead code PHPStan proves at level max.
+The port's `cacheMountedActions()` alone swallows it, caching an unresolvable stack as `[]`, so `getMountedAction()` returns `null` rather than throwing, and a `catch` around it in `unmountAction()` would be dead code PHPStan proves at level max.
 The guard is absent, not forgotten: do not re-add it.
 The rest of the method follows Filament's: the optional `$actionNestingIndex` defaults to the top of the stack, a warm positional `$cachedMountedActions` entry short-circuits, and a cold read resolves the prefix `array_slice($mountedActions, 0, $index + 1)` so a deeper frame still resolves through its parents.
 The answer is the frame at the index asked for, or `null` when it did not resolve, as in Filament, where a miss at any depth makes `cacheMountedActions()` cache `[]`, all or nothing.
@@ -314,20 +314,20 @@ Here a [refused deeper frame](#resolution-stops-at-the-first-null-frame-and-a-de
 
 ### Only the per-name action cache is ported
 
-Filament populates `$cachedActions` from three sources: `cacheAction()` (called by `resolveAction()` on every method-resolved action, and directly by external registrars), `mergeCachedActions()` (bulk registration), and `cacheTraitActions()` (a `class_uses_recursive()` walk on Livewire boot that lets sibling `*Actions`-suffixed traits register their own actions).
+Filament populates `$cachedActions` from three sources: `cacheAction()` (called by `resolveAction()` on every method-resolved action and by external registrars), `mergeCachedActions()` (bulk registration), and `cacheTraitActions()` (a `class_uses_recursive()` walk on Livewire boot by which sibling `*Actions`-suffixed traits register their actions).
 The port ships `cacheAction()` and the `$cachedActions` property: `getAction()` consults the cache before calling the `{name}Action()` factory and caches an action it resolves under its own name (a mismatched one is [answered uncached](#getaction-answers-a-mismatched-action-uncached-where-filaments-answers-null)), so the trigger button and the confirm modal share one `Action` instance per name per request.
-Both `mergeCachedActions()` and `cacheTraitActions()` register in bulk, with no Sylament consumer (no `*Actions` sibling traits exist), and `cacheTraitActions()` rides Livewire's boot hook, which has [no equivalent here](#there-is-no-boot-hook).
+`mergeCachedActions()` and `cacheTraitActions()` have no Sylament consumer (no `*Actions` sibling traits exist), and `cacheTraitActions()` rides Livewire's boot hook, which has [no equivalent here](#there-is-no-boot-hook).
 Both return with their first bulk consumer (e.g. a table-actions trait).
 
 ### There is no boot hook
 
-Filament's `bootedInteractsWithActions()` does three things: it restores `$originallyMountedActionIndex` from the stack on every Livewire boot, calls `cacheTraitActions()`, and, when the host is not `HasTable`, re-derives `$cachedMountedActions`, clearing `mountedActions` if none resolve.
+Filament's `bootedInteractsWithActions()` restores `$originallyMountedActionIndex` from the stack on every Livewire boot, calls `cacheTraitActions()`, and, when the host is not `HasTable`, re-derives `$cachedMountedActions`, clearing `mountedActions` if none resolve.
 Sylament's `HasActions` declares no boot method, since UX LiveComponent has no component boot lifecycle: the half that matters moves to a hydration hook ([the stale-stack self-heal](#the-stale-stack-self-heal-is-a-posthydrate-hook-not-a-boot-hook)), and `$originallyMountedActionIndex` is [not ported](#originallymountedactionindex-and-getoriginallymountedactionindex-are-not-ported).
 
 ### The stale-stack self-heal is a `#[PostHydrate]` hook, not a boot hook
 
 Filament's boot check is needed here too: the `$mountedActions` LiveProp round-trips through the browser, so a stack that no longer resolves (a renamed action, a changed schema, a redeployed app) would otherwise render a broken modal chain.
-The port hangs it on UX LiveComponent's `#[PostHydrate]` attribute: `afterMountedActionsHydrated()` returns at once on an empty stack and otherwise resolves it once, clearing the stack when nothing resolves or an action of it is [unavailable](#an-unauthorized-action-is-refused-on-every-live-request), and that resolution warms `$cachedMountedActions` for the rest of the request.
+The port hangs it on UX LiveComponent's `#[PostHydrate]`: `afterMountedActionsHydrated()` returns at once on an empty stack and otherwise resolves it once, clearing the stack when nothing resolves or an action of it is [unavailable](#an-unauthorized-action-is-refused-on-every-live-request), and that resolution warms `$cachedMountedActions` for the rest of the request.
 Filament's `! $this instanceof HasTable` guard has no port: the self-heal runs for a table host too, where the [table branch](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) re-resolves the stack against the table on the same hook.
 
 ### `$originallyMountedActionIndex` and `getOriginallyMountedActionIndex()` are not ported
@@ -351,31 +351,31 @@ The same getter-precedence rule forces [the `dehydrateWith:` bridge](#the-mounte
 The rejected alternative was `writable: true` on `$mountedActions` itself, which `LiveComponentHydrator::calculateWritablePaths()` would extend to `name`, `arguments` and `context`, so the client would write the stack the host then authorizes.
 
 Consequences, all deliberate: the bag is the narrowest reversal of [that divergence](#the-mounted-action-stack-is-a-server-controlled-liveprop-not-a-client-writable-array), form state only; a frame's presence in the bag is never evidence of a mount, `$mountedActions` alone is; and the bag is kept in lockstep by hand: `mountAction()` seeds `[$i] = []` before the frame can render, `unmountAction()` drops every index the stack no longer has, and `replaceMountedAction()` and a [refused stack](#an-unauthorized-action-is-refused-on-every-live-request) clear it.
-The lockstep is load-bearing: `live_controller.js`'s `getDeepData()` dereferences every `[data-model]` path segment unguarded after every render, so a field rendered at `mountedActionsData.0.title` with no index `0` in the props throws an uncaught `TypeError` that kills live updates for the whole component.
+The lockstep is load-bearing: `live_controller.js`'s `getDeepData()` dereferences every `[data-model]` path segment unguarded after every render, so a field rendered at `mountedActionsData.0.title` with no index `0` in the props throws an uncaught `TypeError` that kills the component's live updates.
 Because the bag is client-writable, both purges key off the index value against the server-controlled stack, never off the bag's own key order, which a client could scramble.
 The bag is read through `getMountedActionData(?int)`, singular so it never collides with the property as `getMountedActions()` does; a plural `getMountedActionsData()` would reintroduce the trap this bag routes around.
 
 ### The error-bag reset is scoped to one frame, not a global reset
 
-Filament calls Livewire's `resetErrorBag()` at two points in this trait, before a modal opens in `mountAction()` and at the end of an `unmountAction()` that leaves frames standing, each wiping every error on the whole component.
-The port calls [`clearSchemaValidation()`](../schemas/interacts-with-schemas.md#clearschemavalidation-is-scoped-where-filament-resets-the-whole-livewire-error-bag) with the one key the moment concerns: `mountAction()` clears `mountedActionSchema{$i}` for the index it just pushed, and `forgetMountedActionSchema($i)` clears the frame it is forgetting, which puts the unmount-side clear on every path that drops a frame.
+Filament calls Livewire's `resetErrorBag()`, which wipes the whole component's errors, before a modal opens in `mountAction()` and at the end of an `unmountAction()` that leaves frames standing.
+The port calls [`clearSchemaValidation()`](../schemas/interacts-with-schemas.md#clearschemavalidation-is-scoped-where-filament-resets-the-whole-livewire-error-bag) with one key: `mountAction()` clears `mountedActionSchema{$i}` for the index it just pushed, and `forgetMountedActionSchema($i)` the frame it forgets, which puts the unmount-side clear on every path that drops a frame.
 
 The difference shows in a nested stack: the frame's key is also what keeps it [sticky](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model), since `$validatedSchemas` re-validates `mountedActionSchema{$i}` on every hydrate, so a modal's messages after a failed submit are recomputed, not remembered, until the key is cleared.
-With a global reset, mounting a child action erases the parent modal's messages, so a user who submits an invalid parent form and opens a child from it comes back to a form that has silently forgotten what was wrong.
-Per-frame clearing keeps each frame's errors alive exactly as long as the frame.
+With a global reset, mounting a child action erases the parent modal's messages, so a user who submits an invalid parent form and opens a child from it returns to a form that silently forgot what was wrong.
+Per-frame clearing keeps each frame's errors alive as long as the frame.
 
 ### The has-schema check is memoized separately, because the schema cache cannot hold null
 
-`mountedActionHasSchema()` keeps a memo of its own beside the schema cache, `protected array $cachedMountedActionHasSchema = []`, keyed by nesting index.
+`mountedActionHasSchema()` keeps its own memo beside the schema cache, `protected array $cachedMountedActionHasSchema = []`, keyed by nesting index.
 The memo is required, not an optimization: [`isMountedActionModalOpen()`](modals.md#the-stack-is-choreographed-declaratively-not-by-client-events) runs the modal-open gate once per frame per render ([`Modals/index.html.twig`](../../../packages/actions/templates/components/Modals/index.html.twig)), passing `checkForSchemaUsing: $this->mountedActionHasSchema(...)`, so unmemoized a stack of _n_ frames costs O(_n_²) schema constructions per render.
 
-The schema cache cannot hold the negative answer, the one that most needs caching: `cacheSchema(string $name, ?Schema $schema)` treats `null` as unset ([`HasSchemas`](../schemas/has-schemas.md#cacheschema-has-no-discovery-arm-and-requires-its-second-argument), mirroring Filament's `InteractsWithSchemas::cacheSchema()`), and `$cachedSchemas` is typed `array<string, Schema>`, so it can remember that a frame has a schema but never that it has none, and a schema-less action would rebuild and re-probe on every call.
-A boolean sidecar is the smallest thing that closes that.
+The schema cache cannot hold the negative answer, which most needs caching: `cacheSchema(string $name, ?Schema $schema)` treats `null` as unset ([`HasSchemas`](../schemas/has-schemas.md#cacheschema-has-no-discovery-arm-and-requires-its-second-argument), mirroring Filament's `InteractsWithSchemas::cacheSchema()`) and `$cachedSchemas` is typed `array<string, Schema>`, so without a memo a schema-less action would rebuild and re-probe on every call.
+A boolean sidecar is the smallest fix.
 
-Its cost is one rule: the two caches are invalidated together, `unmountAction()` and `replaceMountedAction()` each dropping `$cachedMountedActionHasSchema[$i]` alongside forgetting `mountedActionSchema{$i}`.
-If they drift, a replaced frame reports the previous frame's answer: a modal that opens empty, or one that never opens.
+Its cost is one rule: `unmountAction()` and `replaceMountedAction()` each forget `mountedActionSchema{$i}` and `$cachedMountedActionHasSchema[$i]` together.
+If the two caches drift, a replaced frame reports the previous frame's answer: a modal that opens empty, or one that never opens.
 
-Filament has no such memo: Livewire's `$cachedSchemas` has the same null-is-absent shape, but Filament calls `mountedActionHasSchema()` once per modal render rather than once per frame per render, because its stack is choreographed client-side, so the memo follows from computing open state on the server.
+Filament has no such memo: Livewire's `$cachedSchemas` has the same null-is-absent shape, but Filament, whose stack is choreographed client-side, calls `mountedActionHasSchema()` once per modal render, so the memo follows from computing open state on the server.
 
 ### The mounted-action schema re-cache runs above `callAfterSchemaStateUpdated()`, by explicit `#[PostHydrate]` priorities
 
@@ -389,9 +389,9 @@ Two hooks therefore run in a fixed order, which each states in its attribute:
 
 Higher priority runs earlier (`vendor/symfony/ux-live-component/src/Attribute/PostHydrate.php` documents `$priority` as "higher called earlier").
 
-The order fails silently: on a request that is not a `mountAction()` call, such as a field update inside an open modal, nothing else puts the mounted-action schema back before the state-hook walk, so with the order reversed `callAfterSchemaStateUpdated()` skips every field inside the open modal, and `live()` and `afterStateUpdated()` never fire there, with no error.
-Both hooks state a number although only their relative order matters, because equal priorities would sort by reverse declaration order, an artifact of trait composition on the host class rather than a contract.
-Filament needs none of this: Livewire re-runs Filament's `resolveActions()` schema caching in its own request lifecycle, so the order is implicit.
+The order fails silently: on a request that is no `mountAction()` call, such as a field update inside an open modal, nothing else restores the mounted-action schema before the state-hook walk, so reversed, `callAfterSchemaStateUpdated()` skips every field of the open modal, and `live()` and `afterStateUpdated()` never fire there.
+Both hooks state a number although only their relative order matters, because equal priorities would sort by reverse declaration order, an artifact of the host's trait composition, not a contract.
+Filament needs none of this: Livewire re-runs Filament's `resolveActions()` schema caching in its own lifecycle, so the order is implicit.
 
 ### `Set` and `Get` are unavailable to an action inside a mounted-action schema
 
@@ -401,7 +401,7 @@ A mounted-action schema is a root schema (`getMountedActionSchema()` builds it f
 `Action`'s `get` / `set` arms in `resolveDefaultClosureDependencyForEvaluationByName()` reach the component through `getSchemaComponentOrFail()`, which throws a `LogicException` naming the class ([why](action.md#get-and-set-throw-on-an-action-with-no-schema-component-where-filament-fatals)).
 
 Filament fails on the same case: its `BelongsToSchemaComponent::getSchemaComponent()` is the port's resolution chain verbatim, and its `Action::resolveDefaultClosureDependencyForEvaluationByName()` calls `->makeGetUtility()` / `->makeSetUtility()` on it unguarded, a fatal on `null`.
-The same action in a top-level host schema works, because its container has a parent component (a `Section`, say) for the second arm to find, so the limitation is specific to root schemas, and the mounted-action schema is the only one users meet.
+The same action works in a top-level host schema, whose container has a parent component (a `Section`, say) for the second arm to find, so the limitation is specific to root schemas, of which users meet only the mounted-action schema.
 
 Such an action can still inject `$liveComponent`, `$arguments`, `$record` and `$data`, and reach the form state through those.
 A fix is upstream-shaped (bind the mounted-action schema to a component, or make the arms null-safe on both sides), so the port keeps Filament's reach.
@@ -410,9 +410,9 @@ A fix is upstream-shaped (bind the mounted-action schema to a component, or make
 
 Without `#[LiveProp(dehydrateWith: 'dehydrateMountedActions')]`, the `getMountedActions()` getter silently breaks dehydration.
 Symfony's `PropertyAccessor` tries a same-named getter before the property (`ReflectionExtractor::getReadInfo()` checks the `get`/`is`/`has`/`can` prefixes first), and [`LiveComponentHydrator::dehydrate()`](../../../vendor/symfony/ux-live-component/src/LiveComponentHydrator.php) reads every `#[LiveProp]` through it, so `$mountedActions` would dehydrate as the resolved `Action` objects `getMountedActions()` returns rather than the wire-safe descriptor array.
-`dehydrateWith:` names a method returning the raw property, the remedy the vendor's own exception message points at.
+`dehydrateWith:` names a method returning the raw property, the remedy the vendor's exception message gives.
 
-Filament has no analogue: it has the same property and getter pair, but Livewire has no getter-precedence convention, so they never collide.
+Filament has the same property and getter pair, but Livewire has no getter-precedence convention, so they never collide and need no bridge.
 Do not delete the attribute when the pair looks redundant.
 `getMountedActions()` runs on every dehydrate and its result is discarded (cheap, since the cache is usually warm), and this prop must never gain `writable: true` while the getter exists, because hydration would meet the same ambiguity in reverse.
 The same collision exists benignly on [`$actionsHostId`](modals.md#the-host-id-is-a-round-tripped-liveprop-not-a-framework-component-id).
@@ -428,19 +428,19 @@ Uncached, it is not found by a later `getAction()` under its own name either, an
 
 Filament's `resolveActions()` returns `[]` when a frame resolves to nothing; the port `break`s and keeps the frames resolved below it.
 Only Filament's root lookup answers `null` (a name no method answers, or a method whose action has another name), while its nested, schema-context and table lookups throw, so its `null` frame is always the first and nothing has resolved below it.
-The port's `resolveAction()` answers `null` in the same two cases, and the port meets that `null` deeper as well, because its [schema-context resolver returns `null`](#schema-context-resolution-returns-null-instead-of-throwing) where Filament's throws.
+The port's `resolveAction()` answers `null` in the same two cases, and the port meets that `null` deeper too, because its [schema-context resolver returns `null`](#schema-context-resolution-returns-null-instead-of-throwing) where Filament's throws.
 Continuing past a null frame would hand the next frame an empty parent chain, which means "resolve against the host", so a client-named child frame could re-root itself as a top-level host action.
-A stack with a hole is never valid, so both stop, and keeping the prefix answers as Filament's `[]` does in every case Filament can reach, where the prefix is empty; the resolved list is always a prefix of the stack it was given.
+A stack with a hole is never valid, so both stop, and the kept prefix, always a prefix of the stack given, answers as Filament's `[]` does in every case Filament can reach, where it is empty.
 
-The schema-context branch is not gated on frame position alone: the loop takes it for any frame carrying the key, and `resolveSchemaComponentAction()` owns the policy one call down, beside the cache lookup it depends on: `if (($parentActions !== []) && (! $isCachedSchema)) { return null; }`.
-A deeper frame is admitted only when the container it names is already in the schema cache, so a deeper frame naming a method-discovered schema is refused.
+The schema-context branch is not gated on frame position alone: the loop takes it for any frame carrying the key, and `resolveSchemaComponentAction()` owns the policy beside the cache lookup it depends on: `if (($parentActions !== []) && (! $isCachedSchema)) { return null; }`.
+A deeper frame is admitted only when the container it names is already in the schema cache, so one naming a method-discovered schema is refused.
 Filament branches on the context key alone, since its `Action::getContext()` never emits `schemaComponent` for a child frame (the port's `getContext()` has [the same early return](action.md#getcontext-drops-the-record-model-gate)), but `context` is a client-supplied `#[LiveArg]`, so a hand-built descriptor could carry both a `schemaComponent` key and a nesting position, which the gate answers.
 
-The loop position puts that entry in the cache in time: the port registers each frame's schema inside the walk, at Filament's position, not after it, because the next frame may be one of that schema's actions, and a descriptor carrying `context['schemaComponent'] = 'mountedActionSchema0'` resolves by reading the entry the previous iteration wrote.
-A host that is not an `InteractsWithSchemas` skips the registration rather than throwing: an action that has a schema can never have been mounted on such a host, because [`mountAction()`](#mountaction-lacks-three-of-filaments-arms) throws first.
+The loop puts that entry in the cache in time: the port registers each frame's schema inside the walk, at Filament's position, because the next frame may be one of that schema's actions, and a descriptor carrying `context['schemaComponent'] = 'mountedActionSchema0'` resolves by reading the entry the previous iteration wrote.
+A host that is not an `InteractsWithSchemas` skips the registration rather than throwing: a schema-bearing action can never have been mounted on such a host, because [`mountAction()`](#mountaction-lacks-three-of-filaments-arms) throws first.
 
 The cache concession does not weaken the gate, because only `getMountedActionSchema()` registers a cache-only schema, always under a server-minted `mountedActionSchema{$i}`: a client can name one but never create one, and nothing method-discovered enters that branch.
-So a nested frame still can never re-root itself against a host-declared schema, while the gate admits what a position-only gate would refuse: an `Action` declared inside a mounted-action schema, whose container has no declaring method and which necessarily sits at frame 1 or deeper.
+So a nested frame can never re-root itself against a host-declared schema, while the gate admits what a position-only gate would refuse: an `Action` declared inside a mounted-action schema, whose container has no declaring method and which always sits at frame 1 or deeper.
 Filament reaches that same case through `getCachedSchema()` in its `resolveSchemaComponentAction()`, which finds the schema `resolveActions()` cached for the frame below.
 Together with the `break` above, this is the whole guarantee that a deeper frame cannot resolve against the host.
 
@@ -451,8 +451,8 @@ Neither the concern nor any component boot lifecycle exists in Sylament, so the 
 
 ### `resolveActions()` takes no `$isMounting` flag
 
-Filament's `resolveActions(array $actions, bool $isMounting = true)` gates one thing on that parameter: the per-frame `cacheSchema("mountedActionSchema{$i}", …)` registration.
-The port drops the parameter deliberately: `resolveActions()` has one caller, `cacheMountedActions()`, which only passes a prefix of `$mountedActions`, so there is no non-mounting path to gate.
+Filament's `resolveActions(array $actions, bool $isMounting = true)` gates only the per-frame `cacheSchema("mountedActionSchema{$i}", …)` registration on that parameter.
+The port drops it: `resolveActions()` has one caller, `cacheMountedActions()`, which only passes a prefix of `$mountedActions`, so there is no non-mounting path to gate.
 It returns only if a second, non-mounting caller ever appears.
 
 ### The table branch reaches tables through a guarded soft reference
@@ -464,8 +464,8 @@ Two things make the soft reference safe: tables' classes are named only in an `i
 Every site of `HasActions` that touches the table reaches the host through a private pair typed `InteractsWithTable`, `getActionsTableHost()`, which throws the [`LogicException`](#a-table-context-on-a-non-table-host-is-a-wiring-bug-not-a-miss), and `getActionsTableHostOrNull()`, which answers null, and calls the table methods on that value, never on `$this` after an inline `$this instanceof InteractsWithTable`.
 The pair lets a final host that holds no table analyze clean at level max, for the reason [the schema guard](#a-schema-bearing-action-on-a-host-without-schemas-throws) gives.
 
-It is a pattern [`docs/internals/dependencies.md`](../../internals/dependencies.md#the-guarded-optionals-and-their-pins) names, whose cost is that composer checks nothing: rename or move the contract and the branch dead-ends in silence.
-The table-host cases catch that: a row action mounting through the table and binding the row's record fails loudly once the guard stops matching, and a table context on a host that is not a table pins the fall-through to generic resolution.
+It is a pattern [`docs/internals/dependencies.md`](../../internals/dependencies.md#the-guarded-optionals-and-their-pins) names, whose cost is that composer checks nothing: rename or move the contract and the branch silently dead-ends.
+The table-host cases catch that: a row action mounting through the table and binding the row's record fails loudly once the guard stops matching, and a table context on a non-table host pins the fall-through to generic resolution.
 The same file's `src`-mirror position is deliberately relaxed for the same reason: the branch lives in actions, but only a tables host can exercise it.
 
 ### A table context on a non-table host is a wiring bug, not a miss

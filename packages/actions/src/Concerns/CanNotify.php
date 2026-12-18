@@ -6,6 +6,7 @@ namespace Sylament\Actions\Concerns;
 
 use Closure;
 use Sylament\Notifications\Notification;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -13,6 +14,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
+use function Sylament\Support\filled;
 
 trait CanNotify
 {
@@ -40,6 +42,12 @@ trait CanNotify
 
     protected string|TranslatableInterface|Closure|null $rateLimitedNotificationTitle = null;
 
+    protected string|Markup|Template|TranslatableInterface|Closure|null $failureNotificationBody = null;
+
+    protected string|TranslatableInterface|Closure|null $missingBulkAuthorizationFailureNotificationMessage = null;
+
+    protected string|TranslatableInterface|Closure|null $missingBulkProcessingFailureNotificationMessage = null;
+
     public function successNotificationTitle(string|TranslatableInterface|Closure|null $title): static
     {
         $this->successNotificationTitle = $title;
@@ -50,6 +58,27 @@ trait CanNotify
     public function failureNotificationTitle(string|TranslatableInterface|Closure|null $title): static
     {
         $this->failureNotificationTitle = $title;
+
+        return $this;
+    }
+
+    public function failureNotificationBody(string|Markup|Template|TranslatableInterface|Closure|null $body): static
+    {
+        $this->failureNotificationBody = $body;
+
+        return $this;
+    }
+
+    public function missingBulkAuthorizationFailureNotificationMessage(string|TranslatableInterface|Closure|null $message): static
+    {
+        $this->missingBulkAuthorizationFailureNotificationMessage = $message;
+
+        return $this;
+    }
+
+    public function missingBulkProcessingFailureNotificationMessage(string|TranslatableInterface|Closure|null $message): static
+    {
+        $this->missingBulkProcessingFailureNotificationMessage = $message;
 
         return $this;
     }
@@ -85,13 +114,77 @@ trait CanNotify
     }
 
     /**
+     * The custom body when one is set, else each reported failure message as a paragraph. A
+     * string is text and is escaped; a `Markup`, a rendered `Template` included, is kept.
+     * The notification sanitizes the result as it does every body.
+     */
+    public function getFailureNotificationBody(): ?Markup
+    {
+        $body = $this->translateText($this->renderTemplate($this->evaluate($this->failureNotificationBody, $this->getFailureNotificationNamedInjections())));
+
+        if (filled($body)) {
+            return $this->escapeMessage($body);
+        }
+
+        $messages = [
+            ...$this->bulkAuthorizationFailureMessages,
+            ...$this->getMissingFailureMessage($this->missingBulkAuthorizationFailureNotificationMessage, $this->bulkAuthorizationFailureWithoutMessageCount),
+            ...$this->getBulkProcessingFailureMessages(),
+            ...$this->getMissingFailureMessage($this->missingBulkProcessingFailureNotificationMessage, $this->bulkProcessingFailureWithoutMessageCount),
+        ];
+
+        if ($messages === []) {
+            return null;
+        }
+
+        return new Markup(implode('', array_map(
+            fn(string|Markup $message): string => '<p>' . $this->escapeMessage($message) . '</p>',
+            $messages,
+        )), 'UTF-8');
+    }
+
+    /**
+     * @return list<string|Markup>
+     */
+    private function getMissingFailureMessage(string|TranslatableInterface|Closure|null $message, int $count): array
+    {
+        if ($count === 0) {
+            return [];
+        }
+
+        $message = $this->translateText($this->renderTemplate($this->evaluate($message, [
+            'count' => $count,
+            'failureCount' => $count,
+            'isAll' => $count === $this->totalSelectedRecordsCount,
+            'total' => $this->totalSelectedRecordsCount,
+            'totalCount' => $this->totalSelectedRecordsCount,
+        ])));
+
+        return filled($message) ? [$message] : [];
+    }
+
+    private function escapeMessage(string|Markup $message): Markup
+    {
+        return $message instanceof Markup
+            ? $message
+            : new Markup(htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), 'UTF-8');
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function getFailureNotificationNamedInjections(): array
     {
+        $processingFailureMessages = $this->getBulkProcessingFailureMessages();
+
         return [
+            'authorizationFailureMessages' => $this->bulkAuthorizationFailureMessages,
             'failureCount' => $this->totalSelectedRecordsCount - $this->successfulSelectedRecordsCount,
+            'failureMessages' => [...$this->bulkAuthorizationFailureMessages, ...$processingFailureMessages],
             'isAll' => $this->successfulSelectedRecordsCount === 0,
+            'missingAuthorizationFailureMessageCount' => $this->bulkAuthorizationFailureWithoutMessageCount,
+            'missingProcessingFailureMessageCount' => $this->bulkProcessingFailureWithoutMessageCount,
+            'processingFailureMessages' => $processingFailureMessages,
             'successCount' => $this->successfulSelectedRecordsCount,
             'totalCount' => $this->totalSelectedRecordsCount,
         ];
@@ -134,6 +227,7 @@ trait CanNotify
 
         $notification
             ->title($this->getFailureNotificationTitle())
+            ->body($this->getFailureNotificationBody()?->__toString())
             ->persistent();
 
         $notification = $this->evaluate($this->failureNotification, [

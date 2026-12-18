@@ -13,31 +13,13 @@ owns:
 | --- | --- | --- | --- | --- |
 | [`successNotificationTitle()` / `getSuccessNotificationTitle()` / `successNotification()` / `sendSuccessNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-override-receives-the-built-notification-and-a-title-decides-the-send) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) · [semantics](#the-titles-are-translated-in-their-getters) |
 | [`failureNotificationTitle()` / `getFailureNotificationTitle()` / `failureNotification()` / `sendFailureNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-override-receives-the-built-notification-and-a-title-decides-the-send) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) · [diverges](#the-warning-arm-also-needs-the-selected-records-access-flag) · [semantics](#the-titles-are-translated-in-their-getters) |
-| `failureNotificationBody()` and the custom-body arm of `getFailureNotificationBody()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | todo | — | [detail](#the-failure-notification-carries-no-body) |
-| [`getFailureNotificationNamedInjections()`'s four counting injections](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | — |
-| `getFailureNotificationNamedInjections()`'s five message injections | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets and `CanBeAuthorized` | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
-| `missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()` and the message list of `getFailureNotificationBody()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
+| [`failureNotificationBody()` and the custom-body arm of `getFailureNotificationBody()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#a-failure-body-is-human-text-a-string-is-escaped-and-a-markup-is-kept) |
+| [`getFailureNotificationNamedInjections()`'s four counting injections](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-failure-title-body-and-override-receive-nine-injections) |
+| [`getFailureNotificationNamedInjections()`'s five message injections](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-failure-title-body-and-override-receive-nine-injections) · [semantics](#a-failure-body-is-human-text-a-string-is-escaped-and-a-markup-is-kept) |
+| [`missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()` and the message list of `getFailureNotificationBody()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#a-failure-body-is-human-text-a-string-is-escaped-and-a-markup-is-kept) · [semantics](bulk-action.md#a-keyed-failure-is-listed-by-its-message-and-a-key-with-none-is-counted-and-not-shown) |
 | [`unauthorizedNotification()` / `unauthorizedNotificationTitle()` / `getUnauthorizedNotificationTitle()` / `sendUnauthorizedNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-unauthorized-notification-is-titled-by-the-denials-message) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) |
 | [`rateLimitedNotification()` / `rateLimitedNotificationTitle()` / `getRateLimitedNotificationTitle()` / `sendRateLimitedNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-rate-limited-notification-counts-the-wait-from-the-exceptions-retry-after) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) · [diverges](can-be-rate-limited.md#a-rate-limit-without-the-builder-throws) |
 | `successNotificationMessage()` / `failureNotificationMessage()` (deprecated) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | skipped | — | [diverges](#the-deprecated-notificationmessage-aliases-are-not-ported) |
-
-## Details
-
-### The failure notification carries no body
-
-Filament's `failureNotificationBody()` stores a string or a closure, and `getFailureNotificationBody()` evaluates it with the failure injections and hands it to the failure notification's `->body()`.
-The port has neither, so `sendFailureNotification()` builds a notification with a status, a title and `persistent()` and nothing else.
-[`Notification::body()`](../../../packages/notifications/src/Concerns/HasBody.php) exists and the toast renders it through `sanitize_html` ([notification.md](../notifications/notification.md#the-default-sanitizer-is-stricter-than-the-one-filament-tunes)), so a caller's own body has nothing to wait on.
-The message list `getFailureNotificationBody()` falls back to is a separate blocked row, because it reads the keyed message buckets.
-
-### The failure notification carries four injections of Filament's nine
-
-[`getFailureNotificationNamedInjections()`](../../../packages/actions/src/Concerns/CanNotify.php) returns `failureCount`, `isAll`, `successCount` and `totalCount`, the counts a failure title closure needs; [`DeleteBulkAction`](../../../packages/actions/src/DeleteBulkAction.php)'s failure title reads `successCount` and `totalCount`, as Filament's does.
-`getFailureNotificationTitle()` and the `failureNotification()` override both receive them.
-Filament returns five more, all keyed off machinery the port does not carry: `authorizationFailureMessages` and `missingAuthorizationFailureMessageCount` read per-record authorization ([bulk-action.md](bulk-action.md#per-record-authorization-waits-until-authorization-lands)), and `processingFailureMessages`, `failureMessages` and `missingProcessingFailureMessageCount` read the [keyed message buckets](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages).
-`getFailureNotificationBody()`'s message list and the two `missingBulk*FailureNotificationMessage()` setters are absent for the same reason.
-The list is also an escaping decision: Filament wraps each message, which a user closure can supply, in `"<p>{$message}</p>"`, so the port has to decide whether a reported message is markup or text before it concatenates one.
-The keyed buckets, the five injections and the message list land together, with that decision written down first.
 
 ## Semantics
 
@@ -45,7 +27,7 @@ The keyed buckets, the five injections and the message list land together, with 
 
 `sendSuccessNotification()` and `sendFailureNotification()` run Filament's order: return early when the disable flag is set; build `Notification::make()->success()`, or the failure status with `->persistent()`, and title it; evaluate the `successNotification()` or `failureNotification()` override with that notification injected as `notification`; and `send()` only when the result carries a title.
 A `null` return from the override keeps the built notification, and any other return replaces it.
-The failure override also receives the failure injections beside `notification`, so a `failureNotification()` closure reads the same counts its title closure does ([above](#the-failure-notification-carries-four-injections-of-filaments-nine)).
+The failure override also receives the failure injections beside `notification`, so a `failureNotification()` closure reads the same counts its title closure does ([below](#the-failure-title-body-and-override-receive-nine-injections)).
 Because the title is read after the override runs, an override may title an untitled notification into a send, and a closure returning `$notification->title(null)` suppresses it.
 `successNotification(null)` and `failureNotification(null)` are the other way to say *not this one*: they set the disable flag and skip the build outright.
 The flash-to-browser step is the notifications package's: [`LiveDeliverySubscriber`](../../../packages/notifications/src/Delivery/LiveDeliverySubscriber.php) turns each flashed entry into a `sy:notification` browser event on a live request, so nothing here dispatches.
@@ -70,6 +52,21 @@ The [host](can-be-rate-limited.md#a-rate-limit-counts-a-minutes-calls-after-the-
 It builds a `danger()` notification titled by `rateLimitedNotificationTitle()`, else by `notifications.throttled.title`, with the body `notifications.throttled.body`, and hands the override `exception`, `minutes`, `notification` and `seconds`; the title closure gets the same injections save `notification`, and `rateLimitedNotification(null)` sends nothing.
 As in Filament, it is sent with no title check, since the catalogue's title always fills the notification it builds.
 The body's English counts in a plural (`1 second`, `60 seconds`), where Filament's `en` reads `:seconds seconds` whatever the count.
+
+### The failure title, body and override receive nine injections
+
+[`getFailureNotificationNamedInjections()`](../../../packages/actions/src/Concerns/CanNotify.php) returns Filament's nine: the counts `failureCount`, `isAll`, `successCount` and `totalCount`, and the messages `authorizationFailureMessages`, `missingAuthorizationFailureMessageCount`, `processingFailureMessages`, `failureMessages` (the authorization messages, then the processing ones) and `missingProcessingFailureMessageCount`.
+`getFailureNotificationTitle()`, `getFailureNotificationBody()` and the `failureNotification()` override all receive them.
+The two authorization injections read two properties [`InteractsWithSelectedRecords`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) declares and per-record authorization fills ([bulk-action.md](bulk-action.md#per-record-authorization-waits-until-authorization-lands)), so they are empty and zero until a bulk action authorizes its records one by one.
+Each call evaluates the keyed messages' closures again, as Filament's does.
+
+### A failure body is human text: a string is escaped and a Markup is kept
+
+Filament builds the body as `"<p>{$message}</p>"` over the strings a developer or a closure reported, so a message with markup in it reaches the toast as markup.
+The port reads each message as human text, as every label is: a string, a translated message and a closure's string are HTML-escaped, a `Markup` (a rendered `Template` included) is kept, and each is wrapped in a `<p>` the port builds.
+[`getFailureNotificationBody()`](../../../packages/actions/src/Concerns/CanNotify.php) therefore returns one `Markup`, or `null` when no message has text, and the failure notification takes its string as the body, which the toast sanitizes as it does every body ([notification.md](../notifications/notification.md#the-default-sanitizer-is-stricter-than-the-one-filament-tunes)).
+A custom `failureNotificationBody()` takes the same rule without the paragraphs, and, with `string|Markup|Template|TranslatableInterface|Closure|null` for its type, is the body when it has text, whatever messages were reported.
+The two `missingBulk*FailureNotificationMessage()` setters take a string, a message or a closure, evaluated with `count`, `failureCount`, `isAll`, `total` and `totalCount` for the failures that carried no message, and are shown only when that count is not zero.
 
 ## Divergences
 

@@ -6,7 +6,9 @@ use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Action;
 use Sylament\Actions\BulkAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Notifications\Notification;
 use Sylament\Tables\Contracts\InteractsWithTable;
+use Sylament\Tests\Fixtures\Actions\BulkBody\BodyReportingProductTable;
 use Sylament\Tests\Fixtures\Actions\TablelessBulkHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -168,5 +170,37 @@ describe('the selection as a query', function (): void {
             ->callAction(TestAction::make('archive')->table()->bulk());
 
         expect($log)->toBe(['Lamp', 'Rug']);
+    });
+});
+
+describe('reporting a failure with a message', function (): void {
+    it('lists a keyed processing failure once with its count', function (string $action, string $body): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make($action)->table()->bulk())
+            ->assertNotified(Notification::make()->danger()->title('Not all done')->persistent()->body($body));
+    })->with([
+        'two reports under one key and one under another' => ['keyed', '<p>2 of 3 are out of stock</p><p>One is locked</p>'],
+        'a complete failure under a key' => ['completeKeyed', '<p>3 closed, all of them</p>'],
+    ]);
+
+    it('counts an unkeyed processing failure in the missing message', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('unkeyed')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body('<p>2 of 3 failed for no stated reason</p>'));
+    });
+
+    it('sends no body when no failure has a message to show', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('silent')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent());
     });
 });

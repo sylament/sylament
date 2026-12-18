@@ -8,6 +8,7 @@ use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
 use Sylament\Tests\Fixtures\Actions\Authorization\RateLimitedHost;
+use Sylament\Tests\Fixtures\Actions\BulkBody\BodyReportingProductTable;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Infrastructure\User;
@@ -144,5 +145,46 @@ describe('rate-limited notification', function (): void {
             ->assertNotNotified();
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+});
+
+describe('failure body', function (): void {
+    it('escapes a reported message and keeps a rendered template as markup', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('escaped')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body("<p>&lt;b&gt;bold&lt;/b&gt; &amp; &quot;quoted&quot;</p><p><span>VAT for Lamp</span>\n</p>"));
+    });
+
+    it('uses a custom failure body over the message list', function (string $action, string $body): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make($action)->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body($body));
+    })->with([
+        'a text, escaped' => ['custom', '2 failed, 1 with a message &amp; a reason'],
+        'a rendered template, kept' => ['customMarkup', "<span>VAT for Rug</span>\n"],
+    ]);
+
+    it('hands a failure title the five message injections', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'), $mat = new Product('Mat'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug, $mat])
+            ->callAction(TestAction::make('injected')->table()->bulk())
+            ->assertNotified(Notification::make()->danger()->title('auth [No delete] + 1, processing [1 out of stock] + 1, all [No delete|1 out of stock]')->persistent()->body('<p>No delete</p><p>1 out of stock</p>'));
+    });
+
+    it('shows the missing authorization message for counted denials', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $this->createLiveComponent(BodyReportingProductTable::class)
+            ->selectTableRecords([$lamp, $vase, $rug])
+            ->callAction(TestAction::make('denied')->table()->bulk())
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body('<p>You may not delete 1.</p><p>You may not touch 1 of 3.</p>'));
     });
 });

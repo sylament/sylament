@@ -8,6 +8,10 @@ use Closure;
 use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Tables\Contracts\InteractsWithTable;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Markup;
+
+use function Sylament\Support\blank;
 
 trait InteractsWithSelectedRecords
 {
@@ -16,6 +20,23 @@ trait InteractsWithSelectedRecords
     protected int $totalSelectedRecordsCount = 0;
 
     protected int $successfulSelectedRecordsCount = 0;
+
+    /**
+     * Filled by per-record authorization: the denials a `DenyResponse` or a response message
+     * grouped, already rendered and translated.
+     *
+     * @var list<string|Markup>
+     */
+    protected array $bulkAuthorizationFailureMessages = [];
+
+    protected int $bulkAuthorizationFailureWithoutMessageCount = 0;
+
+    /**
+     * @var array<string, array{message: string|TranslatableInterface|Closure|null, count: int}>
+     */
+    protected array $bulkProcessingFailureMessages = [];
+
+    protected int $bulkProcessingFailureWithoutMessageCount = 0;
 
     /**
      * @internal
@@ -116,9 +137,18 @@ trait InteractsWithSelectedRecords
         $this->hasCountedSelectedRecords = true;
     }
 
-    public function reportBulkProcessingFailure(): void
+    public function reportBulkProcessingFailure(?string $key = null, string|TranslatableInterface|Closure|null $message = null): void
     {
         $this->countSelectedRecordsOnce();
+
+        if (filled($key)) {
+            $this->bulkProcessingFailureMessages[$key] = [
+                'message' => $message,
+                'count' => ($this->bulkProcessingFailureMessages[$key]['count'] ?? 0) + 1,
+            ];
+        } else {
+            $this->bulkProcessingFailureWithoutMessageCount++;
+        }
 
         $this->successfulSelectedRecordsCount--;
     }
@@ -127,14 +157,53 @@ trait InteractsWithSelectedRecords
     {
         $this->countSelectedRecordsOnce();
 
+        $this->bulkProcessingFailureWithoutMessageCount = $this->successfulSelectedRecordsCount - $count;
         $this->successfulSelectedRecordsCount = $count;
     }
 
-    public function reportCompleteBulkProcessingFailure(): void
+    public function reportCompleteBulkProcessingFailure(?string $key = null, string|TranslatableInterface|Closure|null $message = null): void
     {
         $this->countSelectedRecordsOnce();
 
+        if (filled($key)) {
+            $this->bulkProcessingFailureMessages[$key] = [
+                'message' => $message,
+                'count' => $this->totalSelectedRecordsCount,
+            ];
+        } else {
+            $this->bulkProcessingFailureWithoutMessageCount += $this->totalSelectedRecordsCount;
+        }
+
         $this->successfulSelectedRecordsCount = 0;
+    }
+
+    /**
+     * The message of each keyed failure that has one, evaluated with its own count, rendered and
+     * translated: a string stays text and a `Markup` stays markup, for the failure body to escape.
+     *
+     * @return list<string|Markup>
+     */
+    public function getBulkProcessingFailureMessages(): array
+    {
+        $messages = [];
+
+        foreach ($this->bulkProcessingFailureMessages as $failure) {
+            if (blank($failure['message'])) {
+                continue;
+            }
+
+            $message = $this->translateText($this->renderTemplate($this->evaluate($failure['message'], [
+                'count' => $failure['count'],
+                'failureCount' => $failure['count'],
+                'isAll' => $failure['count'] === $this->totalSelectedRecordsCount,
+                'total' => $this->totalSelectedRecordsCount,
+                'totalCount' => $this->totalSelectedRecordsCount,
+            ])));
+
+            $messages[] = $message;
+        }
+
+        return $messages;
     }
 
     public function getTotalSelectedRecordsCount(): int

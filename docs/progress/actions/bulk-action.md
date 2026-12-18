@@ -26,13 +26,13 @@ Every capability it presets lives on [`Action`](action.md) through the three con
 | [`setUp()` — `bulk()` + `accessSelectedRecords()`](../../../packages/actions/src/BulkAction.php) | [`BulkAction.php`](../../../vendor/filament/actions/src/BulkAction.php) | done | — | — |
 | [`getExtraAttributes()` — the bulk-only marker](../../../packages/actions/src/BulkAction.php) | [`BulkAction.php`](../../../vendor/filament/actions/src/BulkAction.php) (`x-cloak` + `x-show`) | done | — | [diverges](#bulk-only-visibility-is-a-data-marker-the-table-controller-flips-not-an-alpine-expression) |
 | [`accessSelectedRecords()` / `canAccessSelectedRecords()` / `hasCanAccessSelectedRecords()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | — |
-| [The report methods and `getTotalSelectedRecordsCount()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [diverges](#the-failure-reports-count-they-do-not-carry-keyed-messages) · [diverges](#a-report-counts-the-selection-by-its-keys-when-the-body-never-read-it) |
+| [The report methods and `getTotalSelectedRecordsCount()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#a-keyed-failure-is-listed-by-its-message-and-a-key-with-none-is-counted-and-not-shown) · [diverges](#a-report-counts-the-selection-by-its-keys-when-the-body-never-read-it) |
 | [`fetchSelectedRecords()` / `shouldFetchSelectedRecords()`](../../../packages/actions/src/Concerns/CanFetchSelectedRecords.php) | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | done | — | [semantics](#under-fetchselectedrecordsfalse-a-body-receives-record-keys-not-column-values) |
 | `chunkSelectedRecords()` / `getSelectedRecordsChunkSize()` | [`Concerns/CanFetchSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/CanFetchSelectedRecords.php) | skipped | — | [diverges](#chunking-is-not-ported) |
 | [`deselectRecordsAfterCompletion()` / `shouldDeselectRecordsAfterCompletion()`](../../../packages/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | [`Concerns/CanDeselectRecordsAfterCompletion.php`](../../../vendor/filament/actions/src/Concerns/CanDeselectRecordsAfterCompletion.php) | done | — | [semantics](#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) |
 | [`getSelectedRecords()` / `getSelectedRecordsQuery()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) + their closure-injection arms | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#the-two-record-readers-share-one-gate-and-one-message) · [semantics](#recordsquery-is-always-the-non-fetching-query-so-it-honors-the-selectable-check) · [diverges](action.md#the-selected-record-injections-are-gated-on-the-access-flag) |
 | `getIndividuallyAuthorizedSelectedRecords()` + the grouped denial buckets | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | blocked | `CanBeAuthorized` | [detail](#per-record-authorization-waits-until-authorization-lands) |
-| `getBulkProcessingFailureMessages()` + the keyed `bulkProcessingFailureMessages` buckets | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | todo | — | [diverges](#the-failure-reports-count-they-do-not-carry-keyed-messages) |
+| [`getBulkProcessingFailureMessages()` + the keyed `bulkProcessingFailureMessages` buckets](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) | [`Concerns/InteractsWithSelectedRecords.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithSelectedRecords.php) | done | — | [semantics](#a-keyed-failure-is-listed-by-its-message-and-a-key-with-none-is-counted-and-not-shown) |
 
 ## Details
 
@@ -84,6 +84,12 @@ Filament reaches `getLivewire()->deselectAllTableRecords()` unguarded, which is 
 Here the throwing accessor would fatal any detached action carrying the flag, such as a unit test's `deselectRecordsAfterCompletion()` action or one built with `new`, so the read goes through [`getLiveComponentOrNull()`](action.md#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter), and the `instanceof` is a real narrowing of `?InteractsWithActions` rather than a dead check.
 The deselect is in a `finally`, so it also runs when the body throws or halts: a selection is cleared because the action *ran*, not because it succeeded.
 
+### A keyed failure is listed by its message, and a key with none is counted and not shown
+
+`reportBulkProcessingFailure($key, $message)` and `reportCompleteBulkProcessingFailure($key, $message)` bucket the failures of one key, so [`getBulkProcessingFailureMessages()`](../../../packages/actions/src/Concerns/InteractsWithSelectedRecords.php) lists a key once, its message evaluated with that bucket's `count`, `failureCount`, `isAll`, `total` and `totalCount`, rendered and translated.
+A later report under the same key replaces the message and adds to the count, and a key whose message is blank counts toward the failure and shows nothing, as in Filament.
+A report without a key is counted apart, and `reportBulkProcessingSuccessfulRecordsCount()` counts the records it leaves out of the success as failures without a message; the [failure body](can-notify.md#a-failure-body-is-human-text-a-string-is-escaped-and-a-markup-is-kept) shows them only through `missingBulkProcessingFailureNotificationMessage()`.
+
 ## Divergences
 
 ### Bulk-only visibility is a data marker the table controller flips, not an Alpine expression
@@ -96,14 +102,6 @@ The server renders `hidden` on every marked element while the table reports no s
 Two shapes are kept from Filament and one is not.
 Kept: the parent spread comes **last**, so a caller's own `extraAttributes(['data-sy-table-bulk-only' => …])` wins; and the override hooks are the same two Filament uses, so the delete, detach and dissociate bulk actions that subclass this base inherit them unchanged.
 Not kept: Filament's `getExtraDropdownAttributes()` spreads `parent::getExtraAttributes()`, the *trigger* bag, inside the *dropdown* accessor, which reads as a copy-paste slip and would silently drop a caller's `extraDropdownAttributes()`; the port spreads `parent::getExtraDropdownAttributes()`.
-
-### The failure reports count; they do not carry keyed messages
-
-Filament's report methods `reportBulkProcessingFailure()` and `reportCompleteBulkProcessingFailure()` each take `?string $key` and `string|Closure|null $message`, bucketing identical failures into `$bulkProcessingFailureMessages[$key] = ['message' => …, 'count' => …]` so the notification body can render *"3 of 10 could not be deleted"* per reason.
-The port's take no arguments: `reportBulkProcessingFailure()` decrements the successful count, `reportBulkProcessingSuccessfulRecordsCount(int $count)` sets it, and `reportCompleteBulkProcessingFailure()` zeroes it.
-The counting half is what the shipped failure notification reads (a title closure taking `successCount` and `totalCount`), and the message half needs the notification-body escaping contract decided first, so it is deferred rather than half-ported with an argument nothing consumes.
-One arithmetic detail goes with it: Filament's `reportBulkProcessingSuccessfulRecordsCount()` also folds the difference into `bulkProcessingFailureWithoutMessageCount`; with no buckets to fold into, the port's is the bare assignment.
-Landing the keyed buckets together with the [failure body](can-notify.md#the-failure-notification-carries-four-injections-of-filaments-nine) reverses this.
 
 ### A report counts the selection by its keys when the body never read it
 

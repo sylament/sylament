@@ -122,4 +122,4 @@ Filament's does not, and there is nothing to port: `vendor/filament/actions/src/
 
 Without a title neither side sends a failure toast: Filament's `sendFailureNotification()` sends only when `filled($notification?->getTitle())`, and the port's returns early when `blank($notification->getTitle())`.
 In Filament a failed detach is therefore silent, its partial failures counted but never shown; in the port, where the atomic shape above makes every failure a whole-batch failure, a silent toast would hide a batch that changed nothing, so the title is added.
-The wording follows `DeleteBulkAction`'s, whose title *is* a port: the two messages and their `successCount` and `totalCount` [injections](can-notify.md#the-failure-notification-carries-four-injections-of-filaments-nine) come from there, not from vendor's detach.
+The wording follows `DeleteBulkAction`'s, whose title *is* a port: the two messages and their `successCount` and `totalCount` [injections](can-notify.md#the-failure-title-body-and-override-receive-nine-injections) come from there, not from vendor's detach.

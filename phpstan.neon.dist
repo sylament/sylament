@@ -76,6 +76,15 @@ parameters:
             allowIn:
                 - tests/*
 
+    disallowedFunctionCalls:
+        -
+            function: '*'
+            definedIn:
+                - vendor/laravel/framework/src/Illuminate/*/helpers.php
+            message: 'Laravel''s global helpers are not installed with a Sylament package; import Sylament''s own from packages/support/src/helpers.php with use function'
+            allowExceptIn:
+                - packages/*/src/*
+
     disallowedNamespaces:
         -
             namespace: 'Sylament\Tests\*'

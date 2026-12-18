@@ -52,12 +52,12 @@ class ActionRateLimiter
     {
         $userIdentifier = $this->tokenStorage?->getToken()?->getUserIdentifier();
 
-        // Security: the key holds only what the server resolved (the host, each mounted action's name and the key its record mints, the signed-in user or else the address), never the arguments or context the client wrote, so a forged one opens no fresh bucket.
+        // Security: the key holds only what the server resolved (the host, each mounted action's name, the key a table action's record mints, the signed-in user or else the address), never the arguments or context the client wrote, so a forged one opens no fresh bucket; a record bound outside a table came from a key the host resolves for any action, so it keys nothing.
         return hash('sha256', json_encode([
             'host' => $host::class,
             'actions' => array_map(static fn(Action $action): array => [
                 'name' => $action->getName(),
-                'record' => $action->getContext()['recordKey'] ?? null,
+                'record' => $action->hasTable() ? ($action->getContext()['recordKey'] ?? null) : null,
             ], array_values($mountedActions)),
             'caller' => filled($userIdentifier)
                 ? ['user' => $userIdentifier]

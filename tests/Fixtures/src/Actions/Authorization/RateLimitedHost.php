@@ -18,10 +18,10 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * A host over the seeded `Article`s, which it resolves by the key a frame names, whose actions record in the request's
  * {@see HookLog} what ran: `export` runs twice a minute and records the seconds and minutes its rate-limited
- * notification is handed, `exportArticle` twice a minute per article, `exportReport` opens a modal and runs once a
- * minute, `exportUnlimited` has no limit and `exportUnlimitedByZero` a limit of 0, `exportRetitled` runs once a minute
- * with its rate-limited notification retitled from the exception and given a body, and `exportSilenced` once a minute
- * with that notification switched off.
+ * notification is handed, `exportArticle` twice a minute on whichever article its key names, `exportReport` opens a
+ * modal and runs once a minute, `exportUnlimited` has no limit and `exportUnlimitedByZero` a limit of 0,
+ * `exportRetitled` runs once a minute with its rate-limited notification retitled from the exception and given a body,
+ * and `exportSilenced` once a minute with that notification switched off.
  */
 #[AsLiveComponent(name: 'Actions:RateLimitedHost', template: '@Fixtures/actions/MountedActionsHost.html.twig')]
 class RateLimitedHost implements InteractsWithActions

@@ -34,11 +34,11 @@ The limiter reaches the host through the `@internal` `#[Required]` `setActionRat
 ### The key holds what the server resolved, and names the user before the address
 
 Filament's `WithRateLimiting` keys a call by `sha1()` of the host class, the `json_encode()`d mounted stack without its data, and `request()->ip()`, so an extra argument a client forges onto a frame opens a fresh bucket, and every user behind one address shares one.
-The port hashes, with `sha256`, a keyed encoding of what the server resolved and never what the client wrote into a frame's arguments or context: the host class; each mounted action's name and the key its record mints in `Action::getContext()` (the table's key on a row, else the record's `id` where one scalar field is its whole identity); and the signed-in user's identifier, else the main request's `getClientIp()`.
-A record the host resolves under another spelling of its key therefore counts in that record's bucket, and an action over records no context key names (a composite identifier, or one field not named `id`, on a host without a table) shares one bucket across them.
-A row action's limit is per record, as Filament's is: a client may pick among the rows its host lists, which is that limit's meaning, not a way around it.
+The port hashes, with `sha256`, a keyed encoding of what the server resolved and never what the client wrote into a frame's arguments or context: the host class; each mounted action's name, and for a table action the key its record mints in `Action::getContext()` (the table's `getRecordKey()`); and the signed-in user's identifier, else the main request's `getClientIp()`.
+A row or column action's limit is per record, as Filament's is: the host's `resolveTableAction()` binds a client's key only to a record or column action, and only to a row its table lists, so picking among them is that limit's meaning, not a way around it.
+Any other action is limited by its name alone, whatever record it holds, because a host's `resolveMountedActionRecord()` binds the record a frame's key names to any action it resolves outside a table, so a key there would open a fresh bucket per record the host can resolve; a record action of a host without a table therefore shares one bucket across its records.
 Behind a proxy, the application's `framework.trusted_proxies` decides which address `getClientIp()` answers; with no current request the key has no address.
-Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor and two records of a host without a table, one user on two addresses and two users on one, two guests on two addresses, and a forged argument, a forged context entry and a respelled record key.
+Pinned by `CanBeRateLimitedTest.php` through live requests: two rows of each composite key flavor, two records of a host without a table, keyed and not, one user on two addresses and two users on one, two guests on two addresses, and a forged argument and context entry.
 
 ### The storage and the lock are the application's builder configuration
 

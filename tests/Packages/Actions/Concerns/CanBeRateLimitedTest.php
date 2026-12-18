@@ -74,12 +74,20 @@ it('limits a row action per record', function (string $class, object $first, obj
     'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
 ]);
 
-it('limits a record action of a host without a table per record', function (): void {
+it('keys an action of a host without a table by its name alone, whichever record its key resolves', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
 
-    $tester = $this->createLiveComponent(RateLimitedHost::class);
+    $tester = $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', ['name' => 'exportRetitled']);
 
-    foreach ([$lamp, $lamp, $desk, $desk] as $article) {
+    expect(($this->hooks)())->toBe(['exportRetitled']);
+
+    foreach ([$lamp, $desk] as $article) {
+        $tester->call('mountAction', ['name' => 'exportRetitled', 'context' => ['recordKey' => (string) $article->id]])->assertNotified('Limited to 1 a minute');
+
+        expect(($this->hooks)())->toBe([]);
+    }
+
+    foreach ([$lamp, $desk] as $article) {
         $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => (string) $article->id]]);
 
         expect(($this->hooks)())->toBe([sprintf('exportArticle: %s', $article->title)]);
@@ -117,21 +125,11 @@ it('keys a guest by its address', function (): void {
     expect(($this->hooks)())->toBe(['exportRetitled']);
 });
 
-it('ignores a forged argument or context entry, and the spelling of a record key, in the key', function (): void {
-    $this->seed($lamp = new Article('Lamp'));
-
-    $tester = $this->createLiveComponent(RateLimitedHost::class)
+it('ignores a forged argument or context entry in the key', function (): void {
+    $this->createLiveComponent(RateLimitedHost::class)
         ->call('mountAction', ['name' => 'exportRetitled', 'arguments' => ['forged' => 'first'], 'context' => ['forged' => 'first']])
         ->call('mountAction', ['name' => 'exportRetitled', 'arguments' => ['forged' => 'second'], 'context' => ['forged' => 'second']])
         ->assertNotified('Limited to 1 a minute');
-
-    expect(($this->hooks)())->toBe([]);
-
-    foreach ([(string) $lamp->id, (string) $lamp->id, "0{$lamp->id}"] as $recordKey) {
-        $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => $recordKey]]);
-    }
-
-    $tester->assertNotified('Too many attempts');
 
     expect(($this->hooks)())->toBe([]);
 });

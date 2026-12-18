@@ -151,6 +151,10 @@ modal:
         submit:
             label: 'Submit'
     confirmation: 'Are you sure you would like to do this?'
+notifications:
+    throttled:
+        body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+        title: 'Too many attempts'
 replicate:
     single:
         label: 'Replicate'

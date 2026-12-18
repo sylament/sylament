@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Actions\Testing\Testable;
+use Sylament\Notifications\Notification;
+use Sylament\Tests\Fixtures\Actions\Authorization\BuilderlessRateLimitedHost;
+use Sylament\Tests\Fixtures\Actions\Authorization\RateLimitedHost;
+use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
+
+beforeEach(function (): void {
+    $this->hooks = fn(): array => $this::getContainer()->get(HookLog::class)->hooks;
+    $this->mountedNames = static fn(Testable $tester): array => array_column(json_decode((string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR)['mountedActions'], 'name');
+});
+
+it('refuses the call past its limit with the rate-limited notification', function (): void {
+    $tester = $this->createLiveComponent(RateLimitedHost::class);
+
+    foreach ([1, 2] as $call) {
+        $tester->call('mountAction', ['name' => 'export'])->assertNotNotified();
+
+        expect(($this->hooks)())->toBe(['export']);
+    }
+
+    $tester->call('mountAction', ['name' => 'export']);
+
+    expect($hooks = ($this->hooks)())->toHaveCount(1);
+
+    [$seconds, $minutes] = sscanf($hooks[0], 'throttled for %d seconds, %d minutes');
+
+    expect($seconds)->toBeGreaterThan(0)->toBeLessThanOrEqual(61)
+        ->and($minutes)->toBe($seconds > 60 ? 2 : 1);
+
+    $tester->assertNotified(Notification::make()->danger()->title('Too many attempts')->body(sprintf('Please try again in %d seconds.', $seconds)));
+});
+
+it("keeps a refused action's modal open", function (): void {
+    $tester = $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', ['name' => 'exportReport'])->call('callMountedAction');
+
+    expect(($this->hooks)())->toBe(['exportReport'])
+        ->and(($this->mountedNames)($tester))->toBe([]);
+
+    $tester->call('mountAction', ['name' => 'exportReport'])->call('callMountedAction');
+
+    $tester->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([])
+        ->and(($this->mountedNames)($tester))->toBe(['exportReport']);
+});
+
+it('limits a record action per record', function (): void {
+    $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
+
+    $tester = $this->createLiveComponent(RateLimitedHost::class);
+
+    foreach ([$lamp, $lamp, $desk, $desk] as $article) {
+        $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => (string) $article->id]]);
+
+        expect(($this->hooks)())->toBe([sprintf('exportArticle: %s', $article->title)]);
+    }
+
+    $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => (string) $lamp->id]])->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+});
+
+it('keys a signed-in user apart from another user on one address', function (): void {
+    $this->createLiveComponent(RateLimitedHost::class)
+        ->actingAs(new User('ada@example.com'))
+        ->call('mountAction', ['name' => 'exportRetitled'])
+        ->call('mountAction', ['name' => 'exportRetitled'])
+        ->assertNotified('Limited to 1 a minute');
+
+    $this->createLiveComponent(RateLimitedHost::class)->actingAs(new User('bob@example.com'))->call('mountAction', ['name' => 'exportRetitled'])->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['exportRetitled']);
+});
+
+it('keys a guest by its address', function (): void {
+    $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', ['name' => 'exportRetitled']);
+    $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', ['name' => 'exportRetitled'])->assertNotified('Limited to 1 a minute');
+
+    $client = $this::getContainer()->get('test.client');
+    $client->setServerParameter('REMOTE_ADDR', '192.0.2.10');
+
+    $this->createLiveComponent(RateLimitedHost::class, client: $client)->call('mountAction', ['name' => 'exportRetitled'])->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['exportRetitled']);
+});
+
+it('ignores a forged argument or context entry, and the spelling of a record key, in the key', function (): void {
+    $this->seed($lamp = new Article('Lamp'));
+
+    $tester = $this->createLiveComponent(RateLimitedHost::class)
+        ->call('mountAction', ['name' => 'exportRetitled', 'arguments' => ['forged' => 'first'], 'context' => ['forged' => 'first']])
+        ->call('mountAction', ['name' => 'exportRetitled', 'arguments' => ['forged' => 'second'], 'context' => ['forged' => 'second']])
+        ->assertNotified('Limited to 1 a minute');
+
+    expect(($this->hooks)())->toBe([]);
+
+    foreach ([(string) $lamp->id, (string) $lamp->id, "0{$lamp->id}"] as $recordKey) {
+        $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => $recordKey]]);
+    }
+
+    $tester->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+});
+
+it('throws for a rate limit without the builder', function (): void {
+    expect(fn() => $this->createLiveComponent(BuilderlessRateLimitedHost::class)->call('mountAction', ['name' => 'export']))
+        ->toThrow(static function (LogicException $exception): void {
+            expect($exception->getMessage())->toContain('symfony/rate-limiter')->toContain('framework.rate_limiter');
+        });
+});
+
+it('runs an action without a rate limit when the builder is missing', function (string $name): void {
+    $this->createLiveComponent(BuilderlessRateLimitedHost::class)->call('mountAction', ['name' => $name]);
+
+    expect(($this->hooks)())->toBe([$name]);
+})->with([
+    'no limit' => ['exportUnlimited'],
+    'a limit of 0' => ['exportUnlimitedByZero'],
+]);

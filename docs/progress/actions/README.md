@@ -17,8 +17,9 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [belongs-to-table.md](belongs-to-table.md) | done | — | `Concerns/BelongsToTable.php` | The trait binding an action or action group to the table that renders it, and why its Table reference needs no Composer require. |
 | [bulk-action.md](bulk-action.md) | in progress | 1 blocked · 1 todo | `BulkAction.php`, `Concerns/InteractsWithSelectedRecords.php`, `Concerns/CanFetchSelectedRecords.php`, `Concerns/CanDeselectRecordsAfterCompletion.php` | The preset that runs an action over a table's selected records, and the three selected-records concerns it turns on. |
 | [can-be-authorized.md](can-be-authorized.md) | in progress | 1 in progress | `Concerns/CanBeAuthorized.php`, `Concerns/HasTooltip.php` | The action trait that answers Filament's authorization API through the application's Symfony voters, and the actions-tier tooltip that shows a denial's message. |
+| [can-be-rate-limited.md](can-be-rate-limited.md) | done | — | `Concerns/CanBeRateLimited.php` | The action trait that limits how often an action runs, and the host's limiter that counts its calls through Symfony's RateLimiterBuilder. |
 | [can-dispatch-event.md](can-dispatch-event.md) | done | — | `Concerns/CanDispatchEvent.php` | The trait that makes an action emit a Live Component event on click, rendered as payload attributes on its trigger. |
-| [can-notify.md](can-notify.md) | in progress | 3 blocked · 1 todo | `Concerns/CanNotify.php` | The trait that builds and sends an action's success and failure notifications through the optional notifications package. |
+| [can-notify.md](can-notify.md) | in progress | 2 blocked · 1 todo | `Concerns/CanNotify.php` | The trait that builds and sends an action's success and failure notifications through the optional notifications package. |
 | [can-open-modal.md](can-open-modal.md) | in progress | 1 in progress · 2 todo | `Concerns/CanOpenModal.php`, `Concerns/CanRequireConfirmation.php`, `resources/views/action-modal.blade.php`, `View/ActionsRenderHook.php` | The trait that configures an action's modal, the confirmation flag that tunes its defaults, and the ActionModal template that renders it. |
 | [can-open-url.md](can-open-url.md) | done | — | `Concerns/CanOpenUrl.php` | The trait that gives an action a URL, opened in the same or a new tab, with the host's default URL as fallback. |
 | [can-submit-form.md](can-submit-form.md) | done | — | `Concerns/CanSubmitForm.php` | The CanSubmitForm concern on Action, which turns an action's trigger into a submit button for a form. |
@@ -62,7 +63,6 @@ Ports [`filament/actions`](../../../vendor/filament/actions) into [`packages/act
 | [`Concerns/CanBeBooted.php`](../../../vendor/filament/actions/src/Concerns/CanBeBooted.php) | todo | — | — |
 | [`Concerns/CanBeLabeledFrom.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFrom.php) | skipped | — | [deprecated for `CanBeLabeledFromBreakpoint`](../README.md#statuses) |
 | [`Concerns/CanBeLabeledFromBreakpoint.php`](../../../vendor/filament/actions/src/Concerns/CanBeLabeledFromBreakpoint.php) | todo | — | — |
-| [`Concerns/CanBeRateLimited.php`](../../../vendor/filament/actions/src/Concerns/CanBeRateLimited.php) | todo | — | — |
 | [`Concerns/CanExportRecords.php`](../../../vendor/filament/actions/src/Concerns/CanExportRecords.php) | todo | — | — |
 | [`Concerns/HasInfolist.php`](../../../vendor/filament/actions/src/Concerns/HasInfolist.php) | skipped | — | [deprecated for `schema()`](../README.md#statuses) |
 | [`Concerns/HasKeyBindings.php`](../../../vendor/filament/actions/src/Concerns/HasKeyBindings.php) | todo | — | — |

@@ -24,6 +24,7 @@ owns:
 | [Action class services](../../../packages/actions/src/SylamentActionsBundle.php) (`configureComponents()`) | — | done | — | [semantics](#every-action-class-is-a-service-so-its-required-setters-run) |
 | [Twig component service](../../../packages/actions/src/SylamentActionsBundle.php) (`configureTwigComponents()`) | — | done | — | [diverges](#the-bundle-registers-a-twig-component-service-which-filament-has-no-counterpart-for) |
 | [Twig extension service](../../../packages/actions/src/SylamentActionsBundle.php) (`sy_render_action()`) | — | done | — | [diverges](#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for) |
+| [Rate limiter service](../../../packages/actions/src/SylamentActionsBundle.php) (`configureRateLimiter()`) | — | done | — | [diverges](can-be-rate-limited.md#a-rate-limit-without-the-builder-throws) |
 | [`@sylament/actions` asset workspace](../../../packages/actions/assets/package.json) | — | done | — | [diverges](#the-asset-workspace-is-js-only-and-its-importmap-block-names-only-stimulus) |
 | [Page-wide dispatch controller](../../../packages/actions/assets/src/controllers/dispatch_controller.ts) | — | done | — | [diverges](#the-dispatch-controller-is-page-wide-and-filament-has-no-counterpart-for-it) |
 | [The `@sylament/actions` AssetMapper prepend](../../../packages/actions/src/SylamentActionsBundle.php) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`packageBooted()`) | done | — | [diverges](#asset-registration-is-an-assetmapper-prepend) |
@@ -91,8 +92,8 @@ A bundle case pins it: `@SylamentActions` maps to `packages/actions/templates` w
 
 `->hasTranslations()` registers Filament's `resources/lang` namespace.
 The port ships one ICU catalogue, [`sylament-actions+intl-icu.en.yaml`](../../../packages/actions/translations/sylament-actions+intl-icu.en.yaml), in the `sylament-actions` domain, and Symfony's `TranslationBundle` registers a bundle's `translations/` directory itself, so the bundle class does nothing.
-It carries the keys of Filament's `modal`, `create`, `edit`, `view`, `delete`, `detach`, `dissociate`, `replicate`, `attach`, `associate` and `group` catalogues that the ported classes read, the port-added keys beside them, and the `table.actions.open_bulk_actions.label` key re-homed from the tables namespace.
-The keys of the unported Export, Import, ForceDelete, Restore and rate-limiting surface wait for their classes, so the catalogue never holds a key nothing reads.
+It carries the keys of Filament's `modal`, `notifications`, `create`, `edit`, `view`, `delete`, `detach`, `dissociate`, `replicate`, `attach`, `associate` and `group` catalogues that the ported classes read, the port-added keys beside them, and the `table.actions.open_bulk_actions.label` key re-homed from the tables namespace.
+The keys of the unported Export, Import, ForceDelete and Restore surface wait for their classes, so the catalogue never holds a key nothing reads.
 
 ### The bundle registers a Twig component service, which Filament has no counterpart for
 

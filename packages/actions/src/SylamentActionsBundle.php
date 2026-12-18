@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Actions;
 
+use Sylament\Actions\RateLimiting\ActionRateLimiter;
 use Sylament\Actions\Testing\ExceptionRecorder;
 use Sylament\Actions\Testing\LiveComponentMountPreparers;
 use Sylament\Actions\Twig\Extension\ActionExtension;
@@ -14,6 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 class SylamentActionsBundle extends SylamentBundle
@@ -32,6 +34,7 @@ class SylamentActionsBundle extends SylamentBundle
         $this->configureTwigComponents($configurator);
         $this->configureTwigExtensions($configurator);
         $this->configureModalsRequirement($configurator);
+        $this->configureRateLimiter($configurator);
         $this->configureTesting($configurator);
     }
 
@@ -87,6 +90,17 @@ class SylamentActionsBundle extends SylamentBundle
             ->tag('kernel.event_listener', [
                 'event' => KernelEvents::RESPONSE,
                 'method' => 'onKernelResponse',
+            ]);
+    }
+
+    private function configureRateLimiter(ContainerConfigurator $configurator): void
+    {
+        $configurator->services()
+            ->set(ActionRateLimiter::class)
+            ->args([
+                service('limiter_builder')->nullOnInvalid(),
+                service('request_stack'),
+                service('security.token_storage')->nullOnInvalid(),
             ]);
     }
 

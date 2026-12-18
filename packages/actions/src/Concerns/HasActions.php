@@ -14,6 +14,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Actions\Enums\ActionStatus;
 use Sylament\Actions\Exceptions\ActionNotResolvableException;
+use Sylament\Actions\RateLimiting\ActionRateLimiter;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -25,7 +26,9 @@ use Sylament\Support\Exceptions\Halt;
 use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -81,6 +84,20 @@ trait HasActions
     protected array $cachedMountedActionHasSchema = [];
 
     protected ?Closure $resolveRecordUsing = null;
+
+    /**
+     * @internal the service `setActionRateLimiter()` injects
+     */
+    protected ?ActionRateLimiter $actionRateLimiter = null;
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setActionRateLimiter(ActionRateLimiter $actionRateLimiter): void
+    {
+        $this->actionRateLimiter = $actionRateLimiter;
+    }
 
     public function resolveRecordUsing(?Closure $callback): static
     {
@@ -264,6 +281,22 @@ trait HasActions
                 if ($mountedAction !== $action) {
                     $this->unmountAction(cancelParentActions: true);
                 }
+
+                return null;
+            }
+        }
+
+        $rateLimit = $action->getRateLimit();
+
+        if ($rateLimit !== null && $rateLimit !== 0) {
+            $rateLimiter = $this->actionRateLimiter
+                ?? throw new LogicException(sprintf('The action [%s] has a rate limit, which needs the container-built [%s], whose setActionRateLimiter() injects the rate limiter.', $action->getName(), static::class));
+
+            try {
+                $rateLimiter->hit($this, $mountedActions, $rateLimit);
+            } catch (RateLimitExceededException $exception) {
+                $action->arguments($originalArguments);
+                $action->sendRateLimitedNotification($exception);
 
                 return null;
             }

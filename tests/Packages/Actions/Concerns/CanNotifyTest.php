@@ -7,10 +7,12 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Notifications\Notification;
 use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
+use Sylament\Tests\Fixtures\Actions\Authorization\RateLimitedHost;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Notifications\NotificationOverrideHost;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
 
 it('toasts its success title when the action succeeds', function (): void {
@@ -126,5 +128,21 @@ describe('unauthorized notification', function (): void {
         $silenced->assertNotNotified();
 
         expect(($this->mountedNames)($silenced))->toBe([]);
+    });
+});
+
+describe('rate-limited notification', function (): void {
+    it('titles and builds the rate-limited notification as its overrides answer, and sends none once it is switched off', function (): void {
+        $this->createLiveComponent(RateLimitedHost::class)
+            ->call('mountAction', ['name' => 'exportRetitled'])
+            ->call('mountAction', ['name' => 'exportRetitled'])
+            ->assertNotified(Notification::make()->danger()->title('Limited to 1 a minute')->body('Try the export later.'));
+
+        $this->createLiveComponent(RateLimitedHost::class)
+            ->call('mountAction', ['name' => 'exportSilenced'])
+            ->call('mountAction', ['name' => 'exportSilenced'])
+            ->assertNotNotified();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 });

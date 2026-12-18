@@ -18,7 +18,7 @@ owns:
 | `getFailureNotificationNamedInjections()`'s five message injections | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets and `CanBeAuthorized` | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
 | `missingBulkAuthorizationFailureNotificationMessage()` / `missingBulkProcessingFailureNotificationMessage()` and the message list of `getFailureNotificationBody()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | the keyed message buckets | [detail](#the-failure-notification-carries-four-injections-of-filaments-nine) · [bulk-action.md](bulk-action.md#the-failure-reports-count-they-do-not-carry-keyed-messages) |
 | [`unauthorizedNotification()` / `unauthorizedNotificationTitle()` / `getUnauthorizedNotificationTitle()` / `sendUnauthorizedNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-unauthorized-notification-is-titled-by-the-denials-message) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) |
-| `rateLimitedNotification()` / `rateLimitedNotificationTitle()` / `getRateLimitedNotificationTitle()` / `sendRateLimitedNotification()` | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | blocked | `CanBeRateLimited` | [detail](#the-rate-limited-notification-waits-on-canberatelimited) |
+| [`rateLimitedNotification()` / `rateLimitedNotificationTitle()` / `getRateLimitedNotificationTitle()` / `sendRateLimitedNotification()`](../../../packages/actions/src/Concerns/CanNotify.php) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | done | — | [semantics](#the-rate-limited-notification-counts-the-wait-from-the-exceptions-retry-after) · [diverges](#the-notification-arm-is-a-guarded-soft-integration-not-a-require) · [diverges](can-be-rate-limited.md#a-rate-limit-without-the-builder-throws) |
 | `successNotificationMessage()` / `failureNotificationMessage()` (deprecated) | [`Concerns/CanNotify.php`](../../../vendor/filament/actions/src/Concerns/CanNotify.php) | skipped | — | [diverges](#the-deprecated-notificationmessage-aliases-are-not-ported) |
 
 ## Details
@@ -38,12 +38,6 @@ Filament returns five more, all keyed off machinery the port does not carry: `au
 `getFailureNotificationBody()`'s message list and the two `missingBulk*FailureNotificationMessage()` setters are absent for the same reason.
 The list is also an escaping decision: Filament wraps each message, which a user closure can supply, in `"<p>{$message}</p>"`, so the port has to decide whether a reported message is markup or text before it concatenates one.
 The keyed buckets, the five injections and the message list land together, with that decision written down first.
-
-### The rate-limited notification waits on `CanBeRateLimited`
-
-Filament's host sends `sendRateLimitedNotification()` when a call is throttled, passing `DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException`.
-`CanBeRateLimited` is an unported row in the [package README](README.md), so the notification has no caller and no argument to read.
-It is the same build, evaluate and send body the other arms run, so it lands with its concern.
 
 ## Semantics
 
@@ -68,6 +62,14 @@ The [host](has-actions.md#an-unauthorized-action-is-refused-on-every-live-reques
 It builds a `danger()`, `persistent()` notification titled by `unauthorizedNotificationTitle()`, evaluated with the denial injected as `response`, else by the denial's [user message](can-be-authorized.md#a-voters-denial-carries-no-message-a-user-reads), never a voter's reason; the `unauthorizedNotification()` override receives `notification` and `response`, `unauthorizedNotification(null)` sends nothing, and an untitled result is not sent, as the other arms behave.
 A message rendered as `Markup` is handed to the notification as its string, since `Notification::title()` takes no `Markup`, and the toast sanitizes its title as HTML.
 Pinned through a live mount by a user the fixture voter denies: the default notification, a title override reading its denial's key with a body added by the notification override, and a switched-off notification, none mounting the action.
+
+### The rate-limited notification counts the wait from the exception's retry-after
+
+The [host](can-be-rate-limited.md#a-rate-limit-counts-a-minutes-calls-after-the-availability-check-and-before-the-schema) calls `sendRateLimitedNotification()` with Symfony's `RateLimitExceededException` when a call is past its action's limit.
+`seconds` counts the whole seconds from the clock to the exception's `getRetryAfter()`, which the fixed window rounds up to a whole second, so a one-minute window can answer 61, and `minutes` rounds them up to whole minutes, as Filament's `TooManyRequestsException` does.
+It builds a `danger()` notification titled by `rateLimitedNotificationTitle()`, else by `notifications.throttled.title`, with the body `notifications.throttled.body`, and hands the override `exception`, `minutes`, `notification` and `seconds`; the title closure gets the same injections save `notification`, and `rateLimitedNotification(null)` sends nothing.
+As in Filament, it is sent with no title check, since the catalogue's title always fills the notification it builds.
+The body's English counts in a plural (`1 second`, `60 seconds`), where Filament's `en` reads `:seconds seconds` whatever the count.
 
 ## Divergences
 

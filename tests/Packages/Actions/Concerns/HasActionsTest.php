@@ -33,6 +33,7 @@ use Sylament\Tests\Fixtures\Tables\DeletingProductTable;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Fixtures\Tables\SharedNameProductTable;
 use Sylament\Tests\Fixtures\Tables\StockedProductTable;
@@ -766,6 +767,22 @@ describe('a table host', function (): void {
         $restack(new User('bob@example.com'))->assertActionNotMounted();
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it('refuses the action of a column hidden for the record it names', function (): void {
+        $this->seed($plum = new LarderJar('Plum'), $pear = new LarderJar('Pear'));
+
+        $restack = fn(LarderJar $jar): Testable => $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+            ->actingAs(new User('ada@example.com'))
+            ->call('mountAction', ['name' => 'restack', 'context' => ['table' => true, 'recordKey' => (string) $jar->id]]);
+
+        $restack($plum)->assertActionNotMounted();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+
+        $restack($pear);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['restack Pear']);
     });
 
     it('still mounts a header action that shares its name with a record action', function (): void {

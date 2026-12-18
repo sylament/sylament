@@ -114,7 +114,7 @@ So a modal-less action whose `mountUsing()` changes a selected record's selectab
 ### The availability check omits a hidden group
 
 Filament's `isMountedActionAvailable()` also refuses an action whose containing schema component or container is hidden, or whose table column is hidden, and its `Action::isHidden()`, which `isDisabled()` asks, hides an action whose group's own `hidden()` answers true (`getGroup()?->baseIsHidden()`).
-The port refuses the first two at every resolution, which the check follows: an action on a hidden field, because [`Schema::getAction()`](../schemas/schema.md#getaction-searches-visible-components-depth-first-by-nested-key) walks visible components only and a schema has no `hidden()` of its own, and a hidden column's action, which `resolveTableAction()` refuses with the record bound to the column first, as Filament's `resolveActions()` does (pinned by a column only an admin sees, mounted as a user).
+The port refuses the first two at every resolution, which the check follows: an action on a hidden field, because [`Schema::getAction()`](../schemas/schema.md#getaction-searches-visible-components-depth-first-by-nested-key) walks visible components only and a schema has no `hidden()` of its own, and a hidden column's action, which `resolveTableAction()` refuses with the record bound to the column first, as Filament's `resolveActions()` does (pinned by a column only an admin sees, mounted as a user, and by a column hidden for one record, mounted with that record's key).
 A row action of a hidden `ActionGroup` still mounts and runs, probed through a live mount ([action.md](action.md#canbehidden-omits-group-and-table-cache-integration)).
 **Next step:** refuse a hidden group's action once `ActionGroup` has a `baseIsHidden()`.
 

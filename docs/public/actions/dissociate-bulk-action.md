@@ -40,8 +40,8 @@ It forbids it too when the join column is not nullable or the owner property doe
 
 The action ends as a failure when the write or the flush throws, and nothing is dissociated then.
 The action sends a danger notification that reads "Failed to dissociate 2 records", or "Failed to dissociate 1 record" for a single one.
-The count is every selected record the action was handed.
-Under `authorizeIndividualRecords()`, a record the user may not dissociate counts once, as a denial, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
+The count is every selected record.
+A record the user may not dissociate under `authorizeIndividualRecords()` counts once, as a denial, apart from the failed write, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
 The notification stays until the user closes it, as [Notification](../notifications/notification.md#making-a-notification-persistent) explains.
 `failureNotificationTitle()` replaces its title, as [Action features](actions.md#sending-a-failure-notification) explains.
 

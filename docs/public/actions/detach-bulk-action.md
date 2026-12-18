@@ -40,8 +40,8 @@ On any other table, such as a `records()` table, as [Records](../tables/records.
 
 The action ends as a failure when the database refuses the write, and nothing is detached then.
 It sends a danger notification that reads "Failed to detach 2 records" when two records are selected, or "Failed to detach 1 record" for one.
-The count is every selected record the action was handed.
-Under `authorizeIndividualRecords()`, a record the user may not detach counts once, as a denial, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
+The count is every selected record.
+A record the user may not detach under `authorizeIndividualRecords()` counts once, as a denial, apart from the failed write, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
 The notification stays until the user closes it, as [Notification](../notifications/notification.md#making-a-notification-persistent) explains.
 `failureNotificationTitle()` replaces its title, as [Action features](actions.md#sending-a-failure-notification) explains.
 

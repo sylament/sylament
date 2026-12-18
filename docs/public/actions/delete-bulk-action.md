@@ -41,8 +41,8 @@ On a `records()` table, as [Records](../tables/records.md#listing-records-from-o
 `DeleteBulkAction` ends as a failure when the delete throws, for example when the database refuses to delete a row that other records still reference.
 Nothing is deleted then.
 The action sends a danger notification that reads "Failed to delete 2 records", or "Failed to delete 1 record" for a single one.
-The count is every selected record the action was handed.
-Under `authorizeIndividualRecords()`, a record the user may not delete counts once, as a denial, as [Bulk actions](bulk-actions.md#authorizing-each-record) explains.
+The count is every selected record.
+The body counts a record the user may not delete under `authorizeIndividualRecords()` as a denial, apart from the failed delete.
 The notification stays until the user closes it, as [Notification](../notifications/notification.md#making-a-notification-persistent) explains.
 `failureNotificationTitle()` replaces its title, as [Action features](actions.md#sending-a-failure-notification) explains.
 The example lists the authors, and every author has posts that reference it.

@@ -21,6 +21,7 @@ use Sylament\Schemas\Components\Concerns\CanStripCharactersFromState;
 use Sylament\Schemas\Components\Concerns\CanTrimState;
 use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Casts\StripCharactersStateCast;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Email;
@@ -29,6 +30,8 @@ use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Component\Validator\Constraints\Url;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 use function Sylament\Support\filled;
@@ -73,6 +76,19 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     protected string|Closure|null $telRegex = null;
 
     protected string|Closure|null $type = null;
+
+    private ?ConstraintValidatorInterface $userPasswordValidator = null;
+
+    /**
+     * @internal SecurityBundle's validator behind `currentPassword()`'s constraint, `null` in a kernel without it
+     */
+    #[Required]
+    public function setUserPasswordValidator(
+        #[Autowire(service: 'security.validator.user_password')]
+        ?ConstraintValidatorInterface $userPasswordValidator = null,
+    ): void {
+        $this->userPasswordValidator = $userPasswordValidator;
+    }
 
     public function type(string|Closure|null $type): static
     {
@@ -318,8 +334,8 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
         }
 
         if ($this->evaluate($this->isCurrentPassword)) {
-            if (!class_exists(UserPassword::class)) {
-                throw new LogicException('currentPassword() needs symfony/security-core and a configured firewall (symfony/security-bundle) to validate against the signed-in user.');
+            if (! $this->userPasswordValidator instanceof ConstraintValidatorInterface) {
+                throw new LogicException("currentPassword() needs symfony/security-bundle, which registers the validator that checks the signed-in user's password, and a firewall whose user it checks.");
             }
 
             $constraints[] = new UserPassword();

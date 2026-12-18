@@ -43,7 +43,7 @@
         "phpunit/phpunit": "The testing API in src/Testing, which only an application's test suite loads.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
         "symfony/security-bundle": "To validate a TextInput::currentPassword() field against the signed-in user, whose validator this bundle registers",
-        "symfony/security-core": "To use TextInput::currentPassword(), which appends the UserPassword constraint"
+        "symfony/security-core": "The UserPassword constraint TextInput::currentPassword() appends; sylament/support requires it, and only symfony/security-bundle registers the validator that runs it."
     },
     "autoload": {
         "psr-4": {

@@ -190,7 +190,7 @@ Where `docs/internals/principles.md` §1 maps a helper onto a Symfony mechanism,
 
 A guarded optional integration is code that is dead without a `suggest`ed package. It sits behind a `class_exists()` or `instanceof` guard, so the missing symbol is never resolved. When a developer explicitly opts into the feature, the else-branch throws a `LogicException` naming the package to install, and never falls through to a degraded result:
 - `TextColumn::markdown()` without `league/commonmark` ([text-column.md](../progress/tables/text-column.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through)).
-- `TextInput::currentPassword()` without `symfony/security-core`.
+- `TextInput::currentPassword()` without `symfony/security-bundle`, whose validator reaches the field through a nullable `#[Required]` setter, `null` without the bundle.
 
 The exception is an integration that Filament itself treats as ambient. An action's success and failure notifications are sent by every action without being asked for, and `sylament/notifications` is only suggested by `actions`. So `CanNotify` returns early when the class is missing, rather than breaking every action in an install without toasts ([can-notify.md](../progress/actions/can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require)). The manifest side of the pattern is in `docs/internals/dependencies.md`.
 

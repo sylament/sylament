@@ -31,7 +31,7 @@ owns:
 | [`integer()` / `isInteger()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#integer-delegates-to-numeric-so-both-arms-ship-and-the-step-order-matters) · [diverges](#integer-validates-with-a-regex-not-a-type-constraint) · [diverges](#numeric-seeds-the-step-through-isnumeric-not-the-captured-condition) |
 | [`tel()` / `telRegex()` / `getTelRegex()` / `isTel()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#tel-writes-the-shared-regex-slot) |
 | [`url()` / `isUrl()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
-| [`currentPassword()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#currentpassword-names-security-core-while-the-validator-is-securitybundles) · [diverges](#currentpassword-drops-filaments-guard-argument) |
+| [`currentPassword()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#currentpassword-runs-only-where-securitybundle-registers-its-validator) · [diverges](#currentpassword-drops-filaments-guard-argument) |
 | [`maxValue()` / `minValue()` / `getMaxValue()` / `getMinValue()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-value-bounds-are-comparison-constraints-not-laravels-min-and-max) |
 | `mask()` / `getMask()` | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | blocked | a masking-engine decision | [detail](#input-masking-waits-on-an-engine-decision-and-rawjs-is-not-it) |
 | [`revealable()` / `isPasswordRevealable()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#both-reveal-buttons-render-and-css-hides-the-inapplicable-one) · [diverges](#a-revealable-input-is-rendered-as-a-password-server-side) |
@@ -149,12 +149,13 @@ An action built outside DI throws a `LogicException` naming the setter as it set
 
 The copy, hide-password and show-password labels and the default copy message are `components.text_input.actions.copy.label`, `.hide_password.label`, `.show_password.label` and `.copy.message`, handed to the actions as messages that their getters translate, and `copyable()`'s message and `CopyAction::copyMessage()` take a message too.
 
-### `currentPassword()` names security-core while the validator is SecurityBundle's
+### `currentPassword()` runs only where SecurityBundle registers its validator
 
-`currentPassword()` appends Symfony's `UserPassword` constraint behind a `class_exists()` guard whose `LogicException` names **`symfony/security-core`**, the package the constraint class ships in.
-The validator behind it is SecurityBundle's `security.validator.user_password`, resolved through the same `ContainerConstraintValidatorFactory` route forms' own validators take.
-So an application that installs security-core but configures no firewall clears the guard and fails later, at validate time, with the factory's `ValidatorException`.
-Both packages are `suggest`s on `sylament/forms`; neither is a `require`, since a form that never calls `currentPassword()` needs neither.
+`currentPassword()` appends Symfony's `UserPassword` constraint, whose validator is SecurityBundle's `security.validator.user_password`, resolved through the same `ContainerConstraintValidatorFactory` route forms' own validators take.
+The field receives that validator through a nullable `#[Required]` setter, `setUserPasswordValidator()`, which gets `null` in a kernel without SecurityBundle, and building its constraints there throws a `LogicException` naming `symfony/security-bundle`, rather than failing at validate time with the factory's `ValidatorException`.
+The constraint class ships in `symfony/security-core`, which `sylament/support` requires, so whether the class exists says nothing about whether the validator can run.
+A request whose signed-in user is no `PasswordAuthenticatedUserInterface` still fails at validate time, with the validator's own `ConstraintDefinitionException`.
+Both packages are `suggest`s on `sylament/forms`, since a form that never calls `currentPassword()` needs no SecurityBundle.
 
 ## Divergences
 

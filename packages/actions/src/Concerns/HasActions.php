@@ -1050,6 +1050,11 @@ trait HasActions
             }
 
             $resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record);
+
+            // Security: a column hidden from a user hides its action from that user too, at every resolution, so a stack mounted through it is refused once the column is hidden.
+            if (($column instanceof Column) && $column->record($record)->isHidden()) {
+                throw new ActionNotResolvableException(sprintf('Action [%s] belongs to a hidden table column.', $descriptor['name']));
+            }
         }
 
         if (! filled($recordKey) && $isRecordAction) {

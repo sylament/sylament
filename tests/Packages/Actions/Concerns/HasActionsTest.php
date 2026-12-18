@@ -27,6 +27,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Tables\ActionSetsProductTable;
+use Sylament\Tests\Fixtures\Tables\AdminColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\ClickableCellsLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\DeletingProductTable;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
@@ -749,6 +750,22 @@ describe('a table host', function (): void {
         expect(static fn() => $tester->callAction(TestAction::make(DeleteBulkAction::class)->table()))
             ->toThrow(AssertionFailedError::class, 'an action with name [delete] is visible');
         expect($this->entityManager()->getRepository(Product::class)->count())->toBe(2);
+    });
+
+    it('refuses the action of a column its user may not see', function (): void {
+        $this->seed($jar = new LarderJar('Plum'));
+
+        $restack = fn(User $user): Testable => $this->createLiveComponent(AdminColumnLarderJarTable::class)
+            ->actingAs($user)
+            ->call('mountAction', ['name' => 'restack', 'context' => ['table' => true, 'recordKey' => (string) $jar->id]]);
+
+        $restack(new User('ada@example.com', ['ROLE_ADMIN']));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['restack Plum']);
+
+        $restack(new User('bob@example.com'))->assertActionNotMounted();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 
     it('still mounts a header action that shares its name with a record action', function (): void {

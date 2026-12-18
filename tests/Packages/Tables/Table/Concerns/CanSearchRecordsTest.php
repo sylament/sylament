@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SearchableLarderTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
@@ -65,6 +67,17 @@ describe('the search fields', function (): void {
             ->and($hidden->filter(Selectors::COLUMN_SEARCH_ROW))->toHaveCount(0)
             ->and($toggledOff->filter(Selectors::COLUMN_SEARCH_ROW))->toHaveCount(1)
             ->and($toggledOff->filter(Selectors::columnSearch('supplier.name')))->toHaveCount(0);
+    });
+    it('keeps the input of a column hidden for one row after a live call on that row', function (): void {
+        $this->seed(new LarderJar('Pear'), $plum = new LarderJar('Plum'));
+
+        $crawler = $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+            ->searchTableColumns(['label' => 'P'])
+            ->call('updateTableColumnState', ['column' => 'label', 'record' => (string) $plum->id, 'input' => 'Forged'])
+            ->render()
+            ->crawler();
+
+        expect($crawler)->toContainElement(Selectors::columnSearch('label') . '[value="P"]');
     });
 });
 

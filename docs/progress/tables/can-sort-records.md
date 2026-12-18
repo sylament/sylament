@@ -47,7 +47,7 @@ Filament widens the same return and then cannot use it — every caller of `appl
 
 ### Sorting skips a hidden or toggled-off column, global search only a hidden one
 
-Filament rejects a hidden column in two places, and both arms call the column's `isHidden()`, which [`CanBeHidden`](column.md#surface) gives it.
+Filament rejects a hidden column in two places, and both arms call `isHidden()`, which [`CanBeHidden`](column.md#surface) gives the column, on [a copy of it with no record bound](column.md#a-table-wide-read-asks-a-copy-of-the-column-with-no-record-bound).
 
 `getSortableVisibleColumn()` rejects three things: an unknown column, a **hidden** one, and an unsortable one.
 A column the developer hid cannot be sorted by.

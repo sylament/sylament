@@ -20,9 +20,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A table of larder jars whose three columns are hidden for the jar labelled "Plum" alone, and shown with no record
- * bound, as the table's header asks them: the editable label, the opener whose click runs a closure, and the position,
- * whose click mounts the `restack` action. The label's write, the opener's closure and the action each record the jar
- * they were handed in the `HookLog`.
+ * bound, as the table's header asks them: the editable label, sortable and searchable globally and on its own input,
+ * the opener whose click runs a closure, and the position, whose click mounts the `restack` action. The label's write,
+ * the opener's closure and the action each record the jar they were handed in the `HookLog`.
  */
 #[AsLiveComponent(name: 'Tables:RecordHiddenColumnLarderJarTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class RecordHiddenColumnLarderJarTable implements InteractsWithActions, InteractsWithTable
@@ -42,6 +42,8 @@ class RecordHiddenColumnLarderJarTable implements InteractsWithActions, Interact
             ->query($this->entityManager->createQueryBuilder()->select('jar')->from(LarderJar::class, 'jar'))
             ->columns([
                 TextInputColumn::make('label')
+                    ->sortable()
+                    ->searchable(isIndividual: true)
                     ->hidden(static fn(?LarderJar $record): bool => $record?->label === 'Plum')
                     ->updateStateUsing(function (LarderJar $record): void {
                         $this->hookLog->record("relabel {$record->label}");

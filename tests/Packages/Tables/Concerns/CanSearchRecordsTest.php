@@ -5,9 +5,11 @@ declare(strict_types=1);
 use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Tables\LocalizedSearchableLarderTable;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SearchableLarderTable;
 use Sylament\Tests\Fixtures\Tables\SeedlingGardenTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
@@ -110,6 +112,16 @@ describe('the query pass', function (): void {
             ->assertCanSeeTableRecords([$redLamp])
             ->assertCanNotSeeTableRecords([$redChair]);
     });
+    it('keeps searching a column hidden for one row after a live call on that row', function (): void {
+        $this->seed($fig = new LarderJar('Fig'), $pear = new LarderJar('Pear'), $plum = new LarderJar('Plum'));
+
+        $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+            ->searchTable('P')
+            ->assertCanNotSeeTableRecords([$fig])
+            ->call('updateTableColumnState', ['column' => 'label', 'record' => (string) $plum->id, 'input' => 'Forged'])
+            ->assertCanSeeTableRecords([$pear, $plum])
+            ->assertCanNotSeeTableRecords([$fig]);
+    });
 });
 
 describe('resetTableSearch()', function (): void {
@@ -211,6 +223,19 @@ describe('the per-column terms', function (): void {
         $this->createLiveComponent(SearchableLarderTable::class, ['variants' => ['supplierHidden']])
             ->searchTableColumns(['supplier' => ['name' => 'Acme']])
             ->assertCanSeeTableRecords([$redChair, $redLamp]);
+    });
+
+    it('keeps narrowing by a term on a column hidden for one row, its chip kept, after a live call on that row', function (): void {
+        $this->seed($fig = new LarderJar('Fig'), $pear = new LarderJar('Pear'), $plum = new LarderJar('Plum'));
+
+        $tester = $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+            ->searchTableColumns(['label' => 'P'])
+            ->assertCanNotSeeTableRecords([$fig])
+            ->call('updateTableColumnState', ['column' => 'label', 'record' => (string) $plum->id, 'input' => 'Forged'])
+            ->assertCanSeeTableRecords([$pear, $plum])
+            ->assertCanNotSeeTableRecords([$fig]);
+
+        expect($tester->render()->crawler())->toContainElement(Selectors::FILTER_INDICATOR_LABEL, 'Label: P');
     });
 
     it('shows each term, trimmed, on a chip naming its column that clears that term alone, and none for a column the developer hides', function (): void {

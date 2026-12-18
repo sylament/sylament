@@ -7,6 +7,7 @@ use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\SessionSortedLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\SortableLarderJarTable;
@@ -29,6 +30,16 @@ it('sorts by a sortable column, never by a hidden, unsortable or undeclared one'
         ->assertCanSeeTableRecords([$banana, $cherry, $apple], inOrder: true)
         ->sortTable('label')
         ->assertCanSeeTableRecords([$apple, $banana, $cherry], inOrder: true);
+});
+
+it('keeps sorting by a column hidden for one row after a live call on that row', function (): void {
+    $this->seed($plum = new LarderJar('Plum'), $fig = new LarderJar('Fig'), $pear = new LarderJar('Pear'));
+
+    $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class)
+        ->sortTable('label', 'desc')
+        ->assertCanSeeTableRecords([$plum, $pear, $fig], inOrder: true)
+        ->call('updateTableColumnState', ['column' => 'label', 'record' => (string) $plum->id, 'input' => 'Forged'])
+        ->assertCanSeeTableRecords([$plum, $pear, $fig], inOrder: true);
 });
 
 describe('the default sort', function (): void {

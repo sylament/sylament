@@ -191,7 +191,7 @@ Delete this entry when the row lands.
 
 ### The visible set asks each column twice, and is memoized until `columns()` is called again
 
-`getVisibleColumns()` filters on `isVisible() && !isToggledHidden()`, and the second half reaches `isToggleable()`, which asks `isHidden()` again — so one walk evaluates a column's `visible()` closure **twice**, as Filament's does.
+`getVisibleColumns()` filters on `getCloneForRecord(null)->isVisible() && !isToggledHidden()`, the first half asking [a copy of the column with no record bound](column.md#a-table-wide-read-asks-a-copy-of-the-column-with-no-record-bound), and the second half reaches `isToggleable()`, which asks `isHidden()` again — so one walk evaluates a column's `visible()` closure **twice**, as Filament's does.
 A closure with a side effect (a counter, a log line, a query) therefore fires twice per walk, which is the reason to keep such closures pure.
 
 The walk itself is memoized on `$cachedVisibleColumns`, because the header, the row loop and the eager-loading pass each read it and the toggle half hops Column → Table → host → the applied column state on every column.

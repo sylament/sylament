@@ -68,7 +68,7 @@ A name crossing an association needs nothing declared in `query()`: the [relatio
 | [`name()` / `getName()`](../../../packages/tables/src/Columns/Concerns/HasName.php) | [`Concerns\HasName`](../../../vendor/filament/tables/src/Columns/Concerns/HasName.php) | done | — | — |
 | [`label()` / `getLabel()`, the name humanized when no label is set](../../../packages/tables/src/Columns/Concerns/HasLabel.php) | [`Concerns\HasLabel`](../../../vendor/filament/tables/src/Columns/Concerns/HasLabel.php) | done | — | [semantics](#the-default-label-reads-the-second-to-last-dotted-segment) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`translateLabel()` / `shouldTranslateLabel`](../../../packages/tables/src/Columns/Concerns/HasLabel.php) | [`Concerns\HasLabel`](../../../vendor/filament/tables/src/Columns/Concerns/HasLabel.php) | done | — | [semantics](#a-label-is-a-string-a-markup-or-a-message-translated-in-the-getter) |
-| [`record()` / `getRecord()`](../../../packages/tables/src/Columns/Concerns/HasRecord.php) | [`Concerns\HasRecord`](../../../vendor/filament/tables/src/Columns/Concerns/HasRecord.php) | in progress | — | [diverges](#the-record-union-is-plain-object-where-filaments-is-model) · [detail](#getrecord-has-no-layout-fallback) |
+| [`record()` / `getRecord()` / `getCloneForRecord()`](../../../packages/tables/src/Columns/Concerns/HasRecord.php) | [`Concerns\HasRecord`](../../../vendor/filament/tables/src/Columns/Concerns/HasRecord.php) | in progress | — | [diverges](#the-record-union-is-plain-object-where-filaments-is-model) · [detail](#getrecord-has-no-layout-fallback) · [semantics](#a-table-wide-read-asks-a-copy-of-the-column-with-no-record-bound) |
 | [`recordKey()` / `getRecordKey()`](../../../packages/tables/src/Columns/Concerns/HasRecord.php) | [`Concerns\HasRecord`](../../../vendor/filament/tables/src/Columns/Concerns/HasRecord.php) | done | — | [diverges](#the-record-key-setter-admits-an-int) |
 | [`table()` / `getTable()` / `getLiveComponent()`](../../../packages/tables/src/Columns/Concerns/BelongsToTable.php) | [`Concerns\BelongsToTable`](../../../vendor/filament/tables/src/Columns/Concerns/BelongsToTable.php), [`Column::getTable()`](../../../vendor/filament/tables/src/Columns/Column.php) | in progress | — | [detail](#gettable-refuses-without-filaments-three-source-chain) |
 | [`$evaluationIdentifier = 'column'` + the `$record` / `$rowLoop` / `$state` / `$table` / `$liveComponent` name injections](../../../packages/tables/src/Columns/Column.php) | [`Column::resolveDefaultClosureDependencyForEvaluationByName()`](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | [diverges](#the-by-type-record-injection-is-not-registered) · [semantics](#the-row-loop-is-a-blade-shaped-object-built-from-twigs-array) |
@@ -108,6 +108,7 @@ The row flips when `BelongsToGroup` and `BelongsToLayout` land and the two remai
 
 Filament's `getRecord()` falls back to `$this->getLayout()?->getRecord()` when the column carries none of its own, so a column nested in a `Columns\Layout\` component reads the row the layout was handed.
 That arm belongs to the unported column-layout tier (its row is above), so the getter returns the column's own record or null.
+`getCloneForRecord()` lacks the layout arm for the same reason: Filament's also hands the copy a copy of the column's layout, bound to the same record and row loop.
 It lands with `BelongsToLayout`, in one piece with the `getTable()` chain [waiting on the same tier](#gettable-refuses-without-filaments-three-source-chain).
 
 ### The cell and header attribute setters register a repeated array twice
@@ -125,6 +126,13 @@ The port's [`Column`](../../../packages/tables/src/Columns/Column.php) has no su
 Next step: port `CanLazyLoadState`, `LazyLoadedState` and `LazyLoadedStateGroup` into support, the host's `loadTableColumnStates()`, the cell rule, and a Stimulus controller in place of the Alpine component that fetches through a live action, with the `getState()` gate aliasing `HasCellState::getState()` as Filament does.
 
 ## Semantics
+
+### A table-wide read asks a copy of the column with no record bound
+
+A column holds one record at a time: the partial's row loop binds each row's record to the table's own column in turn, and so do both live actions of [the host's `HasColumns`](has-columns.md#a-hidden-column-is-unreachable-from-the-wire-on-both-actions) and the modal lane's [hidden-column check](../actions/has-actions.md#a-hidden-group-field-or-column-refuses-its-action), on the record their call resolved, before the re-render.
+So every read that decides for the whole table asks `getCloneForRecord(null)`, a copy with no record and no row loop, as Filament's do: [`Table::getVisibleColumns()`](table.md#the-visible-set-asks-each-column-twice-and-is-memoized-until-columns-is-called-again), [`getSortableVisibleColumn()`](can-sort-records.md#sorting-skips-a-hidden-or-toggled-off-column-global-search-only-a-hidden-one), `isSearchableByColumn()`, and the host's [global search, column search and column search chips](host-can-search-records.md#search-is-the-global-term-and-one-term-per-column).
+A `hidden()` or `visible()` closure that reads `$record` gets `null` there, so a call on a row whose column is hidden for that row takes the column out of neither the header, the rows, the sort nor the search of the re-render.
+The toggle half of the visible set (`isToggledHidden()`, through `isToggleable()`) and the column manager's list (`getTableColumnManagerItems()`) ask the column itself, as Filament's do, so in that re-render the column counts as not toggleable: it draws even when the user toggled it off, and the manager's list leaves it out.
 
 ### The row loop is a Blade-shaped object built from Twig's array
 

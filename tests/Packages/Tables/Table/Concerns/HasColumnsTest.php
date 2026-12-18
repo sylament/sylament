@@ -10,7 +10,9 @@ use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\AlignedColumnsTable;
 use Sylament\Tests\Fixtures\Tables\ClickableCellsLarderJarTable;
+use Sylament\Tests\Fixtures\Tables\RecordHiddenColumnLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 it('heads only the columns of the last set it is given', function (array $props, string $present, string $absent): void {
     $this->seed(new LarderJar('Apricot'));
@@ -56,6 +58,27 @@ it('asks its columns whether they are visible on the first read only, until the 
         ->and($askedByTwoReads)->toBe($askedByOneRead)
         ->and($asked)->toBe(2 * $askedByOneRead);
 });
+
+it('draws the columns it drew before a live call on a row whose columns are hidden for that row, on every lane', function (string $action, Closure $arguments): void {
+    $this->seed($plum = new LarderJar('Plum'), $pear = new LarderJar('Pear'));
+
+    $drawn = static fn(Crawler $crawler): array => array_map(static fn(string $column): array => [
+        $crawler->filter(Selectors::headerCell($column))->count(),
+        $crawler->filter(Selectors::cell((string) $plum->id, $column))->count(),
+        $crawler->filter(Selectors::cell((string) $pear->id, $column))->count(),
+    ], ['label' => 'label', 'opener' => 'opener', 'position' => 'position']);
+    $tester = $this->createLiveComponent(RecordHiddenColumnLarderJarTable::class);
+    $firstRender = $drawn($tester->render()->crawler());
+
+    $tester->call($action, $arguments($plum));
+
+    expect($firstRender)->toBe(['label' => [1, 1, 1], 'opener' => [1, 1, 1], 'position' => [1, 1, 1]])
+        ->and($drawn($tester->render()->crawler()))->toBe($firstRender);
+})->with([
+    'the write' => ['updateTableColumnState', static fn(LarderJar $jar): array => ['column' => 'label', 'record' => (string) $jar->id, 'input' => 'Forged']],
+    'the closure click' => ['callTableColumnAction', static fn(LarderJar $jar): array => ['name' => 'opener', 'recordKey' => (string) $jar->id]],
+    'the column action' => ['mountAction', static fn(LarderJar $jar): array => ['name' => 'restack', 'context' => ['table' => true, 'recordKey' => (string) $jar->id]]],
+]);
 
 it("mounts a column's action by its name, on the record of the row", function (): void {
     $this->seed(new LarderJar('Apricot'), $bramble = new LarderJar('Bramble'));

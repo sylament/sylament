@@ -1030,6 +1030,8 @@ trait HasActions
             ?? throw new ActionNotResolvableException("Action [{$descriptor['name']}] not found on table.");
 
         $recordKey = $descriptor['context']['recordKey'] ?? null;
+        $column = array_find(array_reverse($host->getTable()->getColumns()), static fn(Column $column): bool => $column->getAction() === $resolvedAction);
+        $isRecordAction = ($column instanceof Column) || in_array($resolvedAction, $host->getTable()->getFlatRecordActions(), true);
 
         if (filled($recordKey)) {
             if (! is_string($recordKey) && ! is_int($recordKey)) {
@@ -1037,10 +1039,7 @@ trait HasActions
             }
 
             // Security: only a record or column action takes a record from the client, so a header, toolbar or bulk action keeps its record class as the voters' subject.
-            if (
-                ! in_array($resolvedAction, $host->getTable()->getFlatRecordActions(), true)
-                && ! array_any($host->getTable()->getColumns(), static fn(Column $column): bool => $column->getAction() === $resolvedAction)
-            ) {
+            if (! $isRecordAction) {
                 throw new ActionNotResolvableException(sprintf('Action [%s] is not registered as a table record action.', $descriptor['name']));
             }
 
@@ -1053,7 +1052,7 @@ trait HasActions
             $resolvedAction->getRootGroup()?->record($record) ?? $resolvedAction->record($record);
         }
 
-        if (! filled($recordKey) && in_array($resolvedAction, $host->getTable()->getFlatRecordActions(), true)) {
+        if (! filled($recordKey) && $isRecordAction) {
             throw new ActionNotResolvableException(sprintf('Action [%s] is a record action of the table; name its record.', $descriptor['name']));
         }
 

@@ -19,6 +19,7 @@ use Sylament\Tests\Fixtures\Actions\SchemaRecordHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Tally;
@@ -26,6 +27,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Tables\ActionSetsProductTable;
+use Sylament\Tests\Fixtures\Tables\ClickableCellsLarderJarTable;
 use Sylament\Tests\Fixtures\Tables\DeletingProductTable;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
@@ -724,17 +726,20 @@ describe('a table host', function (): void {
             ->assertActionMounted(TestAction::make('delete')->table($product));
     });
 
-    it('mounts nothing for a record action named without its record, and runs no closure of it', function (): void {
-        $this->seed(new Product('Lamp'));
+    it('mounts nothing for a record or column action named without its record, and runs no closure of it', function (string $host, object $record, string $name): void {
+        $this->seed($record);
 
-        $this->createLiveComponent(DeletingProductTable::class)
-            ->call('mountAction', ['name' => 'keep', 'context' => ['table' => true]])
+        $this->createLiveComponent($host)
+            ->call('mountAction', ['name' => $name, 'context' => ['table' => true]])
             ->assertActionNotMounted()
             ->call('callMountedAction')
             ->assertActionNotMounted();
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
-    });
+    })->with([
+        'a record action' => fn(): array => [DeletingProductTable::class, new Product('Lamp'), 'keep'],
+        'a column action' => fn(): array => [ClickableCellsLarderJarTable::class, new LarderJar('Plum'), 'restack'],
+    ]);
 
     it('fails the tester on a bulk variant addressed without bulk(), since its name is the row action', function (): void {
         $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));

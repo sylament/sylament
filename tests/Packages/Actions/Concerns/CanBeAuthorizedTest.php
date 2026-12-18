@@ -55,6 +55,11 @@ it('asks the voters about an ability that is an object, as an expression is', fu
         ->toContainButtons(Selectors::TRIGGER, []);
 });
 
+it("reads the checker's answer when the checker fills no decision", function (): void {
+    expect($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['publishByOwnChecker']])->actingAs($this->user)->refresh()->render()->crawler())
+        ->toContainButtons(Selectors::TRIGGER, ['Publish by own checker']);
+});
+
 it('refuses a closure answer that is no decision', function (string $answer): void {
     expect(fn() => $this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['answer'], 'answer' => $answer])->actingAs($this->admin)->refresh())
         ->toThrow(static function (RuntimeError $error): void {

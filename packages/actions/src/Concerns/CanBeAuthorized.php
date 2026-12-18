@@ -302,7 +302,7 @@ trait CanBeAuthorized
         ));
 
         $decision = new AccessDecision();
-        $checker->isGranted($ability, $subject, $decision);
+        $decision->isGranted = $checker->isGranted($ability, $subject, $decision);
 
         return $decision;
     }

@@ -11,6 +11,7 @@ use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Support\Authorization\DenyResponse;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -24,8 +25,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * asks an `EditorialCheck` object, `publishOrArchive` any of both abilities and `publishAndArchive` both; `answer`
  * answers what its `answer` prop names (`an int`, `a Vote`, `an undecided AccessDecision`, `null`); the
  * `publishWith…` variants add a tooltip or a notification, with a message or none, `lock` and `lockWithMessage` deny
- * through a `DenyResponse`, the second with a message of its own, `openWith…` are links, and `publishUnchecked` has
- * its checker taken away.
+ * through a `DenyResponse`, the second with a message of its own, `openWith…` are links, `publishUnchecked` has
+ * its checker taken away, and `publishByOwnChecker` asks a checker of its own that answers without filling the
+ * decision.
  */
 #[AsLiveComponent(name: 'Actions:AuthorizationHost', template: '@Fixtures/actions/AuthorizationHost.html.twig')]
 class AuthorizationHost implements InteractsWithActions
@@ -139,6 +141,19 @@ class AuthorizationHost implements InteractsWithActions
     {
         $action = $this->publishAction()->name('publishUnchecked');
         $action->setAuthorizationChecker(null);
+
+        return $action;
+    }
+
+    public function publishByOwnCheckerAction(): Action
+    {
+        $action = $this->publishAction()->name('publishByOwnChecker');
+        $action->setAuthorizationChecker(new class implements AuthorizationCheckerInterface {
+            public function isGranted(mixed $attribute, mixed $subject = null, ?AccessDecision $accessDecision = null): bool
+            {
+                return $attribute === 'publish';
+            }
+        });
 
         return $action;
     }

@@ -45,9 +45,10 @@ A detached action, which has no host, answers allowed either way, so the hook is
 ### Every ability is asked with a fresh decision
 
 `authorize()` and `authorizeAny()` ask `isGranted($ability, $subject, $decision)` once per ability, each with a `new AccessDecision()`, because `AuthorizationChecker::isGranted()` called inside a voter otherwise fills the decision on top of its stack.
+The decision's `isGranted` is set from what `isGranted()` returns, so a checker of the application's own that fills no decision still decides.
 `authorize()` with several abilities answers the first denied decision, else the last granted one, and `authorizeAny()` the first granted, else the first denied; each is the decision the voters filled, so its votes reach the profiler.
 A `BackedEnum` ability is asked as its value and any other `UnitEnum` as its name, inside a list too.
-Pinned through a live render signed in as a user the fixture voter grants and one it denies: one ability granted on the record and denied, one no voter supports, and any of two abilities against both of them.
+Pinned through a live render signed in as a user the fixture voter grants and one it denies: one ability granted on the record and denied, one no voter supports, any of two abilities against both of them, and a checker that fills no decision.
 
 ### An unauthorized action is hidden unless a tooltip or a notification shows its message
 

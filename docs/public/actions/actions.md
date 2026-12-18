@@ -240,7 +240,7 @@ The count lives in the `cache.rate_limiter` pool, which is a filesystem pool by 
 On several servers, point `framework.rate_limiter.builder.cache_pool` at a store they all share.
 With `symfony/lock` and a lock factory whose store every server reaches, calls that arrive together cannot pass the limit.
 Without a lock factory, they can.
-The seconds can read 61 and the minutes 2, because Symfony rounds the wait up.
+The wait, in the notification and in a closure's `$seconds` and `$minutes`, can read 61 seconds or 2 minutes, because Symfony rounds it up.
 
 | Method | What it does |
 | --- | --- |

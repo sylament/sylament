@@ -186,14 +186,20 @@ describe('reporting a failure with a message', function (): void {
         'a complete failure under a key' => ['completeKeyed', '<p>3 closed, all of them</p>'],
     ]);
 
-    it('counts an unkeyed processing failure in the missing message', function (): void {
+    it('counts an unkeyed processing failure in the missing message', function (string $action, string $color, string $body): void {
         $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));
+
+        $notification = Notification::make()->title('Not all done')->persistent()->body($body);
 
         $this->createLiveComponent(BodyReportingProductTable::class)
             ->selectTableRecords([$lamp, $vase, $rug])
-            ->callAction(TestAction::make('unkeyed')->table()->bulk())
-            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body('<p>2 of 3 failed for no stated reason</p>'));
-    });
+            ->callAction(TestAction::make($action)->table()->bulk())
+            ->assertNotified($color === 'danger' ? $notification->danger() : $notification->warning());
+    })->with([
+        'two unkeyed reports, escaped' => ['unkeyed', 'warning', '<p>2 of 3 &lt;failed&gt; &amp; no stated reason</p>'],
+        'a successful count that leaves records out' => ['folded', 'warning', '<p>2 of 3 left out</p>'],
+        'a complete failure without a key' => ['completeUnkeyed', 'danger', '<p>3 of 3 all failed</p>'],
+    ]);
 
     it('sends no body when no failure has a message to show', function (): void {
         $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $rug = new Product('Rug'));

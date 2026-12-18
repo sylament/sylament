@@ -185,6 +185,6 @@ describe('failure body', function (): void {
         $this->createLiveComponent(BodyReportingProductTable::class)
             ->selectTableRecords([$lamp, $vase, $rug])
             ->callAction(TestAction::make('denied')->table()->bulk())
-            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body('<p>You may not delete 1.</p><p>You may not touch 1 of 3.</p>'));
+            ->assertNotified(Notification::make()->warning()->title('Not all done')->persistent()->body('<p>You may &lt;b&gt;not&lt;/b&gt; delete 1 &amp; more.</p><p>You may &lt;i&gt;not&lt;/i&gt; touch 1 of 3 &amp; co.</p>'));
     });
 });

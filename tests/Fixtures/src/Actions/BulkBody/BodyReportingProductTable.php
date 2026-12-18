@@ -25,7 +25,7 @@ use function Sylament\Support\template;
  * A product table whose bulk actions only report failures, each with the message or body its
  * name says, so the failure notification's body can be read off the notification.
  */
-#[AsLiveComponent(name: 'Tables:BodyReportingProductTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
+#[AsLiveComponent(name: 'Actions:BodyReportingProductTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class BodyReportingProductTable implements InteractsWithActions, InteractsWithTable
 {
     use DefaultActionTrait;
@@ -55,7 +55,13 @@ class BodyReportingProductTable implements InteractsWithActions, InteractsWithTa
                 $this->reporting('unkeyed', static function (BulkAction $action): void {
                     $action->reportBulkProcessingFailure();
                     $action->reportBulkProcessingFailure();
-                })->missingBulkProcessingFailureNotificationMessage(static fn(int $count, int $total): string => "{$count} of {$total} failed for no stated reason"),
+                })->missingBulkProcessingFailureNotificationMessage(static fn(int $count, int $total): string => "{$count} of {$total} <failed> & no stated reason"),
+                $this->reporting('folded', static function (BulkAction $action): void {
+                    $action->reportBulkProcessingSuccessfulRecordsCount(1);
+                })->missingBulkProcessingFailureNotificationMessage(static fn(int $count, int $total): string => "{$count} of {$total} left out"),
+                $this->reporting('completeUnkeyed', static function (BulkAction $action): void {
+                    $action->reportCompleteBulkProcessingFailure();
+                })->missingBulkProcessingFailureNotificationMessage(static fn(int $count, int $total): string => "{$count} of {$total} all failed"),
                 $this->reporting('completeKeyed', static function (BulkAction $action): void {
                     $action->reportCompleteBulkProcessingFailure('closed', static fn(int $count, bool $isAll): string => "{$count} closed" . ($isAll ? ', all of them' : ''));
                 }),
@@ -89,10 +95,10 @@ class BodyReportingProductTable implements InteractsWithActions, InteractsWithTa
                     )),
                 DenyingBulkAction::make('denied')
                     ->action(static function (DenyingBulkAction $action): void {
-                        $action->denyRecords(['You may not delete 1.'], 1);
+                        $action->denyRecords(['You may <b>not</b> delete 1 & more.'], 1);
                     })
                     ->failureNotificationTitle('Not all done')
-                    ->missingBulkAuthorizationFailureNotificationMessage(static fn(int $count, int $total): string => "You may not touch {$count} of {$total}.")
+                    ->missingBulkAuthorizationFailureNotificationMessage(static fn(int $count, int $total): string => "You may <i>not</i> touch {$count} of {$total} & co.")
                     ->missingBulkProcessingFailureNotificationMessage('Never shown'),
             ]);
     }

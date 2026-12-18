@@ -5,8 +5,15 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\DeleteBulkAction;
+use Sylament\Actions\RateLimiting\ActionRateLimiter;
+use Sylament\Actions\SylamentActionsBundle;
 use Sylament\Tests\Fixtures\Actions\Selectors;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Symfony\Component\DependencyInjection\Reference;
 
 it('maps @SylamentActions to the package templates with no twig path configured, so an action renders its trigger partial', function (): void {
     $paths = $this::getContainer()->get('twig.loader.native_filesystem')->getPaths('SylamentActions');
@@ -37,4 +44,18 @@ it('serves the controller its manifest names through AssetMapper as @sylament/ac
 
     expect($this::getContainer()->get(AssetMapperInterface::class)->getAssetFromSourcePath("{$workspace}/{$manifest['symfony']['controllers']['dispatch']['main']}")?->logicalPath)
         ->toBe('@sylament/actions/controllers/dispatch_controller.js');
+});
+
+it("wires the action rate limiter's builder and token storage null-on-invalid, so a kernel without symfony/rate-limiter or SecurityBundle compiles it", function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => [], 'kernel.debug' => true, 'kernel.project_dir' => dirname(__DIR__, 3), 'kernel.build_dir' => WorkerDirectory::path(), 'kernel.cache_dir' => WorkerDirectory::path()]));
+    new SylamentActionsBundle()->getContainerExtension()?->load([], $container);
+
+    [$builder, , $tokenStorage] = $container->getDefinition(ActionRateLimiter::class)->getArguments();
+
+    expect($builder)->toBeInstanceOf(Reference::class)
+        ->and((string) $builder)->toBe('limiter_builder')
+        ->and($builder->getInvalidBehavior())->toBe(ContainerInterface::NULL_ON_INVALID_REFERENCE)
+        ->and($tokenStorage)->toBeInstanceOf(Reference::class)
+        ->and((string) $tokenStorage)->toBe('security.token_storage')
+        ->and($tokenStorage->getInvalidBehavior())->toBe(ContainerInterface::NULL_ON_INVALID_REFERENCE);
 });

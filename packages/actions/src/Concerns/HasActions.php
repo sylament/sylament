@@ -22,8 +22,10 @@ use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Exceptions\Cancel;
 use Sylament\Support\Exceptions\Halt;
+use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -162,6 +164,12 @@ trait HasActions
             }
 
             try {
+                if ($action->hasAuthorizationNotification() && ! ($response = $action->getAuthorizationResponseWithMessage())->isGranted) {
+                    $action->sendUnauthorizedNotification($response);
+
+                    throw new Cancel();
+                }
+
                 $hasSchema = $this->mountedActionHasSchema($action);
 
                 if ($hasSchema) {
@@ -239,6 +247,8 @@ trait HasActions
             return null;
         }
 
+        $mountedActions = $this->getMountedActions();
+
         $originalArguments = $action->getArguments();
         $action->mergeArguments($arguments);
 
@@ -246,8 +256,17 @@ trait HasActions
             $action->record($record);
         }
 
-        if ($action->isDisabled()) {
-            return null;
+        // Security: availability is judged after the merge and the bind, on the arguments and the record the body would run on.
+        foreach ($mountedActions as $mountedAction) {
+            if (! $this->isMountedActionAvailable($mountedAction)) {
+                $action->arguments($originalArguments);
+
+                if ($mountedAction !== $action) {
+                    $this->unmountAction(cancelParentActions: true);
+                }
+
+                return null;
+            }
         }
 
         $originallyMountedActions = $this->mountedActions;
@@ -374,19 +393,11 @@ trait HasActions
      */
     public function replaceMountedAction(string $name, array $arguments = [], array $context = []): void
     {
-        $staleSchemaIndexes = array_unique([
-            ...array_keys($this->mountedActions),
-            ...array_keys($this->mountedActionsData),
-        ]);
+        $this->forgetCachedMountedActionSchemas();
 
         $this->mountedActions = [];
         $this->cachedMountedActions = null;
         $this->mountedActionsData = [];
-        $this->cachedMountedActionHasSchema = [];
-
-        foreach ($staleSchemaIndexes as $actionNestingIndex) {
-            $this->forgetMountedActionSchema($actionNestingIndex);
-        }
 
         $this->mountAction($name, $arguments, $context);
     }
@@ -398,8 +409,15 @@ trait HasActions
             return;
         }
 
-        if ($this->cacheMountedActions($this->mountedActions) === []) {
+        $actions = $this->cacheMountedActions($this->mountedActions);
+
+        // Security: every mounted action, even one that would only send an authorization notification, is asked again on every live request, so a stack its user may no longer use leaves nothing of itself live.
+        if (($actions === []) || ! array_all($actions, $this->isMountedActionAvailable(...))) {
+            $this->forgetCachedMountedActionSchemas();
+
             $this->mountedActions = [];
+            $this->cachedMountedActions = [];
+            $this->mountedActionsData = [];
         }
     }
 
@@ -623,6 +641,28 @@ trait HasActions
     }
 
     /**
+     * Forgets the schema of every mounted frame from the index on, so a field of a refused stack is reached by no
+     * state hook, exposed method or upload.
+     */
+    protected function forgetCachedMountedActionSchemas(int $fromNestingIndex = 0): void
+    {
+        $actionNestingIndexes = array_unique([
+            ...array_keys($this->mountedActions),
+            ...array_keys($this->cachedMountedActionHasSchema),
+        ]);
+
+        foreach ($actionNestingIndexes as $actionNestingIndex) {
+            if ($actionNestingIndex < $fromNestingIndex) {
+                continue;
+            }
+
+            $this->forgetMountedActionSchema($actionNestingIndex);
+
+            unset($this->cachedMountedActionHasSchema[$actionNestingIndex]);
+        }
+    }
+
+    /**
      * @return array<int, array{name: string, arguments: array<string, mixed>, context: array<string, mixed>}>
      */
     public function dehydrateMountedActions(): array
@@ -639,8 +679,20 @@ trait HasActions
         try {
             return $this->cachedMountedActions = $this->resolveActions($mountedActions);
         } catch (ActionNotResolvableException) {
+            $this->forgetCachedMountedActionSchemas();
+
             return $this->cachedMountedActions = [];
         }
+    }
+
+    /**
+     * Whether a mounted action may still be used: it is enabled, authorized and not only a link.
+     */
+    protected function isMountedActionAvailable(Action $action): bool
+    {
+        return ! $action->isDisabled()
+            && $action->isAuthorized()
+            && (!filled($action->getUrl()) || $action->isLiveComponentClickHandlerEnabled());
     }
 
     /**
@@ -652,6 +704,12 @@ trait HasActions
         $resolvedActions = [];
 
         foreach ($actions as $actionNestingIndex => $descriptor) {
+            $parentAction = array_last($resolvedActions);
+
+            if (($parentAction instanceof Action) && ($parentAction->isDisabled() || ! $parentAction->isAuthorized())) {
+                throw new ActionNotResolvableException('The parent action is not available.');
+            }
+
             if (mb_trim($descriptor['name']) === '') {
                 throw new ActionNotResolvableException('An action tried to resolve without a name.');
             }
@@ -803,6 +861,16 @@ trait HasActions
         return null;
     }
 
+    public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
+    {
+        return null;
+    }
+
+    public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
+    {
+        return null;
+    }
+
     /**
      * The record or class the mounted action's schema binds when the action's
      * own chain answers nothing — a list page answers its resource's class, a
@@ -933,6 +1001,14 @@ trait HasActions
         if (filled($recordKey)) {
             if (! is_string($recordKey) && ! is_int($recordKey)) {
                 throw new ActionNotResolvableException('The record key must be a string or an integer.');
+            }
+
+            // Security: only a record or column action takes a record from the client, so a header, toolbar or bulk action keeps its record class as the voters' subject.
+            if (
+                ! in_array($resolvedAction, $host->getTable()->getFlatRecordActions(), true)
+                && ! array_any($host->getTable()->getColumns(), static fn(Column $column): bool => $column->getAction() === $resolvedAction)
+            ) {
+                throw new ActionNotResolvableException(sprintf('Action [%s] is not registered as a table record action.', $descriptor['name']));
             }
 
             $record = $host->getTableRecord((string) $recordKey);

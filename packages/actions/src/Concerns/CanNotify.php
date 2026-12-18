@@ -6,7 +6,9 @@ namespace Sylament\Actions\Concerns;
 
 use Closure;
 use Sylament\Notifications\Notification;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Markup;
 
 use function Sylament\Support\blank;
 
@@ -23,6 +25,12 @@ trait CanNotify
     protected Notification|Closure|null $failureNotification = null;
 
     protected bool $isFailureNotificationDisabled = false;
+
+    protected Notification|Closure|null $unauthorizedNotification = null;
+
+    protected bool $isUnauthorizedNotificationDisabled = false;
+
+    protected string|TranslatableInterface|Closure|null $unauthorizedNotificationTitle = null;
 
     public function successNotificationTitle(string|TranslatableInterface|Closure|null $title): static
     {
@@ -123,6 +131,55 @@ trait CanNotify
         $notification = $this->evaluate($this->failureNotification, [
             ...$this->getFailureNotificationNamedInjections(),
             'notification' => $notification,
+        ]) ?? $notification;
+
+        if (blank($notification->getTitle())) {
+            return $this;
+        }
+
+        $notification->send();
+
+        return $this;
+    }
+
+    public function unauthorizedNotification(Notification|Closure|null $notification): static
+    {
+        $this->unauthorizedNotification = $notification;
+        $this->isUnauthorizedNotificationDisabled = $notification === null;
+
+        return $this;
+    }
+
+    public function unauthorizedNotificationTitle(string|TranslatableInterface|Closure|null $title): static
+    {
+        $this->unauthorizedNotificationTitle = $title;
+
+        return $this;
+    }
+
+    public function getUnauthorizedNotificationTitle(AccessDecision $response): string|Markup|null
+    {
+        return $this->translateText($this->evaluate($this->unauthorizedNotificationTitle, [
+            'response' => $response,
+        ]));
+    }
+
+    public function sendUnauthorizedNotification(AccessDecision $response): static
+    {
+        if ($this->isUnauthorizedNotificationDisabled || !class_exists(Notification::class)) {
+            return $this;
+        }
+
+        $title = $this->getUnauthorizedNotificationTitle($response) ?? $this->getDenialMessage($response);
+
+        $notification = Notification::make()
+            ->danger()
+            ->title(($title instanceof Markup) ? (string) $title : $title)
+            ->persistent();
+
+        $notification = $this->evaluate($this->unauthorizedNotification, [
+            'notification' => $notification,
+            'response' => $response,
         ]) ?? $notification;
 
         if (blank($notification->getTitle())) {

@@ -8,6 +8,7 @@ use Closure;
 use Sylament\Actions\Action;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 interface InteractsWithActions
@@ -125,4 +126,16 @@ interface InteractsWithActions
      * the host has none.
      */
     public function getDefaultActionRelationship(Action $action): ?Relationship;
+
+    /**
+     * The decision for an action that calls no `authorize()` of its own — null when the host has none, which
+     * allows the action.
+     */
+    public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision;
+
+    /**
+     * The closure that answers a bulk action's `authorizeIndividualRecords()` for each record when it names no
+     * ability of its own; null when the host has none.
+     */
+    public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure;
 }

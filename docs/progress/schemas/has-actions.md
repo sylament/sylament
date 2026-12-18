@@ -20,7 +20,7 @@ Composed onto the base [`Component`](component.md), so every schemas component g
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`registerActions()` / `action()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) | [`registerActions()` / `action()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | — |
-| [`getAction()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) — incl. dotted/array modal-action descent | [`getAction()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | — |
+| [`getAction()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) — incl. dotted/array modal-action descent | [`getAction()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | [semantics](#a-modal-action-is-reached-only-through-a-parent-that-is-enabled-and-authorized) |
 | [`getActions()` / `cacheActions()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) | [`getActions()` / `cacheActions()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | — |
 | [`getDefaultActions()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) | [`getDefaultActions()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | — |
 | [`prepareAction()` / `prepareActionGroup()`](../../../packages/schemas/src/Components/Concerns/HasActions.php) | [`prepareAction()` / `prepareActionGroup()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | done | — | — |
@@ -28,6 +28,14 @@ Composed onto the base [`Component`](component.md), so every schemas component g
 | [Affix action merging](../../../packages/schemas/src/Components/Concerns/HasActions.php) and [`HasAffixActions`](../../../packages/schemas/src/Components/Contracts/HasAffixActions.php) | [`cacheActions()` `HasAffixActions` branch](../../../vendor/filament/schemas/src/Components/Contracts/HasAffixActions.php) | done | — | [diverges](#the-affix-contract-is-typed-as-a-name-keyed-map) |
 | [Extra-item action merging](../../../packages/schemas/src/Components/Concerns/HasActions.php) and [`HasExtraItemActions`](../../../packages/schemas/src/Components/Contracts/HasExtraItemActions.php) | [`cacheActions()` `HasExtraItemActions` branch](../../../vendor/filament/schemas/src/Components/Contracts/HasExtraItemActions.php) | done | — | [diverges](#the-extra-item-contract-is-typed-as-a-name-keyed-map-too) |
 | `actionSchemaModel()` / `getActionSchemaModel()` | [`actionSchemaModel()` / `getActionSchemaModel()`](../../../vendor/filament/schemas/src/Components/Concerns/HasActions.php) | skipped | — | [diverges](#actionschemamodel-is-not-ported) |
+
+## Semantics
+
+### A modal action is reached only through a parent that is enabled and authorized
+
+`getAction('parent.child')`, or its list form, descends into each modal action only from a parent that is neither disabled nor unauthorized, and answers `null` otherwise, as Filament's does.
+The actions host hands a schema-component frame's name to it whole ([has-actions.md](../actions/has-actions.md#an-unauthorized-action-is-refused-on-every-live-request)), so one forged frame naming `parent.child` would otherwise mount a child its parent hides, without the parent ever being on the stack.
+Pinned through a live mount of such a frame, which runs its child for a user the parent's voter grants and nothing for one it denies.
 
 ## Divergences
 

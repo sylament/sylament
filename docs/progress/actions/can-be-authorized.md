@@ -18,7 +18,7 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 | --- | --- | --- | --- | --- |
 | [`authorize()` / `authorizeAny()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#every-ability-is-asked-with-a-fresh-decision) · [diverges](#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it) · [diverges](#an-ability-that-is-an-object-goes-to-the-voters-as-the-attribute) |
 | [`isAuthorized()` / `getAuthorizationResponse()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws) · [diverges](#a-voters-denial-carries-no-message-a-user-reads) · [diverges](#a-voters-re-authentication-request-is-dropped) · [detail](action.md#canbehidden-omits-group-and-table-cache-integration) |
-| The host's default answer for an action with no `authorize()` call | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | todo | — | [detail](#an-action-with-no-authorize-call-is-allowed-without-asking-its-host) |
+| [The host's default answer for an action with no `authorize()` call](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [semantics](#an-action-with-no-authorize-call-takes-its-hosts-default-answer) |
 | [`setAuthorizationChecker()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | — | done | — | [diverges](#an-ability-without-securitybundle-throws) |
 | [`getAuthorizationResponseWithMessage()` / `authorizationMessage()` / `getAuthorizationMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Concerns/CanBeAuthorized.php`](../../../vendor/filament/actions/src/Concerns/CanBeAuthorized.php) | done | — | [diverges](#the-actions-message-replaces-a-denials-its-closure-included) |
 | [`getDenialMessage()`](../../../packages/actions/src/Concerns/CanBeAuthorized.php) | [`Authorization/DenyResponse.php`](../../../vendor/filament/support/src/Authorization/DenyResponse.php) (`message()`) | done | — | [diverges](../support/deny-response.md#the-action-evaluates-a-message-closure-not-the-denial) · [semantics](#a-denials-message-closure-is-evaluated-with-the-counts) |
@@ -29,18 +29,19 @@ The actions tier's [`HasTooltip`](../../../packages/actions/src/Concerns/HasTool
 
 ## Details
 
-### An action with no `authorize()` call is allowed without asking its host
-
-Filament's `getAuthorizationResponse()` asks its host's `getDefaultActionAuthorizationResponse($this)` when no `authorize()` call stored an answer, and allows when the host answers `null`.
-The port answers a granted decision without asking, because the hook is not on [the contract](interacts-with-actions.md) yet; it lands with the host's enforcement of authorization ([has-actions.md](has-actions.md)).
-A detached action has no host to ask, so it is allowed either way.
-
 ### Per-record authorization is stored and never asked
 
 `authorizeIndividualRecords()` stores its ability, closure or flag and `shouldAuthorizeIndividualRecords()` answers whether one was given, as Filament's do.
 `getIndividualRecordAuthorizationResponse()` and the filter it feeds, which drops a denied record from the `records` and `selectedRecords` injections, are not ported, so a bulk action still receives every selected record ([bulk-action.md](bulk-action.md)).
 
 ## Semantics
+
+### An action with no `authorize()` call takes its host's default answer
+
+`getAuthorizationResponse()` asks its host's [`getDefaultActionAuthorizationResponse($this)`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract) when no `authorize()` call stored an answer, as Filament's does, and allows when the host answers `null` or the action has no host.
+The host's answer is read as a closure's is ([diverges](#a-closure-answers-a-bool-null-or-a-decision-and-anything-else-throws)), so a decision no checker filled throws rather than reading as allowed.
+An action with its own `authorize()`, even `authorize(true)`, never asks its host.
+Pinned through a live render of a host denying every action with a `DenyResponse`: an action with a tooltip shows the host's message, one without is left out, and one answering `authorize(true)` stays enabled.
 
 ### Every ability is asked with a fresh decision
 
@@ -55,7 +56,7 @@ Pinned through a live render signed in as a user the fixture voter grants and on
 [`CanBeHidden::isHidden()`](../../../packages/actions/src/Concerns/CanBeHidden.php) ends with Filament's `! isAuthorizedOrNotHiddenWhenUnauthorized()`, so a denied action with neither `authorizationTooltip()` nor `authorizationNotification()` is hidden, and so is one with either when neither `authorizationMessage()` nor a `DenyResponse` gives it a message.
 [`ActionGroup`](../../../packages/actions/src/ActionGroup.php) overrides `isHidden()` and composes no `CanBeAuthorized`, so a group is hidden only when each of its actions is ([action-group.md](action-group.md)).
 [`CanBeDisabled::isDisabled()`](../../../packages/actions/src/Concerns/CanBeDisabled.php) adds Filament's three branches past `isHidden()`: an action with a notification stays enabled, so its click mounts it and its host can send the notification; one with a tooltip alone is disabled when denied; any other is enabled, because `isHidden()` has already hidden it when denied.
-So only an explicit `isAuthorized()` check keeps an enabled action with a notification from running.
+So only an explicit `isAuthorized()` check keeps an enabled action with a notification from running, which the [host](has-actions.md#an-unauthorized-action-is-refused-on-every-live-request) asks on every live request.
 [`CanOpenUrl::getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) answers `null` for a denied action with a tooltip or a notification, so it renders a button, never a link the browser follows.
 The actions tier's [`getTooltip()`](../../../packages/actions/src/Concerns/HasTooltip.php) answers the denial's message, from `getAuthorizationResponseWithMessage()`, in place of the action's own tooltip whenever the action has `authorizationTooltip()`, and support's tooltip otherwise.
 Pinned through a live render signed in as a user the fixture voter denies: a plain denied action left out, a tooltip's disabled trigger titled with its message, a notification's enabled trigger, a bare tooltip's action left out, and two denied links rendered as buttons.

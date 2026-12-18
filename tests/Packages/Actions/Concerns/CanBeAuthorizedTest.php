@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Actions\Authorization\AuthorizationHost;
+use Sylament\Tests\Fixtures\Actions\Authorization\ClosedDeskHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
 use Sylament\Tests\Fixtures\Actions\Selectors;
 use Sylament\Tests\Fixtures\Entity\Article;
@@ -126,6 +127,14 @@ it('drops the URL of an unauthorized action with a tooltip or a notification', f
         ->and($refused)->toContainElement(Selectors::trigger('openWithNotification') . ':not([disabled])', 'Open with notification')
         ->and($this->createLiveComponent(AuthorizationHost::class, ['actionNames' => ['openWithTooltip']])->actingAs($this->admin)->refresh()->render()->crawler())
         ->toContainElement('a[href="/articles/publish"]' . Selectors::TRIGGER, 'Open with tooltip');
+});
+
+it("falls back to the host's default authorization response", function (): void {
+    $render = $this->createLiveComponent(ClosedDeskHost::class, ['actionNames' => ['open', 'peek', 'openAnyway']])->actingAs($this->admin)->refresh()->render()->crawler();
+
+    expect($render)->toContainButtons(Selectors::TRIGGER, ['Open', 'Open anyway'])
+        ->and($render)->toContainElement('[data-slot="open"] button[disabled][title="' . ClosedDeskHost::MESSAGE . '"]', 'Open')
+        ->and($render)->toContainElement(Selectors::trigger('openAnyway') . ':not([disabled]):not([title])', 'Open anyway');
 });
 
 it('throws for a string ability without a checker', function (): void {

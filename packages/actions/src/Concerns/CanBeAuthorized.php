@@ -100,7 +100,9 @@ trait CanBeAuthorized
     public function getAuthorizationResponse(): AccessDecision
     {
         if ($this->authorization === null) {
-            return $this->makeAuthorizationDecision(isGranted: true);
+            $response = $this->getLiveComponentOrNull()?->getDefaultActionAuthorizationResponse($this);
+
+            return ($response === null) ? $this->makeAuthorizationDecision(isGranted: true) : $this->narrowAuthorizationAnswer($response);
         }
 
         if (! is_array($this->authorization)) {

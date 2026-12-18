@@ -78,7 +78,7 @@ Where the title should be quoted or phrased differently, a caller passes a closu
 ### A delete redirects only where the host page answers
 
 `DeleteAction` sets no redirect of its own, so reading the class alone says it never redirects, yet it does on one host.
-`dispatchSuccessRedirect()` takes the action's own `successRedirectUrl()` first and falls back to the host's [`getDefaultActionSuccessRedirectUrl()`](has-actions.md#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred), and [`EditRecord`](../panels/edit-record.md) answers it for a `DeleteAction` with the resource's index URL, because the record the page is editing is gone once the action has run.
+`dispatchSuccessRedirect()` takes the action's own `successRedirectUrl()` first and falls back to the host's [`getDefaultActionSuccessRedirectUrl()`](has-actions.md#the-getdefaultaction-host-override-hooks-default-to-null-on-the-trait), and [`EditRecord`](../panels/edit-record.md) answers it for a `DeleteAction` with the resource's index URL, because the record the page is editing is gone once the action has run.
 Every other host (a table, a list page, a plain live component) answers `null`, so the same action deletes and re-renders in place, which on a table is right.
 Filament draws the line in the same place: its record-page concern answers the hook only for a delete or a force-delete.
 

@@ -53,12 +53,12 @@ No write reaches the page's record, because `getState()` writes nothing and `get
 ### A page beats a modal for every record action
 
 The rule is Filament's, and it holds for every record action alike.
-[`CanOpenUrl::getUrl()`](can-open-url.md#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) answers the action's own `url()` and then the host's [`getDefaultActionUrl()`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred) hook, and an action with a URL renders an anchor that is never mounted, so a modal heading, which this class sets, does not by itself open a modal.
+[`CanOpenUrl::getUrl()`](can-open-url.md#geturl-falls-back-to-the-hosts-default-url-through-the-nullable-accessor) answers the action's own `url()` and then the host's [`getDefaultActionUrl()`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract) hook, and an action with a URL renders an anchor that is never mounted, so a modal heading, which this class sets, does not by itself open a modal.
 There are three ways in: the host answers no URL (a resource that registers no create page, which is all a "simple (modal) resource" is), `->modal()` forces one (a hard `true` from `hasModal()` short-circuits `getUrl()` to `null` before either arm is read), or the action names a `recordClass()` its host declines to route.
 
 ### The created record joins the relationship in the same flush
 
-`getRelationship()` walks three hops, Filament-verbatim: the action's own `relationship()` closure, then [the table's](../tables/has-query.md#the-relationship-query-is-the-base-query-rooted-at-the-target), then the host's [`getDefaultActionRelationship()`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract-the-authorization-pair-deferred).
+`getRelationship()` walks three hops, Filament-verbatim: the action's own `relationship()` closure, then [the table's](../tables/has-query.md#the-relationship-query-is-the-base-query-rooted-at-the-target), then the host's [`getDefaultActionRelationship()`](interacts-with-actions.md#the-panel-level-default-hooks-are-on-the-contract).
 An action inside a relation-scoped table therefore needs no configuration at all, and one that names its own owner overrides the table it sits in.
 
 The arm runs **before the mapping** in `createRecord()`, and again after it.
@@ -134,7 +134,7 @@ Filament builds the record with `new $model` and `$record->fill($data)`, then ca
 Doctrine has no `fill()` and no second pass, so the port maps through the schema instead: the body re-points the mounted container at the action's record **class** and calls [`Schema::getData()`](../schemas/belongs-to-record.md) with the validated (and, where `mutateDataUsing()` asked, mutated) array, which constructs the record, writes every declared path onto it, answers the record's own constraints, and hands it back to be persisted and flushed through [`getEntityManagerForRecord()`](can-use-database-transactions.md#the-record-manager-resolver-has-no-filament-counterpart-and-the-table-wins).
 
 **The re-point is load-bearing.**
-The host seeds a mounted action's schema with a record ([`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation)), and for a host-level action, one no schema component owns, that seed reads `getRecord(withDefault: true)`, i.e. [the whole chain](action.md#the-record-chain-reaches-the-schema-the-component-and-the-host) down to the host's [`getDefaultActionRecord()`](has-actions.md#the-getdefaultaction-host-override-hooks-are-ported-the-authorization-pair-deferred).
+The host seeds a mounted action's schema with a record ([`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation)), and for a host-level action, one no schema component owns, that seed reads `getRecord(withDefault: true)`, i.e. [the whole chain](action.md#the-record-chain-reaches-the-schema-the-component-and-the-host) down to the host's [`getDefaultActionRecord()`](has-actions.md#the-getdefaultaction-host-override-hooks-default-to-null-on-the-trait).
 On a record page that last hop answers the page's **record**, so the seed is the very object a create modal must not write into: `$schema->record($recordClass)` in the body is what re-points the container at the class, and it is the only thing standing between a create action hosted beside an edit form and the record being edited.
 
 **`saveRelationships()` is not ported, and nothing replaces it.**

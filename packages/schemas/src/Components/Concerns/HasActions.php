@@ -84,6 +84,11 @@ trait HasActions
         }
 
         foreach ($modalActionNames as $modalActionName) {
+            // Security: a client names the whole path in one frame, so a modal action is reached only through a parent it could use.
+            if ($action->isDisabled() || ! $action->isAuthorized()) {
+                return null;
+            }
+
             $action = $action->getModalAction($modalActionName);
 
             if (!$action instanceof Action) {

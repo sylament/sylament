@@ -6,9 +6,11 @@ use PHPUnit\Framework\AssertionFailedError;
 use Sylament\Actions\Action;
 use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\Exceptions\ActionNotResolvableException;
+use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\AtelierResolvingHost;
+use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
 use Sylament\Tests\Fixtures\Actions\MemoDefaultsHost;
 use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
@@ -20,9 +22,12 @@ use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Tally;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
+use Sylament\Tests\Fixtures\Tables\ActionSetsProductTable;
 use Sylament\Tests\Fixtures\Tables\DeletingProductTable;
+use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -30,6 +35,7 @@ use Sylament\Tests\Fixtures\Tables\SharedNameProductTable;
 use Sylament\Tests\Fixtures\Tables\StockedProductTable;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Process\Process;
 use Symfony\UX\LiveComponent\Exception\HydrationException;
 
@@ -749,6 +755,22 @@ describe('a table host', function (): void {
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['header clear']);
     });
 
+    it('refuses a record key on a table action that is no record action', function (string $host, array $props, string $name, array $context, string $hook): void {
+        $this->seed($product = new Product('Lamp'));
+
+        $this->createLiveComponent($host, $props)->call('mountAction', ['name' => $name, 'context' => $context]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([$hook]);
+
+        $this->createLiveComponent($host, $props)->call('mountAction', ['name' => $name, 'context' => [...$context, 'recordKey' => (string) $product->id]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with([
+        'a header action' => [InjectingProductTable::class, [], 'stock', ['table' => true], 'stock ' . Product::class . ' null'],
+        'a toolbar action' => [ActionSetsProductTable::class, ['setup' => 'bulkOnly'], 'export', ['table' => true], 'export'],
+        'a bulk action' => [InjectingProductTable::class, [], 'tally', ['table' => true, 'bulk' => true], 'tally , queried as 0 and 0'],
+    ]);
+
     it('resolves a bulk name through the bulk actions, and nothing for a name neither list holds', function (): void {
         $this->createLiveComponent(DeletingProductTable::class)
             ->call('mountAction', ['name' => 'nowhere', 'context' => ['table' => true, 'bulk' => true]])
@@ -893,5 +915,145 @@ describe('modals', function (): void {
 
         expect($tester->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN . ' ' . SchemasSelectors::boundTo('mountedActionsData.0.title'))->count())->toBe(1)
             ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+});
+
+describe('authorization', function (): void {
+    beforeEach(function (): void {
+        $this->admin = new User('ada@example.com', ['ROLE_ADMIN']);
+        $this->user = new User('bob@example.com');
+        $this->propsOf = static fn(Testable $tester): array => json_decode((string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR);
+        $this->mountedNames = fn(Testable $tester): array => array_column(($this->propsOf)($tester)['mountedActions'], 'name');
+    });
+
+    it('refuses a forged mount of an unauthorized action', function (string $name): void {
+        $refused = $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->user)->call('mountAction', ['name' => $name]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->mountedNames)($refused))->toBe([]);
+
+        $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->admin)->call('mountAction', ['name' => $name]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([$name]);
+    })->with([
+        'a hidden action' => ['publishNow'],
+        'an action with a tooltip' => ['publishNowWithTooltip'],
+        'an action with a notification' => ['publishNowWithNotification'],
+    ]);
+
+    it('refuses a forged call of an unauthorized action', function (): void {
+        $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->admin)->call('mountAction', ['name' => 'publishLater'])->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['publishLater']);
+
+        $replayed = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'publishLater'])
+            ->actingAs($this->user)
+            ->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->mountedNames)($replayed))->toBe([]);
+    });
+
+    it('refuses an action under an unauthorized parent', function (): void {
+        $granted = $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->admin)->call('mountAction', ['name' => 'review'])->call('mountAction', ['name' => 'approve']);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['approve mounted'])
+            ->and(($this->mountedNames)($granted))->toBe(['review', 'approve']);
+
+        $refused = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'review'])
+            ->actingAs($this->user)
+            ->call('mountAction', ['name' => 'approve']);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->mountedNames)($refused))->toBe([]);
+    });
+
+    it('refuses a mounted stack once its user is no longer authorized', function (): void {
+        $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'review'])
+            ->call('mountAction', ['name' => 'approve'])
+            ->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['approve']);
+
+        $replayed = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'review'])
+            ->call('mountAction', ['name' => 'approve'])
+            ->actingAs($this->user)
+            ->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->mountedNames)($replayed))->toBe([])
+            ->and($replayed->render()->crawler()->filter(Selectors::MOUNTED_MODAL . Selectors::OPEN)->count())->toBe(0);
+    });
+
+    it('judges an authorization closure on the arguments the call merged', function (): void {
+        $tester = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->user)
+            ->call('mountAction', ['name' => 'tune'])
+            ->call('callMountedAction', ['arguments' => ['tone' => 'forged']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->mountedNames)($tester))->toBe(['tune']);
+
+        $tester->call('callMountedAction', ['arguments' => ['tone' => 'loud']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['tune: loud'])
+            ->and(($this->mountedNames)($tester))->toBe([]);
+    });
+
+    it("forgets a refused stack's schema before any state hook runs", function (): void {
+        $tester = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'review'])
+            ->set('mountedActionsData.0.note', 'Kept');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['note updated']);
+
+        $tester->actingAs($this->user)->set('mountedActionsData.0.note', 'Forged');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(($this->propsOf)($tester))->toMatchArray(['mountedActions' => [], 'mountedActionsData' => []]);
+    });
+
+    it('refuses a schema component method of a refused stack', function (): void {
+        $tester = $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->admin)
+            ->call('mountAction', ['name' => 'review'])
+            ->call('callSchemaComponentMethod', ['componentKey' => 'mountedActionSchema0.greeter', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada']);
+
+        $tester->actingAs($this->user)->call('callSchemaComponentMethod', ['componentKey' => 'mountedActionSchema0.greeter', 'method' => 'greet', 'arguments' => ['name' => 'Bob']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
+                ['componentKey' => 'mountedActionSchema0.greeter', 'method' => 'greet', 'fileKey' => null, 'result' => null],
+            ]);
+    });
+
+    it('refuses an upload into a refused stack', function (): void {
+        $upload = static fn(Testable $tester): Testable => $tester->call(
+            'uploadSchemaComponentFile',
+            ['componentKey' => 'mountedActionSchema0.attachment', 'fileKey' => 'k1'],
+            ['sylament_upload_k1' => new UploadedFile(__FILE__, 'note.txt', 'text/plain', test: true)],
+        );
+
+        $tester = $upload($this->createLiveComponent(GuardedStackHost::class)->actingAs($this->admin)->call('mountAction', ['name' => 'review']));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['upload: k1 note.txt']);
+
+        $upload($tester->actingAs($this->user));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result'))->toBe([
+                ['componentKey' => 'mountedActionSchema0.attachment', 'method' => 'uploadSchemaComponentFile', 'fileKey' => 'k1', 'result' => null],
+            ]);
     });
 });

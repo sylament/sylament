@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Notifications\Notification;
+use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
+use Sylament\Tests\Fixtures\Actions\Authorization\PublishVoter;
 use Sylament\Tests\Fixtures\Actions\ToolbarHost;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Notifications\NotificationOverrideHost;
 use Sylament\Tests\Fixtures\Tables\SelectionReadingProductTable;
 
@@ -86,5 +90,41 @@ describe('failure notification', function (): void {
         $this->createLiveComponent(NotificationOverrideHost::class)
             ->callAction('partlyFailed')
             ->assertNotified(Notification::make()->danger()->title('Partly saved')->persistent());
+    });
+});
+
+describe('unauthorized notification', function (): void {
+    beforeEach(function (): void {
+        $this->admin = new User('ada@example.com', ['ROLE_ADMIN']);
+        $this->user = new User('bob@example.com');
+        $this->mountedNames = static fn(Testable $tester): array => array_column(json_decode((string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR)['mountedActions'], 'name');
+    });
+
+    it('sends the unauthorized notification instead of mounting', function (): void {
+        $refused = $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->user)->call('mountAction', ['name' => 'publishLater']);
+
+        $refused->assertNotified(Notification::make()->danger()->title(GuardedStackHost::MESSAGE)->persistent());
+
+        expect(($this->mountedNames)($refused))->toBe([])
+            ->and($refused->render()->toString())->not->toContain(PublishVoter::REASON);
+
+        $granted = $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->admin)->call('mountAction', ['name' => 'publishLater']);
+
+        $granted->assertNotNotified();
+
+        expect(($this->mountedNames)($granted))->toBe(['publishLater']);
+    });
+
+    it('titles and builds the unauthorized notification as its overrides answer, and sends none once it is switched off', function (): void {
+        $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($this->user)
+            ->call('mountAction', ['name' => 'publishLaterRetitled'])
+            ->assertNotified(Notification::make()->danger()->title('Refused as embargoed')->persistent()->body('Ask an editor.'));
+
+        $silenced = $this->createLiveComponent(GuardedStackHost::class)->actingAs($this->user)->call('mountAction', ['name' => 'publishLaterSilenced']);
+
+        $silenced->assertNotNotified();
+
+        expect(($this->mountedNames)($silenced))->toBe([]);
     });
 });

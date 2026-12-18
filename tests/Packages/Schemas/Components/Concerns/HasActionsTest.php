@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Actions\Testing\Testable;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Text;
+use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 
 describe('registration', function (): void {
     it('answers its main action by a blank name, stamped with itself, before anything else read its actions', function (): void {
@@ -47,6 +51,20 @@ describe('modal actions', function (): void {
             ->and($text->getAction(['edit', 'confirm']))->toBe($confirm)
             ->and($text->getAction('edit.missing'))->toBeNull()
             ->and($text->getAction('missing.confirm'))->toBeNull();
+    });
+
+    it("refuses a modal action reached through an unauthorized parent's name", function (): void {
+        $forge = fn(User $user): Testable => $this->createLiveComponent(GuardedStackHost::class)
+            ->actingAs($user)
+            ->call('mountAction', ['name' => 'edit.confirm', 'context' => ['schemaComponent' => 'form.title']]);
+
+        $forge(new User('ada@example.com', ['ROLE_ADMIN']));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['confirm']);
+
+        $forge(new User('bob@example.com'));
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 });
 

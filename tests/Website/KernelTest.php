@@ -57,7 +57,7 @@ describe('without SecurityBundle', function (): void {
 describe('a resource without SecurityBundle', function (): void {
     beforeEach(function (): void {
         DocsKernel::useSource(WorkerDirectory::path() . '/website/kernel-resource', [
-            'panels/resources.md' => "---\ntitle: Resources\ndescription: A page.\n---\n\n<Example name=\"panels/resources/posts\" page=\"edit\" />\n",
+            'panels/resources.md' => "---\ntitle: Resources\ndescription: A page.\n---\n\n<Example name=\"panels/resources/posts\" page=\"edit\" />\n\n<Example name=\"panels/resources/answered-posts\" />\n",
             'panels/resources/posts.php' => <<<'PHP'
                 <?php
 
@@ -99,13 +99,6 @@ describe('a resource without SecurityBundle', function (): void {
                     }
                 }
 
-                final class KernelTestAnsweredPostResource extends Resource
-                {
-                    protected static ?string $recordClass = Post::class;
-
-                    protected static bool $shouldCheckPolicyExistence = false;
-                }
-
                 #[AsLiveComponent]
                 final class KernelTestListPosts extends ListRecords
                 {
@@ -130,6 +123,22 @@ describe('a resource without SecurityBundle', function (): void {
                 }
 
                 return KernelTestPostResource::class;
+                PHP,
+            // A panel of its own: its explicit opt-in throws without SecurityBundle, so the sidebar of any panel listing it would.
+            'panels/resources/answered-posts.php' => <<<'PHP'
+                <?php
+
+                use App\Entity\Post;
+                use Sylament\Panels\Resources\Resource;
+
+                final class KernelTestAnsweredPostResource extends Resource
+                {
+                    protected static ?string $recordClass = Post::class;
+
+                    protected static bool $shouldCheckPolicyExistence = false;
+                }
+
+                return KernelTestAnsweredPostResource::class;
                 PHP,
         ]);
     });

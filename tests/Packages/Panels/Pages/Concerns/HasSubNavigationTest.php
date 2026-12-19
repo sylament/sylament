@@ -15,6 +15,8 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 it('draws no band for a page that declares no sub-navigation, and one for a page that does', function (): void {
     $plain = $this->visit('/navigation-band/settings');
@@ -139,7 +141,10 @@ describe('on a record page', function (): void {
     it('lights the item of a record page a decorator replaces, which its resource lists by the class it decorates', function (): void {
         $this::bootKernel(['environment' => 'decorated_components']);
         $this->seed($garden = new Garden('Rose'));
-        $this::getContainer()->get('request_stack')->push(new Request(attributes: ['_sylament_panel' => 'relations']));
+        // The tester's request left the token storage tracking its use, which reads the session once the page asks a gate.
+        $request = new Request(attributes: ['_sylament_panel' => 'relations']);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this::getContainer()->get('request_stack')->push($request);
         $page = $this->createLiveComponent(EditGarden::class, ['record' => (string) $garden->id, 'panelId' => 'relations'])->component();
 
         expect($page)->toBeInstanceOf(DecoratedEditGarden::class)

@@ -13,6 +13,8 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\TablePageController;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 it("wraps the page's live root in the one main landmark the skip link targets, the live topbar and sidebar beside it", function (): void {
     $page = $this->visit('/shell/shelf');
@@ -32,6 +34,8 @@ it("renders the shell of the panel serving the page live, its markup the static 
     $live = $this->visit($uri);
 
     $request = Request::create($uri);
+    // The page's visit left the token storage tracking its use, which reads the session once the sidebar asks a resource.
+    $request->setSession(new Session(new MockArraySessionStorage()));
     $request->attributes->add(array_diff_key($this::getContainer()->get('router')->matchRequest($request), ['_sylament_panel' => true]));
     $request->attributes->set(LivePagePathListener::PAGE_PATH_ATTRIBUTE, $uri);
     $this::getContainer()->get('request_stack')->push($request);

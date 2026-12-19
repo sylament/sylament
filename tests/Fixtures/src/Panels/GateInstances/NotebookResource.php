@@ -12,8 +12,8 @@ use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 
 /**
- * An article resource whose record band lists its edit page and its gated notes page; the index is the article list's
- * own, since only its URL is read.
+ * An article resource whose record band lists its edit page and its gated notes page, and whose review page names
+ * another record in its band parameters; the index is the article list's own, since only its URL is read.
  */
 final class NotebookResource extends Resource
 {
@@ -36,6 +36,7 @@ final class NotebookResource extends Resource
             'index' => ListArticles::route('/'),
             'edit' => EditNotebook::route('/{record}/edit'),
             'notes' => NotebookNotesPage::route('/{record}/notes'),
+            'review' => ReviewNotebook::route('/{record}/review'),
         ];
     }
 

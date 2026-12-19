@@ -209,8 +209,9 @@ trait HasSubNavigation
     }
 
     /**
-     * A resource page's gate takes the parameters with the mounted record page's own record in place of its key, which
-     * the URLs keep; a page built with `new` holds no resolver, so it lists a page on its static flag alone.
+     * A resource page's gate takes the parameters with the mounted record page's own record in place of its key where
+     * they name that key, which the URLs keep, and any other `record` as the parameters answer it; a page built with
+     * `new` holds no resolver, so it lists a page on its static flag alone.
      *
      * @param class-string<Page>   $component
      * @param array<string, mixed> $parameters
@@ -227,7 +228,10 @@ trait HasSubNavigation
             return $page->canAccess();
         }
 
-        if (array_key_exists('record', $parameters) && method_exists($this, 'hasRecord') && method_exists($this, 'getRecord') && $this->hasRecord() === true) {
+        $key = $parameters['record'] ?? null;
+        $isOwnRecordKey = (is_string($key) || is_int($key)) && method_exists($this, 'getRecordKey') && (string) $key === $this->getRecordKey();
+
+        if ($isOwnRecordKey && method_exists($this, 'hasRecord') && method_exists($this, 'getRecord') && $this->hasRecord() === true) {
             $parameters['record'] = $this->getRecord();
         }
 

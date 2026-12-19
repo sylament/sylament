@@ -6,11 +6,12 @@ namespace Sylament\Tests\Fixtures\Panels\Authorization\Managers\Atlases;
 
 use Sylament\Tests\Fixtures\Entity\Atlas;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\OverridingFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\TitledResource;
 
 /**
- * Atlases, which the atlas voter answers `view` alone on, whose edit page opens to anyone and embeds their folios'
- * manager.
+ * Atlases, which the atlas voter answers `view` alone on, whose edit page opens to anyone and embeds two managers of
+ * their folios, one asking the folio voter and one whose `canViewForRecord()` override admits everyone.
  */
 final class OpenAtlasResource extends TitledResource
 {
@@ -30,6 +31,7 @@ final class OpenAtlasResource extends TitledResource
     {
         return [
             'folios' => FoliosRelationManager::class,
+            'overriding' => OverridingFoliosRelationManager::class,
         ];
     }
 }

@@ -28,6 +28,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ForwardedFoliosRelatio
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\SealableLarderResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Logbooks\EditLogbook;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\OverridingFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\UnguardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\GateInstances\EditStoreroomBin;
@@ -361,6 +362,14 @@ describe('its gate on its related records and its owner', function (): void {
 
         expect(($this->replay)($root, null))->toBe(401)
             ->and(($this->replay)($root, new User('ada')))->toBe(403);
+    });
+
+    it('refuses a non-owner a manager whose canViewForRecord() override admits everyone', function (): void {
+        $root = ($this->manager)("atlases/{$this->atlas->id}/edit?relation=overriding", OverridingFoliosRelationManager::class, new User('ada'));
+
+        expect($root)->toHaveCount(1)
+            ->and(($this->replay)($root, new User('ada')))->toBe(200)
+            ->and(($this->replay)($root, new User('bob')))->toBe(403);
     });
 
     it("refuses a manager's live request once its user lost update on the owner", function (): void {

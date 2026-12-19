@@ -204,7 +204,7 @@ None of the four passes scopes, as Filament's pass none, so only a hook register
 
 `canGloballySearch()` adds the resource's `canAccess()` and then each ancestor's, nearest first, to the static flag and the searchable attributes, as Filament's does; a resource refused anywhere on its chain is skipped by the default provider and, where every resource is, leaves the topbar without a field.
 The ancestors are read through the registry, since a nested resource names its parent by class.
-Nothing remembers the answer: [`isGlobalSearchEnabled()`](#isglobalsearchenabled-sits-on-the-panel-not-on-a-manager) and the provider ask the voters on every call, because the panel lives as long as the container, and a kept answer would serve one user's result to the next request of a worker.
+Nothing remembers the answer: [`isGlobalSearchEnabled()`](#isglobalsearchenabled-sits-on-the-panel-not-on-a-manager) and the provider ask the voters on every call, because the panel and the resource instances live as long as the container, and a kept answer would serve one user's result to the next request of a worker.
 
 ## Divergences
 
@@ -218,7 +218,7 @@ The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packa
 Filament puts this on `FilamentManager`, which delegates every other question here to the current panel anyway.
 There is no manager in this port — a panel is reached through `PanelRegistry`/`CurrentPanel` — so the method sits on `Panel` under its Filament name: false when the provider is switched off, otherwise true as soon as one registered resource `canGloballySearch()`.
 A provider of the application's own, which is any class that is not a `DefaultGlobalSearchProvider`, skips the resource check and shows the field whatever the resources, since it answers without them; Filament asks the resources whatever the provider.
-Filament's manager loops `canGloballySearch()` on every call as ours does, with no memo, and none is kept here: the panel lives as long as the container, so a memo on it would hand one user's answer to the next request of a worker.
+Filament's manager loops `canGloballySearch()` on every call as ours does, and [no answer is kept](#a-resource-is-searched-only-where-the-user-may-open-it-and-each-of-its-ancestors-and-no-answer-is-kept).
 
 ### Nothing dispatches an open event; the response to a keystroke reopens the panel
 

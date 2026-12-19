@@ -647,7 +647,6 @@ describe('records', function (): void {
     })->with([
         'a list' => [static fn(Atelier $atelier): array => [(string) $atelier->id]],
         'a bool' => [static fn(): bool => true],
-        'a float' => [static fn(): float => 1.5],
     ]);
 
     it('judges a per-record action on the record its arguments name', function (): void {

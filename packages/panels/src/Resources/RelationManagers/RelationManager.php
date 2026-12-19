@@ -25,6 +25,7 @@ use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\HasRenderHookScopes;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Concerns\HasTranslator;
 use Sylament\Support\Enums\IconPosition;
@@ -33,6 +34,7 @@ use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -120,10 +122,21 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
 
     private ?ResourceRegistry $resourceRegistry = null;
 
+    private ?AssociationReader $associationReader = null;
+
     #[Required]
     public function setResourceRegistry(ResourceRegistry $resourceRegistry): void
     {
         $this->resourceRegistry = $resourceRegistry;
+    }
+
+    /**
+     * @internal the reader `canViewForRecord()` reads the owner's association through
+     */
+    #[Required]
+    public function setAssociationReader(AssociationReader $associationReader): void
+    {
+        $this->associationReader = $associationReader;
     }
 
     /**
@@ -180,12 +193,29 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
-     * The tabs and a relation group ask an unmounted instance, so an override reads the owner from its argument, never
+     * Whether the signed-in user may list this manager's records under the owner: always under `skipAuthorization()`,
+     * else the related resource's `canAccess()`, else `viewAny` on the class the owner's association holds. The tabs and
+     * a relation group ask an unmounted instance, so an override reads the owner from its argument, never
      * `getOwnerRecord()`.
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
      */
     public function canViewForRecord(object $ownerRecord, string $pageClass): bool
     {
-        return true;
+        if (static::shouldSkipAuthorization()) {
+            return true;
+        }
+
+        $relatedResource = static::getRelatedResource();
+
+        if ($relatedResource !== null) {
+            return $this->getResourceRegistry()->get($relatedResource)->canAccess();
+        }
+
+        $relatedClass = $this->getAssociationReader()->describeRelationship(new Relationship($ownerRecord, static::getRelationshipName()))->targetClass;
+
+        return $this->getRelationshipTableSubjectAuthorizationResponse('viewAny', $relatedClass)->isGranted;
     }
 
     /**
@@ -343,6 +373,28 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
+     * The ability a prebuilt action of the table, or a create action anywhere on the manager, asks; `null` for any other
+     * action, which the developer authorizes on the action itself.
+     */
+    public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
+    {
+        if ((! $action instanceof CreateAction) && (! $action->getTable() instanceof Table)) {
+            return null;
+        }
+
+        return $this->getRelationshipTableActionAuthorizationResponse($action);
+    }
+
+    public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
+    {
+        if (! $action->getTable() instanceof Table) {
+            return null;
+        }
+
+        return $this->getRelationshipTableIndividualRecordAuthorizationResponseResolver($action);
+    }
+
+    /**
      * The manager declares no named schema of its own: an action modal's schema
      * is minted per mount and cached, so discovery has nothing to walk.
      *
@@ -423,6 +475,12 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     {
         return $this->resourceRegistry
             ?? throw new LogicException(sprintf('The relation manager [%s] was built outside the container, so it holds no resource registry; register it as an autowired service.', static::class));
+    }
+
+    private function getAssociationReader(): AssociationReader
+    {
+        return $this->associationReader
+            ?? throw new LogicException(sprintf('The relation manager [%s] was built outside the container, so it holds no association reader; register it as an autowired service.', static::class));
     }
 
     private function getOwnerPageResource(): Resource

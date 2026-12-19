@@ -2,20 +2,33 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\CreateAction;
+use Sylament\Actions\DeleteAction;
+use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Allotment;
+use Sylament\Tests\Fixtures\Entity\Atlas;
+use Sylament\Tests\Fixtures\Entity\Dossier;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderBinNote;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ForwardedFoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\SealableLarderResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Logbooks\EditLogbook;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\UnguardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\GateInstances\EditStoreroomBin;
 use Sylament\Tests\Fixtures\Panels\GateInstances\ParentRecordsLastBinNotesRelationManager;
@@ -47,6 +60,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 
 beforeEach(function (): void {
@@ -150,6 +164,8 @@ describe('as a live component', function (): void {
     it('refuses a live request carrying a snapshot it signed before its canViewForRecord() turned false, with a 403 and no rows', function (): void {
         $client = $this::getContainer()->get('test.client');
         expect($client)->toBeInstanceOf(KernelBrowser::class);
+        // Signed in, so a refusal is the gate's 403 rather than a guest's meeting with the firewall.
+        $client->loginUser(new User('ada@example.com'));
 
         $root = $this->createLiveComponent(SealableRowsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render()->crawler()->filter(Selectors::relationManager(SealableRowsRelationManager::class));
         $props = $this->liveProps($root);
@@ -227,6 +243,8 @@ describe("its access check before a live request's onUpdated hooks", function ()
         $this->update = function (string $manager, array $updated, bool $sealed): KernelBrowser {
             $client = $this::getContainer()->get('test.client');
             expect($client)->toBeInstanceOf(KernelBrowser::class);
+            // Signed in, so a refusal is the gate's 403 rather than a guest's meeting with the firewall.
+            $client->loginUser(new User('ada@example.com'));
 
             $root = $this->createLiveComponent($manager, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->render()->crawler()->filter(Selectors::relationManager($manager));
             $props = $this->liveProps($root);
@@ -273,6 +291,150 @@ describe("its access check before a live request's onUpdated hooks", function ()
         'denied' => [true, 403, false],
         'allowed' => [false, 200, true],
     ]);
+});
+
+describe('its gate on its related records and its owner', function (): void {
+    beforeEach(function (): void {
+        $this->editor = new User('ada', ['ROLE_EDITOR']);
+
+        $this->logbook = new Logbook('Ship', owner: 'ada');
+        $this->atlas = new Atlas('World', owner: 'ada');
+        $this->dossier = new Dossier('Draft', owner: 'ada');
+        $this->margin = new Folio('Margin', owner: 'ada');
+        $this->margin->logbook = $this->logbook;
+        $this->seed($this->logbook, $this->atlas, $this->dossier, $this->margin);
+
+        // One client per user, so a user's later requests reboot the kernel and a fixture service read after one is that request's.
+        $this->clients = [];
+        $this->signedIn = function (User $user): KernelBrowser {
+            $key = $user->getUserIdentifier() . ' ' . implode(' ', $user->getRoles());
+
+            if (! isset($this->clients[$key])) {
+                $this->clients[$key] = $this::getContainer()->get('test.client');
+                $this->clients[$key]->loginUser($user);
+            }
+
+            return $this->clients[$key];
+        };
+        $this->manager = fn(string $uri, string $manager, User $user): Crawler => $this->visit("/manager-desk/{$uri}", client: ($this->signedIn)($user))->filter(Selectors::relationManager($manager));
+        $this->replay = function (Crawler $root, User $user, array $updated = [], ?array $props = null): int {
+            $client = ($this->signedIn)($user);
+            $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $props ?? $this->liveProps($root), 'updated' => $updated], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $this->handTo = function (Dossier $dossier, string $owner): void {
+            $this->entityManager()->find(Dossier::class, $dossier->id)->owner = $owner;
+            $this->entityManager()->flush();
+        };
+    });
+
+    it("hides and refuses a manager without the related class's viewAny", function (string $manager, string $key): void {
+        $clerk = new User('ada');
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation={$key}", $manager, $this->editor);
+
+        expect($root)->toHaveCount(1)
+            ->and(($this->manager)("logbooks/{$this->logbook->id}/edit?relation={$key}", $manager, $clerk))->toHaveCount(0)
+            ->and(($this->replay)($root, $this->editor))->toBe(200)
+            ->and(($this->replay)($root, $clerk))->toBe(403);
+    })->with([
+        'on the related class' => [FoliosRelationManager::class, 'folios'],
+        'through its related resource' => [ForwardedFoliosRelationManager::class, 'forwarded'],
+    ]);
+
+    it('shows a manager that skips authorization to a user the voters refuse its related class', function (): void {
+        $clerk = new User('ada');
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=unguarded", UnguardedFoliosRelationManager::class, $clerk);
+
+        expect($root)->toContainElement(TablesSelectors::row((string) $this->margin->id), 'Margin')
+            ->and(($this->replay)($root, $clerk))->toBe(200);
+    });
+
+    it("refuses a manager's live request once its user lost update on the owner", function (): void {
+        $auditor = new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']);
+        $root = ($this->manager)("dossiers/{$this->dossier->id}/edit", FoliosRelationManager::class, $auditor);
+
+        $allowed = ($this->replay)($root, $auditor, ['note' => 'Filed']);
+        $allowedHooks = $this::getContainer()->get(HookLog::class)->hooks;
+
+        ($this->handTo)($this->dossier, 'bob');
+        $refused = ($this->replay)($root, $auditor, ['note' => 'Filed']);
+
+        expect($allowed)->toBe(200)
+            ->and($allowedHooks)->toContain('updatedNote')
+            ->and($refused)->toBe(403)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->not->toContain('updatedNote');
+    });
+
+    it("refuses a manager whose owner's resource refuses viewAny", function (): void {
+        $root = ($this->manager)("dossiers/{$this->dossier->id}/edit?relation=unguarded", UnguardedFoliosRelationManager::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']));
+
+        expect(($this->replay)($root, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(200)
+            ->and(($this->replay)($root, new User('ada', ['ROLE_AUDITOR'])))->toBe(403);
+    });
+
+    it("refuses a manager to a non-owner of an owner whose voter denies one rung of the ladder and abstains on the other", function (string $uri, string $owner): void {
+        $root = ($this->manager)(sprintf($uri, $this->{$owner}->id), FoliosRelationManager::class, $this->editor);
+
+        expect(($this->replay)($root, $this->editor))->toBe(200)
+            ->and(($this->replay)($root, new User('bob', ['ROLE_EDITOR'])))->toBe(403);
+    })->with([
+        'a voter answering update alone' => ['logbooks/%d/edit', 'logbook'],
+        'a voter answering view alone' => ['atlases/%d/edit', 'atlas'],
+    ]);
+
+    it('refuses a manager under a nested owner whose ancestor fails the ladder', function (): void {
+        $pantry = new Larder('Pantry');
+        $pantry->addBin($bin = new LarderBin('B1'));
+        $bin->addNote($note = new LarderBinNote('Use first'));
+        $this->seed($pantry);
+
+        $root = ($this->manager)("larders/{$pantry->id}/bins/B1/edit", BinNotesRelationManager::class, $this->editor);
+        $allowed = ($this->replay)($root, $this->editor);
+
+        $this->entityManager()->find(Larder::class, $pantry->id)->name = SealableLarderResource::SEALED;
+        $this->entityManager()->flush();
+
+        expect($root)->toContainElement(TablesSelectors::row((string) $note->id), 'Use first')
+            ->and($allowed)->toBe(200)
+            ->and(($this->replay)($root, $this->editor))->toBe(403);
+    });
+
+    it('refuses a snapshot that lacks the parent chain', function (): void {
+        $auditor = new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']);
+        $props = $this->liveProps($root = ($this->manager)("dossiers/{$this->dossier->id}/edit", FoliosRelationManager::class, $auditor));
+        unset($props['parentRecords'], $props['@checksum']);
+        // UX's checksum, as a snapshot signed before the manager carried the chain holds it.
+        $props['@checksum'] = base64_encode(hash_hmac('sha256', FoliosRelationManager::getComponentName() . "\0props\0" . json_encode($props, JSON_THROW_ON_ERROR), (string) $this::getContainer()->getParameter('kernel.secret'), true));
+
+        $allowed = ($this->replay)($root, $auditor, props: $props);
+        ($this->handTo)($this->dossier, 'bob');
+
+        expect($allowed)->toBe(200)
+            ->and(($this->replay)($root, $auditor, props: $props))->toBe(403);
+    });
+
+    it("maps the manager's prebuilt actions to their abilities", function (): void {
+        $page = $this->visit("/manager-desk/logbooks/{$this->logbook->id}/edit?relation=guarded", client: ($this->signedIn)($this->editor));
+        $manager = $page->filter(Selectors::relationManager(GuardedFoliosRelationManager::class));
+
+        // The answers below are pure, asked of the mounted manager with the editor signed in where it runs.
+        $signIn = fn() => $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->editor, 'main', $this->editor->getRoles()));
+        $signIn();
+        $host = $this->createLiveComponent(GuardedFoliosRelationManager::class, ['ownerRecord' => (string) $this->logbook->id, 'pageClass' => EditLogbook::class, 'panelId' => 'manager-desk'])->actingAs($this->editor)->component();
+        $signIn();
+        $table = $host->getTable();
+
+        expect($manager)->toContainElement(TablesSelectors::row((string) $this->margin->id), 'Margin')
+            ->and($manager->filter(TablesSelectors::row((string) $this->margin->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' button'))->toHaveCount(0)
+            ->and($manager->filter(TablesSelectors::RECORD_CHECKBOX))->toHaveCount(0)
+            ->and($manager)->toContainButtons(TablesSelectors::HEADER_ACTIONS . ' button', ['New folio'])
+            ->and($host->getDefaultActionAuthorizationResponse(DeleteAction::make()->table($table)->record($this->reload($this->margin)))?->isGranted)->toBeFalse()
+            ->and($host->getDefaultActionAuthorizationResponse(CreateAction::make())?->isGranted)->toBeTrue()
+            ->and($host->getDefaultActionAuthorizationResponse($host->getAction('discard')))->toBeNull()
+            ->and($host->getDefaultActionIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make()->table($table)))->toBeInstanceOf(Closure::class)
+            ->and($host->getDefaultActionIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make()))->toBeNull();
+    });
 });
 
 it('lists the related records of an owner another manager maps', function (): void {

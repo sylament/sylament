@@ -41,10 +41,10 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | `mount()` — `loadDefaultActiveTab()` | `mount()` | done | — | [diverges](#the-default-active-tab-loads-at-post-mount-and-the-manager-keeps-no-mount-of-its-own) |
 | [`getTableUrlMapping()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) and `seedTablePageFromLiveUrl()` — the page in the URL | `use WithPagination` in [`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), bound by [`HandlesPagination::queryStringHandlesPagination()`](../../../vendor/livewire/livewire/src/Features/SupportPagination/HandlesPagination.php) | done | — | [semantics](#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) |
 | [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
-| [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | in progress | — | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) · [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
-| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | authorization | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
-| [`CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../packages/panels/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | [`Concerns/CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | done | — | [semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook) |
-| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | blocked | authorization | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
+| [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | done | — | [semantics](#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association) · [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
+| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | `ViewRecord` | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
+| [`CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../packages/panels/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | [`Concerns/CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | done | — | [semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook) · [diverges](#the-access-check-also-asks-what-the-owner-page-asks-of-its-record) · [diverges](#a-clients-write-to-a-managers-own-prop-reaches-its-hydrate-callback-before-the-access-check) · [semantics](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason) |
+| [`getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [diverges](#the-default-action-hooks-answer-for-the-tables-actions-and-a-create-action-alone) · [diverges](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) |
 | `content()` — the manager's own tabs + `EmbeddedTable` | `content()` | blocked | `EmbeddedTable` | [diverges](#the-manager-renders-a-template-not-a-content-schema) |
 | The table's render-hook positions (`RESOURCE_RELATION_MANAGER_BEFORE`, `_AFTER`) | the `RenderHook` pair in `content()` | done | — | [semantics](#the-manager-renders-filaments-positions-around-its-table-with-its-scopes) |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php), through `HasRenderHookScopes` | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [custom-pages.md](custom-pages.md#a-page-scopes-its-render-hooks-to-its-class) |
@@ -65,12 +65,10 @@ A manager is never routed to: the page that owns the record embeds it through sc
 
 ### A manager answers 403 while canViewForRecord() is false, and the hook answers true until authorization lands
 
-A manager answers 403 on its mount and on every live request while its own `canViewForRecord()` is false ([semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), so a signed snapshot stops working the moment the hook says false.
-The hook's default stays `true` until authorization lands, and nothing else in the authorization surface is ported; Filament's `skipAuthorization()`, related-resource and `viewAny` policy arms are what is missing.
-Stated plainly: **a registered relation manager whose hook is left at its default is a POST-reachable live component that mutates another record's associations, gated by nothing.**
-That is the same exposure the resource pages carry, doubled: a manager reaches records the page itself never names.
-`getDefaultActionAuthorizationResponse()` and its resolver park with the rest, and so does `isReadOnly()` (and the `canReorder()` arm that consults it): it exists in Filament to make managers read-only on view pages, which is a panel-level authorization default, not a separate feature.
-A visible manager's snapshot replayed from another client meets the `access_control` rules on its owner page's path, where the manager posts ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), and past them only this hook.
+What stays open is `isReadOnly()` and the arm of `canReorder()` that consults it, which wait on `ViewRecord`.
+Filament's `isReadOnly()` answers true for a manager on a page extending `ViewRecord` while the panel's `readOnlyRelationManagersOnResourceViewPagesByDefault()` holds, its default, and the manager's default action hook then denies every write action and `canReorder()` refuses reordering.
+The port has neither `ViewRecord` nor that panel setting, so a manager is writable on every owner page, to whoever its voters allow ([diverges](#the-default-action-hooks-answer-for-the-tables-actions-and-a-create-action-alone)), a custom record page registered under `view` included.
+`canReorder()` is the relationship table's own, which asks `reorder` ([semantics](interacts-with-relationship-table.md#the-reorder-gate-joins-the-condition-the-table-already-holds)); the manager overrides it only once `isReadOnly()` lands.
 
 ### Lazy-loaded tab badges are not ported yet
 
@@ -82,7 +80,7 @@ The badge statics run on every live request of the owning page until the opt-in 
 
 ### The access hook runs at post-mount and post-hydrate, above every other hook
 
-`bootCanAuthorizeAccess()` throws `AccessDeniedHttpException` when `canViewForRecord()` answers false for the manager's owner and page.
+`bootCanAuthorizeAccess()` resolves the owner, so an owner it cannot find is a 404 before any gate is asked, then asks `canViewForRecord()` for that owner and the manager's page and then what the owner page asks of its record ([diverges](#the-access-check-also-asks-what-the-owner-page-asks-of-its-record)), and throws the firewall's denial at the first that refuses ([semantics](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason)): a signed-in user meets 403, a guest the firewall's entry point.
 Filament runs its check before `mount()` and `hydrate()`, and so before every updated hook.
 A mount hydrates nothing, so there the check runs from `#[PostMount]` at priority 100, which UX runs before every hook a manager composes, the highest being `HasTabs::loadDefaultActiveTab()` at 30.
 A live request runs it while the props hydrate, because UX runs every `onUpdated` hook inside `LiveComponentHydrator::hydrate()` once the last prop has hydrated and before any `#[PostHydrate]`: tables' `updatedTableRecordsPerPage()`, which writes the page size to the session, `updatedTableSearch()` and `updatedTableFilters()`, which run the developer's `table()`, `HasTabs::updatedActiveTab()`, and any hook the application adds.
@@ -91,10 +89,16 @@ None of them can be relied on to come last, because UX hydrates props in reflect
 Each callback sets its prop before reporting it, because UX assigns a prop only once its callback returns, and `hydratePanelId()` reports only after the panel is restored and booted, so the owner resolves inside the manager's own panel.
 UX calls each callback for `null` too, after its checksum check, which covers every prop the server sent, so a request cannot drop one of the four to skip the check; marking one updated fails with a `HydrationException`, a 400, since none is writable.
 `#[PostHydrate]` at priority 100 stays for a hydration that reported fewer than four, as a subclass redeclaring one of the props without its `hydrateWith:` would; Filament's `$hasAuthorizedAccess`, set once the check passes, turns that run and any later one into a no-op, so a request runs the check once.
-`AccessDeniedHttpException` is an `HttpExceptionInterface`, so a mount inside a page render answers 403 as well, through the page controller's unwrap ([routing.md](routing.md)).
+The denial is an `AccessDeniedHttpException`, an `HttpExceptionInterface`, so a mount inside a page render answers the same way, through the page controller's unwrap ([routing.md](routing.md)).
 A request resolves the owner once through `getOwnerRecord()`, which the table reads anyway.
+A prop the application declares on its own manager hydrates before the four, since reflection lists it first ([diverges](#a-clients-write-to-a-managers-own-prop-reaches-its-hydrate-callback-before-the-access-check)).
 
-Residual: a prop the application declares on its own manager hydrates before the four, since reflection lists it first, so its `hydrateWith:` callback, a setter the property accessor writes it through and a Doctrine lookup of an entity-typed prop run on a denied manager's client data before the check, where Livewire applies a client's updates only after Filament's check; its `onUpdated` hook runs after the check.
+### `canViewForRecord()` asks Filament's three arms, reading the related class off the owner's association
+
+`canViewForRecord($ownerRecord, $pageClass)` answers true under the manager's `skipAuthorization()`, else its related resource's `canAccess()`, `viewAny` on that resource's record class under the resource's own switches, else `viewAny` on the class the owner's association holds, under the manager's own `checkPolicyExistence()` and its panel's `strictAuthorization()`, as Filament's three arms do.
+The class is read off the owner's Doctrine mapping (`AssociationReader::describeRelationship()`), where Filament reads it off the relation's query: the tabs and a relation group ask an unmounted manager, which can build no table to read a record class from, so the hook never builds one, and an association that is no to-many collection throws the reader's `LogicException`, as the table would.
+The question reaches the voters through the relationship table's own entry for an unmounted host ([semantics](interacts-with-relationship-table.md#the-tables-own-questions-reach-the-checker-through-its-own-setter)).
+None of the three asks about the owner record, as in Filament; the manager's check asks about it after the hook ([diverges](#the-access-check-also-asks-what-the-owner-page-asks-of-its-record)).
 
 ### The title fallback humanizes the relationship name without pluralizing it
 
@@ -138,6 +142,34 @@ The manager's partial renders `panels::resource.relation-manager.before` and `.a
 The manager is its own live component, so the positions render on the record page and again on each of the manager's own live re-renders, with the panel its `panelId` prop restores.
 
 ## Divergences
+
+### The access check also asks what the owner page asks of its record
+
+Filament's check asks `canViewForRecord()` alone, which never looks at the owner record, so a user who may list comments reaches the comments manager of any post whose snapshot they hold.
+Here, once the hook passes, the check asks what the owner page asks of the record it shows, on the mount and on every live request, each answer from the voters of that request:
+- the owner page's own gate, `canAccess(['record' => $owner])` on an unmounted instance from `PageResolver` ([diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators)), so an edit page that asks `update` refuses the manager of a user who lost it;
+- the owner page's resource's `canAccess()`;
+- the record ladder on the owner, whatever the owner page is, since a custom record page's own gate may answer true ([diverges](resource.md#the-record-ladder-asks-view-and-update-on-the-record-others-hang-under));
+- on a nested owner page, `authorizeRecordChain()` over the ancestors the manager carries ([diverges](nested-resources.md#a-relation-manager-on-a-nested-page-carries-the-pages-parent-chain-and-resolves-its-owner-within-it)), each ancestor's resource's `canAccess()` and then its ladder, nearest first.
+
+None of it sits in `canViewForRecord()`, so an application that overrides the hook to widen or narrow who sees a manager keeps every one of these.
+The page's tabs filter on the hook alone, as Filament's do, so a tab under an owner that fails one of these answers the firewall's denial from inside the page's render, where the owner page's own check has not refused first.
+
+### A client's write to a manager's own prop reaches its hydrate callback before the access check
+
+UX hydrates a class's own props before its parent's, so a prop an application declares on its manager hydrates before the four the check reads: its `hydrateWith:` callback, a setter the property accessor writes it through, and a Doctrine lookup of an entity-typed prop run on a refused user's snapshot before the check refuses it.
+That much is Livewire's order too, which hydrates every property of a snapshot before Filament's `hydrate` check.
+What differs is a client's update: Livewire applies it after the check, while UX writes an update to a writable prop in the loop that hydrates it, so a refused user's new value reaches that prop's `hydrateWith:` callback or setter before the check runs.
+Such a callback or setter therefore stores the value and acts on nothing: it writes no record, sends nothing and reads nothing the snapshot did not already hold.
+The check still runs before every `onUpdated` hook, every action and every render, so an `onUpdated` hook may act.
+
+### The default action hooks answer for the table's actions and a create action alone
+
+Filament's manager passes every action it holds through its relation map ([diverges](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class)), and its actions are its table's, since its content is the table.
+A manager here may also offer an action outside its table, through an action method it declares (`sowAction()`), which holds no record, so the map would judge an edit, view or delete there on the table's record class under the manager's switches, for an action the table never offered.
+So `getDefaultActionAuthorizationResponse()` maps an action whose `getTable()` is a table, and a `CreateAction` wherever it sits, which the map judges on the action's own record class, as `ManageRelatedRecords` maps them, and answers `null` for any other action, which then asks nothing unless the developer authorizes it on the action itself.
+`getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers for a table's bulk delete alone.
+The read-only arm that denies every write on a view page waits with [`isReadOnly()`](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands).
 
 ### A title, a badge and a badge tooltip are static getters that may return messages
 

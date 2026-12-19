@@ -54,9 +54,8 @@ The one thing the narrow shape fixes in place is placement: the managers render 
 `getAllRelationManagers()` reads the resource's `getRelations()`; `getRelationManagers()` filters it, asking an unmounted instance of each manager class `canViewForRecord($record, static::class)` ([diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators)) and each `RelationGroup` whether it still names any manager once the owner and the page are set on it; `getCachedRelationManagers()` memoizes the filtered list for the request and answers `[]` outright while the page holds no record.
 That is Filament's shape unchanged — including the `array_filter()` that **preserves keys**, which the builder below depends on.
 
-The `canViewForRecord()` answer is `true` for every manager until authorization lands ([relation-manager.md](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands)), so the only registration a *shipped* manager ever loses to the filter is an empty group.
-A manager re-checks the hook itself on its mount and on every live request ([semantics](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)).
-The other branch is real all the same: a consumer overriding the hook gets it.
+`canViewForRecord()` answers Filament's arms ([semantics](relation-manager.md#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association)), so a manager whose related records the user may not list leaves the tabs, and a group naming only such managers leaves with them.
+The filter asks nothing about the owner record, as Filament's does not: a manager re-asks the hook, and then what the owner page asks of its record, on its mount and on every live request ([semantics](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), so a tab the filter keeps under an owner the user may not open answers the firewall's denial ([diverges](relation-manager.md#the-access-check-also-asks-what-the-owner-page-asks-of-its-record)).
 
 ### Four arms, one component, and the registration keys are the identities
 
@@ -90,7 +89,7 @@ The tab's own id (`content.relationManagerTabs.<key>-tab`) and the manager's liv
 
 ### The content schema is built on every live request
 
-Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
+Every page's hydrated names include `content` ([why](custom-pages.md#content-is-always-hydrated-though-schemas-does-not-list-it)), so `getCachedSchemas()` holds it, and `HasSchemas`' `#[PreDehydrate]` old-state pass walks it on **every** live request of the edit page — so the whole builder runs each time: the resource's `getRelations()`, each manager's `canViewForRecord()`, which asks its voters on each of those requests as Filament's does, and every tab's `getTitle()` / `getIcon()` / `getBadge()` / `getBadgeColor()` / `getBadgeTooltip()`.
 
 Those statics must therefore stay O(1).
 A counting badge is one query per live request of the page, the accepted ceiling: lazy-loaded badges, Filament's answer for anything heavier, [are a recorded gap](relation-manager.md#lazy-loaded-tab-badges-are-not-ported-yet), and nothing here memoizes a badge in a static.

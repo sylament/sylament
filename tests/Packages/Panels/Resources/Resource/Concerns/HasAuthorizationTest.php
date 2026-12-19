@@ -163,6 +163,26 @@ it('allows everything under skipAuthorization()', function (): void {
         ->and($dossiers->canEdit(new Dossier('Draft', owner: 'ada')))->toBeTrue();
 });
 
+it('refuses a switch its resource does not declare, writing nothing', function (): void {
+    ($this->signIn)($this->stranger);
+
+    expect(fn() => ListedDossierResource::skipAuthorization())
+        ->toThrow(LogicException::class, ListedDossierResource::class . '::skipAuthorization() would write ' . Resource::class . '::$shouldSkipAuthorization')
+        ->and(fn() => ListedDossierResource::checkPolicyExistence(false))
+        ->toThrow(LogicException::class, ListedDossierResource::class . '::checkPolicyExistence() would write ' . Resource::class . '::$shouldCheckPolicyExistence')
+        ->and(Resource::shouldSkipAuthorization())->toBeFalse()
+        ->and(Resource::shouldCheckPolicyExistence())->toBeTrue();
+
+    try {
+        UnguardedDossierResource::skipAuthorization(false);
+        $askedOnceDeclared = ($this->resource)(UnguardedDossierResource::class)->canViewAny();
+    } finally {
+        UnguardedDossierResource::skipAuthorization();
+    }
+
+    expect($askedOnceDeclared)->toBeFalse();
+});
+
 it("takes Symfony's answer when a decorated checker ignores the decision", function (): void {
     ($this->signIn)($this->stranger);
 

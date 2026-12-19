@@ -185,7 +185,7 @@ The template, `templates/sylament/pages/post-list.html.twig`, prints the table.
 A user it refuses meets a 403 on the page and on every request of its Live Component.
 The user finds no sidebar entry for it either, as [Navigation](navigation.md#hiding-an-entry) explains.
 A guest meets the firewall's entry point instead, which [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
-The page's own `mount()` runs before `canAccess()` is asked, so it does no work that a refused user must not reach.
+The page's own `mount()` runs before `canAccess()` is asked, so it must do no work that a refused user must not reach.
 The sidebar and the sub-navigation ask `canAccess()` on an instance the container builds and never mounts.
 The method therefore reads the services the constructor took, and never a property that `mount()` fills.
 The page's constructor takes the service the answer needs, such as `AuthorizationCheckerInterface` to ask the voters or a service of your own.

@@ -301,8 +301,10 @@ abstract class Page extends BasePage
     }
 
     /**
-     * Whether the signed-in user may open this page with these parameters, `record` holding the record object. The band
-     * asks an unmounted instance, so an override reads its record from the parameters, never `getRecord()`.
+     * Whether the signed-in user may open this page with these parameters. `record` holds the record object where the
+     * band links the mounted page's own record, and otherwise what `getSubNavigationParameters()` answers, which may be a
+     * route key. The band asks an unmounted instance, so an override reads its record from the parameters, never
+     * `getRecord()`.
      *
      * @param array<string, mixed> $parameters
      */

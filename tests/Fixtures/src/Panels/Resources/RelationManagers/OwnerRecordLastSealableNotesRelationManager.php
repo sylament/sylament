@@ -10,7 +10,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
  * {@see SealableNotesRelationManager} with the panel and page-class props redeclared, which
- * reflection lists first, so the owner record hydrates last of the three props the access check reads.
+ * reflection lists first, so the owner record hydrates last of the props the access check reads.
  */
 #[AsLiveComponent]
 final class OwnerRecordLastSealableNotesRelationManager extends SealableNotesRelationManager

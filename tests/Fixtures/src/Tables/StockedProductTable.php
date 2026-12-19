@@ -19,10 +19,9 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * A product table that registers a `resolveRecordUsing()` callback the table branch never
- * needs, each call recorded in the request's {@see HookLog}: its `restock` header action
- * reads the rows, writes a "Restocked" product and then ends as its `outcome` argument says,
- * and its grouped `rename` row action records the record it runs on.
+ * A product table whose `restock` header action reads the rows, writes a "Restocked" product
+ * and then ends as its `outcome` argument says, and whose grouped `rename` row action records
+ * the record it runs on in the request's {@see HookLog}.
  */
 #[AsLiveComponent(name: 'Tables:StockedProductTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class StockedProductTable implements InteractsWithActions, InteractsWithTable
@@ -34,13 +33,7 @@ class StockedProductTable implements InteractsWithActions, InteractsWithTable
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-        $this->resolveRecordUsing(function (mixed $key): null {
-            $this->hookLog->record('resolveRecordUsing: ' . get_debug_type($key));
-
-            return null;
-        });
-    }
+    ) {}
 
     public function table(Table $table): Table
     {

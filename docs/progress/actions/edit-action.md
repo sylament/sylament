@@ -40,9 +40,9 @@ The fill and the write are a pair:
 - `fillForm(static fn (EditAction $action, Schema $schema): array => $action->getRecordDataForFill($schema, $action->getRecordForFill()))` runs at mount, and the `Schema` argument arrives because [`CanBeMounted::fillForm()`](../../../packages/actions/src/Concerns/CanBeMounted.php) forwards the mounted schema into the closure it wraps;
 - the `action()` body re-points that same container at the record and calls [`Schema::getData()`](../schemas/belongs-to-record.md) with the validated (and, where `mutateDataUsing()` asked, mutated) array, then persists and flushes through [`getEntityManagerForRecord()`](can-use-database-transactions.md#the-record-manager-resolver-has-no-filament-counterpart-and-the-table-wins).
 
-**The record is bound before the fill runs, and by the host.**
-`fillForm()` fires inside `mountAction()`, so the record has to be on the action by then, which is why a root frame's `recordKey` is resolved at **resolve** time rather than at call time ([`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation)).
-Mounting `edit` with `['recordKey' => '7']` on a host that registered a `resolveRecordUsing()` callback is the whole of what an edit modal needs; a table row and a record page bind it their own ways.
+**The record is on the action before the fill runs.**
+`fillForm()` fires inside `mountAction()`, so the record has to be on the action by then ([`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation)).
+A table row binds it as its frame resolves, a record page answers its own through `getDefaultActionRecord()`, and an edit outside both takes `record(fn (array $arguments) => …)`, which resolves the record its arguments name while the mount resolves the frame ([why no client key binds one](has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
 
 **The two record guards are deliberately different widths.**
 `getRecordForFill()` accepts an object **or an array** record, because filling a form from a `records()`-lane row is ordinary, while `getRecordOrFail()` accepts an object only, because the default persistence body needs an entity.

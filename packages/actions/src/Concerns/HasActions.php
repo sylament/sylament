@@ -83,8 +83,6 @@ trait HasActions
      */
     protected array $cachedMountedActionHasSchema = [];
 
-    protected ?Closure $resolveRecordUsing = null;
-
     /**
      * @internal the service `setActionRateLimiter()` injects
      */
@@ -97,58 +95,6 @@ trait HasActions
     public function setActionRateLimiter(ActionRateLimiter $actionRateLimiter): void
     {
         $this->actionRateLimiter = $actionRateLimiter;
-    }
-
-    public function resolveRecordUsing(?Closure $callback): static
-    {
-        $this->resolveRecordUsing = $callback;
-
-        return $this;
-    }
-
-    /**
-     * The last frame's record, resolved from its key — only for a stack of one:
-     * a nested frame inherits its parent's record through prepareModalAction().
-     *
-     * @internal
-     */
-    protected function getMountedActionRecord(): mixed
-    {
-        if (count($this->mountedActions) !== 1) {
-            return null;
-        }
-
-        return $this->resolveMountedActionRecord(array_last($this->mountedActions));
-    }
-
-    /**
-     * A frame's record from its context key. A component-owned frame answers
-     * null — its record comes off the component chain — and so does a row frame
-     * on a table host, whose binding happened in resolveTableAction().
-     *
-     * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
-     */
-    protected function resolveMountedActionRecord(array $descriptor): mixed
-    {
-        $recordKey = $descriptor['context']['recordKey'] ?? null;
-
-        if ($recordKey === null || filled($descriptor['context']['schemaComponent'] ?? null)) {
-            return null;
-        }
-
-        if ($this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null)) {
-            return null;
-        }
-
-        if ($this->resolveRecordUsing === null) {
-            return null;
-        }
-
-        if (! is_string($recordKey) && ! is_int($recordKey)) {
-            throw new ActionNotResolvableException('The record key must be a string or an integer.');
-        }
-
-        return ($this->resolveRecordUsing)((string) $recordKey);
     }
 
     /**
@@ -269,11 +215,18 @@ trait HasActions
         $originalArguments = $action->getArguments();
         $action->mergeArguments($arguments);
 
-        if (is_object($record = $this->getMountedActionRecord()) || filled($record)) {
-            $action->record($record);
+        try {
+            if ($action->getNestingIndex() === 0) {
+                $this->refuseForeignRecordKey($this->mountedActions[0], $action);
+            }
+        } catch (ActionNotResolvableException) {
+            $action->arguments($originalArguments);
+            $this->forgetMountedActions();
+
+            return null;
         }
 
-        // Security: availability is judged after the merge and the bind, on the arguments and the record the body would run on.
+        // Security: availability is judged after the merge, on the arguments and the record the body would run on.
         foreach ($mountedActions as $mountedAction) {
             if (! $this->isMountedActionAvailable($mountedAction)) {
                 $action->arguments($originalArguments);
@@ -446,12 +399,21 @@ trait HasActions
 
         // Security: every mounted action, even one that would only send an authorization notification, is asked again on every live request, so a stack its user may no longer use leaves nothing of itself live.
         if (($actions === []) || ! array_all($actions, $this->isMountedActionAvailable(...))) {
-            $this->forgetCachedMountedActionSchemas();
-
-            $this->mountedActions = [];
-            $this->cachedMountedActions = [];
-            $this->mountedActionsData = [];
+            $this->forgetMountedActions();
         }
+    }
+
+    /**
+     * Drops the whole stack, its resolved cache, its data and every frame's schema, so a refused stack leaves nothing of
+     * itself live.
+     */
+    private function forgetMountedActions(): void
+    {
+        $this->forgetCachedMountedActionSchemas();
+
+        $this->mountedActions = [];
+        $this->cachedMountedActions = [];
+        $this->mountedActionsData = [];
     }
 
     #[LiveAction]
@@ -611,8 +573,9 @@ trait HasActions
      * Filament's model chain: the action's record, then its class — the host
      * default reached only when the action is not owned by a schema component —
      * then the owning component's record or class, then the host's own answer.
-     * A record that is neither an object nor an array record is the bare key a
-     * host resolver answered, and binds nothing — a string here means a class.
+     * A record that is neither an object nor an array record is a bare key the
+     * action holds, which nothing resolves, and binds nothing — a string here
+     * means a class.
      *
      * @internal
      *
@@ -764,7 +727,7 @@ trait HasActions
 
             if (filled($descriptor['context']['schemaComponent'] ?? null)) {
                 $resolvedAction = $this->resolveSchemaComponentAction($descriptor, $resolvedActions);
-            } elseif ($this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null)) {
+            } elseif ($this->isTableActionDescriptor($descriptor)) {
                 $resolvedAction = $this->resolveTableAction($descriptor, $resolvedActions);
             } else {
                 $resolvedAction = $this->resolveAction($descriptor, $resolvedActions);
@@ -776,6 +739,10 @@ trait HasActions
 
             if ($descriptor['arguments'] !== []) {
                 $resolvedAction->mergeArguments($descriptor['arguments']);
+            }
+
+            if ($actionNestingIndex === 0) {
+                $this->refuseForeignRecordKey($descriptor, $resolvedAction);
             }
 
             $resolvedAction->nestingIndex($actionNestingIndex);
@@ -1013,11 +980,44 @@ trait HasActions
             return null;
         }
 
-        if (is_object($record = $this->resolveMountedActionRecord($descriptor)) || filled($record)) {
-            $resolvedAction->record($record);
+        return $resolvedAction;
+    }
+
+    /**
+     * Refuses the record key a client sent for the stack's root frame when `resolveAction()` resolves it: a key that is
+     * no string or int, or that differs from the key the action mints, a key sent where it mints none included. A frame
+     * that sends no key passes, and a table's or a schema component's frame is its own resolver's.
+     *
+     * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
+     *
+     * @throws ActionNotResolvableException
+     */
+    private function refuseForeignRecordKey(array $descriptor, Action $action): void
+    {
+        $recordKey = $descriptor['context']['recordKey'] ?? null;
+
+        if ($recordKey === null || filled($descriptor['context']['schemaComponent'] ?? null) || $this->isTableActionDescriptor($descriptor)) {
+            return;
         }
 
-        return $resolvedAction;
+        // Security: an action outside a table or a schema takes no record from the client, whose key carries no checksum, so the key is only compared with the one the action mints from the record its host or its arguments gave it.
+        if (! is_string($recordKey) && ! is_int($recordKey)) {
+            throw new ActionNotResolvableException('The record key must be a string or an integer.');
+        }
+
+        $mintedRecordKey = $action->getContext()['recordKey'] ?? '';
+
+        if (! is_string($mintedRecordKey) || ((string) $recordKey !== $mintedRecordKey)) {
+            throw new ActionNotResolvableException(sprintf('Action [%s] does not belong to the record its key names.', $descriptor['name']));
+        }
+    }
+
+    /**
+     * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
+     */
+    private function isTableActionDescriptor(array $descriptor): bool
+    {
+        return $this->getActionsTableHostOrNull() !== null && filled($descriptor['context']['table'] ?? null);
     }
 
     /**

@@ -81,11 +81,11 @@ describe('the modal', function (): void {
         expect($tester->refresh()->render()->crawler())->toContainElement(TablesSelectors::TEXT_COLUMN, 'Sun');
     });
 
-    it('fills from and saves a record bound by its key, handing the record to using()', function (): void {
+    it('fills from and saves the record its arguments name, handing the record to using()', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
         $this->createLiveComponent(RecordActionsHost::class)
-            ->call('mountAction', ['name' => 'editProduct', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->call('mountAction', ['name' => 'editProduct', 'arguments' => ['product' => $lamp->id]])
             ->assertSchemaStateSet(['name' => 'Lamp'])
             ->fillForm(['name' => 'Vase'])
             ->callMountedAction()
@@ -94,7 +94,7 @@ describe('the modal', function (): void {
         expect($this->reload($lamp))->toBeRecord(name: 'Vase');
 
         $this->createLiveComponent(RecordActionsHost::class)
-            ->call('mountAction', ['name' => 'editUsing', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->call('mountAction', ['name' => 'editUsing', 'arguments' => ['product' => $lamp->id]])
             ->fillForm(['name' => 'Bowl'])
             ->callMountedAction();
 
@@ -106,7 +106,7 @@ describe('the modal', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
         $this->createLiveComponent(RecordActionsHost::class)
-            ->call('mountAction', ['name' => 'editLocked', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->call('mountAction', ['name' => 'editLocked', 'arguments' => ['product' => $lamp->id]])
             ->assertSchemaStateSet(['name' => 'Lamp'])
             ->fillForm(['name' => 'Vase'])
             ->callMountedAction()
@@ -115,11 +115,11 @@ describe('the modal', function (): void {
         expect($this->reload($lamp))->toBeRecord(name: 'Lamp');
     });
 
-    it('fills from and saves a record bound by its key through a clone of the action', function (): void {
+    it('fills from and saves the record its arguments name through a clone of the action', function (): void {
         $this->seed($lamp = new Product('Lamp'));
 
         $this->createLiveComponent(RecordActionsHost::class)
-            ->call('mountAction', ['name' => 'editProductCloned', 'context' => ['recordKey' => (string) $lamp->id]])
+            ->call('mountAction', ['name' => 'editProductCloned', 'arguments' => ['product' => $lamp->id]])
             ->assertSchemaStateSet(['name' => 'Lamp'])
             ->fillForm(['name' => 'Vase'])
             ->callMountedAction();

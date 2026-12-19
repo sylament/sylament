@@ -23,7 +23,7 @@ owns:
 | [`resolveRecordKey()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | done | — | [diverges](#resolverecordkey-reads-id-and-answers-null-for-a-record-with-no-usable-key) |
 | [`translateRecordText()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) (Sylament-only, protected, `@internal`: turns what a record label or title hook answered into the string every reader interpolates) | — | done | — | [semantics](#a-record-label-plural-label-or-title-is-a-string-or-a-message-translated-before-it-is-composed) |
 | [`resolveRecordByType()`](../../../packages/actions/src/Concerns/InteractsWithRecord.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) `resolveDefaultClosureDependencyForEvaluationByType()` (`Model::class` and the record's own class) | done | — | [semantics](#a-parameter-typed-with-the-records-class-receives-the-record) |
-| `resolveRecordUsing()` and the record-key branch of `getRecord()` | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | skipped | — | [diverges](#record-key-resolution-is-hoisted-to-hasactions) |
+| `resolveRecordUsing()` and the record-key branch of `getRecord()` | [`Concerns/InteractsWithRecord.php`](../../../vendor/filament/actions/src/Concerns/InteractsWithRecord.php) | skipped | — | [diverges](#a-bare-record-key-the-action-holds-is-never-resolved) |
 
 ## Semantics
 
@@ -36,7 +36,7 @@ It passes a non-object through (an array record, a bare key), because a class gu
 
 The own-record gate is `is_object($record) || filled($record)`, because Filament's is bare truthiness, which is true for every object.
 A plain `filled()` would count an empty `Countable` or a whitespace-only `Stringable` as blank, so an empty collection bound as a record would fall through to the group instead of stopping.
-A filled scalar stops the walk and is returned as the record, where Filament treats it as a record key to resolve ([below](#record-key-resolution-is-hoisted-to-hasactions)).
+A filled scalar stops the walk and is returned as the record, where Filament treats it as a record key to resolve ([below](#a-bare-record-key-the-action-holds-is-never-resolved)).
 
 ### A parameter typed with the record's class receives the record
 
@@ -76,12 +76,12 @@ The attribute is read through schemas' [`PropertyAccessor::getFromRecord()`](../
 Filament's `getPluralModelLabel()` pluralizes the singular only when `locale_has_pluralization()` is true, and returns the singular otherwise.
 The port's `getPluralRecordLabel()` always pluralizes through [`Sylament\Support\plural()`](../support/helpers.md), whose inflector is English, so a label translated into another language is pluralized as English; the guard is not ported, because a free function reaches no translator ([helpers.md](../support/helpers.md), [i18n.md](../../internals/i18n.md#plural-and-the-other-english-shapes-stay-english)).
 
-### Record-key resolution is hoisted to HasActions
+### A bare record key the action holds is never resolved
 
-Filament's `getRecord()` detects a scalar "record key" (anything that is not a `Model` or an array) and resolves it through a `resolveRecordUsing` closure stored *on the trait itself*, memoizing the resolved record back onto `$this->record`.
-The port drops that branch from `InteractsWithRecord`; a same-named `resolveRecordUsing()` setter and the key resolution live on [`HasActions`](../../../packages/actions/src/Concerns/HasActions.php) (the live-component host trait, Filament's `InteractsWithActions`, per the [Has*/InteractsWith* swap](../renames.md#interface-and-trait-names-are-swapped)), scoped to turning a mounted action's `context.recordKey` into a record before calling `$action->record(...)`.
-The two `resolveRecordUsing` methods share a name but not a mechanism: Filament's is a per-action fallback inside `getRecord()`, and the port's is a per-host callback the live-component runtime uses once, at mount time.
-Reversible if an action needs to accept a bare record key directly rather than through a live-component mount: `InteractsWithRecord::getRecord()` would then need its own key-detection branch.
+Filament's `getRecord()` detects a scalar "record key" (anything that is not a `Model` or an array) and resolves it through a `resolveRecordUsing` closure stored *on the action itself*, memoizing the resolved record back onto `$this->record`.
+The port drops that branch and its setter, so a filled scalar stops the walk and is returned as it is.
+An action outside a table or a schema takes its record from its host's default or from `record(fn (array $arguments) => …)`, which resolves what its arguments name through the host's own scoped query, so a key-to-record hop on the action has no caller, and a client's key reaches none ([has-actions.md](has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
+Reversible if an action needs to accept a bare record key directly: `InteractsWithRecord::getRecord()` would then need its own key-detection branch and Filament's setter.
 
 ### `resolveRecordKey()` reads `id` and answers null for a record with no usable key
 

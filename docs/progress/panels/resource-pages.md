@@ -34,7 +34,6 @@ It composes [`InteractsWithParentRecord`](nested-resources.md), as Filament's do
 | [`getDefaultActionRecordClass()` / `getDefaultActionRecordLabel()`](../../../packages/panels/src/Resources/Pages/Page.php) | `getDefaultActionModel()` / `getDefaultActionModelLabel()` | done | — | [semantics](#the-host-defaults-answer-off-the-resource) · [renames.md](../renames.md#the-model-vocabulary-collapses-onto-record) |
 | [`getDefaultActionUrl()`](../../../packages/panels/src/Resources/Pages/Page.php) | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) | done | — | [semantics](#the-host-defaults-answer-off-the-resource) |
 | [`getDefaultActionRelationship()`](../../../packages/panels/src/Resources/Pages/Page.php) — a modal create under the parent | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) | done | — | [semantics](#the-host-defaults-answer-off-the-resource) |
-| [`resolveMountedActionRecord()`](../../../packages/panels/src/Resources/Pages/Page.php) | — | done | — | [semantics](#a-mounted-frames-record-key-resolves-through-the-resources-own-query) |
 
 ## Details
 
@@ -75,27 +74,6 @@ These hooks sit in the class body rather than in a trait, because [a trait outra
 Filament walks the other way, from the parent record up through each inverse relationship.
 A listing crumb reads [`Resource::getBreadcrumb()`](nested-resources.md) and its URL is that resource's `getIndexUrl()`; a record crumb reads the record title, or the title-case label when the resource names no title attribute, and links to that resource's `view` page, else its `edit` page, else nothing — [Filament's ladder with the authorization arms flattened](interacts-with-record.md#the-crumb-links-through-an-ungated-ladder).
 A record page inserts its own record crumb through [`InteractsWithRecord`](interacts-with-record.md), so a plain resource page trails `Articles → Create`, a titled record page `Articles → Alpha → Edit`, and a nested one the whole chain, `Articles → Genesis → Sections → In the beginning → Edit`.
-
-### A mounted frame's record key resolves through the resource's own query
-
-`HasActions::resolveMountedActionRecord()` turns a mounted frame's `recordKey` context into a record, and the trait ends at a `resolveRecordUsing()` callback the host may register, answering `null` when none was.
-Every resource page overrides it in the class body instead, so no resource page registers that callback.
-
-The override keeps both of the trait's **skip** guards, because they decide which frames the host owns rather than how a key resolves.
-A frame carrying a `schemaComponent` belongs to a component inside a schema, which resolves its own record; a frame carrying a `table` on a host that is an `InteractsWithTable` belongs to the table, whose row already knows its record.
-Both answer `null`, and dropping either would have the page resolve a key that was never addressed to it.
-
-It replaces the third guard, the missing-callback `null`, and the callback itself.
-A key that is neither a string nor an int is a malformed request rather than a missing record, and raises `ActionNotResolvableException`, which `HasActions::cacheMountedActions()` catches into an empty stack, so the modal silently does not open.
-A string or int key goes to `Resource::resolveRecordRouteBinding()` through [the page's parent scope](nested-resources.md#one-scope-serves-the-route-key-and-the-unchecksummed-action-key), because the key is client-supplied and unchecksummed where the route key is not, and a miss is a `NotFoundHttpException` that propagates as a 404; a key malformed for the record class takes the same 404 with no statement run, since the binding decodes before it binds.
-The asymmetry is deliberate: one is a client sending nonsense, the other a record that is really gone.
-Going through the binding rather than `EntityManager::find()` is the point: it is [the resource's scoped query](resource.md#a-record-is-resolved-through-the-resources-own-query), so a row outside the resource's scope 404s instead of being mounted into a modal by primary key, which a row action on a scoped list would otherwise leak silently.
-
-What arrives in that context is the minting side's business, and the two sides agree only where the mint knows the resource's rule.
-A **table**-bound action carries the key the table itself minted, so a row action on a composite list resolves against the same string the row rendered.
-Every other action reads the literal `id` property, and only [where one scalar field is the record's whole identity](../actions/action.md#getcontext-drops-the-record-model-gate); for a composite or an association identifier it mints nothing and the declared record stands.
-What that gate cannot see is a readable `id` that is not the key the resource uses: a resource declaring `$recordRouteKeyName`, and a record carrying a legacy serial `id` beside the natural key it is identified by, both mint an `id` the resource does not resolve by, a 404 on click.
-Both are closed only by a host hook that lets a page mint its own key, which does not exist.
 
 ## Divergences
 

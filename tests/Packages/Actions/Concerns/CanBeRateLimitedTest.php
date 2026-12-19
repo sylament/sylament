@@ -88,26 +88,18 @@ it("counts an action nested in a row action's modal once for the whole table", f
     expect(($this->hooks)())->toBe([]);
 });
 
-it('keys an action of a host without a table by its name alone, whichever record its key resolves', function (): void {
+it('keys an action of a host without a table by its name alone, whichever record its arguments name', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
 
-    $tester = $this->createLiveComponent(RateLimitedHost::class)->call('mountAction', ['name' => 'exportRetitled']);
-
-    expect(($this->hooks)())->toBe(['exportRetitled']);
+    $tester = $this->createLiveComponent(RateLimitedHost::class);
 
     foreach ([$lamp, $desk] as $article) {
-        $tester->call('mountAction', ['name' => 'exportRetitled', 'context' => ['recordKey' => (string) $article->id]])->assertNotified('Limited to 1 a minute');
-
-        expect(($this->hooks)())->toBe([]);
-    }
-
-    foreach ([$lamp, $desk] as $article) {
-        $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => (string) $article->id]]);
+        $tester->call('mountAction', ['name' => 'exportArticle', 'arguments' => ['article' => $article->id]]);
 
         expect(($this->hooks)())->toBe([sprintf('exportArticle: %s', $article->title)]);
     }
 
-    $tester->call('mountAction', ['name' => 'exportArticle', 'context' => ['recordKey' => (string) $lamp->id]])->assertNotified('Too many attempts');
+    $tester->call('mountAction', ['name' => 'exportArticle', 'arguments' => ['article' => $lamp->id]])->assertNotified('Too many attempts');
 
     expect(($this->hooks)())->toBe([]);
 });

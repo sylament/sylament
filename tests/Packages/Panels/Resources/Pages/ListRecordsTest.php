@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DeleteAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
@@ -75,12 +76,17 @@ describe('the table', function (): void {
         expect($modal->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete "Apple"');
     });
 
-    it("titles a header action with the resource's record title for the record its frame names, as a row action is titled", function (): void {
+    it("titles a header action with the resource's record title for the record it holds, as a row action is titled", function (): void {
         $this->seed($draft = new Article('Draft'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        DeleteAction::configureUsing(static function (DeleteAction $action) use ($draft): void {
+            $action->record($draft);
+        });
 
-        $tester = $this->createLiveComponent(ListModalArticles::class, ['panelId' => 'list-pages']);
+        $tester = $this->createLiveComponent(ListModalArticles::class, ['panelId' => 'list-pages'], client: $client);
 
-        expect($tester->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $draft->id]])->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft')
+        expect($tester->mountAction('delete')->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft')
             ->and($tester->unmountAction()->mountAction(TestAction::make('delete')->table($draft))->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft');
     });
 

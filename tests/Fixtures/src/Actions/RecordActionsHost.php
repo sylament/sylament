@@ -43,8 +43,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * A host with no table and no record of its own, carrying the record actions a test mounts
  * by name: creates over `CappedHeadline` and the key-shaped entities, creates that join the
  * first seeded owner's collection through their own `relationship()`, an edit and a view
- * bound by `recordKey` to a `Product`, an edit of one whose schema is disabled, a create naming no record class, and the variants
- * each case needs. It answers `createCloned` (over `LighthouseLog`, recording what its
+ * whose `record()` closure finds the `Product` their `product` argument names, an edit of one whose schema is disabled,
+ * a create naming no record class, and the variants each case needs. It answers `createCloned` (over `LighthouseLog`, recording what its
  * `after()` received) and `editProductCloned` as clones of the actions it built. It routes
  * the `CappedHeadline` actions named `linked…` to a page, answers the `CappedHeadline` keyed
  * `PAGE` as the record of `createBesidePage`, the first `Larder`'s crocks as the
@@ -60,9 +60,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $log,
-    ) {
-        $this->resolveRecordUsing(fn(string $key): ?Product => $this->entityManager->find(Product::class, (int) $key));
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -298,6 +296,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function editProductAction(): EditAction
     {
         return EditAction::make('editProduct')
+            ->record(fn(array $arguments): ?Product => $this->product($arguments))
             ->recordTitleAttribute('name')
             ->schema([TextInput::make('name')]);
     }
@@ -305,6 +304,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function editLockedAction(): EditAction
     {
         return EditAction::make('editLocked')
+            ->record(fn(array $arguments): ?Product => $this->product($arguments))
             ->schema([TextInput::make('name')])
             ->disabledSchema();
     }
@@ -312,6 +312,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function editProductClonedAction(): EditAction
     {
         return EditAction::make('editProductCloned')
+            ->record(fn(array $arguments): ?Product => $this->product($arguments))
             ->recordTitleAttribute('name')
             ->schema([TextInput::make('name')])
             ->getClone();
@@ -320,6 +321,7 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function editUsingAction(): EditAction
     {
         return EditAction::make('editUsing')
+            ->record(fn(array $arguments): ?Product => $this->product($arguments))
             ->schema([TextInput::make('name')])
             ->using(function (object $record, array $data): object {
                 $name = $data['name'] ?? null;
@@ -350,13 +352,15 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function viewAction(): ViewAction
     {
         return ViewAction::make()
+            ->record(fn(array $arguments): ?Product => $this->product($arguments))
             ->recordTitleAttribute('name')
             ->schema([TextInput::make('name')]);
     }
 
     public function viewResolvedAction(): ViewAction
     {
-        return ViewAction::make('viewResolved');
+        return ViewAction::make('viewResolved')
+            ->record(fn(array $arguments): ?Product => $this->product($arguments));
     }
 
     public function viewBareAction(): ViewAction
@@ -388,6 +392,22 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
         return $action->getName() === 'viewResolved'
             ? fn(Schema $schema): Schema => $schema->components([TextInput::make('name')])
             : null;
+    }
+
+    /**
+     * The product the `product` argument names, an absent or malformed one naming none.
+     *
+     * @param array<mixed> $arguments
+     */
+    private function product(array $arguments): ?Product
+    {
+        $key = $arguments['product'] ?? null;
+
+        if (is_string($key) && ctype_digit($key)) {
+            $key = (int) $key;
+        }
+
+        return is_int($key) ? $this->entityManager->find(Product::class, $key) : null;
     }
 
     /**

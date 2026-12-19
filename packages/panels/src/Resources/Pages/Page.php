@@ -8,7 +8,6 @@ use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\CreateAction;
 use Sylament\Actions\EditAction;
-use Sylament\Actions\Exceptions\ActionNotResolvableException;
 use Sylament\Actions\ViewAction;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
@@ -18,8 +17,6 @@ use Sylament\Panels\Resources\Pages\Concerns\InteractsWithParentRecord;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\State\Relationship;
-use Sylament\Tables\Contracts\InteractsWithTable;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -301,33 +298,5 @@ abstract class Page extends BasePage
                 ->url($resource->getUrl($pageKey, $parameters, isAbsolute: false, shouldGuessMissingParameters: true))
                 ->activeWhen(fn(): bool => $pageClass === $this->getRegisteredClass()),
         ];
-    }
-
-    /**
-     * A resource page resolves a frame's record key through the resource's
-     * scoped binding, never a bare `find()` — after the trait's own guards. The
-     * descriptor's key is client-supplied and carries no checksum, so on a
-     * nested page it is narrowed to the parent exactly as a route key is.
-     *
-     * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
-     */
-    protected function resolveMountedActionRecord(array $descriptor): mixed
-    {
-        $recordKey = $descriptor['context']['recordKey'] ?? null;
-
-        if ($recordKey === null || filled($descriptor['context']['schemaComponent'] ?? null)) {
-            return null;
-        }
-
-        if ($this instanceof InteractsWithTable && filled($descriptor['context']['table'] ?? null)) {
-            return null;
-        }
-
-        if (! is_string($recordKey) && ! is_int($recordKey)) {
-            throw new ActionNotResolvableException('The record key must be a string or an integer.');
-        }
-
-        return $this->getResourceInstance()->resolveRecordRouteBinding((string) $recordKey, $this->getParentRecordScope())
-            ?? throw new NotFoundHttpException(sprintf('No record matching [%s] exists for the resource [%s].', (string) $recordKey, static::getResource()));
     }
 }

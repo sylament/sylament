@@ -35,7 +35,7 @@ it("fills a disabled form from the bound record, headed \"View\" and the record'
     $this->seed($lamp = new Product('Lamp'));
 
     $tester = $this->createLiveComponent(RecordActionsHost::class)
-        ->call('mountAction', ['name' => 'view', 'context' => ['recordKey' => (string) $lamp->id]])
+        ->call('mountAction', ['name' => 'view', 'arguments' => ['product' => $lamp->id]])
         ->assertSchemaStateSet(['name' => 'Lamp']);
 
     expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'View Lamp')
@@ -47,7 +47,7 @@ it('calls a mounted view to no effect', function (): void {
     $this->seed($lamp = new Product('Lamp'));
 
     $this->createLiveComponent(RecordActionsHost::class)
-        ->call('mountAction', ['name' => 'view', 'context' => ['recordKey' => (string) $lamp->id]])
+        ->call('mountAction', ['name' => 'view', 'arguments' => ['product' => $lamp->id]])
         ->callMountedAction()
         ->assertActionNotMounted()
         ->assertNotNotified();
@@ -59,7 +59,7 @@ it("shows the schema its host's resolver answers when it declares none, disabled
     $this->seed($lamp = new Product('Lamp'));
 
     $tester = $this->createLiveComponent(RecordActionsHost::class)
-        ->call('mountAction', ['name' => 'viewResolved', 'context' => ['recordKey' => (string) $lamp->id]])
+        ->call('mountAction', ['name' => 'viewResolved', 'arguments' => ['product' => $lamp->id]])
         ->assertSchemaStateSet(['name' => 'Lamp']);
 
     expect($tester->render()->crawler())->toContainElement(SupportSelectors::OPEN_MODAL . ' input[name="name"][disabled]');

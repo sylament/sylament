@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Sylament\Actions\DeleteAction;
+use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
@@ -16,7 +16,6 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListTitleKeyedArticles;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 
 it('reaches its resource through the container, and refuses to when it was built outside it', function (): void {
@@ -95,42 +94,35 @@ describe('host defaults', function (): void {
 });
 
 describe('mounted action record', function (): void {
-    it("mounts a header action on the record its frame's key names, which a key that is neither a string nor an int leaves unmounted", function (): void {
+    it("refuses a header action's record key on a list page", function (Closure $key): void {
         $this->seed($alpha = new Article('Alpha'));
 
-        $tester = $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])
-            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => [$alpha->id]]])
-            ->assertActionNotMounted()
-            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => true]])
-            ->assertActionNotMounted()
-            ->mountAction($frame = ['name' => 'delete', 'context' => ['recordKey' => (string) $alpha->id]])
-            ->assertActionMounted($frame);
+        $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])
+            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => $key($alpha)]])
+            ->assertActionNotMounted();
 
-        expect($tester->component()->getMountedAction())->toBeInstanceOf(DeleteAction::class)
-            ->and($tester->component()->getMountedAction()?->getRecord())->toBeRecord(id: $alpha->id, title: 'Alpha')
-            ->and($tester->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete shortlisted article');
-    });
+        expect($this->reload($alpha))->toBeRecord(title: 'Alpha');
+    })->with([
+        "a listed row's key" => [static fn(Article $alpha): string => (string) $alpha->id],
+        'a list' => [static fn(Article $alpha): array => [$alpha->id]],
+        'a bool' => [static fn(): bool => true],
+    ]);
 
-    it("refuses as missing a key naming no row of the resource's own query", function (Closure $key): void {
-        $this->seed($alpha = new Article('Alpha'), $beta = new Article('Beta'));
-        $tester = $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes']);
+    it("refuses a header action's key naming no row of the resource's own query, or malformed for the record class, without a statement of its own", function (Closure $key): void {
+        $this->seed(new Article('Alpha'), $beta = new Article('Beta'));
+        $tester = $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])->refresh();
+        $rendered = $this->statementsRun();
 
-        expect(fn(): mixed => $tester->mountAction(['name' => 'delete', 'context' => ['recordKey' => $key($beta)]]))
-            ->toThrow(NotFoundHttpException::class)
-            ->and($this->statementsRun())->toHaveCount(1);
+        $tester->call('mountAction', ['name' => 'delete', 'context' => ['recordKey' => $key($beta)]]);
+
+        expect($this->statementsRun())->toBe($rendered);
+
+        $tester->assertActionNotMounted();
     })->with([
         'a row outside its scope' => [static fn(Article $beta): string => (string) $beta->id],
         'no row at all' => [static fn(): string => '999'],
+        'a key malformed for the record class' => [static fn(): string => 'abc'],
     ]);
-
-    it('refuses as missing a key malformed for the record class, without running a statement', function (): void {
-        $this->seed(new Article('Alpha'));
-        $tester = $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes']);
-
-        expect(fn(): mixed => $tester->mountAction(['name' => 'delete', 'context' => ['recordKey' => 'abc']]))
-            ->toThrow(NotFoundHttpException::class)
-            ->and($this->statementsRun())->toBe([]);
-    });
 
     it("acts on the row a table action's key names, whatever property the resource keys its URLs by", function (): void {
         $this->seed($alpha = new Article('Alpha'), $beta = new Article('Beta'));
@@ -154,16 +146,23 @@ describe('mounted action record', function (): void {
             ->assertFormSet(['title' => 'ALPHA']);
     });
 
-    it('refuses as missing the id a header action mints for the record it carries, on a resource keyed by another property', function (): void {
-        $this->seed($alpha = new Article('Alpha'));
+    it("mounts a record page's header action on the key it mints for the page's record, refusing another record's", function (): void {
+        $this->seed($alpha = new Article('Alpha'), $beta = new Article('Beta'));
 
         $trigger = $this->visit('/resource-routes/title-keyed-articles/Alpha/edit')->filter(Selectors::HEADER_ACTIONS . ' ' . ActionsSelectors::trigger('delete'));
         $context = json_decode((string) $trigger->attr('data-live-context-param'), true);
-        $tester = $this->createLiveComponent(EditTitleKeyedArticle::class, ['record' => 'Alpha', 'panelId' => 'resource-routes']);
+        $edit = fn(): Testable => $this->createLiveComponent(EditTitleKeyedArticle::class, ['record' => 'Alpha', 'panelId' => 'resource-routes']);
 
-        expect($context)->toBe(['recordKey' => (string) $alpha->id])
-            ->and(fn(): mixed => $tester->mountAction(['name' => 'delete', 'context' => $context]))
-            ->toThrow(NotFoundHttpException::class);
+        expect($context)->toBe(['recordKey' => (string) $alpha->id]);
+
+        $edit()->call('mountAction', ['name' => 'delete', 'context' => ['recordKey' => (string) $beta->id]])->call('callMountedAction');
+
+        expect($this->entityManager()->getRepository(Article::class)->count())->toBe(2);
+
+        $edit()->call('mountAction', ['name' => 'delete', 'context' => $context])->call('callMountedAction');
+
+        expect($this->entityManager()->getRepository(Article::class)->findAll())->toHaveCount(1)
+            ->and($this->entityManager()->getRepository(Article::class)->find($beta->id))->toBeRecord(title: 'Beta');
     });
 });
 

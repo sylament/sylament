@@ -442,13 +442,13 @@ That is the gap [has-table.md](../tables/has-table.md#object-records-are-keyed-b
 An action with no table, or over a record that is not the table's entity (a `SELECT NEW` projection, a DTO), reads `id`, and only where **one scalar field** is the record's whole identity, which is the shape a single property read can name.
 A private `isRecordKeyedByOneScalarField()` asks `ClassMetadata` for the identifier and answers true where it holds one field and that field is not an association, whatever the field is called, so a record keyed by a `sku` or a slug mints its key.
 For a **composite** identifier and for an **association** one, `getContext()` mints no `recordKey` at all, so the action's declared record stands.
-What the gate prevents is a key that names no record: the partial `"5"` of an `id`-plus-`locale` identifier, which a host that decodes strictly refuses as a 404 on click, and the stray non-identifier `id` of a composite entity, which is a 500.
+What the gate prevents is a key on the wire that names no record: the partial `"5"` of an `id`-plus-`locale` identifier, and the stray non-identifier `id` of a composite entity.
+Outside a table no host resolves the key: the root frame's is only [compared with the key its action mints](has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing), which is this one.
 It lives on `Action` rather than in the trait because `ActionGroup` composes `InteractsWithRecord` **without** the manager registry the question needs, and it keeps the literal reading wherever no mapping answers: an anonymous class, which Doctrine refuses to describe at all, and a class no manager maps, which is also the arm an action built outside the container takes, holding no registry to ask.
 In each of those, the literal reading is the only identity there is; an **array** record never reaches the gate at all, the `is_object()` test in front of it leaving `ArrayRecord`'s `__key` entry to the literal read.
 
 One shape the gate deliberately does not catch, because the mapping cannot tell it apart from the ordinary one: a record keyed by one scalar field whose readable `id` is something else, such as a legacy serial beside a natural key, mints that `id`.
-On a panels page the resource then resolves it by the identifier and answers a 404.
-That is the [`$recordRouteKeyName`](../panels/resource.md#a-custom-recordroutekeyname-names-one-column-and-the-codec-never-sees-it) family's mismatch, closed only by a host hook that lets a page mint the key itself, which nothing provides.
+It names no record, but the frame that sends it back still matches the key its action mints, so the action mounts on its own record, as on a resource keyed by a [`$recordRouteKeyName`](../panels/resource.md#a-custom-recordroutekeyname-names-one-column-and-the-codec-never-sees-it).
 
 The table read can **throw** where `resolveRecordKey()` would omit `recordKey`: a record of the table's own class whose identifier is incomplete (an explicitly set, not yet persisted entity) makes `RecordKey::of()` refuse.
 That is deliberate, and it is the same record the table could never resolve on the way back; `getRecord(withDefault: false)` keeps a header `CreateAction` out of that path, and a row is always keyable, so no shipped path reaches that throw.

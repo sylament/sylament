@@ -21,9 +21,9 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * A host over the seeded `Article`s, which it resolves by the key a frame names, whose actions record in the request's
- * {@see HookLog} what ran: `export` runs twice a minute and records the seconds and minutes its rate-limited
- * notification is handed, `exportArticle` twice a minute on whichever article its key names, `exportReport` opens a
+ * A host over the seeded `Article`s, whose actions record in the request's {@see HookLog} what ran: `export` runs
+ * twice a minute and records the seconds and minutes its rate-limited notification is handed, `exportArticle` twice a
+ * minute on whichever article its `article` argument names, `exportReport` opens a
  * modal and runs once a minute, `exportUnlimited` has no limit and `exportUnlimitedByZero` a limit of 0,
  * `exportRetitled` runs once a minute with its rate-limited notification retitled from the exception and given a body,
  * and `exportSilenced` once a minute with that notification switched off. Its form's `title` field holds `stamp`, which
@@ -45,9 +45,7 @@ class RateLimitedHost implements InteractsWithActions, InteractsWithSchemas
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly HookLog $hookLog,
-    ) {
-        $this->resolveRecordUsing(fn(string $key): ?Article => $this->entityManager->find(Article::class, (int) $key));
-    }
+    ) {}
 
     public function schemas(): array
     {
@@ -81,6 +79,7 @@ class RateLimitedHost implements InteractsWithActions, InteractsWithSchemas
     public function exportArticleAction(): Action
     {
         return Action::make('exportArticle')
+            ->record(fn(array $arguments): ?Article => $this->article($arguments))
             ->rateLimit(2)
             ->action(function (Article $record): void {
                 $this->hookLog->record(sprintf('exportArticle: %s', $record->title));
@@ -117,6 +116,22 @@ class RateLimitedHost implements InteractsWithActions, InteractsWithSchemas
         return $this->recorded(Action::make('exportSilenced'))
             ->rateLimit(1)
             ->rateLimitedNotification(null);
+    }
+
+    /**
+     * The article the `article` argument names, an absent or malformed one naming none.
+     *
+     * @param array<mixed> $arguments
+     */
+    private function article(array $arguments): ?Article
+    {
+        $key = $arguments['article'] ?? null;
+
+        if (is_string($key) && ctype_digit($key)) {
+            $key = (int) $key;
+        }
+
+        return is_int($key) ? $this->entityManager->find(Article::class, $key) : null;
     }
 
     private function recorded(Action $action): Action

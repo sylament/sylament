@@ -145,24 +145,17 @@ describe('the parent title', function (): void {
 });
 
 describe('the scope', function (): void {
-    it("resolves a mounted action's client-supplied record key through the parent scope, refusing a record of another parent or one the resource hides", function (Closure $seedling): void {
-        $refused = $seedling($this);
-
-        expect(fn(): mixed => ($this->editSeedling)($this->fern)->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $refused->id]]))
-            ->toThrow(NotFoundHttpException::class);
-
+    it("refuses a record key on a nested record page's header action, whichever seedling it names, deleting none", function (Closure $seedling): void {
         ($this->editSeedling)($this->fern)
-            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $this->sage->id]])
-            ->call('callMountedAction', ['arguments' => []]);
+            ->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $seedling($this)->id]])
+            ->assertActionNotMounted();
 
-        $repository = $this->entityManager()->getRepository(Seedling::class);
-
-        expect($repository->find($this->sage->id))->toBeNull()
-            ->and($repository->find($this->fern->id))->not->toBeNull()
-            ->and($repository->find($refused->id))->not->toBeNull();
+        expect($this->entityManager()->getRepository(Seedling::class)->count())->toBe(4);
     })->with([
         'another parent' => [static fn(object $test): Seedling => $test->fennel],
         'hidden' => [static fn(object $test): Seedling => $test->hiddenMoss],
+        'a sibling under the same parent' => [static fn(object $test): Seedling => $test->sage],
+        "the page's own" => [static fn(object $test): Seedling => $test->fern],
     ]);
 });
 

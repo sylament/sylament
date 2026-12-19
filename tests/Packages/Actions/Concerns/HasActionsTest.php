@@ -269,29 +269,6 @@ describe('resolving', function (): void {
             ->and($host->getMountedAction()->getArguments())->toBe(['a', 'b']);
     });
 
-    it('keeps the record its own method bound when a frame names a record key on a host that registered no resolver', function (array $context): void {
-        $this->seed($lamp = new Product('Lamp'));
-        $client = $this::getContainer()->get('test.client');
-        $client->disableReboot();
-        Action::configureUsing(static function (Action $action) use ($lamp): void {
-            if ($action->getName() === 'confirm') {
-                $action->record($lamp);
-            }
-        });
-
-        $tester = $this->createLiveComponent(ActionStackHost::class, client: $client)
-            ->call('mountAction', ['name' => 'confirm', 'context' => $context]);
-
-        expect($tester->component()->getMountedAction()->getRecord())->toBeRecord(name: 'Lamp');
-
-        $tester->call('callMountedAction');
-
-        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['confirm', 'afterActionCalled: confirm']);
-    })->with([
-        'a key' => [['recordKey' => '1']],
-        'a key of another shape' => [['recordKey' => [1]]],
-    ]);
-
     it('throws when a frame names a schema on a host that is not a schema host', function (): void {
         expect(fn() => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'ping', 'context' => ['schemaComponent' => 'form']]))
             ->toThrow(LogicException::class, 'is not a schema host — implement Sylament\Schemas\Contracts\InteractsWithSchemas and use the Sylament\Schemas\Concerns\HasSchemas trait.');
@@ -354,7 +331,7 @@ describe('a schema context', function (): void {
         'no method at all' => ['nowhere', []],
     ]);
 
-    it('leaves the record key of a schema-component frame to the component, never asking the host for a resolver', function (): void {
+    it('leaves the record key of a schema-component frame to the component', function (): void {
         $this->createLiveComponent(SchemaModalHost::class)
             ->call('mountAction', ['name' => 'probe', 'context' => ['schemaComponent' => 'form', 'recordKey' => '7']])
             ->assertActionNotMounted();
@@ -612,33 +589,99 @@ describe('calling', function (): void {
 });
 
 describe('records', function (): void {
-    it('hands a callback typed string the key as a string, whether the client wrote a string or an int', function (string|int $key): void {
+    it('refuses a record key on a root action that carries no record', function (array $context): void {
         $this->seed(new Product('Lamp'));
 
-        $tester = $this->createLiveComponent(RecordActionsHost::class)->call('mountAction', ['name' => 'editProduct', 'context' => ['recordKey' => $key]]);
-
-        expect($tester->component()->getMountedAction()->getRecord())->toBeRecord(name: 'Lamp');
-    })->with([
-        'a string' => ['1'],
-        'an int' => [1],
-    ]);
-
-    it('mounts nothing for a record key that is neither a string nor an int, without running the callback', function (mixed $key): void {
-        $this->seed(new Product('Lamp'));
-
-        $this->createLiveComponent(RecordActionsHost::class)
-            ->call('mountAction', ['name' => 'editProduct', 'context' => ['recordKey' => $key]])
+        $this->createLiveComponent(ActionStackHost::class)
+            ->call('mountAction', ['name' => 'confirm', 'context' => [...$context, 'recordKey' => '1']])
             ->assertActionNotMounted();
     })->with([
-        'a list' => [['1']],
-        'a bool' => [true],
-        'a float' => [1.5],
+        'a host action' => [[]],
+        'a table context on a host that is not a table' => [['table' => true]],
     ]);
 
-    it("resolves a root frame's key to the record its heading, its form and its body see, through the one callback", function (string $name, array $context): void {
+    it("accepts the key a record page's action mints for its record", function (Closure $key): void {
+        $this->seed($lamp = new Product('Lamp'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        Action::configureUsing(static function (Action $action) use ($lamp): void {
+            if ($action->getName() === 'confirm') {
+                $action->record($lamp);
+            }
+        });
+
+        $tester = $this->createLiveComponent(ActionStackHost::class, client: $client)
+            ->call('mountAction', ['name' => 'confirm', 'context' => ['recordKey' => $key($lamp)]]);
+
+        expect($tester->component()->getMountedAction()->getRecord())->toBeRecord(name: 'Lamp');
+
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['confirm', 'afterActionCalled: confirm']);
+    })->with([
+        'a string' => [static fn(Product $lamp): string => (string) $lamp->id],
+        'an int' => [static fn(Product $lamp): int => $lamp->id],
+    ]);
+
+    it("refuses a record key naming another record than the action's own", function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
+        Action::configureUsing(static function (Action $action) use ($lamp): void {
+            if ($action->getName() === 'confirm') {
+                $action->record($lamp);
+            }
+        });
+
+        $this->createLiveComponent(ActionStackHost::class, client: $client)
+            ->call('mountAction', ['name' => 'confirm', 'context' => ['recordKey' => (string) $vase->id]])
+            ->assertActionNotMounted();
+    });
+
+    it('refuses a record key that is neither a string nor an int', function (Closure $key): void {
         $this->seed($atelier = new Atelier('Loft'));
 
-        $tester = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => $name, 'context' => [...$context, 'recordKey' => (string) $atelier->id]]);
+        $this->createLiveComponent(AtelierResolvingHost::class)
+            ->mountAction(['name' => 'inspect', 'arguments' => ['atelier' => $atelier->id], 'context' => ['recordKey' => $key($atelier)]])
+            ->assertActionNotMounted();
+    })->with([
+        'a list' => [static fn(Atelier $atelier): array => [(string) $atelier->id]],
+        'a bool' => [static fn(): bool => true],
+        'a float' => [static fn(): float => 1.5],
+    ]);
+
+    it('judges a per-record action on the record its arguments name', function (): void {
+        $this->seed($loft = new Atelier('Loft'), $sealed = new Atelier(AtelierResolvingHost::SEALED), $unlisted = new Atelier(AtelierResolvingHost::UNLISTED));
+        $inspect = fn(Atelier $atelier): Testable => $this->createLiveComponent(AtelierResolvingHost::class)->mountAction('inspect', ['atelier' => $atelier->id]);
+
+        $inspect($loft)->assertActionMounted('inspect')->callMountedAction();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["inspect: {$loft->id}"]);
+
+        $inspect($sealed)->assertActionNotMounted();
+        $inspect($unlisted)->assertActionNotMounted();
+
+        $inspect($loft)->callMountedAction(['atelier' => $sealed->id])->assertActionMounted('inspect');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it('refuses a key forged against the arguments, at the mount and at the call', function (): void {
+        $this->seed($loft = new Atelier('Loft'), $attic = new Atelier('Attic'));
+        $inspect = fn(Atelier $named, Atelier $keyed): Testable => $this->createLiveComponent(AtelierResolvingHost::class)
+            ->mountAction(['name' => 'inspect', 'arguments' => ['atelier' => $named->id], 'context' => ['recordKey' => (string) $keyed->id]]);
+
+        $inspect($loft, $attic)->assertActionNotMounted();
+
+        $inspect($loft, $loft)->assertActionMounted()->callMountedAction(['atelier' => $attic->id])->assertActionNotMounted();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    });
+
+    it("resolves a root frame's record from its arguments for its heading, its form and its body, under the key it mints", function (array $context): void {
+        $this->seed($atelier = new Atelier('Loft'));
+
+        $tester = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => 'inspect', 'arguments' => ['atelier' => $atelier->id], 'context' => [...$context, 'recordKey' => (string) $atelier->id]]);
 
         expect($tester->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain("Inspect atelier {$atelier->id}");
 
@@ -648,14 +691,14 @@ describe('records', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["inspect: {$atelier->id}"]);
     })->with([
-        'a host action' => ['inspect', []],
-        'a table context on a host that is not a table' => ['inspect', ['table' => true]],
+        'a host action' => [[]],
+        'a table context on a host that is not a table' => [['table' => true]],
     ]);
 
-    it('binds a resolved record whose name prints blank', function (): void {
+    it('binds a record its arguments name whose name prints blank', function (): void {
         $this->seed($atelier = new Atelier());
 
-        $tester = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => 'inspect', 'context' => ['recordKey' => (string) $atelier->id]]);
+        $tester = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction('inspect', ['atelier' => $atelier->id]);
 
         expect($tester->render()->crawler()->filter(Selectors::mountedModal(0) . Selectors::OPEN)->text())->toContain("Inspect atelier {$atelier->id}");
     });
@@ -664,7 +707,7 @@ describe('records', function (): void {
         $this->seed($atelier = new Atelier('Loft'));
 
         $tester = $this->createLiveComponent(AtelierResolvingHost::class)
-            ->mountAction(['name' => 'inspect', 'context' => ['recordKey' => (string) $atelier->id]])
+            ->mountAction('inspect', ['atelier' => $atelier->id])
             ->mountAction('stamp');
 
         expect($tester->render()->crawler()->filter(Selectors::mountedModal(1) . Selectors::OPEN)->text())->toContain("Stamp atelier {$atelier->id}");
@@ -676,15 +719,15 @@ describe('records', function (): void {
 
     it('clears the record of a create-shaped action once the stack empties or the action replaced itself, never under an open parent', function (): void {
         $this->seed($atelier = new Atelier('Loft'));
-        $key = ['recordKey' => (string) $atelier->id];
+        $arguments = ['atelier' => $atelier->id];
 
-        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => 'inspect', 'context' => $key])->mountAction('copy')->component();
+        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction('inspect', $arguments)->mountAction('copy')->component();
         $copy = $host->getMountedAction();
         $host->unmountAction();
 
         expect($copy->getRecord(withDefault: false))->toBeInstanceOf(Atelier::class)->toBeRecord(id: $atelier->id);
 
-        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => 'draft', 'context' => $key])->component();
+        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction('draft', $arguments)->component();
         $draft = $host->getMountedAction();
 
         expect($draft->getRecord(withDefault: false))->toBeInstanceOf(Atelier::class);
@@ -693,7 +736,7 @@ describe('records', function (): void {
 
         expect($draft->getRecord(withDefault: false))->toBeNull();
 
-        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction(['name' => 'draft', 'context' => $key])->component();
+        $host = $this->createLiveComponent(AtelierResolvingHost::class)->mountAction('draft', $arguments)->component();
         $draft = $host->getMountedAction();
         $host->callMountedAction();
 
@@ -703,7 +746,7 @@ describe('records', function (): void {
 });
 
 describe('a table host', function (): void {
-    it("binds a grouped row action's record to its group, without asking the host's own callback", function (): void {
+    it("binds a grouped row action's record to its group", function (): void {
         $this->seed($product = new Product('Lamp'));
 
         $tester = $this->createLiveComponent(StockedProductTable::class)->mountAction(TestAction::make('rename')->table($product));

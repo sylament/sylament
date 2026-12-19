@@ -135,7 +135,7 @@ The constants are Filament's, `PAGE_SUB_NAVIGATION_MOBILE_MENU_BEFORE` and `_AFT
 
 ### A band nests an item under its parent and builds an enum case's group from the case
 
-`getCachedSubNavigation()` runs Filament's protected `processParentNavigationItems()` over the ungrouped bucket and over each group, so an item naming a parent by key or label hangs off that parent's `childItems()` in sort order, and a child whose parent its bucket does not hold is dropped, as in the panel's [navigation](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets).
+`getCachedSubNavigation()` runs Filament's protected `processParentNavigationItems()` over the ungrouped bucket and over each group, so an item naming a parent by key or label hangs off that parent's `childItems()` in sort order, and a child whose parent its bucket does not hold is dropped, as in the panel's [navigation](panel-navigation.md#getnavigation-merges-every-source-before-it-sorts-and-buckets).
 A listed page's item carries `key()` of the page's class and the page's `$navigationParentItem`, so `CardIndex::$navigationParentItem = LoanDesk::class` nests the one under the other in the band as in the sidebar.
 An item grouped by an enum case is bucketed by the case's name and its group built by [`NavigationGroup::fromEnum()`](navigation-group.md#fromenum-reads-a-cases-label-icon-and-collapsed-state-off-its-contracts), as Filament's is.
 `SubNavigationSidebar` draws the children through the shared `SidebarItem`, the mobile menu lists each item followed by its children, and `SubNavigationTabs` ignores them, as Filament's three templates do.

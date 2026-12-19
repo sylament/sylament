@@ -181,7 +181,7 @@ The bundle tags the listener `kernel.event_listener`, so panels needs no `symfon
 [`getUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) answers the absolute URL of the panel's root: the root page's route when a page sits there, else the `home` route or the route of the panel's own the name aliases, all through the router, so a domain panel's URL names its host.
 Filament answers `url($this->getPath())` when no `home` route exists, on the current host; here a page or a route of the panel's own at the root makes `home` an alias of its route, and the root page's route is the one generated.
 [`getRedirectUrl()`](../../../packages/panels/src/Panel/Concerns/HasRoutes.php) is Filament's arm for a panel without login or tenancy: the URL of the first item of the first navigation group, else `getUrl()`, where Filament answers `url($this->getPath())`.
-It reads [`getNavigation()`](panel.md#getnavigation-merges-every-source-before-it-sorts-and-buckets), so a navigation item's URL comes back as its path, or `//host/path` across hosts.
+It reads [`getNavigation()`](panel-navigation.md#getnavigation-merges-every-source-before-it-sorts-and-buckets), so a navigation item's URL comes back as its path, or `//host/path` across hosts.
 `getHomeUrl()` evaluates what `homeUrl()` was given, `null` by default, as Filament's; the fallback to `getUrl()` the logo links to is the shell's, as Filament's `FilamentManager::getHomeUrl()` adds it.
 
 ### A test reaches a panel on domains through a client given one of them

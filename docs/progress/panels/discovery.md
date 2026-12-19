@@ -62,7 +62,7 @@ An abstract class has no service, and a `SimplePage` is never listed: Filament's
 
 ### A panel built with `new` cannot discover
 
-`DiscoverableComponents` reaches the panel through an `@internal` `#[Required]` setter, as the [resource registry](panel.md#a-new-built-panel-cannot-assemble-resource-navigation) does, so a panel built with `new` holds none.
+`DiscoverableComponents` reaches the panel through an `@internal` `#[Required]` setter, as the [resource registry](panel-navigation.md#a-new-built-panel-cannot-assemble-resource-navigation) does, so a panel built with `new` holds none.
 `discoverResources()` and `discoverPages()` then throw a `LogicException` naming `Panel::make()`, because a panel with no list would discover nothing and read as a namespace that happens to be empty.
 
 ### A registered page or resource is validated by the route loader, not at registration

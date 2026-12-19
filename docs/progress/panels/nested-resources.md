@@ -123,7 +123,7 @@ An **unscoped** nested list would silently show every record in the table, which
 ### The sidebar skips a nested resource in the panel's loop
 
 Filament's `Resource::registerNavigationItems()` returns early for a resource with a parent registration.
-There is no port of that method — [navigation is pulled, not pushed](panel.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) — so the guard sits in the resource loop of `Panel::getNavigation()`'s assembly, ahead of `shouldRegisterNavigation()`, the reverse of Filament's order: a nested resource is skipped before it can count as a withheld parent candidate for [the orphan check](panel.md#a-child-whose-parent-its-group-does-not-hold-and-a-registered-group-that-holds-items-are-refused).
+There is no port of that method — [navigation is pulled, not pushed](panel-navigation.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) — so the guard sits in the resource loop of `Panel::getNavigation()`'s assembly, ahead of `shouldRegisterNavigation()`, the reverse of Filament's order: a nested resource is skipped before it can count as a withheld parent candidate for [the orphan check](panel-navigation.md#a-child-whose-parent-its-group-does-not-hold-and-a-registered-group-that-holds-items-are-refused).
 A nested resource still answers `shouldRegisterNavigation()` **true** and still builds an item when asked directly: the panel decides not to ask.
 
 ### A parent of any width is scoped by the reader, with no width check of panels' own

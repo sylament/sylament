@@ -158,6 +158,7 @@ An override of the `page_header` block reads the same, already gated, `breadcrum
 The page partial's loop hands the `Header` only the header actions whose `isVisible()` holds, as Filament's `x-filament::actions` filters the list its header gives it, so an action hidden by `hidden()`, by `visible(false)` or by a refused authorization is never drawn ([can-be-authorized.md](../actions/can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message)).
 On a resource page that refusal includes the default hook's: a list page's `CreateAction` is drawn only for a user its resource grants `create` ([resource-pages.md](resource-pages.md#a-prebuilt-action-holding-no-record-asks-its-record-class-and-a-create-of-another-class-asks-under-the-resources-default)).
 The guard that decides whether the header renders at all reads the whole `getCachedHeaderActions()` list, as Filament's page reads `filled($headerActions)`, so a page whose every header action is hidden still renders its header, with no actions row in it.
+An override of the `page_header` block reads that whole list as `headerActions`, hidden and refused actions included, so a loop of its own filters on `isVisible` as the default loop does, or draws an action the host then refuses to mount.
 A live request that mounts a hidden action anyway is refused by the host ([has-actions.md](../actions/has-actions.md#an-unauthorized-action-is-refused-on-every-live-request)).
 
 ### `getPageClasses()` is the only source of a per-page root class

@@ -23,10 +23,12 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * A table of the records its `lineClass` names: the composite-keyed `OrderLine` or `InvoiceLine`, or an `Article`,
  * keyed by one generated id. Each action records, in the request's {@see HookLog}, its name and the label of the record
- * it ran on (a line's note, an article's title). Its `export` row action runs once a minute per record; its `review` row
- * action opens a modal whose nested `confirm` runs once a minute on the record it inherited, whose nested `recheck`
- * runs once a minute on the record its `line` argument names among the table's rows, and whose nested `inspect` opens a
- * modal over the record its `line` argument names, where `countersign` runs once a minute on the record it inherited.
+ * it ran on (a line's note, an article's title). Its column's `flag` action and its `export` row action run once a
+ * minute per record; its `review` row action opens a modal whose nested `confirm` runs once a minute on the record it
+ * inherited, whose nested `recheck` runs once a minute on the record its `line` argument names among the table's rows,
+ * and whose nested `inspect` opens a modal over the record its `line` argument names, where `countersign` runs once a
+ * minute on the record it inherited. Its `audit` header action runs once a minute on the record its `line` argument
+ * names, and its `feature` header action runs on the first line its repository finds, which it holds when drawn.
  */
 #[AsLiveComponent(name: 'Tables:RateLimitedLineTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class RateLimitedLineTable implements InteractsWithActions, InteractsWithTable
@@ -51,7 +53,27 @@ class RateLimitedLineTable implements InteractsWithActions, InteractsWithTable
         return $table
             ->query($this->entityManager->createQueryBuilder()->select('line')->from($this->lineClass, 'line'))
             ->columns([
-                TextColumn::make(($this->lineClass === Article::class) ? 'title' : 'note'),
+                TextColumn::make(($this->lineClass === Article::class) ? 'title' : 'note')
+                    ->action(
+                        Action::make('flag')
+                            ->rateLimit(1)
+                            ->action(function (Article|InvoiceLine|OrderLine $record): void {
+                                $this->recordRun('flag', $record);
+                            }),
+                    ),
+            ])
+            ->headerActions([
+                Action::make('audit')
+                    ->rateLimit(1)
+                    ->record(fn(array $arguments): Article|InvoiceLine|OrderLine|null => $this->getLineNamedBy($arguments))
+                    ->action(function (Article|InvoiceLine|OrderLine $record): void {
+                        $this->recordRun('audit', $record);
+                    }),
+                Action::make('feature')
+                    ->record(fn(): Article|InvoiceLine|OrderLine|null => $this->entityManager->getRepository($this->lineClass)->findOneBy([]))
+                    ->action(function (Article|InvoiceLine|OrderLine $record): void {
+                        $this->recordRun('feature', $record);
+                    }),
             ])
             ->recordActions([
                 Action::make('export')

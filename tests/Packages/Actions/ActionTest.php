@@ -38,6 +38,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\InjectingProductTable;
 use Sylament\Tests\Fixtures\Tables\InvoiceLineTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
+use Sylament\Tests\Fixtures\Tables\RateLimitedLineTable;
 use Symfony\Component\DomCrawler\Crawler;
 
 describe('trigger rendering', function (): void {
@@ -468,10 +469,25 @@ describe('context', function (): void {
         'an association plus a scalar' => fn(): array => [InvoiceLineTable::class, new InvoiceLine($seven = new Invoice(7), line: 2), new InvoiceLine($seven, line: 3)],
     ]);
 
+    it('mounts and runs a table header action holding a record from the context its trigger carries', function (string $class, object $line): void {
+        $this->seed($line);
+        $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+        $context = json_decode((string) $tester->render()->crawler()->filter(Selectors::liveParameter('name', 'feature'))->attr('data-live-context-param'), true, flags: JSON_THROW_ON_ERROR);
+
+        $tester->call('mountAction', ['name' => 'feature', 'context' => $context]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['feature: first']);
+    })->with([
+        'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first')],
+        'one generated id' => fn(): array => [Article::class, new Article('first')],
+    ]);
+
     it("keys an action in a row action's modal by its record alone, where the row action carries the key its table mints", function (string $table, object $line): void {
         $this->seed($line);
         $host = $this->createLiveComponent($table)->component();
-        $row = Action::make('review')->table($host->getTable())->record($line)->registerModalActions([Action::make('confirm')]);
+        $row = Action::make('review')->registerModalActions([Action::make('confirm')]);
+        $host->getTable()->pushRecordActions([$row]);
+        $row->record($line);
         $context = fn(Action $action): ?string => $this->renderViewComponent($action)->filter(Selectors::TRIGGER)->attr('data-live-context-param');
 
         expect($context($row))->toBe(json_encode(['recordKey' => $host->getTableRecordKey($line), 'table' => true], JSON_THROW_ON_ERROR))

@@ -111,7 +111,7 @@ Neither file shows the coupling, so renaming, re-scoping or moving one of these 
 ### An overridden `getTableRecordKey()` keys the rows, and the query lane reads keys back through the codec
 
 `getTableRecordKey()` is public and on the contract, so a host may override it, and an override moves one side of a round trip.
-It is what a row is keyed by: `keyTableRecords()` keys every object row through it, so the row loop, each checkbox's `value`, every mount context and `Table::getRecordKey()` carry its answer.
+It is what a row is keyed by: `keyTableRecords()` keys every object row through it, so the row loop, each checkbox's `value`, every row and column action's mount context and `Table::getRecordKey()` carry its answer.
 On the query lane nothing reads that key back through it: `getTableRecord()`, and with it every row action, column action and editable cell, the selection's `in()`/`notIn()`, the select-all key pluck, the reorder's re-resolution, the aggregate batch and the page summary's narrowing all decode a key through [`RecordKey`](../schemas/record-key.md) and `IdentifierConstraint`, so the only key they can read back is the one `RecordKey::of()` mints.
 On the `records()` lane an object row is keyed and read back by the method alone, so an override there is whole; an array row never asks it, being keyed by its `__key` entry.
 
@@ -279,7 +279,7 @@ They are two implementations of one convention, so a change to the read changes 
 The private `toRecordKey()` both arms here share is narrower than the codec's [printable rule](../schemas/record-key-contract.md#the-api): it unwraps a `Stringable` and refuses null, a blank string and a non-scalar, while `IdentifierFields::printable()` also unwraps a `BackedEnum`, prints a `bool` as `'1'`/`'0'` where `toRecordKey()` prints `false` as an empty string, and refuses a non-UTF-8 string or a NUL byte that `toRecordKey()` passes.
 
 The twin has no metadata arm, because an action has no table to ask: a mounted action carries a key back, and [`resolveTableAction()`](../actions/has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference) turns it into a record with `getTableRecord()`.
-For the outbound half, `Action::getContext()`'s `recordKey` for a row-scoped action, `getContext()` asks the table for the key when the action has a table and the record is an instance of its record class, and falls back to `resolveRecordKey()`'s `id` only otherwise ([action.md](../actions/action.md#getcontext-drops-the-record-model-gate)).
+For the outbound half, `Action::getContext()`'s `recordKey`, `getContext()` asks the table for the key when the action has no parent action, is a record action of its table that is no bulk action or a column's action, and holds a record that is an instance of the table's record class; it mints none for any other table action with no parent action, and falls back to `resolveRecordKey()`'s `id` only otherwise ([action.md](../actions/action.md#getcontext-drops-the-record-model-gate)).
 
 ### A query-lane override of `getTableRecordKey()` the codec cannot read back is refused, where Filament's misses in silence
 

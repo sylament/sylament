@@ -74,6 +74,7 @@ use Sylament\Support\Enums\Size;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Exceptions\Cancel;
 use Sylament\Support\Exceptions\Halt;
+use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Twig\Environment;
@@ -637,19 +638,27 @@ class Action extends ViewComponent
     }
 
     /**
-     * The key a frame carries for the action's record: for a table action with
-     * no parent action and a record of the table's class, the key the table
-     * mints, a composite identifier included; for every other action, one in
-     * another's modal included, the record's literal `id`, and only where one
-     * scalar field is the record's whole identity, else none.
+     * The key a frame carries for the action's record. A table action with no
+     * parent action carries one only as a record action of its table, not a
+     * bulk one, or as a column's action, and then, for a record of the table's
+     * class, the key the table mints, a composite identifier included. Every
+     * other action, one in another's modal included, carries the record's
+     * literal `id`, and only where one scalar field is the record's whole
+     * identity, else none.
      */
     private function resolveContextRecordKey(): ?string
     {
-        $record = $this->getRecord(withDefault: false);
         $table = $this->getTable();
+        $isRootTableAction = $table instanceof Table && ! $this->getParentAction() instanceof self;
+
+        if ($isRootTableAction && ! $this->isRecordOrColumnActionOf($table)) {
+            return null;
+        }
+
+        $record = $this->getRecord(withDefault: false);
         $recordClass = $table?->getRecordClass();
 
-        if ($table instanceof Table && !$this->getParentAction() instanceof self && $recordClass !== null && $record instanceof $recordClass) {
+        if ($isRootTableAction && $recordClass !== null && $record instanceof $recordClass) {
             return $table->getRecordKey($record);
         }
 
@@ -658,6 +667,22 @@ class Action extends ViewComponent
         }
 
         return $this->resolveRecordKey($record);
+    }
+
+    /**
+     * Whether the table binds a row to the action: a record action of the
+     * table, named among its flat record actions and no bulk action, or a
+     * column's action.
+     */
+    private function isRecordOrColumnActionOf(Table $table): bool
+    {
+        $name = $this->getName();
+
+        if (! $this->isBulk() && array_key_exists($name, $table->getFlatRecordActions())) {
+            return true;
+        }
+
+        return array_any($table->getColumns(), static fn(Column $column): bool => ($column->getAction() instanceof self) && ($column->getAction()->getName() === $name));
     }
 
     /**

@@ -74,6 +74,25 @@ it('limits a row action per record', function (string $class, object $first, obj
     'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
 ]);
 
+it("limits a column's action per record", function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+
+    foreach (['first' => $first, 'second' => $second] as $note => $line) {
+        $tester->mountAction(TestAction::make('flag')->table($line))->assertNotNotified();
+
+        expect(($this->hooks)())->toBe(["flag: {$note}"]);
+    }
+
+    $tester->mountAction(TestAction::make('flag')->table($first))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
+]);
+
 it("limits an action nested in a row action's modal per record", function (string $class, object $first, object $second): void {
     $this->seed($first, $second);
 
@@ -140,6 +159,24 @@ it("keys an action two modals deep under a row action by that row, whichever rec
     $countersign($second, $first)->assertNotNotified();
 
     expect(($this->hooks)())->toBe(['countersign: first']);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],
+]);
+
+it("keys a table's header action by its name alone, whichever record its own record() reads off its arguments", function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+    $audit = static fn(object $line): TestAction => TestAction::make('audit')->table()->arguments(['line' => $tester->component()->getTableRecordKey($line)]);
+
+    $tester->mountAction($audit($first))->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['audit: first']);
+
+    $tester->mountAction($audit($second))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
 })->with([
     'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
     'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],

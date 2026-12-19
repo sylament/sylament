@@ -53,7 +53,7 @@ class ActionRateLimiter
             $root = $parentAction;
         }
 
-        // Security: the key holds the host, the called action's name, the record key its root action's context mints when the root is a table action (the root reached through the parents `prepareModalAction()` chained, never through the mounted stack a client shapes), then the signed-in user or else the address; never the arguments or context a frame wrote, nor a record a nested action reads off them. A row or column action's record is a row its table lists, bound by `resolveTableAction()`, so picking among them is the per-row limit's meaning; a root table action of another kind (a header or toolbar action) keys by whatever record it holds, which its own `record()` closure may read off its arguments, and so does every action nested under it.
+        // Security: the key holds the host, the called action's name, the record key its root action's context mints when the root is a table action (the root reached through the parents `prepareModalAction()` chained, never through the mounted stack a client shapes), then the signed-in user or else the address; never the arguments or context a frame wrote, nor a record a nested action reads off them. Only a row or column action's context mints one, for a row its table lists, bound by `resolveTableAction()`, so picking among them is the per-row limit's meaning; any other root, and every action nested under it, is keyed by its name alone, whatever record it holds.
         return hash('sha256', json_encode([
             'host' => $host::class,
             'action' => $action->getName(),

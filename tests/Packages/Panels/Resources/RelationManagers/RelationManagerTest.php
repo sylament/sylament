@@ -26,6 +26,8 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationM
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\SealableLarderResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\OverridingFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\SealingFoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\UnguardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\GateInstances\EditStoreroomBin;
@@ -471,6 +473,39 @@ describe('its gate on its related records and its owner', function (): void {
         expect(($this->act)($guarded, $this->editor, 'mountAction', ['args' => ['name' => 'discard']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
             ->and(($this->act)($overriding, $this->editor, 'mountAction', ['args' => ['name' => 'jot']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
             ->and(($this->act)($overriding, $clerk, 'mountAction', ['args' => ['name' => 'jot']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(0);
+    });
+
+    it("refuses a delete nested in a row edit's modal to a user denied delete on that row, and deletes that row for one granted it, whatever row the nested frame names", function (): void {
+        // The shreddable folio voter grants update on a folio titled "Shreddable" to ROLE_EDITOR and delete on it to
+        // ROLE_SHREDDER, and answers nothing on the margin, which the manager allows by default.
+        $shreddable = new Folio(ShreddableFolioVoter::SHREDDABLE, owner: 'ada');
+        $shreddable->logbook = $this->entityManager()->find(Logbook::class, $this->logbook->id);
+        $this->seed($shreddable);
+        $shredder = new User('ada', ['ROLE_EDITOR', 'ROLE_SHREDDER']);
+
+        // Mounts the row's edit, then the delete in its modal's footer under a frame naming the margin's row, and calls
+        // the top of the stack; answers the edit's markup and the stack the nested mount left.
+        $deleteInEdit = function (User $user) use ($shreddable): array {
+            $manager = fn(Crawler $response): Crawler => $response->filter(Selectors::relationManager(ShreddableFoliosRelationManager::class));
+            $root = ($this->manager)("unguarded-logbooks/{$this->logbook->id}/edit", ShreddableFoliosRelationManager::class, $user);
+            $edit = ($this->act)($root, $user, 'mountAction', ['args' => ['name' => 'edit', 'context' => ['table' => true, 'recordKey' => (string) $shreddable->id]]]);
+            $nested = ($this->act)($manager($edit), $user, 'mountAction', ['args' => ['name' => 'delete', 'context' => ['table' => true, 'recordKey' => (string) $this->margin->id]]]);
+            ($this->act)($manager($nested), $user, 'callMountedAction', []);
+
+            return [$edit, array_column($this->liveProps($manager($nested))['mountedActions'], 'name')];
+        };
+        $titles = fn(): array => array_map(static fn(Folio $folio): string => $folio->title, $this->entityManager()->getRepository(Folio::class)->findBy([], ['id' => 'ASC']));
+
+        [$refusedEdit, $refusedStack] = $deleteInEdit($this->editor);
+        $refusedTitles = $titles();
+        [$allowedEdit, $allowedStack] = $deleteInEdit($shredder);
+
+        expect($refusedEdit)->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Save changes', 'Cancel'])
+            ->and($refusedStack)->toBe(['edit'])
+            ->and($refusedTitles)->toBe(['Margin', ShreddableFolioVoter::SHREDDABLE])
+            ->and($allowedEdit)->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Save changes', 'trash-20-solidDelete', 'Cancel'])
+            ->and($allowedStack)->toBe(['edit', 'delete'])
+            ->and($titles())->toBe(['Margin']);
     });
 });
 

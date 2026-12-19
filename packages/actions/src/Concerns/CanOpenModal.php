@@ -560,7 +560,7 @@ trait CanOpenModal
             $action->record($this->getRecord());
         }
 
-        return $action;
+        return $action->table($this->getTable());
     }
 
     protected function prepareModalActionGroup(ActionGroup $group): ActionGroup
@@ -573,6 +573,8 @@ trait CanOpenModal
         if (! $group->hasRecord()) {
             $group->record($this->getRecord());
         }
+
+        $group->table($this->getTable());
 
         foreach ($group->getActions() as $nestedAction) {
             if ($nestedAction instanceof ActionGroup) {

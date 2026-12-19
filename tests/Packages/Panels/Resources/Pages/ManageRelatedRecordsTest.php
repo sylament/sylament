@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\AuditedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\ManageFolios as AuditedManageFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
@@ -251,5 +252,39 @@ describe('its default action authorization', function (): void {
             ->and($mountsHeaderEdit($owner, $dossier))->toBe(['edit'])
             ->and($mountsHeaderEdit($auditor, $dossier))->toBe([])
             ->and($mountsHeaderEdit($owner, $sealedDossier))->toBe([]);
+    });
+
+    it("refuses a delete nested in a row edit's modal to a user denied delete on that row, and deletes that row for one granted it", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The logbooks' resource skips authorization, so only the relationship table's answer refuses; the shreddable
+        // folio voter grants update on a folio titled "Shreddable" to ROLE_EDITOR and delete on it to ROLE_SHREDDER.
+        $logbook = new Logbook('Voyage', owner: 'ada');
+        $shreddable = new Folio(ShreddableFolioVoter::SHREDDABLE, owner: 'ada');
+        $shreddable->logbook = $logbook;
+        $this->seed($logbook, $shreddable);
+
+        // Mounts the row's edit, then the delete in its modal's footer, and calls the top of the stack, each on a live request.
+        $deleteInEdit = function (User $user) use ($client, $logbook, $shreddable): void {
+            $client->loginUser($user);
+            $page = $this->visit("/manager-desk/unguarded-logbooks/{$logbook->id}/folios", client: $client);
+
+            foreach ([['mountAction', ['name' => 'edit', 'context' => ['table' => true, 'recordKey' => (string) $shreddable->id]]], ['mountAction', ['name' => 'delete']], ['callMountedAction', []]] as [$action, $args]) {
+                $client->request('POST', $page->filter(Selectors::PAGE)->attr('data-live-url-value') . "/{$action}", ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'args' => $args], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+                expect($client->getResponse()->getStatusCode())->toBe(200);
+
+                $page = new Crawler((string) $client->getResponse()->getContent());
+            }
+        };
+        $shreddables = fn(): array => $this->entityManager()->getRepository(Folio::class)->findBy(['title' => ShreddableFolioVoter::SHREDDABLE]);
+
+        $deleteInEdit(new User('ada', ['ROLE_EDITOR']));
+        $refused = $shreddables();
+        $deleteInEdit(new User('ada', ['ROLE_EDITOR', 'ROLE_SHREDDER']));
+
+        expect($refused)->toHaveCount(1)
+            ->and($shreddables())->toBe([]);
     });
 });

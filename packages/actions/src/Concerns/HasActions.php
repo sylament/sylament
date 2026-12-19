@@ -88,10 +88,6 @@ trait HasActions
      */
     protected ?ActionRateLimiter $actionRateLimiter = null;
 
-    /**
-     * The record or column action `resolveTableAction()` bound a row to as the stack's root, kept on the server with
-     * that row's key, as its table mints it, for the rate limiter.
-     */
     private ?Action $tableRowBoundAction = null;
 
     private ?string $tableRowBoundRecordKey = null;
@@ -373,6 +369,7 @@ trait HasActions
             $root = $parentAction;
         }
 
+        // Security: only `resolveTableAction()` writes the pair, after it binds a row its table lists, and `resolveActions()` clears it before each resolution, so the limiter is handed the table's key for a row the server bound, never a key a frame wrote nor a row an earlier stack bound.
         return ($root === $this->tableRowBoundAction) ? $this->tableRowBoundRecordKey : null;
     }
 

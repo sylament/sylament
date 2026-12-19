@@ -637,15 +637,11 @@ class Action extends ViewComponent
     }
 
     /**
-     * A table-bound action with no parent action carries the key the table
-     * itself minted for the record — a composite identifier included — so the
-     * mount resolves through `getTableRecord()` against the same string the row
-     * rendered, as Filament's does. Every other action keeps the literal `id`
-     * reading, and only where one scalar field is the record's whole identity:
-     * outside a table the host only compares a frame's key with this mint, so it
-     * spells the record's own identity, which one field out of several never
-     * does, and an action in another's modal resolves through its parent, so its
-     * key is never read back, and a row it just deleted reads as none.
+     * The key a frame carries for the action's record: for a table action with
+     * no parent action and a record of the table's class, the key the table
+     * mints, a composite identifier included; for every other action, one in
+     * another's modal included, the record's literal `id`, and only where one
+     * scalar field is the record's whole identity, else none.
      */
     private function resolveContextRecordKey(): ?string
     {

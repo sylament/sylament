@@ -99,6 +99,14 @@ trait CanReorderRecords
         return (bool) $this->evaluate($this->isReorderAuthorized);
     }
 
+    /**
+     * @internal
+     */
+    public function getReorderAuthorization(): bool|Closure
+    {
+        return $this->isReorderAuthorized;
+    }
+
     public function isReordering(): bool
     {
         return $this->getLiveComponent()->isTableReordering();

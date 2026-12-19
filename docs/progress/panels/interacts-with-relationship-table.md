@@ -9,8 +9,8 @@ owns:
 ---
 # InteractsWithRelationshipTable (panels)
 
-[`Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) is one owner record's association as a table, and everything that follows from the records also having a **resource** of their own: the association the table is seeded with, the title the tier carries, and — with `$relatedResource` set — the form, infolist, labels, columns and page URLs that resource answers with.
-It ports the non-authorization half of [`Resources/Concerns/InteractsWithRelationshipTable.php`](../../../vendor/filament/filament/src/Resources/Concerns/InteractsWithRelationshipTable.php), plus the `getDefaultActionUrl()` both of Filament's hosts write.
+[`Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) is one owner record's association as a table, and everything that follows from the records also having a **resource** of their own: the association the table is seeded with, the title the tier carries, the abilities its actions ask, and — with `$relatedResource` set — the form, infolist, labels, columns, page URLs and authorization answers that resource gives.
+It ports [`Resources/Concerns/InteractsWithRelationshipTable.php`](../../../vendor/filament/filament/src/Resources/Concerns/InteractsWithRelationshipTable.php), plus the `getDefaultActionUrl()` both of Filament's hosts write and the table arm of their default action authorization.
 
 Both hosts of the tier compose it: the embedded [`RelationManager`](relation-manager.md) and the routed [`ManageRelatedRecords`](manage-related-records.md) page.
 The extraction is Filament's own factoring, under Filament's own name.
@@ -33,19 +33,12 @@ The extraction is Filament's own factoring, under Filament's own name.
 | [`getDefaultActionUrl()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the related create / edit / view arms | the identical copies on `RelationManager` and `ManageRelatedRecords` | done | — | [diverges](#the-url-arms-are-hoisted-once-and-carry-the-owner-explicitly) |
 | [`use HasTabs`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | the same insert | done | — | [has-tabs.md](has-tabs.md) · [diverges](#the-composition-clauses-are-ungrouped-and-asymmetric-between-the-hosts) |
 | `defaultForm()` / `defaultInfolist()`, the two-column wrappers | the same two | skipped | — | [diverges](relation-manager.md#the-defaultform-two-column-wrapper-does-not-port) |
-| `authorizeReorder()` in `makeTable()`, `getAuthorizationResponse()`, `can()` and the `can*()` / `get*AuthorizationResponse()` members | the same cluster | blocked | authorization | [detail](#the-authorization-half-of-the-trait-is-inventoried-not-ported) |
-| `checkPolicyExistence()` / `skipAuthorization()` / `shouldCheckPolicyExistence()` / `shouldSkipAuthorization()` | the same four | blocked | authorization | [detail](#the-authorization-half-of-the-trait-is-inventoried-not-ported) |
-
-## Details
-
-### The authorization half of the trait is inventoried, not ported
-
-Filament's trait is mostly authorization: `getAuthorizationResponse()` with its related-resource delegation, a `get*AuthorizationResponse()` method per action, their `can*()` wrappers, the two policy-existence switches, and the `authorizeReorder()` seed in `makeTable()`.
-None of it ships until authorization lands.
-The consequence is stated in full on [relation-manager.md](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) and applies unchanged to the page host: **a relationship table is reachable and writable by anyone who can reach its host.**
-
-One arm of the deferral is worth naming separately, because it is the only place the related resource would change an *answer* rather than a gate: Filament's `getAuthorizationResponse()` forwards to the **related resource's** policy when the record belongs to it.
-That forwarding lands with authorization; nothing about the trait's shape has to change for it.
+| [`getAuthorizationResponse()`, `can()`, the eighteen `get*AuthorizationResponse()` and their `can*()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same cluster | done | — | [semantics](#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) · [diverges](#the-forward-names-the-twelve-abilities-a-resource-answers-by-method) |
+| [`checkPolicyExistence()` / `skipAuthorization()` / `shouldCheckPolicyExistence()` / `shouldSkipAuthorization()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same four | done | — | [semantics](#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) · [diverges](page.md#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) |
+| [`getOverriddenAuthorizationResponse()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same | done | — | [semantics](#the-relation-actions-ask-nothing-unless-the-host-overrides-their-method) |
+| [`getRelationshipTableActionAuthorizationResponse()` / `getRelationshipTableIndividualRecordAuthorizationResponseResolver()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) (`@internal`), the table arm of the hosts' default action authorization | the table arms of `RelationManager` and `ManageRelatedRecords`' `getDefaultActionAuthorizationResponse()` and `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | done | — | [diverges](#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) · [diverges](#a-create-action-of-another-record-class-asks-create-under-the-tables-switches) · [semantics](#the-relation-actions-ask-nothing-unless-the-host-overrides-their-method) |
+| [`getRelationshipTableSubjectAuthorizationResponse()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) (`@internal`) and the two `#[Required]` setters | `get_authorization_response()` as the trait calls it | done | — | [semantics](#the-tables-own-questions-reach-the-checker-through-its-own-setter) |
+| [`authorizeReorder()` in `makeTable()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | `makeTable()`'s `authorizeReorder(fn (): bool => $this->canReorder() && …)` | done | — | [semantics](#the-reorder-gate-joins-the-condition-the-table-already-holds) |
 
 ## Semantics
 
@@ -61,12 +54,54 @@ The table seeds itself with a **closure** returning it, so the owner is resolved
 Here `getRelationshipTitle()` is an instance method, so the two static callers cannot reach it: `getRelationshipTitle()`, [`RelationManager::getTitle()`](relation-manager.md) and [`ManageRelatedRecords::getNavigationLabel()`](manage-related-records.md) each read the named helper.
 Naming it once is what keeps a tab label and a band label from drifting apart; the expression takes Filament's steps, its casing differing only on an acronym and a hyphen ([translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens)), [pluralizing nothing](relation-manager.md#the-title-fallback-humanizes-the-relationship-name-without-pluralizing-it).
 
+### A related resource answers for its own records, and the table for the rest
+
+`getAuthorizationResponse()` asks the application's voters each ability the table's actions ask, after the host's `skipAuthorization()`, which allows everything first.
+With a `$relatedResource` set and no record, or a record of that resource's class (an `instanceof` test, so a proxy or a subclassed entity counts), it hands the question to the related resource's own method for the ability (`getEditAuthorizationResponse()` for `update`), so that resource's switches, its [abstain default](resource.md#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) and its deny-only `canCreate()`, `canEdit()` or `canView()` override answer for it; a record ability asked with no record is asked of the resource's record class.
+A record of another class, and every question of a table with no related resource, is asked on the record, else on the table's record class, under the table's own `checkPolicyExistence()` and its panel's `strictAuthorization()`, read off the votes as a resource reads them.
+The table reads its switches off the host class, as Filament's do, so a manager or a page declares `protected static bool $shouldSkipAuthorization = true;` or `$shouldCheckPolicyExistence = false;` for itself; the setters refuse a host that does not declare the static, as a page's navigation setters do.
+
+### The table's own questions reach the checker through its own setter
+
+Filament's tier asks the gate through `get_authorization_response()`, a free function behind a facade; here the tier takes the checker through a `#[Required]` setter of its own, `null` without SecurityBundle, and the current panel, else the default one, through another, so both hosts ask with no service of theirs.
+`getRelationshipTableSubjectAuthorizationResponse()` asks an ability on any subject, a record or a class, under those switches, and reads injected services alone, so a host's own gate can ask it of an instance the container built and nothing mounted.
+A host built with `new` holds no checker either, and throws before it asks rather than reading as a kernel without SecurityBundle and allowing.
+
+### The relation actions ask nothing unless the host overrides their method
+
+The associate, attach, detach and dissociate actions and their bulk forms ask no ability by default, as in Filament: `getOverriddenAuthorizationResponse()` answers through `getAttachAuthorizationResponse()` and its siblings only where a subclass of the host overrides the method, read by reflection against the host class that composes the tier, and answers `null` otherwise, which the action reads as allowed.
+An override's answer is read as a decision, and anything else throws, as an action's authorization closure does.
+
+### The reorder gate joins the condition the table already holds
+
+`makeTable()` closes on `authorizeReorder()`, wrapping the condition the table held, from a `Table::configureUsing()` or the related resource's `table()`, so reordering needs both that condition and `canReorder()`, the `reorder` ability.
+A host's own `table()` runs after `makeTable()` and may replace the condition, as in Filament.
+The table asks the condition only once it names a reorder column, so a table that never reorders asks no voter for it.
+
 ### The related arms delegate, and the no-related arm is the identity
 
 `form()` and `infolist()` hand the schema to the related resource's own method when one is named, and otherwise **return the schema untouched**, which is the identity a subclass override replaces.
 A host with no related resource therefore mounts an action modal on the host's own `form()` override, or on an empty schema when it declares none: it does not error, and the empty-schema arm is pinned because no shipped page reaches it.
 
 ## Divergences
+
+### The forward names the twelve abilities a resource answers by method
+
+Filament forwards a question to the related resource by building a method name from the ability (`'get' . lcfirst($action) . 'AuthorizationResponse'`), so any such method the resource declares answers, `edit` reaching `getEditAuthorizationResponse()` beside `update`.
+Here the forward names the twelve abilities a resource answers by a method of its own (`viewAny`, `create`, `update`, `view`, `delete`, `deleteAny`, `forceDelete`, `forceDeleteAny`, `reorder`, `replicate`, `restore`, `restoreAny`) and asks any other through the resource's `getAuthorizationResponse()`, because a built method name is a call PHPStan cannot follow; an application's own `get*AuthorizationResponse()` for another ability is therefore not reached, and its voter answers instead.
+A record ability asked with no record goes to the record class, where Filament's forward would hand the resource's method a `null` and fail.
+
+### The relation map is hoisted once, and judges an action holding no record on its class
+
+Filament writes the map from a prebuilt action to its ability twice: the whole of `RelationManager::getDefaultActionAuthorizationResponse()`, and the table arm of `ManageRelatedRecords`'.
+Here the tier holds it once, as `getRelationshipTableActionAuthorizationResponse()` and `getRelationshipTableIndividualRecordAuthorizationResponseResolver()`, which the hosts' [default action hooks](relation-manager.md) read: `ViewAction` asks `view`, `EditAction` `update`, `DeleteAction` `delete`, `ReplicateAction` `replicate`, `DeleteBulkAction` `deleteAny` and each selected record's `delete`, `CreateAction` `create`, and anything else nothing.
+The `isReadOnly()` arm that denies every write on a view page stays with [`isReadOnly()`](relation-manager.md), and the force-delete, restore and import arms wait for their actions, which the port does not ship.
+An edit, view, delete or replicate action holding no record, a header action or one whose `record()` closure waits for its arguments, asks its ability of the table's record class, where Filament's would hand a `null` to a method that takes a record.
+
+### A create action of another record class asks `create` under the table's switches
+
+Filament asks a `CreateAction` whose record class is not the table's the gate as it is, `Gate::inspect('create', $model)`, which denies where no policy answers.
+Here it asks `create` on that class under the table's own switches and its panel's strictness, so a create action of another record class no voter answers stays offered, as the [abstain default](resource.md#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) promises a resource with no voter.
 
 ### The title is an instance method, and the static title chain never reaches the related resource
 
@@ -90,7 +125,7 @@ The alternative, PHP's "typed static property must not be accessed before initia
 
 ### The related stamp is `configureTable()`'s four labels, not Filament's double set
 
-With `$relatedResource` set, `makeTable()` stamps `recordLabel`, `pluralRecordLabel`, `recordTitleAttribute` and `recordTitle` as callables and then hands the table to the resource's `table()` — which is `Resource::configureTable()`'s body, minus its `authorizeReorder()` seed, and the same stamp [`ListRecords::table()`](list-records.md#the-list-pages-table-is-stamped-query-first-and-resource-last) makes.
+With `$relatedResource` set, `makeTable()` stamps `recordLabel`, `pluralRecordLabel`, `recordTitleAttribute` and `recordTitle` as callables and then hands the table to the resource's `table()` — which is `Resource::configureTable()`'s body, its `authorizeReorder()` seed made by the tier itself afterwards ([semantics](#the-reorder-gate-joins-the-condition-the-table-already-holds)), and the same stamp [`ListRecords::table()`](list-records.md#the-list-pages-table-is-stamped-query-first-and-resource-last) makes.
 Filament sets `modelLabel` and `pluralModelLabel` *and then* calls `configureTable()`, which sets both again along with the other three: a dead double set, not ported.
 
 One consequence is shared with the list page: because `recordTitle` is stamped **unconditionally** as a callable, the table's own `recordTitleAttribute` branch is reached only when that closure answers blank — the title read finds a `recordTitle` closure first.

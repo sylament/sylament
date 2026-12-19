@@ -2,14 +2,37 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\AssociateAction;
+use Sylament\Actions\AttachAction;
+use Sylament\Actions\CreateAction;
+use Sylament\Actions\DeleteAction;
+use Sylament\Actions\DeleteBulkAction;
+use Sylament\Actions\DetachAction;
+use Sylament\Actions\DetachBulkAction;
+use Sylament\Actions\DissociateAction;
+use Sylament\Actions\DissociateBulkAction;
+use Sylament\Actions\EditAction;
+use Sylament\Actions\ReplicateAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Actions\ViewAction;
 use Sylament\Panels\Resources\Pages\ManageRelatedRecords;
+use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Support\Authorization\AllowedByDefault;
 use Sylament\Tables\Table;
 use Sylament\Tables\Testing\Testable;
+use Sylament\Tests\Fixtures\Entity\Dossier;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\GuardedFolioResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageGuardedFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageLooseFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageSealingFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageUnguardedFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderBins;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
@@ -18,6 +41,12 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 beforeEach(function (): void {
     $this->pantry = new Larder('Pantry');
@@ -140,4 +169,209 @@ it("keeps a record URL configured for every table over the related record's page
 it("pages its listing under a parameter the page's class names, whatever identifier its table names", function (): void {
     expect(($this->labels)($this->visit("/related/stocked-larders/{$this->pantry->id}/shelf?manageLarderJarShelfPage=2")))->toBe([PreserveJarResource::UNEDITABLE_LABEL])
         ->and(($this->labels)($this->visit("/related/stocked-larders/{$this->pantry->id}/shelf?shelfPage=2")))->toBe(['Apricot', 'Fig']);
+});
+
+describe('authorization', function (): void {
+    beforeEach(function (): void {
+        $this->owner = new User('ada', ['ROLE_EDITOR']);
+        $this->stranger = new User('bob');
+
+        $this->dossier = new Dossier('Draft', owner: 'ada');
+        $this->folio = new Folio('Margin', owner: 'ada');
+        $this->sealed = new Folio(SealingFolioResource::SEALED, owner: 'ada');
+        $this->folio->dossier = $this->dossier;
+        $this->sealed->dossier = $this->dossier;
+        $this->seed($this->dossier, $this->folio, $this->sealed);
+
+        $this->signIn = function (User $user): void {
+            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        };
+
+        // Mounted as the dossier's owner, whom every gate in front of the page lets in, and left signed in as them.
+        $this->host = function (string $page): object {
+            ($this->signIn)($this->owner);
+            $host = $this->createLiveComponent($page, ['record' => $this->dossier->id, 'panelId' => 'relationship-desk'])->actingAs($this->owner)->component();
+            ($this->signIn)($this->owner);
+
+            return $host;
+        };
+
+        $this->relatedResource = fn(string $class): object => $this::getContainer()->get(ResourceRegistry::class)->get($class);
+
+        $this->recordingChecker = fn(): AuthorizationCheckerInterface => new class ($this::getContainer()->get('security.authorization_checker')) implements AuthorizationCheckerInterface {
+            /**
+             * @var list<array{mixed, mixed}>
+             */
+            public array $asked = [];
+
+            public function __construct(private readonly AuthorizationCheckerInterface $checker) {}
+
+            public function isGranted(mixed $attribute, mixed $subject = null, ?AccessDecision $accessDecision = null): bool
+            {
+                $this->asked[] = [$attribute, $subject];
+
+                return $this->checker->isGranted($attribute, $subject, $accessDecision);
+            }
+        };
+    });
+
+    it('forwards an ability to the related resource for its records', function (): void {
+        $host = ($this->host)(ManageSealingFolios::class);
+        ($this->relatedResource)(SealingFolioResource::class)->setAuthorizationChecker($forwarded = ($this->recordingChecker)());
+
+        expect($host->getAuthorizationResponse('update', $this->sealed)->isGranted)->toBeFalse()
+            ->and($host->getAuthorizationResponse('update', $this->folio)->isGranted)->toBeTrue()
+            ->and($host->getAuthorizationResponse('viewAny')->isGranted)->toBeTrue()
+            ->and($host->getAuthorizationResponse('attach', $this->folio)->isGranted)->toBeTrue()
+            ->and($host->getAuthorizationResponse('attach', $this->dossier)->isGranted)->toBeFalse()
+            ->and($forwarded->asked)->toBe([['update', $this->sealed], ['update', $this->folio], ['viewAny', Folio::class], ['attach', $this->folio]]);
+    });
+
+    it('asks the record class for an action holding no record', function (): void {
+        $looseHost = ($this->host)(ManageLooseFolios::class);
+        $looseHost->setRelationshipTableAuthorizationChecker($own = ($this->recordingChecker)());
+        $forwardingHost = ($this->host)(ManageSealingFolios::class);
+        ($this->relatedResource)(SealingFolioResource::class)->setAuthorizationChecker($forwarded = ($this->recordingChecker)());
+
+        foreach ([ViewAction::make(), EditAction::make(), DeleteAction::make(), ReplicateAction::make()] as $action) {
+            $looseHost->getRelationshipTableActionAuthorizationResponse($action);
+            $forwardingHost->getRelationshipTableActionAuthorizationResponse($action);
+        }
+
+        $asked = [['view', Folio::class], ['update', Folio::class], ['delete', Folio::class], ['replicate', Folio::class]];
+
+        expect($own->asked)->toBe($asked)
+            ->and($forwarded->asked)->toBe($asked);
+    });
+
+    it("asks the table's record class without a related resource, under its own switches and its panel's strictness", function (): void {
+        $host = ($this->host)(ManageLooseFolios::class);
+        $host->setRelationshipTableAuthorizationChecker($own = ($this->recordingChecker)());
+        $asOwner = $host->getAuthorizationResponse('create')->isGranted;
+
+        ($this->signIn)($this->stranger);
+        $asStranger = $host->getAuthorizationResponse('create')->isGranted;
+        $unanswered = $host->getAuthorizationResponse('delete', $this->folio);
+        $demanded = ($this->host)(ManageGuardedFolios::class)->getAuthorizationResponse('delete', $this->folio);
+
+        // The requests the host's mount sent left the token storage tracking its use, which reads the session.
+        $strictRequest = new Request(attributes: ['_sylament_panel' => 'strict-authorization-desk']);
+        $strictRequest->setSession(new Session(new MockArraySessionStorage()));
+        $this::getContainer()->get('request_stack')->push($strictRequest);
+
+        expect($asOwner)->toBeTrue()
+            ->and($asStranger)->toBeFalse()
+            ->and($unanswered)->toBeInstanceOf(AllowedByDefault::class)
+            ->and($unanswered->isGranted)->toBeTrue()
+            ->and($demanded->isGranted)->toBeFalse()
+            ->and($own->asked)->toBe([['create', Folio::class], ['create', Folio::class], ['delete', $this->folio]])
+            ->and(fn(): AccessDecision => $host->getAuthorizationResponse('delete', $this->folio))
+            ->toThrow(LogicException::class, 'Strict authorization mode is enabled, but no voter answered the ability [delete] on [' . Folio::class . ']: write a voter that votes on it, or skip the authorization of [' . ManageLooseFolios::class . ']');
+    });
+
+    it("allows under the host's skipAuthorization()", function (): void {
+        $host = ($this->host)(ManageUnguardedFolios::class);
+
+        ($this->signIn)($this->stranger);
+
+        expect($host->getAuthorizationResponse('delete', $this->folio)->isGranted)->toBeTrue()
+            ->and($host->getAuthorizationResponse('create')->isGranted)->toBeTrue()
+            ->and($host->getRelationshipTableSubjectAuthorizationResponse('create', Dossier::class)->isGranted)->toBeTrue()
+            ->and($host->getRelationshipTableActionAuthorizationResponse(DeleteBulkAction::make())?->isGranted)->toBeTrue()
+            ->and(($this->relatedResource)(GuardedFolioResource::class)->canDelete($this->folio))->toBeFalse();
+    });
+
+    it('refuses a switch its host does not declare, writing nothing', function (): void {
+        expect(fn() => ManageLooseFolios::skipAuthorization())
+            ->toThrow(LogicException::class, ManageLooseFolios::class . '::skipAuthorization() would write ' . ManageRelatedRecords::class . '::$shouldSkipAuthorization')
+            ->and(ManageLooseFolios::shouldSkipAuthorization())->toBeFalse();
+    });
+
+    it('maps each prebuilt action to its ability', function (): void {
+        $host = ($this->host)(ManageLooseFolios::class);
+        $host->setRelationshipTableAuthorizationChecker($own = ($this->recordingChecker)());
+        $askedBy = static function (Closure $ask) use ($own): array {
+            $own->asked = [];
+            $ask();
+
+            return $own->asked;
+        };
+
+        expect([
+            'view' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(ViewAction::make()->record($this->folio))),
+            'edit' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(EditAction::make()->record($this->folio))),
+            'delete' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(DeleteAction::make()->record($this->folio))),
+            'replicate' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(ReplicateAction::make()->record($this->folio))),
+            'bulk delete' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(DeleteBulkAction::make())),
+            'each record of a bulk delete' => $askedBy(fn() => $host->getRelationshipTableIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make())?->__invoke($this->folio)),
+            'create' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(CreateAction::make())),
+            'create of another record class' => $askedBy(fn() => $host->getRelationshipTableActionAuthorizationResponse(CreateAction::make()->recordClass(Dossier::class))),
+        ])->toBe([
+            'view' => [['view', $this->folio]],
+            'edit' => [['update', $this->folio]],
+            'delete' => [['delete', $this->folio]],
+            'replicate' => [['replicate', $this->folio]],
+            'bulk delete' => [['deleteAny', Folio::class]],
+            'each record of a bulk delete' => [['delete', $this->folio]],
+            'create' => [['create', Folio::class]],
+            'create of another record class' => [['create', Dossier::class]],
+        ]);
+    });
+
+    it('asks no ability of a relation action its host does not override', function (): void {
+        $looseHost = ($this->host)(ManageLooseFolios::class);
+        $looseHost->setRelationshipTableAuthorizationChecker($own = ($this->recordingChecker)());
+        $overridingHost = ($this->host)(ManageSealingFolios::class);
+        ($this->relatedResource)(SealingFolioResource::class)->setAuthorizationChecker($forwarded = ($this->recordingChecker)());
+        $relationActions = fn(): array => [
+            AssociateAction::make(),
+            AttachAction::make(),
+            DetachAction::make()->record($this->folio),
+            DetachBulkAction::make(),
+            DissociateAction::make()->record($this->folio),
+            DissociateBulkAction::make(),
+        ];
+
+        expect(array_map($looseHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions()))->toBe([null, null, null, null, null, null])
+            ->and($own->asked)->toBe([])
+            ->and(array_map(static fn(?AccessDecision $response): ?bool => $response?->isGranted, array_map($overridingHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions())))->toBe([null, true, true, null, null, null])
+            ->and($forwarded->asked)->toBe([['attach', Folio::class], ['detach', $this->folio]]);
+    });
+
+    it('refuses reordering without reorder', function (): void {
+        ($this->signIn)($this->owner);
+        $triggers = fn(string $page): int => $this->createLiveComponent($page, ['record' => $this->dossier->id, 'panelId' => 'relationship-desk'])
+            ->actingAs($this->owner)
+            ->refresh()
+            ->render()
+            ->crawler()
+            ->filter(TablesSelectors::REORDER_TRIGGER)
+            ->count();
+
+        expect([
+            'no voter answers, by default' => $triggers(ManageLooseFolios::class),
+            "no voter answers, where the page demands a voter's answer" => $triggers(ManageGuardedFolios::class),
+        ])->toBe([
+            'no voter answers, by default' => 1,
+            "no voter answers, where the page demands a voter's answer" => 0,
+        ]);
+    });
+
+    it("keeps the related resource's own refusal to reorder", function (): void {
+        ($this->signIn)($this->owner);
+        $crawler = $this->createLiveComponent(ManageSealingFolios::class, ['record' => $this->dossier->id, 'panelId' => 'relationship-desk'])
+            ->actingAs($this->owner)
+            ->refresh()
+            ->render()
+            ->crawler();
+
+        expect(($this->host)(ManageSealingFolios::class)->getAuthorizationResponse('reorder')->isGranted)->toBeTrue()
+            ->and($crawler->filter(TablesSelectors::row((string) $this->folio->id)))->toHaveCount(1)
+            ->and($crawler->filter(TablesSelectors::REORDER_TRIGGER))->toHaveCount(0);
+    });
+
+    it('throws for a relationship table built outside the container', function (): void {
+        expect(fn(): AccessDecision => new ManageLooseFolios()->getRelationshipTableSubjectAuthorizationResponse('create', Folio::class))
+            ->toThrow(LogicException::class, 'The relationship table [' . ManageLooseFolios::class . '] was built outside the container');
+    });
 });

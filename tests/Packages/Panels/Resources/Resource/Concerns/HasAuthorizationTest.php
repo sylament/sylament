@@ -142,6 +142,18 @@ it('throws naming the ability and the class under strict authorization', functio
         ->toThrow(LogicException::class, 'Strict authorization mode is enabled, but no voter answered the ability [delete] on [' . Folio::class . ']');
 });
 
+it('asks an ability of another subject under its own switches', function (): void {
+    ($this->signIn)($this->editor);
+
+    $folios = ($this->resource)(ListedDossierFolioResource::class);
+
+    expect($folios->getSubjectAuthorizationResponse('create', Dossier::class)->isGranted)->toBeTrue()
+        ->and($folios->getSubjectAuthorizationResponse('update', new Dossier('Theirs', owner: 'cy'))->isGranted)->toBeFalse()
+        ->and($folios->getSubjectAuthorizationResponse('create', Atlas::class))->toBeInstanceOf(AllowedByDefault::class)
+        ->and(($this->resource)(GuardedFolioResource::class)->getSubjectAuthorizationResponse('create', Atlas::class)->isGranted)->toBeFalse()
+        ->and(($this->resource)(UnguardedDossierResource::class)->getSubjectAuthorizationResponse('update', new Atlas('Coast', owner: 'cy'))->isGranted)->toBeTrue();
+});
+
 it('allows everything under skipAuthorization()', function (): void {
     ($this->signIn)($this->stranger);
 

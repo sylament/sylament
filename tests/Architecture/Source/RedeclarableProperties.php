@@ -122,6 +122,8 @@ final class RedeclarableProperties
         [InteractsWithRelationshipTable::class, 'relatedResource', true, '?string'],
         [InteractsWithRelationshipTable::class, 'relationship', true, 'string'],
         [InteractsWithRelationshipTable::class, 'relationshipTitle', true, '?string'],
+        [InteractsWithRelationshipTable::class, 'shouldCheckPolicyExistence', true, 'bool'],
+        [InteractsWithRelationshipTable::class, 'shouldSkipAuthorization', true, 'bool'],
         [CreateRecord::class, 'template', false, 'string'],
         [EditRecord::class, 'template', false, 'string'],
         [ListRecords::class, 'template', false, 'string'],

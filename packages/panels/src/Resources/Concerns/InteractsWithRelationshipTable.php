@@ -4,18 +4,38 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Resources\Concerns;
 
+use Closure;
 use LogicException;
+use ReflectionMethod;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Actions\AssociateAction;
+use Sylament\Actions\AttachAction;
 use Sylament\Actions\CreateAction;
+use Sylament\Actions\DeleteAction;
+use Sylament\Actions\DeleteBulkAction;
+use Sylament\Actions\DetachAction;
+use Sylament\Actions\DetachBulkAction;
+use Sylament\Actions\DissociateAction;
+use Sylament\Actions\DissociateBulkAction;
 use Sylament\Actions\EditAction;
+use Sylament\Actions\ReplicateAction;
 use Sylament\Actions\ViewAction;
+use Sylament\Panels\Concerns\RefusesUndeclaredStatics;
+use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
+use Sylament\Support\Authorization\AccessDecisions;
+use Sylament\Support\Authorization\AllowedByDefault;
 use Sylament\Tables\Table;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Service\Attribute\Required;
+use UnitEnum;
 
 use function Sylament\Support\filled;
 use function Symfony\Component\String\u;
@@ -34,6 +54,11 @@ trait InteractsWithRelationshipTable
      * Rector splits a grouped `use` and drops the adaptations with it.
      */
     use HasTabs;
+    use RefusesUndeclaredStatics;
+
+    // Security: a relationship table asks the application's voters each ability Filament's policies answer, through its
+    // related resource for that resource's records, else on the record or the table's record class under its own
+    // switches; the relation actions ask nothing unless the host overrides their `get*AuthorizationResponse()`.
 
     protected static string $relationship;
 
@@ -44,12 +69,67 @@ trait InteractsWithRelationshipTable
      */
     protected static ?string $relatedResource = null;
 
+    protected static bool $shouldCheckPolicyExistence = true;
+
+    protected static bool $shouldSkipAuthorization = false;
+
+    private ?AuthorizationCheckerInterface $relationshipTableAuthorizationChecker = null;
+
+    private ?CurrentPanel $relationshipTableCurrentPanel = null;
+
+    private ?PanelRegistry $relationshipTablePanels = null;
+
+    /**
+     * @internal the application's checker, `null` in a kernel without SecurityBundle
+     */
+    #[Required]
+    public function setRelationshipTableAuthorizationChecker(?AuthorizationCheckerInterface $authorizationChecker = null): void
+    {
+        $this->relationshipTableAuthorizationChecker = $authorizationChecker;
+    }
+
+    /**
+     * @internal the panel whose `strictAuthorization()` the table's own questions answer to
+     */
+    #[Required]
+    public function setRelationshipTablePanelServices(CurrentPanel $currentPanel, PanelRegistry $panels): void
+    {
+        $this->relationshipTableCurrentPanel = $currentPanel;
+        $this->relationshipTablePanels = $panels;
+    }
+
     /**
      * @return class-string<Resource>|null
      */
     public static function getRelatedResource(): ?string
     {
         return static::$relatedResource;
+    }
+
+    public static function checkPolicyExistence(bool $condition = true): void
+    {
+        static::assertDeclaresStatic('shouldCheckPolicyExistence', __FUNCTION__);
+
+        static::$shouldCheckPolicyExistence = $condition;
+    }
+
+    public static function skipAuthorization(bool $condition = true): void
+    {
+        // Security: skipping authorization allows every ability of this table to every user who reaches its host.
+
+        static::assertDeclaresStatic('shouldSkipAuthorization', __FUNCTION__);
+
+        static::$shouldSkipAuthorization = $condition;
+    }
+
+    public static function shouldCheckPolicyExistence(): bool
+    {
+        return static::$shouldCheckPolicyExistence;
+    }
+
+    public static function shouldSkipAuthorization(): bool
+    {
+        return static::$shouldSkipAuthorization;
     }
 
     public static function getRelationshipName(): string
@@ -160,6 +240,102 @@ trait InteractsWithRelationshipTable
     }
 
     /**
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public function getAuthorizationResponse(string|UnitEnum $action, ?object $record = null): AccessDecision
+    {
+        if (static::shouldSkipAuthorization()) {
+            return AccessDecisions::make(isGranted: true);
+        }
+
+        $ability = Resource::getAuthorizationAbility($action);
+        $relatedResource = static::getRelatedResource();
+
+        if ($relatedResource !== null) {
+            $resource = $this->getResourceRegistry()->get($relatedResource);
+            $recordClass = $resource->getRecordClass();
+
+            if (($record === null) || ($record instanceof $recordClass)) {
+                return $this->getRelatedResourceAuthorizationResponse($resource, $ability, $record);
+            }
+        }
+
+        return $this->getRelationshipTableSubjectAuthorizationResponse($ability, $record ?? $this->getRelationshipTableRecordClass());
+    }
+
+    /**
+     * Asks an ability on any subject under this table's own switches and its panel's strictness, reading injected
+     * services alone, so a host's gate may ask it of an instance nothing mounted.
+     *
+     * @internal
+     *
+     * @param object|class-string $subject
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public function getRelationshipTableSubjectAuthorizationResponse(string|UnitEnum $action, object|string $subject): AccessDecision
+    {
+        if (static::shouldSkipAuthorization()) {
+            return AccessDecisions::make(isGranted: true);
+        }
+
+        // Security: a host built with `new` holds no checker either, which would read as a kernel without SecurityBundle
+        // and allow, so it throws first.
+        $panels = $this->relationshipTablePanels
+            ?? throw new LogicException(sprintf('The relationship table [%s] was built outside the container, so it holds no authorization services; register it as an autowired service.', static::class));
+        $ability = Resource::getAuthorizationAbility($action);
+        $response = Resource::inspectAuthorizationVoters($this->relationshipTableAuthorizationChecker, $ability, $subject);
+
+        if (! $response instanceof AllowedByDefault) {
+            return $response;
+        }
+
+        $panel = $this->relationshipTableCurrentPanel?->get() ?? $panels->getDefault();
+
+        return Resource::answerAuthorizationDefault($response, $panel, static::shouldCheckPolicyExistence(), static::class, [$ability], $subject);
+    }
+
+    /**
+     * The ability a prebuilt table action asks, for the hosts' default action authorization; `null` for an action that
+     * asks none.
+     *
+     * @internal
+     */
+    public function getRelationshipTableActionAuthorizationResponse(Action $action): ?AccessDecision
+    {
+        $record = $action->getRecord();
+        $record = is_object($record) ? $record : null;
+
+        return match (true) {
+            $action instanceof ViewAction => ($record === null) ? $this->getAuthorizationResponse('view') : $this->getViewAuthorizationResponse($record),
+            $action instanceof AssociateAction => $this->getOverriddenAuthorizationResponse('getAssociateAuthorizationResponse'),
+            $action instanceof AttachAction => $this->getOverriddenAuthorizationResponse('getAttachAuthorizationResponse'),
+            $action instanceof DetachAction => $this->getOverriddenAuthorizationResponse('getDetachAuthorizationResponse', $record),
+            $action instanceof DetachBulkAction => $this->getOverriddenAuthorizationResponse('getDetachAnyAuthorizationResponse'),
+            $action instanceof DissociateAction => $this->getOverriddenAuthorizationResponse('getDissociateAuthorizationResponse', $record),
+            $action instanceof DissociateBulkAction => $this->getOverriddenAuthorizationResponse('getDissociateAnyAuthorizationResponse'),
+            $action instanceof CreateAction => $this->getCreateActionAuthorizationResponse($action),
+            $action instanceof DeleteAction => ($record === null) ? $this->getAuthorizationResponse('delete') : $this->getDeleteAuthorizationResponse($record),
+            $action instanceof DeleteBulkAction => $this->getDeleteAnyAuthorizationResponse(),
+            $action instanceof EditAction => ($record === null) ? $this->getAuthorizationResponse('update') : $this->getEditAuthorizationResponse($record),
+            $action instanceof ReplicateAction => ($record === null) ? $this->getAuthorizationResponse('replicate') : $this->getReplicateAuthorizationResponse($record),
+            default => null,
+        };
+    }
+
+    /**
+     * The per-record answer of a bulk action that authorizes its records one by one: `delete` for the bulk delete.
+     *
+     * @internal
+     */
+    public function getRelationshipTableIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
+    {
+        return ($action instanceof DeleteBulkAction) ? $this->getDeleteAuthorizationResponse(...) : null;
+    }
+
+    /**
      * @internal
      */
     protected static function getHumanizedRelationshipName(): string
@@ -227,19 +403,21 @@ trait InteractsWithRelationshipTable
 
         $relatedResource = static::getRelatedResource();
 
-        if ($relatedResource === null) {
-            return $table;
+        if ($relatedResource !== null) {
+            $resource = $this->getResourceRegistry()->get($relatedResource);
+
+            $table
+                ->recordLabel($resource->getRecordLabel(...))
+                ->pluralRecordLabel($resource->getPluralRecordLabel(...))
+                ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
+                ->recordTitle($resource->getRecordTitle(...));
+
+            $table = $resource->table($table);
         }
 
-        $resource = $this->getResourceRegistry()->get($relatedResource);
+        $reorderAuthorization = $table->getReorderAuthorization();
 
-        $table
-            ->recordLabel($resource->getRecordLabel(...))
-            ->pluralRecordLabel($resource->getPluralRecordLabel(...))
-            ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
-            ->recordTitle($resource->getRecordTitle(...));
-
-        return $resource->table($table);
+        return $table->authorizeReorder(fn(Table $table): bool => $this->canReorder() && (bool) $table->evaluate($reorderAuthorization));
     }
 
     /**
@@ -263,6 +441,202 @@ trait InteractsWithRelationshipTable
         }
 
         return $clone;
+    }
+
+    protected function getAssociateAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('associate');
+    }
+
+    protected function getAttachAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('attach');
+    }
+
+    protected function getCreateAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('create');
+    }
+
+    protected function getDeleteAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('delete', $record);
+    }
+
+    protected function getDeleteAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('deleteAny');
+    }
+
+    protected function getDetachAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('detach', $record);
+    }
+
+    protected function getDetachAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('detachAny');
+    }
+
+    protected function getDissociateAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('dissociate', $record);
+    }
+
+    protected function getDissociateAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('dissociateAny');
+    }
+
+    protected function getEditAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('update', $record);
+    }
+
+    protected function getForceDeleteAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('forceDelete', $record);
+    }
+
+    protected function getForceDeleteAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('forceDeleteAny');
+    }
+
+    protected function getReorderAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('reorder');
+    }
+
+    protected function getReplicateAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('replicate', $record);
+    }
+
+    protected function getRestoreAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('restore', $record);
+    }
+
+    protected function getRestoreAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('restoreAny');
+    }
+
+    protected function getViewAnyAuthorizationResponse(): AccessDecision
+    {
+        return $this->getAuthorizationResponse('viewAny');
+    }
+
+    protected function getViewAuthorizationResponse(object $record): AccessDecision
+    {
+        return $this->getAuthorizationResponse('view', $record);
+    }
+
+    protected function canAssociate(): bool
+    {
+        return $this->getAssociateAuthorizationResponse()->isGranted;
+    }
+
+    protected function canAttach(): bool
+    {
+        return $this->getAttachAuthorizationResponse()->isGranted;
+    }
+
+    protected function canCreate(): bool
+    {
+        return $this->getCreateAuthorizationResponse()->isGranted;
+    }
+
+    protected function canDelete(object $record): bool
+    {
+        return $this->getDeleteAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canDeleteAny(): bool
+    {
+        return $this->getDeleteAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canDetach(object $record): bool
+    {
+        return $this->getDetachAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canDetachAny(): bool
+    {
+        return $this->getDetachAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canDissociate(object $record): bool
+    {
+        return $this->getDissociateAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canDissociateAny(): bool
+    {
+        return $this->getDissociateAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canEdit(object $record): bool
+    {
+        return $this->getEditAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canForceDelete(object $record): bool
+    {
+        return $this->getForceDeleteAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canForceDeleteAny(): bool
+    {
+        return $this->getForceDeleteAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canReorder(): bool
+    {
+        return $this->getReorderAuthorizationResponse()->isGranted;
+    }
+
+    protected function canReplicate(object $record): bool
+    {
+        return $this->getReplicateAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canRestore(object $record): bool
+    {
+        return $this->getRestoreAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function canRestoreAny(): bool
+    {
+        return $this->getRestoreAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canViewAny(): bool
+    {
+        return $this->getViewAnyAuthorizationResponse()->isGranted;
+    }
+
+    protected function canView(object $record): bool
+    {
+        return $this->getViewAuthorizationResponse($record)->isGranted;
+    }
+
+    protected function can(string|UnitEnum $action, ?object $record = null): bool
+    {
+        return $this->getAuthorizationResponse($action, $record)->isGranted;
+    }
+
+    protected function getOverriddenAuthorizationResponse(string $method, ?object $record = null): ?AccessDecision
+    {
+        // Security: the associate, attach, detach and dissociate actions ask no ability by default, so their
+        // `get*AuthorizationResponse()` methods answer only where the host overrides them.
+        if (new ReflectionMethod($this, $method)->getDeclaringClass()->getName() === self::class) {
+            return null;
+        }
+
+        return AccessDecisions::narrow(($record === null) ? $this->{$method}() : $this->{$method}($record), owner: sprintf('the relationship table [%s]', static::class));
     }
 
     abstract protected function getResourceRegistry(): ResourceRegistry;
@@ -290,5 +664,56 @@ trait InteractsWithRelationshipTable
         }
 
         return [$resource->getParentRouteParameterName() => $ownerRecord];
+    }
+
+    private function getRelatedResourceAuthorizationResponse(Resource $resource, string $ability, ?object $record): AccessDecision
+    {
+        $response = match ($ability) {
+            'viewAny' => $resource->getViewAnyAuthorizationResponse(),
+            'create' => $resource->getCreateAuthorizationResponse(),
+            'deleteAny' => $resource->getDeleteAnyAuthorizationResponse(),
+            'forceDeleteAny' => $resource->getForceDeleteAnyAuthorizationResponse(),
+            'reorder' => $resource->getReorderAuthorizationResponse(),
+            'restoreAny' => $resource->getRestoreAnyAuthorizationResponse(),
+            default => null,
+        };
+
+        if ($response instanceof AccessDecision) {
+            return $response;
+        }
+
+        if ($record === null) {
+            return $resource->getAuthorizationResponse($ability);
+        }
+
+        return match ($ability) {
+            'update' => $resource->getEditAuthorizationResponse($record),
+            'view' => $resource->getViewAuthorizationResponse($record),
+            'delete' => $resource->getDeleteAuthorizationResponse($record),
+            'forceDelete' => $resource->getForceDeleteAuthorizationResponse($record),
+            'replicate' => $resource->getReplicateAuthorizationResponse($record),
+            'restore' => $resource->getRestoreAuthorizationResponse($record),
+            default => $resource->getAuthorizationResponse($ability, $record),
+        };
+    }
+
+    private function getCreateActionAuthorizationResponse(CreateAction $action): AccessDecision
+    {
+        $recordClass = $action->getRecordClass();
+
+        if (($recordClass === null) || ($recordClass === $this->getRelationshipTableRecordClass())) {
+            return $this->getCreateAuthorizationResponse();
+        }
+
+        return $this->getRelationshipTableSubjectAuthorizationResponse('create', $recordClass);
+    }
+
+    /**
+     * @return class-string
+     */
+    private function getRelationshipTableRecordClass(): string
+    {
+        return $this->getTable()->getRecordClass()
+            ?? throw new LogicException(sprintf('The relationship table [%s] lists no record class to ask an ability about.', static::class));
     }
 }

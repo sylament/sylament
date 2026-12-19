@@ -27,6 +27,9 @@ class Folio
     #[ORM\ManyToOne(inversedBy: 'folios')]
     public ?Atlas $atlas = null;
 
+    #[ORM\Column]
+    public int $position = 0;
+
     public function __construct(
         #[ORM\Column]
         public string $title = '',

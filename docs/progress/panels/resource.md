@@ -16,6 +16,7 @@ owns:
   - packages/panels/src/DependencyInjection/Compiler/ResourcePass.php
   - packages/panels/src/Resources/Pages/PageRegistration.php
   - packages/panels/src/Resources/Resource.php
+  - packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php
   - packages/panels/src/Resources/ResourceRegistry.php
 ---
 # Resource (panels)
@@ -42,7 +43,8 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | [`$recordRouteKeyName` / `getRecordRouteKeyName()` / `getRecordRouteKey()`](../../../packages/panels/src/Resources/Resource.php) | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | done | — | [diverges](#a-custom-recordroutekeyname-names-one-column-and-the-codec-never-sees-it) |
 | [`getRouteBaseName(Panel)`](../../../packages/panels/src/Resources/Resource.php) | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | done | — | [diverges](#the-route-base-name-is-composed-in-one-place) · [nested-resources.md](nested-resources.md#a-nested-route-name-lights-the-parents-sidebar-item-for-free) · [routing.md](routing.md#a-panel-on-two-or-more-domains-mounts-one-route-set-per-domain-named-after-it) |
 | `routes()` / `registerRoutes()` / `getRelativeRouteName()` / `getRoutePrefix()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | skipped | — | [diverges](#the-route-base-name-is-composed-in-one-place) · [routing.md](routing.md) |
-| `$routeMiddleware` / `$withoutRouteMiddleware` and their getters, `getEmailVerifiedMiddleware()` / `isEmailVerificationRequired()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | blocked | authorization (firewall and access control) | [resource-pages.md](resource-pages.md#route-returns-a-registration-rather-than-registering-a-route) |
+| `$routeMiddleware` / `$withoutRouteMiddleware` and their getters | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | skipped | — | [diverges](#route-middleware-is-the-applications-firewall-and-path-rules) |
+| `getEmailVerifiedMiddleware()` / `isEmailVerificationRequired()` | [`HasRoutes.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasRoutes.php) | blocked | panel email verification | — |
 | [`getUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) · [diverges](#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) |
 | [`getPanel()`](../../../packages/panels/src/Resources/Resource.php) | `Filament::getCurrentOrDefaultPanel()` through the facade | done | — | [semantics](#getpanel-answers-the-current-panel-else-the-default-one) |
 | [`getIndexUrl()`](../../../packages/panels/src/Resources/Resource.php) | [`CanGenerateUrls.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/CanGenerateUrls.php) | done | — | [semantics](#a-parentless-resource-with-no-index-page-throws-from-its-first-breadcrumb) · [nested-resources.md](nested-resources.md#the-parent-arms-carry-no-relation-parameter) |
@@ -57,7 +59,8 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | [`getRelations()`](../../../packages/panels/src/Resources/Resource.php) | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | done | — | [has-relation-managers.md](has-relation-managers.md#getrelations-is-an-instance-method-like-every-other-resource-hook) |
 | `getWidgets()` | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | blocked | the widgets package's `Widget` | — |
 | [`$isDiscovered` / `isDiscovered()`](../../../packages/panels/src/Resources/Resource.php) | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | done | — | [semantics](discovery.md#an-abstract-class-an-opted-out-class-and-a-simple-page-are-left-out-of-the-list) |
-| `HasAuthorization` — `canAccess()`, the `can*()`, `authorize*()` and `get*AuthorizationResponse()` statics, the policy switches | [`HasAuthorization.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasAuthorization.php) | todo | — | [detail](#no-resource-gates-anything-until-authorization-is-ported) |
+| [`HasAuthorization`](../../../packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php) — `canAccess()`, `can()`, `authorize()`, `getAuthorizationResponse()`, each ability's `can*()` and `get*AuthorizationResponse()`, `authorizeViewAny()` / `authorizeCreate()` / `authorizeEdit()` / `authorizeView()`, `checkPolicyExistence()` / `skipAuthorization()` and their getters | [`HasAuthorization.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasAuthorization.php) | done | — | [semantics](#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) · [semantics](#strict-authorization-throws-for-each-question-no-voter-answers) · [diverges](#a-resources-authorization-methods-are-instance-methods) |
+| [`getRecordAccessResponse()` / `authorizeRecordChain()`](../../../packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php) — the record ladder (Sylament-only, `@internal`) | — | done | — | [diverges](#the-record-ladder-asks-view-and-update-on-the-record-others-hang-under) |
 | `HasConfiguration` — `make()`, `getConfiguration()`, `withConfiguration()`, and `getDefaultSlug()` beside `getSlug()` | [`HasConfiguration.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasConfiguration.php) | todo | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) |
 | `BelongsToTenant` — the tenant scope, ownership relationship and subscription middleware | [`BelongsToTenant.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToTenant.php) | blocked | panel tenancy | — |
 | `BelongsToCluster` — `$cluster` / `getCluster()` and the cluster arms of the route base name, sub-navigation position and navigation | [`BelongsToCluster.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/BelongsToCluster.php) | blocked | a `Cluster` page class | — |
@@ -69,8 +72,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 
 ### No resource gates anything until authorization is ported
 
-Filament's `HasAuthorization` answers `canAccess()`, a `can*()` and `authorize*()` static per policy ability, and a `get*AuthorizationResponse()` per ability that pages and actions consult; none of it is ported, so every resource page, prebuilt action, crumb and band item is reachable by anyone who reaches the panel.
-The statics cannot stay static here: they need an authorization checker, which a static method cannot reach ([why](#resource-is-a-service-not-a-static-class-string-registry)), so they arrive as instance methods delegating to Symfony voters.
+The resource answers its abilities through the application's voters ([semantics](#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered)), but no page, prebuilt action, crumb, band item, navigation item or search result asks them yet, so every resource page is reachable by anyone who reaches the panel.
 The places that wait on them are recorded where they sit: [the nesting gates](nested-resources.md#the-nesting-surface-is-ungated-until-authorization-lands), [the record crumb ladder](interacts-with-record.md#the-crumb-links-through-an-ungated-ladder), [the create redirect](create-record.md#the-redirect-mints-the-key-the-new-row-reads-back), [global search](global-search.md#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates), [relation managers](relation-manager.md#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) and [a table action's record key on a live request](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules).
 
 ### The title-case toggle is unported, so a record label always title-cases
@@ -128,6 +130,21 @@ The slug derives from the class name unless `$slug` is declared, so a decorator 
 A decorator that declares a `$slug` or overrides `getSlug()` moves the resource on purpose, and keeps the slug it names; one that extends `Resource` rather than the original is checked like a subclass, since the registry answers it all the same.
 A [page decorator](page.md#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) is refused for any slug that differs, because the panel routes a page by the class `pages()` names, so a page decorator's own slug would name a route that does not exist.
 
+### A resource allows an ability no voter has an opinion on, unless it asks to be answered
+
+`HasAuthorization` asks the application's checker each of Filament's abilities (`viewAny`, `create`, `update` for edit, `view`, `delete`, `deleteAny`, `forceDelete`, `forceDeleteAny`, `reorder`, `replicate`, `restore`, `restoreAny`), on the record, else on the record class as a string ([the subject](../actions/can-be-authorized.md#the-voters-subject-is-the-record-else-its-class-and-explicit-arguments-replace-it)), an enum reduced to its value or its name, and stands by the decision when a voter answered it.
+When no voter had an opinion ([how that reads](../support/deny-response.md#an-abstention-is-read-off-the-votes-of-a-decision-symfonys-manager-filled)), the answer is Filament's for a resource with no policy or policy method: allowed, as an `AllowedByDefault` that keeps Symfony's decision untouched, so the profiler's security panel shows the question denied while the resource allows it ([semantics](../support/deny-response.md#a-default-allowance-holds-symfonys-decision-untouched)).
+That is the default only: a resource that declares `protected static bool $shouldCheckPolicyExistence = false;`, or calls `checkPolicyExistence(false)`, takes Symfony's decision as it is, denied unless the application sets `allow_if_all_abstain`; `skipAuthorization()` allows every ability before any voter is asked; and the panel's `strictAuthorization()` throws ([semantics](#strict-authorization-throws-for-each-question-no-voter-answers)).
+On a kernel without SecurityBundle the checker is `null`, so every question allows, as a resource with no voter does, and the two opt-ins that cannot be answered there, `strictAuthorization()` and `checkPolicyExistence(false)`, throw a `LogicException` naming `symfony/security-bundle` rather than allowing.
+A resource built with `new` holds neither the checker nor its panel, and throws before it asks, rather than reading as a kernel without SecurityBundle and allowing ([diverges](#a-new-built-resource-fails-fast-rather-than-degrading)).
+Only an application's `canCreate()`, `canEdit()` and `canView()` overrides answer on the response methods' path, as in Filament, and only to deny: `getCreateAuthorizationResponse()`, `getEditAuthorizationResponse()` and `getViewAuthorizationResponse()` ask the override after a granted answer, and keep a denial whatever it answers.
+
+### Strict authorization throws for each question no voter answers
+
+Filament's `strictAuthorization()` throws when a model has no policy, or its policy no method for the ability; a voter is bound to no model, so here the switch throws per question: an ability a resource asks on a subject no voter votes on throws a `LogicException` naming the ability and the subject's class, whatever `allow_if_all_abstain` says.
+A voter whose `supports()` takes only `$subject instanceof Post` therefore makes strict throw on `viewAny` and `create`, which a resource asks on `Post::class`; that is the gap the switch exists to show.
+The resource reads the switch off `getPanel()`, the current panel, else the default one, so a resource two panels serve is strict in the strict one alone.
+
 ## Divergences
 
 ### `Resource` is a service, not a static class-string registry
@@ -145,6 +162,14 @@ It throws a `LogicException` naming the fix for a class-string no service answer
 The slug stays what it is in Filament, a URL segment derived from the class name and overridable per resource; it identifies a resource in a URL, never in code.
 
 The cost is on the framework side only: Filament's own `static::getResource()::…` calls become a registry lookup, and none of them is user code.
+
+### A resource's authorization methods are instance methods
+
+Filament's `canAccess()`, `can()`, `authorize()`, `getAuthorizationResponse()` and each ability's `can*()`, `authorize*()` and `get*AuthorizationResponse()` are statics reaching the Gate through a facade; here they are instance methods asking the checker a `#[Required]` setter wires, `null` without SecurityBundle, since a static method cannot reach a service ([why](#resource-is-a-service-not-a-static-class-string-registry)).
+`checkPolicyExistence()`, `skipAuthorization()` and their getters stay Filament's statics over redeclarable statics, each setter refusing a resource that does not declare its static ([semantics](#a-navigation-setter-is-static-and-writes-the-statics-the-instance-getters-read)).
+The map that keeps an override calling its parent `can*()` from asking again, a static in Filament, is an instance property, since a static written on the request path outlives the request in a worker ([diverges](#nothing-is-memoized-in-a-static)).
+An answer is Symfony's `AccessDecision` ([diverges](../support/deny-response.md#a-denial-is-symfonys-accessdecision-not-laravels-response)), and `authorize()` and `authorize*()` throw the firewall's denial ([semantics](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason)) where Filament's throw `AuthorizationException`.
+Filament's `helpers.php` functions `authorize()` and `get_authorization_response()` are not ported: a free function reaches the checker only through a global, and the resource's `authorize()` and `getAuthorizationResponse()` answer the same question.
 
 ### The record class is declared, never derived from an application namespace
 
@@ -261,6 +286,22 @@ Every method that needs one throws a `LogicException` naming the resource and sa
 Degrading to a container-less fallback, the way [`EvaluatesClosures`](../support/component.md) does for its `Invoker`, is wrong here: there is no meaningful entity manager or URL generator to fall back to, and a silently empty query is the failure a reader will not think to question.
 Pure derivations — the slug, the labels once `$recordClass` is declared, `getPages()`, `hasPage()`, and `getRouteBaseName()` for a resource with no parent — need no service and keep working.
 
+### The record ladder asks `view` and `update` on the record others hang under
+
+Filament asks an ancestor resource's `canAccess()` alone, so a user who may list posts and comments reaches any post's comments by URL, and no voter can refuse it, since `viewAny` carries the class, not the post.
+Here the record a nested page or a manage-related page hangs under, and a relation manager's owner, also passes the record ladder, `getRecordAccessResponse()`: it asks `view` and then `update` on the record, whatever pages its resource has, without strict's throw.
+The ladder passes when a voter grants either, fails when neither is granted and a voter denies either, and when both abstain answers as the resource's default does: allowed, denied under `checkPolicyExistence(false)`, or a throw under `strictAuthorization()` naming both abilities.
+Asking only the rungs whose pages exist would pass a non-owner of a resource edited in a modal, whose voter answers `update` alone, on an abstained `view`, so both rungs are always asked.
+The rungs are the voters' answers alone: a `canView()` or `canEdit()` override, which answers on the response methods' path, does not reach the ladder.
+`authorizeRecordChain()` walks a nested page's resolved ancestors nearest first, asking each ancestor resource's `canAccess()` and then the ladder on its record, and throws the firewall's denial at the first that refuses.
+The crumb and search ladders keep Filament's `hasPage() && can*()` form, so a crumb may link a page whose gate allows by default under a record the ladder refuses, where one rung abstains and the other is denied.
+
+### Route middleware is the application's firewall and path rules
+
+Filament's resource and page `$routeMiddleware` / `$withoutRouteMiddleware` and the panel's `authenticatedRoutes()` put Laravel middleware on a route group.
+Symfony gates a route by its firewall and the `access_control` rule its path matches, which reach a resource's pages and their live requests by path ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), and a route an application registers under a panel's path through `routes()` meets that path's rule too, so none of the three is ported.
+What a signed-in user may do beyond the path's rule is the resource's `HasAuthorization`.
+
 ### Resources are collected from a tag, not discovered on the filesystem
 
 Filament finds resources two ways: `->resources([X::class])` listed on the panel, and `->discoverResources(in: …, for: …)`, which globs a directory and reflects every class it finds, skipping one whose `$isDiscovered` is false.
@@ -272,9 +313,8 @@ What the pass collects is every registered `Resource` service, not the resources
 ### `Resource` keeps its ported concerns in one class body
 
 Filament splits its `Resource` across traits in [`Resources/Resource/Concerns`](../../../vendor/filament/filament/src/Resources/Resource/Concerns), and ours holds the members of `HasLabels`, `HasPages`, `HasRoutes`, `HasNavigation` and `CanGenerateUrls` in `Resource.php` itself.
-Only self-contained clusters arrive as traits under Filament's names — `HasGlobalSearch`, `BelongsToParent` and `HasBreadcrumbs` — because nothing of the five is entangled in them.
+Only self-contained clusters arrive as traits under Filament's names — `HasAuthorization`, `HasGlobalSearch`, `BelongsToParent` and `HasBreadcrumbs` — because nothing of the five is entangled in them.
 Splitting the five would file each trait against a guess at where the unported members land, and a trait whose contents are guessed is harder to move than a method; the names stay available.
-Revisit when the authorization cluster lands, since that is what would push the class past one screenful per concern.
 
 ### The deprecated label pair is not ported
 

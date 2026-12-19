@@ -35,6 +35,7 @@ use Sylament\Panels\Resources\Pages\ManageRelatedRecords;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\Resource\Concerns\BelongsToParent;
+use Sylament\Panels\Resources\Resource\Concerns\HasAuthorization;
 use Sylament\Panels\Resources\Resource\Concerns\HasBreadcrumbs;
 use Sylament\Panels\Resources\Resource\Concerns\HasGlobalSearch;
 use Sylament\Schemas\Components\Actions;
@@ -151,6 +152,8 @@ final class RedeclarableProperties
         [Resource::class, 'slug', true, '?string'],
         [Resource::class, 'subNavigationPosition', true, '?Sylament\Panels\Pages\Enums\SubNavigationPosition'],
         [BelongsToParent::class, 'parentResource', true, '?string'],
+        [HasAuthorization::class, 'shouldCheckPolicyExistence', true, 'bool'],
+        [HasAuthorization::class, 'shouldSkipAuthorization', true, 'bool'],
         [HasBreadcrumbs::class, 'breadcrumb', true, '?string'],
         [HasGlobalSearch::class, 'globalSearchResultsLimit', true, 'int'],
         [HasGlobalSearch::class, 'globalSearchSort', true, '?int'],

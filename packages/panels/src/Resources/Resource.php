@@ -23,6 +23,7 @@ use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\RelationManagers\RelationManagerConfiguration;
 use Sylament\Panels\Resources\Resource\Concerns\BelongsToParent;
+use Sylament\Panels\Resources\Resource\Concerns\HasAuthorization;
 use Sylament\Panels\Resources\Resource\Concerns\HasBreadcrumbs;
 use Sylament\Panels\Resources\Resource\Concerns\HasGlobalSearch;
 use Sylament\Schemas\Identity\IdentifierConstraint;
@@ -50,6 +51,7 @@ use function Symfony\Component\String\u;
 abstract class Resource
 {
     use BelongsToParent;
+    use HasAuthorization;
     use HasBreadcrumbs;
     use HasGlobalSearch;
     use HasTranslator;

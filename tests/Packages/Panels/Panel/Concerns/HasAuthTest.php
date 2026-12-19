@@ -8,12 +8,16 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Tests\Fixtures\Entity\Folio;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ListedDossiers\ListedDossierFolioResource;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 it('has no login or logout URL without login()', function (): void {
     $panel = Panel::make()->id('plain');
@@ -117,4 +121,20 @@ it('refuses a routes() closure that answers GET where the login page is mounted'
 
     expect(fn(): mixed => new PanelRouteLoader(new PanelRegistry([$provider]), new ResourceRegistry(new ServiceLocator([])), $routeFileLoader, $environment)())
         ->toThrow(LogicException::class, 'answers GET at "/login-clash/login", where the login page is mounted');
+});
+
+describe('strict', function (): void {
+    it("makes the resources it serves throw for an ability no voter answers, and no other panel's", function (): void {
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada', ['ROLE_EDITOR']), 'main', ['ROLE_EDITOR']));
+        $requests = $this::getContainer()->get('request_stack');
+        $folios = $this::getContainer()->get(ResourceRegistry::class)->get(ListedDossierFolioResource::class);
+        $folio = new Folio('Margin', owner: 'ada');
+
+        $requests->push(new Request(attributes: ['_sylament_panel' => 'authorization-desk']));
+        $inLaxPanel = $folios->canDelete($folio);
+        $requests->push(new Request(attributes: ['_sylament_panel' => 'strict-authorization-desk']));
+
+        expect($inLaxPanel)->toBeTrue()
+            ->and(fn(): bool => $folios->canDelete($folio))->toThrow(LogicException::class, 'Strict authorization mode is enabled');
+    });
 });

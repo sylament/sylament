@@ -32,7 +32,7 @@ owns:
 # Authentication (panels)
 
 A panel signs in through SecurityBundle, which the application configures: who may enter a panel is the application's `access_control`, and Sylament ships what sits around it.
-This file holds the login half of `HasAuth` (`login()` and its route slug, URLs and password reveal), the contracts a user class may implement for its name and avatar, the avatar providers, and [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php), the one reader of the signed-in user and of the request's firewall.
+This file holds the login half of `HasAuth` (`login()` and its route slug, URLs and password reveal) and its `strictAuthorization()` switch, the contracts a user class may implement for its name and avatar, the avatar providers, and [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php), the one reader of the signed-in user and of the request's firewall.
 
 `symfony/security-bundle` is a `suggest` of `sylament/panels`: a panel that calls `login()` on a kernel without the bundle throws a `LogicException` naming the package when the route loader reads the panel, and a panel that calls no `login()` behaves as it did, so the docs site's kernel, which has no SecurityBundle, renders every panel page unchanged.
 
@@ -61,7 +61,8 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | `LoginResponse` and `LogoutResponse`, their contracts and the response binding | [`Auth/Http/Responses/`](../../../vendor/filament/filament/src/Auth/Http/Responses) | skipped | — | [diverges](#where-a-sign-in-or-a-sign-out-lands-is-the-firewalls-configuration) |
 | `make:filament-user` | [`MakeUserCommand`](../../../vendor/filament/filament/src/Commands/MakeUserCommand.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
 | `AccountWidget` and its view | [`AccountWidget`](../../../vendor/filament/filament/src/Widgets/AccountWidget.php), [`account-widget.blade.php`](../../../vendor/filament/filament/resources/views/widgets/account-widget.blade.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
-| `emailVerification()`, `registration()`, `passwordReset()`, `profile()`, `multiFactorAuthentication()`, `strictAuthorization()` and their getters | the same | todo | — | — |
+| [`strictAuthorization()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `isAuthorizationStrict()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | done | — | [semantics](resource.md#strict-authorization-throws-for-each-question-no-voter-answers) |
+| `emailVerification()`, `registration()`, `passwordReset()`, `profile()`, `multiFactorAuthentication()` and their getters | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Semantics

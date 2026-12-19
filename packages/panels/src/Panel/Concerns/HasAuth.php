@@ -22,6 +22,8 @@ trait HasAuth
 
     protected bool|Closure $arePasswordsRevealable = true;
 
+    protected bool|Closure $isAuthorizationStrict = false;
+
     private ?CurrentUser $currentUser = null;
 
     /**
@@ -102,5 +104,17 @@ trait HasAuth
     public function arePasswordsRevealable(): bool
     {
         return (bool) $this->evaluate($this->arePasswordsRevealable);
+    }
+
+    public function strictAuthorization(bool|Closure $condition = true): static
+    {
+        $this->isAuthorizationStrict = $condition;
+
+        return $this;
+    }
+
+    public function isAuthorizationStrict(): bool
+    {
+        return (bool) $this->evaluate($this->isAuthorizationStrict);
     }
 }

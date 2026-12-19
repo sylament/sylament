@@ -40,6 +40,7 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -406,6 +407,19 @@ describe('its access check', function (): void {
 
         expect($status(new User('ada', ['ROLE_EDITOR'])))->toBe(200)
             ->and($status(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(403);
+    });
+
+    it("hides its band item from a user the voters refuse update, though the resource's canEdit() override allows every record", function (): void {
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $band = function (User $user) use ($dossier): array {
+            $client = $this::getContainer()->get('test.client');
+            $client->loginUser($user);
+
+            return $this->visit("/page-gates/lenient-dossiers/{$dossier->id}", client: $client)->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn(Crawler $item): string => (string) $item->attr('href'));
+        };
+
+        expect($band(new User('ada', ['ROLE_EDITOR'])))->toBe(["/page-gates/lenient-dossiers/{$dossier->id}", "/page-gates/lenient-dossiers/{$dossier->id}/edit"])
+            ->and($band(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(["/page-gates/lenient-dossiers/{$dossier->id}"]);
     });
 
     it('runs its whole check once, before the form fills, so a refused load runs no fill hook', function (): void {

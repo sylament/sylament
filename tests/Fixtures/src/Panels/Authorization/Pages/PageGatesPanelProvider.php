@@ -10,6 +10,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\Actioned
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ArchivedLogbooks\ArchivedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\AuditedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\BandedDossiers\BandedDossierResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\BandedDossiers\LenientDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\HandedDossiers\HandedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedEditedAtlases\ManagedEditedAtlasResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedEditedLogbooks\ManagedEditedLogbookResource;
@@ -52,6 +53,7 @@ final class PageGatesPanelProvider extends PanelProvider
                 AuditedDossierResource::class,
                 HandedDossierResource::class,
                 BandedDossierResource::class,
+                LenientDossierResource::class,
                 VeiledDossierResource::class,
                 VeiledDossierFolioResource::class,
                 RedactedLogbookResource::class,

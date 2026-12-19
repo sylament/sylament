@@ -131,7 +131,7 @@ abstract class EditRecord extends Page
     {
         $record = $parameters['record'] ?? null;
 
-        return is_object($record) && $this->getResourceInstance()->canEdit($record);
+        return is_object($record) && $this->getResourceInstance()->getEditAuthorizationResponse($record)->isGranted;
     }
 
     /**

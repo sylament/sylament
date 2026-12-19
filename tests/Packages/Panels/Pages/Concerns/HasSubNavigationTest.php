@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Pages\BandedPlainPage;
@@ -128,6 +129,19 @@ describe('on a record page', function (): void {
 
         expect($band($sealed))->toBe(['Edit'])
             ->and($band($draft))->toBe(['Edit', 'Notes']);
+    });
+
+    it("hides the band's edit item of a record the user may not update", function (): void {
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $band = function (User $user) use ($dossier): array {
+            $client = $this::getContainer()->get('test.client');
+            $client->loginUser($user);
+
+            return $this->visit("/page-gates/banded-dossiers/{$dossier->id}", client: $client)->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn(Crawler $item): string => (string) $item->attr('href'));
+        };
+
+        expect($band(new User('ada', ['ROLE_EDITOR'])))->toBe(["/page-gates/banded-dossiers/{$dossier->id}", "/page-gates/banded-dossiers/{$dossier->id}/edit"])
+            ->and($band(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(["/page-gates/banded-dossiers/{$dossier->id}"]);
     });
 
     it("hides a resource page's item whose parameters name another record by its key", function (): void {

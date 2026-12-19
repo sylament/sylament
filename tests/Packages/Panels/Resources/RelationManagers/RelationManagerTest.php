@@ -380,7 +380,7 @@ describe('its gate on its related records and its owner', function (): void {
             ->and(($this->replay)($root, new User('bob')))->toBe(403);
     });
 
-    it("refuses a manager's live request once its user lost update on the owner", function (): void {
+    it('refuses a manager on an edit page whose user lost update on the owner', function (): void {
         $auditor = new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']);
         $root = ($this->manager)("dossiers/{$this->dossier->id}/edit", FoliosRelationManager::class, $auditor);
 

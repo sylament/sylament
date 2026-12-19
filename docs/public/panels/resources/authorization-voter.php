@@ -38,11 +38,17 @@ final class PostAbilityVoter extends Voter
     ): bool {
         $roles = $token->getRoleNames();
 
-        return match ($attribute) {
-            'viewAny', 'create' => in_array('ROLE_EDITOR', $roles, true),
-            default => $subject instanceof Post
-                && $subject->getAuthor()?->getEmail() === $token->getUserIdentifier(),
-        };
+        if (in_array($attribute, ['viewAny', 'create', 'deleteAny'], true)) {
+            return in_array('ROLE_EDITOR', $roles, true);
+        }
+
+        if (!$subject instanceof Post) {
+            return false;
+        }
+
+        $author = $subject->getAuthor()?->getEmail();
+
+        return $author === $token->getUserIdentifier();
     }
 }
 

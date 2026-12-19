@@ -67,7 +67,8 @@ final class ConditionalTagsRelationManager extends RelationManager
         object $ownerRecord,
         string $pageClass,
     ): bool {
-        return $ownerRecord instanceof Post
+        return parent::canViewForRecord($ownerRecord, $pageClass)
+            && $ownerRecord instanceof Post
             && $ownerRecord->getStatus() === 'draft';
     }
 

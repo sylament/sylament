@@ -8,7 +8,8 @@ A resource takes part once it sets `$recordTitleAttribute`, which [Resources](re
 
 The field opens the end group of the topbar, before the user menu.
 On a panel without a topbar, which [Layout](layout.md#hiding-the-topbar) explains, it sits under the header of the sidebar.
-It appears while the panel has global search on and either at least one of its resources can be searched by the signed-in user or it has a provider of your own.
+It appears while the panel has global search on.
+It also needs either a resource the signed-in user can search or a provider of your own.
 The panel asks again on each request, so a user who may open none of the searchable resources sees no field.
 In a panel with [SPA mode](spa-mode.md) on, the field keeps its term and its results across a visit.
 Each search is a request under the panel's home path, whichever page draws the field.
@@ -100,7 +101,7 @@ It leaves out a post the user may not view.
 `canGloballySearch()` decides it in code.
 It is true while `$isGloballySearchable` is true, the resource has searchable attributes, and the user may use the resource, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains for `canAccess()`.
 A nested resource also needs the user to pass `canAccess()` of each of its ancestors.
-Override it to decide with a service the resource takes in its constructor.
+An override that decides with a service the resource takes in its constructor calls `parent::canGloballySearch()` first, which keeps those access checks.
 The example keeps the tags out of global search.
 `symfony` finds the three posts, though a tag has that name, and only the Posts category answers.
 
@@ -115,7 +116,7 @@ Both work on a Doctrine `QueryBuilder`, which Doctrine's [The QueryBuilder](http
 The first returns the query to search, and the second changes it with `andWhere()`, `orderBy()` and the like.
 
 The query only chooses which records the search reads.
-Each hit then asks the resource's voters whether the user may view or edit its record.
+Each hit then asks the resource's `canView()` and `canEdit()` whether the user may view or edit its record.
 A record the user may open neither way is left out of the results, as [Linking a result to a page](#linking-a-result-to-a-page) explains.
 
 The example searches only the published posts: `symfony` finds "Getting started with Symfony", the one of its three posts that is published.

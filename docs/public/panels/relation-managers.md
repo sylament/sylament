@@ -214,12 +214,14 @@ It allows a manager that calls `skipAuthorization()`.
 For a manager with `$relatedResource` it answers that resource's `canAccess()`.
 Otherwise it asks the voters for `viewAny` on the class the owner's association holds.
 The tabs ask it on an instance that nothing mounts, so an override reads the owner from `$ownerRecord` and never from `getOwnerRecord()`.
+An override replaces that default, so call `parent::canViewForRecord($ownerRecord, $pageClass)` to keep it.
 A manager that returns false is left out of that record's page, and out of a group that holds it.
 
 The access check asks more than the hook, and an override of the hook keeps every one of these questions.
 The owner page's own gate, the owner resource's `canAccess()` and the record ladder on the owner must pass, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
-On the page of a nested resource, so must each ancestor's `canAccess()` and ladder, as [Nested resources](nested-resources.md#checking-the-parents) explains.
-A request to a manager that the hook or one of these questions refuses is refused with a 403, and a guest meets the firewall's entry point.
+On the page of a nested resource, each ancestor's `canAccess()` and ladder must pass too, as [Nested resources](nested-resources.md#checking-the-parents) explains.
+A request to a manager that the hook or one of these questions refuses is refused with a 403.
+A guest meets the firewall's entry point.
 The tabs ask the same questions once for the page.
 When one about the owner refuses, the owner page still renders, with no manager and no tab bar.
 

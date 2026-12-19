@@ -218,7 +218,7 @@ When every voter abstains on an ability, the resource allows it.
 A resource with no voter therefore keeps working, and a voter only has to answer what it restricts.
 A refusal throws an `AccessDeniedHttpException` whose previous exception is Symfony's `AccessDeniedException`.
 The firewall sends a guest to its entry point and shows a signed-in user its access denied handling, and an application without SecurityBundle answers 403.
-The reasons a voter gives never reach the response.
+The reasons a voter gives never reach the response with debug off.
 An application without SecurityBundle has no voters, so every ability is allowed.
 
 | Method | What it does |
@@ -232,18 +232,19 @@ An application without SecurityBundle has no voters, so every ability is allowed
 ## Narrowing an ability in code
 
 `canCreate()`, `canEdit()` and `canView()` of a resource can be overridden to refuse a record the voters allow.
-The voters still decide first, so an override can deny what they allow and never allow what they deny.
-An override receives the record, and a resource that needs a service takes it in its constructor.
-The example refuses an edit of a published post, whatever the voters answer.
+An override that calls its parent keeps the voters' answer and can only deny more.
+One that skips the parent answers alone wherever the resource asks `canEdit()` or `canView()`.
+That includes search results, breadcrumbs, row links and redirects, so it can also allow what the voters deny.
+`canEdit()` and `canView()` receive the record, and a resource that needs a service takes it in its constructor.
+The example refuses an edit of a published post besides the voters' answer.
 
 <Example name="panels/resources/authorization-override" no-preview />
 
 ## Requiring a voter for every ability
 
 `checkPolicyExistence(false)` makes a resource take Symfony's answer when no voter has an opinion, which is a denial unless your `access_decision_manager` sets `allow_if_all_abstain`.
-Set it with `$shouldCheckPolicyExistence` on the resource class, as the example does, or call the method in code that runs once.
+Set it with `$shouldCheckPolicyExistence` on the resource class, as the example does.
 `skipAuthorization()` makes a resource allow every ability, and `$shouldSkipAuthorization` sets it from the class.
-`shouldCheckPolicyExistence()` and `shouldSkipAuthorization()` return the settings.
 The example denies every ability of the posts resource that no voter answers.
 
 <Example name="panels/resources/authorization-switches" no-preview />
@@ -252,7 +253,6 @@ The example denies every ability of the posts resource that no voter answers.
 > `skipAuthorization()` allows every ability of the resource to every user of its panel, the voters included.
 
 `strictAuthorization()` on the panel makes a resource that asks an ability no voter answers throw a `LogicException` that names the ability and the record class.
-`isAuthorizationStrict()` returns the setting.
 Strict mode asks every question separately, so a voter that supports only the post, never the class string, makes `viewAny` and `create` throw.
 The sidebar asks `viewAny` of every resource of the panel, so each of them needs a voter that answers it.
 The example turns it on for the newsroom panel.
@@ -270,7 +270,9 @@ The ladder passes when a voter grants `view` or `update`.
 It fails when neither is granted and a voter, or an override of `canView()` or `canEdit()`, denies one.
 When both abstain, the resource's own default answers.
 The default passes, is denied under `checkPolicyExistence(false)`, and throws under `strictAuthorization()`.
-`EditRecord` asks `update` instead, so the band never offers an edit entry that its page refuses.
+`EditRecord` asks `update` instead.
+The sub-navigation offers an entry for a page only when its `canAccess()` allows it.
+An extra refusal of your own therefore belongs in an override of that method.
 A page registered under `view` also refuses a record whose `view` a voter or an override of `canView()` denies.
 
 | `view` | `update` | The ladder |

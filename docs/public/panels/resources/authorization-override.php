@@ -15,7 +15,8 @@ final class PublishedLockPostResource extends Resource
 
     public function canEdit(object $record): bool
     {
-        return $record instanceof Post
+        return parent::canEdit($record)
+            && $record instanceof Post
             && $record->getStatus() !== 'published';
     }
 

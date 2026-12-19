@@ -75,9 +75,6 @@ trait CanAuthorizeAccess
     }
 
     /**
-     * Asks what the owner page asks of its record: the page's own gate with the owner as its record, its resource's
-     * `canAccess()`, the record ladder on the owner, and, under a nested page, each ancestor's `canAccess()` and ladder.
-     *
      * @param class-string<Page> $pageClass
      *
      * @throws AccessDeniedHttpException at the first that refuses

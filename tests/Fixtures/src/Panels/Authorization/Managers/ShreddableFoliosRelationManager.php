@@ -11,11 +11,13 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Schemas\Schema;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Table;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * An owner's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, so the
- * {@see ShreddableFolioVoter} answers both on a folio titled "Shreddable".
+ * An owner's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, and which
+ * offers a delete outside its table on the folio its `folio` argument names among its rows, so the
+ * {@see ShreddableFolioVoter} answers each on a folio titled "Shreddable".
  */
 #[AsLiveComponent]
 final class ShreddableFoliosRelationManager extends RelationManager
@@ -38,5 +40,16 @@ final class ShreddableFoliosRelationManager extends RelationManager
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([DeleteAction::make()->cancelParentActions()]),
             ]);
+    }
+
+    public function shredAction(): DeleteAction
+    {
+        return DeleteAction::make('shred')
+            ->record(function (array $arguments): ?Folio {
+                $key = $arguments['folio'] ?? null;
+                $record = is_string($key) ? $this->getTableRecord($key) : null;
+
+                return ($record instanceof Folio) ? $record : null;
+            });
     }
 }

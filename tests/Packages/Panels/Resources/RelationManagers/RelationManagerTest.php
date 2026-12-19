@@ -465,7 +465,7 @@ describe('its gate on its related records and its owner', function (): void {
         expect($this->entityManager()->getRepository(Folio::class)->findBy(['title' => 'Margin']))->toBe([]);
     });
 
-    it('asks nothing of a prebuilt action outside its table, save a create', function (): void {
+    it('asks nothing of a prebuilt action outside its table that holds no record, save a create', function (): void {
         $clerk = new User('ada');
         $guarded = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=guarded", GuardedFoliosRelationManager::class, $this->editor);
         $overriding = ($this->manager)("atlases/{$this->atlas->id}/edit?relation=overriding", OverridingFoliosRelationManager::class, $clerk);
@@ -505,6 +505,40 @@ describe('its gate on its related records and its owner', function (): void {
             ->and($refusedTitles)->toBe(['Margin', ShreddableFolioVoter::SHREDDABLE])
             ->and($allowedEdit)->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Save changes', 'trash-20-solidDelete', 'Cancel'])
             ->and($allowedStack)->toBe(['edit', 'delete'])
+            ->and($titles())->toBe(['Margin']);
+    });
+
+    it('refuses a delete outside its table to a user denied delete on the folio its arguments name, at the mount and at the call, and deletes that folio for one granted it', function (): void {
+        // The shreddable folio voter grants delete on a folio titled "Shreddable" to ROLE_SHREDDER alone, and answers
+        // nothing on the margin, which the manager allows by default.
+        $shreddable = new Folio(ShreddableFolioVoter::SHREDDABLE, owner: 'ada');
+        $shreddable->logbook = $this->entityManager()->find(Logbook::class, $this->logbook->id);
+        $this->seed($shreddable);
+        $shredder = new User('ada', ['ROLE_EDITOR', 'ROLE_SHREDDER']);
+
+        // Mounts the manager's delete outside its table on the folio one argument names, then calls it with the
+        // arguments naming another; answers the stack the mount left.
+        $shred = function (User $user, Folio $mounted, Folio $called): array {
+            $manager = fn(Crawler $response): Crawler => $response->filter(Selectors::relationManager(ShreddableFoliosRelationManager::class));
+            $root = ($this->manager)("unguarded-logbooks/{$this->logbook->id}/edit", ShreddableFoliosRelationManager::class, $user);
+            $mount = ($this->act)($root, $user, 'mountAction', ['args' => ['name' => 'shred', 'arguments' => ['folio' => (string) $mounted->id]]]);
+            ($this->act)($manager($mount), $user, 'callMountedAction', ['args' => ['arguments' => ['folio' => (string) $called->id]]]);
+
+            return array_column($this->liveProps($manager($mount))['mountedActions'], 'name');
+        };
+        $titles = fn(): array => array_map(static fn(Folio $folio): string => $folio->title, $this->entityManager()->getRepository(Folio::class)->findBy([], ['id' => 'ASC']));
+
+        $refusedStack = $shred($this->editor, $shreddable, $shreddable);
+        $refusedTitles = $titles();
+        $forgedStack = $shred($this->editor, $this->margin, $shreddable);
+        $forgedTitles = $titles();
+        $allowedStack = $shred($shredder, $shreddable, $shreddable);
+
+        expect($refusedStack)->toBe([])
+            ->and($refusedTitles)->toBe(['Margin', ShreddableFolioVoter::SHREDDABLE])
+            ->and($forgedStack)->toBe(['shred'])
+            ->and($forgedTitles)->toBe(['Margin', ShreddableFolioVoter::SHREDDABLE])
+            ->and($allowedStack)->toBe(['shred'])
             ->and($titles())->toBe(['Margin']);
     });
 });

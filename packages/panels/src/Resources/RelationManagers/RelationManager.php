@@ -373,12 +373,12 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
-     * The ability a prebuilt action of the table, or a create action anywhere on the manager, asks; `null` for any other
-     * action, which the developer authorizes on the action itself.
+     * The ability a prebuilt action asks when it is the table's, holds a record or is a create action; `null` for any
+     * other action, which the developer authorizes on the action itself.
      */
     public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
     {
-        if ((! $action instanceof CreateAction) && (! $action->getTable() instanceof Table)) {
+        if ((! $action instanceof CreateAction) && (! $action->getTable() instanceof Table) && (! is_object($action->getRecord()))) {
             return null;
         }
 

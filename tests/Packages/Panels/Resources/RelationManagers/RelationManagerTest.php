@@ -348,7 +348,7 @@ describe('its gate on its related records and its owner', function (): void {
             ->and(($this->replay)($root, $clerk))->toBe(200);
     });
 
-    it('shows a manager that skips authorization to a user the voters refuse its related class', function (): void {
+    it('shows a manager that skips authorization to a user its related resource refuses', function (): void {
         $clerk = new User('ada');
         $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=unguarded", UnguardedFoliosRelationManager::class, $clerk);
 

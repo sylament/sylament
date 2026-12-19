@@ -290,7 +290,16 @@ it('reduces an enum ability to its value or name', function (): void {
 });
 
 it('throws for a resource built outside the container', function (): void {
+    ($this->signIn)($this->editor);
+
+    $handedAChecker = new EditedDossierResource();
+    $handedAChecker->setAuthorizationChecker($this::getContainer()->get('security.authorization_checker'));
+
     expect(fn(): bool => new EditedDossierResource()->canViewAny())
+        ->toThrow(LogicException::class, 'The resource [' . EditedDossierResource::class . '] was built outside the container')
+        ->and(fn(): bool => $handedAChecker->canViewAny())
+        ->toThrow(LogicException::class, 'The resource [' . EditedDossierResource::class . '] was built outside the container')
+        ->and(fn(): AccessDecision => $handedAChecker->getRecordAccessResponse(new Dossier('Draft', owner: 'ada')))
         ->toThrow(LogicException::class, 'The resource [' . EditedDossierResource::class . '] was built outside the container');
 });
 

@@ -7,7 +7,8 @@ namespace Sylament\Panels\Resources\Resource\Concerns;
 use BackedEnum;
 use LogicException;
 use ReflectionMethod;
-use Sylament\Panels\Panel;
+use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Support\Authorization\AccessDecisions;
 use Sylament\Support\Authorization\AllowedByDefault;
@@ -74,10 +75,15 @@ trait HasAuthorization
             return AccessDecisions::make(isGranted: true);
         }
 
-        $ability = static::getAuthorizationAbility($action);
-        $response = $this->askAuthorizationVoters($ability, $subject);
-
-        return ($response instanceof AllowedByDefault) ? $this->answerAuthorizationAbstention($response, [$ability], $subject) : $response;
+        return self::answerAuthorization(
+            authorizationChecker: $this->authorizationChecker,
+            currentPanel: $this->getCurrentPanel(),
+            panels: $this->getPanels(),
+            shouldCheckPolicyExistence: static::shouldCheckPolicyExistence(),
+            asker: static::class,
+            ability: static::getAuthorizationAbility($action),
+            subject: $subject,
+        );
     }
 
     public function can(string|UnitEnum $action, ?object $record = null): bool
@@ -304,7 +310,7 @@ trait HasAuthorization
         return match (true) {
             ! $view instanceof AllowedByDefault => $view,
             ! $update instanceof AllowedByDefault => $update,
-            default => $this->answerAuthorizationAbstention($view, ['view', 'update'], $record),
+            default => self::answerAuthorizationDefault($view, $this->getCurrentPanel(), $this->getPanels(), static::shouldCheckPolicyExistence(), static::class, ['view', 'update'], $record),
         };
     }
 
@@ -370,14 +376,49 @@ trait HasAuthorization
     }
 
     /**
-     * The voters' answer on any subject, or a default allowance holding Symfony's decision when no voter had an opinion,
-     * or holding none when no checker is wired; the relationship table reads its hosts' abstentions through it too.
+     * The voters' answer on any subject, else what an ability no voter answered is worth to the class asking it; the
+     * relationship table answers its own questions through it too.
      *
      * @internal
      *
+     * @param class-string $asker the class whose `checkPolicyExistence()` applies
+     * @param object|class-string $subject
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public static function answerAuthorization(?AuthorizationCheckerInterface $authorizationChecker, CurrentPanel $currentPanel, PanelRegistry $panels, bool $shouldCheckPolicyExistence, string $asker, string $ability, object|string $subject): AccessDecision
+    {
+        // Security: the panel services are required, so a caller built with `new`, which holds no checker either, throws
+        // reading them rather than reaching the allowance a kernel without SecurityBundle answers.
+        $response = self::inspectAuthorizationVoters($authorizationChecker, $ability, $subject);
+
+        return ($response instanceof AllowedByDefault)
+            ? self::answerAuthorizationDefault($response, $currentPanel, $panels, $shouldCheckPolicyExistence, $asker, [$ability], $subject)
+            : $response;
+    }
+
+    /**
+     * An ability as the voters are asked it: an enum reduced to its value or its name.
+     *
+     * @internal
+     */
+    public static function getAuthorizationAbility(string|UnitEnum $action): string
+    {
+        return match (true) {
+            $action instanceof BackedEnum => (string) $action->value,
+            $action instanceof UnitEnum => $action->name,
+            default => $action,
+        };
+    }
+
+    /**
+     * The voters' answer on any subject, or a default allowance holding Symfony's decision when no voter had an opinion,
+     * or holding none when no checker is wired.
+     *
      * @param object|class-string $subject
      */
-    public static function inspectAuthorizationVoters(?AuthorizationCheckerInterface $authorizationChecker, string $ability, object|string $subject): AccessDecision
+    private static function inspectAuthorizationVoters(?AuthorizationCheckerInterface $authorizationChecker, string $ability, object|string $subject): AccessDecision
     {
         if (! $authorizationChecker instanceof AuthorizationCheckerInterface) {
             return new AllowedByDefault();
@@ -389,11 +430,9 @@ trait HasAuthorization
     }
 
     /**
-     * What an ability no voter answered is worth to the class asking it: a throw under its panel's
-     * `strictAuthorization()`, Symfony's decision under its `checkPolicyExistence(false)`, else the default allowance;
-     * the relationship table answers its hosts' abstentions through it too.
-     *
-     * @internal
+     * What an ability no voter answered is worth to the class asking it: a throw under the current, else the default,
+     * panel's `strictAuthorization()`, Symfony's decision under its `checkPolicyExistence(false)`, else the default
+     * allowance.
      *
      * @param class-string $asker the class whose `checkPolicyExistence()` applies
      * @param non-empty-list<string> $abilities the abilities no voter answered
@@ -401,8 +440,9 @@ trait HasAuthorization
      *
      * @throws LogicException under the panel's `strictAuthorization()`, and under `checkPolicyExistence(false)` without a checker
      */
-    public static function answerAuthorizationDefault(AllowedByDefault $abstention, Panel $panel, bool $shouldCheckPolicyExistence, string $asker, array $abilities, object|string $subject): AccessDecision
+    private static function answerAuthorizationDefault(AllowedByDefault $abstention, CurrentPanel $currentPanel, PanelRegistry $panels, bool $shouldCheckPolicyExistence, string $asker, array $abilities, object|string $subject): AccessDecision
     {
+        $panel = $currentPanel->get() ?? $panels->getDefault();
         $named = sprintf('the %s [%s] on [%s]', count($abilities) === 1 ? 'ability' : 'abilities', implode('] or [', $abilities), is_object($subject) ? $subject::class : $subject);
 
         if ($panel->isAuthorizationStrict()) {
@@ -423,20 +463,6 @@ trait HasAuthorization
     }
 
     /**
-     * An ability as the voters are asked it: an enum reduced to its value or its name.
-     *
-     * @internal
-     */
-    public static function getAuthorizationAbility(string|UnitEnum $action): string
-    {
-        return match (true) {
-            $action instanceof BackedEnum => (string) $action->value,
-            $action instanceof UnitEnum => $action->name,
-            default => $action,
-        };
-    }
-
-    /**
      * @param object|class-string $subject
      */
     private function askAuthorizationVoters(string $ability, object|string $subject): AccessDecision
@@ -445,18 +471,7 @@ trait HasAuthorization
         // SecurityBundle and allow, so it throws first, as every read of its services does.
         $this->getCurrentPanel();
 
-        return static::inspectAuthorizationVoters($this->authorizationChecker, $ability, $subject);
-    }
-
-    /**
-     * @param non-empty-list<string> $abilities the abilities no voter answered
-     * @param object|class-string $subject
-     *
-     * @throws LogicException under the panel's `strictAuthorization()`, and under `checkPolicyExistence(false)` without a checker
-     */
-    private function answerAuthorizationAbstention(AllowedByDefault $abstention, array $abilities, object|string $subject): AccessDecision
-    {
-        return static::answerAuthorizationDefault($abstention, $this->getPanel(), static::shouldCheckPolicyExistence(), static::class, $abilities, $subject);
+        return self::inspectAuthorizationVoters($this->authorizationChecker, $ability, $subject);
     }
 
     /**

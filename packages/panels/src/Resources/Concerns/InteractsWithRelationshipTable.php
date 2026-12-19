@@ -30,7 +30,6 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Authorization\AccessDecisions;
-use Sylament\Support\Authorization\AllowedByDefault;
 use Sylament\Tables\Table;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -283,18 +282,19 @@ trait InteractsWithRelationshipTable
 
         // Security: a host built with `new` holds no checker either, which would read as a kernel without SecurityBundle
         // and allow, so it throws first.
-        $panels = $this->relationshipTablePanels
-            ?? throw new LogicException(sprintf('The relationship table [%s] was built outside the container, so it holds no authorization services; register it as an autowired service.', static::class));
-        $ability = Resource::getAuthorizationAbility($action);
-        $response = Resource::inspectAuthorizationVoters($this->relationshipTableAuthorizationChecker, $ability, $subject);
-
-        if (! $response instanceof AllowedByDefault) {
-            return $response;
+        if ((! $this->relationshipTableCurrentPanel instanceof CurrentPanel) || (! $this->relationshipTablePanels instanceof PanelRegistry)) {
+            throw new LogicException(sprintf('The relationship table [%s] was built outside the container, so it holds no authorization services; register it as an autowired service.', static::class));
         }
 
-        $panel = $this->relationshipTableCurrentPanel?->get() ?? $panels->getDefault();
-
-        return Resource::answerAuthorizationDefault($response, $panel, static::shouldCheckPolicyExistence(), static::class, [$ability], $subject);
+        return Resource::answerAuthorization(
+            authorizationChecker: $this->relationshipTableAuthorizationChecker,
+            currentPanel: $this->relationshipTableCurrentPanel,
+            panels: $this->relationshipTablePanels,
+            shouldCheckPolicyExistence: static::shouldCheckPolicyExistence(),
+            asker: static::class,
+            ability: Resource::getAuthorizationAbility($action),
+            subject: $subject,
+        );
     }
 
     /**

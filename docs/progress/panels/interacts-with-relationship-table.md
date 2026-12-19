@@ -71,6 +71,7 @@ A host built with `new` holds no checker either, and throws before it asks rathe
 
 The associate, attach, detach and dissociate actions and their bulk forms ask no ability by default, as in Filament: `getOverriddenAuthorizationResponse()` answers through `getAttachAuthorizationResponse()` and its siblings only where a subclass of the host overrides the method, read by reflection against the host class that composes the tier, and answers `null` otherwise, which the action reads as allowed.
 An override's answer is read as a decision, and anything else throws, as an action's authorization closure does.
+A detach or dissociate action holding no record cannot reach an override that takes one, so on a host that overrides it the action asks its ability of the record class, where Filament's would call the override with no record and fail.
 
 ### The reorder gate joins the condition the table already holds
 

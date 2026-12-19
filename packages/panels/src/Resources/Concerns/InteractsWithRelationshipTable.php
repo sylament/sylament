@@ -312,9 +312,9 @@ trait InteractsWithRelationshipTable
             $action instanceof ViewAction => ($record === null) ? $this->getAuthorizationResponse('view') : $this->getViewAuthorizationResponse($record),
             $action instanceof AssociateAction => $this->getOverriddenAuthorizationResponse('getAssociateAuthorizationResponse'),
             $action instanceof AttachAction => $this->getOverriddenAuthorizationResponse('getAttachAuthorizationResponse'),
-            $action instanceof DetachAction => $this->getOverriddenAuthorizationResponse('getDetachAuthorizationResponse', $record),
+            $action instanceof DetachAction => $this->getOverriddenRecordAuthorizationResponse('getDetachAuthorizationResponse', 'detach', $record),
             $action instanceof DetachBulkAction => $this->getOverriddenAuthorizationResponse('getDetachAnyAuthorizationResponse'),
-            $action instanceof DissociateAction => $this->getOverriddenAuthorizationResponse('getDissociateAuthorizationResponse', $record),
+            $action instanceof DissociateAction => $this->getOverriddenRecordAuthorizationResponse('getDissociateAuthorizationResponse', 'dissociate', $record),
             $action instanceof DissociateBulkAction => $this->getOverriddenAuthorizationResponse('getDissociateAnyAuthorizationResponse'),
             $action instanceof CreateAction => $this->getCreateActionAuthorizationResponse($action),
             $action instanceof DeleteAction => ($record === null) ? $this->getAuthorizationResponse('delete') : $this->getDeleteAuthorizationResponse($record),
@@ -632,7 +632,7 @@ trait InteractsWithRelationshipTable
     {
         // Security: the associate, attach, detach and dissociate actions ask no ability by default, so their
         // `get*AuthorizationResponse()` methods answer only where the host overrides them.
-        if (new ReflectionMethod($this, $method)->getDeclaringClass()->getName() === self::class) {
+        if (! $this->isAuthorizationResponseOverridden($method)) {
             return null;
         }
 
@@ -695,6 +695,24 @@ trait InteractsWithRelationshipTable
             'restore' => $resource->getRestoreAuthorizationResponse($record),
             default => $resource->getAuthorizationResponse($ability, $record),
         };
+    }
+
+    /**
+     * An overridden record method cannot answer for an action holding no record, so the ability is asked of the
+     * record class instead.
+     */
+    private function getOverriddenRecordAuthorizationResponse(string $method, string $ability, ?object $record): ?AccessDecision
+    {
+        if (($record === null) && $this->isAuthorizationResponseOverridden($method)) {
+            return $this->getAuthorizationResponse($ability);
+        }
+
+        return $this->getOverriddenAuthorizationResponse($method, $record);
+    }
+
+    private function isAuthorizationResponseOverridden(string $method): bool
+    {
+        return new ReflectionMethod($this, $method)->getDeclaringClass()->getName() !== self::class;
     }
 
     private function getCreateActionAuthorizationResponse(CreateAction $action): AccessDecision

@@ -327,15 +327,16 @@ describe('authorization', function (): void {
             AssociateAction::make(),
             AttachAction::make(),
             DetachAction::make()->record($this->folio),
+            DetachAction::make(),
             DetachBulkAction::make(),
             DissociateAction::make()->record($this->folio),
             DissociateBulkAction::make(),
         ];
 
-        expect(array_map($looseHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions()))->toBe([null, null, null, null, null, null])
+        expect(array_map($looseHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions()))->toBe([null, null, null, null, null, null, null])
             ->and($own->asked)->toBe([])
-            ->and(array_map(static fn(?AccessDecision $response): ?bool => $response?->isGranted, array_map($overridingHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions())))->toBe([null, true, true, null, null, null])
-            ->and($forwarded->asked)->toBe([['attach', Folio::class], ['detach', $this->folio]]);
+            ->and(array_map(static fn(?AccessDecision $response): ?bool => $response?->isGranted, array_map($overridingHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions())))->toBe([null, true, true, true, null, null, null])
+            ->and($forwarded->asked)->toBe([['attach', Folio::class], ['detach', $this->folio], ['detach', Folio::class]]);
     });
 
     it('refuses reordering without reorder', function (): void {

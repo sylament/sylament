@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-use Sylament\Actions\CreateAction;
-use Sylament\Actions\DeleteAction;
-use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Panels\Pages\Dashboard;
@@ -27,7 +24,6 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ForwardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\SealableLarderResource;
-use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Logbooks\EditLogbook;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\OverridingFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\UnguardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
@@ -61,7 +57,6 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 
 beforeEach(function (): void {
@@ -325,6 +320,15 @@ describe('its gate on its related records and its owner', function (): void {
 
             return $client->getResponse()->getStatusCode();
         };
+        // Mounts an action of the manager by name on a live request, as its trigger would, and answers the manager it renders.
+        $this->mount = function (Crawler $root, User $user, string $action): Crawler {
+            $client = ($this->signedIn)($user);
+            $client->request('POST', $root->attr('data-live-url-value') . '/mountAction', ['data' => json_encode(['props' => $this->liveProps($root), 'args' => ['name' => $action]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            expect($client->getResponse()->getStatusCode())->toBe(200);
+
+            return new Crawler((string) $client->getResponse()->getContent());
+        };
         $this->handTo = function (Dossier $dossier, string $owner): void {
             $this->entityManager()->find(Dossier::class, $dossier->id)->owner = $owner;
             $this->entityManager()->flush();
@@ -436,26 +440,23 @@ describe('its gate on its related records and its owner', function (): void {
             ->and(($this->replay)($root, $auditor, props: $props))->toBe(403);
     });
 
-    it("maps the manager's prebuilt actions to their abilities", function (): void {
-        $page = $this->visit("/manager-desk/logbooks/{$this->logbook->id}/edit?relation=guarded", client: ($this->signedIn)($this->editor));
-        $manager = $page->filter(Selectors::relationManager(GuardedFoliosRelationManager::class));
-
-        // The answers below are pure, asked of the mounted manager with the editor signed in where it runs.
-        $signIn = fn() => $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->editor, 'main', $this->editor->getRoles()));
-        $signIn();
-        $host = $this->createLiveComponent(GuardedFoliosRelationManager::class, ['ownerRecord' => (string) $this->logbook->id, 'pageClass' => EditLogbook::class, 'panelId' => 'manager-desk'])->actingAs($this->editor)->component();
-        $signIn();
-        $table = $host->getTable();
+    it("maps the manager's prebuilt table actions to their abilities", function (): void {
+        $manager = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=guarded", GuardedFoliosRelationManager::class, $this->editor);
 
         expect($manager)->toContainElement(TablesSelectors::row((string) $this->margin->id), 'Margin')
             ->and($manager->filter(TablesSelectors::row((string) $this->margin->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' button'))->toHaveCount(0)
             ->and($manager->filter(TablesSelectors::RECORD_CHECKBOX))->toHaveCount(0)
-            ->and($manager)->toContainButtons(TablesSelectors::HEADER_ACTIONS . ' button', ['New folio'])
-            ->and($host->getDefaultActionAuthorizationResponse(DeleteAction::make()->table($table)->record($this->reload($this->margin)))?->isGranted)->toBeFalse()
-            ->and($host->getDefaultActionAuthorizationResponse(CreateAction::make())?->isGranted)->toBeTrue()
-            ->and($host->getDefaultActionAuthorizationResponse($host->getAction('discard')))->toBeNull()
-            ->and($host->getDefaultActionIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make()->table($table)))->toBeInstanceOf(Closure::class)
-            ->and($host->getDefaultActionIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make()))->toBeNull();
+            ->and($manager)->toContainButtons(TablesSelectors::HEADER_ACTIONS . ' button', ['New folio']);
+    });
+
+    it('asks nothing of a prebuilt action outside its table, save a create', function (): void {
+        $clerk = new User('ada');
+        $guarded = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=guarded", GuardedFoliosRelationManager::class, $this->editor);
+        $overriding = ($this->manager)("atlases/{$this->atlas->id}/edit?relation=overriding", OverridingFoliosRelationManager::class, $clerk);
+
+        expect(($this->mount)($guarded, $this->editor, 'discard')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
+            ->and(($this->mount)($overriding, $this->editor, 'jot')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
+            ->and(($this->mount)($overriding, $clerk, 'jot')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(0);
     });
 });
 

@@ -700,6 +700,37 @@ describe('its actions', function (): void {
         expect($this->entityManager()->getRepository(Seedling::class)->findBy(['name' => 'Kale']))->toBe([]);
     });
 
+    it("deletes a row through a delete in its edit modal's footer that leaves the edit open, answering every request", function (): void {
+        // No voter answers delete on a folio not titled "Shreddable", so the manager allows it by default.
+        $logbook = new Logbook('Ship', owner: 'ada');
+        $margin = new Folio('Margin', owner: 'ada');
+        $margin->logbook = $logbook;
+        $this->seed($logbook, $margin);
+
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+        $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+        $root = $this->visit("/manager-desk/unguarded-logbooks/{$logbook->id}/edit", client: $client)->filter(Selectors::relationManager(ShreddableFoliosRelationManager::class));
+
+        // Mounts the row's retitle, then the delete in its modal's footer, and calls it, each on a live request.
+        $statuses = [];
+
+        foreach ([['mountAction', ['name' => 'retitle', 'context' => ['table' => true, 'recordKey' => (string) $margin->id]]], ['mountAction', ['name' => 'delete']], ['callMountedAction', []]] as [$action, $args]) {
+            $client->request('POST', $root->attr('data-live-url-value') . "/{$action}", ['data' => json_encode(['props' => $this->liveProps($root), 'args' => $args], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+            $statuses[] = $client->getResponse()->getStatusCode();
+
+            if ($client->getResponse()->getStatusCode() !== 200) {
+                break;
+            }
+
+            $root = new Crawler((string) $client->getResponse()->getContent())->filter(Selectors::relationManager(ShreddableFoliosRelationManager::class));
+        }
+
+        expect($statuses)->toBe([200, 200, 200])
+            ->and(array_column($this->liveProps($root)['mountedActions'], 'name'))->toBe(['retitle'])
+            ->and($this->entityManager()->getRepository(Folio::class)->findBy(['title' => 'Margin']))->toBe([]);
+    });
+
     it('joins what a create action outside its table makes to the owner, tests its form by default after it, and answers no relationship for another action', function (): void {
         $tester = ($this->seedlings)()->callAction('sow', data: ['name' => 'Chard']);
 

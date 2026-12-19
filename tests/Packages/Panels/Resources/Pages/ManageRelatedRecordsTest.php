@@ -168,6 +168,38 @@ it('deletes a row and stays on the page', function (): void {
     expect($this->entityManager()->getRepository(LarderJar::class)->findBy(['label' => 'Fig']))->toBe([]);
 });
 
+it("deletes a row through a delete in its edit modal's footer that leaves the edit open, answering every request", function (): void {
+    // No voter answers delete on a folio not titled "Shreddable", and the logbooks' resource skips authorization, so the
+    // page allows it by default.
+    $logbook = new Logbook('Voyage', owner: 'ada');
+    $margin = new Folio('Margin', owner: 'ada');
+    $margin->logbook = $logbook;
+    $this->seed($logbook, $margin);
+
+    $client = $this::getContainer()->get('test.client');
+    expect($client)->toBeInstanceOf(KernelBrowser::class);
+    $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+    $page = $this->visit("/manager-desk/unguarded-logbooks/{$logbook->id}/folios", client: $client);
+
+    // Mounts the row's retitle, then the delete in its modal's footer, and calls it, each on a live request.
+    $statuses = [];
+
+    foreach ([['mountAction', ['name' => 'retitle', 'context' => ['table' => true, 'recordKey' => (string) $margin->id]]], ['mountAction', ['name' => 'delete']], ['callMountedAction', []]] as [$action, $args]) {
+        $client->request('POST', $page->filter(Selectors::PAGE)->attr('data-live-url-value') . "/{$action}", ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'args' => $args], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        $statuses[] = $client->getResponse()->getStatusCode();
+
+        if ($client->getResponse()->getStatusCode() !== 200) {
+            break;
+        }
+
+        $page = new Crawler((string) $client->getResponse()->getContent());
+    }
+
+    expect($statuses)->toBe([200, 200, 200])
+        ->and(array_column($this->renderedLiveProps($page)['mountedActions'], 'name'))->toBe(['retitle'])
+        ->and($this->entityManager()->getRepository(Folio::class)->findBy(['title' => 'Margin']))->toBe([]);
+});
+
 describe('its access check', function (): void {
     beforeEach(function (): void {
         $this->client = $this::getContainer()->get('test.client');

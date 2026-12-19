@@ -15,9 +15,10 @@ use Sylament\Tests\Fixtures\Entity\Folio;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * An owner's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, and which
- * offers a delete outside its table on the folio its `folio` argument names among its rows, so the
- * {@see ShreddableFolioVoter} answers each on a folio titled "Shreddable".
+ * An owner's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, which
+ * closes the edit, and whose row `retitle` offers one that leaves it open, and which offers a delete outside its table
+ * on the folio its `folio` argument names among its rows, so the {@see ShreddableFolioVoter} answers each on a folio
+ * titled "Shreddable".
  */
 #[AsLiveComponent]
 final class ShreddableFoliosRelationManager extends RelationManager
@@ -39,6 +40,7 @@ final class ShreddableFoliosRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([DeleteAction::make()->cancelParentActions()]),
+                EditAction::make('retitle')->extraModalFooterActions([DeleteAction::make()]),
             ]);
     }
 

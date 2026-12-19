@@ -15,8 +15,9 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * A logbook's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, so the
- * {@see ShreddableFolioVoter} answers both on a folio titled "Shreddable".
+ * A logbook's folios with no resource speaking for them, whose row edit offers a delete in its modal's footer, which
+ * closes the edit, so the {@see ShreddableFolioVoter} answers both on a folio titled "Shreddable", and whose row
+ * `retitle` offers one that leaves it open.
  */
 #[AsLiveComponent]
 final class ManageFolios extends ManageRelatedRecords
@@ -40,6 +41,7 @@ final class ManageFolios extends ManageRelatedRecords
             ])
             ->recordActions([
                 EditAction::make()->extraModalFooterActions([DeleteAction::make()->cancelParentActions()]),
+                EditAction::make('retitle')->extraModalFooterActions([DeleteAction::make()]),
             ]);
     }
 }

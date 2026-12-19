@@ -637,13 +637,15 @@ class Action extends ViewComponent
     }
 
     /**
-     * A table-bound action carries the key the table itself minted for the
-     * record — a composite identifier included — so the mount resolves through
-     * `getTableRecord()` against the same string the row rendered. Every other
-     * action keeps the literal `id` reading, and only where one scalar field is
-     * the record's whole identity: outside a table the host only compares a
-     * frame's key with this mint, so it spells the record's own identity, which
-     * one field out of several never does.
+     * A table-bound action with no parent action carries the key the table
+     * itself minted for the record — a composite identifier included — so the
+     * mount resolves through `getTableRecord()` against the same string the row
+     * rendered, as Filament's does. Every other action keeps the literal `id`
+     * reading, and only where one scalar field is the record's whole identity:
+     * outside a table the host only compares a frame's key with this mint, so it
+     * spells the record's own identity, which one field out of several never
+     * does, and an action in another's modal resolves through its parent, so its
+     * key is never read back, and a row it just deleted reads as none.
      */
     private function resolveContextRecordKey(): ?string
     {
@@ -651,7 +653,7 @@ class Action extends ViewComponent
         $table = $this->getTable();
         $recordClass = $table?->getRecordClass();
 
-        if ($table instanceof Table && $recordClass !== null && $record instanceof $recordClass) {
+        if ($table instanceof Table && !$this->getParentAction() instanceof self && $recordClass !== null && $record instanceof $recordClass) {
             return $table->getRecordKey($record);
         }
 

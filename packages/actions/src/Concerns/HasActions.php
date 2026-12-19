@@ -369,7 +369,7 @@ trait HasActions
             $root = $parentAction;
         }
 
-        // Security: only `resolveTableAction()` writes the pair, after it binds a row its table lists, and `resolveActions()` clears it before each resolution, so the limiter is handed the table's key for a row the server bound, never a key a frame wrote nor a row an earlier stack bound.
+        // Security: only `resolveTableAction()` writes the pair, after it binds a row its table lists, and it writes it again whenever it resolves a record or column action as a stack's root, which must name its row, so the identity compare hands the limiter the table's key for the row the server last bound to this very root, never a key a frame wrote nor a row bound to another action.
         return ($root === $this->tableRowBoundAction) ? $this->tableRowBoundRecordKey : null;
     }
 

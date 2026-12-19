@@ -405,7 +405,8 @@ describe('its gate on its related records and its owner', function (): void {
         expect(($this->replay)($root, $this->editor))->toBe(200)
             ->and(($this->replay)($root, new User('bob', ['ROLE_EDITOR'])))->toBe(403);
     })->with([
-        'a voter answering update alone' => ['logbooks/%d/edit', 'logbook'],
+        'a voter answering update alone, on an owner with an edit page alone' => ['logbooks/%d/edit', 'logbook'],
+        'a voter answering update alone, on an owner with a view page too' => ['viewed-logbooks/%d/edit', 'logbook'],
         'a voter answering view alone' => ['atlases/%d/edit', 'atlas'],
     ]);
 

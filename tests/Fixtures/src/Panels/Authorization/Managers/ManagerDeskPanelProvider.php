@@ -11,11 +11,12 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Dossiers\OwnedDossierR
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\LarderBinResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Larders\SealableLarderResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Logbooks\OpenLogbookResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ViewedLogbooks\OpenViewedLogbookResource;
 
 /**
  * The relation managers' owners under firewall `main`, with no `access_control` rule of its own: a dossier, a logbook
- * and an atlas whose edit pages embed folio managers, and a larder whose bins nest under it, each bin's edit page
- * embedding its notes manager.
+ * with an edit page alone, a logbook with a `view` page too and an atlas, whose edit pages embed folio managers, and a
+ * larder whose bins nest under it, each bin's edit page embedding its notes manager.
  */
 final class ManagerDeskPanelProvider extends PanelProvider
 {
@@ -27,6 +28,7 @@ final class ManagerDeskPanelProvider extends PanelProvider
             ->resources([
                 OwnedDossierResource::class,
                 OpenLogbookResource::class,
+                OpenViewedLogbookResource::class,
                 OpenAtlasResource::class,
                 SealableLarderResource::class,
                 LarderBinResource::class,

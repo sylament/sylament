@@ -103,7 +103,7 @@ A **nested** resource's index is its parent's page, so `getIndexUrl()` answers f
 `resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null)` hands the closure the cloned record query and keys against **what it returns**, falling back to the query it passed when the closure returns null, so a modifier may replace the builder wholesale rather than add a predicate to it.
 A closure returning anything else throws a `LogicException` naming the resource and the type it answered with, rather than being silently ignored: a `Closure` carries no return type, so the wrong shape is only detectable here.
 The decode keys against the **declared** `getRecordClass()`, never the builder's root entity, so a modifier that re-roots the query still decodes against the class the resource speaks for.
-Filament's only caller of the parameter is the parent scope, and here it is [the page's parent scope](nested-resources.md#one-scope-serves-the-route-key-and-the-unchecksummed-action-key) too, which answers the resource's own record query narrowed to the parent.
+Filament's only caller of the parameter is the parent scope, and here it is [the page's parent scope](nested-resources.md#one-scope-serves-the-route-key) too, which answers the resource's own record query narrowed to the parent.
 
 ### The entity manager is the one that maps the record class
 

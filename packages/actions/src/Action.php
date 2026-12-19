@@ -641,8 +641,9 @@ class Action extends ViewComponent
      * record — a composite identifier included — so the mount resolves through
      * `getTableRecord()` against the same string the row rendered. Every other
      * action keeps the literal `id` reading, and only where one scalar field is
-     * the record's whole identity: a host resolves the key by the record's own
-     * identity, which one field out of several never spells.
+     * the record's whole identity: outside a table the host only compares a
+     * frame's key with this mint, so it spells the record's own identity, which
+     * one field out of several never does.
      */
     private function resolveContextRecordKey(): ?string
     {

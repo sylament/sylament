@@ -295,7 +295,7 @@ Filament asks an ancestor resource's `canAccess()` alone, so a user who may list
 Here the record a nested page or a manage-related page hangs under, and a relation manager's owner, also passes the record ladder, `getRecordAccessResponse()`: it asks `view` and then `update` on the record, whatever pages its resource has, without strict's throw.
 The ladder passes when a voter grants either, fails when neither is granted and a voter denies either, and when both abstain answers as the resource's default does: allowed, denied under `checkPolicyExistence(false)`, or a throw under `strictAuthorization()` naming both abilities.
 Asking only the rungs whose pages exist would pass a non-owner of a resource edited in a modal, whose voter answers `update` alone, on an abstained `view`, so both rungs are always asked.
-The rungs are the voters' answers alone: a `canView()` or `canEdit()` override, which answers on the response methods' path, does not reach the ladder.
+Each rung then passes through the resource's deny-only `canView()` or `canEdit()` override, as the response methods do, so an override that refuses the record denies its rung even where the voters abstain, and the ladder fails without strict's throw; an override never lifts a voter's denial.
 `authorizeRecordChain()` walks a nested page's resolved ancestors nearest first, asking each ancestor resource's `canAccess()` and then the ladder on its record, and throws the firewall's denial at the first that refuses.
 The crumb and search ladders keep Filament's `hasPage() && can*()` form, so a crumb may link a page whose gate allows by default under a record the ladder refuses, where one rung abstains and the other is denied.
 

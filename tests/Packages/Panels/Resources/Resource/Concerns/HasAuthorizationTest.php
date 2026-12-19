@@ -23,6 +23,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ListedDossiers\Listed
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ListedLogbooks\ListedLogbookFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ListedLogbooks\ListedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\OverridingDossierResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\UnguardedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ViewedAtlases\ViewedAtlasResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ViewedDossiers\ViewedDossierResource;
@@ -423,6 +424,21 @@ describe('record ladder', function (): void {
             ->and($guarded->isGranted)->toBeFalse()
             ->and(fn(): AccessDecision => ($this->resource)(ListedDossierFolioResource::class)->getRecordAccessResponse($folio))
             ->toThrow(LogicException::class, 'no voter answered the abilities [view] or [update] on [' . Folio::class . ']');
+    });
+
+    it("fails the ladder on a rung its resource's override denies where the voters abstain, without strict's throw", function (): void {
+        ($this->signIn)($this->editor);
+        $sealed = new Folio(SealingFolioResource::SEALED, owner: 'ada');
+        $draft = new Folio('Margin', owner: 'ada');
+
+        $sealedResponse = ($this->resource)(SealingFolioResource::class)->getRecordAccessResponse($sealed);
+        $draftResponse = ($this->resource)(SealingFolioResource::class)->getRecordAccessResponse($draft);
+
+        ($this->inPanel)('strict-authorization-desk');
+
+        expect($sealedResponse->isGranted)->toBeFalse()
+            ->and($draftResponse)->toBeInstanceOf(AllowedByDefault::class)
+            ->and(($this->resource)(SealingFolioResource::class)->getRecordAccessResponse($sealed)->isGranted)->toBeFalse();
     });
 
     it('refuses a record chain at the first link that fails, nearest first', function (): void {

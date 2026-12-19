@@ -283,7 +283,8 @@ trait HasAuthorization
 
     /**
      * The record ladder of a record others hang under: `view` or `update` granted by a voter passes, else either denied
-     * fails, else the resource's default answers both, strict throwing only then.
+     * fails, by a voter or by the resource's `canView()` or `canEdit()` override, else the resource's default answers
+     * both, strict throwing only then.
      *
      * @internal
      *
@@ -295,13 +296,13 @@ trait HasAuthorization
             return AccessDecisions::make(isGranted: true);
         }
 
-        $view = $this->askAuthorizationVoters('view', $record);
+        $view = $this->applyAuthorizationMethodOverride('canView', $this->askAuthorizationVoters('view', $record), $record);
 
         if ($view->isGranted && (! $view instanceof AllowedByDefault)) {
             return $view;
         }
 
-        $update = $this->askAuthorizationVoters('update', $record);
+        $update = $this->applyAuthorizationMethodOverride('canEdit', $this->askAuthorizationVoters('update', $record), $record);
 
         if ($update->isGranted && (! $update instanceof AllowedByDefault)) {
             return $update;
@@ -356,23 +357,7 @@ trait HasAuthorization
             return ($inProgressRecord === $record) ? $inProgressResponse : $this->getAuthorizationResponse($action, $record);
         }
 
-        $response = $this->getAuthorizationResponse($action, $record);
-
-        if (! $response->isGranted) {
-            return $response;
-        }
-
-        if (new ReflectionMethod($this, $method)->getDeclaringClass()->getName() === self::class) {
-            return $response;
-        }
-
-        $this->authorizationMethodOverridesInProgress[$key] = [$record, $response];
-
-        try {
-            return ($this->{$method}(...array_filter([$record])) === true) ? $response : AccessDecisions::make(isGranted: false);
-        } finally {
-            unset($this->authorizationMethodOverridesInProgress[$key]);
-        }
+        return $this->applyAuthorizationMethodOverride($method, $this->getAuthorizationResponse($action, $record), $record);
     }
 
     /**
@@ -460,6 +445,29 @@ trait HasAuthorization
         }
 
         return $abstention;
+    }
+
+    /**
+     * Lets an overridden `can*()` method deny a granted response, the parent `can*()` it calls answering that response.
+     */
+    private function applyAuthorizationMethodOverride(string $method, AccessDecision $response, ?object $record): AccessDecision
+    {
+        if (! $response->isGranted) {
+            return $response;
+        }
+
+        if (new ReflectionMethod($this, $method)->getDeclaringClass()->getName() === self::class) {
+            return $response;
+        }
+
+        $key = static::class . '::' . $method;
+        $this->authorizationMethodOverridesInProgress[$key] = [$record, $response];
+
+        try {
+            return ($this->{$method}(...array_filter([$record])) === true) ? $response : AccessDecisions::make(isGranted: false);
+        } finally {
+            unset($this->authorizationMethodOverridesInProgress[$key]);
+        }
     }
 
     /**

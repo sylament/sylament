@@ -343,6 +343,29 @@ describe('record ladder', function (): void {
             ->and($response)->not->toBeInstanceOf(AllowedByDefault::class);
     });
 
+    it('passes the ladder on a granted update beside a denied view', function (): void {
+        $tokens = new TokenStorage();
+        $tokens->setToken(new UsernamePasswordToken($this->stranger, 'main', $this->stranger->getRoles()));
+        $editsWithoutViewing = new class implements VoterInterface {
+            public function vote(TokenInterface $token, mixed $subject, array $attributes, ?Vote $vote = null): int
+            {
+                return match (true) {
+                    ! $subject instanceof Dossier => self::ACCESS_ABSTAIN,
+                    in_array('view', $attributes, true) => self::ACCESS_DENIED,
+                    in_array('update', $attributes, true) => self::ACCESS_GRANTED,
+                    default => self::ACCESS_ABSTAIN,
+                };
+            }
+        };
+        $dossiers = ($this->resource)(EditedDossierResource::class);
+        $dossiers->setAuthorizationChecker(new AuthorizationChecker($tokens, new AccessDecisionManager([$editsWithoutViewing])));
+
+        $response = $dossiers->getRecordAccessResponse(new Dossier('Draft', owner: 'ada'));
+
+        expect($response->isGranted)->toBeTrue()
+            ->and($response)->not->toBeInstanceOf(AllowedByDefault::class);
+    });
+
     it('fails the ladder on a denied update beside an abstained view, whatever pages the resource has', function (string $resourceClass): void {
         ($this->signIn)($this->stranger);
 

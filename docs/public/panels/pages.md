@@ -178,6 +178,25 @@ The template, `templates/sylament/pages/post-list.html.twig`, prints the table.
 
 <Example name="panels/pages/post-list-template" no-preview />
 
+## Restricting who opens the page
+
+`canAccess()` decides whether the signed-in user may open the page, and it answers `true` by default.
+A user it refuses meets a 403 on the page and on every request of its Live Component.
+The user finds no sidebar entry for it either, as [Navigation](navigation.md#hiding-an-entry) explains.
+A guest meets the firewall's entry point instead, which [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
+The sidebar and the sub-navigation ask `canAccess()` on an instance the container builds and never mounts.
+The method therefore reads the services the constructor took, and never a property that `mount()` fills.
+The page's constructor takes `AuthorizationCheckerInterface` as it takes any service.
+The example opens the Billing page to administrators alone.
+
+<Example name="panels/pages/restricted" no-preview />
+
+> [!CAUTION]
+> A user's change to a writable property of the page reaches its setter and its `hydrateWith:` callback before the access check runs.
+> Such a setter or callback stores the value and does nothing else.
+> It writes no record, sends nothing and reads nothing the page did not already hold.
+> An `onUpdated` hook runs after the check, so it can act.
+
 ## Linking to the page
 
 `$slug` sets the page's name in its URL, and `getSlug()` returns it.

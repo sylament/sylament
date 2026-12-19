@@ -54,10 +54,15 @@ abstract class CreateRecord extends Page
 
     /**
      * @param array<string, string> $parentRecords
+     *
+     * @throws AccessDeniedHttpException when the page refuses the signed-in user
      */
     public function mount(array $parentRecords = []): void
     {
         $this->parentRecords = $parentRecords;
+
+        // Security: the check runs before the fill, so a refused user's load runs no fill hook.
+        $this->authorizeAccessOnce();
 
         $this->fillForm();
         $this->rememberData();

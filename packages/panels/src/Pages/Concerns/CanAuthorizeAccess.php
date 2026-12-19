@@ -94,9 +94,13 @@ trait CanAuthorizeAccess
     }
 
     /**
+     * A page's `mount()` calls it once the props the check reads are set, before work a refused user must not reach.
+     *
+     * @internal
+     *
      * @throws AccessDeniedHttpException when the page refuses the signed-in user
      */
-    private function authorizeAccessOnce(): void
+    protected function authorizeAccessOnce(): void
     {
         if ($this->hasAuthorizedAccess) {
             return;

@@ -408,6 +408,21 @@ describe('its access check', function (): void {
             ->and($status(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(403);
     });
 
+    it('runs its whole check once, before the form fills, so a refused load runs no fill hook', function (): void {
+        // The dossier voter grants viewAny to ROLE_EDITOR and update to the dossier's owner, so the owner without
+        // ROLE_EDITOR passes the page's authorizeAccess() and only the resource refuses them.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $load = function (User $user) use ($dossier): array {
+            $this->client->loginUser($user);
+            $this->client->request('GET', "/page-gates/handed-dossiers/{$dossier->id}/edit");
+
+            return [$this->client->getResponse()->getStatusCode(), $this::getContainer()->get(HookLog::class)->hooks];
+        };
+
+        expect($load(new User('ada')))->toBe([403, []])
+            ->and($load(new User('ada', ['ROLE_EDITOR'])))->toBe([200, ['authorizeAccess', 'beforeFill', 'mutateFormDataBeforeFill', 'afterFill']]);
+    });
+
     it('refuses a save once its user lost update', function (): void {
         // The logbook voter grants update to the logbook's owner alone, and the page's heir hook hands the logbook over
         // after the request's access check passed and before the save runs.

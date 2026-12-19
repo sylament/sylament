@@ -61,10 +61,16 @@ abstract class EditRecord extends Page
 
     /**
      * @param array<string, string> $parentRecords
+     *
+     * @throws AccessDeniedHttpException when the page refuses the signed-in user
+     * @throws AccessDeniedException     when an `authorizeAccess()` override refuses through security-core's own exception
      */
     public function mount(int|string $record, array $parentRecords = []): void
     {
         $this->mountRecord($record, $parentRecords);
+
+        // Security: the check runs before the fill, so a refused user's load runs no fill hook.
+        $this->authorizeAccessOnce();
 
         $this->fillForm();
         $this->rememberData();

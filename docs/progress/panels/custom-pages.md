@@ -284,6 +284,7 @@ Four things the shape depends on:
 ### A page asks its gate on its load and on every live request, before any `onUpdated` hook
 
 `mountCanAuthorizeAccess()` runs the check at `#[PostMount]` at priority 100, so on the load it runs once the page's `mount()` has assigned its props and before every other post-mount hook a page composes.
+A page's `mount()` may run it earlier, through `authorizeAccessOnce()` once the props the check reads are set, as the edit and create pages do [before their fill](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order), and the `#[PostMount]` run then does nothing.
 A live request runs it while the props hydrate, because UX runs every `onUpdated` hook inside `LiveComponentHydrator::hydrate()` once the last prop has hydrated and before any `#[PostHydrate]`.
 The hydrate callback of each prop the check reads reports it to `authorizeAccessOnceHydrated()`, and the last to arrive runs the check, in whatever order reflection lists them: `panelId` on every page, which `Pages\Page::hydratePanelId()` reports once the panel is restored and booted, `parentRecords` on a resource page (`hydrateParentRecords()`) and `record` on a record page (`hydrateRecord()`).
 Each callback sets its prop before it reports, because UX assigns a prop only once its callback returns.

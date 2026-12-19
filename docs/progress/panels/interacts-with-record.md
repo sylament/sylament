@@ -39,7 +39,7 @@ Both are Filament's own names in Filament's own places, so neither moves — rea
 `mountRecord(int|string $record, array $parentRecords = [])` assigns the parent keys **first** and the record key second, and does nothing else — no resolution, no fill.
 Both halves are load-bearing.
 The order is a security property written down once rather than in every page's `mount()` ([why](nested-resources.md#the-chain-rides-one-liveprop-of-keys-assigned-inside-mount)): a record page resolves inside its own mount tail, so a chain assigned after that scopes nothing and the first GET would serve a foreign record.
-And the emptiness is what lets each page keep its own tail — `EditRecord::mount()` calls `mountRecord()`, then `fillForm()` and `rememberData()`; `ManageRelatedRecords::mount()` calls it and stops.
+And the emptiness is what lets each page keep its own tail — `EditRecord::mount()` calls `mountRecord()`, then runs [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order), `fillForm()` and `rememberData()`; `ManageRelatedRecords::mount()` calls it and stops.
 
 Filament has no equivalent method because it has no ordering problem: its `mount()` resolves the record eagerly through `resolveRecord()`, which mounts the parent chain itself as its first line.
 

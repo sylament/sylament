@@ -524,4 +524,20 @@ describe('its access check', function (): void {
 
         expect([$refusedLoad, $listed, $client->getResponse()->getStatusCode()])->toBe([403, 200, 403]);
     });
+
+    it('runs its whole check once, before the form fills, so a refused load runs no fill hook', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny and create on the dossier class to ROLE_EDITOR alone.
+        $load = function (User $user) use ($client): array {
+            $client->loginUser($user);
+            $client->request('GET', '/page-gates/handed-dossiers/create');
+
+            return [$client->getResponse()->getStatusCode(), $this::getContainer()->get(HookLog::class)->hooks];
+        };
+
+        expect($load(new User('cy')))->toBe([403, []])
+            ->and($load(new User('ada', ['ROLE_EDITOR'])))->toBe([200, ['authorizeAccess', 'beforeFill', 'afterFill']]);
+    });
 });

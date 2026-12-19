@@ -26,6 +26,7 @@ use Sylament\Support\Authorization\AccessDecisions;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -364,6 +365,7 @@ abstract class Page extends BasePage
      * The page's own refusal, asked after its resource, its parents and its gate, on its load and on every live request.
      *
      * @throws AccessDeniedHttpException when the page refuses the signed-in user
+     * @throws AccessDeniedException     when an override refuses through security-core's own exception
      */
     protected function authorizeAccess(): void {}
 

@@ -27,6 +27,7 @@ use Sylament\Support\Icons\IconManager;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -129,6 +130,7 @@ abstract class EditRecord extends Page
 
     /**
      * @throws AccessDeniedHttpException when the resource refuses `update` on the record
+     * @throws AccessDeniedException     when an override refuses through security-core's own exception
      */
     protected function authorizeAccess(): void
     {
@@ -137,6 +139,7 @@ abstract class EditRecord extends Page
 
     /**
      * @throws AccessDeniedHttpException when the resource refuses `update` on the record
+     * @throws AccessDeniedException     when an `authorizeAccess()` override refuses through security-core's own exception
      */
     #[LiveAction]
     public function save(): ?RedirectResponse
@@ -386,7 +389,7 @@ abstract class EditRecord extends Page
             $this->authorizeAccess();
 
             return null;
-        } catch (HttpExceptionInterface) {
+        } catch (AccessDeniedException|HttpExceptionInterface) {
             // A save that revoked the user's own access leaves the page rather than failing.
         }
 

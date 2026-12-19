@@ -21,6 +21,7 @@ use Sylament\Tests\Fixtures\Entity\VettedBinderSheet;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\EditDossier as AuditedEditDossier;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\HandedDossiers\EditDossier as HandedEditDossier;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\EditDossier as VeiledEditDossier;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditActionedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditHookedArticle;
@@ -425,7 +426,8 @@ describe('its access check', function (): void {
 describe('its redirect after a save', function (): void {
     beforeEach(function (): void {
         // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
-        // to its owner alone; the audited dossiers have no view page, the handed ones have one. The tester mounts outside
+        // to its owner alone; the audited dossiers have no view page, the handed and the veiled ones have one, and the
+        // veiled dossiers' edit page refuses through security-core's own AccessDeniedException. The tester mounts outside
         // any request, so its mount reads the token set here, and every step after it is a live request.
         $this->seed($this->dossier = new Dossier('Draft', owner: 'ada'));
         $this->save = function (string $page, User $user, string $path, string $value): Testable {
@@ -455,6 +457,12 @@ describe('its redirect after a save', function (): void {
 
     it('redirects to the view page after a save that revoked update, where the user may still view the record', function (): void {
         ($this->save)(HandedEditDossier::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']), 'data.owner', 'bob')->assertRedirect("/page-gates/handed-dossiers/{$this->dossier->id}");
+
+        expect($this->reload($this->dossier))->toBeRecord(owner: 'bob');
+    });
+
+    it("leaves after a save that revoked an authorizeAccess() refusing with security-core's own AccessDeniedException", function (): void {
+        ($this->save)(VeiledEditDossier::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']), 'data.owner', 'bob')->assertRedirect("/page-gates/veiled-dossiers/{$this->dossier->id}");
 
         expect($this->reload($this->dossier))->toBeRecord(owner: 'bob');
     });

@@ -54,7 +54,7 @@ Every member this file describes is inherited by the resource base and by every 
 | Page-level `CanUseDatabaseTransactions` | [`Pages/Concerns/CanUseDatabaseTransactions.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanUseDatabaseTransactions.php) | todo | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
 | `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
 | [`CanAuthorizeAccess`](../../../packages/panels/src/Pages/Concerns/CanAuthorizeAccess.php): `canAccess()`, `true` by default, which navigation and the band ask | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | done | — | [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
-| `mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()`: the page refusing on its load and on every live request | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | todo | — | — |
+| [`mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()`](../../../packages/panels/src/Pages/Concerns/CanAuthorizeAccess.php): the page refusing on its load and on every live request | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | done | — | [semantics](#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook) · [diverges](#the-two-access-hooks-run-after-mount-and-from-the-hydration-and-carry-no-unexposed) |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Pages/Page.php), through [`HasRenderHookScopes`](../../../packages/schemas/src/Contracts/HasRenderHookScopes.php) | [`BasePage::getRenderHookScopes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#a-page-scopes-its-render-hooks-to-its-class) |
 | The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s and `header/index.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes) · [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes) |
 | Clusters (`getCluster()`, `prependClusterSlug()`, `prependClusterRouteBaseName()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |
@@ -261,6 +261,7 @@ final class PreviewArticle extends Sylament\Panels\Resources\Pages\Page
 ```
 
 It is registered on the resource as `'preview' => PreviewArticle::route('/{record}/preview')` and, to join the record band, listed in `Resource::getRecordSubNavigation()`, explicit in Filament too.
+It refuses a record the user may neither view nor update with nothing declared, because its gate answers the resource's record ladder on the record ([resource-pages.md](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters)).
 Four things the shape depends on:
 
 - **The `mount()` is the recipe's way to receive the record, and the base declares none.**
@@ -273,7 +274,26 @@ Four things the shape depends on:
 - **The body is either a `content()` override or a child template.**
   On the template route the page's template extends the base chrome and fills `{% block page_content %}` with markup that reads `this.getRecord`.
 
+### A page asks its gate on its load and on every live request, before any `onUpdated` hook
+
+`mountCanAuthorizeAccess()` runs the check at `#[PostMount]` at priority 100, so on the load it runs once the page's `mount()` has assigned its props and before every other post-mount hook a page composes.
+A live request runs it while the props hydrate, because UX runs every `onUpdated` hook inside `LiveComponentHydrator::hydrate()` once the last prop has hydrated and before any `#[PostHydrate]`.
+The hydrate callback of each prop the check reads reports it to `authorizeAccessOnceHydrated()`, and the last to arrive runs the check, in whatever order reflection lists them: `panelId` on every page, which `Pages\Page::hydratePanelId()` reports once the panel is restored and booted, `parentRecords` on a resource page (`hydrateParentRecords()`) and `record` on a record page (`hydrateRecord()`).
+Each callback sets its prop before it reports, because UX assigns a prop only once its callback returns.
+UX calls each callback after its checksum check, which covers every prop the server sent, and for `null` too, and none of the three is writable, so a request cannot drop one to skip the check.
+`hydrateCanAuthorizeAccess()` runs it at `#[PostHydrate]` at priority 100 for a hydration that reported fewer, as a page subclass redeclaring one of the props without its `hydrateWith:` would; `$hasAuthorizedAccess`, set once the check passes, turns that run and any later one into a no-op, so a request runs the check once.
+On a plain page the check is the page's `canAccess()`; a resource page asks its resource, its parents and its record first ([resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order)).
+A refusal throws [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason), so a guest meets the firewall's entry point and a signed-in user a 403.
+
+Residual: a prop the page declares itself hydrates before the check, since reflection lists a class's own props first, so its `hydrateWith:` callback and a setter the property accessor writes it through run on a refused page's client data before the check, where Livewire applies a client's updates only after Filament's `hydrate` hooks; its `onUpdated` hook runs after the check.
+
 ## Divergences
+
+### The two access hooks run after mount and from the hydration, and carry no `#[Unexposed]`
+
+Filament's `mountCanAuthorizeAccess()` and `hydrateCanAuthorizeAccess()` are Livewire trait hooks, which run after the page's own `mount()` and `hydrate()` and, on a live request, after every property has hydrated and before the client's updates are applied.
+UX has neither hook, so here they are a `#[PostMount]` and a `#[PostHydrate]` hook, and the live request is checked from the props' hydrate callbacks instead ([semantics](#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook)).
+Filament marks both `#[Unexposed]` so Livewire never calls them from the browser; Sylament has no such attribute, because UX dispatches a request only to a `#[LiveAction]` method, a `#[LiveListener]` included, so neither hook nor any hydrate callback is reachable from the client.
 
 ### `getView()` and `getViewData()` have no counterpart, because a page names a template
 

@@ -18,7 +18,7 @@ Both are Filament's own names in Filament's own places, so neither moves — rea
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`$record`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) + [`dehydrateRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `#[Locked] public Model \| int \| string \| null $record` | done | — | [diverges](#the-record-prop-carries-the-route-key-and-needs-a-dehydration-bridge) |
+| [`$record`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) + [`hydrateRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) + [`dehydrateRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `#[Locked] public Model \| int \| string \| null $record` | done | — | [diverges](#the-record-prop-carries-the-route-key-and-needs-a-dehydration-bridge) |
 | [`mountRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | the `$this->record = $this->resolveRecord($record)` line of each page's `mount()` | done | — | [semantics](#mountrecord-is-the-one-place-the-assignment-order-lives) |
 | [`getRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `getRecord()` + `resolveRecord()` | done | — | [semantics](#the-resolution-is-lazy-scoped-and-re-run-every-request) |
 | [`hasRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) / [`getRecordKey()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `hasRecord()`; no counterpart for the key | done | — | [semantics](#the-record-probes-read-the-wire-value-not-the-resolved-record) |
@@ -29,17 +29,16 @@ Both are Filament's own names in Filament's own places, so neither moves — rea
 | [`getSubNavigationParameters()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `getSubNavigationParameters()` | done | — | [diverges](#the-sub-navigation-parameters-carry-keys-and-the-parent-chain) |
 | `getDefaultActionRecord()` / `getDefaultActionRecordTitle()` / `getDefaultActionSuccessRedirectUrl()` / `getMountedActionSchemaRecord()` — on each record page | the same four, the last as `getMountedActionSchemaModel()` | done | — | [edit-record.md](edit-record.md#surface) · [manage-related-records.md](manage-related-records.md) |
 | `afterActionCalled()` — nulling the record after a delete | `afterActionCalled()` | skipped | — | [diverges](#afteractioncalled-is-not-ported-because-the-delete-redirect-ends-the-request-first) |
-| `mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()` | the same two | blocked | authorization | [detail](#the-crumb-links-through-an-ungated-ladder) |
+| [`getCanAccessParameters()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) — the page's gate asked on its own record, on the load and on every live request | `mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()` | done | — | [semantics](#a-record-pages-gate-takes-its-own-record-resolved-before-any-refusal) |
 | `getWidgetData()` | `getWidgetData()` | blocked | a widgets port (`sylament/widgets` ships no widget) | — |
 
 ## Details
 
 ### The crumb links through an ungated ladder
 
-Filament's record crumb links to the view page when `canView($record)`, else the edit page when `canEdit($record)`, else nothing; both `mountCanAuthorizeAccess()` and `hydrateCanAuthorizeAccess()` abort 403 before a page renders at all.
-With authorization parked, the ladder collapses to `hasPage('view')` → `hasPage('edit')` → unlinked, and neither hook is ported.
-So **the crumb links every viewer to a page it does not check they may open**, which is the exposure the resource pages already carry rather than a new one — the pages behind those links are equally ungated.
-It closes when authorization lands, in one place: the two `hasPage()` tests in `Resources\Pages\Page::getRecordBreadcrumbUrl()` gain their `can*()` halves.
+Filament's record crumb links to the view page when `canView($record)`, else the edit page when `canEdit($record)`, else nothing.
+Here the ladder is `hasPage('view')` → `hasPage('edit')` → unlinked, so the crumb may link a page that refuses the user when it is opened, since [the page checks its own record](#a-record-pages-gate-takes-its-own-record-resolved-before-any-refusal).
+It closes in one place: the two `hasPage()` tests in `Resources\Pages\Page::getRecordBreadcrumbUrl()` gain their `can*()` halves.
 
 ## Semantics
 
@@ -74,6 +73,12 @@ That is a claim about the record's own binding and nothing else.
 A missing key never reaches the binding at all, being refused a frame earlier; and under a parent the chain above has already been resolved by a statement of its own, the scope being evaluated as the argument.
 Two well-formed-looking keys are still a 500 rather than a 404: a canonical integer too wide for its column decodes, prints back to itself, binds and raises the platform's own range error ([the residual](../schemas/record-key.md#an-integer-beyond-the-columns-width-still-raises-the-platforms-range-error)), and a hand-written identifier DBAL type that refuses a malformed string with anything but a `ConversionException` has that exception propagate, the frozen seam catching the one kind ([the policy](../schemas/record-key-contract.md#the-api)).
 
+### A record page's gate takes its own record, resolved before any refusal
+
+A record page's [access check](custom-pages.md#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook) waits for `record` as well, and hands the page's own `canAccess()` `['record' => $this->getRecord()]` through `getCanAccessParameters()`, as Filament's trait overrides `mountCanAuthorizeAccess()` and `hydrateCanAuthorizeAccess()` to.
+`getRecord()` resolves before the resource or the gate is asked, so a key naming no row, or a row its parent no longer holds, answers 404 before any refusal.
+The check runs on every live request too, so a snapshot replayed after its user lost access to the record is refused; on the base resource page the gate is the resource's [record ladder](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters).
+
 ## Divergences
 
 ### The sub-navigation parameters carry keys, and the parent chain
@@ -81,14 +86,15 @@ Two well-formed-looking keys are still a 500 rather than a 404: a canonical inte
 `getSubNavigationParameters()` answers `['record' => $key, ...$parentRecords]` where Filament answers `['record' => $record]` — the resolved model.
 Two differences, one forced and one required.
 
-The record is the **route key**, not the record, because the band's URLs are minted through `Resource::getUrl()`, which keys an object anyway; handing it the key skips a resolution the page may not otherwise need (a band renders on every page load, including one whose record nothing else reads).
+The record is the **route key**, not the record, because the band's URLs are minted through `Resource::getUrl()`, which keys an object anyway.
+A sibling page's gate is handed the page's own record object in its place where the parameters carry the page's key ([resource-pages.md](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters)), which the page's access check has resolved on the request anyway.
 And the ancestors ride along, because a nested page's sibling pages live under the same chain: without them, every band item on a nested page would raise `MissingMandatoryParametersException` instead of rendering.
 Filament fills those from the request instead, through the guessing mechanism [it cannot have here](nested-resources.md#guessing-walks-the-records-own-associations-never-the-request).
 
 ### The record prop carries the route key and needs a dehydration bridge
 
 Filament's `InteractsWithRecord` declares `public Model | int | string | null $record` and lets Livewire carry the model.
-Ours is `#[LiveProp(dehydrateWith: 'dehydrateRecord')] public ?string $record = null`, and both halves of that are forced by ux-live-component.
+Ours is `#[LiveProp(hydrateWith: 'hydrateRecord', dehydrateWith: 'dehydrateRecord')] public ?string $record = null`, the type and the dehydration bridge forced by ux-live-component, and `hydrateRecord()` setting the key and reporting it to [the page's access check](custom-pages.md#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook).
 
 **Single type.**
 `LiveComponentMetadataFactory::createLivePropMetadata()` throws `LogicException('Union or intersection types are not supported for LiveProps.')` for any union-typed prop, so Filament's `int|string` cannot survive on the property.

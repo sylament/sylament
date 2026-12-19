@@ -52,7 +52,7 @@ The resource half is `BelongsToParent`, the page half `InteractsWithParentRecord
 | [`ListRecords`](../../../packages/panels/src/Resources/Pages/ListRecords.php)'s scoped query | [`ListRecords.php`](../../../vendor/filament/filament/src/Resources/Pages/ListRecords.php) `makeTable()` | done | — | [semantics](#a-nested-resources-own-list-page-is-scoped-to-its-parent) |
 | [`Resource\Concerns\HasBreadcrumbs`](../../../packages/panels/src/Resources/Resource/Concerns/HasBreadcrumbs.php) — `$breadcrumb` + `getBreadcrumb()` | [`HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasBreadcrumbs.php) | done | — | [resource-pages.md](resource-pages.md#the-trail-walks-the-already-resolved-ancestor-chain) |
 | The `canView()` / `canEdit()` gates on every ancestor crumb | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) `getResourceBreadcrumbs()` | blocked | the resource's `HasAuthorization` | [detail](#the-nesting-surface-is-ungated-until-authorization-lands) |
-| `authorizeParentRecordAccess()` / the page-level `canAccess(['record' => …])` arms | [`InteractsWithParentRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) | blocked | the resource's `HasAuthorization` | [detail](#the-nesting-surface-is-ungated-until-authorization-lands) |
+| [`authorizeParentRecordAccess()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) — each ancestor, on the load and on every live request | [`InteractsWithParentRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) | done | — | [diverges](#each-ancestor-passes-its-resources-canaccess-and-the-record-ladder) |
 | Sidebar suppression — the panel loop skips a nested resource | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) `registerNavigationItems()` | done | — | [semantics](#the-sidebar-skips-a-nested-resource-in-the-panels-loop) |
 | Global-search suppression — a nested resource answers no result URL | `HasGlobalSearch::getGlobalSearchResultUrl()` | done | — | [global-search.md](global-search.md#a-nested-resource-answers-no-global-search-result-url) |
 | `$record->setRelation(inverse, $parentRecord)` — seeding the resolved record's back-reference | [`InteractsWithParentRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) `resolveParentRecord()` | skipped | — | [diverges](#the-inverse-relationship-is-never-a-name-we-hold) |
@@ -63,10 +63,9 @@ The resource half is `BelongsToParent`, the page half `InteractsWithParentRecord
 
 ### The nesting surface is ungated until authorization lands
 
-Filament gates the nesting in three places, and none of them is ported: `InteractsWithParentRecord::authorizeParentRecordAccess()` aborts 403 unless the parent resource's `canView()` or `canEdit()` allows the resolved parent record; the breadcrumb walk links an ancestor crumb only when the same two pass; and a nested page's own `canAccess()` takes the record.
-**A nested page's parent chain is checked for existence and for parentage, never for permission**: the scoping is a correctness and data-leak guard, not an authorization one.
-That is the exposure [every resource page carries](resource.md#no-resource-gates-anything-until-authorization-is-ported), extended one record up the chain.
-The crumb gates collapse to their unauthenticated arms, which is why the trail links view → edit → unlinked with no `can*()` call in between.
+Filament's breadcrumb walk links an ancestor's record crumb to its resource's view page when `canView()` allows the record, else its edit page when `canEdit()` does, else nothing.
+The port's walk asks `hasPage()` alone, so the trail links view → edit → unlinked with no `can*()` call in between, and an ancestor crumb may link a page that refuses the user when it is opened.
+The nested page itself refuses an ancestor the user may not open ([diverges](#each-ancestor-passes-its-resources-canaccess-and-the-record-ladder)), so the gap is a link, not an exposure.
 
 ### The parent page key cannot be renamed
 
@@ -105,9 +104,9 @@ An **object** in any of those slots is converted to a route key by the resource 
 
 ### The chain is resolved once per request, and each step is scoped to the one above it
 
-`getResolvedParentRecords()` walks the ancestors root-first and resolves each through **its own** resource's `resolveRecordRouteBinding()`, passing a scope built from the resource one level *below* it, so at depth two the outer parent is resolved unscoped and the inner one through its own resource's `getParentScopedRecordQuery($outerParent)`.
+`getResolvedParentRecords()` hands the page's keys to its resource's [`resolveParentRecordChain()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php), which walks the ancestors root-first and resolves each through **its own** resource's `resolveRecordRouteBinding()`, passing a scope built from the resource one level *below* it, so at depth two the outer parent is resolved unscoped and the inner one through its own resource's `getParentScopedRecordQuery($outerParent)`.
 A key naming a real record of another branch is refused at the step it belongs to rather than resolved and then compared, and the failure is a `NotFoundHttpException` at that step.
-The walk is memoized for the request and re-run on the next one, so a live request re-validates the chain it was handed rather than trusting the previous render.
+The walk is memoized for the request and re-run on the next one, so a live request re-validates the chain it was handed rather than trusting the previous render; the page's access check resolves it first on the load and on every live request, so a missing or foreign parent answers 404 before any refusal.
 
 ### One scope serves the route key
 
@@ -270,7 +269,7 @@ Filament's `getResourceUrl()` still mints it, because it guesses and the guess r
 
 Filament carries `#[Locked] public ?Model $parentRecord`, one resolved model, re-resolved from the route on a non-Livewire request.
 Neither half ports: a `LiveProp` cannot hold an entity (the generic base cannot declare the concrete type, and the hydrator would be handed the class-string `object`), and a live request has no route parameters to re-read.
-So the prop is `#[LiveProp] public array $parentRecords` — the ancestor route **keys**, keyed by the parameter each travels under and ordered root-first — the key-on-the-wire shape [the record prop](interacts-with-record.md) uses, with trust riding the LiveProp checksum and the resolution re-run per request.
+So the prop is `#[LiveProp(hydrateWith: 'hydrateParentRecords')] public array $parentRecords` — the ancestor route **keys**, keyed by the parameter each travels under and ordered root-first — the key-on-the-wire shape [the record prop](interacts-with-record.md) uses, with trust riding the LiveProp checksum and the resolution re-run per request, its callback reporting it to [the page's access check](custom-pages.md#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook).
 
 The route parameter's name varies per relationship and a `LiveProp` needs a fixed one, so the loader stamps a `_sylament_parent_params` route default listing the ancestor parameter names root-first, and `PageController` folds exactly those parameters into the one prop, unsetting each as it goes, because an unmatched route parameter falls through ux-twig-component into the component's attribute bag and would paint `chapter="1"` onto the page's root element.
 A flat route carries no such default and therefore no prop.
@@ -307,3 +306,9 @@ Ours holds the owner's route key, so a manager on a nested page carries the page
 The walk lives on the resource, [`resolveParentRecordChain()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php), which the page's `getResolvedParentRecords()` and the manager's both call with their keys, each memoizing the chain for its request, so the manager resolves the chain [as the page does](#the-chain-is-resolved-once-per-request-and-each-step-is-scoped-to-the-one-above-it).
 The manager then resolves its owner through the page's resource scoped to the chain's last record (`getParentScopedRecordQuery()`), so an owner its parent no longer holds is a 404 on the manager's mount and on every live request, as the page's own record is.
 Its access check waits for `parentRecords` as for its other props ([relation-manager.md](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), and the tester fills it from the owner record ([routing.md](routing.md#the-tester-mounts-a-manager-on-a-nested-owner-page-with-the-parent-keys-read-off-its-owner-record)).
+
+### Each ancestor passes its resource's `canAccess()` and the record ladder
+
+Filament's `authorizeParentRecordAccess()` asks each ancestor resource's `canAccess()` alone, never `canView()` or `canEdit()` on the parent record, so a user who may list posts and comments reaches any post's comments by URL.
+Here `authorizeParentRecordAccess()` hands the page's resolved chain to its resource's `authorizeRecordChain()`, which asks each ancestor, nearest first, its resource's `canAccess()` and then the [record ladder](resource.md#the-record-ladder-asks-view-and-update-on-the-record-others-hang-under) on its record, and throws [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason) at the first that fails.
+It runs in [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order), on the load and on every live request, after the chain's resolution and the page's own resource's `canAccess()`.

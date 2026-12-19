@@ -13,10 +13,14 @@ use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Panels\Pages\Page as BasePage;
 use Sylament\Panels\Panel;
+use Sylament\Panels\Resources\Pages\Concerns\CanAuthorizeResourceAccess;
 use Sylament\Panels\Resources\Pages\Concerns\InteractsWithParentRecord;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\State\Relationship;
+use Sylament\Support\Authorization\AccessDecisions;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -25,6 +29,7 @@ use function Sylament\Support\filled;
 
 abstract class Page extends BasePage
 {
+    use CanAuthorizeResourceAccess;
     use InteractsWithParentRecord;
 
     /**
@@ -301,15 +306,73 @@ abstract class Page extends BasePage
     }
 
     /**
-     * Whether the signed-in user may open this page with these parameters. `record` holds the record object where the
-     * band links the mounted page's own record, and otherwise what `getSubNavigationParameters()` answers, which may be a
-     * route key. The band asks an unmounted instance, so an override reads its record from the parameters, never
-     * `getRecord()`.
+     * Whether the signed-in user may open this page with these parameters: under a `record` object, the resource's
+     * ladder on it, and under a `record` that is no object, never. `record` holds the record object where the band links
+     * the mounted page's own record, and otherwise what `getSubNavigationParameters()` answers, which may be a route key.
+     * The band asks an unmounted instance, so an override reads its record from the parameters, never `getRecord()`.
      *
      * @param array<string, mixed> $parameters
      */
     public function canAccess(array $parameters = []): bool
     {
-        return true;
+        if (! array_key_exists('record', $parameters)) {
+            return true;
+        }
+
+        $record = $parameters['record'];
+
+        return is_object($record) && $this->getResourceInstance()->getRecordAccessResponse($record)->isGranted;
+    }
+
+    /**
+     * The page's own refusal, asked after its resource, its parents and its gate, on its load and on every live request.
+     *
+     * @throws AccessDeniedHttpException when the page refuses the signed-in user
+     */
+    protected function authorizeAccess(): void {}
+
+    /**
+     * The parents' and the record's 404s, then the resource, the parents, the page's own gate and its hook.
+     *
+     * @internal
+     *
+     * @throws NotFoundHttpException when a parent or the record names no row
+     * @throws AccessDeniedHttpException when the page refuses the signed-in user
+     */
+    protected function authorizePageAccess(): void
+    {
+        $this->getResolvedParentRecords();
+        $parameters = $this->getCanAccessParameters();
+
+        $this->authorizeResourceAccess();
+        $this->authorizeParentRecordAccess();
+
+        if (! $this->canAccess($parameters)) {
+            throw AccessDecisions::denial(subject: $parameters['record'] ?? null);
+        }
+
+        $this->authorizeAccess();
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<string>
+     */
+    protected function getAccessCheckedProps(): array
+    {
+        return [...parent::getAccessCheckedProps(), 'parentRecords'];
+    }
+
+    /**
+     * What the check hands the page's own gate.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    protected function getCanAccessParameters(): array
+    {
+        return [];
     }
 }

@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
@@ -23,13 +24,30 @@ trait InteractsWithParentRecord
      *
      * @var array<string, string>
      */
-    #[LiveProp]
+    #[LiveProp(hydrateWith: 'hydrateParentRecords')]
     public array $parentRecords = [];
 
     /**
      * @var list<array{parameter: string, resource: Resource, record: object}>|null
      */
     private ?array $resolvedParentRecords = null;
+
+    /**
+     * UX sets the prop only once this returns, so it sets it first for the access check.
+     *
+     * @internal
+     *
+     * @param array<string, string> $parentRecords
+     *
+     * @return array<string, string>
+     */
+    public function hydrateParentRecords(array $parentRecords): array
+    {
+        $this->parentRecords = $parentRecords;
+        $this->authorizeAccessOnceHydrated('parentRecords');
+
+        return $parentRecords;
+    }
 
     /**
      * The record directly above this page, or null where the resource nests
@@ -80,6 +98,16 @@ trait InteractsWithParentRecord
         return $registration instanceof ParentResourceRegistration
             ? $this->getResourceRegistry()->get($registration->parentResource)
             : null;
+    }
+
+    /**
+     * Each ancestor, nearest first: its resource's `canAccess()`, then the ladder on its record.
+     *
+     * @throws AccessDeniedHttpException at the first ancestor that refuses
+     */
+    protected function authorizeParentRecordAccess(): void
+    {
+        $this->getResourceInstance()->authorizeRecordChain($this->getResolvedParentRecords());
     }
 
     /**

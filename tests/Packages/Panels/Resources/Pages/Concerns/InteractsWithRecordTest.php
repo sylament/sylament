@@ -5,10 +5,13 @@ declare(strict_types=1);
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\CompanionHerb;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\InvoiceLineResource;
 use Sylament\Tests\Fixtures\Panels\Resources\OrderLineResource;
@@ -17,6 +20,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditInvoiceLine;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditOrderLine;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -126,5 +130,48 @@ describe('the record sub-navigation', function (): void {
         expect($page->filter(Selectors::PAGE))->toHaveCount(1)
             ->and($page->filter(Selectors::pageWithSubNavigation()))->toHaveCount(0)
             ->and($page->filter(Selectors::SUB_NAVIGATION))->toHaveCount(0);
+    });
+});
+
+describe('its access check', function (): void {
+    it('refuses a replayed edit page once its user lost update', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The logbook voter answers update alone, granted to the logbook's owner, so the page's ladder turns on it.
+        $this->seed($logbook = new Logbook('Voyage', owner: 'ada'));
+        $client->loginUser(new User('ada'));
+        $page = $this->visit("/authorization-desk/edited-logbooks/{$logbook->id}/edit", client: $client);
+        $replay = function () use ($client, $page): int {
+            $client->request('POST', (string) $page->filter(Selectors::PAGE)->attr('data-live-url-value'), ['data' => json_encode(['props' => $this->renderedLiveProps($page)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        $kept = $replay();
+
+        $this->entityManager()->find(Logbook::class, $logbook->id)->owner = 'bob';
+        $this->entityManager()->flush();
+
+        expect($kept)->toBe(200)
+            ->and($replay())->toBe(403);
+    });
+
+    it('answers a key naming no record 404 before any refusal', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny on the dossier class to ROLE_EDITOR alone, so the resource refuses this user;
+        // the custom record page's mount resolves nothing, so the check resolves the record first.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $client->loginUser(new User('bob'));
+        $status = function (int $id) use ($client): int {
+            $client->request('GET', "/authorization-desk/viewed-dossiers/{$id}");
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        expect($status($dossier->id))->toBe(403)
+            ->and($status($dossier->id + 1))->toBe(404);
     });
 });

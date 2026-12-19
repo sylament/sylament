@@ -27,7 +27,7 @@ trait InteractsWithRecord
      * `LiveComponentMetadataFactory` throws on any union-typed `LiveProp`;
      * `mount()` takes the union instead.
      */
-    #[LiveProp(dehydrateWith: 'dehydrateRecord')]
+    #[LiveProp(hydrateWith: 'hydrateRecord', dehydrateWith: 'dehydrateRecord')]
     public ?string $record = null;
 
     /**
@@ -46,6 +46,19 @@ trait InteractsWithRecord
     {
         $this->parentRecords = $parentRecords;
         $this->record = (string) $record;
+    }
+
+    /**
+     * UX sets the prop only once this returns, so it sets it first for the access check.
+     *
+     * @internal
+     */
+    public function hydrateRecord(?string $record): ?string
+    {
+        $this->record = $record;
+        $this->authorizeAccessOnceHydrated('record');
+
+        return $record;
     }
 
     /**
@@ -90,6 +103,28 @@ trait InteractsWithRecord
         }
 
         return $this->resolvedRecord = $record;
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<string>
+     */
+    protected function getAccessCheckedProps(): array
+    {
+        return [...parent::getAccessCheckedProps(), 'record'];
+    }
+
+    /**
+     * A record page's gate takes its own record, resolved first, so a key naming no record answers 404 before any refusal.
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    protected function getCanAccessParameters(): array
+    {
+        return ['record' => $this->getRecord()];
     }
 
     /**

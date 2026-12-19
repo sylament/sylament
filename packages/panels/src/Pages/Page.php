@@ -38,7 +38,9 @@ use function Symfony\Component\String\u;
 
 abstract class Page implements HasRenderHookScopes, InteractsWithActions, InteractsWithSchemas
 {
-    use BelongsToPanel;
+    use BelongsToPanel {
+        BelongsToPanel::hydratePanelId as protected hydrateBelongingPanelId;
+    }
     use CanAuthorizeAccess;
     use DefaultActionTrait;
     /*
@@ -107,6 +109,19 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
     public function setRegisteredClass(string $class): void
     {
         $this->registeredClass = $class;
+    }
+
+    /**
+     * The access check reads the panel this restores and boots, so it waits for this too.
+     *
+     * @internal
+     */
+    public function hydratePanelId(?string $panelId): ?string
+    {
+        $panelId = $this->hydrateBelongingPanelId($panelId);
+        $this->authorizeAccessOnceHydrated('panelId');
+
+        return $panelId;
     }
 
     public function getPanel(): Panel

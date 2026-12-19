@@ -7,7 +7,9 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitleKeyedArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
@@ -16,6 +18,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListTitleKeyedArticles;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Routing\RouterInterface;
 
 it('reaches its resource through the container, and refuses to when it was built outside it', function (): void {
@@ -184,6 +187,23 @@ describe('a custom record page', function (): void {
             ['Listing', 'http://localhost/resource-routes/scoped-articles'],
             ['Featured', 'http://localhost/resource-routes/scoped-articles/featured/edit'],
         ]);
+    });
+
+    it("refuses a custom record page's record through the ladder", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants view and update on a dossier to its owner alone, and viewAny to ROLE_EDITOR.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $status = function (User $user) use ($client, $dossier): int {
+            $client->loginUser($user);
+            $client->request('GET', "/authorization-desk/viewed-dossiers/{$dossier->id}");
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        expect($status(new User('ada', ['ROLE_EDITOR'])))->toBe(200)
+            ->and($status(new User('cy', ['ROLE_EDITOR'])))->toBe(403);
     });
 });
 

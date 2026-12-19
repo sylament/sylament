@@ -6,6 +6,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Greenhouse;
 use Sylament\Tests\Fixtures\Entity\GreenhouseVent;
@@ -13,9 +14,12 @@ use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderBinNote;
 use Sylament\Tests\Fixtures\Entity\LarderCrock;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\DossierVoter;
 use Sylament\Tests\Fixtures\Panels\Resources\AllotmentSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenResource;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
@@ -32,8 +36,11 @@ use Sylament\Tests\Fixtures\Panels\Resources\TerraceSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Uid\Uuid;
 
 beforeEach(function (): void {
@@ -291,4 +298,75 @@ describe('a parent of any width', function (): void {
             return [new GreenhouseVent($greenhouses[0]), new GreenhouseVent($greenhouses[1]), $greenhouses];
         }, 'view'],
     ]);
+});
+
+describe('its access check', function (): void {
+    beforeEach(function (): void {
+        $this->client = $this::getContainer()->get('test.client');
+        expect($this->client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The folio voter grants viewAny on the folio class to ROLE_EDITOR, so every editor passes the folios' own resource.
+        $this->owner = new User('ada', ['ROLE_EDITOR']);
+        $this->colleague = new User('cy', ['ROLE_EDITOR']);
+        $this->status = function (string $uri, User $user): int {
+            $this->client->loginUser($user);
+            $this->client->request('GET', $uri);
+
+            return $this->client->getResponse()->getStatusCode();
+        };
+    });
+
+    it('refuses a nested page whose ancestor record fails the ladder, on the load and on a live request', function (): void {
+        // The logbook voter answers update alone, granted to the logbook's owner.
+        $this->seed($logbook = new Logbook('Voyage', owner: 'ada'));
+        $uri = "/authorization-desk/edited-logbooks/{$logbook->id}/folios";
+
+        $this->client->loginUser($this->owner);
+        $page = $this->visit($uri, client: $this->client);
+        $refusedLoad = ($this->status)($uri, $this->colleague);
+
+        $this->entityManager()->find(Logbook::class, $logbook->id)->owner = 'bob';
+        $this->entityManager()->flush();
+
+        $this->client->loginUser($this->owner);
+        $this->client->request('POST', (string) $page->filter(Selectors::PAGE)->attr('data-live-url-value'), ['data' => json_encode(['props' => $this->renderedLiveProps($page)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+        expect($refusedLoad)->toBe(403)
+            ->and($this->client->getResponse()->getStatusCode())->toBe(403);
+    });
+
+    it('answers a parent key naming no record 404 before any refusal', function (): void {
+        // The dossier and folio voters grant viewAny to ROLE_EDITOR alone, so both resources refuse this user.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $stranger = new User('bob');
+
+        expect(($this->status)("/authorization-desk/edited-dossiers/{$dossier->id}/folios", $stranger))->toBe(403)
+            ->and(($this->status)('/authorization-desk/edited-dossiers/' . ($dossier->id + 1) . '/folios', $stranger))->toBe(404);
+    });
+
+    it("carries a voter's decision on the denial and keeps its reason out of both messages", function (): void {
+        // The dossier voter gives every answer its reason, and grants view and update on a dossier to its owner alone.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $uri = "/authorization-desk/edited-dossiers/{$dossier->id}/folios";
+
+        $this->client->loginUser($this->colleague);
+        $this->client->catchExceptions(false);
+
+        try {
+            $this->client->request('GET', $uri);
+            $denial = null;
+        } catch (AccessDeniedHttpException $exception) {
+            $denial = $exception;
+        } finally {
+            $this->client->catchExceptions(true);
+        }
+
+        $previous = $denial?->getPrevious();
+
+        // The denial holds the voter's decision, reason and all, while the firewall copies only its message into the 403.
+        expect($previous)->toBeInstanceOf(AccessDeniedException::class)
+            ->and($previous instanceof AccessDeniedException ? $previous->getAccessDecision()?->getMessage() : null)->toContain(DossierVoter::REASON)
+            ->and([$denial?->getMessage(), $previous?->getMessage()])->toBe(['Access Denied.', 'Access Denied.'])
+            ->and(($this->status)($uri, $this->colleague))->toBe(403);
+    });
 });

@@ -130,12 +130,12 @@ describe('on a record page', function (): void {
             ->and($band($draft))->toBe(['Edit', 'Notes']);
     });
 
-    it("hands a resource page's gate the key its parameters name for another record", function (): void {
-        $this->seed($draft = new Article('Draft'), $sealed = new Article('Sealed'));
+    it("hides a resource page's item whose parameters name another record by its key", function (): void {
+        $this->seed($draft = new Article('Draft'), new Article('Sealed'));
 
         $band = $this->visit("/gate-instances/notebooks/{$draft->id}/review")->filter(Selectors::SUB_NAVIGATION . ' a')->each(fn(Crawler $item): array => [$item->filter(Selectors::NAVIGATION_ITEM_LABEL)->text(), $item->attr('href')]);
 
-        expect($band)->toBe([['Edit', "/gate-instances/notebooks/{$sealed->id}/edit"]]);
+        expect($band)->toBe([]);
     });
 
     it('lights the item of a record page a decorator replaces, which its resource lists by the class it decorates', function (): void {

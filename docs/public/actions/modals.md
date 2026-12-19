@@ -269,9 +269,9 @@ A modal's form has four hooks, which run only for an action that has a form.
 
 `cancelParentActions()` closes the modals of the actions beneath a footer action when its code has run, and without it they stay open or open again.
 It takes `true` to close all of them, or the name of an action.
-A footer `DeleteAction` runs without it, deletes the record and leaves the modals beneath it open.
 A name closes every modal down to the action of that name, which closes too.
 `cancelParentActionsOnClose()` does the same when the user dismisses the footer action's own modal, with Cancel, its close button, Escape or a click away.
+A footer `DeleteAction` runs without `cancelParentActions()`, deletes the record and leaves the modals beneath it open.
 The example adds a Schedule button to the footer of the Publish modal, which opens a modal that asks for a confirmation.
 Confirming it, or closing it, closes the Publish modal too.
 

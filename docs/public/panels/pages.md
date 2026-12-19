@@ -114,7 +114,8 @@ The example computes the line under the heading from the staff directory, so the
 The header draws the actions beside the heading from 40 rem, and under it on a narrower viewport.
 An entry can also be an action your page declares as a method, as [Rendering actions in a Live Component](../live-components/actions.md#declaring-the-components-actions) explains.
 Declare `getHeaderActions()` `public`, because the page's template reads the list.
-The header draws only the actions that are visible, so an action that is hidden, or that the user may not run, is left out.
+The header draws only the actions whose `isVisible()` holds.
+That leaves out a hidden action, and a refused one unless it shows its authorization message.
 
 `getDefaultActionRecord()` gives the header actions the record they work on, as [Rendering actions in a Live Component](../live-components/actions.md#binding-a-record-to-the-components-actions) explains.
 `getDefaultActionSuccessRedirectUrl()` sends the user elsewhere after an action, as [Rendering actions in a Live Component](../live-components/actions.md#setting-the-urls-of-the-components-actions) explains.
@@ -184,6 +185,7 @@ The template, `templates/sylament/pages/post-list.html.twig`, prints the table.
 A user it refuses meets a 403 on the page and on every request of its Live Component.
 The user finds no sidebar entry for it either, as [Navigation](navigation.md#hiding-an-entry) explains.
 A guest meets the firewall's entry point instead, which [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
+The page's own `mount()` runs before `canAccess()` is asked, so it does no work that a refused user must not reach.
 The sidebar and the sub-navigation ask `canAccess()` on an instance the container builds and never mounts.
 The method therefore reads the services the constructor took, and never a property that `mount()` fills.
 The page's constructor takes the service the answer needs, such as `AuthorizationCheckerInterface` to ask the voters or a service of your own.

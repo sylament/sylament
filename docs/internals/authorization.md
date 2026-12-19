@@ -12,8 +12,8 @@ The switches that change the default, and why strict mode throws for each questi
 
 ## Why every refusal has one shape
 
-A page, a resource page and a manager refuse with an `AccessDeniedHttpException` that wraps security-core's `AccessDeniedException`, so the firewall answers a guest and a signed-in user as it answers any other refusal, and no voter's reason reaches the response.
-The reasoning is in [A refusal wraps security-core's `AccessDeniedException` and carries no voter's reason](../progress/support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
+A page, a resource page and a manager refuse with an `AccessDeniedHttpException` that wraps security-core's `AccessDeniedException`, so the firewall answers a guest and a signed-in user as it answers any other refusal, and no voter's reason reaches a response with debug off.
+The reasoning, with what debug shows, is in [A refusal wraps security-core's `AccessDeniedException` and carries no voter's reason](../progress/support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
 
 ## Why a record others hang under is checked first
 

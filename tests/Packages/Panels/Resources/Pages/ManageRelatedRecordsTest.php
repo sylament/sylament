@@ -16,6 +16,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\AuditedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\ManageFolios as AuditedManageFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\SealedLogbooks\SealedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
@@ -241,6 +242,16 @@ describe('its access check', function (): void {
         'a view-and-edit record whose voter answers update only' => ['managed-viewed-logbooks', Logbook::class],
         'an edit-only record whose voter answers view only' => ['managed-edited-atlases', Atlas::class],
     ]);
+
+    it("refuses a manage-related page under an owner record its skipping resource's canView() and canEdit() overrides both refuse", function (): void {
+        // The owner's resource skips authorization, so the logbook voter, which grants update to the owner alone, is never
+        // asked; the folio voter grants viewAny on the folio class to ROLE_EDITOR.
+        $this->seed($voyage = new Logbook('Voyage', owner: 'ada'), $sealed = new Logbook(SealedLogbookResource::SEALED, owner: 'ada'));
+        $editor = new User('cy', ['ROLE_EDITOR']);
+
+        expect(($this->status)("/page-gates/sealed-logbooks/{$voyage->id}/folios", $editor))->toBe(200)
+            ->and(($this->status)("/page-gates/sealed-logbooks/{$sealed->id}/folios", $editor))->toBe(403);
+    });
 });
 
 describe('its default action authorization', function (): void {

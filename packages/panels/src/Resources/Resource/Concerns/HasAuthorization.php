@@ -284,7 +284,8 @@ trait HasAuthorization
     /**
      * The record ladder of a record others hang under: `view` or `update` granted by a voter passes, else either denied
      * fails, by a voter or by the resource's `canView()` or `canEdit()` override, else the resource's default answers
-     * both, strict throwing only then.
+     * both, strict throwing only then. Under `skipAuthorization()` no voter is asked and both rungs start granted, so only
+     * overrides refusing both fail it.
      *
      * @internal
      *
@@ -292,17 +293,15 @@ trait HasAuthorization
      */
     public function getRecordAccessResponse(object $record): AccessDecision
     {
-        if (static::shouldSkipAuthorization()) {
-            return AccessDecisions::make(isGranted: true);
-        }
+        $skipped = static::shouldSkipAuthorization() ? AccessDecisions::make(isGranted: true) : null;
 
-        $view = $this->applyAuthorizationMethodOverride('canView', $this->askAuthorizationVoters('view', $record), $record);
+        $view = $this->applyAuthorizationMethodOverride('canView', $skipped ?? $this->askAuthorizationVoters('view', $record), $record);
 
         if ($view->isGranted && (! $view instanceof AllowedByDefault)) {
             return $view;
         }
 
-        $update = $this->applyAuthorizationMethodOverride('canEdit', $this->askAuthorizationVoters('update', $record), $record);
+        $update = $this->applyAuthorizationMethodOverride('canEdit', $skipped ?? $this->askAuthorizationVoters('update', $record), $record);
 
         if ($update->isGranted && (! $update instanceof AllowedByDefault)) {
             return $update;

@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\DossierAbility;
 use Sylament\Tests\Fixtures\Panels\Authorization\DossierChore;
 use Sylament\Tests\Fixtures\Panels\Authorization\DossierVoter;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\SealedLogbooks\SealedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\EditedAtlases\EditedAtlasResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\EditedDossiers\EditedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\EditedLogbooks\EditedLogbookResource;
@@ -439,6 +440,14 @@ describe('record ladder', function (): void {
         expect($sealedResponse->isGranted)->toBeFalse()
             ->and($draftResponse)->toBeInstanceOf(AllowedByDefault::class)
             ->and(($this->resource)(SealingFolioResource::class)->getRecordAccessResponse($sealed)->isGranted)->toBeFalse();
+    });
+
+    it("fails the ladder under skipAuthorization() on a record its resource's canView() and canEdit() overrides both refuse", function (): void {
+        ($this->signIn)($this->stranger);
+        $logbooks = ($this->resource)(SealedLogbookResource::class);
+
+        expect($logbooks->getRecordAccessResponse(new Logbook(SealedLogbookResource::SEALED, owner: 'ada'))->isGranted)->toBeFalse()
+            ->and($logbooks->getRecordAccessResponse(new Logbook('Voyage', owner: 'ada'))->isGranted)->toBeTrue();
     });
 
     it('refuses a record chain at the first link that fails, nearest first', function (): void {

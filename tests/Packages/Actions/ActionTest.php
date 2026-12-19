@@ -491,6 +491,19 @@ describe('context', function (): void {
         expect($this->renderViewComponent($header)->filter(Selectors::TRIGGER)->attr('data-live-context-param'))->toBe('{"table":true}');
     });
 
+    it("puts the key its table mints on the wire for a column's action holding a row, which it tells by identity", function (string $class, object $line): void {
+        $this->seed($line);
+        $host = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class])->component();
+        $flag = $host->getTable()->getColumn('note')?->getAction();
+
+        expect($flag)->toBeInstanceOf(Action::class)
+            ->and($this->renderViewComponent($flag->record($line))->filter(Selectors::TRIGGER)->attr('data-live-context-param'))
+            ->toBe(json_encode(['recordKey' => $host->getTableRecordKey($line), 'table' => true], JSON_THROW_ON_ERROR));
+    })->with([
+        'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first')],
+        'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine(new Invoice(7), line: 1, note: 'first')],
+    ]);
+
     it("keys an action in a row action's modal by its record alone, under a row action's name too, where the row action carries the key its table mints", function (string $table, object $line): void {
         $this->seed($line);
         $host = $this->createLiveComponent($table)->component();

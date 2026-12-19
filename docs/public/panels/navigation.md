@@ -225,6 +225,9 @@ It also keeps the page out of a band that `generateNavigationItems()` builds, as
 A `SimplePage`, which [Pages](pages.md#showing-a-page-without-the-sidebar) explains, sets it to false itself.
 A resource has an entry only when its `getPages()` holds an `index` page.
 A resource nested under another has none whatever it sets, as [Nested resources](nested-resources.md) explains.
+An entry is also left out for a user who may not open its page.
+That is a page whose `canAccess()` answers `false`, as [Pages](pages.md#restricting-who-opens-the-page) explains, and a resource whose `canAccess()` does, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains.
+The sidebar treats it as an opted-out entry, so each entry that names it as its parent is left out with it, and no error follows.
 The example declares Statements, which has an entry, and Receipts, which has none, so the sidebar of the Receipts page lists Statements alone.
 
 <Example name="panels/navigation/hidden" />
@@ -242,6 +245,8 @@ Its closure receives a `NavigationBuilder` and the panel, which the panel passes
 The builder draws the entries in the order you add them, whatever their sort, and nests no parent.
 Entries added with `NavigationBuilder::item()` or `items()` come first, in a group with no heading.
 The builder leaves out hidden entries and groups with no visible entry.
+It asks no page or resource whether its user may open it.
+A list you build shows each entry that is visible, so an entry for a restricted page needs `visible()` to say so.
 `NavigationBuilder::group()` takes the name of a group and its entries, and `collapsible:` as the group's own `collapsible()`.
 A `NavigationGroup` you give it instead is added as it is, with the entries its `items()` holds.
 `Dashboard::getNavigationItems()` returns the entry a page makes for itself, and a resource's instance returns its own, which the provider takes through its constructor.

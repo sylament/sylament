@@ -62,6 +62,7 @@ The item of the page that renders the band is the active one.
 
 A page whose `shouldRegisterNavigation()` is false has no item, as [Navigation](navigation.md#hiding-an-entry) explains.
 A page kept out of the sidebar this way is kept out of the band too.
+A page that the user may not open has no item either: the band asks the page's `canAccess()` with the record of the band, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
 A resource page that the resource does not register in `getPages()` has no item either, as [Resources](resources.md#registering-the-resources-pages) explains.
 The example lists the edit page of a post, which `$navigationLabel` labels Details, and the page of its tags, labeled Tags.
 

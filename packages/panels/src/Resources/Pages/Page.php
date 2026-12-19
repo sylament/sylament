@@ -344,10 +344,10 @@ abstract class Page extends BasePage
 
     /**
      * Whether the signed-in user may open this page with these parameters: under a `record` object, the resource's
-     * ladder on it, and on the page its resource registers under `view`, its `canView()` too; under a `record` that is no
-     * object, never. `record` holds the record object where the band links the mounted page's own record, and otherwise
-     * what `getSubNavigationParameters()` answers, which may be a route key. The band asks an unmounted instance, so an
-     * override reads its record from the parameters, never `getRecord()`.
+     * ladder on it, and on the page its resource registers under `view`, its `getViewAuthorizationResponse()` too; under a
+     * `record` that is no object, never. `record` holds the record object where the band links the mounted page's own
+     * record, and otherwise what `getSubNavigationParameters()` answers, which may be a route key. The band asks an
+     * unmounted instance, so an override reads its record from the parameters, never `getRecord()`.
      *
      * @param array<string, mixed> $parameters
      *
@@ -375,7 +375,9 @@ abstract class Page extends BasePage
 
         $viewPage = $resource->getPages()['view'] ?? null;
 
-        return ($viewPage?->page !== $this->getRegisteredClass()) || $resource->canView($record);
+        // Security: the `view` response, as Filament's `authorizeView()` asks it, never `canView()`, so a `canView()`
+        // override that allows lifts no voter's denial.
+        return ($viewPage?->page !== $this->getRegisteredClass()) || $resource->getViewAuthorizationResponse($record)->isGranted;
     }
 
     /**

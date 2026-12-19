@@ -16,6 +16,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedEditedLogbooks\Man
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedListedLogbooks\ManagedListedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedViewedLogbooks\ManagedViewedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\OrderedFolios\OrderedFolioResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\RedactedLogbooks\RedactedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ScribedLogbooks\ScribedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
@@ -27,7 +28,9 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDoss
  * logbooks and atlases whose folios are managed on a page of their own, and logbooks whose folios a resource opening to
  * `ROLE_ARCHIVIST` alone speaks for there; dossiers every user may list, each action asking the dossier voter; dossiers
  * an auditor may open but not edit; dossiers a create or a save hands to another owner; dossiers their owner may edit
- * but, under one title, not view, with their folios nested under them; and folios whose reordering no voter answers.
+ * but, under one title, not view, with their folios nested under them; logbooks their owner may edit but, under one
+ * title, a voter refuses to view, though their resource's `canView()` allows every logbook; and folios whose reordering
+ * no voter answers.
  */
 final class PageGatesPanelProvider extends PanelProvider
 {
@@ -51,6 +54,7 @@ final class PageGatesPanelProvider extends PanelProvider
                 BandedDossierResource::class,
                 VeiledDossierResource::class,
                 VeiledDossierFolioResource::class,
+                RedactedLogbookResource::class,
                 OrderedFolioResource::class,
             ]);
     }

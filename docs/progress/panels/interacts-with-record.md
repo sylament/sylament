@@ -69,7 +69,7 @@ Two well-formed-looking keys are still a 500 rather than a 404: a canonical inte
 
 A record page's [access check](custom-pages.md#a-page-asks-its-gate-on-its-load-and-on-every-live-request-before-any-onupdated-hook) waits for `record` as well, and hands the page's own `canAccess()` `['record' => $this->getRecord()]` through `getCanAccessParameters()`, as Filament's trait overrides `mountCanAuthorizeAccess()` and `hydrateCanAuthorizeAccess()` to.
 `getRecord()` resolves before the resource or the gate is asked, so a key naming no row, or a row its parent no longer holds, answers 404 before any refusal.
-The check runs on every live request too, so a snapshot replayed after its user lost access to the record is refused; on the base resource page the gate is the resource's [record ladder](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters), and on the page the resource registers under `view` its `canView()` too ([resource-pages.md](resource-pages.md#a-page-under-the-view-key-asks-the-record-ladder-and-also-refuses-a-denied-canview)).
+The check runs on every live request too, so a snapshot replayed after its user lost access to the record is refused; on the base resource page the gate is the resource's [record ladder](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters), and on the page the resource registers under `view` its `getViewAuthorizationResponse()` too ([resource-pages.md](resource-pages.md#a-page-under-the-view-key-asks-the-record-ladder-and-also-refuses-a-denied-view)).
 
 ## Divergences
 

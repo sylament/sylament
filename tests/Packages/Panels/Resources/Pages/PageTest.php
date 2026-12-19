@@ -19,6 +19,7 @@ use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ActionedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ListDossiers as ActionedListDossiers;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\RedactedLogbooks\RedactedLogbookVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitleKeyedArticle;
@@ -360,6 +361,29 @@ describe('a custom record page', function (): void {
             ->and($status("/page-gates/veiled-dossiers/{$draft->id}"))->toBe(200)
             ->and($band($veiled))->toBe(["/page-gates/veiled-dossiers/{$veiled->id}/edit"])
             ->and($band($draft))->toBe(["/page-gates/veiled-dossiers/{$draft->id}", "/page-gates/veiled-dossiers/{$draft->id}/edit"]);
+    });
+
+    it("refuses a page registered under view, and hides its band item, where a voter denies view though its resource's canView() override allows the record", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The logbook voter grants update to a logbook's owner and a voter denies view on one titled "Redacted", so the
+        // ladder passes its owner there on update alone; the redacted logbooks' resource answers canView() true for all.
+        $this->seed($draft = new Logbook('Draft', owner: 'ada'), $redacted = new Logbook(RedactedLogbookVoter::REDACTED, owner: 'ada'));
+        $client->loginUser(new User('ada'));
+        $status = static function (string $uri) use ($client): int {
+            $client->request('GET', $uri);
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $band = fn(Logbook $logbook): array => $this->visit("/page-gates/redacted-logbooks/{$logbook->id}/edit", client: $client)
+            ->filter(Selectors::SUB_NAVIGATION . ' a')
+            ->each(static fn(Crawler $item): string => (string) $item->attr('href'));
+
+        expect($status("/page-gates/redacted-logbooks/{$redacted->id}"))->toBe(403)
+            ->and($status("/page-gates/redacted-logbooks/{$draft->id}"))->toBe(200)
+            ->and($band($redacted))->toBe(["/page-gates/redacted-logbooks/{$redacted->id}/edit"])
+            ->and($band($draft))->toBe(["/page-gates/redacted-logbooks/{$draft->id}", "/page-gates/redacted-logbooks/{$draft->id}/edit"]);
     });
 
     it("refuses a decorator of the page registered under view as that page, where its resource's canView() denies the record", function (): void {

@@ -8,7 +8,8 @@ A resource takes part once it sets `$recordTitleAttribute`, which [Resources](re
 
 The field opens the end group of the topbar, before the user menu.
 On a panel without a topbar, which [Layout](layout.md#hiding-the-topbar) explains, it sits under the header of the sidebar.
-It appears while the panel has global search on and either at least one of its resources can be searched or it has a provider of your own.
+It appears while the panel has global search on and either at least one of its resources can be searched by the signed-in user or it has a provider of your own.
+The panel asks again on each request, so a user who may open none of the searchable resources sees no field.
 In a panel with [SPA mode](spa-mode.md) on, the field keeps its term and its results across a visit.
 Each search is a request under the panel's home path, whichever page draws the field.
 The `access_control` rule for the whole panel therefore governs it, as [Installation](../getting-started/installation.md#covering-the-live-requests-of-a-page) explains.
@@ -81,14 +82,24 @@ The example binds `mod+k` and shows `⌘K` in the field.
 By default it is the page the resource registers under `view`, else the one under `edit`, else its list page, else none.
 A resource nested under a parent, which [Nested resources](nested-resources.md) explains, answers none until you override it.
 A record with no URL is not a result, so a resource that registers no page finds nothing until it overrides the method.
+The default page is the `view` page when the user may view the record, else the `edit` page when the user may edit it.
+The list page answers only when the user may view or edit the record and no other page fits.
+A user who may do neither gets none, so the hit is left out of the results.
 The example sends each result to the application's own page for the post, in a resource that registers no page.
+It leaves out a post the user may not view.
 
 <Example name="panels/global-search/link" no-preview />
+
+> [!WARNING]
+> An override of `getGlobalSearchResultUrl()` replaces those checks.
+> It must ask the resource's own gate before it links a record, and answer `null` for a record the user may not open.
 
 ## Leaving a resource out of global search
 
 `$isGloballySearchable` set to `false` leaves a resource out of global search: the default provider skips it, and it does not count toward showing the field.
-`canGloballySearch()` decides it in code, and it is true while `$isGloballySearchable` is true and the resource has searchable attributes.
+`canGloballySearch()` decides it in code.
+It is true while `$isGloballySearchable` is true, the resource has searchable attributes, and the user may use the resource, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains for `canAccess()`.
+A nested resource also needs the user to pass `canAccess()` of each of its ancestors.
 Override it to decide with a service the resource takes in its constructor.
 The example keeps the tags out of global search.
 `symfony` finds the three posts, though a tag has that name, and only the Posts category answers.
@@ -103,10 +114,9 @@ Its root alias is `record`.
 Both work on a Doctrine `QueryBuilder`, which Doctrine's [The QueryBuilder](https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/query-builder.html) explains.
 The first returns the query to search, and the second changes it with `andWhere()`, `orderBy()` and the like.
 
-> [!WARNING]
-> Global search checks no access.
-> Every user the panel-wide rule admits finds every record this query returns.
-> Narrow the query to the records every user of the panel may see.
+The query only chooses which records the search reads.
+Each hit then asks the resource's voters whether the user may view or edit its record.
+A record the user may open neither way is left out of the results, as [Linking a result to a page](#linking-a-result-to-a-page) explains.
 
 The example searches only the published posts: `symfony` finds "Getting started with Symfony", the one of its three posts that is published.
 

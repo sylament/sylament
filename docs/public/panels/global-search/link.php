@@ -18,8 +18,12 @@ final class SearchLinkPostResource extends Resource
         private readonly UrlGeneratorInterface $urlGenerator,
     ) {}
 
-    public function getGlobalSearchResultUrl(object $record): string
+    public function getGlobalSearchResultUrl(object $record): ?string
     {
+        if (! $this->canView($record)) {
+            return null;
+        }
+
         /** @var Post $record */
         return $this->urlGenerator->generate('app_post_show', [
             'id' => $record->id,

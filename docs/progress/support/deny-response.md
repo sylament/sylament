@@ -42,6 +42,7 @@ The profiler's security panel therefore shows Symfony's own answer to the questi
 `AccessDecisions::denial()` builds an `AccessDeniedHttpException` whose previous is an `AccessDeniedException` holding the decision, the ability and the subject.
 The firewall's exception listener walks the previous chain to the `AccessDeniedException`, so a guest meets the firewall's entry point and a signed-in user its denial handling (`access_denied_handler`, `access_denied_url`, else 403); a kernel without SecurityBundle answers the outer exception's 403, and `PageController` unwraps it from a Twig `RuntimeError`, which it does only for an `HttpExceptionInterface`.
 Both exceptions carry Symfony's own "Access Denied." message, never `AccessDecision::getMessage()`, which joins the voters' reasons and which the firewall would copy into its 403.
+With debug on, Symfony's debug error page dumps the exception, the decision and its voters' reasons included, as it dumps any exception; with debug off, the error page shows the status alone.
 
 ## Divergences
 

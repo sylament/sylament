@@ -117,11 +117,13 @@ The preview frames the edit page of the first section, where a save shows its re
 
 Every page of a nested resource checks the records it hangs under, on its load and on each live request.
 From the nearest ancestor up, it asks the parent resource's `canAccess()` and then the record ladder on the parent record, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
-A user who may not open a post therefore meets a refusal on each page of the post's sections, as on the post's own pages.
+A user who may not open a post therefore meets a refusal on each page of the post's sections.
+The post's own edit page asks `update` alone, so a voter that answers only `view` leaves that page to the default, which allows it.
 A voter that allows the section changes nothing.
 The checks run after the parent records resolve, so a section that belongs to another post still answers 404, and before the page's own `canAccess()`.
 A related-records page and a relation manager under a nested page ask the same questions.
 The crumb of an ancestor links its view page, else its edit page, only when the user may open it.
-The example is a voter that lets a user view only the posts they wrote, so the sections of another user's post answer 403.
+The example is a voter that lets a user view and update only the posts they wrote.
+The sections of another user's post, and its edit page, then answer 403.
 
 <Example name="panels/nested-resources/parent-voter" no-preview />

@@ -16,7 +16,8 @@ final class OwnPostVoter extends Voter
 {
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return $attribute === 'view' && $subject instanceof Post;
+        return in_array($attribute, ['view', 'update'], true)
+            && $subject instanceof Post;
     }
 
     protected function voteOnAttribute(
@@ -25,8 +26,13 @@ final class OwnPostVoter extends Voter
         TokenInterface $token,
         ?Vote $vote = null,
     ): bool {
-        return $subject instanceof Post
-            && $subject->getAuthor()?->getEmail() === $token->getUserIdentifier();
+        if (!$subject instanceof Post) {
+            return false;
+        }
+
+        $author = $subject->getAuthor()?->getEmail();
+
+        return $author === $token->getUserIdentifier();
     }
 }
 

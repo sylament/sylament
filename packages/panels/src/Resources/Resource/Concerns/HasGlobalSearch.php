@@ -87,9 +87,6 @@ trait HasGlobalSearch
      * A nested resource answers none: its pages need the parent records a search
      * result carries no parameters for, so a resource under a parent links
      * nowhere until it overrides this.
-     *
-     * The index arm carries none of Filament's `tableAction` query parameters, which
-     * no table here reads.
      */
     public function getGlobalSearchResultUrl(object $record): ?string
     {

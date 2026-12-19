@@ -122,8 +122,9 @@ abstract class EditRecord extends Page
 
     /**
      * Whether the signed-in user may edit the record under `record`: never without a record object, else the resource's
-     * `canEdit()`, in place of the base's record ladder, so the band hides the page from a user who may only view the
-     * record. An override reads its record from the parameters, never `getRecord()`.
+     * edit response (`getEditAuthorizationResponse()`), in place of the base's record ladder, so the band hides the page
+     * from a user who may only view the record, and a `canEdit()` override can only deny. An override reads its record
+     * from the parameters, never `getRecord()`.
      *
      * @param array<string, mixed> $parameters
      */

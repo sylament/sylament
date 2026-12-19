@@ -319,6 +319,11 @@ describe('on a nested owner page', function (): void {
         expect(($this->replay)($root))->toBe(404);
     });
 
+    it('refuses a nested owner without its parent chain', function (): void {
+        expect(fn() => $this->createLiveComponent(BinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditStoreroomBin::class, 'parentRecords' => [], 'panelId' => 'gate-instances'])->render())
+            ->toThrow(NotFoundHttpException::class, 'Parent record [?] not found');
+    });
+
     it('waits for the parent chain before its check', function (): void {
         $order = array_map(static fn(LivePropMetadata $prop): string => $prop->getName(), [...$this::getContainer()->get('ux.live_component.metadata_factory')->getMetadata(ParentRecordsLastBinNotesRelationManager::getComponentName())->getAllLivePropsMetadata(null)]);
         $tester = $this->createLiveComponent(ParentRecordsLastBinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditStoreroomBin::class, 'panelId' => 'gate-instances']);

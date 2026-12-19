@@ -671,18 +671,16 @@ class Action extends ViewComponent
 
     /**
      * Whether the table binds a row to the action: a record action of the
-     * table, named among its flat record actions and no bulk action, or a
-     * column's action.
+     * table, named among its flat record actions and no bulk action, or the
+     * action a column holds.
      */
     private function isRecordOrColumnActionOf(Table $table): bool
     {
-        $name = $this->getName();
-
-        if (! $this->isBulk() && array_key_exists($name, $table->getFlatRecordActions())) {
+        if (! $this->isBulk() && array_key_exists($this->getName(), $table->getFlatRecordActions())) {
             return true;
         }
 
-        return array_any($table->getColumns(), static fn(Column $column): bool => ($column->getAction() instanceof self) && ($column->getAction()->getName() === $name));
+        return array_any($table->getColumns(), fn(Column $column): bool => $column->getAction() === $this);
     }
 
     /**

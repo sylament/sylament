@@ -114,6 +114,7 @@ The example computes the line under the heading from the staff directory, so the
 The header draws the actions beside the heading from 40 rem, and under it on a narrower viewport.
 An entry can also be an action your page declares as a method, as [Rendering actions in a Live Component](../live-components/actions.md#declaring-the-components-actions) explains.
 Declare `getHeaderActions()` `public`, because the page's template reads the list.
+The header draws only the actions that are visible, so an action that is hidden, or that the user may not run, is left out.
 
 `getDefaultActionRecord()` gives the header actions the record they work on, as [Rendering actions in a Live Component](../live-components/actions.md#binding-a-record-to-the-components-actions) explains.
 `getDefaultActionSuccessRedirectUrl()` sends the user elsewhere after an action, as [Rendering actions in a Live Component](../live-components/actions.md#setting-the-urls-of-the-components-actions) explains.

@@ -135,7 +135,7 @@ They also read the variables the partial sets before its first block.
 | `breadcrumbs` | The page's crumbs with their texts translated, or an empty list when the panel hides breadcrumbs |
 | `heading` | The page's heading |
 | `subheading` | The page's subheading |
-| `headerActions` | The page's header actions |
+| `headerActions` | The page's declared header actions, hidden and refused ones included, which the shipped header filters by `isVisible()` and an override of `page_header` must too |
 | `headerActionsAlignment` | The alignment of the header actions |
 | `subNavigation` | The page's sub-navigation, empty on a page without one |
 | `subNavigationPosition` | Where the sub-navigation sits, or `null` on a page without one |

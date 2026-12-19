@@ -37,6 +37,7 @@ Its sidebar starts hidden and opens through its toggle.
 The maker lists `CreateAction::make()`, the prebuilt action that [Create action](../actions/create-action.md) explains.
 The action reads "New post", and on a resource that registers a `create` page it links to that page.
 On a resource without one, it opens a modal that holds the resource's form.
+The header leaves the action out for a user the resource's `create` ability refuses.
 The example registers a `create` page beside the `index` page, so the header of the list shows a New post button that links to it.
 
 <Example name="panels/list-records/new-button" page="index" />

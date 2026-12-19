@@ -270,6 +270,8 @@ The ladder passes when a voter grants `view` or `update`.
 It fails when neither is granted and a voter, or an override of `canView()` or `canEdit()`, denies one.
 When both abstain, the resource's own default answers.
 The default passes, is denied under `checkPolicyExistence(false)`, and throws under `strictAuthorization()`.
+Under `skipAuthorization()` no voter is asked, and `view` and `update` both count as granted.
+The ladder then fails only where overrides of `canView()` and `canEdit()` both refuse the record.
 `EditRecord` asks `update` instead.
 The sub-navigation offers an entry for a page only when its `canAccess()` allows it.
 An extra refusal of your own therefore belongs in an override of that method.

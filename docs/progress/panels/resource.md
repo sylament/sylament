@@ -143,7 +143,7 @@ Only an application's `canCreate()`, `canEdit()` and `canView()` overrides answe
 
 ### Strict authorization throws for each question no voter answers
 
-Filament's `strictAuthorization()` throws when a model has no policy, or its policy no method for the ability; a voter is bound to no model, so here the switch throws per question: an ability a resource asks on a subject no voter votes on throws a `LogicException` naming the ability and the subject's class, whatever `allow_if_all_abstain` says.
+Filament's `strictAuthorization()` throws when a model has no policy, or its policy no method for the ability; a voter is bound to no model, so here the switch throws per question: an ability a resource asks on a subject no voter votes on throws a `LogicException` naming the ability and the subject's class, whatever `allow_if_all_abstain` says, and on a resource that calls `checkPolicyExistence(false)` too, as Filament throws under strict inside its arm that skips the policy check.
 A voter whose `supports()` takes only `$subject instanceof Post` therefore makes strict throw on `viewAny` and `create`, which a resource asks on `Post::class`; that is the gap the switch exists to show.
 The resource reads the switch off `getPanel()`, the current panel, else the default one, so a resource two panels serve is strict in the strict one alone.
 

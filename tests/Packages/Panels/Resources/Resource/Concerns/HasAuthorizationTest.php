@@ -142,6 +142,14 @@ it('throws naming the ability and the class under strict authorization', functio
         ->toThrow(LogicException::class, 'Strict authorization mode is enabled, but no voter answered the ability [delete] on [' . Folio::class . ']');
 });
 
+it('throws under strict authorization whatever checkPolicyExistence(false) answers', function (): void {
+    ($this->signIn)($this->editor);
+    ($this->inPanel)('strict-authorization-desk');
+
+    expect(fn(): bool => ($this->resource)(GuardedFolioResource::class)->canDelete(new Folio('Margin', owner: 'ada')))
+        ->toThrow(LogicException::class, 'Strict authorization mode is enabled, but no voter answered the ability [delete] on [' . Folio::class . ']');
+});
+
 it('asks an ability of another subject under its own switches', function (): void {
     ($this->signIn)($this->editor);
 

@@ -160,6 +160,8 @@ describe('a resource without SecurityBundle', function (): void {
         $container->get(PanelRegistry::class)->get('panels.resources.posts')?->strictAuthorization();
 
         expect(fn(): bool => $resources->get('KernelTestPostResource')->canViewAny())
+            ->toThrow(LogicException::class, 'Panel "panels.resources.posts" calls strictAuthorization(), which needs a voter to answer the ability [viewAny] on [App\\Entity\\Post]: install symfony/security-bundle')
+            ->and(fn(): bool => $resources->get('KernelTestAnsweredPostResource')->canViewAny())
             ->toThrow(LogicException::class, 'Panel "panels.resources.posts" calls strictAuthorization(), which needs a voter to answer the ability [viewAny] on [App\\Entity\\Post]: install symfony/security-bundle');
     });
 });

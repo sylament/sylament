@@ -482,16 +482,16 @@ describe('context', function (): void {
         'one generated id' => fn(): array => [Article::class, new Article('first')],
     ]);
 
-    it("keys an action in a row action's modal by its record alone, where the row action carries the key its table mints", function (string $table, object $line): void {
+    it("keys an action in a row action's modal by its record alone, under a row action's name too, where the row action carries the key its table mints", function (string $table, object $line): void {
         $this->seed($line);
         $host = $this->createLiveComponent($table)->component();
-        $row = Action::make('review')->registerModalActions([Action::make('confirm')]);
+        $row = Action::make('review')->registerModalActions([Action::make('delete')]);
         $host->getTable()->pushRecordActions([$row]);
         $row->record($line);
         $context = fn(Action $action): ?string => $this->renderViewComponent($action)->filter(Selectors::TRIGGER)->attr('data-live-context-param');
 
         expect($context($row))->toBe(json_encode(['recordKey' => $host->getTableRecordKey($line), 'table' => true], JSON_THROW_ON_ERROR))
-            ->and($context($row->getModalAction('confirm') ?? throw new LogicException('The row action declares no [confirm] action.')))->toBeNull();
+            ->and($context($row->getModalAction('delete') ?? throw new LogicException('The row action declares no [delete] action.')))->toBeNull();
     })->with([
         'scalar fields' => fn(): array => [OrderLineTable::class, new OrderLine(order: 7, line: 2)],
         'an association plus a scalar' => fn(): array => [InvoiceLineTable::class, new InvoiceLine(new Invoice(7), line: 2)],

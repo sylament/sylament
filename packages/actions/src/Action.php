@@ -641,10 +641,10 @@ class Action extends ViewComponent
      * The key a frame carries for the action's record. A table action with no
      * parent action carries one only as a record action of its table, not a
      * bulk one, or as a column's action, and then, for a record of the table's
-     * class, the key the table mints, a composite identifier included. Every
-     * other action, one in another's modal included, carries the record's
-     * literal `id`, and only where one scalar field is the record's whole
-     * identity, else none.
+     * class, the key the table mints, a composite identifier included. Such an
+     * action holding a record of another class, and every other action, one in
+     * another's modal included, carries the record's literal `id`, and only
+     * where one scalar field is the record's whole identity, else none.
      */
     private function resolveContextRecordKey(): ?string
     {
@@ -670,9 +670,9 @@ class Action extends ViewComponent
     }
 
     /**
-     * Whether the table binds a row to the action: a record action of the
-     * table, named among its flat record actions and no bulk action, or the
-     * action a column holds.
+     * A record action is found by its name, as Filament's `getContext()` asks,
+     * because each row draws a clone of it; a column's action by identity, as
+     * `resolveTableAction()` binds it.
      */
     private function isRecordOrColumnActionOf(Table $table): bool
     {

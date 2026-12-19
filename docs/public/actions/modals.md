@@ -208,7 +208,7 @@ An archived post stays readable for <strong>{{ days }}</strong> days.
 ## Adding actions to the footer
 
 `extraModalFooterActions()` adds actions to the modal's footer, after Submit and before Cancel, and a centered footer reverses that order.
-Each footer action gets the record of the action unless it has its own.
+Each footer action gets the record and the table of the action unless it has its own record.
 `makeModalSubmitAction()` on the action builds a footer button that submits the modal under a name of its own.
 The `arguments` you pass reach the closures as `$arguments`, as [Action features](actions.md#passing-arguments-to-the-action) explains.
 The button validates the form on your server as Submit does, and the modal closes after it.
@@ -269,6 +269,7 @@ A modal's form has four hooks, which run only for an action that has a form.
 
 `cancelParentActions()` closes the modals of the actions beneath a footer action when its code has run, and without it they stay open or open again.
 It takes `true` to close all of them, or the name of an action.
+A footer `DeleteAction` runs without it, deletes the record and leaves the modals beneath it open.
 A name closes every modal down to the action of that name, which closes too.
 `cancelParentActionsOnClose()` does the same when the user dismisses the footer action's own modal, with Cancel, its close button, Escape or a click away.
 The example adds a Schedule button to the footer of the Publish modal, which opens a modal that asks for a confirmation.

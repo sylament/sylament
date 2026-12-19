@@ -202,7 +202,7 @@ The example is a button that mounts the `publish` action of such a component, an
 
 | Live action | What it does |
 | --- | --- |
-| `mountAction()` | Mounts the action `name`, with `arguments` and `context`, which binds a record by `recordKey`. Opens its modal, or runs an action that has none. A missing or disabled action mounts nothing |
+| `mountAction()` | Mounts the action `name`, with `arguments` and `context`, where only a table row's `recordKey` binds a record. Opens its modal, or runs an action that has none. A missing or disabled action mounts nothing |
 | `callMountedAction()` | Runs the mounted action with `arguments` merged in. Validates the modal's form first, then sends the notification and the redirect |
 | `unmountAction()` | Closes the mounted action's modal. `cancelParentActions` set to `false` closes only it, `true` every mounted action, and a name every action down to and including the one of that name |
 | `groupTable()` | Groups the records by the group `group` names, `direction` being `asc` or `desc`. A blank group clears the grouping, and an unknown one changes nothing |

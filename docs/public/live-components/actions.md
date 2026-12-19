@@ -115,10 +115,11 @@ An action that binds a record with `record()` in its own method keeps that recor
 | `getDefaultActionRecordTitle()` | Answers the record's title, which a prebuilt action's modal heading names, when neither the action nor its table titles it, as [Action features](../actions/actions.md#naming-each-record-by-its-title) explains. It can answer a `t()` message. |
 | `getDefaultActionRelationship()` | Answers the `Relationship` a `CreateAction` joins its new record to when the action and its table name none, as [Create action](../actions/create-action.md#creating-the-record-in-a-relationship) explains. [Records](../tables/records.md#listing-a-relationships-records) explains `Relationship`. |
 | `getDefaultActionSchemaResolver()` | Answers a closure that builds the modal's form for an action with no `schema()`. It takes the names `schema()`'s closure takes. |
-| `resolveRecordUsing()` | Registers a callback that finds the record from the key the click sends, for an action whose record its own method cannot bind again. Register it in the constructor. |
 
-The browser writes the key, which reaches the callback as a string.
-Look the record up among the records the user may reach, never by its class and key alone.
+An action outside a table binds no record from the key the browser sends.
+Its record is the component's `getDefaultActionRecord()`, or the one its own `record()` finds.
+A closure given to `record()` receives the click's `$arguments` and returns the record, so an action for one item of a list finds that item through the component's own query, among the records the user may reach.
+A request that names a record key the resolved action does not yield is refused.
 
 ## Setting the URLs of the component's actions
 

@@ -47,11 +47,17 @@ class ActionRateLimiter
     {
         $userIdentifier = $this->tokenStorage?->getToken()?->getUserIdentifier();
 
-        // Security: the key holds only what the server resolved of the called action (the host, the action's name, the key a table action's record mints, the signed-in user or else the address), never the stack beneath it, which a client shapes, nor the arguments or context it wrote, so neither opens a fresh bucket; a record bound outside a table came from a key the host resolves for any action, so it keys nothing.
+        $root = $action;
+
+        while (($parentAction = $root->getParentAction()) instanceof Action) {
+            $root = $parentAction;
+        }
+
+        // Security: the key holds only what the server resolved (the host, the called action's name, the key its root action's table mints for the root's record, the root reached through the parents `prepareModalAction()` chained, never through the mounted stack a client shapes, then the signed-in user or else the address), never the arguments or context a frame wrote, nor a record a nested action reads off them, so none opens a fresh bucket; a row action's record is a row its table lists, bound by `resolveTableAction()`, so picking among them is the per-row limit's meaning.
         return hash('sha256', json_encode([
             'host' => $host::class,
             'action' => $action->getName(),
-            'record' => $action->hasTable() ? ($action->getContext()['recordKey'] ?? null) : null,
+            'record' => $root->hasTable() ? ($root->getContext()['recordKey'] ?? null) : null,
             'caller' => filled($userIdentifier)
                 ? ['user' => $userIdentifier]
                 : ['address' => $this->requestStack->getMainRequest()?->getClientIp()],

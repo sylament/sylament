@@ -22,7 +22,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 /**
  * A table of the composite-keyed lines its `lineClass` names, `OrderLine` or `InvoiceLine`, whose `export` row action
  * runs once a minute per line and records the note of the line it ran on in the request's {@see HookLog}; its `review`
- * row action opens a modal whose nested `confirm` runs once a minute and records the note of the line it inherited.
+ * row action opens a modal whose nested `confirm` runs once a minute and records the note of the line it inherited, and
+ * whose nested `recheck` runs once a minute on the line its `line` argument names among the table's rows and records
+ * that line's note.
  */
 #[AsLiveComponent(name: 'Tables:RateLimitedLineTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class RateLimitedLineTable implements InteractsWithActions, InteractsWithTable
@@ -62,6 +64,17 @@ class RateLimitedLineTable implements InteractsWithActions, InteractsWithTable
                             ->rateLimit(1)
                             ->action(function (InvoiceLine|OrderLine $record): void {
                                 $this->hookLog->record("confirm: {$record->note}");
+                            }),
+                        Action::make('recheck')
+                            ->rateLimit(1)
+                            ->record(function (array $arguments): InvoiceLine|OrderLine|null {
+                                $key = $arguments['line'] ?? null;
+                                $record = is_string($key) ? $this->getTableRecord($key) : null;
+
+                                return ($record instanceof InvoiceLine || $record instanceof OrderLine) ? $record : null;
+                            })
+                            ->action(function (InvoiceLine|OrderLine $record): void {
+                                $this->hookLog->record("recheck: {$record->note}");
                             }),
                     ]),
             ]);

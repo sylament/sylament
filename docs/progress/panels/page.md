@@ -239,4 +239,4 @@ So the instance's services are set, and a decorator answers for the class it dec
 Each get hands a fresh, unmounted instance whose live props are unset, so an override reads the record or the owner its arguments carry, never `getRecord()` or `getOwnerRecord()`, which have nothing to resolve there.
 A manager's own access check asks the mounted manager itself.
 What builds the items stays static, as Filament has it: `shouldRegisterNavigation()`, `getNavigationItems()` and the label, icon, sort and badge getters.
-A panel or a page built with `new` holds no resolver, so it asks no instance and offers a page on its static `shouldRegisterNavigation()` alone; a record page or a relation group built with `new` throws a `LogicException` when it filters its managers.
+A page built with `new` holds no resolver, so its band asks no instance and offers a page on its static `shouldRegisterNavigation()` alone, as [a panel built with `new`](panel-navigation.md#a-page-whose-instance-refuses-access-is-withheld-as-an-opted-out-one) does in its sidebar; a record page or a relation group built with `new` throws a `LogicException` when it filters its managers.

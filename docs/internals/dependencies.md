@@ -21,7 +21,7 @@ A guarded optional is code that is dead without the package, so the missing symb
 
 A dev tool, or the wiring a consuming application installs for itself, is a root `require-dev`.
 
-`symfony/security-core` is a library, not SecurityBundle, and an authorization answer is its `AccessDecision` wherever one is named, so `support` requires it for `Authorization\DenyResponse`, which extends that class, and a package whose own `src/` names an answer or the checker requires it too.
+`symfony/security-core` is a library, not SecurityBundle, and an authorization answer is its `AccessDecision` wherever one is named, so `support` requires it for `Authorization\DenyResponse`, which extends that class, and a package whose own `src/` names an answer or the checker requires it too: `actions` and `tables` for their `CanBeAuthorized`, `panels` for a resource's authorization and the refusal its pages throw.
 The docs image therefore ships it, and `TranslationBundle` loads its catalogue there (`ContainerBuilder::willBeAvailable('symfony/security-core', AuthenticationException::class, …)`), which nothing reads.
 `symfony/security-bundle`, which registers the authorization checker, and `symfony/rate-limiter`, which registers the `RateLimiterBuilder` behind an action's rate limit, stay `suggest`s and root `require-dev`s: FrameworkBundle registers `RateLimiterBundle` whenever the package is installed, so the root suite's kernel and the docs kernel of a development checkout both have the builder, and only the `--no-dev` image lacks it.
 

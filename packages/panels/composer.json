@@ -39,6 +39,7 @@
         "symfony/http-kernel": "^8.2",
         "symfony/property-access": "^8.2",
         "symfony/routing": "^8.2",
+        "symfony/security-core": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
@@ -54,7 +55,6 @@
     "suggest": {
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
         "symfony/security-bundle": "Panel::login(), the login page, the logout form and the user menu's account half; without it a panel that calls login() throws.",
-        "symfony/security-core": "The signed-in user the user menu and the login page read; sylament/support requires it.",
         "symfony/security-http": "The logout form the user menu renders; installed with symfony/security-bundle.",
         "symfony/ux-turbo": "Turbo Drive for Panel::spa(); without it a panel that calls spa() throws."
     },

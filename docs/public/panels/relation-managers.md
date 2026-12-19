@@ -209,9 +209,19 @@ The preview frames the edit page of the first post, whose two entries draw a tab
 ## Showing a relation manager for some records only
 
 `canViewForRecord()` decides whether the edit page shows a manager for a record.
-It is static, it receives `$ownerRecord` and `$pageClass` as plain parameters, and it returns true by default.
+It is an instance method, it receives `$ownerRecord` and `$pageClass` as parameters, and it answers by default as the manager's table does.
+It allows a manager that calls `skipAuthorization()`.
+For a manager with `$relatedResource` it answers that resource's `canAccess()`.
+Otherwise it asks the voters for `viewAny` on the class the owner's association holds.
+The tabs ask it on an instance that nothing mounts, so an override reads the owner from `$ownerRecord` and never from `getOwnerRecord()`.
 A manager that returns false is left out of that record's page, and out of a group that holds it.
-A request to a manager that `canViewForRecord()` leaves out is refused with a 403.
+
+The access check asks more than the hook, and an override of the hook keeps every one of these questions.
+The owner page's own gate, the owner resource's `canAccess()` and the record ladder on the owner must pass, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+On the page of a nested resource, so must each ancestor's `canAccess()` and ladder, as [Nested resources](nested-resources.md#checking-the-parents) explains.
+A request to a manager that the hook or one of these questions refuses is refused with a 403, and a guest meets the firewall's entry point.
+The tabs ask the same questions once for the page.
+When one about the owner refuses, the owner page still renders, with no manager and no tab bar.
 
 The example shows the tags manager only on a draft post.
 The first post is published, so its page shows the sections manager alone with no tab bar.
@@ -220,10 +230,25 @@ The first post is published, so its page shows the sections manager alone with n
 
 The preview frames the edit page of the first post.
 
+## Authorizing the manager's table
+
+A manager's table asks the voters the abilities of its records.
+Its Edit, Delete and Replicate actions ask `update`, `delete` and `replicate`, and its Create action asks `create`.
+A manager with `$relatedResource` asks that resource, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains, and answers for its records.
+Any other manager asks the voters for the class the association holds, under `skipAuthorization()` and `checkPolicyExistence()`, which the manager takes as a resource does.
+`getAuthorizationResponse()` and `can()` of the manager answer an ability from code.
+The Attach, Associate, Detach and Dissociate actions ask nothing until the manager overrides the response method of its name, such as `getAttachAuthorizationResponse()`.
+Reordering asks `reorder`.
+The example lets only a user who may update the post attach a tag.
+
+<Example name="panels/relation-managers/authorize-attach" no-preview />
+
 ## Passing properties to a relation manager
 
 The page mounts every manager with two properties that `getOwnerRecord()` reads.
 `ownerRecord` is the route key of the owner record, and `pageClass` is the class of the page that shows the manager.
+A page of a nested resource mounts a third, `parentRecords`, which holds the keys of the owner's ancestors.
+The manager finds its owner within them and asks their checks.
 `make()` on a manager class returns a registration that mounts the manager with more properties.
 It takes an array of names and values of the class's public properties.
 `getDefaultProperties()` returns the properties every registration of the manager mounts, and a registration's own win.
@@ -234,6 +259,12 @@ Its registration sets 2000, so of Ada Lovelace's posts, with 1520, 2180 and 1960
 <Example name="panels/relation-managers/manager-props-author-resource" page="edit" />
 
 The preview frames the edit page of the first author, Ada Lovelace.
+
+> [!CAUTION]
+> A user's change to a writable property of the manager reaches its setter and its `hydrateWith:` callback before the access check runs.
+> Such a setter or callback stores the value and does nothing else.
+> It writes no record, sends nothing and reads nothing the manager did not already hold.
+> An `onUpdated` hook runs after the check, so it can act.
 
 ## Using the resource of the related records
 

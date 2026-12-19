@@ -35,13 +35,19 @@ final class EditArchivingPost extends EditRecord
 {
     protected static string $resource = ArchivingPostResource::class;
 
+    public function canAccess(array $parameters = []): bool
+    {
+        $post = $parameters['record'] ?? null;
+
+        return parent::canAccess($parameters)
+            && (!$post instanceof Post || $post->getStatus() !== 'archived');
+    }
+
     protected function authorizeAccess(): void
     {
         parent::authorizeAccess();
 
-        $post = $this->getRecord();
-
-        if ($post instanceof Post && $post->getStatus() === 'archived') {
+        if (!$this->canAccess(['record' => $this->getRecord()])) {
             throw new AccessDeniedException();
         }
     }

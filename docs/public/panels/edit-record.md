@@ -116,12 +116,14 @@ The list the redirect opens therefore shows the fixtures and no "Saved" notifica
 
 ## Authorizing the edit
 
-`authorizeAccess()` refuses a user the resource's `update` ability denies on the record, and `canAccess()` answers the same question for the sub-navigation, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
-The page asks when it loads, before it fills the form and runs `beforeFill()`, on every live request, and again when the user saves.
-An override of `authorizeAccess()` or `canAccess()` therefore reads only what `mount()` set: the record, the keys of its parents and the services the constructor took.
+`authorizeAccess()` refuses a user the resource's `update` ability denies on the record, and `canAccess()` answers the same question, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+The page asks `authorizeAccess()` when it loads, before it fills the form and runs `beforeFill()`, on every live request, and again when the user saves.
+The sub-navigation and the page's relation managers ask `canAccess()` alone, on an instance that nothing mounts.
+A refusal they must honor therefore goes in a `canAccess()` override that calls `parent::canAccess($parameters)` and reads the record from `$parameters`, never from `getRecord()`.
+An `authorizeAccess()` override reads only what `mount()` set: the record, the keys of its parents and the services the constructor took.
 It never reads the form's state or anything a hook sets.
 `authorizeAccess()` throws `AccessDeniedException`, or an `AccessDeniedHttpException`.
-The example also refuses a post that is archived.
+The example refuses an archived post in `canAccess()`, and `authorizeAccess()` asks it, so the page, the sub-navigation and the managers agree.
 
 <Example name="panels/edit-record/authorize" no-preview />
 

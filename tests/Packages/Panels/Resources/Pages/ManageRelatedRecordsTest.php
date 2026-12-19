@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Testing\Testable;
+use Sylament\Tests\Fixtures\Entity\Atlas;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Logbook;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
@@ -15,6 +18,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
 beforeEach(function (): void {
@@ -155,4 +159,46 @@ it('deletes a row and stays on the page', function (): void {
         ->assertCanNotSeeTableRecords([$this->fig]);
 
     expect($this->entityManager()->getRepository(LarderJar::class)->findBy(['label' => 'Fig']))->toBe([]);
+});
+
+describe('its access check', function (): void {
+    beforeEach(function (): void {
+        $this->client = $this::getContainer()->get('test.client');
+        expect($this->client)->toBeInstanceOf(KernelBrowser::class);
+
+        $this->status = function (string $uri, User $user): int {
+            $this->client->loginUser($user);
+            $this->client->request('GET', $uri);
+
+            return $this->client->getResponse()->getStatusCode();
+        };
+    });
+
+    it("refuses a manage-related page without the related resource's viewAny, or the related class's where no resource speaks for its records", function (string $slug): void {
+        // No voter answers viewAny on a logbook, so the owner's resource allows it by default, and the folio voter grants
+        // viewAny on the folio class to ROLE_EDITOR alone; the logbook voter grants update to the logbook's owner.
+        $this->seed($logbook = new Logbook('Voyage', owner: 'ada'));
+        $uri = "/page-gates/{$slug}/{$logbook->id}/folios";
+
+        expect(($this->status)($uri, new User('ada', ['ROLE_EDITOR'])))->toBe(200)
+            ->and(($this->status)($uri, new User('ada')))->toBe(403);
+    })->with([
+        'a related resource' => ['managed-listed-logbooks'],
+        'no related resource' => ['managed-edited-logbooks'],
+    ]);
+
+    it('refuses a non-owner under an owner record the ladder fails, whatever pages its resource has', function (string $slug, string $recordClass): void {
+        // The folio voter grants viewAny on the folio class to ROLE_EDITOR, the logbook voter update on a logbook to its
+        // owner alone, and the atlas voter view on an atlas to its owner alone.
+        $this->seed($owner = new $recordClass('Voyage', owner: 'ada'));
+        $uri = "/page-gates/{$slug}/{$owner->id}/folios";
+
+        expect(($this->status)($uri, new User('ada', ['ROLE_EDITOR'])))->toBe(200)
+            ->and(($this->status)($uri, new User('cy', ['ROLE_EDITOR'])))->toBe(403);
+    })->with([
+        'a list-only record whose voter answers update only' => ['managed-listed-logbooks', Logbook::class],
+        'an edit-only record whose voter answers update only' => ['managed-edited-logbooks', Logbook::class],
+        'a view-and-edit record whose voter answers update only' => ['managed-viewed-logbooks', Logbook::class],
+        'an edit-only record whose voter answers view only' => ['managed-edited-atlases', Atlas::class],
+    ]);
 });

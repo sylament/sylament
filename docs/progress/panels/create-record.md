@@ -34,7 +34,7 @@ owns:
 | `getSubmitFormAction()` | the same | todo | — | — |
 | Create another — `$canCreateAnother`, `canCreateAnother()`, `disableCreateAnother()`, `createAnother()`, `preserveFormDataWhenCreatingAnother()`, `getCreateAnotherFormAction()` | the same six | todo | — | — |
 | `RecordCreated` / `RecordSaved` | the two `Event::dispatch()` calls in `create()` | todo | — | — |
-| `authorizeAccess()` / `hydrate()` | the same two | blocked | authorization | — |
+| [`authorizeAccess()`](../../../packages/panels/src/Resources/Pages/CreateRecord.php) — `create` on the load, on every live request and before every create | `authorizeAccess()` / `hydrate()` | done | — | [semantics](#create-runs-filaments-ladder-in-filaments-order-and-maps-after-the-mutator) · [resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) |
 | `content()` / `getFormContentComponent()` | the same two | blocked | schemas' `Form` component | [form-actions.md](form-actions.md#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
 
 ## Semantics
@@ -44,7 +44,7 @@ owns:
 | Step | Filament `create()` | Ours |
 | --- | --- | --- |
 | re-entry guard | `$this->isCreating` | — (todo row) |
-| authorization | `authorizeAccess()` | — (blocked row) |
+| authorization | `authorizeAccess()` | the same, outside the `Halt` catch |
 | transaction | `beginDatabaseTransaction()` | — ([custom-pages.md](custom-pages.md#halts-rollback-flag-is-carried-and-ignored)) |
 | validate | `callHook('beforeValidate')` → `$this->form->getState()` → `callHook('afterValidate')` | the same three steps, over `$this->getSchema('form')` |
 | mutate | `mutateFormDataBeforeCreate($data)` | the same, then a path it adds that no component maps is refused by name |
@@ -55,6 +55,7 @@ owns:
 | create another | the `$another` branch | — (todo row) |
 | redirect | `$this->redirect($this->getRedirectUrl())` | `return new RedirectResponse($this->getRedirectUrl())` |
 
+`authorizeAccess()` is Filament's `authorizeCreate()`, the hook [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) asks last on the load and on every live request, and `create()` asks it again before anything else, as Filament's does, since a writable prop's `onUpdated` hook runs after the request's check; a refusal is [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
 Validation is the `getState()` step and mapping is a separate step after the mutator, and that split is what makes the mutator possible.
 A hook calling [`halt()`](custom-pages.md#halts-rollback-flag-is-carried-and-ignored) stops the ladder where it threw, because `create()` wraps every step from `beforeValidate` to `afterCreate` in `catch (Halt) { return null; }`: nothing after it runs, so nothing is written, notified or redirected.
 `getState()` opens with `validate()`, so a failing submit throws `ValidationException` (a 422 `UnprocessableEntityHttpException`) before the mutator or the write hook runs; there is no `try`/`catch` for it, because ux-live-component's `LiveComponentSubscriber` re-renders the component for exactly that status and the client morphs the errors in.

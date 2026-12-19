@@ -8,13 +8,16 @@ use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\CompanionHerb;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\HookedArticle;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
 use Sylament\Tests\Fixtures\Entity\VettedBinderSheet;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditActionedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditHookedArticle;
@@ -32,6 +35,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 it('renders the edit page filled with the record', function (): void {
@@ -375,5 +379,41 @@ describe('its header actions', function (): void {
         $page()->callAction($rename, data: ['name' => 'Mint'])->assertHasNoFormErrors();
         $page()->callAction($rename, data: ['name' => 'Sage'])->assertHasFormErrors(['name']);
         $page()->callAction($sow, data: ['name' => 'Mint'])->assertHasFormErrors(['name']);
+    });
+});
+
+describe('its access check', function (): void {
+    beforeEach(function (): void {
+        $this->client = $this::getContainer()->get('test.client');
+        expect($this->client)->toBeInstanceOf(KernelBrowser::class);
+    });
+
+    it('refuses the edit page without update', function (): void {
+        // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
+        // to its owner alone, so the auditor passes the resource and the record ladder, and only update refuses them.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $status = function (User $user) use ($dossier): int {
+            $this->client->loginUser($user);
+            $this->client->request('GET', "/authorization-desk/edited-dossiers/{$dossier->id}/edit");
+
+            return $this->client->getResponse()->getStatusCode();
+        };
+
+        expect($status(new User('ada', ['ROLE_EDITOR'])))->toBe(200)
+            ->and($status(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(403);
+    });
+
+    it('refuses a save once its user lost update', function (): void {
+        // The logbook voter grants update to the logbook's owner alone, and the page's heir hook hands the logbook over
+        // after the request's access check passed and before the save runs.
+        $this->seed($logbook = new Logbook('Voyage', owner: 'ada'));
+        $this->client->loginUser(new User('ada'));
+        $page = $this->visit("/page-gates/scribed-logbooks/{$logbook->id}/edit", client: $this->client);
+
+        $this->client->request('POST', $page->filter(Selectors::PAGE)->attr('data-live-url-value') . '/save', ['data' => json_encode(['props' => $this->renderedLiveProps($page), 'updated' => ['heir' => 'bob', 'data.title' => 'Charted'], 'args' => []], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+        $kept = $this->reload($logbook);
+
+        expect($this->client->getResponse()->getStatusCode())->toBe(403)
+            ->and([$kept->title, $kept->owner])->toBe(['Voyage', 'ada']);
     });
 });

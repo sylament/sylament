@@ -34,8 +34,8 @@ Its form actions and the form variant its template extends are [form-actions.md]
 | `getSavedNotificationMessage()` | the `@deprecated` alias of `getSavedNotificationTitle()` | skipped | — | [renames.md](../renames.md#renames) |
 | [`getRedirectUrl()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `getRedirectUrl()` | done | — | [diverges](#staying-on-the-page-after-a-save-is-a-null-redirect-not-a-caught-authorization-exception) |
 | `getRedirectUrl()`'s panel arm — `resourceEditPageRedirect()` — and `getRedirectUrlParameters()` | the same | todo | — | — |
-| `authorizeAccess()` + `hydrate()` | the same two | blocked | authorization | — |
-| `shouldRegisterNavigation()`'s `canEdit()` term | the same | blocked | authorization | — |
+| [`authorizeAccess()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) — `update` on the load, on every live request and before every save | `authorizeAccess()` + `hydrate()` | done | — | [semantics](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save) · [resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) |
+| [`canAccess($parameters)`](../../../packages/panels/src/Resources/Pages/EditRecord.php) — `canEdit()` on the record object, `false` without one | `shouldRegisterNavigation($parameters)`'s `canEdit()` term | done | — | [diverges](#the-canedit-term-answers-in-canaccessparameters-not-in-shouldregisternavigation) |
 | [`getNavigationLabel()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) / [`getNavigationIcon()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same two | done | — | [semantics](#the-edit-pages-band-item-reads-edit-and-its-icon-is-an-overridable-alias) |
 | [`getTitle()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | [diverges](#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title) · [semantics](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) |
 | [`getBreadcrumb()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same | done | — | — |
@@ -65,6 +65,7 @@ The icon is a closure that resolves the alias through an injected `IconManager` 
 
 | Step | Filament `save()` | Ours |
 | --- | --- | --- |
+| authorization | `authorizeAccess()` | same, outside the `Halt` catch ([why](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save)) |
 | validate | `callHook('beforeValidate')` → `$this->form->getState(afterValidate: …)` | same, and the callback is Filament's pair: `callHook('afterValidate')` then `callHook('beforeSave')` |
 | mutate | `mutateFormDataBeforeSave($data)` | same — **after** `beforeSave`, which fired inside the state read — then a path it adds that no component maps is refused by name |
 | write | `handleRecordUpdate($record, $data)` → `callHook('afterSave')` | the form's reader bound to the page's manager → `handleRecordUpdate($schema->getData($data))` → `$schema->loadStateFromRelationships()` → `callHook('afterSave')` |
@@ -89,6 +90,14 @@ The record's **key** is the one field that does not stay mutated: the record che
 Without that, a composite or assigned key would re-key the row and strand the page's record prop until the next request 404ed, a taken one would close the entity manager, and an IDENTITY one would report *Saved* while Doctrine dropped the edit.
 Pinned on the page over both composite flavors, and one tier down at the record check.
 
+### The edit page asks `update` on its load, on every live request and again before a save
+
+`authorizeAccess()` is Filament's `authorizeEdit()` on the page's record, the hook [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) asks last on the load and on every live request, and `save()` asks it again as its first step, as Filament's does.
+The second ask is what catches a change between the two: a writable prop's `onUpdated` hook runs after the request's check and before the action, so a hook that changes what a voter reads, as handing the record to another owner does, is refused before the write rather than after it.
+`saveFormComponentOnly()`, not ported, asks it first too when it lands, as Filament's does.
+The check also asks the page's own [`canAccess()`](#the-canedit-term-answers-in-canaccessparameters-not-in-shouldregisternavigation) with the record, which is `canEdit()` here, so `update` is asked twice on every request and a third time in `save()`, where Filament asks it once per request and again in `save()`; no answer is kept between them, so the one before the write is always the voters' answer at that moment.
+Each refusal is [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
+
 ### The edit page's own edit modal is the page form itself
 
 `EditRecord::getDefaultActionSchemaResolver()` gives an `EditAction` `fn (Schema $schema): Schema => $schema->components([EmbeddedSchema::make('form')])` — Filament's own body, one line for one line.
@@ -109,10 +118,17 @@ Closing it needs a render-time id scope on `EmbeddedSchema`, which Filament has 
 
 ## Divergences
 
+### The `canEdit()` term answers in `canAccess($parameters)`, not in `shouldRegisterNavigation()`
+
+Filament's `EditRecord::shouldRegisterNavigation(array $parameters)` adds `canEdit($parameters['record'])` to the base's answer, which only the band asks, and leaves `canAccess()` the base's `true`, so the page itself is refused by `authorizeEdit()` alone.
+Here `shouldRegisterNavigation()` stays the static flag and the term is the page's instance [`canAccess($parameters)`](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators): `false` when `record` is missing or no object, as a band item naming another record by its key hands it, else the resource's `canEdit()`, through its deny-only override arm.
+It takes the place of [the base's record ladder](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters), so the band hides the edit page from a user who may view the record but not update it, and opens it to one whose `update` is granted, or allowed by default, whatever `view` answers, as Filament's `authorizeEdit()` does.
+Since the page's own check asks `canAccess()` too, an application that overrides `authorizeAccess()` alone to open the page to more users still meets `canEdit()` there, where Filament's page would open; it overrides `canAccess()` as well.
+
 ### Staying on the page after a save is a `null` redirect, not a caught authorization exception
 
 Filament's `EditRecord::getRedirectUrl()` is a `try { $this->authorizeAccess(); return null; } catch (AuthorizationException | HttpExceptionInterface) { … }` — it stays on the page when the user may still view it, and redirects to the index when saving has just revoked their own access.
-With authorization deferred, the predicate has nothing to test, so ours is `return null;` and `save()` reads it as "stay":
+Ours asks no gate there: it is `return null;`, and `save()` reads it as "stay":
 
 ```php
 $redirectUrl = $this->getRedirectUrl();
@@ -121,7 +137,7 @@ return $redirectUrl === null ? null : new RedirectResponse($redirectUrl);
 ```
 
 The nullable return type is Filament's, and the override point is unchanged — a user returning a URL gets a redirect.
-The exception-as-predicate returns with authorization and is not emulated meanwhile.
+The exception-as-predicate is not emulated, so a save that revokes the user's own `update` stays on the page, whose next live request [refuses them](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save).
 The create page's `getRedirectUrl(): string` is **not** nullable, matching Filament: a create always goes somewhere.
 
 The visible half of this is that a successful save returns `null` from the `#[LiveAction]`, so the response is the re-rendered component rather than a redirect — which is what lets notifications' `LiveDeliverySubscriber` dispatch the toast as a browser event on the same round trip.

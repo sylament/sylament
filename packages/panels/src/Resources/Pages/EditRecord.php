@@ -25,6 +25,7 @@ use Sylament\Support\Enums\Operation;
 use Sylament\Support\Exceptions\Halt;
 use Sylament\Support\Icons\IconManager;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -111,9 +112,37 @@ abstract class EditRecord extends Page
         ];
     }
 
+    /**
+     * Whether the signed-in user may edit the record under `record`: never without a record object, else the resource's
+     * `canEdit()`, in place of the base's record ladder, so the band hides the page from a user who may only view the
+     * record. An override reads its record from the parameters, never `getRecord()`.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    public function canAccess(array $parameters = []): bool
+    {
+        $record = $parameters['record'] ?? null;
+
+        return is_object($record) && $this->getResourceInstance()->canEdit($record);
+    }
+
+    /**
+     * @throws AccessDeniedHttpException when the resource refuses `update` on the record
+     */
+    protected function authorizeAccess(): void
+    {
+        $this->getResourceInstance()->authorizeEdit($this->getRecord());
+    }
+
+    /**
+     * @throws AccessDeniedHttpException when the resource refuses `update` on the record
+     */
     #[LiveAction]
     public function save(): ?RedirectResponse
     {
+        // Security: an onUpdated hook runs after the request's access check, so the write asks again.
+        $this->authorizeAccess();
+
         $schema = $this->getSchema('form');
 
         try {

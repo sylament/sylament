@@ -16,6 +16,7 @@ use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Enums\Operation;
 use Sylament\Support\Exceptions\Halt;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -93,9 +94,23 @@ abstract class CreateRecord extends Page
         ];
     }
 
+    /**
+     * @throws AccessDeniedHttpException when the resource refuses `create`
+     */
+    protected function authorizeAccess(): void
+    {
+        $this->getResourceInstance()->authorizeCreate();
+    }
+
+    /**
+     * @throws AccessDeniedHttpException when the resource refuses `create`
+     */
     #[LiveAction]
     public function create(): ?RedirectResponse
     {
+        // Security: an onUpdated hook runs after the request's access check, so the write asks again.
+        $this->authorizeAccess();
+
         $schema = $this->getSchema('form');
 
         try {

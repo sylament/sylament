@@ -6,6 +6,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Atlas;
 use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Greenhouse;
@@ -334,6 +335,20 @@ describe('its access check', function (): void {
         expect($refusedLoad)->toBe(403)
             ->and($this->client->getResponse()->getStatusCode())->toBe(403);
     });
+
+    it('refuses a non-owner under an ancestor record the ladder fails, whatever pages its resource has', function (string $slug, string $recordClass): void {
+        // The logbook voter grants update on a logbook to its owner alone, and the atlas voter view on an atlas.
+        $this->seed($ancestor = new $recordClass('Voyage', owner: 'ada'));
+        $uri = "/authorization-desk/{$slug}/{$ancestor->id}/folios";
+
+        expect(($this->status)($uri, $this->owner))->toBe(200)
+            ->and(($this->status)($uri, $this->colleague))->toBe(403);
+    })->with([
+        'a list-only record whose voter answers update only' => ['listed-logbooks', Logbook::class],
+        'an edit-only record whose voter answers update only' => ['edited-logbooks', Logbook::class],
+        'a view-and-edit record whose voter answers update only' => ['viewed-logbooks', Logbook::class],
+        'an edit-only record whose voter answers view only' => ['edited-atlases', Atlas::class],
+    ]);
 
     it('answers a parent key naming no record 404 before any refusal', function (): void {
         // The dossier and folio voters grant viewAny to ROLE_EDITOR alone, so both resources refuse this user.

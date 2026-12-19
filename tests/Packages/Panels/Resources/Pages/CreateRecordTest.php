@@ -22,6 +22,7 @@ use Sylament\Tests\Fixtures\Entity\QuayBollard;
 use Sylament\Tests\Fixtures\Entity\SatchelCharm;
 use Sylament\Tests\Fixtures\Entity\StampedBulletin;
 use Sylament\Tests\Fixtures\Entity\VolumeSpine;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationsSelectors;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateAssignedSlugHeadline;
@@ -45,6 +46,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
 describe('the page', function (): void {
@@ -447,5 +449,33 @@ describe('under a parent', function (): void {
 
         expect($this->entityManager()->getRepository(MonumentPlaque::class)->count())->toBe(0)
             ->and($this->entityManager()->getRepository(Monument::class)->count())->toBe(1);
+    });
+});
+
+describe('its access check', function (): void {
+    it('refuses the create page without create, on the load and on a live request', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // No voter answers viewAny or create on a logbook, so both are allowed by default, and the resource's canCreate()
+        // override refuses create to everyone without ROLE_SCRIBE.
+        $scribe = new User('ada', ['ROLE_SCRIBE']);
+        $reader = new User('cy');
+        $status = function (string $uri, User $user) use ($client): int {
+            $client->loginUser($user);
+            $client->request('GET', $uri);
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        $client->loginUser($scribe);
+        $page = $this->visit('/page-gates/scribed-logbooks/create', client: $client);
+        $refusedLoad = $status('/page-gates/scribed-logbooks/create', $reader);
+        $listed = $status('/page-gates/scribed-logbooks', $reader);
+
+        $client->loginUser($reader);
+        $client->request('POST', (string) $page->filter(Selectors::PAGE)->attr('data-live-url-value'), ['data' => json_encode(['props' => $this->renderedLiveProps($page)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+        expect([$refusedLoad, $listed, $client->getResponse()->getStatusCode()])->toBe([403, 200, 403]);
     });
 });

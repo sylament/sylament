@@ -58,16 +58,9 @@ registered as `'sections' => ManageArticleSections::route('/{record}/sections')`
 | [`getTableUrlMapping()`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) — `page` (identifier-prefixed), `sort`, `search`, `filters`, `grouping`, `tab` | the `#[Url(as: …)]` block redeclared on the page | done | — | [has-table.md](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) · [identifier](interacts-with-relationship-table.md#the-table-side-querystringidentifier-is-deliberately-not-stamped) |
 | The `reordering` URL bind | `#[Url(as: 'reordering')]` | skipped | — | [diverges](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) |
 | The `grouping` URL bind | `#[Url(as: 'grouping')]` | done | — | [grouping.md](../tables/grouping.md#the-mount-clears-a-grouping-the-table-does-not-offer-before-it-seeds-the-default) |
-| `canAccess()` / `authorizeAccess()` / `hydrate()` and the authorization response hooks | the same cluster | blocked | authorization | [detail](#the-page-is-reachable-by-anyone-who-can-reach-its-url) |
+| [`canAccess($parameters)`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) / [`authorizeAccess()`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) — the related records' gate and the owner's ladder, on the load and on every live request | `canAccess()` / `authorizeAccess()` / `hydrate()` | done | — | [diverges](#the-pages-gate-adds-the-owners-record-ladder-to-filaments-arms-and-refuses-without-an-owner) · [resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) |
+| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | the same two | todo | — | — |
 | `getWidgetData()` and the widget half | same | blocked | `sylament/widgets` | — |
-
-## Details
-
-### The page is reachable by anyone who can reach its URL
-
-`canAccess()`, `authorizeAccess()` and the `hydrate()` re-check wait on authorization, so **a `GET` of the page's URL renders it, and every action on it runs**, gated by nothing but the record scoping.
-Filament's own `canAccess()` is the most interesting of the deferrals to write later: it forwards to the *related resource's* `canAccess()` when there is one, and otherwise asks the `viewAny` policy of the class the relationship targets.
-The parking is the same one every host in this port carries; it is listed here because a page has a URL, which a relation manager does not.
 
 ## Semantics
 
@@ -94,6 +87,15 @@ The class method shadows the `DeleteAction` arm of the `InteractsWithRecord` tra
 The port declares no override: the page inherits `HasActions::getDefaultActionSuccessRedirectUrl()`, which answers null for every action, and only [`EditRecord`](edit-record.md) overrides it, for a `DeleteAction`.
 
 ## Divergences
+
+### The page's gate adds the owner's record ladder to Filament's arms, and refuses without an owner
+
+Filament's `ManageRelatedRecords::canAccess(array $parameters)` answers the related resource's `canAccess()` when the page names one, else `false` without a record, else `true` under the page's `skipAuthorization()`, else the `viewAny` policy of the class the relationship targets; it never asks about the owner, so anyone who may list a post's comments manages every post's comments by URL.
+Ours is an [instance method](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) that answers `false` first when `record` is missing or no object, before the related resource's arm, where Filament's answers that arm without a record, since the owner is what the rest is asked about.
+Then come Filament's arms, the related class asked through [the relationship table's own entry](interacts-with-relationship-table.md#the-tables-own-questions-reach-the-checker-through-its-own-setter) under the page's `skipAuthorization()` and `checkPolicyExistence()` and read off the owner's Doctrine mapping through the schemas `AssociationReader`, which an `@internal` `#[Required]` setter hands the page, so an unmounted instance in the band builds no table.
+Last comes the owner resource's [record ladder](resource.md#the-record-ladder-asks-view-and-update-on-the-record-others-hang-under) on the owner, the base resource page's own answer, so a user who may neither view nor update the owner is refused whatever the related records allow; an override that replaces `canAccess()` replaces both halves, which is a deliberate loosening.
+`authorizeAccess()` asks the same gate with the page's record, as Filament's does after its record trait already asked it, so [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) asks it twice on every request: the related `viewAny` and up to two ladder questions each time.
+Each refusal is [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
 
 ### The class is `abstract`, and hosts no relation managers of its own
 

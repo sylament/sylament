@@ -42,6 +42,11 @@ it("asks a manager's instance whether it shows for the record", function (): voi
         ->and($managers(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe([str_replace('\\', ':', StaffRowsRelationManager::class), str_replace('\\', ':', SeedlingsRelationManager::class)]);
 });
 
+it('refuses to filter its managers when built with new', function (): void {
+    expect(fn(): array => new RelationGroup()->managers([SeedlingsRelationManager::class])->ownerRecord(new Garden('Kitchen'))->pageClass(EditGarden::class)->getManagers())
+        ->toThrow(LogicException::class, 'The relation group [' . RelationGroup::class . '] was built outside the container, so it holds no relation manager resolver; build it with make() once the kernel has booted.');
+});
+
 it('hands its closures the owner, by name and by its class, and the page class', function (): void {
     $garden = new Garden('Kitchen');
 

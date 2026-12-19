@@ -320,10 +320,10 @@ describe('its gate on its related records and its owner', function (): void {
 
             return $client->getResponse()->getStatusCode();
         };
-        // Mounts an action of the manager by name on a live request, as its trigger would, and answers the manager it renders.
-        $this->mount = function (Crawler $root, User $user, string $action): Crawler {
+        // Sends one of the manager's live actions on a live request, as its trigger would, and answers the markup it renders.
+        $this->act = function (Crawler $root, User $user, string $action, array $data): Crawler {
             $client = ($this->signedIn)($user);
-            $client->request('POST', $root->attr('data-live-url-value') . '/mountAction', ['data' => json_encode(['props' => $this->liveProps($root), 'args' => ['name' => $action]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+            $client->request('POST', $root->attr('data-live-url-value') . "/{$action}", ['data' => json_encode(['props' => $this->liveProps($root), ...$data], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
 
             expect($client->getResponse()->getStatusCode())->toBe(200);
 
@@ -450,14 +450,23 @@ describe('its gate on its related records and its owner', function (): void {
             ->and($manager)->toContainButtons(TablesSelectors::HEADER_ACTIONS . ' button', ['New folio']);
     });
 
+    it('deletes the selected rows of a table bulk delete that authorizes them one by one', function (): void {
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=folios", FoliosRelationManager::class, $this->editor);
+
+        $mounted = ($this->act)($root, $this->editor, 'mountAction', ['updated' => ['selectedTableRecords' => [(string) $this->margin->id]], 'args' => ['name' => 'delete', 'context' => ['table' => true, 'bulk' => true]]]);
+        ($this->act)($mounted->filter(Selectors::relationManager(FoliosRelationManager::class)), $this->editor, 'callMountedAction', []);
+
+        expect($this->entityManager()->getRepository(Folio::class)->findBy(['title' => 'Margin']))->toBe([]);
+    });
+
     it('asks nothing of a prebuilt action outside its table, save a create', function (): void {
         $clerk = new User('ada');
         $guarded = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=guarded", GuardedFoliosRelationManager::class, $this->editor);
         $overriding = ($this->manager)("atlases/{$this->atlas->id}/edit?relation=overriding", OverridingFoliosRelationManager::class, $clerk);
 
-        expect(($this->mount)($guarded, $this->editor, 'discard')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
-            ->and(($this->mount)($overriding, $this->editor, 'jot')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
-            ->and(($this->mount)($overriding, $clerk, 'jot')->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(0);
+        expect(($this->act)($guarded, $this->editor, 'mountAction', ['args' => ['name' => 'discard']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
+            ->and(($this->act)($overriding, $this->editor, 'mountAction', ['args' => ['name' => 'jot']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1)
+            ->and(($this->act)($overriding, $clerk, 'mountAction', ['args' => ['name' => 'jot']])->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(0);
     });
 });
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Panels\Authorization\Managers;
 
+use Sylament\Actions\DeleteBulkAction;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Table;
@@ -14,7 +15,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
  * An owner's folios with no resource speaking for them, so its gate asks `viewAny` on the folio class, with a note of
- * the application's own whose `onUpdated` hook records `updatedNote` in the {@see HookLog}.
+ * the application's own whose `onUpdated` hook records `updatedNote` in the {@see HookLog}, and a bulk delete that
+ * authorizes its rows one by one.
  */
 #[AsLiveComponent]
 final class FoliosRelationManager extends RelationManager
@@ -39,8 +41,10 @@ final class FoliosRelationManager extends RelationManager
 
     public function table(Table $table): Table
     {
-        return $table->columns([
-            TextColumn::make('title'),
-        ]);
+        return $table
+            ->columns([
+                TextColumn::make('title'),
+            ])
+            ->toolbarActions([DeleteBulkAction::make()->authorizeIndividualRecords()]);
     }
 }

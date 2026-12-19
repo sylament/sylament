@@ -99,11 +99,19 @@ The example refuses a featured post that is not published: `afterValidate()` sen
 ## Redirecting after creating
 
 `getRedirectUrl()` returns the URL that the page redirects to after the create.
-It is the edit page of the new record when the resource registers an `edit` page, and the list of the resource otherwise.
+It is the `view` page of the new record when the resource registers one and the user may view the record, else its `edit` page when the user may edit it, and the list of the resource otherwise.
 `getIndexUrl()` returns the URL of the list, as [Resources](resources.md#getting-the-url-of-a-resources-page) explains.
 The example sends the user to the list in every case.
 
 <Example name="panels/create-record/redirect" no-preview />
+
+## Authorizing the create
+
+`authorizeAccess()` refuses a user the resource's `create` ability denies, and the page asks it when it loads, before it fills the form, on every live request and again when the user creates the record.
+An override of it reads only what `mount()` set: the keys of the page's parents and the services the constructor took.
+The example also admits only editors, with a service the page's constructor takes.
+
+<Example name="panels/create-record/authorize" no-preview />
 
 ## Changing the notification
 

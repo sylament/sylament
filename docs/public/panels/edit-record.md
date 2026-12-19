@@ -101,6 +101,7 @@ The example logs each saved post in `afterSave()`, with a logger.
 
 `getRedirectUrl()` returns the URL the page sends the user to after a save.
 It returns `null` by default, which keeps the user on the page.
+A save that took away the user's own access to the record sends the user to the record's `view` page when they may view it, else to the list.
 
 A page that stays shows the notification on the response that saved.
 A redirect shows it on the page the redirect opens, as [Notification](../notifications/notification.md#sending-a-notification-before-a-redirect) explains.
@@ -112,6 +113,17 @@ The example sends the user to the list of posts after each save.
 
 The preview keeps a save only in the response that made it, and its session lasts one request.
 The list the redirect opens therefore shows the fixtures and no "Saved" notification.
+
+## Authorizing the edit
+
+`authorizeAccess()` refuses a user the resource's `update` ability denies on the record, and `canAccess()` answers the same question for the sub-navigation, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+The page asks when it loads, before it fills the form and runs `beforeFill()`, on every live request, and again when the user saves.
+An override of `authorizeAccess()` or `canAccess()` therefore reads only what `mount()` set: the record, the keys of its parents and the services the constructor took.
+It never reads the form's state or anything a hook sets.
+`authorizeAccess()` throws `AccessDeniedException`, or an `AccessDeniedHttpException`.
+The example also refuses a post that is archived.
+
+<Example name="panels/edit-record/authorize" no-preview />
 
 ## Changing the notification
 

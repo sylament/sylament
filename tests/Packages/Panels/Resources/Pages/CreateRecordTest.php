@@ -213,21 +213,28 @@ describe('a create', function (): void {
         expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: CreateBarePottedPlant::FILLED_NAME));
     });
 
-    it('lands a create on the index when its user may not edit the new record', function (): void {
-        // No voter answers viewAny or create on a logbook, the resource's canCreate() override admits ROLE_SCRIBE, and the
-        // logbook voter grants update to a logbook's owner alone, which the form leaves blank; the tester mounts outside
-        // any request, so its mount reads the token set here, and every step after it is a live request.
-        $scribe = new User('ada', ['ROLE_SCRIBE']);
-        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($scribe, 'main', $scribe->getRoles()));
+    it('lands a create on the index when its user may open neither the view nor the edit page of the new record', function (string $page, User $user, array $data, string $recordClass, array $fields, string $index): void {
+        // The tester mounts outside any request, so its mount reads the token set here, and every step after it is a live
+        // request.
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        $tester = $this->createLiveComponent($page, ['panelId' => 'page-gates'])->actingAs($user);
 
-        $this->createLiveComponent(CreateScribedLogbook::class, ['panelId' => 'page-gates'])
-            ->actingAs($scribe)
-            ->set('data.title', 'Voyage')
-            ->call('create')
-            ->assertRedirect('/page-gates/scribed-logbooks');
+        foreach ($data as $path => $value) {
+            $tester->set("data.{$path}", $value);
+        }
 
-        expect($this->entityManager()->getRepository(Logbook::class)->findAll())->sequence(fn($logbook) => $logbook->toBeRecord(title: 'Voyage', owner: ''));
-    });
+        $tester->call('create')->assertRedirect($index);
+
+        expect($this->entityManager()->getRepository($recordClass)->findAll())->sequence(fn($record) => $record->toBeRecord(...$fields));
+    })->with([
+        // No voter answers viewAny, view or create on a logbook, the resource's canCreate() override admits ROLE_SCRIBE,
+        // the logbook voter grants update to a logbook's owner alone, which the form leaves blank, and the resource has no
+        // view page.
+        'no view page, and no update' => fn(): array => [CreateScribedLogbook::class, new User('ada', ['ROLE_SCRIBE']), ['title' => 'Voyage'], Logbook::class, ['title' => 'Voyage', 'owner' => ''], '/page-gates/scribed-logbooks'],
+        // The dossier voter grants viewAny and create to ROLE_EDITOR, and view and update on a dossier to its owner, which
+        // the form names; the resource has a view page and an edit page.
+        'a view page, and neither view nor update' => fn(): array => [CreateHandedDossier::class, new User('ada', ['ROLE_EDITOR']), ['title' => 'Draft', 'owner' => 'bob'], Dossier::class, ['title' => 'Draft', 'owner' => 'bob'], '/page-gates/handed-dossiers'],
+    ]);
 
     it('lands a create on the view page of a record its user may view', function (): void {
         // The dossier voter grants viewAny and create to ROLE_EDITOR, and view on a dossier to its owner; the tester mounts

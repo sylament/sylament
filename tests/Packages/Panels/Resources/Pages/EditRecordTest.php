@@ -444,11 +444,14 @@ describe('its redirect after a save', function (): void {
         expect($this->reload($this->dossier))->toBeRecord(title: 'Charted', owner: 'ada');
     });
 
-    it('redirects to the index after a save that revoked update', function (): void {
-        ($this->save)(AuditedEditDossier::class, new User('ada', ['ROLE_EDITOR']), 'data.owner', 'bob')->assertRedirect('/page-gates/audited-dossiers');
+    it('redirects to the index after a save that revoked update, where the user may open no view page', function (string $page, User $user, string $index): void {
+        ($this->save)($page, $user, 'data.owner', 'bob')->assertRedirect($index);
 
         expect($this->reload($this->dossier))->toBeRecord(title: 'Draft', owner: 'bob');
-    });
+    })->with([
+        'a view page the user may not view the record on' => fn(): array => [HandedEditDossier::class, new User('ada', ['ROLE_EDITOR']), '/page-gates/handed-dossiers'],
+        'no view page, though the user may view the record' => fn(): array => [AuditedEditDossier::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']), '/page-gates/audited-dossiers'],
+    ]);
 
     it('redirects to the view page after a save that revoked update, where the user may still view the record', function (): void {
         ($this->save)(HandedEditDossier::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']), 'data.owner', 'bob')->assertRedirect("/page-gates/handed-dossiers/{$this->dossier->id}");

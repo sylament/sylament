@@ -103,6 +103,7 @@ A relation manager takes `ownerRecord` and `pageClass` to create it with, as [Re
 `ownerRecord` takes the owner's route key as an int or a string.
 The manager's live requests post under the path of its owner page, which `pageClass` and `ownerRecord` give the tester.
 An owner page that several panels route also needs the manager's `panelId`, as [Testing a page of another panel](#testing-a-page-of-another-panel) explains.
+A manager on the page of a nested resource also takes `parentRecords`, which the tester fills from the owner record, so leave it out of the data.
 Without `ownerRecord`, the first call on the tester fails with a `NotFoundHttpException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no owner record key to resolve.`
 Without `pageClass`, the first call on the tester fails with a `LogicException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no page class — mount it with the class of the page that embeds it.`
 
@@ -146,6 +147,15 @@ It fills the site name and calls the page's `save` action.
 It asserts the notification the action sets, and that the settings service holds the name.
 
 <Example name="panels/testing/settings" no-preview />
+
+## Testing a page that voters gate
+
+A page or a relation manager whose gate asks the voters, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains, needs the signed-in user at its mount.
+The tester mounts the component outside any request, so the mount reads only the token in `security.token_storage`.
+Put the user's token there as well as calling `actingAs()`, before `createLiveComponent()`.
+Then drive the component with `set()`, `call()` and `mountAction()`, as the actions package's [Testing](../actions/testing.md#calling-a-live-action-and-setting-a-property) page explains.
+`fillForm()`, `callAction()` and `assertActionMounted()` hydrate the component in the test process, carry no signed-in user and are refused.
+A mount that the voters refuse fails with an `AccessDeniedHttpException`.
 
 ## Testing a page of another panel
 

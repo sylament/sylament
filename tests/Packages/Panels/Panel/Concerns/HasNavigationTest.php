@@ -281,7 +281,7 @@ describe('builder', function (): void {
 
         $labels = $this->visit('/navigation-builder-desk/listed-atlases', client: $client)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
 
-        expect($labels)->toBe(['Dossier ledger']);
+        expect($labels)->toBe(['Dossiers']);
     });
 
     it('keeps an item of a group built outside the closure on the second call when it was hidden on the first', function (): void {

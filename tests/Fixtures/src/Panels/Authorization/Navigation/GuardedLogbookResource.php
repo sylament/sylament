@@ -8,7 +8,8 @@ use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\TitledResource;
 
 /**
- * Logbooks that search for nothing, as the parent of a nested folio resource, whose resource demands that a voter answer, so its ancestor refuses the signed-in user.
+ * Logbooks that search for nothing and demand that a voter answer (`checkPolicyExistence(false)`), so as the parent of a
+ * nested folio resource they refuse every user.
  */
 final class GuardedLogbookResource extends TitledResource
 {

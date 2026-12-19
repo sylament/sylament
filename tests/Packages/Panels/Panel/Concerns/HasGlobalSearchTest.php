@@ -6,6 +6,7 @@ use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\Panel;
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GlobalSearch\ShelfGlobalSearchProvider;
 use Sylament\Tests\Fixtures\Panels\GlobalSearch\UnregisteredGlobalSearchProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\UntitledArticleSearchResource;
@@ -82,4 +83,18 @@ it('shows the field for a provider of its own whatever its resources, and only f
 it('refuses a provider that is no registered service as the panel decides whether search shows, naming it', function (): void {
     expect(fn(): bool => Panel::make()->globalSearch(UnregisteredGlobalSearchProvider::class)->isGlobalSearchEnabled())
         ->toThrow(LogicException::class, sprintf('The global search provider %s is not a registered service', UnregisteredGlobalSearchProvider::class));
+});
+
+it('draws the field only for a user who may open a searchable resource, asked again on every request', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+    $field = function (User $user) use ($client): int {
+        $client->loginUser($user);
+
+        return $this->visit('/field-desk/hushed-logbooks', client: $client)->filter(Selectors::GLOBAL_SEARCH)->count();
+    };
+
+    expect($field(new User('bob')))->toBe(0)
+        ->and($field(new User('ada', ['ROLE_EDITOR'])))->toBe(1)
+        ->and($field(new User('bob')))->toBe(0);
 });

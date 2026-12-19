@@ -28,6 +28,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\UnroutedArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Resources\VerbatimArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Twig\Markup;
@@ -172,8 +173,8 @@ describe('authorization', function (): void {
     beforeEach(function (): void {
         $this->seed(new Dossier('Moon ledger', owner: 'ada'), new Atlas('Moon atlas', owner: 'ada'), new Logbook('Moon log', owner: 'ada'), new Folio('Moon folio', owner: 'ada'));
 
-        $this->search = function (User $user, string $term = 'Moon'): array {
-            $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search-desk'])->actingAs($user)->set('search', $term)->render()->crawler();
+        $this->search = function (User $user, string $term = 'Moon', ?KernelBrowser $client = null): array {
+            $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search-desk'], client: $client)->actingAs($user)->set('search', $term)->render()->crawler();
             $links = [];
 
             foreach ($search->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP) as $group) {
@@ -186,7 +187,7 @@ describe('authorization', function (): void {
     });
 
     it('skips a resource the user may not list in search', function (): void {
-        $categories = ($this->search)(new User('bob'));
+        $categories = ($this->search)(new User('ada'));
 
         expect($categories)->not->toHaveKey('dossiers')
             ->and($categories)->toHaveKeys(['atlases', 'logbooks'])
@@ -209,19 +210,22 @@ describe('authorization', function (): void {
     });
 
     it('asks the voters on every search, never a memo', function (): void {
-        $editor = ($this->search)(new User('ada', ['ROLE_EDITOR']));
-        $stranger = ($this->search)(new User('bob'));
-        $editorAgain = ($this->search)(new User('ada', ['ROLE_EDITOR']));
+        $client = $this::getContainer()->get('test.client');
+        $client->disableReboot();
 
-        expect($editor)->toHaveKey('dossiers')
-            ->and($stranger)->not->toHaveKey('dossiers')
-            ->and($editorAgain)->toHaveKey('dossiers');
+        $owner = ($this->search)(new User('ada'), client: $client);
+        $editor = ($this->search)(new User('ada', ['ROLE_EDITOR']), client: $client);
+        $ownerAgain = ($this->search)(new User('ada'), client: $client);
+
+        expect($owner)->not->toHaveKey('dossiers')
+            ->and($editor)->toHaveKey('dossiers')
+            ->and($ownerAgain)->not->toHaveKey('dossiers');
     });
 
     it("searches a nested resource only under ancestors the user may open, and links it where it says", function (): void {
         $categories = ($this->search)(new User('ada', ['ROLE_EDITOR']));
 
-        expect($categories)->toHaveKey('Hushed folios')
+        expect($categories['Hushed folios'] ?? null)->toBe(['/hushed-folios'])
             ->and($categories)->not->toHaveKey('Guarded folios');
     });
 });

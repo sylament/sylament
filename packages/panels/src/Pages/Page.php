@@ -14,6 +14,7 @@ use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Concerns\RefusesUndeclaredStatics;
 use Sylament\Panels\Navigation\NavigationItem;
+use Sylament\Panels\Pages\Concerns\CanAuthorizeAccess;
 use Sylament\Panels\Pages\Concerns\HasSubNavigation;
 use Sylament\Panels\Pages\Concerns\InteractsWithFormActions;
 use Sylament\Panels\Pages\Concerns\InteractsWithHeaderActions;
@@ -38,6 +39,7 @@ use function Symfony\Component\String\u;
 abstract class Page implements HasRenderHookScopes, InteractsWithActions, InteractsWithSchemas
 {
     use BelongsToPanel;
+    use CanAuthorizeAccess;
     use DefaultActionTrait;
     /*
      * The alias stays ungrouped with the trait it renames: Rector splits a

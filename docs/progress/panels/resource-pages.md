@@ -106,3 +106,9 @@ The trail those crumbs sit in takes [messages as values](page.md#a-breadcrumb-ma
 
 Filament's `Resources\Pages\Page::getModelLabel()` is `@deprecated` in favor of overriding the resource's `getModelLabel()`, which is [`Resource::getRecordLabel()`](resource.md#the-deprecated-label-pair-is-not-ported) here.
 So `getDefaultActionRecordLabel()` answers the resource's label directly, without Filament's `$this->getModelLabel() ??` arm in front of it.
+
+### A resource page's `canAccess()` is asked on an unmounted instance, its record in the parameters
+
+Filament's `Resources\Pages\Page::canAccess(array $parameters = [])` is a static that answers the page's own `canAccess()`, and the band calls it on each sibling page's class with the parameters `getSubNavigationParameters()` answers, the record among them.
+Ours is an instance method, `true` on the base ([the instance gates](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators)), and the band asks it on an unmounted instance of each sibling page, with the parameters the mounted page answers and, on a record page, that page's own record object under `record` where those parameters carry its route key, which the band's URLs keep ([interacts-with-record.md](interacts-with-record.md#the-sub-navigation-parameters-carry-keys-and-the-parent-chain)).
+So an override reads its record from `$parameters['record']`, never `$this->getRecord()`, which an unmounted instance cannot resolve.

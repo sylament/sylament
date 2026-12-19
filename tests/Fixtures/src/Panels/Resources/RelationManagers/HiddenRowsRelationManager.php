@@ -15,7 +15,7 @@ final class HiddenRowsRelationManager extends RelationManager
 {
     protected static string $relationship = 'rows';
 
-    public static function canViewForRecord(object $ownerRecord, string $pageClass): bool
+    public function canViewForRecord(object $ownerRecord, string $pageClass): bool
     {
         return false;
     }

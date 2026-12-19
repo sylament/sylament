@@ -26,7 +26,7 @@ trait CanAuthorizeAccess
         }
 
         // Security: a signed snapshot binds no user and survives a revoked access, so every request re-asks the manager's own answer.
-        if (! static::canViewForRecord($this->getOwnerRecord(), $this->getPageClass())) {
+        if (! $this->canViewForRecord($this->getOwnerRecord(), $this->getPageClass())) {
             throw new AccessDeniedHttpException();
         }
 

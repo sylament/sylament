@@ -12,6 +12,8 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\GateInstances\StaffRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
@@ -154,6 +156,25 @@ describe('as a live component', function (): void {
 
         expect($client->getResponse()->getStatusCode())->toBe(403)
             ->and(new Crawler((string) $client->getResponse()->getContent())->filter(Selectors::relationManager(SealableRowsRelationManager::class)))->toHaveCount(0);
+    });
+
+    it("asks a manager's instance whether it shows for the record", function (): void {
+        $signedIn = function (User $user): KernelBrowser {
+            $client = $this::getContainer()->get('test.client');
+            $client->loginUser($user);
+
+            return $client;
+        };
+        $root = $this->visit("/gate-instances/gardens/{$this->garden->id}/edit?relation=staff", client: $signedIn(new User('ada@example.com', ['ROLE_ADMIN'])))->filter(Selectors::relationManager(StaffRowsRelationManager::class));
+        $replay = function (User $user) use ($root, $signedIn): int {
+            $client = $signedIn($user);
+            $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $this->liveProps($root)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        expect($replay(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(200)
+            ->and($replay(new User('bob@example.com')))->toBe(403);
     });
 
     it('refuses to render without the class of the page embedding it', function (): void {

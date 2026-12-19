@@ -299,4 +299,15 @@ abstract class Page extends BasePage
                 ->activeWhen(fn(): bool => $pageClass === $this->getRegisteredClass()),
         ];
     }
+
+    /**
+     * Whether the signed-in user may open this page with these parameters, `record` holding the record object. The band
+     * asks an unmounted instance, so an override reads its record from the parameters, never `getRecord()`.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    public function canAccess(array $parameters = []): bool
+    {
+        return true;
+    }
 }

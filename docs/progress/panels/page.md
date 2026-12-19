@@ -12,6 +12,7 @@ owns:
   - packages/panels/src/Concerns/RefusesUndeclaredStatics.php
   - packages/panels/src/DependencyInjection/Compiler/LiveComponentDecorators.php
   - packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php
+  - packages/panels/src/DependencyInjection/PageResolver.php
   - packages/panels/src/Pages/Page.php
 ---
 # Page (panels)
@@ -32,6 +33,7 @@ owns:
 | [`getRouteName(Panel $panel)`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [diverges](#getnavigationitems-takes-the-panel-rather-than-reaching-a-facade) · [routing.md](routing.md#a-panel-on-two-or-more-domains-mounts-one-route-set-per-domain-named-after-it) |
 | [`getComponentName()` / `$template` / `getTemplate()`](../../../packages/panels/src/Pages/Page.php), with `DefaultActionTrait` | no counterpart — Livewire names a component itself | done | — | — |
 | [`DependencyInjection\Compiler\PageComponentPass`](../../../packages/panels/src/DependencyInjection/Compiler/PageComponentPass.php) | [`Panel/Concerns/HasComponents.php`](../../../vendor/filament/filament/src/Panel/Concerns/HasComponents.php) (`registerLivewireComponents()` / `queueLivewireComponentForRegistration()`) | done | — | [diverges](#pages-register-as-live-components-through-a-compiler-pass-over-a-per-class-attribute) · [semantics](discovery.md#discovery-filters-the-classes-the-container-tags-from-a-list-built-at-compile-time) · [semantics](#a-decorated-page-swaps-the-behavior-and-keeps-the-originals-name-route-and-props) · [routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) |
+| [`DependencyInjection\PageResolver`](../../../packages/panels/src/DependencyInjection/PageResolver.php): the unmounted page whose gate navigation and the band ask | no counterpart: Filament calls the static `canAccess()` on the page's class | done | — | [diverges](#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
 | [`getBreadcrumbs()`](../../../packages/panels/src/Pages/Page.php) | [`Page.php`](../../../vendor/filament/filament/src/Pages/Page.php) | done | — | [breadcrumbs.md](../support/breadcrumbs.md) · [diverges](#a-breadcrumb-may-be-a-message-which-the-page-partial-translates) · [diverges](../support/helpers.md#a-pages-breadcrumbs-and-iconmanagerregister-take-no-template) |
 | [`Concerns\BelongsToPanel`](../../../packages/panels/src/Concerns/BelongsToPanel.php): `$panelId`, `getPanelId()` and `hydratePanelId()`, on the page, [`RelationManager`](relation-manager.md), [`GlobalSearch`](global-search.md), [`SimpleUserMenu`](simple-page.md) and the live [sidebar and topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) (`SylamentPanels:LiveSidebar` / `LiveTopbar`) | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) · [diverges](resource.md#url-generation-inside-a-live-action-resolves-the-panel-the-page-was-opened-in) · [diverges](#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) |
 | [`Concerns\RefusesUndeclaredStatics`](../../../packages/panels/src/Concerns/RefusesUndeclaredStatics.php): `assertDeclaresStatic()`, the guard of the five navigation setters here, [`Resource`](resource.md)'s five and the [alignment setters](form-actions.md) | no counterpart — Filament's setters write whichever class declares the static | done | — | [diverges](#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) |
@@ -126,7 +128,8 @@ The class the panel or resource lists the page under is not left to the instance
 ### A page that opts out of navigation is absent from the sidebar and the band alike
 
 `shouldRegisterNavigation()` gates both surfaces: the [sub-navigation band](has-sub-navigation.md) filters on it, and `Panel::getNavigation()`'s page loop skips the page, which is the position Filament's `Page::registerNavigationItems()` early-returns from.
-The other two arms of that method stay unported on the terms the [resource loop](panel-navigation.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) states: `getCluster()` guards an unported subsystem, and `canAccess()` waits on authorization.
+Both then ask the page's `canAccess()`, the method's third arm, on an unmounted instance ([diverges](#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators)), and the sidebar withholds a refused page as it withholds an opted-out one ([panel-navigation.md](panel-navigation.md#a-page-whose-instance-refuses-access-is-withheld-as-an-opted-out-one)).
+Its `getCluster()` arm stays unported on the terms the [resource loop](panel-navigation.md#resource-navigation-is-pulled-through-the-registry-not-pushed-by-the-resource) states: it guards an unported subsystem.
 
 ### The actions host sits on the base because a trait outranks an inherited method
 
@@ -221,8 +224,19 @@ The other instance getters keep their native types, as [the static-getter entry]
 
 Filament's `Page::getNavigationItems()` is parameterless and reaches the current panel through the `Filament` facade — `getRouteName(?Panel $panel = null)` defaults to `Filament::getCurrentOrDefaultPanel()` when the argument is omitted.
 A **static** method cannot reach a service in Symfony, which is the same constraint the [`Resource` carried decision](resource.md#resource-is-a-service-not-a-static-class-string-registry) opens with, so the panel travels as a required argument: `getNavigationItems(Panel $panel)` and `getRouteName(Panel $panel)`.
-Both callers already hold one — [`Panel::getNavigation()`](panel.md) passes `$this`, [`PanelRouteLoader`](routing.md) passes the panel it is mounting — so nothing has to find a panel it did not already have.
+Both callers already hold one — [`Panel::getNavigation()`](panel-navigation.md) passes `$this`, [`PanelRouteLoader`](routing.md) passes the panel it is mounting — so nothing has to find a panel it did not already have.
 
 The argument moves the other way where nothing reads it.
 Filament's `getRoutePath(Panel $panel)` and `getSlug(?Panel $panel = null)` take a panel solely to look up a per-panel `PageConfiguration` (the same page registered twice in one panel under different keys); that surface is unported, so both are parameterless here and gain the argument when configurations land.
 The policy is the same in both directions: the panel is an argument exactly where the method reads it, never as a uniform prefix.
+
+### A page's and a relation manager's gate is an instance method, asked on an unmounted instance from the panel's locators
+
+Filament's `Page::canAccess()`, a resource page's `canAccess(array $parameters = [])` and `RelationManager::canViewForRecord()` are statics, which navigation, the band, the relation-manager tabs and `RelationGroup` call on a class-string, so a gate reaches the signed-in user only through a facade.
+Here each is an instance method, so an override asks a voter, or any service its class receives through its constructor or a `#[Required]` setter, as [the resource's own hooks](resource.md#resource-is-a-service-not-a-static-class-string-registry) do.
+Navigation and the band take the page from the `@internal` [`PageResolver`](../../../packages/panels/src/DependencyInjection/PageResolver.php), over the class-keyed locator `PageComponentPass` builds for `PageController`, and the tabs and `RelationGroup` take the manager from the `@internal` [`RelationManagerResolver`](../../../packages/panels/src/DependencyInjection/RelationManagerResolver.php), over the one `RelationManagerComponentPass` builds, never with `new` and never through UX's `@internal` `ComponentFactory`.
+So the instance's services are set, and a decorator answers for the class it decorates, since the locator's entry for a decorated class names the decorator.
+Each get hands a fresh, unmounted instance whose live props are unset, so an override reads the record or the owner its arguments carry, never `getRecord()` or `getOwnerRecord()`, which have nothing to resolve there.
+A manager's own access check asks the mounted manager itself.
+What builds the items stays static, as Filament has it: `shouldRegisterNavigation()`, `getNavigationItems()` and the label, icon, sort and badge getters.
+A panel or a page built with `new` holds no resolver, so it asks no instance and offers a page on its static `shouldRegisterNavigation()` alone; a record page or a relation group built with `new` throws a `LogicException` when it filters its managers.

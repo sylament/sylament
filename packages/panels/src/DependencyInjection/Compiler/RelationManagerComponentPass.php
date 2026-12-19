@@ -6,10 +6,13 @@ namespace Sylament\Panels\DependencyInjection\Compiler;
 
 use LogicException;
 use ReflectionClass;
+use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
@@ -22,6 +25,7 @@ final class RelationManagerComponentPass implements CompilerPassInterface
     {
         $names = [];
         $decorated = [];
+        $managers = [];
 
         foreach (array_keys($container->findTaggedServiceIds(SylamentPanelsBundle::RELATION_MANAGER_TAG)) as $id) {
             $definition = $container->findDefinition($id);
@@ -77,9 +81,15 @@ final class RelationManagerComponentPass implements CompilerPassInterface
                 ])
                 ->addTag('controller.service_arguments');
 
+            $managers[$class] = new Reference($id);
             $decorated[$id] = $class;
         }
 
         LiveComponentDecorators::prepare($container, $decorated, 'Relation manager', 'a relation manager class of its own registered on the resource');
+
+        if ($container->hasDefinition(RelationManagerResolver::class)) {
+            $container->findDefinition(RelationManagerResolver::class)
+                ->setArgument('$managers', ServiceLocatorTagPass::register($container, $managers));
+        }
     }
 }

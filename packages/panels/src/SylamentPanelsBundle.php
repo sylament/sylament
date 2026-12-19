@@ -27,7 +27,9 @@ use Sylament\Panels\DependencyInjection\Compiler\PluginResolverPass;
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
+use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\DependencyInjection\PluginResolver;
+use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\EventListener\BootCurrentPanelListener;
 use Sylament\Panels\EventListener\LivePagePathGuard;
 use Sylament\Panels\EventListener\LivePagePathListener;
@@ -147,6 +149,8 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autoconfigure()
             ->set(CurrentPanel::class)
                 ->autowire()
+            ->set(PageResolver::class)
+            ->set(RelationManagerResolver::class)
             ->set('sylament_panels.plugin_resolver', PluginResolver::class)
                 ->args([
                     '$plugins' => null,

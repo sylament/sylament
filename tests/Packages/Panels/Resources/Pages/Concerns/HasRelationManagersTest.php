@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTwinBedGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
@@ -35,6 +36,18 @@ it('shows a tab per registration the record may see, in order, leaving out a hid
     expect($page)->toContainButtons(Selectors::RELATION_MANAGER_TAB, ['Seedlingscheck-circle Sown', 'Planted', 'rectangle-stackBeds 1'])
         ->and($page->filter(Selectors::RELATION_MANAGER))->toHaveCount(1)
         ->and($page)->toContainElement(Selectors::relationManager(SeedlingsRelationManager::class) . ' ' . TablesSelectors::columnCells('name'), 'Kale');
+});
+
+it("asks a manager's instance whether it shows for the record", function (): void {
+    $tabs = function (User $user): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit("/gate-instances/gardens/{$this->garden->id}/edit", client: $client)->filter(Selectors::RELATION_MANAGER_TAB)->each(static fn(Crawler $tab): ?string => $tab->attr('data-tab-key'));
+    };
+
+    expect($tabs(new User('bob@example.com')))->toBe(['seedlings', 'staffBeds'])
+        ->and($tabs(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['seedlings', 'staff', 'staffBeds']);
 });
 
 it('opens the tab ?relation= names, and the first when it names none the record shows', function (string $query, string $active, string $manager, array $rows): void {

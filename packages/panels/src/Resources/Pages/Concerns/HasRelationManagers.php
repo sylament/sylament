@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Resources\Pages\Concerns;
 
+use LogicException;
+use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Panels\Resources\RelationManagers\RelationManagerConfiguration;
@@ -12,6 +14,7 @@ use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\LiveComponent;
 use Sylament\Schemas\Components\Tabs;
 use Sylament\Schemas\Components\Tabs\Tab;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
@@ -34,6 +37,17 @@ trait HasRelationManagers
      * @var array<class-string<RelationManager>|RelationGroup|RelationManagerConfiguration>|null
      */
     protected ?array $cachedRelationManagers = null;
+
+    private ?RelationManagerResolver $relationManagerResolver = null;
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setRelationManagerResolver(RelationManagerResolver $relationManagerResolver): void
+    {
+        $this->relationManagerResolver = $relationManagerResolver;
+    }
 
     /**
      * @return array<class-string<RelationManager>|RelationGroup|RelationManagerConfiguration>
@@ -59,7 +73,7 @@ trait HasRelationManagers
                     return $manager->ownerRecord($this->getRecord())->pageClass(static::class)->getManagers() !== [];
                 }
 
-                return $this->normalizeRelationManagerClass($manager)::canViewForRecord($this->getRecord(), static::class);
+                return $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canViewForRecord($this->getRecord(), static::class);
             },
         );
     }
@@ -129,6 +143,15 @@ trait HasRelationManagers
     protected function normalizeRelationManagerClass(string|RelationManagerConfiguration $manager): string
     {
         return $manager instanceof RelationManagerConfiguration ? $manager->relationManager : $manager;
+    }
+
+    /**
+     * @internal the locator the tabs ask a manager's gate through
+     */
+    protected function getRelationManagerResolver(): RelationManagerResolver
+    {
+        return $this->relationManagerResolver
+            ?? throw new LogicException(sprintf('The page [%s] was built outside the container, so it holds no relation manager resolver; register it as an autowired service.', static::class));
     }
 
     /**

@@ -26,7 +26,7 @@ class SealableNotesRelationManager extends RelationManager
 
     private HookLog $hookLog;
 
-    public static function canViewForRecord(object $ownerRecord, string $pageClass): bool
+    public function canViewForRecord(object $ownerRecord, string $pageClass): bool
     {
         return $ownerRecord instanceof Garden && $ownerRecord->name !== 'Sealed';
     }

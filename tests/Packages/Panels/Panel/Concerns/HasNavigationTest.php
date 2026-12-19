@@ -7,6 +7,7 @@ use Sylament\Panels\Navigation\NavigationGroup;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Navigation\MessageShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\PlainShelf;
 use Sylament\Tests\Fixtures\Panels\Navigation\ShelfGroup;
@@ -17,6 +18,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\PottingShedResource;
 use Sylament\Tests\Fixtures\Panels\Resources\UnlistedArticleResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 it("draws the panel's pages, resources and items sorted as one list, bucketed into the groups registered by key or label, then the unregistered ones", function (): void {
     $page = $this->visit('/panel-branded');
@@ -47,6 +49,18 @@ it('refuses resource navigation on a panel built with new, which assembles the r
 
     expect(array_map(static fn(NavigationItem $item): string => $item->getLabel(), $pages->getNavigation()[0]->getItems()))->toBe(['Slugged Settings Page'])
         ->and(fn(): array => $resources->getNavigation())->toThrow(LogicException::class, 'Resource navigation needs the container-built panel — build panels through a PanelProvider.');
+});
+
+it('leaves out a page whose instance refuses access', function (): void {
+    $labels = function (User $user): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit('/gate-instances/front-desk', client: $client)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+    };
+
+    expect($labels(new User('bob@example.com')))->toBe(['Front desk'])
+        ->and($labels(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['Front desk', 'Staff room']);
 });
 
 it('places a registered group given as a message by its translated label, ahead of an unregistered one sorted before it', function (): void {
@@ -157,6 +171,18 @@ describe('nesting', function (): void {
 
         expect(array_map(static fn(NavigationGroup $group): array => array_map(static fn(NavigationItem $item): string => (string) $item->getLabel(), $group->getItems()), $navigation))
             ->toBe([['Reports']]);
+    });
+
+    it("keeps a refused parent's child to its own gate", function (): void {
+        $children = function (User $user): array {
+            $client = $this::getContainer()->get('test.client');
+            $client->loginUser($user);
+
+            return $this->visit('/gate-instances/staff-locker', client: $client)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_CHILD_ITEMS . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+        };
+
+        expect($children(new User('bob@example.com')))->toBe([])
+            ->and($children(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['Staff locker']);
     });
 
     it('drops an entry whose parent is a resource that registers no navigation, building no badge for it', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Pages\BandedPlainPage;
 use Sylament\Tests\Fixtures\Panels\Pages\TopBandedPlainPage;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\DecoratedEditGarden;
@@ -74,6 +75,18 @@ it('marks the item of a page a decorator replaces, which its panel lists by the 
     expect($page->filter(Selectors::ACTIVE_SUB_NAVIGATION_ITEM . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text()))->toBe(['Journal']);
 });
 
+it('leaves out a page whose instance refuses access', function (): void {
+    $band = function (User $user): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit('/gate-instances/front-desk', client: $client)->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+    };
+
+    expect($band(new User('bob@example.com')))->toBe(['Front desk'])
+        ->and($band(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['Front desk', 'Staff room']);
+});
+
 it("draws the band at the page's own position over its panel's, and at the start for a page built outside the container", function (): void {
     $page = $this->visit('/navigation-band/top-banded');
 
@@ -105,6 +118,14 @@ describe('on a record page', function (): void {
             ['Edit', 'pencil-square', "/navigation-band/banded-articles/{$article->id}/edit", 'page'],
             ['Edit', 'pencil-square', "/navigation-band/top-banded-articles/{$article->id}/edit", null],
         ]);
+    });
+
+    it("hands a resource page's gate the record object", function (): void {
+        $this->seed($sealed = new Article('Sealed'), $draft = new Article('Draft'));
+        $band = fn(Article $article): array => $this->visit("/gate-instances/notebooks/{$article->id}/edit")->filter(Selectors::SUB_NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+
+        expect($band($sealed))->toBe(['Edit'])
+            ->and($band($draft))->toBe(['Edit', 'Notes']);
     });
 
     it('lights the item of a record page a decorator replaces, which its resource lists by the class it decorates', function (): void {

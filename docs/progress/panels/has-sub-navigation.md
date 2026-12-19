@@ -47,7 +47,7 @@ The band of sibling pages a page draws beside its own content — Edit ↔ Manag
 | [`processParentNavigationItems()`](../../../packages/panels/src/Pages/Concerns/HasSubNavigation.php) — the `key` / `parentItem` / `childItems` nesting pass, and an enum case as a band group | `HasSubNavigation::processParentNavigationItems()` and `getCachedSubNavigation()`'s `UnitEnum` arm | done | — | [semantics](#a-band-nests-an-item-under-its-parent-and-builds-an-enum-cases-group-from-the-case) |
 | Collapsible sub-navigation groups | the Alpine collapse key Filament namespaces per band | blocked | a storage namespace on the sidebar controller | [detail](#band-groups-never-collapse-because-sidebar-collapse-state-is-keyed-by-label) |
 | [`badgeTooltip` on a band item](../../../packages/panels/src/Pages/Concerns/HasSubNavigation.php) | `NavigationItem::badgeTooltip()` on the plain-page item | done | — | [semantics](#a-plain-page-band-item-carries-its-badge-tooltip-and-a-resource-page-item-none) |
-| The `canAccess()` filter in `generateNavigationItems()` | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | blocked | authorization | [detail](#a-band-lists-every-sibling-page-whether-or-not-the-viewer-may-open-it) |
+| [The `canAccess()` filter in `generateNavigationItems()`](../../../packages/panels/src/Pages/Concerns/HasSubNavigation.php) | the `$isResourcePage ? canAccess($parameters) : canAccess()` pair | done | — | [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) · [diverges](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters) |
 | The cluster arms — `getSubNavigation()`'s cluster branch, the position's cluster tier | same | skipped | — | [diverges](#the-cluster-arms-are-not-ported-so-the-resource-page-hard-override-is-moot) |
 | Render hooks around the band | `PanelsRenderHook::PAGE_SUB_NAVIGATION_*` | done | — | [semantics](#the-band-renders-filaments-positions-with-the-pages-scopes) · [diverges](#the-mobile-menus-positions-sit-after-the-header) |
 | [The narrow-screen-only container around each mobile-menu position](../../../packages/panels/templates/components/SubNavigation/index.html.twig) + [`sub-navigation.css`](../../../packages/panels/assets/src/styles/components/sub-navigation.css) | `fi-page-main-sub-navigation-mobile-menu-render-hook-ctn` in `page/index.blade.php` and `components/page.css` | done | — | [semantics](#each-mobile-menu-position-shows-on-a-narrow-screen-only) |
@@ -71,11 +71,6 @@ The dispatcher names each block by the band's position, and `SubNavigationMobile
 Every group `getCachedSubNavigation()` returns is stamped `collapsible(false)`, so a labeled band group renders as a plain labeled list.
 Filament's groups collapse, keyed by a namespaced Alpine store entry; ours would share [`SidebarGroup`'s label-keyed storage](layout-templates.md#sidebar-group-ids-are-positional-not-derived-from-the-label) with the **main** sidebar, so a band group and a sidebar group of the same label would collapse each other.
 The fix is a storage namespace on the sidebar controller, not on the band.
-
-### A band lists every sibling page, whether or not the viewer may open it
-
-`canAccess()` has no port, so `generateNavigationItems()` filters on `shouldRegisterNavigation()` alone.
-Same exposure as the sidebar and the resource pages themselves; it closes when authorization lands.
 
 ## Semantics
 

@@ -6,6 +6,7 @@ namespace Sylament\Panels\Pages\Concerns;
 
 use LogicException;
 use Sylament\Panels\CurrentPanel;
+use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\Navigation\NavigationGroup;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
@@ -34,12 +35,23 @@ trait HasSubNavigation
 
     private ?UrlGeneratorInterface $subNavigationUrlGenerator = null;
 
+    private ?PageResolver $subNavigationPageResolver = null;
+
     #[Required]
     public function setSubNavigationServices(CurrentPanel $currentPanel, PanelRegistry $panels, UrlGeneratorInterface $urlGenerator): void
     {
         $this->currentPanel = $currentPanel;
         $this->panels = $panels;
         $this->subNavigationUrlGenerator = $urlGenerator;
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setSubNavigationPageResolver(PageResolver $pageResolver): void
+    {
+        $this->subNavigationPageResolver = $pageResolver;
     }
 
     /**
@@ -148,7 +160,7 @@ trait HasSubNavigation
         $items = [];
 
         foreach ($components as $component) {
-            if (! $component::shouldRegisterNavigation()) {
+            if (! $component::shouldRegisterNavigation() || ! $this->canAccessSubNavigationPage($component, $parameters)) {
                 continue;
             }
 
@@ -194,6 +206,32 @@ trait HasSubNavigation
             static::class,
             $pageClass,
         ));
+    }
+
+    /**
+     * A resource page's gate takes the parameters with the mounted record page's own record in place of its key, which
+     * the URLs keep; a page built with `new` holds no resolver, so it lists a page on its static flag alone.
+     *
+     * @param class-string<Page>   $component
+     * @param array<string, mixed> $parameters
+     */
+    private function canAccessSubNavigationPage(string $component, array $parameters): bool
+    {
+        $page = $this->subNavigationPageResolver?->get($component);
+
+        if ($page === null) {
+            return true;
+        }
+
+        if (! $page instanceof ResourcePage) {
+            return $page->canAccess();
+        }
+
+        if (array_key_exists('record', $parameters) && method_exists($this, 'hasRecord') && method_exists($this, 'getRecord') && $this->hasRecord() === true) {
+            $parameters['record'] = $this->getRecord();
+        }
+
+        return $page->canAccess($parameters);
     }
 
     /**

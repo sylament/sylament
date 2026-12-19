@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Panels\Resources\RelationManagers;
 
 use Closure;
+use LogicException;
+use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Support\Components\Component;
@@ -13,6 +15,7 @@ use Sylament\Support\Components\Concerns\HasBadgeTooltip;
 use Sylament\Support\Components\Concerns\HasIcon;
 use Sylament\Support\Components\Concerns\HasIconPosition;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
@@ -46,6 +49,8 @@ class RelationGroup extends Component
      */
     protected Tab|Closure|null $modifyTabUsing = null;
 
+    private ?RelationManagerResolver $relationManagerResolver = null;
+
     /**
      * @param array<class-string<RelationManager>|RelationManagerConfiguration>|Closure $managers
      */
@@ -59,6 +64,15 @@ class RelationGroup extends Component
         $relationGroup->configure();
 
         return $relationGroup;
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setRelationManagerResolver(RelationManagerResolver $relationManagerResolver): void
+    {
+        $this->relationManagerResolver = $relationManagerResolver;
     }
 
     public function label(string|TranslatableInterface|Closure $label): static
@@ -128,7 +142,7 @@ class RelationGroup extends Component
 
         return array_filter(
             $managers,
-            fn(string|RelationManagerConfiguration $manager): bool => $this->normalizeRelationManagerClass($manager)::canViewForRecord($ownerRecord, $pageClass),
+            fn(string|RelationManagerConfiguration $manager): bool => $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canViewForRecord($ownerRecord, $pageClass),
         );
     }
 
@@ -167,6 +181,15 @@ class RelationGroup extends Component
     protected function normalizeRelationManagerClass(string|RelationManagerConfiguration $manager): string
     {
         return $manager instanceof RelationManagerConfiguration ? $manager->relationManager : $manager;
+    }
+
+    /**
+     * @internal the locator the group asks each manager's gate through
+     */
+    protected function getRelationManagerResolver(): RelationManagerResolver
+    {
+        return $this->relationManagerResolver
+            ?? throw new LogicException(sprintf('The relation group [%s] was built outside the container, so it holds no relation manager resolver; build it with make() once the kernel has booted.', static::class));
     }
 
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter

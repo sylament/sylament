@@ -162,7 +162,11 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
             ->iconPosition(static::getIconPosition($ownerRecord, $pageClass));
     }
 
-    public static function canViewForRecord(object $ownerRecord, string $pageClass): bool
+    /**
+     * The tabs and a relation group ask an unmounted instance, so an override reads the owner from its argument, never
+     * `getOwnerRecord()`.
+     */
+    public function canViewForRecord(object $ownerRecord, string $pageClass): bool
     {
         return true;
     }

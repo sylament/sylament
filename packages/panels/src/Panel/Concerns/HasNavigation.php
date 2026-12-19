@@ -6,6 +6,7 @@ namespace Sylament\Panels\Panel\Concerns;
 
 use Closure;
 use LogicException;
+use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\Navigation\NavigationBuilder;
 use Sylament\Panels\Navigation\NavigationGroup;
 use Sylament\Panels\Navigation\NavigationItem;
@@ -35,10 +36,21 @@ trait HasNavigation
 
     private ?ResourceRegistry $resourceRegistry = null;
 
+    private ?PageResolver $pageResolver = null;
+
     #[Required]
     public function setResourceRegistry(ResourceRegistry $resourceRegistry): void
     {
         $this->resourceRegistry = $resourceRegistry;
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setPageResolver(PageResolver $pageResolver): void
+    {
+        $this->pageResolver = $pageResolver;
     }
 
     public function navigation(Closure|bool $builder = true): static
@@ -181,7 +193,7 @@ trait HasNavigation
         $withheld = [];
 
         foreach ($this->getPages() as $page) {
-            if (! $page::shouldRegisterNavigation()) {
+            if (! $page::shouldRegisterNavigation() || ! $this->canAccessNavigationPage($page)) {
                 $withheld[] = NavigationItem::make($page::getNavigationLabel())->key($page)->group($page::getNavigationGroup());
 
                 continue;
@@ -288,6 +300,16 @@ trait HasNavigation
         usort($groups, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
 
         return array_column($groups, 1);
+    }
+
+    /**
+     * A panel built with `new` holds no resolver, so it offers a page on its static flag alone.
+     *
+     * @param class-string<Page> $page
+     */
+    private function canAccessNavigationPage(string $page): bool
+    {
+        return $this->pageResolver?->get($page)->canAccess() ?? true;
     }
 
     private function getNavigationBucketKey(NavigationItem $item): string

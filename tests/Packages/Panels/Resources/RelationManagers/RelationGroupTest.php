@@ -7,12 +7,15 @@ use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Seedling;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\GateInstances\StaffRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HiddenRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\DomCrawler\Crawler;
 
 it('is built through the container, so a closure it evaluates takes a service', function (): void {
     expect(RelationGroup::make(static fn(StaticInstanceRegistry $registry): string => $registry::class)->getLabel())->toBe(StaticInstanceRegistry::class);
@@ -24,6 +27,19 @@ it('evaluates a closure list of managers, and keeps those the record may see, un
 
     expect($group->getManagers())->toBe(['seedlings' => SeedlingsRelationManager::class, 'rows' => HiddenRowsRelationManager::class, 'plants' => $configured])
         ->and($group->ownerRecord(new Garden('Kitchen'))->pageClass(EditGarden::class)->getManagers())->toBe(['seedlings' => SeedlingsRelationManager::class, 'plants' => $configured]);
+});
+
+it("asks a manager's instance whether it shows for the record", function (): void {
+    $this->seed($garden = new Garden('Kitchen'));
+    $managers = function (User $user) use ($garden): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit("/gate-instances/gardens/{$garden->id}/edit?relation=staffBeds", client: $client)->filter(Selectors::RELATION_MANAGER)->each(static fn(Crawler $manager): ?string => $manager->attr('data-live-name-value'));
+    };
+
+    expect($managers(new User('bob@example.com')))->toBe([str_replace('\\', ':', SeedlingsRelationManager::class)])
+        ->and($managers(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe([str_replace('\\', ':', StaffRowsRelationManager::class), str_replace('\\', ':', SeedlingsRelationManager::class)]);
 });
 
 it('hands its closures the owner, by name and by its class, and the page class', function (): void {

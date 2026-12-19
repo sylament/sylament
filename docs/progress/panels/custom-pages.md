@@ -8,6 +8,7 @@ ports:
   - vendor/filament/filament/resources/views/components/page/index.blade.php
   - vendor/filament/filament/src/Resources/Pages/Page.php
 owns:
+  - packages/panels/src/Pages/Concerns/CanAuthorizeAccess.php
   - packages/panels/src/Pages/Concerns/InteractsWithHeaderActions.php
   - packages/panels/templates/components/Header/
   - packages/panels/templates/partials/Page/index.html.twig
@@ -52,7 +53,8 @@ Every member this file describes is inherited by the resource base and by every 
 | `PageConfiguration`, `Page::make()`, `withConfiguration()`, `$configurationClass`, `getConfiguration()`, `hasConfiguration()` | [`Pages/PageConfiguration.php`](../../../vendor/filament/filament/src/Pages/PageConfiguration.php) | blocked | clusters | [detail](#the-configuration-object-is-not-ported) |
 | Page-level `CanUseDatabaseTransactions` | [`Pages/Concerns/CanUseDatabaseTransactions.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanUseDatabaseTransactions.php) | todo | — | [diverges](#halts-rollback-flag-is-carried-and-ignored) |
 | `HasErrorNotifications` / `onValidationError()` / `$reportValidationErrorUsing` | [`Pages/Concerns/HasErrorNotifications.php`](../../../vendor/filament/filament/src/Pages/Concerns/HasErrorNotifications.php) | todo | — | [assets.md](assets.md#surface) · [detail](#reportvalidationerrorusing-waits-as-filaments-static-closure) |
-| `CanAuthorizeAccess` | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | blocked | authorization | — |
+| [`CanAuthorizeAccess`](../../../packages/panels/src/Pages/Concerns/CanAuthorizeAccess.php): `canAccess()`, `true` by default, which navigation and the band ask | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | done | — | [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
+| `mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()`: the page refusing on its load and on every live request | [`Pages/Concerns/CanAuthorizeAccess.php`](../../../vendor/filament/filament/src/Pages/Concerns/CanAuthorizeAccess.php) | todo | — | — |
 | [`getRenderHookScopes()`](../../../packages/panels/src/Pages/Page.php), through [`HasRenderHookScopes`](../../../packages/schemas/src/Contracts/HasRenderHookScopes.php) | [`BasePage::getRenderHookScopes()`](../../../vendor/filament/filament/src/Pages/BasePage.php) | done | — | [semantics](#a-page-scopes-its-render-hooks-to-its-class) |
 | The page chrome's render-hook positions (`panels::page.*`) | `page/index.blade.php`'s and `header/index.blade.php`'s `FilamentView::renderHook()` calls | done | — | [semantics](#the-page-chrome-renders-filaments-page-positions-with-the-pages-scopes) · [has-sub-navigation.md](has-sub-navigation.md#the-band-renders-filaments-positions-with-the-pages-scopes) |
 | Clusters (`getCluster()`, `prependClusterSlug()`, `prependClusterRouteBaseName()`, the cluster breadcrumb and navigation arms) | [`Clusters/`](../../../vendor/filament/filament/src/Clusters) | blocked | clusters | — |

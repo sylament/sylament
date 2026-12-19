@@ -63,7 +63,7 @@ final class ConditionalTagsRelationManager extends RelationManager
 {
     protected static string $relationship = 'tags';
 
-    public static function canViewForRecord(
+    public function canViewForRecord(
         object $ownerRecord,
         string $pageClass,
     ): bool {

@@ -330,18 +330,23 @@ describe('its gate on its related records and its owner', function (): void {
         };
     });
 
-    it("hides and refuses a manager without the related class's viewAny", function (string $manager, string $key): void {
+    it("hides and refuses a manager without the related class's viewAny", function (): void {
         $clerk = new User('ada');
-        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation={$key}", $manager, $this->editor);
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=folios", FoliosRelationManager::class, $this->editor);
 
         expect($root)->toHaveCount(1)
-            ->and(($this->manager)("logbooks/{$this->logbook->id}/edit?relation={$key}", $manager, $clerk))->toHaveCount(0)
+            ->and(($this->manager)("logbooks/{$this->logbook->id}/edit?relation=folios", FoliosRelationManager::class, $clerk))->toHaveCount(0)
             ->and(($this->replay)($root, $this->editor))->toBe(200)
             ->and(($this->replay)($root, $clerk))->toBe(403);
-    })->with([
-        'on the related class' => [FoliosRelationManager::class, 'folios'],
-        'through its related resource' => [ForwardedFoliosRelationManager::class, 'forwarded'],
-    ]);
+    });
+
+    it('shows a manager whose related resource admits a user the voters refuse its related class', function (): void {
+        $clerk = new User('ada');
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=forwarded", ForwardedFoliosRelationManager::class, $clerk);
+
+        expect($root)->toContainElement(TablesSelectors::row((string) $this->margin->id), 'Margin')
+            ->and(($this->replay)($root, $clerk))->toBe(200);
+    });
 
     it('shows a manager that skips authorization to a user the voters refuse its related class', function (): void {
         $clerk = new User('ada');

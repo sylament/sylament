@@ -59,20 +59,22 @@ registered as `'sections' => ManageArticleSections::route('/{record}/sections')`
 | The `reordering` URL bind | `#[Url(as: 'reordering')]` | skipped | — | [diverges](../tables/has-table.md#the-url-binding-is-a-per-prop-liveprop-modifier-opted-into-by-the-page) |
 | The `grouping` URL bind | `#[Url(as: 'grouping')]` | done | — | [grouping.md](../tables/grouping.md#the-mount-clears-a-grouping-the-table-does-not-offer-before-it-seeds-the-default) |
 | [`canAccess($parameters)`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) / [`authorizeAccess()`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) — the related records' gate and the owner's ladder, on the load and on every live request | `canAccess()` / `authorizeAccess()` / `hydrate()` | done | — | [diverges](#the-pages-gate-adds-the-owners-record-ladder-to-filaments-arms-and-refuses-without-an-owner) · [resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) |
-| `getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | the same two | todo | — | — |
+| [`getDefaultActionAuthorizationResponse()`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) / [`getDefaultActionIndividualRecordAuthorizationResponseResolver()`](../../../packages/panels/src/Resources/Pages/ManageRelatedRecords.php) | the same two | done | — | [semantics](#the-owner-is-the-page-record-so-the-hooks-split-three-ways) · [interacts-with-relationship-table.md](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) |
 | `getWidgetData()` and the widget half | same | blocked | `sylament/widgets` | — |
 
 ## Semantics
 
 ### The owner is the page record, so the hooks split three ways
 
-Four `getDefaultAction*` hooks discriminate, and all four use Filament's own split: a `CreateAction` is writing a **listed** record, a **table-context** frame already knows its record from the table, and anything else is a frame about the **owner**.
+Five `getDefaultAction*` hooks discriminate, and all five use Filament's own split: a `CreateAction` is writing a **listed** record, a **table-context** frame already knows its record from the table, and anything else is a frame about the **owner**.
 
 - `getDefaultActionRecord()` — null for the first two, the page's record otherwise.
 - `getDefaultActionRecordClass()` / `getDefaultActionRecordLabel()` — the relationship table's class and label for a `CreateAction` (so a header create reads *"New task"*, not *"New mrr project"*), else the resource page base's answer, which is the owner resource's.
 - `getDefaultActionRecordTitle()` — null for the first two, the owner's title otherwise, so a modal heading on a page-level action names the owner.
+- `getDefaultActionAuthorizationResponse()` — the relationship table's [relation map](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) for the first two, its create arm included, and the [resource page's map](resource-pages.md#a-prebuilt-action-holding-no-record-asks-its-record-class-and-a-create-of-another-class-asks-under-the-resources-default) otherwise, which asks the owner's resource about the owner; the per-record resolver is the table's, as Filament's is.
 
-Reaching them at all takes a page-level action whose related resource registers no page for it: a table-mounted action short-circuits every one of them (the table answers the class, the label and the record before any host hook is consulted), and a related resource with a `create` page turns the trigger into a link before a modal exists.
+Reaching the first four at all takes a page-level action whose related resource registers no page for it: a table-mounted action short-circuits every one of them (the table answers the class, the label and the record before any host hook is consulted), and a related resource with a `create` page turns the trigger into a link before a modal exists.
+The authorization hook answers every prebuilt action, a table's included.
 
 ### The schema resolver is the host's, not the tier's
 

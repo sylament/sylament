@@ -5,12 +5,16 @@ declare(strict_types=1);
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Entity\Atlas;
+use Sylament\Tests\Fixtures\Entity\Dossier;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\ManageFolios as AuditedManageFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
@@ -20,6 +24,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 beforeEach(function (): void {
     $this->pantry = new Larder('Pantry');
@@ -201,4 +206,45 @@ describe('its access check', function (): void {
         'a view-and-edit record whose voter answers update only' => ['managed-viewed-logbooks', Logbook::class],
         'an edit-only record whose voter answers view only' => ['managed-edited-atlases', Atlas::class],
     ]);
+});
+
+describe('its default action authorization', function (): void {
+    it('asks a table action about its related record and a header action about the owner', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
+        // to its owner alone; the folio voter grants viewAny on folios to ROLE_EDITOR and answers nothing on a folio, which
+        // the sealing folio resource refuses to edit when it is titled "Sealed".
+        $dossier = new Dossier('Draft', owner: 'ada');
+        $margin = new Folio('Margin');
+        $sealed = new Folio(SealingFolioResource::SEALED);
+        $margin->dossier = $dossier;
+        $sealed->dossier = $dossier;
+        $this->seed($dossier, $margin, $sealed);
+        $owner = new User('ada', ['ROLE_EDITOR']);
+        $auditor = new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR']);
+
+        $rowActions = function (User $user) use ($client, $dossier, $margin, $sealed): array {
+            $client->loginUser($user);
+            $page = $this->visit("/page-gates/audited-dossiers/{$dossier->id}/folios", client: $client);
+            $names = static fn(Folio $folio): array => $page->filter(TablesSelectors::row((string) $folio->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' [data-live-name-param]')->each(static fn(Crawler $trigger): ?string => $trigger->attr('data-live-name-param'));
+
+            return ['margin' => $names($margin), 'sealed' => $names($sealed)];
+        };
+        // The tester mounts outside any request, under the token set here, and mounts the header action on a live request.
+        $mountsHeaderEdit = function (User $user) use ($dossier): array {
+            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+            $tester = $this->createLiveComponent(AuditedManageFolios::class, ['record' => $dossier->id, 'panelId' => 'page-gates'])
+                ->actingAs($user)
+                ->mountAction('edit');
+
+            return array_column(json_decode((string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR)['mountedActions'], 'name');
+        };
+
+        expect($rowActions($owner))->toBe(['margin' => ['edit'], 'sealed' => []])
+            ->and($rowActions($auditor))->toBe(['margin' => ['edit'], 'sealed' => []])
+            ->and($mountsHeaderEdit($owner))->toBe(['edit'])
+            ->and($mountsHeaderEdit($auditor))->toBe([]);
+    });
 });

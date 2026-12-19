@@ -26,6 +26,7 @@ use Sylament\Support\Exceptions\Halt;
 use Sylament\Support\Icons\IconManager;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -375,8 +376,26 @@ abstract class EditRecord extends Page
         return new TranslatableMessage('resources.pages.edit_record.notifications.saved.title', [], 'sylament-panels');
     }
 
+    /**
+     * Where a save leaves for: nowhere while the page's `authorizeAccess()` still lets the user in; else the view page
+     * when they may view the record; else the index.
+     */
     protected function getRedirectUrl(): ?string
     {
-        return null;
+        try {
+            $this->authorizeAccess();
+
+            return null;
+        } catch (HttpExceptionInterface) {
+            // A save that revoked the user's own access leaves the page rather than failing.
+        }
+
+        $resource = $this->getResourceInstance();
+
+        if ($resource->hasPage('view') && $resource->canView($this->getRecord())) {
+            return $resource->getUrl('view', [...$this->parentRecords, 'record' => $this->getRecordKey()]);
+        }
+
+        return $resource->getIndexUrl([...$this->parentRecords]);
     }
 }

@@ -23,6 +23,7 @@ use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -221,6 +222,27 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
             $action instanceof ViewAction => fn(Schema $schema): Schema => $this->infolist($this->form($schema)),
             default => null,
         };
+    }
+
+    /**
+     * A create and a table action ask the relationship table about the listed records; any other action is about the
+     * owner, which its own resource answers for.
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
+    {
+        if ($action instanceof CreateAction || $action->getTable() instanceof Table) {
+            return $this->getRelationshipTableActionAuthorizationResponse($action);
+        }
+
+        return parent::getDefaultActionAuthorizationResponse($action);
+    }
+
+    public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
+    {
+        return $this->getRelationshipTableIndividualRecordAuthorizationResponseResolver($action);
     }
 
     /**

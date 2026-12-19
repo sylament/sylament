@@ -13,8 +13,10 @@ use Sylament\Tests\Fixtures\Entity\CharmSatchel;
 use Sylament\Tests\Fixtures\Entity\ClaspedLocket;
 use Sylament\Tests\Fixtures\Entity\CodeKeyedSlate;
 use Sylament\Tests\Fixtures\Entity\ConstructorCodedBadge;
+use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderCrock;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\Monument;
 use Sylament\Tests\Fixtures\Entity\MonumentPlaque;
 use Sylament\Tests\Fixtures\Entity\Plant;
@@ -24,6 +26,8 @@ use Sylament\Tests\Fixtures\Entity\StampedBulletin;
 use Sylament\Tests\Fixtures\Entity\VolumeSpine;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationsSelectors;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\HandedDossiers\CreateDossier as CreateHandedDossier;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ScribedLogbooks\CreateLogbook as CreateScribedLogbook;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateAssignedSlugHeadline;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\CreateBarePottedPlant;
@@ -48,6 +52,7 @@ use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 describe('the page', function (): void {
     it('opens the resource form empty under a "Create" title, crumb and page classes', function (): void {
@@ -206,6 +211,40 @@ describe('a create', function (): void {
             ->assertNotNotified();
 
         expect($this->entityManager()->getRepository(Plant::class)->findAll())->sequence(fn($plant) => $plant->toBeRecord(name: CreateBarePottedPlant::FILLED_NAME));
+    });
+
+    it('lands a create on the index when its user may not edit the new record', function (): void {
+        // No voter answers viewAny or create on a logbook, the resource's canCreate() override admits ROLE_SCRIBE, and the
+        // logbook voter grants update to a logbook's owner alone, which the form leaves blank; the tester mounts outside
+        // any request, so its mount reads the token set here, and every step after it is a live request.
+        $scribe = new User('ada', ['ROLE_SCRIBE']);
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($scribe, 'main', $scribe->getRoles()));
+
+        $this->createLiveComponent(CreateScribedLogbook::class, ['panelId' => 'page-gates'])
+            ->actingAs($scribe)
+            ->set('data.title', 'Voyage')
+            ->call('create')
+            ->assertRedirect('/page-gates/scribed-logbooks');
+
+        expect($this->entityManager()->getRepository(Logbook::class)->findAll())->sequence(fn($logbook) => $logbook->toBeRecord(title: 'Voyage', owner: ''));
+    });
+
+    it('lands a create on the view page of a record its user may view', function (): void {
+        // The dossier voter grants viewAny and create to ROLE_EDITOR, and view on a dossier to its owner; the tester mounts
+        // outside any request, so its mount reads the token set here, and every step after it is a live request.
+        $editor = new User('ada', ['ROLE_EDITOR']);
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($editor, 'main', $editor->getRoles()));
+
+        $tester = $this->createLiveComponent(CreateHandedDossier::class, ['panelId' => 'page-gates'])
+            ->actingAs($editor)
+            ->set('data.title', 'Draft')
+            ->set('data.owner', 'ada')
+            ->call('create');
+        $dossiers = $this->entityManager()->getRepository(Dossier::class)->findAll();
+
+        expect($dossiers)->sequence(fn($dossier) => $dossier->toBeRecord(title: 'Draft', owner: 'ada'));
+
+        $tester->assertRedirect("/page-gates/handed-dossiers/{$dossiers[0]->id}");
     });
 });
 

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Resources\Pages;
 
+use Closure;
 use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\CreateAction;
+use Sylament\Actions\DeleteAction;
+use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\EditAction;
+use Sylament\Actions\ReplicateAction;
 use Sylament\Actions\ViewAction;
 use Sylament\Panels\Navigation\NavigationItem;
 use Sylament\Panels\Pages\Enums\SubNavigationPosition;
@@ -21,6 +25,7 @@ use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Authorization\AccessDecisions;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -170,22 +175,22 @@ abstract class Page extends BasePage
     }
 
     /**
-     * Where a record crumb points: the resource's view page, else its edit page,
-     * else nowhere — Filament's arms with the authorization checks left out.
+     * Where a record crumb points: the resource's view page when the user may view the record, else its edit page when
+     * they may edit it, else nowhere. The URL takes the route key where the page holds one, else the record.
      *
      * @internal
      *
      * @param array<string, string> $parameters the ancestor keys above the record
      */
-    protected function getRecordBreadcrumbUrl(Resource $resource, array $parameters, object|string $record): ?string
+    protected function getRecordBreadcrumbUrl(Resource $resource, array $parameters, object $record, ?string $key = null): ?string
     {
-        foreach (['view', 'edit'] as $pageKey) {
-            if ($resource->hasPage($pageKey)) {
-                return $resource->getUrl($pageKey, [...$parameters, 'record' => $record]);
-            }
-        }
+        $parameters['record'] = $key ?? $record;
 
-        return null;
+        return match (true) {
+            $resource->hasPage('view') && $resource->canView($record) => $resource->getUrl('view', $parameters),
+            $resource->hasPage('edit') && $resource->canEdit($record) => $resource->getUrl('edit', $parameters),
+            default => null,
+        };
     }
 
     /**
@@ -247,6 +252,37 @@ abstract class Page extends BasePage
         }
 
         return new Relationship($parentRecord, $this->getResourceInstance()->getParentRelationshipName());
+    }
+
+    /**
+     * The resource's answer for each prebuilt action, on the record the action holds, else on the record class: `create`
+     * for a create, asked of another record class under this resource's switches where the action names one; `view`,
+     * `update`, `delete` and `replicate` for the record actions; `deleteAny` for the bulk delete.
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
+    {
+        $resource = $this->getResourceInstance();
+
+        return match (true) {
+            $action instanceof CreateAction => $this->getResourceCreateActionAuthorizationResponse($resource, $action),
+            $action instanceof DeleteAction => $this->getResourceRecordActionAuthorizationResponse($resource, $action, 'delete', $resource->getDeleteAuthorizationResponse(...)),
+            $action instanceof EditAction => $this->getResourceRecordActionAuthorizationResponse($resource, $action, 'update', $resource->getEditAuthorizationResponse(...)),
+            $action instanceof ReplicateAction => $this->getResourceRecordActionAuthorizationResponse($resource, $action, 'replicate', $resource->getReplicateAuthorizationResponse(...)),
+            $action instanceof ViewAction => $this->getResourceRecordActionAuthorizationResponse($resource, $action, 'view', $resource->getViewAuthorizationResponse(...)),
+            $action instanceof DeleteBulkAction => $resource->getDeleteAnyAuthorizationResponse(),
+            default => null,
+        };
+    }
+
+    /**
+     * The resource's answer for each record a bulk delete that authorizes its records one by one acts on: `delete`.
+     */
+    public function getDefaultActionIndividualRecordAuthorizationResponseResolver(Action $action): ?Closure
+    {
+        return ($action instanceof DeleteBulkAction) ? $this->getResourceInstance()->getDeleteAuthorizationResponse(...) : null;
     }
 
     /**
@@ -374,5 +410,28 @@ abstract class Page extends BasePage
     protected function getCanAccessParameters(): array
     {
         return [];
+    }
+
+    /**
+     * A create of the resource's own record class asks its `create`, through a `canCreate()` override; one of another
+     * record class asks `create` on that class under this resource's switches and default.
+     */
+    private function getResourceCreateActionAuthorizationResponse(Resource $resource, CreateAction $action): AccessDecision
+    {
+        $recordClass = $action->getRecordClass();
+
+        return (($recordClass === null) || ($recordClass === $resource->getRecordClass()))
+            ? $resource->getCreateAuthorizationResponse()
+            : $resource->getSubjectAuthorizationResponse('create', $recordClass);
+    }
+
+    /**
+     * @param Closure(object): AccessDecision $onRecord the ability asked of the record the action holds
+     */
+    private function getResourceRecordActionAuthorizationResponse(Resource $resource, Action $action, string $ability, Closure $onRecord): AccessDecision
+    {
+        $record = $action->getRecord();
+
+        return is_object($record) ? $onRecord($record) : $resource->getAuthorizationResponse($ability);
     }
 }

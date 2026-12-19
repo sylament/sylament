@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Identity\RecordKey;
@@ -18,6 +19,8 @@ use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
 use Sylament\Tests\Fixtures\Entity\VettedBinderSheet;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\EditDossier as AuditedEditDossier;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\HandedDossiers\EditDossier as HandedEditDossier;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditActionedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditHookedArticle;
@@ -37,6 +40,7 @@ use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 it('renders the edit page filled with the record', function (): void {
     $this->seed($article = new Article('Draft'));
@@ -415,5 +419,40 @@ describe('its access check', function (): void {
 
         expect($this->client->getResponse()->getStatusCode())->toBe(403)
             ->and([$kept->title, $kept->owner])->toBe(['Voyage', 'ada']);
+    });
+});
+
+describe('its redirect after a save', function (): void {
+    beforeEach(function (): void {
+        // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
+        // to its owner alone; the audited dossiers have no view page, the handed ones have one. The tester mounts outside
+        // any request, so its mount reads the token set here, and every step after it is a live request.
+        $this->seed($this->dossier = new Dossier('Draft', owner: 'ada'));
+        $this->save = function (string $page, User $user, string $path, string $value): Testable {
+            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+            return $this->createLiveComponent($page, ['record' => $this->dossier->id, 'panelId' => 'page-gates'])
+                ->actingAs($user)
+                ->set($path, $value)
+                ->call('save');
+        };
+    });
+
+    it('stays on the edit page after a save the user may still edit', function (): void {
+        ($this->save)(AuditedEditDossier::class, new User('ada', ['ROLE_EDITOR']), 'data.title', 'Charted')->assertNoRedirect();
+
+        expect($this->reload($this->dossier))->toBeRecord(title: 'Charted', owner: 'ada');
+    });
+
+    it('redirects to the index after a save that revoked update', function (): void {
+        ($this->save)(AuditedEditDossier::class, new User('ada', ['ROLE_EDITOR']), 'data.owner', 'bob')->assertRedirect('/page-gates/audited-dossiers');
+
+        expect($this->reload($this->dossier))->toBeRecord(title: 'Draft', owner: 'bob');
+    });
+
+    it('redirects to the view page after a save that revoked update, where the user may still view the record', function (): void {
+        ($this->save)(HandedEditDossier::class, new User('ada', ['ROLE_EDITOR', 'ROLE_AUDITOR']), 'data.owner', 'bob')->assertRedirect("/page-gates/handed-dossiers/{$this->dossier->id}");
+
+        expect($this->reload($this->dossier))->toBeRecord(owner: 'bob');
     });
 });

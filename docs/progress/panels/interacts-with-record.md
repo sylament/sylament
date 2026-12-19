@@ -24,21 +24,13 @@ Both are Filament's own names in Filament's own places, so neither moves — rea
 | [`hasRecord()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) / [`getRecordKey()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `hasRecord()`; no counterpart for the key | done | — | [semantics](#the-record-probes-read-the-wire-value-not-the-resolved-record) |
 | [`getRecordTitle()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `getRecordTitle()` | done | — | [diverges](edit-record.md#the-document-title-of-an-edit-page-carries-the-record-label-not-the-record-title) |
 | [`getBreadcrumbs()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) — the record's own crumb | `getBreadcrumbs()` | done | — | [page.md](page.md#a-breadcrumb-may-be-a-message-which-the-page-partial-translates) |
-| The crumb's `canView()` / `canEdit()` gates | the two `elseif` arms | blocked | authorization | [detail](#the-crumb-links-through-an-ungated-ladder) |
+| The crumb's `canView()` / `canEdit()` gates, through [`getRecordBreadcrumbUrl()`](../../../packages/panels/src/Resources/Pages/Page.php) | the two `elseif` arms | done | — | [resource-pages.md](resource-pages.md#the-trail-walks-the-already-resolved-ancestor-chain) |
 | [`getSubNavigation()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `getSubNavigation()` | done | — | — |
 | [`getSubNavigationParameters()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) | `getSubNavigationParameters()` | done | — | [diverges](#the-sub-navigation-parameters-carry-keys-and-the-parent-chain) |
 | `getDefaultActionRecord()` / `getDefaultActionRecordTitle()` / `getDefaultActionSuccessRedirectUrl()` / `getMountedActionSchemaRecord()` — on each record page | the same four, the last as `getMountedActionSchemaModel()` | done | — | [edit-record.md](edit-record.md#surface) · [manage-related-records.md](manage-related-records.md) |
 | `afterActionCalled()` — nulling the record after a delete | `afterActionCalled()` | skipped | — | [diverges](#afteractioncalled-is-not-ported-because-the-delete-redirect-ends-the-request-first) |
 | [`getCanAccessParameters()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithRecord.php) — the page's gate asked on its own record, on the load and on every live request | `mountCanAuthorizeAccess()` / `hydrateCanAuthorizeAccess()` | done | — | [semantics](#a-record-pages-gate-takes-its-own-record-resolved-before-any-refusal) |
 | `getWidgetData()` | `getWidgetData()` | blocked | a widgets port (`sylament/widgets` ships no widget) | — |
-
-## Details
-
-### The crumb links through an ungated ladder
-
-Filament's record crumb links to the view page when `canView($record)`, else the edit page when `canEdit($record)`, else nothing.
-Here the ladder is `hasPage('view')` → `hasPage('edit')` → unlinked, so the crumb may link a page that refuses the user when it is opened, since [the page checks its own record](#a-record-pages-gate-takes-its-own-record-resolved-before-any-refusal).
-It closes in one place: the two `hasPage()` tests in `Resources\Pages\Page::getRecordBreadcrumbUrl()` gain their `can*()` halves.
 
 ## Semantics
 

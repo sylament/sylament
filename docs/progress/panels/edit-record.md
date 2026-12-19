@@ -32,7 +32,7 @@ Its form actions and the form variant its template extends are [form-actions.md]
 | [`handleRecordUpdate()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `handleRecordUpdate(Model $record, array $data)` | done | — | [diverges](#handlerecordupdate-takes-the-mapped-record-not-the-record-and-an-array) |
 | [`getSavedNotification()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) + [`getSavedNotificationTitle()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | the same two | done | — | [create-record.md](create-record.md#the-pages-texts-are-read-from-the-sylament-panels-catalogue-under-filaments-key-paths) · [diverges](#the-notification-title-hook-may-return-a-translatable-message) |
 | `getSavedNotificationMessage()` | the `@deprecated` alias of `getSavedNotificationTitle()` | skipped | — | [renames.md](../renames.md#renames) |
-| [`getRedirectUrl()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `getRedirectUrl()` | done | — | [diverges](#staying-on-the-page-after-a-save-is-a-null-redirect-not-a-caught-authorization-exception) |
+| [`getRedirectUrl()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) | `getRedirectUrl()` | done | — | [semantics](#a-save-stays-on-the-page-while-authorizeaccess-still-passes-and-a-save-that-revoked-it-leaves) |
 | `getRedirectUrl()`'s panel arm — `resourceEditPageRedirect()` — and `getRedirectUrlParameters()` | the same | todo | — | — |
 | [`authorizeAccess()`](../../../packages/panels/src/Resources/Pages/EditRecord.php) — `update` on the load, on every live request and before every save | `authorizeAccess()` + `hydrate()` | done | — | [semantics](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save) · [resource-pages.md](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) |
 | [`canAccess($parameters)`](../../../packages/panels/src/Resources/Pages/EditRecord.php) — `canEdit()` on the record object, `false` without one | `shouldRegisterNavigation($parameters)`'s `canEdit()` term | done | — | [diverges](#the-canedit-term-answers-in-canaccessparameters-not-in-shouldregisternavigation) |
@@ -95,8 +95,27 @@ Pinned on the page over both composite flavors, and one tier down at the record 
 `authorizeAccess()` is Filament's `authorizeEdit()` on the page's record, the hook [the page's check](resource-pages.md#a-resource-pages-check-asks-the-404s-the-resource-the-parents-the-gate-and-the-hook-in-one-order) asks last on the load and on every live request, and `save()` asks it again as its first step, as Filament's does.
 The second ask is what catches a change between the two: a writable prop's `onUpdated` hook runs after the request's check and before the action, so a hook that changes what a voter reads, as handing the record to another owner does, is refused before the write rather than after it.
 `saveFormComponentOnly()`, not ported, asks it first too when it lands, as Filament's does.
-The check also asks the page's own [`canAccess()`](#the-canedit-term-answers-in-canaccessparameters-not-in-shouldregisternavigation) with the record, which is `canEdit()` here, so `update` is asked twice on every request and a third time in `save()`, where Filament asks it once per request and again in `save()`; no answer is kept between them, so the one before the write is always the voters' answer at that moment.
+The check also asks the page's own [`canAccess()`](#the-canedit-term-answers-in-canaccessparameters-not-in-shouldregisternavigation) with the record, which is `canEdit()` here, so `update` is asked twice on every request, a third time in `save()` before the write and a fourth in [`getRedirectUrl()`](#a-save-stays-on-the-page-while-authorizeaccess-still-passes-and-a-save-that-revoked-it-leaves) after it, where Filament asks it once per request and again before and after the write; no answer is kept between them, so each is the voters' answer at that moment.
 Each refusal is [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason).
+
+### A save stays on the page while `authorizeAccess()` still passes, and a save that revoked it leaves
+
+`getRedirectUrl()` is Filament's: it asks the page's `authorizeAccess()` again after the write and answers `null`, staying on the page, when it passes; when it throws an `HttpExceptionInterface`, [the firewall's denial](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason) among them, as Filament's catches its `AuthorizationException` or an `HttpExceptionInterface`, the save has just revoked the user's own access, and the page answers the view page when the resource has one whose `canView()` allows the record, else the index.
+So a save that hands the record to another owner leaves for the index rather than staying on a page whose next live request [refuses its user](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save), and the question after the write is asked fresh, never answered from the check before it.
+Filament's first arm, the panel's `resourceEditPageRedirect()`, is the todo row beside it.
+`save()` reads `null` as "stay":
+
+```php
+$redirectUrl = $this->getRedirectUrl();
+
+return $redirectUrl === null ? null : new RedirectResponse($redirectUrl);
+```
+
+The nullable return type is Filament's, and the override point is unchanged — a user returning a URL gets a redirect.
+The create page's `getRedirectUrl(): string` is **not** nullable, matching Filament: a create always goes somewhere.
+
+The visible half of this is that a save that stays returns `null` from the `#[LiveAction]`, so the response is the re-rendered component rather than a redirect — which is what lets notifications' `LiveDeliverySubscriber` dispatch the toast as a browser event on the same round trip.
+The create page's redirect takes the other delivery path, the flash bag drained by the document's outlet.
 
 ### The edit page's own edit modal is the page form itself
 
@@ -124,24 +143,6 @@ Filament's `EditRecord::shouldRegisterNavigation(array $parameters)` adds `canEd
 Here `shouldRegisterNavigation()` stays the static flag and the term is the page's instance [`canAccess($parameters)`](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators): `false` when `record` is missing or no object, as a band item naming another record by its key hands it, else the resource's `canEdit()`, through its deny-only override arm.
 It takes the place of [the base's record ladder](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters), so the band hides the edit page from a user who may view the record but not update it, and opens it to one whose `update` is granted, or allowed by default, whatever `view` answers, as Filament's `authorizeEdit()` does.
 Since the page's own check asks `canAccess()` too, an application that overrides `authorizeAccess()` alone to open the page to more users still meets `canEdit()` there, where Filament's page would open; it overrides `canAccess()` as well.
-
-### Staying on the page after a save is a `null` redirect, not a caught authorization exception
-
-Filament's `EditRecord::getRedirectUrl()` is a `try { $this->authorizeAccess(); return null; } catch (AuthorizationException | HttpExceptionInterface) { … }` — it stays on the page when the user may still view it, and redirects to the index when saving has just revoked their own access.
-Ours asks no gate there: it is `return null;`, and `save()` reads it as "stay":
-
-```php
-$redirectUrl = $this->getRedirectUrl();
-
-return $redirectUrl === null ? null : new RedirectResponse($redirectUrl);
-```
-
-The nullable return type is Filament's, and the override point is unchanged — a user returning a URL gets a redirect.
-The exception-as-predicate is not emulated, so a save that revokes the user's own `update` stays on the page, whose next live request [refuses them](#the-edit-page-asks-update-on-its-load-on-every-live-request-and-again-before-a-save).
-The create page's `getRedirectUrl(): string` is **not** nullable, matching Filament: a create always goes somewhere.
-
-The visible half of this is that a successful save returns `null` from the `#[LiveAction]`, so the response is the re-rendered component rather than a redirect — which is what lets notifications' `LiveDeliverySubscriber` dispatch the toast as a browser event on the same round trip.
-The create page's redirect takes the other delivery path, the flash bag drained by the document's outlet.
 
 ### The save action reads `Save`, where Filament's catalogue says `Save changes`
 

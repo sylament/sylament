@@ -64,9 +64,10 @@ The notification is sent before the redirect, so it lands in the flash bag and t
 
 ### The redirect mints the key the new row reads back
 
-`getRedirectUrl()` answers the `edit` page when the resource has one, else the index; Filament's panel-level `getResourceCreatePageRedirect()` setting, its `view` arm and its two `can*()` guards are absent with their features.
-Both arms spread the page's `parentRecords`, so a nested create lands on the nested edit page rather than raising a missing-parameter exception.
-The key the `edit` arm mints is the one the new row reads back ([record-key.md](../schemas/record-key.md#a-key-is-minted-from-the-value-its-row-would-read-back)): printing the value the record holds in memory instead would send a create whose key type rewrites the typed spelling (`new/1` read back as `NEW/1`) to a URL the strict decode answers 404 for.
+`getRedirectUrl()` answers the new record's `view` page when the resource has one whose `canView()` allows the record, else its `edit` page when the resource has one whose `canEdit()` does, else the index, Filament's ladder; Filament's first arm, the panel-level `getResourceCreatePageRedirect()` setting, is absent with its feature.
+So a user who may create a record but not edit it, a voter granting `update` to an owner the form leaves blank, lands on the index rather than on an edit page that refuses them.
+Every arm spreads the page's `parentRecords`, so a nested create lands on the nested record page rather than raising a missing-parameter exception.
+The key the `view` and `edit` arms mint is the one the new row reads back ([record-key.md](../schemas/record-key.md#a-key-is-minted-from-the-value-its-row-would-read-back)): printing the value the record holds in memory instead would send a create whose key type rewrites the typed spelling (`new/1` read back as `NEW/1`) to a URL the strict decode answers 404 for.
 
 ### A key field the constructor sets must stay visible and readable
 

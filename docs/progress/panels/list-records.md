@@ -116,7 +116,8 @@ return $resource->table($table
     ->recordLabel($resource->getRecordLabel(...))
     ->pluralRecordLabel($resource->getPluralRecordLabel(...))
     ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
-    ->recordTitle($resource->getRecordTitle(...)));
+    ->recordTitle($resource->getRecordTitle(...))
+    ->authorizeReorder($resource->canReorder(...)));
 ```
 
 The **ordering** is what carries over: the query and the labels are stamped before the resource sees the table, so `Resource::table()` can override any of them (`->query()` again, `->modifyQueryUsing()`, `->recordLabel()`), and the resource's configuration is applied last so it wins.
@@ -124,7 +125,7 @@ A list page hanging under a parent record is seeded with [the resource's own rec
 The four label setters are Filament's `configureTable()` stamp, arriving here rather than on `Resource` because ours is an instance seam and Filament's is a static one; they are passed as first-class callables, so the table evaluates each only if it reads it.
 `recordTitle()` is the one that looks redundant beside the attribute already stamped and is not: `Resource::getRecordTitle()` is overridable, and without the stamp the table would read the raw attribute through its own accessor and the override would never reach a row action.
 What they buy is the whole [record-title chain](../actions/action.md#a-table-bound-action-titles-and-labels-through-its-table) for row actions — a `ViewAction`'s heading reads the record, and the empty state reads *"No articles"* rather than *"No records"*.
-The rest of `configureTable()`'s stamp, `authorizeReorder()`, is resource metadata whose table-side authorization arm is unported.
+The rest of `configureTable()`'s stamp, `authorizeReorder()`, takes the resource's `canReorder()` as a callable too, so the table asks `reorder` only when it is reorderable, and a resource whose `table()` calls `authorizeReorder()` replaces it, as Filament's does.
 
 The query is a `Closure` rather than the builder, so `getRecordQuery()` runs at the table's first `getBaseQuery()` — after configuration, memoized for the request — instead of at page construction.
 
@@ -136,8 +137,8 @@ It fails loudly rather than subtly — tables refuses a table with neither `reco
 
 The seeding sits in `makeTable()` rather than in `table()`: `getTable()` runs `table()` over what `makeTable()` built, so seeding first means the resource's own `recordUrl()` still wins, which is the same precedence as the stamp above read from the other end.
 Both closures walk `['view', 'edit']` against the table's own action set: `recordAction()` returns the first action that is visible and carries **no** URL (a URL'd action is a link, not a click target), and `recordUrl()` returns the first visible action's URL.
-Where neither answers — the usual case, since a resource declares its row actions as page links — `recordUrl()` falls through to `$resource->getUrl('view' | 'edit', [...$this->parentRecords, 'record' => $record])` for the first of the two pages the resource registers, which is what makes a plain list's rows clickable with nothing declared at all.
-That hop is Filament's, minus its `can{View,Edit}($record)` gate, which waits on authorization.
+Where neither answers — the usual case, since a resource declares its row actions as page links — `recordUrl()` falls through to `$resource->getUrl('view' | 'edit', [...$this->parentRecords, 'record' => $record])` for the first of the two pages the resource registers and the user may open, which is what makes a plain list's rows clickable with nothing declared at all.
+That hop is Filament's, its `canView()` and `canEdit()` gates included: a page links the row only when its own question allows the row's record, so a row the user may neither view nor edit links nowhere, and each such row asks up to two questions of the voters on every render.
 It is the list page's alone: the [relationship-table tier](interacts-with-relationship-table.md#both-seeding-probes-clone-the-action-where-vendor-clones-in-one-of-four) shares the two action probes and stops there, because a related record's page is reached through its `getDefaultActionUrl()` instead.
 
 `recordUrl()` is stamped only `if (! $table->hasCustomRecordUrl())`, Filament's own guard, so a resource that sets one keeps it; `recordAction()` is stamped unconditionally, because Filament has no such predicate for it either.

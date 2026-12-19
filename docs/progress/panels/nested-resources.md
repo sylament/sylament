@@ -51,7 +51,7 @@ The resource half is `BelongsToParent`, the page half `InteractsWithParentRecord
 | [`CreateRecord`](../../../packages/panels/src/Resources/Pages/CreateRecord.php)'s parent arm — the two attaches and the many-to-many hand-back | [`CreateRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/CreateRecord.php) `handleRecordCreation()` | done | — | [diverges](#the-attach-lands-on-the-resource-and-writes-the-owning-side-in-memory) · [create-record.md](create-record.md#a-child-whose-constructor-takes-its-parent-is-built-in-makerecord-and-both-attaches-leave-that-parent-alone) |
 | [`ListRecords`](../../../packages/panels/src/Resources/Pages/ListRecords.php)'s scoped query | [`ListRecords.php`](../../../vendor/filament/filament/src/Resources/Pages/ListRecords.php) `makeTable()` | done | — | [semantics](#a-nested-resources-own-list-page-is-scoped-to-its-parent) |
 | [`Resource\Concerns\HasBreadcrumbs`](../../../packages/panels/src/Resources/Resource/Concerns/HasBreadcrumbs.php) — `$breadcrumb` + `getBreadcrumb()` | [`HasBreadcrumbs.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasBreadcrumbs.php) | done | — | [resource-pages.md](resource-pages.md#the-trail-walks-the-already-resolved-ancestor-chain) |
-| The `canView()` / `canEdit()` gates on every ancestor crumb | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) `getResourceBreadcrumbs()` | blocked | the resource's `HasAuthorization` | [detail](#the-nesting-surface-is-ungated-until-authorization-lands) |
+| The `canView()` / `canEdit()` gates on every ancestor crumb, through [`getRecordBreadcrumbUrl()`](../../../packages/panels/src/Resources/Pages/Page.php) | [`Resources/Pages/Page.php`](../../../vendor/filament/filament/src/Resources/Pages/Page.php) `getResourceBreadcrumbs()` | done | — | [resource-pages.md](resource-pages.md#the-trail-walks-the-already-resolved-ancestor-chain) |
 | [`authorizeParentRecordAccess()`](../../../packages/panels/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) — each ancestor, on the load and on every live request | [`InteractsWithParentRecord.php`](../../../vendor/filament/filament/src/Resources/Pages/Concerns/InteractsWithParentRecord.php) | done | — | [diverges](#each-ancestor-passes-its-resources-canaccess-and-the-record-ladder) |
 | Sidebar suppression — the panel loop skips a nested resource | [`HasNavigation.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php) `registerNavigationItems()` | done | — | [semantics](#the-sidebar-skips-a-nested-resource-in-the-panels-loop) |
 | Global-search suppression — a nested resource answers no result URL | `HasGlobalSearch::getGlobalSearchResultUrl()` | done | — | [global-search.md](global-search.md#a-nested-resource-answers-no-global-search-result-url) |
@@ -60,12 +60,6 @@ The resource half is `BelongsToParent`, the page half `InteractsWithParentRecord
 | A cycle guard over `$parentResource` | — | todo | — | [detail](#a-parent-resource-cycle-hangs-route-loading) |
 
 ## Details
-
-### The nesting surface is ungated until authorization lands
-
-Filament's breadcrumb walk links an ancestor's record crumb to its resource's view page when `canView()` allows the record, else its edit page when `canEdit()` does, else nothing.
-The port's walk asks `hasPage()` alone, so the trail links view → edit → unlinked with no `can*()` call in between, and an ancestor crumb may link a page that refuses the user when it is opened.
-The nested page itself refuses an ancestor the user may not open ([diverges](#each-ancestor-passes-its-resources-canaccess-and-the-record-ladder)), so the gap is a link, not an exposure.
 
 ### The parent page key cannot be renamed
 

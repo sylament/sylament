@@ -107,6 +107,32 @@ it("ends the trail with the record's crumb, linked to its view page, else its ed
     ],
 ]);
 
+it('unlinks a record crumb the user may neither view nor edit', function (): void {
+    $client = $this::getContainer()->get('test.client');
+    expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+    // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update to
+    // its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR; the dossiers have an edit page, no view page.
+    $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+    $crumbs = function (User $user) use ($client, $dossier): array {
+        $client->loginUser($user);
+
+        return $this->visit("/page-gates/audited-dossiers/{$dossier->id}/folios", client: $client)
+            ->filter(SupportSelectors::BREADCRUMB)
+            ->each(static fn(Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]);
+    };
+
+    expect($crumbs(new User('ada', ['ROLE_EDITOR'])))->toBe([
+        ['Dossiers', 'http://localhost/page-gates/audited-dossiers'],
+        ['Draft', "http://localhost/page-gates/audited-dossiers/{$dossier->id}/edit"],
+        ['Folios', null],
+    ])->and($crumbs(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe([
+        ['Dossiers', 'http://localhost/page-gates/audited-dossiers'],
+        ['Draft', null],
+        ['Folios', null],
+    ]);
+});
+
 describe('the record sub-navigation', function (): void {
     it("draws the resource's record band beside the page, the current page active and each item's URL carrying the record key", function (object $record, string $resourcePath, string $label): void {
         $this->seed($record);

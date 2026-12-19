@@ -415,14 +415,21 @@ abstract class CreateRecord extends Page
         return new TranslatableMessage('resources.pages.create_record.notifications.created.title', [], 'sylament-panels');
     }
 
+    /**
+     * Where a create lands: the new record's view page when the user may view it, else its edit page when they may edit
+     * it, else the index.
+     */
     protected function getRedirectUrl(): string
     {
         $resource = $this->getResourceInstance();
+        $record = $this->getRecord() ?? throw new LogicException(sprintf('The create page [%s] has created no record to redirect to.', static::class));
 
-        if ($resource->hasPage('edit')) {
-            return $resource->getUrl('edit', [...$this->parentRecords, 'record' => $this->getRecord()]);
-        }
+        $parameters = [...$this->parentRecords, 'record' => $record];
 
-        return $resource->getIndexUrl([...$this->parentRecords]);
+        return match (true) {
+            $resource->hasPage('view') && $resource->canView($record) => $resource->getUrl('view', $parameters),
+            $resource->hasPage('edit') && $resource->canEdit($record) => $resource->getUrl('edit', $parameters),
+            default => $resource->getIndexUrl([...$this->parentRecords]),
+        };
     }
 }

@@ -67,7 +67,7 @@ abstract class ListRecords extends Page implements InteractsWithTable
      * The active tab scopes the query before the resource configures anything,
      * and the row is seeded to open the record: an action carrying no URL of
      * its own becomes the row's click target, one carrying a URL becomes the
-     * row's link, and a resource page answers where neither does.
+     * row's link, and a resource page the user may open answers where neither does.
      */
     protected function makeTable(): Table
     {
@@ -116,14 +116,13 @@ abstract class ListRecords extends Page implements InteractsWithTable
                 }
 
                 $resource = $this->getResourceInstance();
+                $parameters = [...$this->parentRecords, 'record' => $record];
 
-                foreach (['view', 'edit'] as $page) {
-                    if ($resource->hasPage($page)) {
-                        return $resource->getUrl($page, [...$this->parentRecords, 'record' => $record]);
-                    }
-                }
-
-                return null;
+                return match (true) {
+                    $resource->hasPage('view') && $resource->canView($record) => $resource->getUrl('view', $parameters),
+                    $resource->hasPage('edit') && $resource->canEdit($record) => $resource->getUrl('edit', $parameters),
+                    default => null,
+                };
             });
         }
 
@@ -171,7 +170,8 @@ abstract class ListRecords extends Page implements InteractsWithTable
             ->recordLabel($resource->getRecordLabel(...))
             ->pluralRecordLabel($resource->getPluralRecordLabel(...))
             ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
-            ->recordTitle($resource->getRecordTitle(...)));
+            ->recordTitle($resource->getRecordTitle(...))
+            ->authorizeReorder($resource->canReorder(...)));
     }
 
     public function getTitle(): string|Markup

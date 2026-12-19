@@ -2,14 +2,22 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\DeleteAction;
+use Sylament\Actions\EditAction;
+use Sylament\Actions\ReplicateAction;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Actions\ViewAction;
+use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\Resources\Pages\Page;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ActionedDossierResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ListDossiers as ActionedListDossiers;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitleKeyedArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
@@ -19,7 +27,10 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 it('reaches its resource through the container, and refuses to when it was built outside it', function (): void {
     $resource = $this->createLiveComponent(ListArticles::class)->component()->getResourceInstance();
@@ -93,6 +104,118 @@ describe('host defaults', function (): void {
 
         expect($header->filter(ActionsSelectors::trigger('edit'))->count())->toBe(1)
             ->and($header->filter('a[href]')->count())->toBe(0);
+    });
+});
+
+describe('default action authorization', function (): void {
+    beforeEach(function (): void {
+        $this->client = $this::getContainer()->get('test.client');
+        expect($this->client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants create and deleteAny on the class to ROLE_EDITOR, and update and delete on a dossier
+        // to its owner alone; the resource lets every user list the dossiers.
+        $this->editor = new User('ada', ['ROLE_EDITOR']);
+        $this->stranger = new User('cy');
+        $this->seed($this->own = new Dossier('Draft', owner: 'ada'), $this->foreign = new Dossier('Ledger', owner: 'bob'));
+
+        $this->listFor = function (User $user): Crawler {
+            $this->client->loginUser($user);
+
+            return $this->visit('/page-gates/actioned-dossiers', client: $this->client);
+        };
+        $this->names = static fn(Crawler $page, string $selector): array => $page->filter("{$selector} [data-live-name-param]")->each(static fn(Crawler $trigger): ?string => $trigger->attr('data-live-name-param'));
+    });
+
+    it('hides the edit action of a record the user may not update, and likewise delete, create and the bulk delete', function (): void {
+        $offered = fn(User $user): array => [
+            'header' => ($this->names)($page = ($this->listFor)($user), TablesSelectors::HEADER_ACTIONS),
+            'toolbar' => ($this->names)($page, TablesSelectors::TOOLBAR_ACTIONS),
+            'own row' => ($this->names)($page, TablesSelectors::row((string) $this->own->id) . ' ' . TablesSelectors::RECORD_ACTIONS),
+            'foreign row' => ($this->names)($page, TablesSelectors::row((string) $this->foreign->id) . ' ' . TablesSelectors::RECORD_ACTIONS),
+        ];
+
+        expect($offered($this->editor))->toBe([
+            'header' => ['create', 'createLogbook'],
+            'toolbar' => ['delete', 'deleteOwn'],
+            'own row' => ['edit', 'delete'],
+            'foreign row' => [],
+        ])->and($offered($this->stranger))->toBe([
+            'header' => ['createLogbook'],
+            'toolbar' => [],
+            'own row' => [],
+            'foreign row' => [],
+        ]);
+    });
+
+    it("offers a create action of another record class no voter answers, under its own resource's default", function (): void {
+        // No voter answers create on a logbook, so the dossiers' default allows it to a user the dossier voter refuses
+        // create on a dossier, while the ordered folios, which demand a voter's answer, take Symfony's denial; the folio
+        // voter lets the editor list them.
+        $folios = function (): Crawler {
+            $this->client->loginUser($this->editor);
+
+            return $this->visit('/page-gates/ordered-folios', client: $this->client);
+        };
+
+        expect(($this->names)(($this->listFor)($this->stranger), TablesSelectors::HEADER_ACTIONS))->toBe(['createLogbook'])
+            ->and(($this->names)($folios(), TablesSelectors::HEADER_ACTIONS))->toBe([]);
+    });
+
+    it('refuses a mounted edit action once its user lost update', function (): void {
+        // Each step is a live request signed in as the editor, so the stack is read off the props each one rendered.
+        $mounted = static fn(Testable $tester): array => array_column(json_decode((string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR)['mountedActions'], 'name');
+        $tester = $this->createLiveComponent(ActionedListDossiers::class, ['panelId' => 'page-gates'], client: $this->client)
+            ->actingAs($this->editor)
+            ->mountAction(TestAction::make('edit')->table($this->own))
+            ->set('mountedActionsData.0.title', 'Charted');
+        $kept = $mounted($tester);
+
+        $this->entityManager()->find(Dossier::class, $this->own->id)->owner = 'bob';
+        $this->entityManager()->flush();
+
+        $tester->call('callMountedAction');
+
+        expect($kept)->toBe(['edit'])
+            ->and($this->reload($this->own)->title)->toBe('Draft')
+            ->and($mounted($tester))->toBe([]);
+    });
+
+    it('deletes in bulk only the records its user may delete, where the bulk delete asks each one', function (): void {
+        $this->createLiveComponent(ActionedListDossiers::class, ['panelId' => 'page-gates'], client: $this->client)
+            ->actingAs($this->editor)
+            ->set('selectedTableRecords', [(string) $this->own->id, (string) $this->foreign->id])
+            ->mountAction(TestAction::make('deleteOwn')->table()->bulk())
+            ->call('callMountedAction');
+
+        expect($this->entityManager()->getRepository(Dossier::class)->findAll())->toHaveCount(1)
+            ->and($this->entityManager()->getRepository(Dossier::class)->find($this->foreign->id))->toBeRecord(title: 'Ledger');
+    });
+
+    it('asks the record class for a record action holding no record', function (): void {
+        $page = $this::getContainer()->get(PageResolver::class)->get(ActionedListDossiers::class);
+        $checker = $this::getContainer()->get('security.authorization_checker');
+        $recording = new class ($checker) implements AuthorizationCheckerInterface {
+            /**
+             * @var list<array{mixed, mixed}>
+             */
+            public array $asked = [];
+
+            public function __construct(private readonly AuthorizationCheckerInterface $checker) {}
+
+            public function isGranted(mixed $attribute, mixed $subject = null, ?AccessDecision $accessDecision = null): bool
+            {
+                $this->asked[] = [$attribute, $subject];
+
+                return $this->checker->isGranted($attribute, $subject, $accessDecision);
+            }
+        };
+        $this::getContainer()->get(ResourceRegistry::class)->get(ActionedDossierResource::class)->setAuthorizationChecker($recording);
+
+        foreach ([ViewAction::make(), EditAction::make(), DeleteAction::make(), ReplicateAction::make()] as $action) {
+            $page->getDefaultActionAuthorizationResponse($action);
+        }
+
+        expect($recording->asked)->toBe([['view', Dossier::class], ['update', Dossier::class], ['delete', Dossier::class], ['replicate', Dossier::class]]);
     });
 });
 

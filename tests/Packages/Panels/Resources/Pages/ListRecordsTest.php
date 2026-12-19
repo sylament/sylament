@@ -7,10 +7,13 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Dossier;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListModalArticles;
@@ -19,6 +22,7 @@ use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
 describe('the page', function (): void {
@@ -90,6 +94,18 @@ describe('the table', function (): void {
             ->and($tester->unmountAction()->mountAction(TestAction::make('delete')->table($draft))->render()->crawler()->filter(SupportSelectors::MODAL_HEADING)->text())->toBe('Delete Draft');
     });
 
+    it('refuses reordering without reorder', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The folio voter grants viewAny on folios to ROLE_EDITOR and answers no reorder, which the folios' resource then
+        // takes Symfony's denial for.
+        $this->seed(new Folio('Margin'));
+        $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+
+        expect($this->visit('/page-gates/ordered-folios', client: $client)->filter(TablesSelectors::REORDER_TRIGGER))->toHaveCount(0);
+    });
+
     it('applies a panel bootUsing() table default on a search request', function (): void {
         $this->seed(new Article('Apple'), new Article('Banana'));
 
@@ -139,6 +155,20 @@ describe('the row click', function (): void {
         expect($clickTarget($apple))->toBe('view')
             ->and($clickTarget($sealed))->toBe('edit')
             ->and($page->filter(TablesSelectors::ROW . ' ' . TablesSelectors::LINKED_CELL_WRAPPER))->toHaveCount(0);
+    });
+
+    it('links a row only to a page the user may open', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny to ROLE_EDITOR, and view and update on a dossier to its owner alone.
+        $this->seed($own = new Dossier('Draft', owner: 'ada'), $foreign = new Dossier('Ledger', owner: 'bob'));
+        $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+        $page = $this->visit('/authorization-desk/viewed-dossiers', client: $client);
+        $link = static fn(Dossier $dossier): array => $page->filter(TablesSelectors::row((string) $dossier->id) . ' ' . TablesSelectors::LINKED_CELL_WRAPPER)->each(static fn(Crawler $cell): ?string => $cell->attr('href'));
+
+        expect($link($own))->toBe(["http://localhost/authorization-desk/viewed-dossiers/{$own->id}"])
+            ->and($link($foreign))->toBe([]);
     });
 });
 

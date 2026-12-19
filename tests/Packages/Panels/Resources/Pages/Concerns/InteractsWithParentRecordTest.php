@@ -213,6 +213,24 @@ describe('the urls it mints', function (): void {
         ]);
     });
 
+    it('unlinks an ancestor crumb the user may neither view nor edit', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
+        // to its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR; the dossiers have an edit page, no
+        // view page.
+        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
+        $crumbs = function (User $user) use ($client, $dossier): array {
+            $client->loginUser($user);
+
+            return ($this->crumbs)($this->visit("/authorization-desk/edited-dossiers/{$dossier->id}/folios", client: $client));
+        };
+
+        expect($crumbs(new User('ada', ['ROLE_EDITOR']))[1])->toBe(['Draft', "/authorization-desk/edited-dossiers/{$dossier->id}/edit"])
+            ->and($crumbs(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR']))[1])->toBe(['Draft', null]);
+    });
+
     it('fills its own record and parent keys into a URL of its resource, with nothing left to guess', function (): void {
         $page = ($this->editSeedling)($this->fern)->component();
 

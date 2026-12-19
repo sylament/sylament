@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\EditAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Schemas\Identity\RecordKey;
@@ -20,6 +21,7 @@ use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Atlases\EditAtlas;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ForwardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationManager;
@@ -58,8 +60,12 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\UX\LiveComponent\Metadata\LivePropMetadata;
 
 beforeEach(function (): void {
@@ -415,6 +421,18 @@ describe('its gate on its related records and its owner', function (): void {
         'a voter answering update alone, on an owner with a view page too' => ['viewed-logbooks/%d/edit', 'logbook'],
         'a voter answering view alone' => ['atlases/%d/edit', 'atlas'],
     ]);
+
+    it("lets strict's throw through the owner checks the tabs ask, rather than answering false as for a refusal", function (): void {
+        $request = new Request(attributes: ['_sylament_panel' => 'strict-authorization-desk']);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $this::getContainer()->get('request_stack')->push($request);
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->editor, 'main', $this->editor->getRoles()));
+
+        $manager = $this::getContainer()->get(RelationManagerResolver::class)->get(OverridingFoliosRelationManager::class);
+
+        expect(fn(): bool => $manager->canAccessOwnerRecord($this->atlas, EditAtlas::class, []))
+            ->toThrow(LogicException::class, 'Strict authorization mode is enabled, but no voter answered the ability [viewAny] on [' . Atlas::class . ']');
+    });
 
     it('refuses a manager under a nested owner whose ancestor fails the ladder', function (): void {
         $pantry = new Larder('Pantry');

@@ -344,11 +344,16 @@ abstract class Page extends BasePage
 
     /**
      * Whether the signed-in user may open this page with these parameters: under a `record` object, the resource's
-     * ladder on it, and under a `record` that is no object, never. `record` holds the record object where the band links
-     * the mounted page's own record, and otherwise what `getSubNavigationParameters()` answers, which may be a route key.
-     * The band asks an unmounted instance, so an override reads its record from the parameters, never `getRecord()`.
+     * ladder on it, and on the page its resource registers under `view`, its `canView()` too; under a `record` that is no
+     * object, never. `record` holds the record object where the band links the mounted page's own record, and otherwise
+     * what `getSubNavigationParameters()` answers, which may be a route key. The band asks an unmounted instance, so an
+     * override reads its record from the parameters, never `getRecord()`.
      *
      * @param array<string, mixed> $parameters
+     *
+     * @throws LogicException when the page was built outside the container, no voter answers under the panel's
+     *                        `strictAuthorization()`, or a kernel without SecurityBundle cannot answer
+     *                        `strictAuthorization()` or `checkPolicyExistence(false)`
      */
     public function canAccess(array $parameters = []): bool
     {
@@ -358,7 +363,19 @@ abstract class Page extends BasePage
 
         $record = $parameters['record'];
 
-        return is_object($record) && $this->getResourceInstance()->getRecordAccessResponse($record)->isGranted;
+        if (! is_object($record)) {
+            return false;
+        }
+
+        $resource = $this->getResourceInstance();
+
+        if (! $resource->getRecordAccessResponse($record)->isGranted) {
+            return false;
+        }
+
+        $viewPage = $resource->getPages()['view'] ?? null;
+
+        return ($viewPage?->page !== $this->getRegisteredClass()) || $resource->canView($record);
     }
 
     /**

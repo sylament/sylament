@@ -15,9 +15,11 @@ use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ActionedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ListDossiers as ActionedListDossiers;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTitleKeyedArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
@@ -335,6 +337,60 @@ describe('a custom record page', function (): void {
 
         expect($status(new User('ada', ['ROLE_EDITOR'])))->toBe(200)
             ->and($status(new User('cy', ['ROLE_EDITOR'])))->toBe(403);
+    });
+
+    it("refuses a page registered under view, and hides its band item, where its resource's canView() denies a record the ladder passes", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The dossier voter grants viewAny to ROLE_EDITOR and view and update on a dossier to its owner; the veiled
+        // dossiers' resource refuses to view one titled "Veiled", so the ladder passes its owner there on update alone.
+        $this->seed($draft = new Dossier('Draft', owner: 'ada'), $veiled = new Dossier(VeiledDossierResource::VEILED, owner: 'ada'));
+        $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+        $status = static function (string $uri) use ($client): int {
+            $client->request('GET', $uri);
+
+            return $client->getResponse()->getStatusCode();
+        };
+        $band = fn(Dossier $dossier): array => $this->visit("/page-gates/veiled-dossiers/{$dossier->id}/edit", client: $client)
+            ->filter(Selectors::SUB_NAVIGATION . ' a')
+            ->each(static fn(Crawler $item): string => (string) $item->attr('href'));
+
+        expect($status("/page-gates/veiled-dossiers/{$veiled->id}"))->toBe(403)
+            ->and($status("/page-gates/veiled-dossiers/{$draft->id}"))->toBe(200)
+            ->and($band($veiled))->toBe(["/page-gates/veiled-dossiers/{$veiled->id}/edit"])
+            ->and($band($draft))->toBe(["/page-gates/veiled-dossiers/{$draft->id}", "/page-gates/veiled-dossiers/{$draft->id}/edit"]);
+    });
+
+    it("refuses a decorator of the page registered under view as that page, where its resource's canView() denies the record", function (): void {
+        $this::bootKernel(['environment' => 'decorated_components']);
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        $this->seed($draft = new Dossier('Draft', owner: 'ada'), $veiled = new Dossier(VeiledDossierResource::VEILED, owner: 'ada'));
+        $client->loginUser(new User('ada', ['ROLE_EDITOR']));
+        $heading = $this->visit("/page-gates/veiled-dossiers/{$draft->id}", client: $client)->filter(Selectors::PAGE_HEADING)->text();
+        $client->request('GET', "/page-gates/veiled-dossiers/{$veiled->id}");
+
+        expect($heading)->toBe('Decorated dossier')
+            ->and($client->getResponse()->getStatusCode())->toBe(403);
+    });
+
+    it("refuses a page registered under view whose record the ladder refuses, though its resource's canView() allows it by default", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        expect($client)->toBeInstanceOf(KernelBrowser::class);
+
+        // The logbook voter answers update alone, granted to a logbook's owner, so no voter answers view.
+        $this->seed($logbook = new Logbook('Ledger', owner: 'ada'));
+        $status = function (User $user) use ($client, $logbook): int {
+            $client->loginUser($user);
+            $client->request('GET', "/authorization-desk/viewed-logbooks/{$logbook->id}");
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        expect($status(new User('ada')))->toBe(200)
+            ->and($status(new User('cy')))->toBe(403);
     });
 });
 

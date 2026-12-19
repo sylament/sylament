@@ -269,6 +269,7 @@ final class PreviewArticle extends Sylament\Panels\Resources\Pages\Page
 
 It is registered on the resource as `'preview' => PreviewArticle::route('/{record}/preview')` and, to join the record band, listed in `Resource::getRecordSubNavigation()`, explicit in Filament too.
 It refuses a record the user may neither view nor update with nothing declared, because its gate answers the resource's record ladder on the record ([resource-pages.md](resource-pages.md#a-resource-pages-canaccess-is-asked-on-an-unmounted-instance-its-record-in-the-parameters)).
+Registered under `view`, it also refuses a record the resource's `canView()` denies, by a voter or a deny-only override ([resource-pages.md](resource-pages.md#a-page-under-the-view-key-asks-the-record-ladder-and-also-refuses-a-denied-canview)).
 Four things the shape depends on:
 
 - **The `mount()` is the recipe's way to receive the record, and the base declares none.**

@@ -30,6 +30,7 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Uid\Uuid;
 
@@ -117,6 +118,16 @@ it("fills a nested owner page's parent chain", function (): void {
 
     expect($tester->component()->parentRecords)->toBe(['larder' => (string) $pantry->id])
         ->and($tester->refresh()->render()->crawler())->toContainElement(TablesSelectors::row((string) $note->id), 'Use first');
+});
+
+it('keeps the parent chain its mount data names, under which a manager whose owner sits elsewhere is not found', function (): void {
+    $pantry = new Larder('Pantry');
+    $pantry->addBin(new LarderBin('B1'));
+    $cellar = new Larder('Cellar');
+    $this->seed($pantry, $cellar);
+
+    expect(fn(): mixed => $this->createLiveComponent(BinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditLarderBin::class, 'parentRecords' => ['larder' => (string) $cellar->id], 'panelId' => 'nested'])->render())
+        ->toThrow(NotFoundHttpException::class, 'No record matching [B1]');
 });
 
 it('refuses to place a relation manager on a nested owner page its owner record leads to no parent of', function (): void {

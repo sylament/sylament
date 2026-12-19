@@ -93,24 +93,57 @@ it("limits an action nested in a row action's modal per record", function (strin
     'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
 ]);
 
-it("keys an action nested in a row action's modal by that row, whichever record its own record() reads off its arguments", function (): void {
-    $this->seed($first = new OrderLine(order: 7, line: 1, note: 'first'), $second = new OrderLine(order: 7, line: 2, note: 'second'));
+it("keys an action nested in a row action's modal by that row, whichever record its own record() reads off its arguments", function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
 
     $ada = new User('ada@example.com');
-    $recheck = function (OrderLine $line) use ($ada, $first): Testable {
-        $tester = $this->createLiveComponent(RateLimitedLineTable::class)->actingAs($ada);
+    $recheck = function (object $row, object $line) use ($ada, $class): Testable {
+        $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class])->actingAs($ada);
 
-        return $tester->mountAction([TestAction::make('review')->table($first), TestAction::make('recheck')->arguments(['line' => $tester->component()->getTableRecordKey($line)])]);
+        return $tester->mountAction([TestAction::make('review')->table($row), TestAction::make('recheck')->arguments(['line' => $tester->component()->getTableRecordKey($line)])]);
     };
 
-    $recheck($first)->assertNotNotified();
+    $recheck($first, $first)->assertNotNotified();
 
     expect(($this->hooks)())->toBe(['recheck: first']);
 
-    $recheck($second)->assertNotified('Too many attempts');
+    $recheck($first, $second)->assertNotified('Too many attempts');
 
     expect(($this->hooks)())->toBe([]);
-});
+
+    $recheck($second, $first)->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['recheck: first']);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],
+]);
+
+it("keys an action two modals deep under a row action by that row, whichever record the modal between reads off its arguments", function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $ada = new User('ada@example.com');
+    $countersign = function (object $row, object $line) use ($ada, $class): Testable {
+        $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class])->actingAs($ada);
+
+        return $tester->mountAction([TestAction::make('review')->table($row), TestAction::make('inspect')->arguments(['line' => $tester->component()->getTableRecordKey($line)]), 'countersign']);
+    };
+
+    $countersign($first, $first)->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['countersign: first']);
+
+    $countersign($first, $second)->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+
+    $countersign($second, $first)->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['countersign: first']);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],
+]);
 
 it('keys an action of a host without a table by its name alone, whichever record its arguments name', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));

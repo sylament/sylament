@@ -11,6 +11,7 @@ use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
+use Sylament\Tests\Fixtures\Entity\TariffBand;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Tables\RateLimitedLineTable;
@@ -73,6 +74,20 @@ it('limits a row action per record', function (string $class, object $first, obj
     'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
     'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
 ]);
+
+it("keys a row action by the key its table mints for the row, whichever spelling of that key the client sends", function (): void {
+    $this->seed(new TariffBand('1.50', 'z', 'first'));
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => TariffBand::class]);
+
+    $tester->mountAction(TestAction::make('export')->table('1=2E5~z'))->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['export: first']);
+
+    $tester->mountAction(TestAction::make('export')->table('1=2E500~z'))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+});
 
 it("limits a column's action per record", function (string $class, object $first, object $second): void {
     $this->seed($first, $second);

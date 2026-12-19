@@ -148,7 +148,8 @@ describe('the scope', function (): void {
     it("refuses a record key on a nested record page's header action, whichever seedling it names, deleting none", function (Closure $seedling): void {
         ($this->editSeedling)($this->fern)
             ->mountAction(['name' => 'delete', 'context' => ['recordKey' => (string) $seedling($this)->id]])
-            ->assertActionNotMounted();
+            ->assertActionNotMounted()
+            ->call('callMountedAction');
 
         expect($this->entityManager()->getRepository(Seedling::class)->count())->toBe(4);
     })->with([

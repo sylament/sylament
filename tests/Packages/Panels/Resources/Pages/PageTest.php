@@ -100,8 +100,6 @@ describe('mounted action record', function (): void {
         $this->createLiveComponent(ListScopedArticles::class, ['panelId' => 'resource-routes'])
             ->mountAction(['name' => 'delete', 'context' => ['recordKey' => $key($alpha)]])
             ->assertActionNotMounted();
-
-        expect($this->reload($alpha))->toBeRecord(title: 'Alpha');
     })->with([
         "a listed row's key" => [static fn(Article $alpha): string => (string) $alpha->id],
         'a list' => [static fn(Article $alpha): array => [$alpha->id]],

@@ -13,6 +13,7 @@ use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\AuditedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\AuditedDossiers\ManageFolios as AuditedManageFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
@@ -210,19 +211,21 @@ describe('its access check', function (): void {
 });
 
 describe('its default action authorization', function (): void {
-    it('asks a table action about its related record and a header action about the owner', function (): void {
+    it("asks a table action about its related record through the related resource, and a header action about the owner through the owner's resource", function (): void {
         $client = $this::getContainer()->get('test.client');
         expect($client)->toBeInstanceOf(KernelBrowser::class);
 
         // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
-        // to its owner alone; the folio voter grants viewAny on folios to ROLE_EDITOR and answers nothing on a folio, which
-        // the sealing folio resource refuses to edit when it is titled "Sealed".
+        // to its owner alone, and the audited dossiers' resource refuses to edit one titled "Sealed"; the folio voter
+        // grants viewAny on folios to ROLE_EDITOR and answers nothing on a folio, which the sealing folio resource refuses
+        // to edit when it is titled "Sealed".
         $dossier = new Dossier('Draft', owner: 'ada');
+        $sealedDossier = new Dossier(AuditedDossierResource::SEALED, owner: 'ada');
         $margin = new Folio('Margin');
         $sealed = new Folio(SealingFolioResource::SEALED);
         $margin->dossier = $dossier;
         $sealed->dossier = $dossier;
-        $this->seed($dossier, $margin, $sealed);
+        $this->seed($dossier, $sealedDossier, $margin, $sealed);
         $owner = new User('ada', ['ROLE_EDITOR']);
         $auditor = new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR']);
 
@@ -234,7 +237,7 @@ describe('its default action authorization', function (): void {
             return ['margin' => $names($margin), 'sealed' => $names($sealed)];
         };
         // The tester mounts outside any request, under the token set here, and mounts the header action on a live request.
-        $mountsHeaderEdit = function (User $user) use ($dossier): array {
+        $mountsHeaderEdit = function (User $user, Dossier $dossier): array {
             $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
             $tester = $this->createLiveComponent(AuditedManageFolios::class, ['record' => $dossier->id, 'panelId' => 'page-gates'])
                 ->actingAs($user)
@@ -245,7 +248,8 @@ describe('its default action authorization', function (): void {
 
         expect($rowActions($owner))->toBe(['margin' => ['edit'], 'sealed' => []])
             ->and($rowActions($auditor))->toBe(['margin' => ['edit'], 'sealed' => []])
-            ->and($mountsHeaderEdit($owner))->toBe(['edit'])
-            ->and($mountsHeaderEdit($auditor))->toBe([]);
+            ->and($mountsHeaderEdit($owner, $dossier))->toBe(['edit'])
+            ->and($mountsHeaderEdit($auditor, $dossier))->toBe([])
+            ->and($mountsHeaderEdit($owner, $sealedDossier))->toBe([]);
     });
 });

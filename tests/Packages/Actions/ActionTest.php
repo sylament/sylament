@@ -482,6 +482,15 @@ describe('context', function (): void {
         'one generated id' => fn(): array => [Article::class, new Article('first')],
     ]);
 
+    it("tells a column's action by identity, so a header action holding a row under its name carries no record key", function (): void {
+        $line = new OrderLine(order: 7, line: 1, note: 'first');
+        $this->seed($line);
+        $header = Action::make('flag')->record($line);
+        $this->createLiveComponent(RateLimitedLineTable::class)->component()->getTable()->pushHeaderActions([$header]);
+
+        expect($this->renderViewComponent($header)->filter(Selectors::TRIGGER)->attr('data-live-context-param'))->toBe('{"table":true}');
+    });
+
     it("keys an action in a row action's modal by its record alone, under a row action's name too, where the row action carries the key its table mints", function (string $table, object $line): void {
         $this->seed($line);
         $host = $this->createLiveComponent($table)->component();

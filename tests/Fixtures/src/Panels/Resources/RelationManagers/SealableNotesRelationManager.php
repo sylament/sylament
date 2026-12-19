@@ -14,7 +14,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 /**
  * A garden's rows, visible until the garden is named "Sealed", with a note of the application's own
  * whose `onUpdated` hook records `updatedNote` in the {@see HookLog}; its props hydrate in UX's
- * default order, the panel last of the three the access check reads, and its subclasses reorder them.
+ * default order, the panel last of the props the access check reads, and its subclasses reorder them.
  */
 #[AsLiveComponent]
 class SealableNotesRelationManager extends RelationManager

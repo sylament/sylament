@@ -21,6 +21,7 @@ use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\DossierVoter;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 use Sylament\Tests\Fixtures\Panels\Resources\AllotmentSeedlingResource;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenResource;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
@@ -213,22 +214,26 @@ describe('the urls it mints', function (): void {
         ]);
     });
 
-    it('unlinks an ancestor crumb the user may neither view nor edit', function (): void {
+    it("links an ancestor crumb to its view page where the user may view the record, else to its edit page where they may edit it, else to nothing", function (): void {
         $client = $this::getContainer()->get('test.client');
         expect($client)->toBeInstanceOf(KernelBrowser::class);
 
         // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
-        // to its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR; the dossiers have an edit page, no
-        // view page.
-        $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
-        $crumbs = function (User $user) use ($client, $dossier): array {
+        // to its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR. The veiled dossiers have a view page
+        // and an edit page, and their resource refuses to view one titled "Veiled"; the edited dossiers have an edit page,
+        // no view page.
+        $this->seed($draft = new Dossier('Draft', owner: 'ada'), $veiled = new Dossier(VeiledDossierResource::VEILED, owner: 'ada'));
+        $crumb = function (string $uri, User $user) use ($client): array {
             $client->loginUser($user);
 
-            return ($this->crumbs)($this->visit("/authorization-desk/edited-dossiers/{$dossier->id}/folios", client: $client));
+            return ($this->crumbs)($this->visit($uri, client: $client))[1];
         };
+        $owner = new User('ada', ['ROLE_EDITOR']);
 
-        expect($crumbs(new User('ada', ['ROLE_EDITOR']))[1])->toBe(['Draft', "/authorization-desk/edited-dossiers/{$dossier->id}/edit"])
-            ->and($crumbs(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR']))[1])->toBe(['Draft', null]);
+        expect($crumb("/page-gates/veiled-dossiers/{$draft->id}/folios", $owner))->toBe(['Draft', "/page-gates/veiled-dossiers/{$draft->id}"])
+            ->and($crumb("/page-gates/veiled-dossiers/{$veiled->id}/folios", $owner))->toBe(['Veiled', "/page-gates/veiled-dossiers/{$veiled->id}/edit"])
+            ->and($crumb("/authorization-desk/edited-dossiers/{$draft->id}/folios", $owner))->toBe(['Draft', "/authorization-desk/edited-dossiers/{$draft->id}/edit"])
+            ->and($crumb("/authorization-desk/edited-dossiers/{$draft->id}/folios", new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe(['Draft', null]);
     });
 
     it('fills its own record and parent keys into a URL of its resource, with nothing left to guess', function (): void {

@@ -15,14 +15,17 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedListedLogbooks\Man
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedViewedLogbooks\ManagedViewedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\OrderedFolios\OrderedFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ScribedLogbooks\ScribedLogbookResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierFolioResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 
 /**
  * The pages that refuse a user on their load and on a live request, under firewall `main`, with no `access_control`
  * rule of their own: a custom page only `ROLE_ADMIN` may open; logbook record pages each user may open only on the
  * logbooks they own; logbooks whose create page only `ROLE_SCRIBE` may open; and, per owner class and per page shape,
  * logbooks and atlases whose folios are managed on a page of their own; dossiers every user may list, each action asking
- * the dossier voter; dossiers an auditor may open but not edit; dossiers a create or a save hands to another owner; and
- * folios whose reordering no voter answers.
+ * the dossier voter; dossiers an auditor may open but not edit; dossiers a create or a save hands to another owner;
+ * dossiers their owner may edit but, under one title, not view, with their folios nested under them; and folios whose
+ * reordering no voter answers.
  */
 final class PageGatesPanelProvider extends PanelProvider
 {
@@ -42,6 +45,8 @@ final class PageGatesPanelProvider extends PanelProvider
                 ActionedDossierResource::class,
                 AuditedDossierResource::class,
                 HandedDossierResource::class,
+                VeiledDossierResource::class,
+                VeiledDossierFolioResource::class,
                 OrderedFolioResource::class,
             ]);
     }

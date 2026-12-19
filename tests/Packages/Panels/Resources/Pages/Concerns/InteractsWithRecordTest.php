@@ -12,6 +12,7 @@ use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\InvoiceLineResource;
 use Sylament\Tests\Fixtures\Panels\Resources\OrderLineResource;
@@ -107,26 +108,37 @@ it("ends the trail with the record's crumb, linked to its view page, else its ed
     ],
 ]);
 
-it('unlinks a record crumb the user may neither view nor edit', function (): void {
+it('links a record crumb to its view page where the user may view the record, else to its edit page where they may edit it, else to nothing', function (): void {
     $client = $this::getContainer()->get('test.client');
     expect($client)->toBeInstanceOf(KernelBrowser::class);
 
     // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update to
-    // its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR; the dossiers have an edit page, no view page.
-    $this->seed($dossier = new Dossier('Draft', owner: 'ada'));
-    $crumbs = function (User $user) use ($client, $dossier): array {
+    // its owner alone, and the folio voter viewAny on folios to ROLE_EDITOR. The veiled dossiers have a view page and an
+    // edit page, and their resource refuses to view one titled "Veiled"; the audited dossiers have an edit page, no view
+    // page.
+    $this->seed($draft = new Dossier('Draft', owner: 'ada'), $veiled = new Dossier(VeiledDossierResource::VEILED, owner: 'ada'));
+    $crumbs = function (string $uri, User $user) use ($client): array {
         $client->loginUser($user);
 
-        return $this->visit("/page-gates/audited-dossiers/{$dossier->id}/folios", client: $client)
+        return $this->visit($uri, client: $client)
             ->filter(SupportSelectors::BREADCRUMB)
             ->each(static fn(Crawler $crumb): array => [$crumb->text(), $crumb->attr('href')]);
     };
+    $owner = new User('ada', ['ROLE_EDITOR']);
 
-    expect($crumbs(new User('ada', ['ROLE_EDITOR'])))->toBe([
+    expect($crumbs("/page-gates/veiled-dossiers/{$draft->id}/edit", $owner))->toBe([
+        ['Dossiers', 'http://localhost/page-gates/veiled-dossiers'],
+        ['Draft', "http://localhost/page-gates/veiled-dossiers/{$draft->id}"],
+        ['Edit', null],
+    ])->and($crumbs("/page-gates/veiled-dossiers/{$veiled->id}/edit", $owner))->toBe([
+        ['Dossiers', 'http://localhost/page-gates/veiled-dossiers'],
+        ['Veiled', "http://localhost/page-gates/veiled-dossiers/{$veiled->id}/edit"],
+        ['Edit', null],
+    ])->and($crumbs("/page-gates/audited-dossiers/{$draft->id}/folios", $owner))->toBe([
         ['Dossiers', 'http://localhost/page-gates/audited-dossiers'],
-        ['Draft', "http://localhost/page-gates/audited-dossiers/{$dossier->id}/edit"],
+        ['Draft', "http://localhost/page-gates/audited-dossiers/{$draft->id}/edit"],
         ['Folios', null],
-    ])->and($crumbs(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe([
+    ])->and($crumbs("/page-gates/audited-dossiers/{$draft->id}/folios", new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR'])))->toBe([
         ['Dossiers', 'http://localhost/page-gates/audited-dossiers'],
         ['Draft', null],
         ['Folios', null],

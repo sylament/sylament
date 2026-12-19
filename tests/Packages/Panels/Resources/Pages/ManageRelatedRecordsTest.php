@@ -179,17 +179,18 @@ describe('its access check', function (): void {
         };
     });
 
-    it("refuses a manage-related page without the related resource's viewAny, or the related class's where no resource speaks for its records", function (string $slug): void {
-        // No voter answers viewAny on a logbook, so the owner's resource allows it by default, and the folio voter grants
-        // viewAny on the folio class to ROLE_EDITOR alone; the logbook voter grants update to the logbook's owner.
+    it("refuses a manage-related page its related resource's canAccess() refuses, or, where no resource speaks for its records, the related class's viewAny", function (string $slug, array $allowed, array $refused): void {
+        // No voter answers viewAny on a logbook, so the owner's resource allows it by default, and the logbook voter grants
+        // update to the logbook's owner; the folio voter grants viewAny on the folio class to ROLE_EDITOR alone, while the
+        // archived folio resource opens to ROLE_ARCHIVIST alone.
         $this->seed($logbook = new Logbook('Voyage', owner: 'ada'));
         $uri = "/page-gates/{$slug}/{$logbook->id}/folios";
 
-        expect(($this->status)($uri, new User('ada', ['ROLE_EDITOR'])))->toBe(200)
-            ->and(($this->status)($uri, new User('ada')))->toBe(403);
+        expect(($this->status)($uri, new User('ada', $allowed)))->toBe(200)
+            ->and(($this->status)($uri, new User('ada', $refused)))->toBe(403);
     })->with([
-        'a related resource' => ['managed-listed-logbooks'],
-        'no related resource' => ['managed-edited-logbooks'],
+        'a related resource' => ['archived-logbooks', ['ROLE_ARCHIVIST'], ['ROLE_EDITOR']],
+        'no related resource' => ['managed-edited-logbooks', ['ROLE_EDITOR'], []],
     ]);
 
     it('refuses a non-owner under an owner record the ladder fails, whatever pages its resource has', function (string $slug, string $recordClass): void {

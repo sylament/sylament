@@ -201,6 +201,8 @@ An int key is cast to a string, because `getTableRecord()` takes `?string` under
 The throw keeps the record bind all-or-nothing: skipping the bind would mount the action recordless and let a `fn (Song $record)` modal closure fatal downstream.
 A bulk name absent from both maps takes the same path.
 
+The row it binds to the stack's root is kept, with the action it binds it to, in two private members no frame writes, its key as the table mints it, cleared whenever the stack resolves again; `callMountedAction()` hands that key to the rate limiter for the root and each action its modals nest under it, and none for any other action ([diverges](can-be-rate-limited.md#the-key-holds-what-the-server-resolved-and-names-the-user-before-the-address)).
+
 ### `clearRecordAfter()` runs at both of Filament's sites
 
 An `Action` is cached per name for the life of the host object, so a record bound onto one survives the run that bound it.

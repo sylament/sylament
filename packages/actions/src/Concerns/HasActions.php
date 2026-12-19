@@ -89,6 +89,14 @@ trait HasActions
     protected ?ActionRateLimiter $actionRateLimiter = null;
 
     /**
+     * The record or column action `resolveTableAction()` bound a row to as the stack's root, kept on the server with
+     * that row's key, as its table mints it, for the rate limiter.
+     */
+    private ?Action $tableRowBoundAction = null;
+
+    private ?string $tableRowBoundRecordKey = null;
+
+    /**
      * @internal
      */
     #[Required]
@@ -246,7 +254,7 @@ trait HasActions
                 ?? throw new LogicException(sprintf('The action [%s] has a rate limit, which needs the container-built [%s], whose setActionRateLimiter() injects the rate limiter.', $action->getName(), static::class));
 
             try {
-                $rateLimiter->hit($this, $action, $rateLimit);
+                $rateLimiter->hit($this, $action, $rateLimit, $this->getTableRowBoundRecordKey($action));
             } catch (RateLimitExceededException $exception) {
                 $action->arguments($originalArguments);
                 $action->sendRateLimitedNotification($exception);
@@ -352,6 +360,21 @@ trait HasActions
     }
 
     protected function afterActionCalled(Action $action): void {}
+
+    /**
+     * The key of the row `resolveTableAction()` bound to the stack's root, for that root and each action its modals
+     * nest under it, reached through the parents `prepareModalAction()` chained; `null` for any other action.
+     */
+    private function getTableRowBoundRecordKey(Action $action): ?string
+    {
+        $root = $action;
+
+        while (($parentAction = $root->getParentAction()) instanceof Action) {
+            $root = $parentAction;
+        }
+
+        return ($root === $this->tableRowBoundAction) ? $this->tableRowBoundRecordKey : null;
+    }
 
     /**
      * The identity a mounted stack is compared by while an action runs: an
@@ -714,6 +737,9 @@ trait HasActions
 
         $resolvedActions = [];
 
+        $this->tableRowBoundAction = null;
+        $this->tableRowBoundRecordKey = null;
+
         foreach ($actions as $actionNestingIndex => $descriptor) {
             $parentAction = array_last($resolvedActions);
 
@@ -1070,6 +1096,9 @@ trait HasActions
             if (($column instanceof Column) && $column->record($record)->isHidden()) {
                 throw new ActionNotResolvableException(sprintf('Action [%s] belongs to a hidden table column.', $descriptor['name']));
             }
+
+            $this->tableRowBoundAction = $resolvedAction;
+            $this->tableRowBoundRecordKey = $host->getTable()->getRecordKey($record);
         }
 
         if (! filled($recordKey) && $isRecordAction) {

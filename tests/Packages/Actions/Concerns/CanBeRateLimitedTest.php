@@ -182,6 +182,60 @@ it("keys a table's header action by its name alone, whichever record its own rec
     'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],
 ]);
 
+it("keys a toolbar action that shares a row action's name by its name alone, whichever record its own record() reads off its arguments", function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+    $stamp = static fn(object $line): TestAction => TestAction::make('stamp')->table()->arguments(['line' => $tester->component()->getTableRecordKey($line)]);
+
+    $tester->mountAction($stamp($first))->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['stamp: first']);
+
+    $tester->mountAction($stamp($second))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'one generated id' => fn(): array => [Article::class, new Article('first'), new Article('second')],
+]);
+
+it('keys a grouped row action by the row it is mounted on, whichever record its own record() reads off its arguments', function (string $class, object $first, object $second): void {
+    $this->seed($first, $second);
+
+    $tester = $this->createLiveComponent(RateLimitedLineTable::class, ['lineClass' => $class]);
+    $tally = static fn(object $row, object $line): TestAction => TestAction::make('tally')->table($row)->arguments(['line' => $tester->component()->getTableRecordKey($line)]);
+
+    $tester->mountAction($tally($first, $first))->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['tally: first']);
+
+    $tester->mountAction($tally($first, $second))->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+
+    $tester->mountAction($tally($second, $first))->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['tally: first']);
+})->with([
+    'scalar fields' => fn(): array => [OrderLine::class, new OrderLine(order: 7, line: 1, note: 'first'), new OrderLine(order: 7, line: 2, note: 'second')],
+    'an association plus a scalar' => fn(): array => [InvoiceLine::class, new InvoiceLine($invoice = new Invoice(7), line: 1, note: 'first'), new InvoiceLine($invoice, line: 2, note: 'second')],
+]);
+
+it("keys a field's action in a row action's modal by its name alone, whichever row the modal is open on", function (): void {
+    $this->seed($first = new OrderLine(order: 7, line: 1, note: 'first'), $second = new OrderLine(order: 7, line: 2, note: 'second'));
+
+    $pin = fn(object $row): Testable => $this->createLiveComponent(RateLimitedLineTable::class)->mountAction([TestAction::make('annotate')->table($row), TestAction::make('pin')->schemaComponent('remark', schema: 'mountedActionSchema0')]);
+
+    $pin($first)->assertNotNotified();
+
+    expect(($this->hooks)())->toBe(['pin']);
+
+    $pin($second)->assertNotified('Too many attempts');
+
+    expect(($this->hooks)())->toBe([]);
+});
+
 it('keys an action of a host without a table by its name alone, whichever record its arguments name', function (): void {
     $this->seed($lamp = new Article('Lamp'), $desk = new Article('Desk'));
 

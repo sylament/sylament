@@ -42,7 +42,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`getTableUrlMapping()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) and `seedTablePageFromLiveUrl()` — the page in the URL | `use WithPagination` in [`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), bound by [`HandlesPagination::queryStringHandlesPagination()`](../../../vendor/livewire/livewire/src/Features/SupportPagination/HandlesPagination.php) | done | — | [semantics](#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) |
 | [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
 | [`canViewForRecord()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | `canViewForRecord()` | done | — | [semantics](#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association) · [diverges](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators) |
-| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | `ViewRecord` | [detail](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands) |
+| `isReadOnly()` / `canReorder()`'s read-only arm | `isReadOnly()`, `canReorder()` | blocked | `ViewRecord` | [detail](#a-manager-is-writable-on-every-owner-page-until-isreadonly-lands-with-viewrecord) |
 | [`CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../packages/panels/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | [`Concerns/CanAuthorizeAccess::bootCanAuthorizeAccess()`](../../../vendor/filament/filament/src/Resources/RelationManagers/Concerns/CanAuthorizeAccess.php) | done | — | [semantics](#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook) · [diverges](#the-access-check-also-asks-what-the-owner-page-asks-of-its-record) · [diverges](#a-clients-write-to-a-managers-own-prop-reaches-its-hydrate-callback-before-the-access-check) · [semantics](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason) |
 | [`getDefaultActionAuthorizationResponse()` / `getDefaultActionIndividualRecordAuthorizationResponseResolver()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`RelationManager.php`](../../../vendor/filament/filament/src/Resources/RelationManagers/RelationManager.php) | done | — | [diverges](#the-default-action-hooks-answer-for-the-tables-actions-and-a-create-action-alone) · [diverges](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) |
 | `content()` — the manager's own tabs + `EmbeddedTable` | `content()` | blocked | `EmbeddedTable` | [diverges](#the-manager-renders-a-template-not-a-content-schema) |
@@ -63,7 +63,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 
 ## Details
 
-### A manager answers 403 while canViewForRecord() is false, and the hook answers true until authorization lands
+### A manager is writable on every owner page until isReadOnly() lands with ViewRecord
 
 What stays open is `isReadOnly()` and the arm of `canReorder()` that consults it, which wait on `ViewRecord`.
 Filament's `isReadOnly()` answers true for a manager on a page extending `ViewRecord` while the panel's `readOnlyRelationManagersOnResourceViewPagesByDefault()` holds, its default, and the manager's default action hook then denies every write action and `canReorder()` refuses reordering.
@@ -170,7 +170,7 @@ A manager here may also offer an action outside its table, through an action met
 So `getDefaultActionAuthorizationResponse()` maps an action whose `getTable()` is a table, and a `CreateAction` wherever it sits, which the map judges on the action's own record class, as `ManageRelatedRecords` maps them, and answers `null` for any other action, which then asks nothing unless the developer authorizes it on the action itself.
 That includes an action outside the table that resolves its record from its arguments: it asks no ability on the record they name, where Filament's manager would ask the action's ability on it.
 `getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers for a table's bulk delete alone.
-The read-only arm that denies every write on a view page waits with [`isReadOnly()`](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands).
+The read-only arm that denies every write on a view page waits with [`isReadOnly()`](#a-manager-is-writable-on-every-owner-page-until-isreadonly-lands-with-viewrecord).
 
 ### A title, a badge and a badge tooltip are static getters that may return messages
 

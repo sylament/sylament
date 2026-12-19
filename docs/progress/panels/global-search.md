@@ -37,7 +37,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | [`getGlobalSearchResultTitle()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultTitle()` | done | — | [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) |
 | [`getGlobalSearchResultDetails()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultDetails()` | done | — | [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) |
 | [`getGlobalSearchResultActions()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultActions()` | done | — | — |
-| [`getGlobalSearchResultUrl()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultUrl()` | done | — | [diverges](#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates) |
+| [`getGlobalSearchResultUrl()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultUrl()` | done | — | [diverges](#the-result-urls-index-arm-links-the-list-without-filaments-table-action-parameters) |
 | [`applyGlobalSearchAttributeConstraints()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::applyGlobalSearchAttributeConstraints()` | done | — | [diverges](#the-per-attribute-constraint-hook-is-collapsed-into-one-method) |
 | [`modifyGlobalSearchQuery()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::modifyGlobalSearchQuery()` | done | — | — |
 | [`getGlobalSearchRecordQuery()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchEloquentQuery()` | done | — | [diverges](#getglobalsearcheloquentquery-is-getglobalsearchrecordquery) |
@@ -227,7 +227,7 @@ We need no such event: the container is only in the markup when `getResults()` a
 The controller derives it after the render rather than leaving it to the morph because UX LiveComponent re-applies an attribute the client set to the element the morph keeps, so a `hidden` from the close action would otherwise survive every later search.
 Because the container comes and goes, the field carries `aria-controls` only while the container is there, where Filament's container is always in the markup and the attribute always resolves.
 
-### The searchability check and the result URL ladder drop Filament's authorization gates
+### The result URL's index arm links the list without Filament's table action parameters
 
 `getGlobalSearchResultUrl()` answers as Filament's does, view page if the resource has one and the user may view the record, else the edit page if it has one and the user may edit it, with the one arm Filament adds that has no port target: where neither page applies, Filament links the index with `tableAction` and `tableActionRecord` query parameters so the list page opens a view or edit modal, and ours links the index URL without them, since our tables read no such parameters.
 The index arm is taken when the user may view or edit the record, and a result the user may neither view nor edit answers `null`, which drops it.

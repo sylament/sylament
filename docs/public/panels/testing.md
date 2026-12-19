@@ -103,7 +103,8 @@ A relation manager takes `ownerRecord` and `pageClass` to create it with, as [Re
 `ownerRecord` takes the owner's route key as an int or a string.
 The manager's live requests post under the path of its owner page, which `pageClass` and `ownerRecord` give the tester.
 An owner page that several panels route also needs the manager's `panelId`, as [Testing a page of another panel](#testing-a-page-of-another-panel) explains.
-A manager on the page of a nested resource also takes `parentRecords`, which the tester fills from the owner record, so leave it out of the data.
+A manager on the page of a nested resource also takes `parentRecords`.
+The tester fills it from the owner record, so leave it out of the data.
 Without `ownerRecord`, the first call on the tester fails with a `NotFoundHttpException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no owner record key to resolve.`
 Without `pageClass`, the first call on the tester fails with a `LogicException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no page class — mount it with the class of the page that embeds it.`
 

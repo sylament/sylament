@@ -118,7 +118,8 @@ An action that binds a record with `record()` in its own method keeps that recor
 
 An action outside a table binds no record from the key the browser sends.
 Its record is the component's `getDefaultActionRecord()`, or the one its own `record()` finds.
-A closure given to `record()` receives the click's `$arguments` and returns the record, so an action for one item of a list finds that item through the component's own query, among the records the user may reach.
+A closure given to `record()` receives the click's `$arguments` and returns the record.
+An action for one item of a list therefore finds that item through the component's own query, among the records the user may reach.
 A request that names a record key the resolved action does not yield is refused.
 
 ## Setting the URLs of the component's actions

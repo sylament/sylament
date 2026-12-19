@@ -225,10 +225,13 @@ The example accepts five publishes a minute.
 
 <Example name="actions/actions/rate-limit" no-preview />
 
-An action is limited per row only in a table's record action or column action, by the row it is opened on, and by its name in every other place.
-An action a record or column action's modal declares, a footer action or a registered modal action, is limited per row, by the row that action is opened on.
+An action is limited per row only in a table's record action or column action, by the row it is opened on.
+In every other place it is limited by its name.
+An action that a record or column action's modal declares is limited per row, by the row it is opened on.
+So is a footer action or a registered modal action.
 A field's action in that modal, and an action in any other action's modal, is limited by its name.
-Two actions of one Live Component with the same name share one count, even in different modals, one per row for the actions a record or column action's modal declares.
+Two actions of one Live Component with the same name share one count, even in different modals.
+The actions that a record or column action's modal declares keep one count per row.
 It is limited per signed-in user, and per client address when nobody is signed in.
 Behind a proxy, your `framework.trusted_proxies` setting decides which address that is.
 Arguments and context a browser adds to a request never open a new count.

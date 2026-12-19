@@ -227,7 +227,8 @@ A resource has an entry only when its `getPages()` holds an `index` page.
 A resource nested under another has none whatever it sets, as [Nested resources](nested-resources.md) explains.
 An entry is also left out for a user who may not open its page.
 That is a page whose `canAccess()` answers `false`, as [Pages](pages.md#restricting-who-opens-the-page) explains, and a resource whose `canAccess()` does, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains.
-The sidebar treats it as an opted-out entry, so each entry that names it as its parent is left out with it, and no error follows.
+The sidebar treats it as an opted-out entry.
+Each entry that names it as its parent is left out with it, and no error follows.
 The example declares Statements, which has an entry, and Receipts, which has none, so the sidebar of the Receipts page lists Statements alone.
 
 <Example name="panels/navigation/hidden" />

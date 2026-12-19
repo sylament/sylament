@@ -26,7 +26,7 @@
             {% if headerActions is not empty or breadcrumbs is not empty or heading is sy_filled or subheading is sy_filled %}
                 <twig:SylamentPanels:Header :breadcrumbs="breadcrumbs" :heading="heading" :subheading="subheading" :actionsAlignment="headerActionsAlignment" :renderHookScopes="this.getRenderHookScopes">
                     <twig:block name="actions">
-                        {% for action in headerActions %}
+                        {% for action in headerActions|filter(action => action.isVisible) %}
                             {{ sy_render_component(action) }}
                         {% endfor %}
                     </twig:block>

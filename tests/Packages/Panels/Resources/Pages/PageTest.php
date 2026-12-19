@@ -147,6 +147,14 @@ describe('default action authorization', function (): void {
         ]);
     });
 
+    it("draws a list page's header create action only for a user granted create", function (): void {
+        $refused = ($this->listFor)($this->stranger);
+
+        expect(($this->names)(($this->listFor)($this->editor), Selectors::HEADER_ACTIONS))->toBe(['create'])
+            ->and(($this->names)($refused, Selectors::HEADER_ACTIONS))->toBe([])
+            ->and($refused->filter(Selectors::HEADER_ACTIONS))->toHaveCount(0);
+    });
+
     it("offers a create action of another record class no voter answers, under its own resource's default", function (): void {
         // No voter answers create on a logbook, so the dossiers' default allows it to a user the dossier voter refuses
         // create on a dossier, while the ordered folios, which demand a voter's answer, take Symfony's denial; the folio

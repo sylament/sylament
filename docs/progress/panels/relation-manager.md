@@ -166,8 +166,9 @@ The check still runs before every `onUpdated` hook, every action and every rende
 ### The default action hooks answer for the table's actions and a create action alone
 
 Filament's manager passes every action it holds through its relation map ([diverges](interacts-with-relationship-table.md#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class)), and its actions are its table's, since its content is the table.
-A manager here may also offer an action outside its table, through an action method it declares (`sowAction()`), which holds no record, so the map would judge an edit, view or delete there on the table's record class under the manager's switches, for an action the table never offered.
+A manager here may also offer an action outside its table, through an action method it declares (`sowAction()`), which holds no record unless it resolves one from its arguments (`record(fn (array $arguments) => …)`), since the manager hands no default record to an action; the map would judge an edit, view or delete holding none on the table's record class under the manager's switches, for an action the table never offered.
 So `getDefaultActionAuthorizationResponse()` maps an action whose `getTable()` is a table, and a `CreateAction` wherever it sits, which the map judges on the action's own record class, as `ManageRelatedRecords` maps them, and answers `null` for any other action, which then asks nothing unless the developer authorizes it on the action itself.
+That includes an action outside the table that resolves its record from its arguments: it asks no ability on the record they name, where Filament's manager would ask the action's ability on it.
 `getDefaultActionIndividualRecordAuthorizationResponseResolver()` answers for a table's bulk delete alone.
 The read-only arm that denies every write on a view page waits with [`isReadOnly()`](#a-manager-answers-403-while-canviewforrecord-is-false-and-the-hook-answers-true-until-authorization-lands).
 

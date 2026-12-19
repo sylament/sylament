@@ -9,10 +9,16 @@ use Sylament\Panels\Resources\RelationManagers\RelationManager;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Garden;
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderBin;
+use Sylament\Tests\Fixtures\Entity\LarderBinNote;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
+use Sylament\Tests\Fixtures\Panels\GateInstances\EditStoreroomBin;
+use Sylament\Tests\Fixtures\Panels\GateInstances\ParentRecordsLastBinNotesRelationManager;
 use Sylament\Tests\Fixtures\Panels\GateInstances\StaffRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\GardenSeedlingResource;
@@ -276,6 +282,50 @@ it('lists the related records of an owner another manager maps', function (): vo
 
     expect($this->createLiveComponent(TelescopesRelationManager::class, ['ownerRecord' => (string) $observatory->id, 'pageClass' => EditObservatory::class])->render()->crawler())
         ->toContainElement(TablesSelectors::row((string) $telescope->id), 'Hale');
+});
+
+describe('on a nested owner page', function (): void {
+    beforeEach(function (): void {
+        $this->pantry = new Larder('Pantry');
+        $this->cellar = new Larder('Cellar');
+        $this->pantry->addBin($bin = new LarderBin('B1'));
+        $bin->addNote($this->note = new LarderBinNote('Use first'));
+        $this->seed($this->pantry, $this->cellar);
+
+        $this->client = $this::getContainer()->get('test.client');
+        $this->binNotes = fn(): Crawler => $this->visit("/gate-instances/larders/{$this->pantry->id}/bins/B1/edit", client: $this->client)->filter(Selectors::relationManager(BinNotesRelationManager::class));
+        $this->replay = function (Crawler $root): int {
+            $this->client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $this->liveProps($root)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+            return $this->client->getResponse()->getStatusCode();
+        };
+    });
+
+    it('resolves a nested owner within its parent', function (): void {
+        $root = ($this->binNotes)();
+
+        expect($this->liveProps($root)['parentRecords'] ?? null)->toBe(['larder' => (string) $this->pantry->id])
+            ->and(($this->replay)($root))->toBe(200)
+            ->and($this->client->getCrawler())->toContainElement(TablesSelectors::row((string) $this->note->id), 'Use first');
+    });
+
+    it('refuses an owner outside its parent', function (): void {
+        $root = ($this->binNotes)();
+
+        $bin = $this->entityManager()->find(LarderBin::class, 'B1');
+        $bin->larder = $this->entityManager()->find(Larder::class, $this->cellar->id);
+        $this->entityManager()->flush();
+
+        expect(($this->replay)($root))->toBe(404);
+    });
+
+    it('waits for the parent chain before its check', function (): void {
+        $order = array_map(static fn(LivePropMetadata $prop): string => $prop->getName(), [...$this::getContainer()->get('ux.live_component.metadata_factory')->getMetadata(ParentRecordsLastBinNotesRelationManager::getComponentName())->getAllLivePropsMetadata(null)]);
+        $tester = $this->createLiveComponent(ParentRecordsLastBinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditStoreroomBin::class, 'panelId' => 'gate-instances']);
+
+        expect(array_values(array_intersect($order, ['ownerRecord', 'pageClass', 'panelId', 'parentRecords'])))->toBe(['panelId', 'pageClass', 'ownerRecord', 'parentRecords'])
+            ->and($tester->refresh()->render()->crawler())->toContainElement(TablesSelectors::row((string) $this->note->id), 'Use first');
+    });
 });
 
 describe('its URL', function (): void {

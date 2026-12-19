@@ -42,8 +42,8 @@ trait CanAuthorizeAccess
     {
         $this->hydratedAccessProps[$prop] = true;
 
-        // Security: UX runs every onUpdated hook after the last prop hydrates, so the last of these three to arrive runs the check, in whatever order UX hydrates them.
-        if (isset($this->hydratedAccessProps['ownerRecord'], $this->hydratedAccessProps['pageClass'], $this->hydratedAccessProps['panelId'])) {
+        // Security: UX runs every onUpdated hook after the last prop hydrates, so the last of these four to arrive runs the check, in whatever order UX hydrates them.
+        if (isset($this->hydratedAccessProps['ownerRecord'], $this->hydratedAccessProps['pageClass'], $this->hydratedAccessProps['parentRecords'], $this->hydratedAccessProps['panelId'])) {
             $this->bootCanAuthorizeAccess();
         }
     }

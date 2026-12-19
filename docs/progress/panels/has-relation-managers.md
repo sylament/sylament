@@ -78,7 +78,7 @@ A **group's** embed array is the one place the keys are dropped rather than kept
 Nothing reads them — `HasComponents::components()` does not treat an array key as an identity, and the group key, with the tab key inside a tab, is already on every embed's explicit `->key()` — so this is a recorded departure rather than a defect.
 It is called out because the sibling array two arms up (the tabs) preserves its keys *on purpose*, and a reader who knows that will wonder why this one does not.
 
-The mount props are `ownerRecord` (the page's record **key**) and `pageClass` (`static::class`), then the manager's own `getDefaultProperties()`, then a `RelationManagerConfiguration`'s `getProperties()` spread last — Filament's order, so a registration's properties win over the manager's defaults.
+The mount props are `ownerRecord` (the page's record **key**), `pageClass` (`static::class`) and `parentRecords` (the page's own ancestor keys, [which scope the owner](nested-resources.md#a-relation-manager-on-a-nested-page-carries-the-pages-parent-chain-and-resolves-its-owner-within-it)), then the manager's own `getDefaultProperties()`, then a `RelationManagerConfiguration`'s `getProperties()` spread last — Filament's order, so a registration's properties win over the manager's defaults.
 
 ### Each tab's key joins its embeds' keys
 

@@ -216,7 +216,9 @@ trait HasRelationManagers
 
     /**
      * The owner rides the embed as its route key rather than the record itself,
-     * because that is what the manager's own wire property holds.
+     * because that is what the manager's own wire property holds, and the
+     * page's parent keys ride beside it, so the manager resolves its owner
+     * within the chain the page resolves its own record within.
      *
      * @param class-string<RelationManager>|RelationManagerConfiguration $manager
      * @param class-string<RelationManager> $class
@@ -226,6 +228,7 @@ trait HasRelationManagers
         return LiveComponent::make($class, [
             'ownerRecord' => $this->getRecordKey(),
             'pageClass' => static::class,
+            'parentRecords' => $this->parentRecords,
             ...$class::getDefaultProperties(),
             ...($manager instanceof RelationManagerConfiguration ? $manager->getProperties() : []),
         ])->key($key ?? $class);

@@ -9,6 +9,7 @@ use Sylament\Tests\Fixtures\Entity\Greenhouse;
 use Sylament\Tests\Fixtures\Entity\GreenhouseVent;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
+use Sylament\Tests\Fixtures\Entity\LarderBinNote;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\BinNotesRelationManager;
@@ -104,6 +105,18 @@ it("posts a relation manager's live requests under its nested owner page, the pa
     $this->createLiveComponent(BinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditLarderBin::class, 'panelId' => 'nested'], client: $client)->refresh();
 
     expect($client->getRequest()->getPathInfo())->toBe("/nested/stocked-larders/{$pantry->id}/larder-bins/B1/edit/_live/" . BinNotesRelationManager::getComponentName());
+});
+
+it("fills a nested owner page's parent chain", function (): void {
+    $pantry = new Larder('Pantry');
+    $pantry->addBin($bin = new LarderBin('B1'));
+    $bin->addNote($note = new LarderBinNote('Use first'));
+    $this->seed($pantry);
+
+    $tester = $this->createLiveComponent(BinNotesRelationManager::class, ['ownerRecord' => 'B1', 'pageClass' => EditLarderBin::class, 'panelId' => 'nested']);
+
+    expect($tester->component()->parentRecords)->toBe(['larder' => (string) $pantry->id])
+        ->and($tester->refresh()->render()->crawler())->toContainElement(TablesSelectors::row((string) $note->id), 'Use first');
 });
 
 it('refuses to place a relation manager on a nested owner page its owner record leads to no parent of', function (): void {

@@ -10,6 +10,7 @@ use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\State\AssociationTarget;
 use Sylament\Schemas\State\Relationship;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 use function Sylament\Support\filled;
 use function Symfony\Component\String\u;
@@ -133,6 +134,95 @@ trait BelongsToParent
             ?? throw new LogicException(sprintf('The record query of resource [%s] names no root alias to scope to its parent record.', static::class));
 
         return $this->getAssociationReader()->scopeToRelationship($query, new Relationship($parentRecord, $this->getParentRelationshipName()), $alias);
+    }
+
+    /**
+     * The ancestors above this resource that the route keys name, root-first:
+     * each one resolved through its own resource's binding, scoped to the record
+     * resolved one level above it, so a key naming a record of another branch is
+     * refused at the step it belongs to rather than reached through. A nested
+     * page and a relation manager on one both resolve their chain here, each
+     * memoizing it for its request.
+     *
+     * @internal
+     *
+     * @param array<string, string> $parentRecords the ancestor route keys, keyed by the parameter each travels under
+     *
+     * @return list<array{parameter: string, resource: Resource, record: object}>
+     *
+     * @throws NotFoundHttpException when a key is missing or names no record within the ancestor above it
+     */
+    public function resolveParentRecordChain(array $parentRecords): array
+    {
+        $chain = [];
+        $scope = null;
+
+        foreach ($this->getAncestorResourceLinks() as [$ancestorResource, $childResource]) {
+            $parameter = $childResource->getParentRouteParameterName();
+            $key = $parentRecords[$parameter] ?? null;
+            $record = $key === null ? null : $ancestorResource->resolveRecordRouteBinding($key, $scope);
+
+            if ($record === null) {
+                throw new NotFoundHttpException(sprintf('Parent record [%s] not found for [%s].', $key ?? '?', $ancestorResource::class));
+            }
+
+            $chain[] = [
+                'parameter' => $parameter,
+                'resource' => $ancestorResource,
+                'record' => $record,
+            ];
+
+            $scope = fn(): QueryBuilder => $childResource->getParentScopedRecordQuery($record);
+        }
+
+        return $chain;
+    }
+
+    /**
+     * The ancestor route keys a record of this resource leads to, root-first and
+     * keyed by the parameter each travels under, read off its associations as a
+     * guessed URL reads them; a level nothing can be read from is left out.
+     *
+     * @internal
+     *
+     * @return array<string, string>
+     */
+    public function guessParentRecords(object $record): array
+    {
+        $chain = $this->getAncestorChain();
+        $parameters = $this->guessAncestorParameters($chain, [], ['record' => $record]);
+        $parentRecords = [];
+
+        foreach (array_reverse($chain) as $link) {
+            $key = $parameters[$link['parameter']] ?? null;
+
+            if (is_string($key)) {
+                $parentRecords[$link['parameter']] = $key;
+            }
+        }
+
+        return $parentRecords;
+    }
+
+    /**
+     * Every parent → child link above this resource, root-first.
+     *
+     * @return list<array{Resource, Resource}>
+     */
+    private function getAncestorResourceLinks(): array
+    {
+        $links = [];
+        $child = $this;
+
+        while (($registration = $child->getParentResourceRegistration()) instanceof ParentResourceRegistration) {
+            $parent = $this->getResourceRegistry()->get($registration->parentResource);
+
+            array_unshift($links, [$parent, $child]);
+
+            $child = $parent;
+        }
+
+        return $links;
     }
 
     /**

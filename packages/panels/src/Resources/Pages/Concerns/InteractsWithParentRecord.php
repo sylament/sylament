@@ -9,7 +9,6 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Panels\Resources\ParentResourceRegistration;
 use Sylament\Panels\Resources\Resource;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 /**
@@ -84,11 +83,9 @@ trait InteractsWithParentRecord
     }
 
     /**
-     * The ancestors above this page, root-first: each one resolved through its
-     * own resource's binding, scoped to the record resolved one level above it,
-     * so a key naming a record of another branch is refused at the step it
-     * belongs to rather than reached through. Memoized for the request; the
-     * keys are re-resolved on the next one.
+     * The ancestors above this page, root-first, as its resource resolves its
+     * keys ({@see Resource::resolveParentRecordChain()}). Memoized for the
+     * request; the keys are re-resolved on the next one.
      *
      * @internal
      *
@@ -96,52 +93,6 @@ trait InteractsWithParentRecord
      */
     protected function getResolvedParentRecords(): array
     {
-        if ($this->resolvedParentRecords !== null) {
-            return $this->resolvedParentRecords;
-        }
-
-        $chain = [];
-        $scope = null;
-
-        foreach ($this->getAncestorResourceLinks() as [$ancestorResource, $childResource]) {
-            $parameter = $childResource->getParentRouteParameterName();
-            $key = $this->parentRecords[$parameter] ?? null;
-            $record = $key === null ? null : $ancestorResource->resolveRecordRouteBinding($key, $scope);
-
-            if ($record === null) {
-                throw new NotFoundHttpException(sprintf('Parent record [%s] not found for [%s].', $key ?? '?', $ancestorResource::class));
-            }
-
-            $chain[] = [
-                'parameter' => $parameter,
-                'resource' => $ancestorResource,
-                'record' => $record,
-            ];
-
-            $scope = fn(): QueryBuilder => $childResource->getParentScopedRecordQuery($record);
-        }
-
-        return $this->resolvedParentRecords = $chain;
-    }
-
-    /**
-     * Every parent → child link above this page's resource, root-first.
-     *
-     * @return list<array{Resource, Resource}>
-     */
-    private function getAncestorResourceLinks(): array
-    {
-        $links = [];
-        $child = $this->getResourceInstance();
-
-        while (($registration = $child->getParentResourceRegistration()) instanceof ParentResourceRegistration) {
-            $parent = $this->getResourceRegistry()->get($registration->parentResource);
-
-            array_unshift($links, [$parent, $child]);
-
-            $child = $parent;
-        }
-
-        return $links;
+        return $this->resolvedParentRecords ??= $this->getResourceInstance()->resolveParentRecordChain($this->parentRecords);
     }
 }

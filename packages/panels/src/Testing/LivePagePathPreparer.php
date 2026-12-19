@@ -34,12 +34,13 @@ use Symfony\UX\TwigComponent\ComponentFactory;
  * Stamps a component on the live route with the path of the page it belongs to, and puts that page's live prefix on
  * the router context, as a request for the page would, since UX's tester mounts it in the test process, outside any
  * request: a page's own route in its panel, else in the one panel that routes it, a relation manager's owner page
- * alike, a nested one's parent keys read off the owner record, the home of its panel for the global search and the user
- * menu, the page request on the stack for any other component, else the home of the component's panel. A component it
- * places in a panel other than the one its mount data resolves is mounted with that panel's `panelId`, as a browser's
- * would be. It refuses to guess between several panels that route a page, or a nested owner page's parent keys its
- * owner record does not lead to, and leaves a mount whose data cannot fill its page's route to the component's own
- * checks.
+ * alike, a nested one's parent keys read off the owner record unless the mount data names them, the home of its panel
+ * for the global search and the user menu, the page request on the stack for any other component, else the home of the
+ * component's panel. A component it places in a panel other than the one its mount data resolves is mounted with that
+ * panel's `panelId`, and a manager whose parent keys it read off its owner record with those keys as its
+ * `parentRecords`, as a browser's would be. It refuses to guess between several panels that route a page, or a nested
+ * owner page's parent keys its owner record does not lead to, and leaves a mount whose data cannot fill its page's route
+ * to the component's own checks.
  *
  * @internal a test-only service, removed from every container that is not a test container
  */
@@ -66,13 +67,18 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
         $panel = $this->resolvePanel($data['panelId'] ?? null);
         $class = $metadata->getClass();
         $pageClass = $data['pageClass'] ?? null;
+        $ownerPageClass = is_subclass_of($class, RelationManager::class) && is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class) ? $pageClass : null;
+        $readParentRecords = $ownerPageClass !== null && ! array_key_exists('parentRecords', $data) ? $this->readOwnerParentRecords($ownerPageClass, $data['ownerRecord'] ?? null) : null;
+
+        if ($readParentRecords !== null) {
+            $data['parentRecords'] = $readParentRecords;
+        }
 
         try {
             [$path, $pagePanel] = match (true) {
                 is_subclass_of($class, Page::class) => $this->generatePagePath($class, $class, $panel, $this->readRouteParameters($data)),
-                is_subclass_of($class, RelationManager::class) => is_string($pageClass) && is_subclass_of($pageClass, ResourcePage::class)
-                    ? $this->generateOwnerPagePath($class, $pageClass, $panel, $data['ownerRecord'] ?? null)
-                    : null,
+                $ownerPageClass !== null => $this->generateOwnerPagePath($class, $ownerPageClass, $panel, $data['ownerRecord'] ?? null, $data['parentRecords'] ?? [], isReadOff: $readParentRecords !== null),
+                is_subclass_of($class, RelationManager::class) => null,
                 is_a($class, GlobalSearch::class, true), is_a($class, SimpleUserMenu::class, true) => null,
                 default => [$this->readServedPath(), $panel],
             } ?? [null, $panel];
@@ -147,32 +153,53 @@ class LivePagePathPreparer implements PreparesLiveComponentMount
     }
 
     /**
-     * The path of the manager's owner page for its owner record: a nested page's parent keys are read off the record its
-     * key names, as the page's own URL fills them, and a key naming no record is left to the manager's mount, which
-     * refuses it.
+     * The parent keys of the manager's nested owner page, read off the owner record its key names through the page's
+     * resource, as the page's own URL fills them; null where the page nests under nothing or the key names no record,
+     * which the manager's mount refuses.
      *
-     * @param class-string               $manager
      * @param class-string<ResourcePage> $pageClass
      *
-     * @return array{string, Panel}|null the page's path and the panel that routes it
-     *
-     * @throws LogicException when the owner record leads to no parent key the nested page's path needs
+     * @return array<string, string>|null
      */
-    private function generateOwnerPagePath(string $manager, string $pageClass, ?Panel $panel, mixed $ownerRecord): ?array
+    private function readOwnerParentRecords(string $pageClass, mixed $ownerRecord): ?array
     {
         $key = is_string($ownerRecord) || is_int($ownerRecord) ? $ownerRecord : null;
         $resource = $this->findResource($pageClass);
-        $record = $key !== null && $resource?->getParentResourceRegistration() instanceof ParentResourceRegistration
-            ? $resource->resolveRecordRouteBinding($key)
-            : null;
 
-        if ($record === null) {
-            return $this->generatePagePath($manager, $pageClass, $panel, $key === null ? [] : ['record' => $key]);
+        if ($key === null || ! $resource instanceof Resource || ! $resource->getParentResourceRegistration() instanceof ParentResourceRegistration) {
+            return null;
         }
 
+        $record = $resource->resolveRecordRouteBinding($key);
+
+        return $record === null ? null : $resource->guessParentRecords($record);
+    }
+
+    /**
+     * The path of the manager's owner page for its owner record and the parent keys a nested page's path needs; a key
+     * naming no record, or parent keys the mount data names that cannot fill the path, are left to the manager's mount,
+     * which refuses them.
+     *
+     * @param class-string               $manager
+     * @param class-string<ResourcePage> $pageClass
+     * @param bool                       $isReadOff whether the parent keys were read off the owner record rather than named by the mount data
+     *
+     * @return array{string, Panel}|null the page's path and the panel that routes it
+     *
+     * @throws LogicException when the keys read off the owner record leave out one the nested page's path needs
+     */
+    private function generateOwnerPagePath(string $manager, string $pageClass, ?Panel $panel, mixed $ownerRecord, mixed $parentRecords, bool $isReadOff): ?array
+    {
+        $key = is_string($ownerRecord) || is_int($ownerRecord) ? $ownerRecord : null;
+        $parameters = [...$this->readRouteParameters(['parentRecords' => $parentRecords]), ...($key === null ? [] : ['record' => $key])];
+
         try {
-            return $this->generatePagePath($manager, $pageClass, $panel, ['record' => $record]);
+            return $this->generatePagePath($manager, $pageClass, $panel, $parameters);
         } catch (MissingMandatoryParametersException $exception) {
+            if (! $isReadOff) {
+                throw $exception;
+            }
+
             throw new LogicException(sprintf(
                 'The tester cannot place the component [%s] on its owner page: the path of the nested page [%s] needs parent keys ("%s") that cannot be read off its owner record [%s], whose parent is unset or reached through a many-to-many association.',
                 $manager,

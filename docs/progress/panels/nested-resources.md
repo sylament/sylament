@@ -299,3 +299,11 @@ A nested resource's "listing" is its parent's record page ([the parent arms abov
 So `appendBreadcrumb()` emits a crumb whose URL the trail already carries as an **int**-keyed entry, which [`Breadcrumbs`](../support/breadcrumbs.md) renders as plain text: `Articles → Genesis → Sections → In the beginning → Edit`, where `Sections` is unlinked because clicking it would land on `Genesis` again.
 Filament never meets the edge, because its `view` and `edit` arms append `?relation=…`, which makes the two URLs differ; the crumb stays unlinked for as long as [that omission](#the-parent-arms-carry-no-relation-parameter) stands.
 The test is on the whole trail, not on adjacency: any URL already spent is unlinked, so a non-adjacent repeat cannot collapse either.
+
+### A relation manager on a nested page carries the page's parent chain and resolves its owner within it
+
+Filament's manager holds `#[Locked] Model $ownerRecord`, which Livewire re-fetches by class and key on every request, unscoped, and it holds no ancestor.
+Ours holds the owner's route key, so a manager on a nested page carries the page's ancestor keys too: the embed in [`HasRelationManagers`](has-relation-managers.md) passes the page's `parentRecords` as the manager's own `parentRecords`, a checksummed `LiveProp` no client writes and no URL maps.
+The walk lives on the resource, [`resolveParentRecordChain()`](../../../packages/panels/src/Resources/Resource/Concerns/BelongsToParent.php), which the page's `getResolvedParentRecords()` and the manager's both call with their keys, each memoizing the chain for its request, so the manager resolves the chain [as the page does](#the-chain-is-resolved-once-per-request-and-each-step-is-scoped-to-the-one-above-it).
+The manager then resolves its owner through the page's resource scoped to the chain's last record (`getParentScopedRecordQuery()`), so an owner its parent no longer holds is a 404 on the manager's mount and on every live request, as the page's own record is.
+Its access check waits for `parentRecords` as for its other props ([relation-manager.md](relation-manager.md#the-access-hook-runs-at-post-mount-and-post-hydrate-above-every-other-hook)), and the tester fills it from the owner record ([routing.md](routing.md#the-tester-mounts-a-manager-on-a-nested-owner-page-with-the-parent-keys-read-off-its-owner-record)).

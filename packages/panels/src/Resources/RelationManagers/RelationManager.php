@@ -6,6 +6,7 @@ namespace Sylament\Panels\Resources\RelationManagers;
 
 use BackedEnum;
 use Closure;
+use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
@@ -17,6 +18,7 @@ use Sylament\Panels\Concerns\BelongsToPanel;
 use Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Panels\Resources\RelationManagers\Concerns\CanAuthorizeAccess;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Schemas\Concerns\HasSchemas;
@@ -72,6 +74,16 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
+     * The owner page's ancestor route keys, keyed by the parameter each travels
+     * under and ordered root-first, as the page's own `parentRecords` holds them;
+     * empty under a page that nests under nothing.
+     *
+     * @var array<string, string>
+     */
+    #[LiveProp(hydrateWith: 'hydrateParentRecords')]
+    public array $parentRecords = [];
+
+    /**
      * The owner's route key, never the record itself — the wire carries a
      * scalar and {@see getOwnerRecord()} resolves it through the page's
      * resource.
@@ -100,6 +112,11 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     protected string $template = '@SylamentPanels/partials/RelationManager/index.html.twig';
 
     private ?object $cachedOwnerRecord = null;
+
+    /**
+     * @var list<array{parameter: string, resource: Resource, record: object}>|null
+     */
+    private ?array $resolvedParentRecords = null;
 
     private ?ResourceRegistry $resourceRegistry = null;
 
@@ -180,6 +197,23 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     public static function getDefaultProperties(): array
     {
         return [];
+    }
+
+    /**
+     * UX sets the prop only once this returns, so it sets it first for the access check.
+     *
+     * @internal
+     *
+     * @param array<string, string> $parentRecords
+     *
+     * @return array<string, string>
+     */
+    public function hydrateParentRecords(array $parentRecords): array
+    {
+        $this->parentRecords = $parentRecords;
+        $this->authorizeAccessOnceHydrated('parentRecords');
+
+        return $parentRecords;
     }
 
     /**
@@ -267,6 +301,9 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
         ];
     }
 
+    /**
+     * The owner, resolved within the last record of the owner page's parent chain where the page nests under one.
+     */
     public function getOwnerRecord(): object
     {
         if ($this->cachedOwnerRecord !== null) {
@@ -279,17 +316,13 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
             throw new NotFoundHttpException(sprintf('The relation manager [%s] carries no owner record key to resolve.', static::class));
         }
 
-        $pageClass = $this->getPageClass();
-
-        if (! is_subclass_of($pageClass, Page::class)) {
-            throw new NotFoundHttpException(sprintf('The relation manager [%s] was mounted against [%s], which is not a resource page.', static::class, $pageClass));
-        }
-
-        $resourceClass = $pageClass::getResource();
-        $record = $this->getResourceRegistry()->get($resourceClass)->resolveRecordRouteBinding($key);
+        $resource = $this->getOwnerPageResource();
+        $chain = $this->getResolvedParentRecords();
+        $parentRecord = $chain === [] ? null : array_last($chain)['record'];
+        $record = $resource->resolveRecordRouteBinding($key, $parentRecord === null ? null : fn(): QueryBuilder => $resource->getParentScopedRecordQuery($parentRecord));
 
         if ($record === null) {
-            throw new NotFoundHttpException(sprintf('No record matching [%s] exists for the resource [%s].', $key, $resourceClass));
+            throw new NotFoundHttpException(sprintf('No record matching [%s] exists for the resource [%s].', $key, $this->getPageClass()::getResource()));
         }
 
         return $this->cachedOwnerRecord = $record;
@@ -371,11 +404,35 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     }
 
     /**
+     * The ancestors above the owner page, root-first, as the page's resource resolves the keys {@see $parentRecords}
+     * carries. Memoized for the request; the keys are re-resolved on the next one.
+     *
+     * @internal
+     *
+     * @return list<array{parameter: string, resource: Resource, record: object}>
+     */
+    protected function getResolvedParentRecords(): array
+    {
+        return $this->resolvedParentRecords ??= $this->getOwnerPageResource()->resolveParentRecordChain($this->parentRecords);
+    }
+
+    /**
      * @internal the registry the resource tier reaches its siblings through
      */
     protected function getResourceRegistry(): ResourceRegistry
     {
         return $this->resourceRegistry
             ?? throw new LogicException(sprintf('The relation manager [%s] was built outside the container, so it holds no resource registry; register it as an autowired service.', static::class));
+    }
+
+    private function getOwnerPageResource(): Resource
+    {
+        $pageClass = $this->getPageClass();
+
+        if (! is_subclass_of($pageClass, Page::class)) {
+            throw new NotFoundHttpException(sprintf('The relation manager [%s] was mounted against [%s], which is not a resource page.', static::class, $pageClass));
+        }
+
+        return $this->getResourceRegistry()->get($pageClass::getResource());
     }
 }

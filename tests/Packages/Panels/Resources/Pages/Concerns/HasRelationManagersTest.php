@@ -5,11 +5,13 @@ declare(strict_types=1);
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Atlas;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTwinBedGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
@@ -48,6 +50,24 @@ it("asks a manager's instance whether it shows for the record", function (): voi
 
     expect($tabs(new User('bob@example.com')))->toBe(['seedlings', 'staffBeds'])
         ->and($tabs(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['seedlings', 'staff', 'staffBeds']);
+});
+
+it("leaves every manager out of an owner page whose own gate admits the user but whose owner's ladder refuses them, and shows them to the owner", function (): void {
+    $this->seed($atlas = new Atlas('World', owner: 'ada'));
+    $page = function (User $user) use ($atlas): Crawler {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit("/manager-desk/atlases/{$atlas->id}/edit", client: $client);
+    };
+
+    $owner = $page(new User('ada', ['ROLE_EDITOR']));
+    $other = $page(new User('bob', ['ROLE_EDITOR']));
+
+    expect($owner->filter(Selectors::RELATION_MANAGER_TAB)->each(static fn(Crawler $tab): ?string => $tab->attr('data-tab-key')))->toBe(['folios', 'overriding'])
+        ->and($owner->filter(Selectors::relationManager(FoliosRelationManager::class)))->toHaveCount(1)
+        ->and($other->filter(Selectors::RELATION_MANAGER_TAB))->toHaveCount(0)
+        ->and($other->filter(Selectors::RELATION_MANAGER))->toHaveCount(0);
 });
 
 it('opens the tab ?relation= names, and the first when it names none the record shows', function (string $query, string $active, string $manager, array $rows): void {

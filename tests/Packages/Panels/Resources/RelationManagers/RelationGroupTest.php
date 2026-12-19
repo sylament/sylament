@@ -5,9 +5,12 @@ declare(strict_types=1);
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
 use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Support\DependencyInjection\StaticInstanceRegistry;
+use Sylament\Tests\Fixtures\Entity\Atlas;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\OverridingFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\GateInstances\StaffRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HiddenRowsRelationManager;
@@ -40,6 +43,19 @@ it("asks a manager's instance whether it shows for the record", function (): voi
 
     expect($managers(new User('bob@example.com')))->toBe([str_replace('\\', ':', SeedlingsRelationManager::class)])
         ->and($managers(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe([str_replace('\\', ':', StaffRowsRelationManager::class), str_replace('\\', ':', SeedlingsRelationManager::class)]);
+});
+
+it("leaves every manager out under an owner whose ladder refuses the user, on an owner page whose own gate admits them, and keeps them for the owner", function (): void {
+    $this->seed($atlas = new Atlas('World', owner: 'ada'));
+    $managers = function (User $user) use ($atlas): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit("/manager-desk/shelved-atlases/{$atlas->id}/edit", client: $client)->filter(Selectors::RELATION_MANAGER)->each(static fn(Crawler $manager): ?string => $manager->attr('data-live-name-value'));
+    };
+
+    expect($managers(new User('ada', ['ROLE_EDITOR'])))->toBe([str_replace('\\', ':', FoliosRelationManager::class), str_replace('\\', ':', OverridingFoliosRelationManager::class)])
+        ->and($managers(new User('bob', ['ROLE_EDITOR'])))->toBe([]);
 });
 
 it('refuses to filter its managers when built with new', function (): void {

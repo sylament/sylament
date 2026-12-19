@@ -66,16 +66,24 @@ trait HasRelationManagers
      */
     public function getRelationManagers(): array
     {
-        return array_filter(
+        $managers = array_filter(
             $this->getAllRelationManagers(),
             function (string|RelationGroup|RelationManagerConfiguration $manager): bool {
                 if ($manager instanceof RelationGroup) {
-                    return $manager->ownerRecord($this->getRecord())->pageClass(static::class)->getManagers() !== [];
+                    return $manager->ownerRecord($this->getRecord())->pageClass(static::class)->resolvedParentRecords($this->getResolvedParentRecords())->getManagers() !== [];
                 }
 
                 return $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canViewForRecord($this->getRecord(), static::class);
             },
         );
+
+        $manager = array_find($managers, static fn(string|RelationGroup|RelationManagerConfiguration $manager): bool => ! $manager instanceof RelationGroup);
+
+        if ($manager === null || $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canAccessOwnerRecord($this->getRecord(), static::class, $this->getResolvedParentRecords())) {
+            return $managers;
+        }
+
+        return [];
     }
 
     /**
@@ -119,7 +127,7 @@ trait HasRelationManagers
         $manager = $managers[$firstKey];
 
         if ($manager instanceof RelationGroup) {
-            $manager->ownerRecord($this->getRecord())->pageClass(static::class);
+            $manager->ownerRecord($this->getRecord())->pageClass(static::class)->resolvedParentRecords($this->getResolvedParentRecords());
 
             return Group::make($this->makeRelationGroupEmbeds($manager));
         }
@@ -187,16 +195,17 @@ trait HasRelationManagers
 
     private function makeRelationGroupTab(RelationGroup $group, string $tabKey): Tab
     {
-        $group->ownerRecord($this->getRecord())->pageClass(static::class);
+        $group->ownerRecord($this->getRecord())->pageClass(static::class)->resolvedParentRecords($this->getResolvedParentRecords());
 
         return $group->getTabComponent()
             ->components(fn(): array => $this->makeRelationGroupEmbeds($group, $tabKey));
     }
 
     /**
-     * The group arrives with its owner and page already on it — both arms set
-     * them before they ask it for anything, exactly as Filament's do. The tab
-     * key is null for the lone group, which sits in no tab.
+     * The group arrives with its owner, page and the page's ancestors already
+     * on it — both arms set them before they ask it for anything, as Filament's
+     * set the first two. The tab key is null for the lone group, which sits in
+     * no tab.
      *
      * @return list<LiveComponent>
      */

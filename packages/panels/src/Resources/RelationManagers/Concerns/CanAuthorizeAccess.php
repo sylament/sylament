@@ -7,6 +7,7 @@ namespace Sylament\Panels\Resources\RelationManagers\Concerns;
 use LogicException;
 use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\Resources\Pages\Page;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Support\Authorization\AccessDecisions;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -54,9 +55,34 @@ trait CanAuthorizeAccess
 
         // Security: the owner page's gate, the ladder on the owner and each ancestor's are asked here and never inside
         // `canViewForRecord()`, so an override of that hook keeps them.
-        $this->authorizeOwnerRecordAccess($ownerRecord, $pageClass);
+        $this->authorizeOwnerRecordAccess($ownerRecord, $pageClass, $this->getResolvedParentRecords());
 
         $this->hasAuthorizedAccess = true;
+    }
+
+    /**
+     * Whether the user may reach the owner, by the questions the access check asks after `canViewForRecord()`. The
+     * tabs and a relation group ask an unmounted instance, so it reads the owner, its page and the page's ancestors
+     * from its arguments rather than from props.
+     *
+     * @internal
+     *
+     * @param class-string<Page> $pageClass
+     * @param list<array{parameter: string, resource: Resource, record: object}> $parentRecords the owner page's ancestors root-first, as the page resolves them
+     *
+     * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
+     *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
+     */
+    public function canAccessOwnerRecord(object $ownerRecord, string $pageClass, array $parentRecords): bool
+    {
+        try {
+            $this->authorizeOwnerRecordAccess($ownerRecord, $pageClass, $parentRecords);
+        } catch (AccessDeniedHttpException) {
+            // A denial is the answer; strict's throw and a not-found error are faults, so they surface as the check's do.
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -76,10 +102,11 @@ trait CanAuthorizeAccess
 
     /**
      * @param class-string<Page> $pageClass
+     * @param list<array{parameter: string, resource: Resource, record: object}> $parentRecords
      *
      * @throws AccessDeniedHttpException at the first that refuses
      */
-    private function authorizeOwnerRecordAccess(object $ownerRecord, string $pageClass): void
+    private function authorizeOwnerRecordAccess(object $ownerRecord, string $pageClass, array $parentRecords): void
     {
         $page = $this->getOwnerPageResolver()->get($pageClass);
 
@@ -87,7 +114,7 @@ trait CanAuthorizeAccess
             throw AccessDecisions::denial(subject: $ownerRecord);
         }
 
-        $resource = $this->getOwnerPageResource();
+        $resource = $this->getPageResource($pageClass);
 
         if (! $resource->canAccess()) {
             throw AccessDecisions::denial(subject: $resource->getRecordClass());
@@ -99,7 +126,7 @@ trait CanAuthorizeAccess
             throw AccessDecisions::denial($response, subject: $ownerRecord);
         }
 
-        $resource->authorizeRecordChain($this->getResolvedParentRecords());
+        $resource->authorizeRecordChain($parentRecords);
     }
 
     private function getOwnerPageResolver(): PageResolver

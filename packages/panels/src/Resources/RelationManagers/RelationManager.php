@@ -485,8 +485,11 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
 
     private function getOwnerPageResource(): Resource
     {
-        $pageClass = $this->getPageClass();
+        return $this->getPageResource($this->getPageClass());
+    }
 
+    private function getPageResource(string $pageClass): Resource
+    {
         if (! is_subclass_of($pageClass, Page::class)) {
             throw new NotFoundHttpException(sprintf('The relation manager [%s] was mounted against [%s], which is not a resource page.', static::class, $pageClass));
         }

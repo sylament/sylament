@@ -8,6 +8,7 @@ use Closure;
 use LogicException;
 use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\Resources\Pages\Page;
+use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\Components\Tabs\Tab;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Components\Concerns\HasBadge;
@@ -42,6 +43,13 @@ class RelationGroup extends Component
      * @var class-string<Page>|null
      */
     protected ?string $pageClass = null;
+
+    /**
+     * @internal the owner page's ancestors, which the owner checks of the group's filter walk
+     *
+     * @var list<array{parameter: string, resource: Resource, record: object}>
+     */
+    protected array $resolvedParentRecords = [];
 
     /**
      * The tab the callback answers, typed into the union so `evaluate()` infers
@@ -109,6 +117,21 @@ class RelationGroup extends Component
         return $this;
     }
 
+    /**
+     * The owner page hands its ancestors over with its owner and its class, so the group's filter asks what the page's
+     * own filter asks.
+     *
+     * @internal
+     *
+     * @param list<array{parameter: string, resource: Resource, record: object}> $records the owner page's ancestors root-first, as the page resolves them
+     */
+    public function resolvedParentRecords(array $records): static
+    {
+        $this->resolvedParentRecords = $records;
+
+        return $this;
+    }
+
     public function tab(?Closure $callback): static
     {
         $this->modifyTabUsing = $callback;
@@ -125,7 +148,8 @@ class RelationGroup extends Component
 
     /**
      * The managers this group shows, filtered by each one's own access answer
-     * once the owner and the page are both known.
+     * once the owner and the page are both known, and none when the owner
+     * checks every manager asks refuse the user.
      *
      * @return array<class-string<RelationManager>|RelationManagerConfiguration>
      */
@@ -140,10 +164,18 @@ class RelationGroup extends Component
             return $managers;
         }
 
-        return array_filter(
+        $managers = array_filter(
             $managers,
             fn(string|RelationManagerConfiguration $manager): bool => $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canViewForRecord($ownerRecord, $pageClass),
         );
+
+        $manager = array_first($managers);
+
+        if ($manager === null || $this->getRelationManagerResolver()->get($this->normalizeRelationManagerClass($manager))->canAccessOwnerRecord($ownerRecord, $pageClass, $this->resolvedParentRecords)) {
+            return $managers;
+        }
+
+        return [];
     }
 
     public function getOwnerRecord(): ?object

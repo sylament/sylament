@@ -186,8 +186,8 @@ The user finds no sidebar entry for it either, as [Navigation](navigation.md#hid
 A guest meets the firewall's entry point instead, which [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
 The sidebar and the sub-navigation ask `canAccess()` on an instance the container builds and never mounts.
 The method therefore reads the services the constructor took, and never a property that `mount()` fills.
-The page's constructor takes `AuthorizationCheckerInterface` as it takes any service.
-The example opens the Billing page to administrators alone.
+The page's constructor takes the service the answer needs, such as `AuthorizationCheckerInterface` to ask the voters or a service of your own.
+The example opens the Billing page only while the site settings hold `billing_open`.
 
 <Example name="panels/pages/restricted" no-preview />
 

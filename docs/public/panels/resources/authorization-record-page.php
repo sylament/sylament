@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Sylament\Resources\Posts;
 
 use App\Entity\Post;
+use App\Settings\SiteSettings;
 use Sylament\Panels\Resources\Pages\Concerns\InteractsWithRecord;
 use Sylament\Panels\Resources\Pages\ListRecords;
 use Sylament\Panels\Resources\Pages\Page;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 final class AuditedPostResource extends Resource
@@ -41,7 +41,7 @@ final class PostAudit extends Page
     protected static string $resource = AuditedPostResource::class;
 
     public function __construct(
-        private readonly AuthorizationCheckerInterface $authorization,
+        private readonly SiteSettings $settings,
     ) {}
 
     /**
@@ -58,7 +58,7 @@ final class PostAudit extends Page
     public function canAccess(array $parameters = []): bool
     {
         return parent::canAccess($parameters)
-            && $this->authorization->isGranted('ROLE_AUDITOR');
+            && ($this->settings->values()['audit_open'] ?? false) === true;
     }
 
     public function content(Schema $schema): Schema

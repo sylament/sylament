@@ -286,7 +286,7 @@ Sub-navigation and the page itself ask `canAccess()` with the record object, on 
 An override therefore reads its record from `$parameters` and never from `getRecord()`.
 The page checks it again on each live request, after the resource's `canAccess()` and, on a nested page, the parents' checks that [Nested resources](nested-resources.md#checking-the-parents) explains.
 An override that widens the answer loosens the ladder, because it replaces it, so call `parent::canAccess()` to keep it.
-The example adds an audit page that only an auditor opens, besides the resource's ladder.
+The example adds an audit page that opens only while the site settings hold `audit_open`, besides the resource's ladder.
 
 <Example name="panels/resources/authorization-record-page" no-preview />
 

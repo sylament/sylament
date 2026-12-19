@@ -63,6 +63,18 @@ it('leaves out a page whose instance refuses access', function (): void {
         ->and($labels(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['Front desk', 'Staff room']);
 });
 
+it('leaves out a resource whose voters refuse viewAny', function (): void {
+    $labels = function (User $user): array {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($user);
+
+        return $this->visit('/navigation-desk/listed-atlases', client: $client)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+    };
+
+    expect($labels(new User('bob')))->toBe(['Atlases'])
+        ->and($labels(new User('ada', ['ROLE_EDITOR'])))->toBe(['Dossiers', 'Atlases']);
+});
+
 it('places a registered group given as a message by its translated label, ahead of an unregistered one sorted before it', function (): void {
     $page = $this->visit('/translated/translated-desk-page');
 
@@ -185,6 +197,18 @@ describe('nesting', function (): void {
             ->and($children(new User('ada@example.com', ['ROLE_ADMIN'])))->toBe(['Staff locker']);
     });
 
+    it("keeps a refused resource's child item to its own gate", function (): void {
+        $labels = function (User $user, string $uri, string $scope): array {
+            $client = $this::getContainer()->get('test.client');
+            $client->loginUser($user);
+
+            return $this->visit($uri, client: $client)->filter($scope . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+        };
+
+        expect($labels(new User('bob'), '/navigation-desk/listed-atlases', Selectors::NAVIGATION))->toBe(['Atlases'])
+            ->and($labels(new User('ada', ['ROLE_EDITOR']), '/navigation-desk/iconed-dossiers', Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_CHILD_ITEMS))->toBe(['Dossier shelf']);
+    });
+
     it('drops an entry whose parent is a resource that registers no navigation, building no badge for it', function (): void {
         $navigation = Panel::make()->id('panel-withheld-resource')->resources([UnlistedArticleResource::class])->navigationItems([
             NavigationItem::make('Reports')->icon('support:star')->url('/reports'),
@@ -249,6 +273,15 @@ describe('builder', function (): void {
             ->toBe([[null, false, ['shell']], ['Archive', false, ['Old', 'Older']]])
             ->and($calls)->toBe(1)
             ->and([$panel->hasNavigation(), $panel->hasNavigationBuilder()])->toBe([true, true]);
+    });
+
+    it('leaves a custom navigation builder unfiltered, offering the item of a resource its user may not list', function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser(new User('bob'));
+
+        $labels = $this->visit('/navigation-builder-desk/listed-atlases', client: $client)->filter(Selectors::NAVIGATION . ' ' . Selectors::NAVIGATION_ITEM_LABEL)->each(fn(Crawler $label): string => $label->text());
+
+        expect($labels)->toBe(['Dossier ledger']);
     });
 
     it('keeps an item of a group built outside the closure on the second call when it was hidden on the first', function (): void {

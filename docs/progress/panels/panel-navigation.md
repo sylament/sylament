@@ -73,6 +73,9 @@ The registry is asked before any item's URL is read, so the refusal comes first;
 The pages loop offers a page when its static `shouldRegisterNavigation()` and then its unmounted instance's `canAccess()` pass, Filament's order, the instance coming from [`PageResolver`](page.md#a-pages-and-a-relation-managers-gate-is-an-instance-method-asked-on-an-unmounted-instance-from-the-panels-locators), fresh on every assembly, so the answer is the signed-in user's on each request while the panel itself lives for the process.
 A refused page is withheld exactly as an opted-out one: it stays among the candidates [the orphan check](#a-child-whose-parent-its-group-does-not-hold-and-a-registered-group-that-holds-items-are-refused) reads, by its key, label and group, so a child naming it is dropped with it, as Filament drops it, and never makes the assembly throw, whoever is signed in.
 A panel built with `new` holds no resolver, so it asks no instance and offers a page on its static flag alone.
+The resources loop does the same with a resource: it is offered when its `shouldRegisterNavigation()` and then its `canAccess()` (`viewAny` through the application's voters, [asked on the resource itself](resource.md)) pass, and a refused one with an index page is withheld exactly as an opted-out one, so a child naming it is dropped with it and the answer never turns into the orphan `LogicException`.
+Filament asks the resource's `canAccess()` after its early return for a nested resource, which the loop here has skipped already.
+A custom [navigation builder](#the-navigation-builder-replaces-the-derived-navigation-built-once-per-assembly) is not filtered: the items it builds are asked `isVisible()` alone, as Filament's builder path does, so a link it offers to a resource the user may not list stays in the sidebar, and the resource's own page refuses the visit.
 
 ## Divergences
 
@@ -127,5 +130,5 @@ Nothing mutates the panel, so there is no accumulation to clone away and no scra
 The one thing the push model buys that this does not is a third party queueing items into a build already under way; a plugin needs none of it, because its `register()` calls `navigationItems()` on the panel while the provider builds it, like any provider.
 
 So `registerNavigationItems()` has no port, and its four early returns are distributed rather than dropped: `getParentResourceRegistration()` is consulted first by the panel-side loop — a [nested resource](nested-resources.md) is skipped there and nowhere else, so it still answers `getNavigationItems()` when something asks it directly and is never a withheld parent candidate — and the ported `shouldRegisterNavigation()` after it, the reverse of Filament's order, because a resource that registers no navigation is kept as a parent candidate for [the orphan check](#a-child-whose-parent-its-group-does-not-hold-and-a-registered-group-that-holds-items-are-refused).
-`getCluster()` guards an unported subsystem; `canAccess()` waits on authorization.
+`getCluster()` guards an unported subsystem; `canAccess()` is asked by [the resources loop](#a-page-whose-instance-refuses-access-is-withheld-as-an-opted-out-one).
 Each of those lands in the loop when its subsystem does, not back inside the resource — a resource that answers `getNavigationItems()` with an array cannot also decide it should not have been asked.

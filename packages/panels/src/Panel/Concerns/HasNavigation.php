@@ -209,7 +209,7 @@ trait HasNavigation
                 continue;
             }
 
-            if (! $resource->shouldRegisterNavigation()) {
+            if (! $resource->shouldRegisterNavigation() || ! $resource->canAccess()) {
                 if ($resource->hasPage('index')) {
                     $withheld[] = NavigationItem::make($resource->getNavigationLabel())->key($resourceClass)->group($resource->getNavigationGroup());
                 }

@@ -31,7 +31,7 @@ The `Topbar` template that mounts it is [layout-templates.md](layout-templates.m
 | --- | --- | --- | --- | --- |
 | [`GlobalSearchResult`](../../../packages/panels/src/GlobalSearch/GlobalSearchResult.php) | [`GlobalSearchResult.php`](../../../vendor/filament/filament/src/GlobalSearch/GlobalSearchResult.php) | done | — | [diverges](#hasdetaillabels-is-a-per-result-check) · [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) · [diverges](#a-result-action-with-neither-a-url-nor-a-dispatch-is-refused) |
 | [`GlobalSearchResults`](../../../packages/panels/src/GlobalSearch/GlobalSearchResults.php) | [`GlobalSearchResults.php`](../../../vendor/filament/filament/src/GlobalSearch/GlobalSearchResults.php) | done | — | [diverges](#the-value-objects-answer-with-arrays-not-collections) · [diverges](#globalsearchresultsmake-has-no-container-seam) |
-| [`canGloballySearch()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::canGloballySearch()` | done | — | [diverges](#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates) |
+| [`canGloballySearch()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::canGloballySearch()` | done | — | [semantics](#a-resource-is-searched-only-where-the-user-may-open-it-and-each-of-its-ancestors-and-no-answer-is-kept) |
 | [`getGloballySearchableAttributes()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGloballySearchableAttributes()` | done | — | — |
 | [`getGlobalSearchResults()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResults()` | done | — | [semantics](#the-result-limit-is-spent-before-the-url-filter-runs) |
 | [`getGlobalSearchResultTitle()`](../../../packages/panels/src/Resources/Resource/Concerns/HasGlobalSearch.php) | `HasGlobalSearch::getGlobalSearchResultTitle()` | done | — | [diverges](#a-result-title-or-detail-value-may-be-a-message-and-the-component-translates-it) |
@@ -165,7 +165,7 @@ The home path is the path of the panel's `home` route as a request for it arrive
 [`RestoreLiveComponentPanelListener`](../../../packages/panels/src/EventListener/RestoreLiveComponentPanelListener.php) writes that stamp as the field mounts, and [`LivePagePathListener`](../../../packages/panels/src/EventListener/LivePagePathListener.php) puts the home's prefix on the router context while UX writes the field's root element and puts the page's back before its template renders, or as the kernel handles the failure when that write throws ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), so the URL on its root names the home path and the guard admits a search only there, while a live component a hook or a block draws inside the field keeps posting under the page that drew it.
 The user menu's live host is stamped and posts the same way, for the same reason: its items' actions serve the whole panel rather than the page that drew it ([layout-templates.md](layout-templates.md#a-menu-action-runs-on-the-menus-own-live-root-under-its-panels-home-path-and-only-for-a-signed-in-user)).
 A search answers what no page load draws, the titles and links of records across every resource the panel registers, so it falls under the panel-wide rule (`^/admin`) and no page's: a guest on a public page of a gated panel is refused the search that page draws, a page rule narrower than the panel's does not reach it, and a panel no rule gates keeps it for everyone.
-Which results a signed-in user may see within the panel is [the searchability check's](#the-searchability-check-and-the-result-url-ladder-drop-filaments-authorization-gates), which carries no authorization gate.
+Which results a signed-in user may see within the panel is [the searchability check's](#a-resource-is-searched-only-where-the-user-may-open-it-and-each-of-its-ancestors-and-no-answer-is-kept) and the result URL's.
 `Layout` draws the field in the static topbar or sidebar only when the request renders a page, where [`sy_current_page_path()`](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) answers a path, because the field takes its panel from the request it mounts in, the current panel else the default one, which a request no panel page serves does not name: a static shell such a request draws, an application's own route rendering `Layout` with a registered panel, has no search field.
 
 ### The status region is written by the controller alone
@@ -200,6 +200,12 @@ A refresh of its parent leaves it as it is, the same node with its typed term, i
 `panels::global-search.before` and `.after` are the topbar's, around the mount and outside its `hasGlobalSearch` condition, so they render on a panel with nothing to search too, as `livewire/topbar.blade.php` renders them outside its `isGlobalSearchEnabled()` test.
 None of the four passes scopes, as Filament's pass none, so only a hook registered without scopes renders there.
 
+### A resource is searched only where the user may open it and each of its ancestors, and no answer is kept
+
+`canGloballySearch()` adds the resource's `canAccess()` and then each ancestor's, nearest first, to the static flag and the searchable attributes, as Filament's does; a resource refused anywhere on its chain is skipped by the default provider and, where every resource is, leaves the topbar without a field.
+The ancestors are read through the registry, since a nested resource names its parent by class.
+Nothing remembers the answer: [`isGlobalSearchEnabled()`](#isglobalsearchenabled-sits-on-the-panel-not-on-a-manager) and the provider ask the voters on every call, because the panel lives as long as the container, and a kept answer would serve one user's result to the next request of a worker.
+
 ## Divergences
 
 ### The debounce is translated for ux-live-component the way tables already does it
@@ -212,7 +218,7 @@ The body is [`CanSearchRecords::getSearchDebounceMilliseconds()`](../../../packa
 Filament puts this on `FilamentManager`, which delegates every other question here to the current panel anyway.
 There is no manager in this port — a panel is reached through `PanelRegistry`/`CurrentPanel` — so the method sits on `Panel` under its Filament name: false when the provider is switched off, otherwise true as soon as one registered resource `canGloballySearch()`.
 A provider of the application's own, which is any class that is not a `DefaultGlobalSearchProvider`, skips the resource check and shows the field whatever the resources, since it answers without them; Filament asks the resources whatever the provider.
-Filament memoizes the answer per request because each resource's check runs an authorization policy; ours only asks whether a resource named searchable attributes, so it re-reads them instead.
+Filament's manager loops `canGloballySearch()` on every call as ours does, with no memo, and none is kept here: the panel lives as long as the container, so a memo on it would hand one user's answer to the next request of a worker.
 
 ### Nothing dispatches an open event; the response to a keystroke reopens the panel
 
@@ -223,10 +229,9 @@ Because the container comes and goes, the field carries `aria-controls` only whi
 
 ### The searchability check and the result URL ladder drop Filament's authorization gates
 
-Panels has no authorization layer, so `canGloballySearch()` is `$isGloballySearchable && $this->getGloballySearchableAttributes() !== []` with no `canAccess()` term, and `getGlobalSearchResultUrl()` walks view page → edit page → index URL with no `canView()`/`canEdit()` gate in front of either page arm.
-**A panel with global search on therefore surfaces every record of every searchable resource to every viewer.**
-Filament's two remaining fallbacks — the index URL carrying `tableAction`/`tableActionRecord` query parameters so the list page opens a view or edit modal — have no port target either: our tables read no such parameters.
-Authorization revisits all three when it lands.
+`getGlobalSearchResultUrl()` answers as Filament's does, view page if the resource has one and the user may view the record, else the edit page if it has one and the user may edit it, with the one arm Filament adds that has no port target: where neither page applies, Filament links the index with `tableAction` and `tableActionRecord` query parameters so the list page opens a view or edit modal, and ours links the index URL without them, since our tables read no such parameters.
+The index arm is taken when the user may view or edit the record, and a result the user may neither view nor edit answers `null`, which drops it.
+A nested resource answers `null` first, as Filament's does.
 
 ### A result title or detail value may be a message, and the component translates it
 

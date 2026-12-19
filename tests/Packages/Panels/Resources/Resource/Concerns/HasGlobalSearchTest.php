@@ -5,12 +5,18 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Atlas;
+use Sylament\Tests\Fixtures\Entity\Dossier;
+use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Seedling;
+use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Resources\AnnotatedArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
 use Sylament\Tests\Fixtures\Panels\Resources\CuratedArticleSearchResource;
@@ -22,6 +28,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\UnroutedArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Resources\VerbatimArticleSearchResource;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Twig\Markup;
 
@@ -159,4 +166,62 @@ it('refuses a dotted attribute whose head its query fetch-joins as a collection,
     expect(fn(): array => $this->resources->get(FetchJoinedGardenSearchResource::class)->getGlobalSearchResults('Kew'))
         ->toThrow(LogicException::class, '[seedlings]')
         ->and($this->statementsRun())->toBe([]);
+});
+
+describe('authorization', function (): void {
+    beforeEach(function (): void {
+        $this->seed(new Dossier('Moon ledger', owner: 'ada'), new Atlas('Moon atlas', owner: 'ada'), new Logbook('Moon log', owner: 'ada'), new Folio('Moon folio', owner: 'ada'));
+
+        $this->search = function (User $user, string $term = 'Moon'): array {
+            $search = $this->createLiveComponent(GlobalSearch::class, ['panelId' => 'search-desk'])->actingAs($user)->set('search', $term)->render()->crawler();
+            $links = [];
+
+            foreach ($search->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP) as $group) {
+                $group = new Crawler($group);
+                $links[$group->filter(Selectors::GLOBAL_SEARCH_RESULT_GROUP_HEADING)->text()] = $group->filter(Selectors::GLOBAL_SEARCH_RESULT_LINK)->each(fn(Crawler $link): string => (string) parse_url((string) $link->attr('href'), PHP_URL_PATH));
+            }
+
+            return $links;
+        };
+    });
+
+    it('skips a resource the user may not list in search', function (): void {
+        $categories = ($this->search)(new User('bob'));
+
+        expect($categories)->not->toHaveKey('dossiers')
+            ->and($categories)->toHaveKeys(['atlases', 'logbooks'])
+            ->and(($this->search)(new User('ada', ['ROLE_EDITOR'])))->toHaveKey('dossiers');
+    });
+
+    it('links a result to the view page, else the edit page, else the index', function (): void {
+        $owner = ($this->search)(new User('ada', ['ROLE_EDITOR']));
+        $auditor = ($this->search)(new User('cy', ['ROLE_EDITOR', 'ROLE_AUDITOR']));
+        $stranger = ($this->search)(new User('dee', ['ROLE_EDITOR']));
+
+        expect($owner['dossiers'])->toEqualCanonicalizing(['/search-desk/listed-dossiers', '/search-desk/edited-dossiers/1/edit', '/search-desk/viewed-dossiers/1'])
+            ->and($auditor['dossiers'])->toEqualCanonicalizing(['/search-desk/listed-dossiers', '/search-desk/edited-dossiers', '/search-desk/viewed-dossiers/1'])
+            ->and($stranger['atlases'])->toEqualCanonicalizing(['/search-desk/listed-atlases', '/search-desk/edited-atlases/1/edit', '/search-desk/viewed-atlases/1/edit'])
+            ->and($stranger['logbooks'])->toEqualCanonicalizing(['/search-desk/listed-logbooks', '/search-desk/edited-logbooks', '/search-desk/viewed-logbooks/1']);
+    });
+
+    it('drops a result the user may neither view nor edit', function (): void {
+        expect(($this->search)(new User('dee', ['ROLE_EDITOR'])))->not->toHaveKey('dossiers');
+    });
+
+    it('asks the voters on every search, never a memo', function (): void {
+        $editor = ($this->search)(new User('ada', ['ROLE_EDITOR']));
+        $stranger = ($this->search)(new User('bob'));
+        $editorAgain = ($this->search)(new User('ada', ['ROLE_EDITOR']));
+
+        expect($editor)->toHaveKey('dossiers')
+            ->and($stranger)->not->toHaveKey('dossiers')
+            ->and($editorAgain)->toHaveKey('dossiers');
+    });
+
+    it("searches a nested resource only under ancestors the user may open, and links it where it says", function (): void {
+        $categories = ($this->search)(new User('ada', ['ROLE_EDITOR']));
+
+        expect($categories)->toHaveKey('Hushed folios')
+            ->and($categories)->not->toHaveKey('Guarded folios');
+    });
 });

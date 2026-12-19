@@ -29,7 +29,23 @@ trait HasGlobalSearch
 
     public function canGloballySearch(): bool
     {
-        return static::$isGloballySearchable && $this->getGloballySearchableAttributes() !== [];
+        if (! static::$isGloballySearchable || $this->getGloballySearchableAttributes() === [] || ! $this->canAccess()) {
+            return false;
+        }
+
+        $registration = $this->getParentResourceRegistration();
+
+        while ($registration !== null) {
+            $parent = $this->getResourceRegistry()->get($registration->parentResource);
+
+            if (! $parent->canAccess()) {
+                return false;
+            }
+
+            $registration = $parent->getParentResourceRegistration();
+        }
+
+        return true;
     }
 
     /**
@@ -71,6 +87,9 @@ trait HasGlobalSearch
      * A nested resource answers none: its pages need the parent records a search
      * result carries no parameters for, so a resource under a parent links
      * nowhere until it overrides this.
+     *
+     * The index arm carries none of Filament's `tableAction` query parameters, which
+     * no table here reads.
      */
     public function getGlobalSearchResultUrl(object $record): ?string
     {
@@ -78,15 +97,19 @@ trait HasGlobalSearch
             return null;
         }
 
-        if ($this->hasPage('view')) {
+        $canView = $this->canView($record);
+
+        if ($this->hasPage('view') && $canView) {
             return $this->getUrl('view', ['record' => $record]);
         }
 
-        if ($this->hasPage('edit')) {
+        $canEdit = $this->canEdit($record);
+
+        if ($this->hasPage('edit') && $canEdit) {
             return $this->getUrl('edit', ['record' => $record]);
         }
 
-        if ($this->hasPage('index')) {
+        if (($canView || $canEdit) && $this->hasPage('index')) {
             return $this->getIndexUrl();
         }
 

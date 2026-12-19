@@ -317,8 +317,9 @@ describe('its gate on its related records and its owner', function (): void {
             return $this->clients[$key];
         };
         $this->manager = fn(string $uri, string $manager, User $user): Crawler => $this->visit("/manager-desk/{$uri}", client: ($this->signedIn)($user))->filter(Selectors::relationManager($manager));
-        $this->replay = function (Crawler $root, User $user, array $updated = [], ?array $props = null): int {
-            $client = ($this->signedIn)($user);
+        // A guest replays through a client of its own that never signs in.
+        $this->replay = function (Crawler $root, ?User $user, array $updated = [], ?array $props = null): int {
+            $client = ($user instanceof User) ? ($this->signedIn)($user) : $this::getContainer()->get('test.client');
             $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => $props ?? $this->liveProps($root), 'updated' => $updated], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
 
             return $client->getResponse()->getStatusCode();
@@ -348,6 +349,13 @@ describe('its gate on its related records and its owner', function (): void {
 
         expect($root)->toContainElement(TablesSelectors::row((string) $this->margin->id), 'Margin')
             ->and(($this->replay)($root, $clerk))->toBe(200);
+    });
+
+    it('answers a guest through the firewall and a signed-in user 403', function (): void {
+        $root = ($this->manager)("logbooks/{$this->logbook->id}/edit?relation=folios", FoliosRelationManager::class, $this->editor);
+
+        expect(($this->replay)($root, null))->toBe(401)
+            ->and(($this->replay)($root, new User('ada')))->toBe(403);
     });
 
     it("refuses a manager's live request once its user lost update on the owner", function (): void {

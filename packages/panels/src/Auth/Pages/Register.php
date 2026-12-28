@@ -193,7 +193,7 @@ class Register extends SimplePage
             return false;
         }
 
-        $seconds = $this->accountLimiter->hitSubject('register', $email, 2);
+        $seconds = $this->accountLimiter->hitSubject('register', $this->getUserClass(), $email, 2);
 
         if ($seconds === null) {
             return false;

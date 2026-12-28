@@ -172,6 +172,7 @@ Filament counts a page's calls by component class, method and address through `W
 Each method answers the seconds to wait past the limit, else `null`, so the page decides whether it says so.
 An IPv6 client counts by its /64, as Symfony's `#[RateLimit]` counts it, because one client commonly holds a whole /64.
 A typed email is transliterated to ASCII and lower-cased, as Filament's is, because a database may match two spellings of one address.
+It counts per user class, as Filament's registration counts it per guard and model, so two panels over two classes do not use up each other's attempts on one address.
 A user counts by its class and its record key exactly as it is spelled, because the users of two panels may be two classes with the same keys, and two string keys may differ in case alone, so none of them uses up another's attempts.
 The profile and registration forms are validated by the counted submit alone, as Filament's are: [the pass that validates a refused form again on every later request](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model) would answer whether a guessed current password is right, or an address taken, outside every limit.
 So the messages of a refused submit go with the next live request, where Filament's stay until the next submit.

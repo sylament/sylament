@@ -46,16 +46,19 @@ class AccountLimiter
     }
 
     /**
-     * Counts one attempt on an email someone typed. A user counts through {@see hitUser()}.
+     * Counts one attempt on an email someone typed, apart for each user class, since each may hold an account with it. A
+     * user counts through {@see hitUser()}.
+     *
+     * @param class-string<UserInterface> $userClass
      *
      * @return ?int the seconds to wait past the limit, else null
      *
      * @throws LogicException without the builder
      */
-    public function hitSubject(string $action, string $subject, int $maxAttempts): ?int
+    public function hitSubject(string $action, string $userClass, string $subject, int $maxAttempts): ?int
     {
         // Security: a database may match two spellings of one email, so they count as one here.
-        return $this->hit(['action' => $action, 'subject' => u($subject)->ascii()->lower()->toString()], $maxAttempts);
+        return $this->hit(['action' => $action, 'class' => $userClass, 'subject' => u($subject)->ascii()->lower()->toString()], $maxAttempts);
     }
 
     /**

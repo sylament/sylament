@@ -23,16 +23,17 @@ beforeEach(function (): void {
     };
 });
 
-it('answers the wait past the limit, per address and per subject', function (): void {
+it('answers the wait past the limit, per address and per subject of one user class', function (): void {
     expect(($this->hitFrom)('192.0.2.1'))->toBeNull()
         ->and(($this->hitFrom)('192.0.2.1'))->toBeNull()
         ->and(($this->hitFrom)('192.0.2.1'))->toBeBetween(1, 61)
         ->and(($this->hitFrom)('192.0.2.2'))->toBeNull()
         ->and(($this->hitFrom)('192.0.2.1', 'request'))->toBeNull()
-        ->and($this->limiter->hitSubject('register', 'ada@example.com', 1))->toBeNull()
-        ->and($this->limiter->hitSubject('register', 'ada@example.com', 1))->toBeBetween(1, 61)
-        ->and($this->limiter->hitSubject('register', 'bob@example.com', 1))->toBeNull()
-        ->and($this->limiter->hitSubject('reset', 'ada@example.com', 1))->toBeNull();
+        ->and($this->limiter->hitSubject('register', Account::class, 'ada@example.com', 1))->toBeNull()
+        ->and($this->limiter->hitSubject('register', Account::class, 'ada@example.com', 1))->toBeBetween(1, 61)
+        ->and($this->limiter->hitSubject('register', Account::class, 'bob@example.com', 1))->toBeNull()
+        ->and($this->limiter->hitSubject('reset', Account::class, 'ada@example.com', 1))->toBeNull()
+        ->and($this->limiter->hitSubject('register', Patron::class, 'ada@example.com', 1))->toBeNull();
 });
 
 it('counts an IPv6 client by its /64', function (): void {
@@ -43,9 +44,9 @@ it('counts an IPv6 client by its /64', function (): void {
 });
 
 it('counts two spellings of one email together', function (): void {
-    expect($this->limiter->hitSubject('register', 'Ada@Example.com', 2))->toBeNull()
-        ->and($this->limiter->hitSubject('register', 'ádá@example.com', 2))->toBeNull()
-        ->and($this->limiter->hitSubject('register', 'ada@example.com', 2))->toBeInt();
+    expect($this->limiter->hitSubject('register', Account::class, 'Ada@Example.com', 2))->toBeNull()
+        ->and($this->limiter->hitSubject('register', Account::class, 'ádá@example.com', 2))->toBeNull()
+        ->and($this->limiter->hitSubject('register', Account::class, 'ada@example.com', 2))->toBeInt();
 });
 
 it('counts a user by its class and its key as it is spelled', function (): void {
@@ -68,5 +69,5 @@ it('throws naming the package without the rate limiter', function (): void {
     $limiter = new AccountLimiter(null, new RequestStack(), $this::getContainer()->get(AccountServicesProbe::class)->users);
 
     expect(fn(): ?int => $limiter->hitAddress('register', 2))->toThrow(LogicException::class, 'symfony/rate-limiter')
-        ->and(fn(): ?int => $limiter->hitSubject('register', 'ada@example.com', 2))->toThrow(LogicException::class, 'framework.rate_limiter');
+        ->and(fn(): ?int => $limiter->hitSubject('register', Account::class, 'ada@example.com', 2))->toThrow(LogicException::class, 'framework.rate_limiter');
 });

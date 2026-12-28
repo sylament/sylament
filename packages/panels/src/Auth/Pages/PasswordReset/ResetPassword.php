@@ -197,7 +197,7 @@ class ResetPassword extends SimplePage
             return false;
         }
 
-        $seconds = $this->accountLimiter->hitSubject('resetPassword', $email, 2);
+        $seconds = $this->accountLimiter->hitSubject('resetPassword', $this->getUserClass(), $email, 2);
 
         if ($seconds === null) {
             return false;

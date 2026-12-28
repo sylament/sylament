@@ -27,6 +27,12 @@ auth:
             subject: 'Verify your email address'
     pages:
         login:
+            actions:
+                register:
+                    before: 'or'
+                    label: 'sign up for an account'
+                request_password_reset:
+                    label: 'Forgot password?'
             form:
                 actions:
                     authenticate:

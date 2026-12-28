@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Sylament\Panels\Auth\Pages;
 
 use LogicException;
+use Sylament\Actions\Action;
 use Sylament\Forms\Components\Checkbox;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Schema;
+use Sylament\Support\Concerns\HasTemplateRenderer;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -27,6 +30,8 @@ use Twig\Markup;
 #[AsLiveComponent]
 class Login extends SimplePage
 {
+    use HasTemplateRenderer;
+
     /**
      * @var array<string, mixed>
      */
@@ -77,6 +82,14 @@ class Login extends SimplePage
             ]);
     }
 
+    public function registerAction(): Action
+    {
+        return Action::make('register')
+            ->link()
+            ->label(new TranslatableMessage('auth.pages.login.actions.register.label', [], 'sylament-panels'))
+            ->url($this->getPanel()->getRegistrationUrl());
+    }
+
     public function getTitle(): string|Markup
     {
         return static::$title ?? new TranslatableMessage('auth.pages.login.title', [], 'sylament-panels')->trans($this->getTranslator());
@@ -85,6 +98,17 @@ class Login extends SimplePage
     public function getHeading(): string|Markup|null
     {
         return $this->heading ?? new TranslatableMessage('auth.pages.login.heading', [], 'sylament-panels')->trans($this->getTranslator());
+    }
+
+    public function getSubheading(): string|Markup|null
+    {
+        if ($this->subheading !== null || ! $this->getPanel()->hasRegistration()) {
+            return $this->subheading;
+        }
+
+        return $this->renderTemplate(new Template('@SylamentPanels/partials/Login/Subheading.html.twig', [
+            'registerAction' => $this->getAction('register'),
+        ]));
     }
 
     public function getErrorsForSchemaStatePath(?string $path): array
@@ -123,6 +147,9 @@ class Login extends SimplePage
         return TextInput::make('_password')
             ->name('_password')
             ->label(new TranslatableMessage('auth.pages.login.form.password.label', [], 'sylament-panels'))
+            ->hint($this->getPanel()->hasPasswordReset()
+                ? new Template('@SylamentPanels/partials/Login/PasswordHint.html.twig', ['url' => $this->getPanel()->getRequestPasswordResetUrl()])
+                : null)
             ->password()
             ->revealable($this->getPanel()->arePasswordsRevealable())
             ->autocomplete('current-password')

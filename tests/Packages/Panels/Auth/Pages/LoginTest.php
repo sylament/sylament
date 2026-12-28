@@ -117,6 +117,20 @@ it('draws a password reveal switch unless the panel turns it off', function (): 
         ->and($slug->filter('input[name="_password"].sy-revealable'))->toHaveCount(0);
 });
 
+it('links to the reset and the registration a panel offers, and to neither otherwise', function (): void {
+    $desk = $this->client->request('GET', '/account-desk/login');
+    $invited = $this->client->request('GET', '/guests-desk-invited/login');
+    $bare = $this->client->request('GET', '/signin-desk/login');
+
+    expect($desk->filter('input[name="_password"]')->closest('.sy-fo-field'))->toContainElement('a[href="http://localhost/account-desk/password-reset/request"][tabindex="-1"]', 'Forgot password?')
+        ->and($desk)->toContainElement(Selectors::SIMPLE_HEADER_SUBHEADING, 'or sign up for an account')
+        ->and($desk)->toContainElement(Selectors::SIMPLE_HEADER_SUBHEADING . ' a[href="http://localhost/account-desk/register"]', 'sign up for an account')
+        ->and($invited)->toContainElement(Selectors::SIMPLE_HEADER_SUBHEADING . ' a[href="http://localhost/guests-desk-invited/register"]', 'sign up for an account')
+        ->and($invited->filter(Selectors::LOGIN_FORM . ' a'))->toHaveCount(0)
+        ->and($bare->filter(Selectors::LOGIN_FORM . ' a'))->toHaveCount(0)
+        ->and($bare->filter(Selectors::SIMPLE_HEADER_SUBHEADING))->toHaveCount(0);
+});
+
 it('renders the login form hooks', function (): void {
     $markers = static fn(Crawler $crawler): array => $crawler->filter('[data-fixture-hook], ' . Selectors::LOGIN_FORM)->each(static fn(Crawler $node): string => $node->attr('data-fixture-hook') ?? 'form');
 

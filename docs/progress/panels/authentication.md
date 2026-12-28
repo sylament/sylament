@@ -53,6 +53,7 @@ This file holds `HasAuth` (`login()` with its route slug, URLs and password reve
 | [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php) | `FilamentManager::getUserName()` and `getUserAvatarUrl()` | done | — | [diverges](#the-current-user-is-read-through-a-service-that-needs-no-securitybundle-to-exist) |
 | [`CurrentUser::signIn()`](../../../packages/panels/src/Auth/CurrentUser.php) | `Filament::auth()->login()` in [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) | done | — | [diverges](#a-page-signs-a-user-in-on-the-requests-firewall) |
 | [`Auth\Pages\Login`](../../../packages/panels/src/Auth/Pages/Login.php): the form, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getRememberFormComponent()`, the title and the heading | [`Login`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | done | — | [semantics](#the-login-form-posts-natively-to-form_login) · [semantics](#the-login-pages-strip-holds-the-live-user-menu-whose-actions-answer-to-the-panels-rule) · [diverges](#form_login-judges-the-credentials-where-the-login-page-authenticates) |
+| `registerAction()` and the subheading that holds it, [`Subheading.html.twig`](../../../packages/panels/templates/partials/Login/Subheading.html.twig), and the password field's reset link, [`PasswordHint.html.twig`](../../../packages/panels/templates/partials/Login/PasswordHint.html.twig) | `registerAction()`, `getSubheading()` and the hint of `getPasswordFormComponent()` in [`Login`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | done | — | [semantics](#the-login-page-links-to-the-registration-and-the-password-reset-its-panel-offers) |
 | The login render-hook positions `AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER` | the `RenderHook` pair in `Login::content()` | done | — | [simple-page.md](simple-page.md#surface) |
 | The routes `sylament.<panel>.auth.login` and `sylament.<panel>.auth.logout`, and [`LoginController`](../../../packages/panels/src/Auth/LoginController.php) | the `auth.login` and `auth.logout` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-login-and-logout-routes-are-mounted-for-a-login-panel) · [semantics](#a-user-the-panels-rule-refuses-signs-out-only-through-a-rule-that-admits-the-logout-path) · [routing.md](routing.md#surface) |
 | `authGuard()`, `auth()`, `getAuthGuard()`, `authPasswordBroker()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | skipped | — | [diverges](#a-firewall-replaces-the-guard-and-the-panel-gate) |
@@ -84,6 +85,14 @@ The remember box is drawn only when the request's firewall has `remember_me`, ne
 The page reads the last failure and username from the session through `CurrentUser` and shows the failure on the email field and the username in it; a refusal that is no bad credential (an invalid CSRF token, a throttled login) shows the exception's own message, translated in Symfony's `security` domain under the key the exception carries, as the recipe's login template does, which is the one place the panel names a catalogue other than its own and one key it does not write as a literal.
 The page and its form add Sylament-only hooks, `sy-pa-login-form` and `sy-pa-login-submit`, and the user menu's sign-out form `sy-pa-user-menu-logout`, which have no `fi-` twin because Filament's login page is a Livewire form with neither.
 The browser's `required` and `type=email` checks still run, and Sylament's server-side validation does not.
+
+### The login page links to the registration and the password reset its panel offers
+
+On a panel with a registration the subheading reads "or sign up for an account", the second half being `registerAction()`'s link, so an application changes the link by overriding that method.
+A page that sets `$subheading` shows that text instead.
+On a panel with a password reset the password field's hint is the "Forgot password?" link, so a page that overrides `getPasswordFormComponent()` changes or drops it with `hint()`.
+The Tab key skips that link (`tabindex="-1"`), as in Filament, because it stands between the email and the password.
+A panel without one of the two draws no link to it.
 
 ### The login page's strip holds the live user menu, whose actions answer to the panel's rule
 

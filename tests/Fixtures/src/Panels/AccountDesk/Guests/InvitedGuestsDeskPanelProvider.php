@@ -9,7 +9,8 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\AccountHomePage;
 
 /**
- * A panel on the account desk's firewall whose registration page builds and signs in its users itself.
+ * A panel on the account desk's firewall with a login page and a registration page that builds and signs in its users
+ * itself, and no password reset.
  */
 final class InvitedGuestsDeskPanelProvider extends PanelProvider
 {
@@ -18,6 +19,7 @@ final class InvitedGuestsDeskPanelProvider extends PanelProvider
         return $panel
             ->id('guests-desk-invited')
             ->path('guests-desk-invited')
+            ->login()
             ->registration(InvitedRegister::class)
             ->pages([AccountHomePage::class]);
     }

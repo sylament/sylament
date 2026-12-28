@@ -231,13 +231,23 @@ it("holds under an import prefix and on a panel's domain", function (string $env
     'a domain' => ['test', 'verified-desk.example.test', 'account_desk', '/verified-desk-hosted'],
 ]);
 
-it("holds a page's replayed request on a host that serves no such page", function (): void {
-    $grace = ($this->signIn)($this->grace);
-    $grace->setServerParameter('HTTP_HOST', 'verified-desk.example.test');
-    [$url, $props] = ($this->open)($grace, '/verified-desk-hosted/members');
+it('holds an unverified user at a page that alone asks, on its own host and on one that serves no such page', function (): void {
+    [$grace, $ada] = array_map(function (Account $account): KernelBrowser {
+        $client = ($this->signIn)($account);
+        $client->setServerParameter('HTTP_HOST', 'optional-desk.example.test');
 
-    expect(($this->post)(($this->signIn)($this->ada), $url . '/ping', $props))
-        ->toBe([204, 'http://verified-desk.example.test/verified-desk-hosted/email-verification/prompt']);
+        return $client;
+    }, [$this->grace, $this->ada]);
+    [$url, $props] = ($this->open)($grace, '/verified-desk-optional/asking');
+    $prompt = 'http://optional-desk.example.test/verified-desk-optional/email-verification/prompt';
+
+    expect(($this->get)($ada, '/verified-desk-optional/asking'))->toBe([302, $prompt])
+        ->and(($this->post)($ada, $url . '/ping', $props))->toBe([204, $prompt]);
+
+    $ada->setServerParameter('HTTP_HOST', 'localhost');
+
+    expect(($this->post)($ada, $url . '/ping', $props))->toBe([204, $prompt])
+        ->and(($this->post)($ada, $url . '/ping', array_diff_key($props, ['panelId' => true])))->toBe([204, $prompt]);
 });
 
 it('asks nothing on a panel without emailVerification()', function (): void {

@@ -161,15 +161,16 @@ class RequireVerifiedEmailListener
         $route = $this->matchPage($request->attributes->getString(LivePagePathListener::PAGE_PATH_ATTRIBUTE));
         $panel = $this->getRoutePanel($route);
 
-        if ($panel instanceof Panel && ! in_array($request->attributes->get('_live_component'), self::PANEL_COMPONENTS, true)) {
-            return $this->getPanelRequiringPage($route);
+        // Security: a path no page answers holds the user whatever the panel's setting, because a page may ask on its own.
+        if (! $panel instanceof Panel) {
+            return array_first($panels);
         }
 
-        // Security: a path no page answers, as on a host its panel is not served on, asks the panels it lies under.
-        return array_find(
-            $panel instanceof Panel ? [$panel] : $panels,
-            static fn(Panel $panel): bool => $panel->hasEmailVerification() && $panel->isEmailVerificationRequired(),
-        );
+        if (in_array($request->attributes->get('_live_component'), self::PANEL_COMPONENTS, true)) {
+            return $panel->hasEmailVerification() && $panel->isEmailVerificationRequired() ? $panel : null;
+        }
+
+        return $this->getPanelRequiringPage($route);
     }
 
     /**

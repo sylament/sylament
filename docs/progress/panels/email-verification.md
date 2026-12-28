@@ -46,7 +46,7 @@ A verified user passes; an unverified one is redirected to the prompt, a live re
 
 A live request names a component and no page, so the listener matches the path it runs under as a page load on the request's host, as Livewire runs a page's middleware again on its updates.
 So props a page handed out while its user was verified are refused once the user is not.
-A path no page answers, as on a host its panel is not served on, asks the panels it lies under, so a failed match holds the user rather than letting them through.
+A path no page answers, as on a host its panel is not served on, holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
 The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the panel's setting, never the home page's flag: a dashboard that opens to everyone would otherwise open the search over every resource with it.
 A resource that alone asks, on a panel that does not, is therefore still found by the search, and its pages hold the user.
 

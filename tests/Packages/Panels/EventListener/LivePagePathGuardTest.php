@@ -10,6 +10,7 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\LedgerPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\VaultPage;
+use Sylament\Tests\Fixtures\Panels\GatedTwin\GatedTwinPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\SeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\TaggedPlantsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -174,6 +175,35 @@ it('refuses a live request whose path differs from its stamped page path under a
     'another locale’s prefix' => ['localized_panel_routes', '/fr/gated-desk/ledger-page'],
 ]);
 
+it('refuses a panel’s page on the host of another panel that answers its path, and runs each panel’s own', function (string $environment, string $path) use ($load, $post, $admin): void {
+    $this::bootKernel(['environment' => $environment]);
+    $client = $this::getContainer()->get('test.client');
+    $tally = $load->call($this, $client, $path . '/tally-page', $admin());
+    $guest = $this::getContainer()->get('test.client');
+    $guest->setServerParameter('HTTP_HOST', GatedTwinPanelProvider::DOMAIN);
+    $twin = $load->call($this, $guest, $path . '/tally-page');
+
+    expect($twin['url'])->toBe($tally['url'])
+        ->and($post($guest, $tally['url'], $tally['props']))->toBe(404)
+        ->and($post($guest, $twin['url'], $twin['props']))->toBe(200)
+        ->and($post($client, $tally['url'], $tally['props']))->toBe(200);
+})->with([
+    'no prefix' => ['test', '/gated-desk'],
+    'a prefix' => ['prefixed_panel_routes', '/en/gated-desk'],
+    'a localized prefix' => ['localized_panel_routes', '/fr/gated-desk'],
+]);
+
+it('refuses an application’s opted-in component on the host of another panel that answers its page’s path', function () use ($read, $post, $admin): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->loginUser($admin());
+    $tally = $read->call($this, $this->visit('/gated-desk/tally-page', $client), Selectors::TALLY_COUNTER);
+    $guest = $this::getContainer()->get('test.client');
+    $guest->setServerParameter('HTTP_HOST', GatedTwinPanelProvider::DOMAIN);
+
+    expect($tally['props']['@attributes']['data-sy-panel'] ?? null)->toBe('gated-desk')
+        ->and($post($guest, $tally['url'] . '/increment', $tally['props']))->toBe(404);
+});
+
 it('reads the stamp of a live GET from its query, ahead of UX refusing the method a page does not take', function () use ($load, $admin): void {
     $ledger = $load->call($this, $this::getContainer()->get('test.client'), '/gated-desk/ledger-page', $admin());
     $guest = $this::getContainer()->get('test.client');
@@ -300,6 +330,21 @@ describe('the global search', function () use ($read, $post, $admin): void {
             ->and($guest->getResponse()->getContent())->not->toContain('Kitchen');
     });
 
+    it('is refused on the host of another panel that answers its panel’s home path, from a page served there too', function () use ($read, $post, $search): void {
+        $this->seed(new Garden('Kitchen'));
+        $guest = $this::getContainer()->get('test.client');
+        $field = $read->call($this, $this->visit('/gated-desk/open-page', $guest), Selectors::GLOBAL_SEARCH);
+        $guest->setServerParameter('HTTP_HOST', GatedTwinPanelProvider::DOMAIN);
+        $page = $this->visit('/gated-desk/open-page', $guest);
+        $served = $read->call($this, $page, Selectors::GLOBAL_SEARCH);
+        $open = $read->call($this, $page, Selectors::PAGE . TablesSelectors::LIVE_PROPS);
+
+        expect($search($guest, $field['url'], $field['props'], 'Kitchen'))->toBe(404)
+            ->and($guest->getResponse()->getContent())->not->toContain('Kitchen')
+            ->and($search($guest, $served['url'], $served['props'], 'Kitchen'))->toBe(404)
+            ->and($post($guest, $open['url'] . '/ping', $open['props']))->toBe(200);
+    });
+
     it('runs the admitted user’s search under its panel’s home path', function () use ($read, $search, $admin): void {
         $this->seed(new Garden('Kitchen'));
         $client = $this::getContainer()->get('test.client');
@@ -391,6 +436,16 @@ describe('the user menu', function () use ($read, $admin): void {
             ->and($refused)->toBe(403)
             ->and($hooks)->toBe([])
             ->and($mount($client, '/gated-desk/open-page/_live/SylamentPanels:SimpleUserMenu', $menu['props'], 'ping'))->toBe(404);
+    });
+
+    it('is refused on the host of another panel that answers its panel’s home path', function () use ($read, $mount, $bob): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($bob());
+        $menu = $read->call($this, $this->visit('/gated-desk/open-page', $client), Selectors::LIVE_USER_MENU);
+        $client->setServerParameter('HTTP_HOST', GatedTwinPanelProvider::DOMAIN);
+
+        expect($mount($client, $menu['url'], $menu['props'], 'ping'))->toBe(404)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 
     it('runs the admitted user’s menu action under its panel’s home path, from a public page too', function () use ($read, $mount, $admin): void {

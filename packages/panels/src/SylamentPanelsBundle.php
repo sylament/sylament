@@ -296,6 +296,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->tag('kernel.event_listener', ['event' => PreRenderEvent::class, 'method' => 'afterLiveAttributes', 'priority' => -10])
                 ->tag('ux.twig_component.scoped_listener', ['metadata' => 'live'])
             ->set('sylament_panels.live_page_path_guard', LivePagePathGuard::class)
+                ->autowire()
                 ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 4])
             ->set('sylament_panels.live_page_path_preparer', LivePagePathPreparer::class)
                 ->autowire()

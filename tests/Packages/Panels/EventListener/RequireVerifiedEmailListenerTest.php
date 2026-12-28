@@ -236,7 +236,7 @@ it("holds under an import prefix and on a panel's domain", function (string $env
         ->and(($this->post)($grace, $url . '/ping', $props))->toBe([200, null]);
 })->with('verified desk mounts');
 
-it('holds an unverified user where another panel answers the path on the host', function (): void {
+it('refuses an unverified user the live requests of a panel another one answers for on the host', function (): void {
     $grace = ($this->signIn)($this->grace);
     [$url, $props] = ($this->open)($grace, '/verified-desk/members');
     [$tallyUrl, $tallyProps] = ($this->open)($grace, '/verified-desk/tally-page', Selectors::TALLY_COUNTER);
@@ -248,10 +248,10 @@ it('holds an unverified user where another panel answers the path on the host', 
     $prompt = 'http://twin-desk.example.test/verified-desk/email-verification/prompt';
 
     expect(($this->post)($client, $twinUrl . '/ping', $twinProps))->toBe([200, null])
-        ->and(($this->post)($client, $searchUrl, $searchProps, $this->search))->toBe([204, $prompt])
-        ->and(($this->post)($client, $servedUrl, $servedProps, $this->search))->toBe([204, $prompt])
-        ->and(($this->post)($client, $tallyUrl . '/increment', $tallyProps))->toBe([204, $prompt])
-        ->and(($this->post)($client, $url . '/ping', $props))->toBe([204, $prompt])
+        ->and(($this->post)($client, $searchUrl, $searchProps, $this->search))->toBe([404, null])
+        ->and(($this->post)($client, $servedUrl, $servedProps, $this->search))->toBe([404, null])
+        ->and(($this->post)($client, $tallyUrl . '/increment', $tallyProps))->toBe([404, null])
+        ->and(($this->post)($client, $url . '/ping', $props))->toBe([404, null])
         ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
         ->and(($this->get)($client, $prompt))->toBe([200, null]);
 });
@@ -273,6 +273,16 @@ it('holds an unverified user at a page that alone asks, on its own host and on o
 
     expect(($this->post)($ada, $url . '/ping', $props))->toBe([204, $prompt])
         ->and(($this->post)($ada, $url . '/ping', array_diff_key($props, ['panelId' => true])))->toBe([204, $prompt]);
+});
+
+it('refuses an unverified user a page that alone asks on the host of another panel that serves its path', function (): void {
+    [$url, $props] = ($this->open)(($this->signIn)($this->grace), '/verified-desk-asking/asking');
+    $client = ($this->signIn)($this->ada);
+    $client->setServerParameter('HTTP_HOST', 'twin-desk.example.test');
+    [$twinUrl, $twinProps] = ($this->open)($client, '/verified-desk-asking/asking');
+
+    expect(($this->post)($client, $twinUrl . '/ping', $twinProps))->toBe([200, null])
+        ->and(($this->post)($client, $url . '/ping', $props))->toBe([404, null]);
 });
 
 it('asks the page of a path that holds an encoded percent sign', function (): void {

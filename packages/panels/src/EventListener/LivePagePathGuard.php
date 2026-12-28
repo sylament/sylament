@@ -8,11 +8,14 @@ use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
- * Answers 404 to a live request on the live route whose props carry no page stamp, or one naming another page than the
- * path the request came under, after the firewall and before UX reads the props, so props a page handed out run only
- * under that page's path and the `access_control` rules that path draws.
+ * Answers 404 to a live request on the live route whose props carry no page stamp, one naming another page than the
+ * path the request came under, or another panel than the one whose route answers that path on the request's host. It
+ * runs after the firewall and before UX reads the props, so props a page handed out run only under that page's path,
+ * where its own panel serves it, and the `access_control` rules that path draws there.
  *
  * @internal
  */
@@ -22,6 +25,10 @@ class LivePagePathGuard
      * The key UX keeps a component's attributes under in its dehydrated props.
      */
     private const string ATTRIBUTES_KEY = '@attributes';
+
+    public function __construct(
+        private readonly RouterInterface $router,
+    ) {}
 
     /**
      * Checks the main request alone: a sub-request on the live route is UX's batch running one action of a main
@@ -36,45 +43,79 @@ class LivePagePathGuard
         }
 
         $pagePath = $request->attributes->get(LivePagePathListener::PAGE_PATH_ATTRIBUTE);
-        $stamp = $this->readStamp($request);
+        $props = $this->readProps($request);
+        $attributes = is_array($props[self::ATTRIBUTES_KEY] ?? null) ? $props[self::ATTRIBUTES_KEY] : [];
 
-        // Security: a string compare of the stamp with the path the firewall matched, and nothing else, since the props
-        // are unverified here; UX verifies their checksum, which covers the stamp, before it sets any of them.
-        if (! is_string($pagePath) || $stamp !== $pagePath) {
+        // Security: a string compare of the stamp with the path the firewall matched, since the props are unverified
+        // here; UX verifies their checksum, which covers the stamp and the panel, before it sets any of them.
+        if (! is_string($pagePath) || ($attributes[RestoreLiveComponentPanelListener::PAGE_ATTRIBUTE] ?? null) !== $pagePath) {
             throw new NotFoundHttpException(sprintf('The live request under "%s" carries no props stamped on that page.', rawurldecode($request->getPathInfo())));
         }
+
+        $propsPanelId = $attributes[RestoreLiveComponentPanelListener::ATTRIBUTE] ?? $props['panelId'] ?? null;
+
+        if (! is_string($propsPanelId)) {
+            return;
+        }
+
+        $panelId = $this->matchPage($pagePath)['_sylament_panel'] ?? null;
+
+        // Security: the rules this path draws on this host are written for the panel that answers it here, and may open
+        // what the props' own panel gates.
+        if (is_string($panelId) && $panelId !== $propsPanelId) {
+            throw new NotFoundHttpException(sprintf('Panel "%s" answers "%s" on host "%s", and the live request under it carries the props of another panel.', $panelId, $pagePath, $request->getHost()));
+        }
     }
 
     /**
-     * Reads the stamp from the same raw props UX hydrates: the `props` query parameter when the request has one, else
-     * the `props` of the `data` body field; any other shape reads as no stamp.
+     * The attributes of the route that answers a page load at the path on the router context's host, or none.
+     *
+     * @param string $path the page's path as `LivePagePathListener` records it, decoded
+     *
+     * @return array<array-key, mixed>
      */
-    private function readStamp(Request $request): ?string
+    private function matchPage(string $path): array
     {
-        if ($request->query->has('props')) {
-            $props = $this->decode($request->query->all()['props'] ?? null);
-        } else {
-            $data = $this->decode($request->request->all()['data'] ?? null);
-            $props = $data['props'] ?? null;
+        $context = $this->router->getContext();
+        $get = clone $context;
+        $get->setMethod('GET');
+
+        $this->router->setContext($get);
+
+        try {
+            // The router decodes the path, so a "%" the page's path holds is encoded again.
+            return $this->router->match(str_replace('%', '%25', $path));
+        } catch (RoutingException) {
+            return [];
+        } finally {
+            $this->router->setContext($context);
         }
-
-        $attributes = is_array($props) ? ($props[self::ATTRIBUTES_KEY] ?? null) : null;
-        $stamp = is_array($attributes) ? ($attributes[RestoreLiveComponentPanelListener::PAGE_ATTRIBUTE] ?? null) : null;
-
-        return is_string($stamp) ? $stamp : null;
     }
 
     /**
-     * @return array<mixed>|null
+     * Reads the same raw props UX hydrates: the `props` query parameter when the request has one, else the `props` of
+     * the `data` body field; any other shape reads as none.
+     *
+     * @return array<mixed>
      */
-    private function decode(mixed $json): ?array
+    private function readProps(Request $request): array
     {
-        if (! is_string($json)) {
-            return null;
-        }
+        $props = $request->query->has('props')
+            ? $this->decode($request->query->all()['props'])
+            : $this->decode($request->request->all()['data'] ?? null)['props'] ?? null;
 
-        $decoded = json_decode($json, true);
+        return is_array($props) ? $props : [];
+    }
 
-        return is_array($decoded) ? $decoded : null;
+    /**
+     * @return array<mixed>
+     */
+    private function decode(mixed $json): array
+    {
+        // Security: decoded as UX decodes the body, so a panel id posted as a number too big for an integer reads as the
+        // string UX hydrates.
+        $decoded = is_string($json) ? json_decode($json, true, flags: JSON_BIGINT_AS_STRING) : null;
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

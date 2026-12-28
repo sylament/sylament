@@ -39,7 +39,7 @@ class RestoreSignedInUserListener
     ];
 
     /**
-     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, embeddables: array<string, mixed>, fields: array<string, mixed>}>
+     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, fields: array<string, mixed>}>
      */
     private readonly WeakMap $loaded;
 
@@ -74,14 +74,7 @@ class RestoreSignedInUserListener
         }
 
         $metadata = $manager->getClassMetadata($user::class);
-        $embeddables = [];
         $fields = [];
-
-        foreach ($metadata->embeddedClasses as $property => $embeddable) {
-            if ($embeddable->declaredField === null) {
-                $embeddables[$property] = $metadata->getFieldValue($user, $property);
-            }
-        }
 
         foreach ($metadata->getFieldNames() as $field) {
             if (! $metadata->isIdentifier($field)) {
@@ -89,7 +82,7 @@ class RestoreSignedInUserListener
             }
         }
 
-        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'embeddables' => $embeddables, 'fields' => $fields];
+        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'fields' => $fields];
     }
 
     /**
@@ -131,17 +124,24 @@ class RestoreSignedInUserListener
                 : $recorded[$field];
         }
 
-        // An embeddable comes before its fields, because a readonly one is replaced whole and refuses a write to them.
-        foreach ($loaded['embeddables'] as $property => $embeddable) {
-            if (array_any(array_keys($values), static fn(string $field): bool => str_starts_with($field, "{$property}."))) {
-                $metadata->setFieldValue($user, $property, $embeddable);
+        foreach ($metadata->embeddedClasses as $property => $embeddable) {
+            $isEmbedded = static fn(string $field): bool => str_starts_with($field, "{$property}.");
+
+            // One that a readonly property holds is still the object it was loaded with, and takes the write itself.
+            if ($embeddable->declaredField !== null || ! array_any(array_keys($values), $isEmbedded) || $metadata->getPropertyAccessor($property)?->getUnderlyingReflector()->isReadOnly() === true) {
+                continue;
             }
+
+            foreach (array_filter($metadata->getFieldNames(), $isEmbedded) as $field) {
+                $values += [$field => $metadata->getFieldValue($user, $field)];
+            }
+
+            // Built anew from all its fields, as a load builds it, because a readonly one refuses a write to them.
+            $metadata->setFieldValue($user, $property, $manager->getClassMetadata($embeddable->class)->newInstance());
         }
 
         foreach ($values as $field => $value) {
-            if ($metadata->getFieldValue($user, $field) !== $value) {
-                $metadata->setFieldValue($user, $field, $value);
-            }
+            $metadata->setFieldValue($user, $field, $value);
         }
     }
 

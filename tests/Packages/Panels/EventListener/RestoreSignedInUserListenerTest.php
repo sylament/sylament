@@ -204,22 +204,23 @@ it('ends a session that tried a new password while another session stored one', 
     expect(($this->loadNextPage)())->toBe(302);
 });
 
-it('keeps stored enums, dates and readonly embeddables, and puts back refused ones', function (Closure $store, array $values): void {
+it('keeps stored enums, dates and embeddables, and puts back refused ones', function (Closure $store, array $values): void {
     $user = ($this->requestAsResident)(static function (Resident $user, EntityManagerInterface $entityManager) use ($store): void {
         $user->role = ResidentRole::Owner;
         $user->standing = Standing::Overdue;
         $user->movedInAt = new DateTimeImmutable('2026-05-01');
         $user->address = new ResidentAddress('Harbor Road');
+        $user->contact->phone = '555-0199';
         $store($entityManager);
     });
 
-    expect([$user->role, $user->standing, $user->movedInAt->format('Y-m-d'), $user->address->street])->toBe($values);
+    expect([$user->role, $user->standing, $user->movedInAt->format('Y-m-d'), $user->address->street, $user->contact->phone])->toBe($values);
 })->with([
     'stored, by an entity manager closed since' => [static function (EntityManagerInterface $entityManager): void {
         $entityManager->flush();
         $entityManager->close();
-    }, [ResidentRole::Owner, Standing::Overdue, '2026-05-01', 'Harbor Road']],
-    'refused' => [static fn(): null => null, [ResidentRole::Tenant, Standing::Good, '2020-01-01', 'Mill Lane']],
+    }, [ResidentRole::Owner, Standing::Overdue, '2026-05-01', 'Harbor Road', '555-0199']],
+    'refused' => [static fn(): null => null, [ResidentRole::Tenant, Standing::Good, '2020-01-01', 'Mill Lane', '']],
 ]);
 
 it('leaves what a request stored in the row when something flushes after its response', function (Closure $work, Closure $read, mixed $stored): void {
@@ -246,6 +247,11 @@ it('leaves what a request stored in the row when something flushes after its res
         $entityManager->flush();
         $user->name = 'Refused';
     }, static fn(Resident $resident): string => $resident->name, 'Eve'],
+    'a readonly embeddable the request then replaced, one field of it as stored' => [static function (Resident $user, EntityManagerInterface $entityManager): void {
+        $user->address = new ResidentAddress('Harbor Road', 'Quayside');
+        $entityManager->flush();
+        $user->address = new ResidentAddress('Harbor Road', 'Refused');
+    }, static fn(Resident $resident): ResidentAddress => $resident->address, new ResidentAddress('Harbor Road', 'Quayside')],
 ]);
 
 it('answers a guest’s live request on a public page', function (): void {

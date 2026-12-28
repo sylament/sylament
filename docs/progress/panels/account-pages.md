@@ -120,7 +120,8 @@ Here the hazard is the next request: SecurityBundle writes the token's user into
 Before UX hydrates the component, it keeps the value of each mapped field of the token's user.
 Once the request has its response, and before SecurityBundle writes the session, it compares the fields with the kept values, and where some differ it reads those columns of the user's row, once.
 A value the row holds was stored and stays.
-Where the row holds the kept one, nothing was stored, and that one goes back through the class metadata, an embeddable whole, since a readonly one refuses a write to its fields.
+Where the row holds the kept one, nothing was stored, and that one goes back through the class metadata.
+An embeddable with such a field is built anew from all its fields, as a load builds it, because a readonly one refuses a write to them, so a field the request stored stays beside one that goes back.
 
 The row decides first, and not the unit of work, whose record of what is stored is wrong once an outer transaction rolled a flush back and gone once a failed flush closed the manager; a closed manager still runs the query.
 A row may spell a stored value another way, though: a database gives a decimal the digits of its column, and MySQL a JSON document an order of keys of its own.
@@ -143,7 +144,7 @@ Its limits:
 - the identifier is left as the request left it, since a form [puts back one it changed](../schemas/association-reader.md#a-changed-identifier-is-put-back-and-refused-and-costs-no-statement) itself;
 - a stored value the row spells another way goes back on the user when a failed flush has closed the manager since; the row keeps it, because that manager flushes nothing more;
 - a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity;
-- a readonly embeddable nested in a mutable one and replaced there ends the request in an error, because Doctrine's metadata writes a whole embeddable only on the entity itself;
+- a readonly embeddable nested in one that a readonly property of the user holds, and replaced there, ends the request in an error, because neither the property nor its fields take a write;
 - an application that refreshes the signed-in user itself takes over what another session stored, a new password included, where [`transaction()` refuses](#a-password-another-session-stored-ends-this-session-in-a-transaction-too).
 
 ### A link holds only while what it depends on is unchanged

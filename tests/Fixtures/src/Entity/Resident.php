@@ -16,8 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * A class of users no firewall loads, with a value of each kind a stored row does not hand back as the same scalar: an
- * enum the mapping names, one the column's own type answers, a date, a decimal, a JSON document and a readonly
- * embeddable. Its passwords are hashed as an {@see Account}'s, by a hasher it names itself,
+ * enum the mapping names, one the column's own type answers, a date, a decimal, a JSON document and two
+ * embeddables, one readonly and one its property is. Its passwords are hashed as an {@see Account}'s, by a hasher it names itself,
  * and it takes an address in lower case alone, which its setter makes of any other and records, while a row may hold one
  * from before that rule.
  */
@@ -57,6 +57,8 @@ class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwar
         /** @var array<string, mixed> */
         #[ORM\Column]
         public array $preferences = [],
+        #[ORM\Embedded]
+        public readonly ResidentContact $contact = new ResidentContact(),
     ) {}
 
     public function setEmail(string $email): void

@@ -180,6 +180,7 @@ A firewall whose provider is the application's own service is no entity provider
 
 With `emailVerification()`, a user class without `MustVerifyEmail` is an error.
 So is a `name`, `email` or `password` a shipped page writes that `PropertyAccessorInterface::isWritable()` refuses: `Register` and `EditProfile` write all three, `ResetPassword` the password, and `emailChangeVerification()`'s link the email.
+The check asks on an instance built without its constructor, so a class whose constructor is private is judged too.
 The members of an application's own subclass or controller are not judged, since its form may leave a field out.
 
 ### An EquatableInterface user class decides alone whether a new password ends sessions

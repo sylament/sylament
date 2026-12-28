@@ -216,8 +216,8 @@ class AccountUserClassCheck implements Check
         }
 
         $reflection = new ReflectionClass($class);
-        // isWritable() reads the class alone, so the instance is never constructed.
-        $user = $reflection->isInstantiable() ? $reflection->newInstanceWithoutConstructor() : null;
+        // isWritable() reads the class alone, so no constructor runs, and a private one builds the instance too.
+        $user = ($reflection->isAbstract() || $reflection->isInterface() || $reflection->isEnum()) ? null : $reflection->newInstanceWithoutConstructor();
         $unwritable = $user === null ? [] : array_values(array_filter($written, fn(string $member): bool => ! $this->propertyAccessor->isWritable($user, $member)));
 
         if ($unwritable !== []) {

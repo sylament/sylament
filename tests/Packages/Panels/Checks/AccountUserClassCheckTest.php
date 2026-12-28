@@ -11,6 +11,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Panels\Checks\SealedUser;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\RouteCollection;
@@ -101,6 +102,14 @@ it('reports a user class whose email a page cannot write', function (): void {
         ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->message)->toContain('cannot write "email"')
         ->and($findings[0]->message)->not->toContain('"name"', '"password"');
+});
+
+it('judges the members of a user class whose constructor is private', function (): void {
+    $findings = ($this->onDesk)(SealedUser::class);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('cannot write "name", "email", "password"', SealedUser::class);
 });
 
 it('reports a user class it cannot find, on a firewall whose provider is no entity provider', function (Closure $panel, string $path, string $fix): void {

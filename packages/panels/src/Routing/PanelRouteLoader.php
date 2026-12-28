@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Routing;
 
+use Closure;
 use LogicException;
 use ReflectionClass;
 use ReflectionFunction;
 use ReflectionParameter;
+use Sylament\Panels\Auth\GuestPageController;
+use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
+use Sylament\Panels\Auth\Http\Controllers\EmailChangeVerificationController;
+use Sylament\Panels\Auth\Http\Controllers\EmailVerificationController;
 use Sylament\Panels\Auth\LoginController;
 use Sylament\Panels\Controllers\PageController;
 use Sylament\Panels\Controllers\RedirectToHomeController;
@@ -41,12 +46,17 @@ readonly class PanelRouteLoader
      */
     public const string LIVE_SEGMENT = '_live';
 
+    /**
+     * @param ?Closure $rateLimiterBuilder the service's closure, null on a kernel without it, and never called, as `$mailer`: building either would read its environment variables while the routes load
+     */
     public function __construct(
         private PanelRegistry $registry,
         private ResourceRegistry $resources,
         private PhpFileLoader $routeFileLoader,
         private string $environment,
         private bool $hasSecurityBundle = true,
+        private ?Closure $rateLimiterBuilder = null,
+        private ?Closure $mailer = null,
     ) {}
 
     public function __invoke(): RouteCollection
@@ -117,12 +127,16 @@ readonly class PanelRouteLoader
             throw new LogicException(sprintf('Panel "%s" calls login(), which signs in through SecurityBundle: install symfony/security-bundle and register it, or remove the call.', $panel->getId()));
         }
 
+        $this->assertAccountPagesHavePackages($panel);
+
         $own = $this->loadOwnRoutes($panel, $panelPath, $owners);
         $routes->addCollection($own);
 
         if ($panel->hasLogin()) {
             $this->addAuthRoutes($routes, $own, $owners, $paths, $domain, $panel, $panelPath);
         }
+
+        $this->addAccountRoutes($routes, $own, $owners, $paths, $domain, $panel, $panelPath);
 
         foreach ($panel->getPages() as $pageClass) {
             if (! is_subclass_of($pageClass, Page::class)) {
@@ -220,17 +234,11 @@ readonly class PanelRouteLoader
      */
     private function addAuthRoutes(RouteCollection $routes, RouteCollection $own, array &$owners, array &$paths, ?string $domain, Panel $panel, string $panelPath): void
     {
-        $action = $panel->getLoginRouteAction();
         $loginPath = '/' . mb_ltrim(mb_rtrim($panelPath, '/') . $panel->getLoginRouteSlug(), '/');
-        $loginDefaults = ['_sylament_panel' => $panel->getId()];
+        $loginDefaults = ['_sylament_panel' => $panel->getId(), ...$this->getAuthActionDefaults($panel, 'login()', $panel->getLoginRouteAction(), LoginController::class)];
 
-        if (is_string($action) && is_subclass_of($action, Page::class)) {
-            $loginDefaults += ['_controller' => LoginController::class, '_sylament_page' => $action];
-            $this->trackClassFile($routes, $action);
-        } elseif (is_string($action) || is_array($action)) {
-            $loginDefaults['_controller'] = $action;
-        } else {
-            throw new LogicException(sprintf('The login() action of panel "%s" has to name a page class or a controller: a Closure cannot be kept in a cached route.', $panel->getId()));
+        if (isset($loginDefaults['_sylament_page'])) {
+            $this->trackClassFile($routes, $loginDefaults['_sylament_page']);
         }
 
         $this->assertOwnRoutesLeavePathFree($own, $panel, $loginPath, 'the login page');
@@ -241,6 +249,113 @@ readonly class PanelRouteLoader
 
         $this->claimAuthRoute($owners, $paths, $domain, $panel, 'auth.logout', $logoutPath, ['POST']);
         $routes->add($panel->generateRouteName('auth.logout'), new Route($logoutPath, ['_sylament_panel' => $panel->getId()], methods: ['POST']));
+    }
+
+    /**
+     * The account pages and links the panel switches on, on `GET` alone: a page's own live requests go to the live route,
+     * and a link is opened.
+     *
+     * @param array<string, string> $owners
+     * @param array<string, string> $paths
+     */
+    private function addAccountRoutes(RouteCollection $routes, RouteCollection $own, array &$owners, array &$paths, ?string $domain, Panel $panel, string $panelPath): void
+    {
+        foreach ($this->getAccountMounts($panel) as $name => [$slug, $defaults]) {
+            $path = '/' . implode('/', array_filter(explode('/', $panelPath . $slug), static fn(string $segment): bool => $segment !== ''));
+
+            if (isset($defaults['_sylament_page'])) {
+                $this->assertPagePlaceholdersMount($path, $defaults['_sylament_page'], []);
+                $this->trackClassFile($routes, $defaults['_sylament_page']);
+            }
+
+            $this->assertOwnRoutesLeavePathFree($own, $panel, $path, sprintf('the %s route', $name));
+            $this->claimAuthRoute($owners, $paths, $domain, $panel, $name, $path, ['GET']);
+            $routes->add($panel->generateRouteName($name), new Route($path, ['_sylament_panel' => $panel->getId(), ...$defaults], methods: ['GET']));
+        }
+    }
+
+    /**
+     * @return array<string, array{string, array{_controller: string|array<array-key, mixed>, _sylament_page?: class-string<Page>}}> route name => its path below the panel's, and its defaults
+     */
+    private function getAccountMounts(Panel $panel): array
+    {
+        $mounts = [];
+
+        if ($panel->hasPasswordReset()) {
+            $prefix = $panel->getPasswordResetRoutePrefix();
+            $mounts['auth.password-reset.request'] = [$prefix . $panel->getRequestPasswordResetRouteSlug(), $this->getAuthActionDefaults($panel, 'passwordReset() request', $panel->getRequestPasswordResetRouteAction(), GuestPageController::class)];
+            $mounts['auth.password-reset.reset'] = [$prefix . $panel->getResetPasswordRouteSlug(), $this->getAuthActionDefaults($panel, 'passwordReset() reset', $panel->getResetPasswordRouteAction(), GuestPageController::class)];
+        }
+
+        if ($panel->hasRegistration()) {
+            $mounts['auth.register'] = [$panel->getRegistrationRouteSlug(), $this->getAuthActionDefaults($panel, 'registration()', $panel->getRegistrationRouteAction(), GuestPageController::class)];
+        }
+
+        if ($panel->hasProfile()) {
+            $page = (string) $panel->getProfilePage();
+
+            if (! is_subclass_of($page, Page::class)) {
+                throw new LogicException(sprintf('The profile() page "%s" on panel "%s" is not a %s subclass.', $page, $panel->getId(), Page::class));
+            }
+
+            $mounts['auth.profile'] = [$page::getRoutePath(), ['_controller' => PageController::class, '_sylament_page' => $page]];
+        }
+
+        if ($panel->hasEmailVerification()) {
+            $prefix = $panel->getEmailVerificationRoutePrefix();
+            $mounts['auth.email-verification.prompt'] = [$prefix . $panel->getEmailVerificationPromptRouteSlug(), $this->getAuthActionDefaults($panel, 'emailVerification() prompt', $panel->getEmailVerificationPromptRouteAction(), PageController::class)];
+            $mounts['auth.email-verification.verify'] = [$prefix . $panel->getEmailVerificationRouteSlug(), ['_controller' => EmailVerificationController::class]];
+        }
+
+        if ($panel->hasEmailChangeVerification()) {
+            $prefix = $panel->getEmailChangeVerificationRoutePrefix();
+            $mounts['auth.email-change-verification.verify'] = [$prefix . $panel->getEmailChangeVerificationRouteSlug(), ['_controller' => EmailChangeVerificationController::class]];
+            $mounts['auth.email-change-verification.block-verification'] = [$prefix . $panel->getEmailChangeVerificationRouteSlug('/block'), ['_controller' => BlockEmailChangeVerificationController::class]];
+        }
+
+        return $mounts;
+    }
+
+    /**
+     * @param string                                      $call           the panel method that takes the action
+     * @param string|Closure|array<array-key, mixed>|null $action
+     * @param class-string                                $pageController the controller that answers an action naming a page
+     *
+     * @return array{_controller: string|array<array-key, mixed>, _sylament_page?: class-string<Page>}
+     */
+    private function getAuthActionDefaults(Panel $panel, string $call, string|Closure|array|null $action, string $pageController): array
+    {
+        if (! is_string($action) && ! is_array($action)) {
+            throw new LogicException(sprintf('The %s action of panel "%s" has to name a page class or a controller: a Closure cannot be kept in a cached route.', $call, $panel->getId()));
+        }
+
+        return is_string($action) && is_subclass_of($action, Page::class)
+            ? ['_controller' => $pageController, '_sylament_page' => $action]
+            : ['_controller' => $action];
+    }
+
+    /**
+     * Throws for a panel that switches an account page on without a package the page cannot work without, so that it is
+     * met when the routes load, not by the first user of the page.
+     */
+    private function assertAccountPagesHavePackages(Panel $panel): void
+    {
+        $sending = array_filter([
+            'passwordReset()' => $panel->hasPasswordReset(),
+            'emailVerification()' => $panel->hasEmailVerification(),
+            'emailChangeVerification()' => $panel->hasEmailChangeVerification(),
+        ]);
+        $calls = array_filter(['registration()' => $panel->hasRegistration(), 'profile()' => $panel->hasProfile()]) + $sending;
+
+        foreach ([
+            [$this->hasSecurityBundle, $calls, 'works on the users of a firewall: install symfony/security-bundle and register it'],
+            [$this->rateLimiterBuilder instanceof Closure, $calls, 'limits its attempts: install symfony/rate-limiter and leave framework.rate_limiter enabled'],
+            [$this->mailer instanceof Closure, $sending, 'sends emails: install symfony/mailer and leave framework.mailer enabled'],
+        ] as [$isAvailable, $needing, $reason]) {
+            if (! $isAvailable && $needing !== []) {
+                throw new LogicException(sprintf('Panel "%s" calls %s, which %s, or remove the call.', $panel->getId(), array_key_first($needing), $reason));
+            }
+        }
     }
 
     /**

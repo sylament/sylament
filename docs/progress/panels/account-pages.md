@@ -1,5 +1,5 @@
 ---
-description: 'What the account pages share: the users they read and write, the signed links their emails carry, the limits on their attempts, and the events they dispatch.'
+description: 'What the account pages share: the users they read and write, the signed links their emails carry, the limits on their attempts, the events they dispatch, their routes and packages, and where they land a user.'
 ports:
   - vendor/filament/filament/src/Auth/Events/
 owns:
@@ -8,13 +8,15 @@ owns:
   - packages/panels/src/Auth/AccountUsers.php
   - packages/panels/src/Auth/Concerns/HasUserClass.php
   - packages/panels/src/Auth/Events/
+  - packages/panels/src/Auth/GuestPageController.php
   - packages/panels/src/DependencyInjection/Compiler/UserClassPass.php
 ---
 # Account pages (panels)
 
 Registration, password reset, email verification, the email change and the profile page work on one user class of the application, and this file holds what they share.
 Three `@internal` services do the work: [`AccountUsers`](../../../packages/panels/src/Auth/AccountUsers.php) finds, writes and saves a user, [`AccountLinks`](../../../packages/panels/src/Auth/AccountLinks.php) signs and checks a link, and [`AccountLimiter`](../../../packages/panels/src/Auth/AccountLimiter.php) counts attempts.
-The sign-in and the reader of the request's firewall, `CurrentUser`, are in [authentication.md](authentication.md).
+The sign-in and the reader of the request's firewall, `CurrentUser`, are in [authentication.md](authentication.md), with the panel's methods that switch the pages on.
+Each page has a file of its own: [registration.md](registration.md), [password-reset.md](password-reset.md), [email-verification.md](email-verification.md) and [edit-profile.md](edit-profile.md).
 
 ## Surface
 
@@ -28,6 +30,8 @@ The sign-in and the reader of the request's firewall, `CurrentUser`, are in [aut
 | [`AccountLinks`](../../../packages/panels/src/Auth/AccountLinks.php): `sign()`, `isValid()`, `verify()` | Laravel's `URL::temporarySignedRoute()` and its `signed` middleware, and the password broker's tokens | done | — | [diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged) |
 | [`AccountLinks::getFingerprint()`](../../../packages/panels/src/Auth/AccountLinks.php) | the `verificationSignature` of `FilamentManager::getBlockEmailChangeVerificationUrl()` | done | — | [diverges](#a-link-is-named-by-a-hash-of-its-signature) |
 | [`AccountLimiter`](../../../packages/panels/src/Auth/AccountLimiter.php) | `WithRateLimiting` and the `RateLimiter` calls of Filament's account pages | done | — | [diverges](#an-attempt-counts-by-address-and-by-whom-it-is-about) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |
+| The routes of the account pages and links, and the packages they need | the `auth.` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [semantics](#an-account-page-without-its-package-throws-where-the-panel-is-read) · [diverges](#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) |
+| [`GuestPageController`](../../../packages/panels/src/Auth/GuestPageController.php) | the signed-in half of `mount()` on [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) and the two pages of [`PasswordReset/`](../../../vendor/filament/filament/src/Auth/Pages/PasswordReset) | done | — | [diverges](#a-controller-turns-a-signed-in-visitor-away-from-the-guest-pages) |
 | [`Events\Registered`](../../../packages/panels/src/Auth/Events/Registered.php), [`Events\EmailChangeVerified`](../../../packages/panels/src/Auth/Events/EmailChangeVerified.php) | [`Auth/Events/`](../../../vendor/filament/filament/src/Auth/Events) | in progress | — | [detail](#nothing-dispatches-the-events) · [diverges](#an-event-holds-the-user-itself-and-is-final) |
 | [`Events\Verified`](../../../packages/panels/src/Auth/Events/Verified.php), [`Events\PasswordReset`](../../../packages/panels/src/Auth/Events/PasswordReset.php), [`Events\PasswordResetLinkSent`](../../../packages/panels/src/Auth/Events/PasswordResetLinkSent.php) | Laravel's `Illuminate\Auth\Events`, which Filament's pages dispatch | in progress | — | [detail](#nothing-dispatches-the-events) · [diverges](#an-event-holds-the-user-itself-and-is-final) |
 
@@ -51,6 +55,28 @@ A password is hashed by the hasher `security.yaml` configures for the user class
 
 `AccountUsers` takes the token storage, the hasher factory and Doctrine's registry null-on-invalid, and `AccountLimiter` the `limiter_builder` that `symfony/rate-limiter` registers, so a kernel without SecurityBundle, DoctrineBundle or the rate limiter, the docs site's among them, builds both.
 Only the first use throws a `LogicException`, naming the package to install ([the guarded optionals](../../internals/dependencies.md#the-guarded-optionals-and-their-pins)).
+
+### The account pages are mounted for a panel that calls their methods
+
+A panel mounts nothing of an account page until it calls the page's method, and every route has Filament's name and its path below the panel's:
+
+- `registration()` mounts `auth.register` at `/register`;
+- `passwordReset()` mounts `auth.password-reset.request` at `/password-reset/request` and `auth.password-reset.reset` at `/password-reset/reset`;
+- `emailVerification()` mounts `auth.email-verification.prompt` at `/email-verification/prompt` and `auth.email-verification.verify` at `/email-verification/verify`;
+- `emailChangeVerification()` mounts `auth.email-change-verification.verify` at `/email-change-verification/verify` and `auth.email-change-verification.block-verification` at `/email-change-verification/verify/block`;
+- `profile()` mounts `auth.profile` at the page's own slug, `/profile`.
+
+Each answers `GET` alone, because a page's live requests go to the live route below the page's path, and a link is opened.
+The slug and prefix methods move the paths, and an empty prefix leaves no empty segment behind.
+An action names a page class or a controller, as [`login()`'s](authentication.md#the-login-and-logout-routes-are-mounted-for-a-login-panel) does, a `Closure` is refused when the routes load, and `profile()` takes a page class alone, as Filament's does.
+The condition of `emailChangeVerification()` is read when the routes load, as in Filament, so a `Closure` there cannot answer per request.
+
+### An account page without its package throws where the panel is read
+
+The route loader throws a `LogicException` naming the panel's call and the package when it reads a panel that calls one of the five methods without SecurityBundle or the rate limiter, or one of the three that send emails (`passwordReset()`, `emailVerification()`, `emailChangeVerification()`) without the mailer, because a page that worked unlimited or never sent its email would read as a working one.
+`framework.rate_limiter` and `framework.mailer` switched off count as missing, because the loader asks for the services themselves: the bundle hands it a closure of `limiter_builder` and of `mailer`, and `null` where the container has no such service.
+The loader never calls those closures, because building a mailer reads its DSN from the environment, which a deployment that warms the router ahead of time may not have yet.
+A panel that calls none of the five loads on a kernel without any of the packages.
 
 ## Divergences
 
@@ -104,3 +130,31 @@ Without `symfony/lock` a window is read and then written, so attempts that arriv
 
 Laravel's `SerializesModels` queues an event's user as an identifier, and Filament's two events are open classes with a protected user.
 Here the five are `final readonly` value objects with a public `$user`, any `UserInterface`, dispatched through the application's event dispatcher, and Filament's `getUser()` and `getPreviousEmail()` stay on the two events that have them.
+
+### A link's path names nobody, and the panel chooses what the link depends on
+
+Filament's paths carry the user's id with a hash or the encrypted new email, and its reset link a token.
+Here no path has a placeholder, and the query carries only what the page needs to know: the stored address in a reset link, the new address in the two links of an email change.
+The four getters on the panel sign each link ([diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged)) under a version that binds it to its user:
+
+- `getResetPasswordUrl($user)` under the user identifier and the stored password hash, so any new password ends it, and without Filament's `$token`, since there is none;
+- `getVerifyEmailUrl($user)` under the user's record key and `getEmailForVerification()`, for a user that implements [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing);
+- `getVerifyEmailChangeUrl($user, $newEmail)` under the record key and the current address, so it dies once the address changed, by itself or otherwise;
+- `getBlockEmailChangeVerificationUrl($user, $newEmail, $verification)` under the record key alone, so it still answers when the change it would block went through, `$verification` being [the change link's fingerprint](#a-link-is-named-by-a-hash-of-its-signature).
+
+The three links a signed-in user opens take the record key rather than the user identifier, because the identifier is often the address that changes.
+`getEmailVerificationRouteSlug()` and `getEmailChangeVerificationRouteSlug()` keep the `$suffix` Filament appends its placeholders with, optional here, where only the block link has one.
+
+### A controller turns a signed-in visitor away from the guest pages
+
+Filament's three guest pages redirect a signed-in user from `mount()`, to the URL the session kept or the panel's.
+Here `GuestPageController` answers their routes: a visitor who is fully signed in is sent to the panel's URL before a page is built, and a user the firewall only remembers gets the page, as on [the login page](authentication.md#the-login-and-logout-routes-are-mounted-for-a-login-panel).
+A controller of the application's own given as the action decides for itself.
+
+### Where an account page or link lands is a service behind a contract
+
+Filament's response contracts extend Laravel's `Responsable` and are bound in the container.
+Here `PasswordResetResponse`, `EmailVerificationResponse`, `EmailChangeVerificationResponse` and `BlockEmailChangeVerificationResponse` are interfaces of one method, `toResponse(Request $request): Response`, each aliased to a default service of the same name, and an application replaces one by aliasing the interface to its own service.
+A password reset lands on the login page, else the panel; a verified address on the target path the firewall kept, which is read once, else the panel; the two links of an email change on the profile page, else the panel, where Filament's look for the kept URL first.
+`EmailVerificationResponse` and the controller that answers it are registered only on a kernel with SecurityBundle, because the response reads the target path through `TargetPathTrait` of `symfony/security-http`, and the container cannot load a class whose trait is not installed.
+`LoginResponse`, `LogoutResponse` and `RegistrationResponse` have no counterpart, because [the firewall decides them](authentication.md#where-a-sign-in-or-a-sign-out-lands-is-the-firewalls-configuration).

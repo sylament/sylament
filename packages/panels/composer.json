@@ -58,9 +58,9 @@
     "suggest": {
         "symfony/lock": "Counts the account pages' attempts one at a time; without it, requests that arrive together can pass a limit together.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
-        "symfony/rate-limiter": "The RateLimiterBuilder the account pages count their attempts through; without it, or with framework.rate_limiter disabled, such a page throws.",
-        "symfony/security-bundle": "Panel::login(), the login page, the logout form and the user menu's account half; without it a panel that calls login() throws.",
-        "symfony/security-http": "The logout form the user menu renders; installed with symfony/security-bundle.",
+        "symfony/rate-limiter": "The RateLimiterBuilder the account pages count their attempts through; without it, or with framework.rate_limiter disabled, a panel that switches one on throws.",
+        "symfony/security-bundle": "Panel::login(), the login page, the account pages, the logout form and the user menu's account half; without it a panel that calls login() or switches an account page on throws.",
+        "symfony/security-http": "The logout form the user menu renders and the page a verified user returns to; installed with symfony/security-bundle.",
         "symfony/ux-turbo": "Turbo Drive for Panel::spa(); without it a panel that calls spa() throws."
     },
     "autoload": {

@@ -36,6 +36,7 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 /*
@@ -566,4 +567,104 @@ describe('the live route', function (): void {
             ->and($live($rooted, '/_live/Panel:Page'))->toBe('_live')
             ->and($live($rooted, '/blog/_live/Panel:Page'))->toBe('blog/_live');
     });
+});
+
+describe('the account pages', function (): void {
+    beforeEach(function (): void {
+        // The routes of one panel, on a kernel that lacks what a case names: the loader only asks whether each service exists.
+        $this->loadPanel = fn(Closure $configure, bool $hasSecurityBundle = true, bool $hasRateLimiter = true, bool $hasMailer = true): RouteCollection => new PanelRouteLoader(
+            new PanelRegistry([new class ($configure) extends PanelProvider {
+                public function __construct(private readonly Closure $configure) {}
+
+                public function panel(Panel $panel): Panel
+                {
+                    return ($this->configure)($panel->id('members')->path('members'));
+                }
+            }]),
+            new ResourceRegistry(new ServiceLocator([])),
+            $this::getContainer()->get('routing.loader.php'),
+            'test',
+            $hasSecurityBundle,
+            $hasRateLimiter ? static fn(): null => null : null,
+            $hasMailer ? static fn(): null => null : null,
+        )();
+        $this->authRoutes = static fn(RouteCollection $routes, string $panel): array => array_filter(
+            array_map(static fn(Route $route): array => [$route->getPath(), $route->getMethods()], $routes->all()),
+            static fn(string $name): bool => str_starts_with($name, "sylament.{$panel}.auth."),
+            ARRAY_FILTER_USE_KEY,
+        );
+    });
+
+    it("mounts the account pages a panel switches on, at Filament's paths and the slugs it sets", function (): void {
+        $routes = $this::getContainer()->get('router')->getRouteCollection();
+        $slugged = ($this->loadPanel)(static fn(Panel $panel): Panel => $panel
+            ->registration()->registrationRouteSlug('sign-up')
+            ->passwordReset()->passwordResetRoutePrefix('recovery')->requestPasswordResetRouteSlug('ask')->resetPasswordRouteSlug('choose')
+            ->emailVerification()->emailVerificationRoutePrefix('address')->emailVerificationPromptRouteSlug('wait')->emailVerificationRouteSlug('confirm')
+            ->emailChangeVerification()->emailChangeVerificationRoutePrefix('')->emailChangeVerificationRouteSlug('accept'));
+
+        expect(($this->authRoutes)($routes, 'account-desk'))->toBe([
+            'sylament.account-desk.auth.login' => ['/account-desk/login', ['GET', 'POST']],
+            'sylament.account-desk.auth.logout' => ['/account-desk/logout', ['POST']],
+            'sylament.account-desk.auth.password-reset.request' => ['/account-desk/password-reset/request', ['GET']],
+            'sylament.account-desk.auth.password-reset.reset' => ['/account-desk/password-reset/reset', ['GET']],
+            'sylament.account-desk.auth.register' => ['/account-desk/register', ['GET']],
+            'sylament.account-desk.auth.profile' => ['/account-desk/profile', ['GET']],
+            'sylament.account-desk.auth.email-verification.prompt' => ['/account-desk/email-verification/prompt', ['GET']],
+            'sylament.account-desk.auth.email-verification.verify' => ['/account-desk/email-verification/verify', ['GET']],
+            'sylament.account-desk.auth.email-change-verification.verify' => ['/account-desk/email-change-verification/verify', ['GET']],
+            'sylament.account-desk.auth.email-change-verification.block-verification' => ['/account-desk/email-change-verification/verify/block', ['GET']],
+        ])
+            ->and(array_column(($this->authRoutes)($slugged, 'members'), 0))->toBe([
+                '/members/recovery/ask',
+                '/members/recovery/choose',
+                '/members/sign-up',
+                '/members/address/wait',
+                '/members/address/confirm',
+                '/members/accept',
+                '/members/accept/block',
+            ])
+            ->and(($this->authRoutes)($routes, 'pages'))->toBe([]);
+    });
+
+    it('refuses a closure as an account page', function (): void {
+        expect(fn(): RouteCollection => ($this->loadPanel)(static fn(Panel $panel): Panel => $panel->passwordReset(resetAction: static fn(): null => null)))
+            ->toThrow(LogicException::class, 'The passwordReset() reset action of panel "members" has to name a page class or a controller');
+    });
+
+    it('refuses a profile page that is no page class', function (): void {
+        expect(fn(): RouteCollection => ($this->loadPanel)(static fn(Panel $panel): Panel => $panel->profile(stdClass::class)))
+            ->toThrow(LogicException::class, sprintf('The profile() page "stdClass" on panel "members" is not a %s subclass.', Page::class));
+    });
+
+    it('refuses a placeholder the account page cannot mount', function (): void {
+        expect(fn(): RouteCollection => ($this->loadPanel)(static fn(Panel $panel): Panel => $panel->registration()->registrationRouteSlug('register/{invitation}')))
+            ->toThrow(LogicException::class, 'is mounted at "/members/register/{invitation}" with the route parameter "{invitation}" its mount() does not declare');
+    });
+
+    it('throws naming the package an account page needs', function (array $missing, string $package, array $needing): void {
+        $calls = [
+            'registration()' => static fn(Panel $panel): Panel => $panel->registration(),
+            'passwordReset()' => static fn(Panel $panel): Panel => $panel->passwordReset(),
+            'emailVerification()' => static fn(Panel $panel): Panel => $panel->emailVerification(),
+            'emailChangeVerification()' => static fn(Panel $panel): Panel => $panel->emailChangeVerification(),
+            'profile()' => static fn(Panel $panel): Panel => $panel->profile(),
+        ];
+
+        foreach ($calls as $call => $configure) {
+            $load = fn(): RouteCollection => ($this->loadPanel)($configure, ...$missing);
+
+            in_array($call, $needing, true)
+                ? expect($load)->toThrow(static function (LogicException $exception) use ($call, $package): void {
+                    expect($exception->getMessage())->toStartWith("Panel \"members\" calls {$call}, ")->toContain($package);
+                })
+                : expect(($this->authRoutes)($load(), 'members'))->not->toBe([]);
+        }
+
+        expect(($this->authRoutes)(($this->loadPanel)(static fn(Panel $panel): Panel => $panel, ...$missing), 'members'))->toBe([]);
+    })->with([
+        'SecurityBundle, for all five' => [['hasSecurityBundle' => false], 'symfony/security-bundle', ['registration()', 'passwordReset()', 'emailVerification()', 'emailChangeVerification()', 'profile()']],
+        'the rate limiter, for all five' => [['hasRateLimiter' => false], 'symfony/rate-limiter', ['registration()', 'passwordReset()', 'emailVerification()', 'emailChangeVerification()', 'profile()']],
+        'the mailer, for the three that send links' => [['hasMailer' => false], 'symfony/mailer', ['passwordReset()', 'emailVerification()', 'emailChangeVerification()']],
+    ]);
 });

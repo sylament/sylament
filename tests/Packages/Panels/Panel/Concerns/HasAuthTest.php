@@ -8,8 +8,10 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
+use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Entity\Folio;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\AccountServicesProbe;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ListedDossiers\ListedDossierFolioResource;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +28,51 @@ it('has no login or logout URL without login()', function (): void {
         ->and($panel->getLoginUrl())->toBeNull()
         ->and($panel->getLogoutUrl())->toBeNull();
 });
+
+it('answers null for the URL of a page the panel does not offer', function (): void {
+    $panel = Panel::make()->id('plain');
+
+    expect($panel->getRegistrationUrl())->toBeNull()
+        ->and($panel->getRequestPasswordResetUrl())->toBeNull()
+        ->and($panel->getEmailVerificationPromptUrl())->toBeNull()
+        ->and($panel->getProfileUrl())->toBeNull();
+});
+
+it('signs the link it builds for a user', function (Closure $build, string $path, array $query, array $version): void {
+    $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'));
+    $link = $build($this::getContainer()->get(PanelRegistry::class)->get('account-desk'), $ada);
+
+    parse_str((string) parse_url($link, PHP_URL_QUERY), $parameters);
+
+    expect($link)->toStartWith("http://localhost/account-desk/{$path}?")
+        ->and(array_diff_key($parameters, ['_expiration' => true, '_hash' => true]))->toBe($query)
+        ->and($this::getContainer()->get(AccountServicesProbe::class)->links->isValid($link, ...$version))->toBeTrue();
+})->with([
+    'to set a new password' => [
+        static fn(Panel $panel, Account $user): string => $panel->getResetPasswordUrl($user),
+        'password-reset/reset',
+        ['email' => 'ada@example.com'],
+        ['ada@example.com', 'hash'],
+    ],
+    'to verify the address' => [
+        static fn(Panel $panel, Account $user): string => $panel->getVerifyEmailUrl($user),
+        'email-verification/verify',
+        [],
+        ['1', 'ada@example.com'],
+    ],
+    'to change the address' => [
+        static fn(Panel $panel, Account $user): string => $panel->getVerifyEmailChangeUrl($user, 'ada+new@example.com'),
+        'email-change-verification/verify',
+        ['email' => 'ada+new@example.com'],
+        ['1', 'ada@example.com'],
+    ],
+    'to block the change' => [
+        static fn(Panel $panel, Account $user): string => $panel->getBlockEmailChangeVerificationUrl($user, 'ada+new@example.com', 'fingerprint'),
+        'email-change-verification/verify/block',
+        ['email' => 'ada+new@example.com', 'verification' => 'fingerprint'],
+        ['1'],
+    ],
+]);
 
 it("generates a login panel's login and logout URLs, and mounts the login page at a custom slug", function (): void {
     $panels = $this::getContainer()->get(PanelRegistry::class);

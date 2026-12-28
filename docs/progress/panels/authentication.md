@@ -1,5 +1,5 @@
 ---
-description: 'Panel authentication on SecurityBundle: the login half of HasAuth, the login page and its routes, the user name and avatar contracts, the avatar providers and the CurrentUser reader the user menu and the login page share.'
+description: 'Panel authentication on SecurityBundle: HasAuth, the login page and its routes, the user name and avatar contracts, the avatar providers and the CurrentUser reader the user menu and the login page share.'
 ports:
   - vendor/filament/filament/src/Panel/Concerns/HasAuth.php
   - vendor/filament/filament/src/Panel/Concerns/HasAvatars.php
@@ -32,9 +32,9 @@ owns:
 # Authentication (panels)
 
 A panel signs in through SecurityBundle, which the application configures: who may enter a panel is the application's `access_control`, and Sylament ships what sits around it.
-This file holds the login half of `HasAuth` (`login()` and its route slug, URLs and password reveal) and its `strictAuthorization()` switch, the contracts a user class may implement for its name and avatar, the avatar providers, and [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php), the one reader of the signed-in user and of the request's firewall.
+This file holds `HasAuth` (`login()` with its route slug, URLs and password reveal, the methods that switch the [account pages](account-pages.md) on, and `strictAuthorization()`), the contracts a user class may implement for its name and avatar, the avatar providers, and [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php), the one reader of the signed-in user and of the request's firewall.
 
-`symfony/security-bundle` is a `suggest` of `sylament/panels`: a panel that calls `login()` on a kernel without the bundle throws a `LogicException` naming the package when the route loader reads the panel, and a panel that calls no `login()` behaves as it did, so the docs site's kernel, which has no SecurityBundle, renders every panel page unchanged.
+`symfony/security-bundle` is a `suggest` of `sylament/panels`: a panel that calls `login()` or switches an account page on, on a kernel without the bundle, throws a `LogicException` naming the package when the route loader reads the panel, and a panel that calls neither behaves as it did, so the docs site's kernel, which has no SecurityBundle, renders every panel page unchanged.
 
 ## Surface
 
@@ -63,7 +63,13 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | `make:filament-user` | [`MakeUserCommand`](../../../vendor/filament/filament/src/Commands/MakeUserCommand.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
 | `AccountWidget` and its view | [`AccountWidget`](../../../vendor/filament/filament/src/Widgets/AccountWidget.php), [`account-widget.blade.php`](../../../vendor/filament/filament/resources/views/widgets/account-widget.blade.php) | skipped | — | [diverges](#the-application-makes-its-own-users) |
 | [`strictAuthorization()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `isAuthorizationStrict()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | done | — | [semantics](resource.md#strict-authorization-throws-for-each-question-no-voter-answers) |
-| `emailVerification()`, `registration()`, `passwordReset()`, `profile()`, `multiFactorAuthentication()` and their getters | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | todo | — | — |
+| [`registration()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `registrationRouteSlug()`, `getRegistrationRouteAction()`, `getRegistrationRouteSlug()`, `hasRegistration()`, `getRegistrationUrl()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | done | — | [semantics](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [registration.md](registration.md) |
+| [`passwordReset()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `requestPasswordResetRouteSlug()`, `resetPasswordRouteSlug()`, `passwordResetRoutePrefix()` and their getters, `hasPasswordReset()`, `getRequestPasswordResetUrl()`, `getResetPasswordUrl()` | the same | done | — | [semantics](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [diverges](account-pages.md#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) · [password-reset.md](password-reset.md) |
+| [`emailVerification()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `emailVerificationPromptRouteSlug()`, `emailVerificationRouteSlug()`, `emailVerificationRoutePrefix()` and their getters, `hasEmailVerification()`, `getEmailVerificationPromptUrl()`, `getEmailVerificationPromptRouteName()`, `getVerifyEmailUrl()` | the same | done | — | [semantics](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [diverges](account-pages.md#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) · [email-verification.md](email-verification.md) |
+| [`emailChangeVerification()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `emailChangeVerificationRouteSlug()`, `emailChangeVerificationRoutePrefix()` and their getters, `hasEmailChangeVerification()`, `getVerifyEmailChangeUrl()`, `getBlockEmailChangeVerificationUrl()` | the same | done | — | [semantics](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [diverges](account-pages.md#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) · [edit-profile.md](edit-profile.md) |
+| [`profile()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `getProfilePage()`, `hasProfile()`, `getProfileUrl()` | the same | done | — | [semantics](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [edit-profile.md](edit-profile.md) |
+| `passwordResetRequestRouteSlug()`, `passwordResetRouteSlug()`, `getResetPasswordRoutePrefix()` | the same | skipped | — | [deprecated for `requestPasswordResetRouteSlug()`, `resetPasswordRouteSlug()` and `getPasswordResetRoutePrefix()`](../README.md#statuses) |
+| `multiFactorAuthentication()`, `requiresMultiFactorAuthentication()`, their route slug, prefix and middleware methods, and their getters | the same | todo | — | — |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Semantics

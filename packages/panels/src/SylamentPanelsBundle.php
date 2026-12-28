@@ -10,8 +10,25 @@ use Sylament\Panels\Auth\AccountLimiter;
 use Sylament\Panels\Auth\AccountLinks;
 use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Panels\Auth\GuestPageController;
+use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
+use Sylament\Panels\Auth\Http\Controllers\EmailChangeVerificationController;
+use Sylament\Panels\Auth\Http\Controllers\EmailVerificationController;
+use Sylament\Panels\Auth\Http\Responses\BlockEmailChangeVerificationResponse;
+use Sylament\Panels\Auth\Http\Responses\Contracts\BlockEmailChangeVerificationResponse as BlockEmailChangeVerificationResponseContract;
+use Sylament\Panels\Auth\Http\Responses\Contracts\EmailChangeVerificationResponse as EmailChangeVerificationResponseContract;
+use Sylament\Panels\Auth\Http\Responses\Contracts\EmailVerificationResponse as EmailVerificationResponseContract;
+use Sylament\Panels\Auth\Http\Responses\Contracts\PasswordResetResponse as PasswordResetResponseContract;
+use Sylament\Panels\Auth\Http\Responses\EmailChangeVerificationResponse;
+use Sylament\Panels\Auth\Http\Responses\EmailVerificationResponse;
+use Sylament\Panels\Auth\Http\Responses\PasswordResetResponse;
 use Sylament\Panels\Auth\LoginController;
+use Sylament\Panels\Auth\Pages\EditProfile;
+use Sylament\Panels\Auth\Pages\EmailVerification\EmailVerificationPrompt;
 use Sylament\Panels\Auth\Pages\Login;
+use Sylament\Panels\Auth\Pages\PasswordReset\RequestPasswordReset;
+use Sylament\Panels\Auth\Pages\PasswordReset\ResetPassword;
+use Sylament\Panels\Auth\Pages\Register;
 use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
 use Sylament\Panels\AvatarProviders\UiAvatarsProvider;
 use Sylament\Panels\Checks\PanelCheckRunner;
@@ -67,6 +84,7 @@ use Symfony\UX\TwigComponent\Event\PreRenderEvent;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service_closure;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
@@ -187,6 +205,39 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(LoginController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
+            ->set(Register::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(RequestPasswordReset::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(ResetPassword::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(EmailVerificationPrompt::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(EditProfile::class)
+                ->autowire()
+                ->autoconfigure()
+            ->set(GuestPageController::class)
+                ->autowire()
+                ->tag('controller.service_arguments')
+            ->set(EmailChangeVerificationController::class)
+                ->autowire()
+                ->tag('controller.service_arguments')
+            ->set(BlockEmailChangeVerificationController::class)
+                ->autowire()
+                ->tag('controller.service_arguments')
+            ->set(PasswordResetResponse::class)
+                ->autowire()
+            ->alias(PasswordResetResponseContract::class, PasswordResetResponse::class)
+            ->set(EmailChangeVerificationResponse::class)
+                ->autowire()
+            ->alias(EmailChangeVerificationResponseContract::class, EmailChangeVerificationResponse::class)
+            ->set(BlockEmailChangeVerificationResponse::class)
+                ->autowire()
+            ->alias(BlockEmailChangeVerificationResponseContract::class, BlockEmailChangeVerificationResponse::class)
             ->set(AccountUsers::class)
                 ->autowire()
                 ->args([
@@ -243,6 +294,8 @@ class SylamentPanelsBundle extends SylamentBundle
                     '$routeFileLoader' => service('routing.loader.php'),
                     '$environment' => param('kernel.environment'),
                     '$hasSecurityBundle' => $this->hasKernelBundle($container, SecurityBundle::class),
+                    '$rateLimiterBuilder' => service_closure('limiter_builder')->ignoreOnInvalid(),
+                    '$mailer' => service_closure('mailer')->ignoreOnInvalid(),
                 ])
                 ->tag('routing.route_loader')
             ->load(__NAMESPACE__ . '\\Checks\\', __DIR__ . '/Checks/*Check.php')
@@ -278,7 +331,14 @@ class SylamentPanelsBundle extends SylamentBundle
         if ($this->hasKernelBundle($container, SecurityBundle::class)) {
             $configurator->services()
                 ->get(CurrentUser::class)
-                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils')]);
+                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils')])
+                // The response uses a trait of symfony/security-http, so the container cannot load its class without the package.
+                ->set(EmailVerificationResponse::class)
+                    ->autowire()
+                ->alias(EmailVerificationResponseContract::class, EmailVerificationResponse::class)
+                ->set(EmailVerificationController::class)
+                    ->autowire()
+                    ->tag('controller.service_arguments');
         }
 
         $this->loadMakers($configurator, $container);

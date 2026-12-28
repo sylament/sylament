@@ -39,7 +39,7 @@ class RestoreSignedInUserListener
     ];
 
     /**
-     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, fields: array<string, mixed>}>
+     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, identifier: array<string, mixed>, fields: array<string, mixed>}>
      */
     private readonly WeakMap $loaded;
 
@@ -74,15 +74,18 @@ class RestoreSignedInUserListener
         }
 
         $metadata = $manager->getClassMetadata($user::class);
+        $identifier = [];
         $fields = [];
 
-        foreach ($metadata->getFieldNames() as $field) {
-            if (! $metadata->isIdentifier($field)) {
-                $fields[$field] = $metadata->getFieldValue($user, $field);
-            }
+        foreach ($metadata->identifier as $field) {
+            $identifier[$field] = $metadata->getFieldValue($user, $field);
         }
 
-        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'fields' => $fields];
+        foreach (array_diff($metadata->getFieldNames(), $metadata->identifier) as $field) {
+            $fields[$field] = $metadata->getFieldValue($user, $field);
+        }
+
+        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'identifier' => $identifier, 'fields' => $fields];
     }
 
     /**
@@ -98,6 +101,14 @@ class RestoreSignedInUserListener
 
         ['user' => $user, 'manager' => $manager, 'fields' => $fields] = $loaded;
         $metadata = $manager->getClassMetadata($user::class);
+
+        // Security: always, because Doctrine stores no new identifier, and one left on the user could name another in the session.
+        foreach ($loaded['identifier'] as $field => $value) {
+            if ($metadata->getFieldValue($user, $field) !== $value) {
+                $metadata->setFieldValue($user, $field, $value);
+            }
+        }
+
         $changedFields = array_keys(array_filter(
             $fields,
             fn(mixed $value, string $field): bool => ! $this->isSame($manager, $metadata, $field, $metadata->getFieldValue($user, $field), $value),

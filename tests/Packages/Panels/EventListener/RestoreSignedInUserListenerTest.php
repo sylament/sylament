@@ -117,6 +117,15 @@ it('keeps a stored change of the identifier, and the user signed in', function (
         ->and($this->reload($this->ada)->email)->toBe('eve@example.com');
 });
 
+it('sends a user who deleted their own account to sign in', function (): void {
+    ($this->openLink)('/account-desk/email-verification/verify', static function (Account $user, EntityManagerInterface $manager): void {
+        $manager->remove($user);
+        $manager->flush();
+    });
+
+    expect(($this->loadNextPage)())->toBe(302);
+});
+
 it('keeps the user signed in after an emailed link changed them and stored nothing', function (string $path): void {
     ($this->openLink)($path, static function (Account $user): void {
         $user->email = 'eve@example.com';

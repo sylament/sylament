@@ -137,13 +137,14 @@ Neither a `clone` nor `refresh()` would do.
 A clone runs the user class's own `__clone()`, which in the form Doctrine documents drops the id.
 A refresh would hand this session a password another session stored while the request ran, and the change would not end it, so a value that only the row holds is never taken over either.
 
+The identifier is always put back, without reading the row, because Doctrine stores no new one: one left on the user could name another user in the session, and Doctrine empties the generated one of a user who was deleted, which the next request could not look up.
+
 A page load is left out, because reading the token there would, under a lazy firewall, load a user whom nothing else on a public page asks for.
 A user no entity manager holds is left alone, and so is an application's own live component that posts to UX's route instead of the panels' live route.
 
 Its limits:
 
 - whatever the request changed and has not flushed by the response counts as refused, so a listener that stamps the user, with a last-seen date for one, flushes before it;
-- the identifier is left as the request left it, since a form [puts back one it changed](../schemas/association-reader.md#a-changed-identifier-is-put-back-and-refused-and-costs-no-statement) itself;
 - a stored value the row spells another way goes back on the user when a failed flush has closed the manager since; the row keeps it, because that manager flushes nothing more;
 - a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity;
 - a readonly embeddable nested in one that a readonly property of the user holds, and replaced there, ends the request in an error, because neither the property nor its fields take a write;

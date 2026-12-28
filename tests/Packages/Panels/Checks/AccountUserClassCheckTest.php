@@ -154,6 +154,14 @@ it('takes the class a guest page names, and leaves a page that decides it in get
     })::class],
 ]);
 
+it('takes the class a guest page names for the signed-in pages of a firewall that tells none', function (): void {
+    $page = (new class extends Register {
+        protected string $userClass = Account::class;
+    })::class;
+
+    expect(($this->onPanel)(Panel::make()->id('memory')->path('signin-desk/memory')->registration($page)->profile()))->toBe([]);
+});
+
 it('reports a $userClass of a page that names no class, rather than judging the firewall\'s', function (): void {
     $page = (new class extends Register {
         protected string $userClass = 'App\\Entity\\Missing';

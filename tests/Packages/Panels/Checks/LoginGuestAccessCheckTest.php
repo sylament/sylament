@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\LoginGuestAccessCheck;
+use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
@@ -148,3 +149,14 @@ it('warns of a PUBLIC_ACCESS rule that would open a route beside the register pa
     'registration' => ['^/account-desk/register', '/account-desk/registers'],
     'password reset' => ['^/account-desk/password-reset', '/account-desk/password-resets'],
 ]);
+
+it('names each reset page in its own rule on a panel that mounts them without a prefix', function (): void {
+    $panels = $this::panelRegistryOf(Panel::make()->id('own')->path('account-desk/own')->passwordReset()->passwordResetRoutePrefix('/'));
+    $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+
+    $findings = $this::securityFindings(new LoginGuestAccessCheck(), $panels, router: $router);
+
+    expect($findings)->toHaveCount(2)
+        ->and($findings[0]->fix)->toContain('^/account-desk/own/request(?:/|$)')
+        ->and($findings[1]->fix)->toContain('^/account-desk/own/reset(?:/|$)');
+});

@@ -19,6 +19,10 @@ return static function (ContainerConfigurator $container): void {
         'asset_mapper' => [
             'paths' => ['assets/'],
         ],
+        'mailer' => [
+            'dsn' => 'null://null',
+            'headers' => ['From' => 'Fixtures <fixtures@example.com>'],
+        ],
         'translator' => [
             'enabled' => true,
             'fallbacks' => ['en'],

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Infrastructure\UserProvider;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\PendingAccountChecker;
 use Sylament\Tests\Fixtures\Panels\SignInDesk\FreshSignInVoter;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -11,9 +13,11 @@ return static function (ContainerConfigurator $container): void {
     $container->extension('security', [
         'password_hashers' => [
             InMemoryUser::class => 'plaintext',
+            Account::class => ['algorithm' => 'bcrypt', 'cost' => 4],
         ],
         'providers' => [
             'users' => ['id' => UserProvider::class],
+            'accounts' => ['entity' => ['class' => Account::class, 'property' => 'email']],
             'desk_users' => [
                 'memory' => [
                     'users' => [
@@ -51,6 +55,26 @@ return static function (ContainerConfigurator $container): void {
                     'enable_csrf' => true,
                 ],
             ],
+            'account_desk' => [
+                'pattern' => '^/(?:account|guests|verified|unruled|profiles)-desk',
+                'lazy' => true,
+                'provider' => 'accounts',
+                'user_checker' => PendingAccountChecker::class,
+                'form_login' => [
+                    'login_path' => 'sylament.account-desk.auth.login',
+                    'check_path' => 'sylament.account-desk.auth.login',
+                    'default_target_path' => 'sylament.account-desk.home',
+                    'enable_csrf' => true,
+                ],
+                'logout' => [
+                    'path' => 'sylament.account-desk.auth.logout',
+                    'target' => 'sylament.account-desk.auth.login',
+                    'enable_csrf' => true,
+                ],
+                'remember_me' => [
+                    'secret' => '%kernel.secret%',
+                ],
+            ],
             'main' => [
                 'lazy' => true,
                 'provider' => 'users',
@@ -64,6 +88,9 @@ return static function (ContainerConfigurator $container): void {
             ['path' => '^/signin-desk/secure', 'roles' => 'IS_AUTHENTICATED_FULLY'],
             ['path' => '^/signin-desk/fresh', 'roles' => FreshSignInVoter::ATTRIBUTE],
             ['path' => '^/signin-desk', 'roles' => 'ROLE_ADMIN'],
+            ['path' => '^/(?:account|guests|verified|profiles)-desk[^/]*/(?:login|register|password-reset)(?:/|$)', 'roles' => 'PUBLIC_ACCESS'],
+            ['path' => '^/(?:account|guests|verified|profiles)-desk[^/]*/logout$', 'roles' => 'IS_AUTHENTICATED'],
+            ['path' => '^/(?:account|guests|verified|profiles)-desk', 'roles' => 'ROLE_USER'],
             ['path' => '^/gated-desk/open', 'roles' => 'PUBLIC_ACCESS'],
             ['path' => '^/gated-desk/vault', 'roles' => 'ROLE_SUPER'],
             ['path' => '^/gated-desk', 'roles' => 'ROLE_ADMIN'],

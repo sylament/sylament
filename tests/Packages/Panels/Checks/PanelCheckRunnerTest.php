@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Checks\AccountLimiterLockCheck;
 use Sylament\Panels\Checks\AccountUserClassCheck;
 use Sylament\Panels\Checks\PanelCheckRunner;
+use Sylament\Panels\Checks\TrustedHostsCheck;
+use Sylament\Panels\DependencyInjection\Compiler\UserClassPass;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
 use Sylament\Support\Commands\CheckCommand;
@@ -20,6 +24,8 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 it('reports a provider that throws once, as the panels, naming the checks of the panels and the routes it skipped', function (): void {
@@ -65,3 +71,47 @@ it("hands its checks the classes of the kernel's entity providers", function ():
 
     expect($findings)->toBe([]);
 });
+
+it('hands its checks the trusted hosts and the lock factory the container has', function (array $trustedHosts, bool $hasLockFactory, int $count): void {
+    $parameters = new ParameterBag([
+        'kernel.environment' => 'test',
+        'kernel.bundles' => [],
+        'kernel.debug' => true,
+        'kernel.project_dir' => WorkerDirectory::path() . '/storage/panel-check-wiring',
+        'kernel.trusted_hosts' => $trustedHosts,
+        UserClassPass::PARAMETER => [],
+    ]);
+    $loaded = new ContainerBuilder($parameters);
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $loaded);
+
+    $container = new ContainerBuilder($parameters);
+    $definition = $loaded->getDefinition('sylament_panels.check_runner')->setDecoratedService(null)->setPublic(true);
+    $container->setDefinition('sylament_panels.check_runner', $definition);
+    $services = [
+        'asset_mapper.importmap.config_reader' => $this::getContainer()->get('asset_mapper.importmap.config_reader'),
+        'asset_mapper.repository' => $this::getContainer()->get('asset_mapper.repository'),
+        'router' => $this::getContainer()->get('router'),
+        PanelRegistry::class => $this::panelRegistryOf(Panel::make()->id('mail')->passwordReset()),
+    ];
+
+    foreach (array_keys($services) as $id) {
+        $container->register($id)->setSynthetic(true)->setPublic(true);
+    }
+
+    if ($hasLockFactory) {
+        $container->register('lock.factory', stdClass::class);
+    }
+
+    $container->compile();
+
+    foreach ($services as $id => $service) {
+        $container->set($id, $service);
+    }
+
+    $findings = $container->get('sylament_panels.check_runner')->run(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), [new TrustedHostsCheck(), new AccountLimiterLockCheck()]);
+
+    expect($findings)->toHaveCount($count);
+})->with([
+    'both, which silence their checks' => [['^example\.test$'], true, 0],
+    'neither' => [[], false, 2],
+]);

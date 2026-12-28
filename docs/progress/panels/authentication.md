@@ -51,6 +51,7 @@ This file holds the login half of `HasAuth` (`login()` and its route slug, URLs 
 | [`AvatarProviders\UiAvatarsProvider`](../../../packages/panels/src/AvatarProviders/UiAvatarsProvider.php) | [`UiAvatarsProvider`](../../../vendor/filament/filament/src/AvatarProviders/UiAvatarsProvider.php) | done | — | [semantics](#the-default-avatar-is-a-request-to-ui-avatarscom) · [diverges](#an-avatar-provider-takes-any-user-and-is-a-tagged-service) |
 | [`defaultAvatarProvider()`](../../../packages/panels/src/Panel/Concerns/HasAvatars.php), `getDefaultAvatarProvider()` | [`HasAvatars`](../../../vendor/filament/filament/src/Panel/Concerns/HasAvatars.php) | done | — | — |
 | [`CurrentUser`](../../../packages/panels/src/Auth/CurrentUser.php) | `FilamentManager::getUserName()` and `getUserAvatarUrl()` | done | — | [diverges](#the-current-user-is-read-through-a-service-that-needs-no-securitybundle-to-exist) |
+| [`CurrentUser::signIn()`](../../../packages/panels/src/Auth/CurrentUser.php) | `Filament::auth()->login()` in [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) | done | — | [diverges](#a-page-signs-a-user-in-on-the-requests-firewall) |
 | [`Auth\Pages\Login`](../../../packages/panels/src/Auth/Pages/Login.php): the form, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getRememberFormComponent()`, the title and the heading | [`Login`](../../../vendor/filament/filament/src/Auth/Pages/Login.php) | done | — | [semantics](#the-login-form-posts-natively-to-form_login) · [semantics](#the-login-pages-strip-holds-the-live-user-menu-whose-actions-answer-to-the-panels-rule) · [diverges](#form_login-judges-the-credentials-where-the-login-page-authenticates) |
 | The login render-hook positions `AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER` | the `RenderHook` pair in `Login::content()` | done | — | [simple-page.md](simple-page.md#surface) |
 | The routes `sylament.<panel>.auth.login` and `sylament.<panel>.auth.logout`, and [`LoginController`](../../../packages/panels/src/Auth/LoginController.php) | the `auth.login` and `auth.logout` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-login-and-logout-routes-are-mounted-for-a-login-panel) · [semantics](#a-user-the-panels-rule-refuses-signs-out-only-through-a-rule-that-admits-the-logout-path) · [routing.md](routing.md#surface) |
@@ -144,7 +145,15 @@ The user menu's Sign out does not read it: it renders the logout form of the req
 ### The current user is read through a service that needs no SecurityBundle to exist
 
 Filament reads the user through the `auth()` facade.
-`CurrentUser` is a service that gets SecurityBundle's `Security`, `LogoutUrlGenerator` and `AuthenticationUtils` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service and every reader answers no user, no logout form or URL and no remember-me.
+`CurrentUser` is a service that gets SecurityBundle's `Security`, `LogoutUrlGenerator` and `AuthenticationUtils` through a setter the bundle calls only when the kernel runs SecurityBundle, so a kernel without it still builds the service, every reader answers no user, no firewall, no logout form or URL and no remember-me, and `signIn()` throws a `LogicException` naming the package.
+
+### A page signs a user in on the request's firewall
+
+Filament signs a new user in on the panel's guard.
+`CurrentUser::signIn()` calls SecurityBundle's `Security::login()` on the request's firewall, naming `form_login` when the firewall has it, so a firewall with other authenticators beside it still signs in, and answers what the authenticator does: `form_login`'s redirect to the saved target path or `default_target_path`.
+A firewall without `form_login` and with several authenticators gets Symfony's own exception, which names them.
+The firewall's `user_checker` runs first, and its `AuthenticationException` reaches the caller.
+Its two readers of the request's firewall, `getFirewallName()` and `getFirewallProviderId()`, serve the [user class](account-pages.md#the-user-class-is-the-one-the-firewalls-entity-provider-loads) of the account pages.
 
 ### A firewall replaces the guard and the panel gate
 

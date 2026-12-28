@@ -16,8 +16,10 @@
         "php": "^8.5",
         "ext-ctype": "*",
         "ext-dom": "*",
+        "ext-filter": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.7",
         "doctrine/persistence": "^3.3.1 || ^4",
         "psr/container": "^1.1 || ^2.0",
@@ -37,6 +39,7 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
+        "symfony/password-hasher": "^8.2",
         "symfony/property-access": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/security-core": "^8.2",
@@ -53,7 +56,9 @@
         "twig/twig": "^3.27"
     },
     "suggest": {
+        "symfony/lock": "Counts the account pages' attempts one at a time; without it, requests that arrive together can pass a limit together.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
+        "symfony/rate-limiter": "The RateLimiterBuilder the account pages count their attempts through; without it, or with framework.rate_limiter disabled, such a page throws.",
         "symfony/security-bundle": "Panel::login(), the login page, the logout form and the user menu's account half; without it a panel that calls login() throws.",
         "symfony/security-http": "The logout form the user menu renders; installed with symfony/security-bundle.",
         "symfony/ux-turbo": "Turbo Drive for Panel::spa(); without it a panel that calls spa() throws."

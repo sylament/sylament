@@ -6,6 +6,9 @@ namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Actions\SylamentActionsBundle;
+use Sylament\Panels\Auth\AccountLimiter;
+use Sylament\Panels\Auth\AccountLinks;
+use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\LoginController;
 use Sylament\Panels\Auth\Pages\Login;
@@ -26,6 +29,7 @@ use Sylament\Panels\DependencyInjection\Compiler\PageComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\PluginResolverPass;
 use Sylament\Panels\DependencyInjection\Compiler\RelationManagerComponentPass;
 use Sylament\Panels\DependencyInjection\Compiler\ResourcePass;
+use Sylament\Panels\DependencyInjection\Compiler\UserClassPass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\DependencyInjection\PageResolver;
 use Sylament\Panels\DependencyInjection\PluginResolver;
@@ -120,6 +124,7 @@ class SylamentPanelsBundle extends SylamentBundle
         $container->addCompilerPass(new ResourcePass(), priority: 10);
         $container->addCompilerPass(new GlobalSearchProviderPass(), priority: 10);
         $container->addCompilerPass(new PluginResolverPass());
+        $container->addCompilerPass(new UserClassPass());
     }
 
     /**
@@ -182,6 +187,19 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(LoginController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')
+            ->set(AccountUsers::class)
+                ->autowire()
+                ->args([
+                    '$userClasses' => param(UserClassPass::PARAMETER),
+                    '$managerRegistry' => service(ManagerRegistry::class)->nullOnInvalid(),
+                    '$tokenStorage' => service('security.token_storage')->nullOnInvalid(),
+                    '$passwordHashers' => service('security.password_hasher_factory')->nullOnInvalid(),
+                ])
+            ->set(AccountLinks::class)
+                ->autowire()
+            ->set(AccountLimiter::class)
+                ->autowire()
+                ->args(['$builder' => service('limiter_builder')->nullOnInvalid()])
             ->set(UiAvatarsProvider::class)
                 ->autowire()
                 ->autoconfigure()

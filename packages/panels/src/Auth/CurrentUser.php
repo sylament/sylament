@@ -14,6 +14,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
@@ -23,8 +24,8 @@ use Twig\Markup;
 use function Sylament\Support\filled;
 
 /**
- * Reads the signed-in user, its name and avatar, and the request's firewall, for the user menu and the login page.
- * Without SecurityBundle it reads nobody and offers nothing.
+ * Reads the signed-in user, its name and avatar, and the request's firewall, for the user menu and the account pages,
+ * and signs a user in on that firewall. Without SecurityBundle it reads nobody and offers nothing.
  *
  * @internal
  */
@@ -136,7 +137,36 @@ class CurrentUser
 
     public function hasRememberMe(): bool
     {
-        return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => $authenticator === 'remember_me');
+        return $this->hasAuthenticator('remember_me');
+    }
+
+    public function getFirewallName(): ?string
+    {
+        return $this->getFirewallConfig()?->getName();
+    }
+
+    /**
+     * The service id of the user provider the request's firewall names.
+     */
+    public function getFirewallProviderId(): ?string
+    {
+        return $this->getFirewallConfig()?->getProvider();
+    }
+
+    /**
+     * Signs the user in on the request's firewall, through `form_login` when the firewall has it.
+     *
+     * @return ?Response where the authenticator sends a user who signed in
+     *
+     * @throws AuthenticationException when the firewall's user checker refuses the user
+     * @throws LogicException          without SecurityBundle
+     */
+    public function signIn(UserInterface $user): ?Response
+    {
+        $security = $this->security
+            ?? throw new LogicException('Signing a user in needs a firewall: install symfony/security-bundle and register it.');
+
+        return $security->login($user, $this->hasAuthenticator('form_login') ? 'form_login' : null);
     }
 
     private function getLogoutFirewallName(): ?string
@@ -144,6 +174,11 @@ class CurrentUser
         $config = $this->getFirewallConfig();
 
         return $config instanceof FirewallConfig && $config->getLogout() !== null ? $config->getName() : null;
+    }
+
+    private function hasAuthenticator(string $name): bool
+    {
+        return array_any($this->getFirewallConfig()?->getAuthenticators() ?? [], static fn(mixed $authenticator): bool => $authenticator === $name);
     }
 
     private function getFirewallConfig(): ?FirewallConfig

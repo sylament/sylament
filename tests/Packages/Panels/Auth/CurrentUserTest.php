@@ -3,10 +3,14 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Panel;
+use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Sylament\Tests\Fixtures\Panels\SignInDesk\CurrentUserProbe;
 use Sylament\Tests\Fixtures\Panels\SignInDesk\NamedUser;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Twig\Markup;
 
 beforeEach(function (): void {
@@ -50,4 +54,23 @@ it("reads whether the request's firewall has remember-me, and nothing without a 
 
     $stack->push(Request::create('/elsewhere'));
     expect($currentUser->hasRememberMe())->toBeFalse();
+});
+
+it("signs a user in on the request's firewall", function (): void {
+    $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'));
+    $client = $this::getContainer()->get('test.client');
+    $client->catchExceptions(false);
+    $this::getContainer()->get(RequestWork::class)->work = function () use ($ada): ?RedirectResponse {
+        expect(fn() => $this->currentUser->signIn(new Account('pending@example.com', 'hash', 'Pending')))->toThrow(CustomUserMessageAccountStatusException::class);
+
+        return $this->currentUser->signIn($ada);
+    };
+
+    $client->request('GET', '/account-desk/login');
+
+    expect($client->getResponse()->isRedirect('http://localhost/account-desk'))->toBeTrue();
+
+    $client->followRedirect();
+
+    expect($client->getResponse()->getStatusCode())->toBe(200);
 });

@@ -23,6 +23,7 @@ use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 beforeEach(function (): void {
@@ -37,7 +38,7 @@ beforeEach(function (): void {
         return $this->client->getResponse()->getStatusCode();
     };
 
-    // Submits the edit page of the signed-in account's own record.
+    // Submits the edit page of Ada's own record.
     $this->saveOwnRecord = function (string $name, string $email): int {
         $this->createLiveComponent(EditMember::class, ['panelId' => 'profiles-desk-members', 'record' => (string) $this->ada->id], $this->client)
             ->set('data.name', $name)
@@ -82,6 +83,19 @@ it('keeps the user signed in after an edit page refused to save their own record
     'by the record’s validation' => [MemberConstraints::REFUSED_NAME, 'eve@example.com', 422],
     'by a halt' => [EditMember::HALTING_NAME, 'eve@example.com', 200],
 ]);
+
+it('keeps an impersonator signed in after an edit page refused to save their own record', function (): void {
+    ($this->openLink)('/account-desk', function (Account $user, EntityManagerInterface $entityManager): void {
+        $tokenStorage = $this::getContainer()->get('security.token_storage');
+        $bob = $entityManager->getRepository(Account::class)->findOneBy(['email' => 'bob@example.com']);
+        $tokenStorage->setToken(new SwitchUserToken($bob, 'account_desk', $bob->getRoles(), $tokenStorage->getToken()));
+    });
+
+    expect(($this->saveOwnRecord)(MemberConstraints::REFUSED_NAME, 'eve@example.com'))->toBe(422)
+        ->and(($this->loadNextPage)())->toBe(200)
+        ->and($this::getContainer()->get('security.token_storage')->getToken())->toBeInstanceOf(SwitchUserToken::class)
+        ->and($this->reload($this->ada)->email)->toBe('ada@example.com');
+});
 
 it('keeps the user signed in after the database refused to save their own record', function (): void {
     expect(fn(): int => ($this->saveOwnRecord)('Ada', 'bob@example.com'))->toThrow(UniqueConstraintViolationException::class)

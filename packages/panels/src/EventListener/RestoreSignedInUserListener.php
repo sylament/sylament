@@ -17,13 +17,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use WeakMap;
 
 /**
  * Puts the signed-in user's fields back to what is stored when a panel request that writes ends: SecurityBundle writes
  * the token's user into the session then, so an identifier or password a refused save left on it would sign the user
- * out on the next request.
+ * out on the next request. An impersonator is in the session too, behind the user they impersonate.
  *
  * @internal
  */
@@ -39,7 +41,7 @@ class RestoreSignedInUserListener
     ];
 
     /**
-     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, identifier: array<string, mixed>, fields: array<string, mixed>}>
+     * @var WeakMap<Request, list<array{user: UserInterface, manager: EntityManagerInterface, identifier: array<string, mixed>, fields: array<string, mixed>}>>
      */
     private readonly WeakMap $loaded;
 
@@ -51,7 +53,7 @@ class RestoreSignedInUserListener
     }
 
     /**
-     * Keeps the user's mapped values, before UX hydrates a component and anything can write to them.
+     * Keeps the mapped values of each user the token holds, before UX hydrates a component and anything can write to them.
      */
     public function keep(ControllerEvent $event): void
     {
@@ -61,18 +63,35 @@ class RestoreSignedInUserListener
             return;
         }
 
-        $user = $this->tokenStorage->getToken()?->getUser();
+        $loaded = [];
 
-        if (! $user instanceof UserInterface) {
-            return;
+        for ($token = $this->tokenStorage->getToken(); $token instanceof TokenInterface; $token = $token instanceof SwitchUserToken ? $token->getOriginalToken() : null) {
+            $user = $token->getUser();
+            $manager = $user instanceof UserInterface ? $this->managerRegistry?->getManagerForClass($user::class) : null;
+
+            if ($user instanceof UserInterface && $manager instanceof EntityManagerInterface && $manager->contains($user)) {
+                $loaded[] = $this->load($user, $manager);
+            }
         }
 
-        $manager = $this->managerRegistry?->getManagerForClass($user::class);
+        $this->loaded[$request] = $loaded;
+    }
 
-        if (! $manager instanceof EntityManagerInterface || ! $manager->contains($user)) {
-            return;
+    /**
+     * Keeps a changed value this request stored, and puts each user back to what they were for any other.
+     */
+    public function putBack(ResponseEvent $event): void
+    {
+        foreach ($this->loaded[$event->getRequest()] ?? [] as $loaded) {
+            $this->restore(...$loaded);
         }
+    }
 
+    /**
+     * @return array{user: UserInterface, manager: EntityManagerInterface, identifier: array<string, mixed>, fields: array<string, mixed>}
+     */
+    private function load(UserInterface $user, EntityManagerInterface $manager): array
+    {
         $metadata = $manager->getClassMetadata($user::class);
         $identifier = [];
         $fields = [];
@@ -85,25 +104,19 @@ class RestoreSignedInUserListener
             $fields[$field] = $metadata->getFieldValue($user, $field);
         }
 
-        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'identifier' => $identifier, 'fields' => $fields];
+        return ['user' => $user, 'manager' => $manager, 'identifier' => $identifier, 'fields' => $fields];
     }
 
     /**
-     * Keeps a changed value this request stored, and puts the user back to what they were for any other.
+     * @param array<string, mixed> $identifier
+     * @param array<string, mixed> $fields
      */
-    public function putBack(ResponseEvent $event): void
+    private function restore(UserInterface $user, EntityManagerInterface $manager, array $identifier, array $fields): void
     {
-        $loaded = $this->loaded[$event->getRequest()] ?? null;
-
-        if ($loaded === null) {
-            return;
-        }
-
-        ['user' => $user, 'manager' => $manager, 'fields' => $fields] = $loaded;
         $metadata = $manager->getClassMetadata($user::class);
 
         // Security: always, because Doctrine stores no new identifier, and one left on the user could name another in the session.
-        foreach ($loaded['identifier'] as $field => $value) {
+        foreach ($identifier as $field => $value) {
             if ($metadata->getFieldValue($user, $field) !== $value) {
                 $metadata->setFieldValue($user, $field, $value);
             }

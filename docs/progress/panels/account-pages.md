@@ -120,6 +120,7 @@ Here the hazard is the next request: SecurityBundle writes the token's user into
 
 `RestoreSignedInUserListener` therefore covers every request to the panels' live route and the three link controllers, and no page or controller wraps its work.
 Before UX hydrates the component, it keeps the value of each mapped field of the token's user.
+While one user impersonates another through the firewall's `switch_user`, SecurityBundle keeps and compares both in the session, so the listener does the same for each user behind the `SwitchUserToken`, and a refused save of the impersonator's own record signs nobody out either.
 Once the request has its response, and before SecurityBundle writes the session, it compares the fields with the kept values, and where some differ it reads those columns of the user's row, once.
 A value the row holds was stored and stays.
 Where the row holds the kept one, nothing was stored, and that one goes back through the class metadata.

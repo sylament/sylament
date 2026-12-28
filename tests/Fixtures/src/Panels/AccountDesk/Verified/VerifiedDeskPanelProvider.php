@@ -6,12 +6,13 @@ namespace Sylament\Tests\Fixtures\Panels\AccountDesk\Verified;
 
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
+use Sylament\Tests\Fixtures\Panels\GatedDesk\TallyPage;
 use Sylament\Tests\Fixtures\Panels\RoutingReportController;
 
 /**
  * A panel that asks for a verified address, with every account page and a route of its own, behind the fixture kernel's
- * `account_desk` firewall and its `ROLE_USER` rule: its home and one resource ask for none, its members page and the
- * resource its global search finds do.
+ * `account_desk` firewall and its `ROLE_USER` rule: its home and one resource ask for none, its members and tally pages
+ * and the resource its global search finds do.
  */
 final class VerifiedDeskPanelProvider extends PanelProvider
 {
@@ -27,7 +28,7 @@ final class VerifiedDeskPanelProvider extends PanelProvider
             ->emailChangeVerification()
             ->profile()
             ->routes(RoutingReportController::routes())
-            ->pages([LobbyPage::class, MembersPage::class])
+            ->pages([LobbyPage::class, MembersPage::class, TallyPage::class])
             ->resources([MembersGardenResource::class, PublicGardenResource::class]);
     }
 }

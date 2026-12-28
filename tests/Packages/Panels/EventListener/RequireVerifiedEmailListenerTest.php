@@ -231,6 +231,26 @@ it("holds under an import prefix and on a panel's domain", function (string $env
     'a domain' => ['test', 'verified-desk.example.test', 'account_desk', '/verified-desk-hosted'],
 ]);
 
+it('holds an unverified user where another panel answers the path on the host', function (): void {
+    $grace = ($this->signIn)($this->grace);
+    [$url, $props] = ($this->open)($grace, '/verified-desk/members');
+    [$tallyUrl, $tallyProps] = ($this->open)($grace, '/verified-desk/tally-page', Selectors::TALLY_COUNTER);
+    $client = ($this->signIn)($this->ada);
+    [$searchUrl, $searchProps] = ($this->open)($client, '/verified-desk', Selectors::GLOBAL_SEARCH);
+    $client->setServerParameter('HTTP_HOST', 'twin-desk.example.test');
+    [$twinUrl, $twinProps] = ($this->open)($client, '/verified-desk/members');
+    [$servedUrl, $servedProps] = ($this->open)($client, '/verified-desk/public-gardens', Selectors::GLOBAL_SEARCH);
+    $prompt = 'http://twin-desk.example.test/verified-desk/email-verification/prompt';
+
+    expect(($this->post)($client, $twinUrl . '/ping', $twinProps))->toBe([200, null])
+        ->and(($this->post)($client, $searchUrl, $searchProps, $this->search))->toBe([204, $prompt])
+        ->and(($this->post)($client, $servedUrl, $servedProps, $this->search))->toBe([204, $prompt])
+        ->and(($this->post)($client, $tallyUrl . '/increment', $tallyProps))->toBe([204, $prompt])
+        ->and(($this->post)($client, $url . '/ping', $props))->toBe([204, $prompt])
+        ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+        ->and(($this->get)($client, $prompt))->toBe([200, null]);
+});
+
 it('holds an unverified user at a page that alone asks, on its own host and on one that serves no such page', function (): void {
     [$grace, $ada] = array_map(function (Account $account): KernelBrowser {
         $client = ($this->signIn)($account);

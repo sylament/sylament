@@ -147,7 +147,7 @@ class RequireVerifiedEmailListener
     }
 
     /**
-     * A live request asks the page whose path it runs under, and the search and the user menu ask the panel, since a home
+     * A live request asks the page whose path it runs under. The search and the user menu ask their panel, since a home
      * page that opens to everyone would otherwise open them too.
      */
     private function getPanelRequiringLiveRequest(Request $request): ?Panel
@@ -160,17 +160,54 @@ class RequireVerifiedEmailListener
 
         $route = $this->matchPage($request->attributes->getString(LivePagePathListener::PAGE_PATH_ATTRIBUTE));
         $panel = $this->getRoutePanel($route);
-
-        // Security: a path no page answers holds the user whatever the panel's setting, because a page may ask on its own.
-        if (! $panel instanceof Panel) {
-            return array_first($panels);
-        }
+        $propsPanel = $this->panels->get($this->readPanelId($request));
 
         if (in_array($request->attributes->get('_live_component'), self::PANEL_COMPONENTS, true)) {
-            return $panel->hasEmailVerification() && $panel->isEmailVerificationRequired() ? $panel : null;
+            $panel = $propsPanel ?? $panel;
+
+            if ($panel instanceof Panel) {
+                return $panel->hasEmailVerification() && $panel->isEmailVerificationRequired() ? $panel : null;
+            }
         }
 
-        return $this->getPanelRequiringPage($route);
+        // Security: another panel answers the path on this host, and its page cannot say whether the one that handed out the props asks.
+        if ($propsPanel instanceof Panel && $propsPanel !== $panel && $propsPanel->hasEmailVerification()) {
+            return $propsPanel;
+        }
+
+        // Security: a path no page answers holds the user whatever the panel's setting, because a page may ask on its own.
+        return $panel instanceof Panel ? $this->getPanelRequiringPage($route) : array_first($panels);
+    }
+
+    /**
+     * The panel the raw props name, read where `LivePagePathGuard` reads the page's path: the id
+     * `RestoreLiveComponentPanelListener` stamped, else the `panelId` prop, which a component without the stamp holds.
+     * Nothing has verified the props yet, and a forged id fails UX's checksum before anything runs.
+     */
+    private function readPanelId(Request $request): ?string
+    {
+        $props = $request->query->has('props')
+            ? $this->decode($request->query->all()['props'])
+            : $this->decode($request->request->all()['data'] ?? null)['props'] ?? null;
+
+        if (! is_array($props)) {
+            return null;
+        }
+
+        $attributes = $props['@attributes'] ?? null;
+        $panelId = (is_array($attributes) ? $attributes[RestoreLiveComponentPanelListener::ATTRIBUTE] ?? null : null) ?? $props['panelId'] ?? null;
+
+        return is_string($panelId) ? $panelId : null;
+    }
+
+    /**
+     * @return array<mixed>|null
+     */
+    private function decode(mixed $json): ?array
+    {
+        $decoded = is_string($json) ? json_decode($json, true) : null;
+
+        return is_array($decoded) ? $decoded : null;
     }
 
     /**

@@ -46,8 +46,11 @@ A verified user passes; an unverified one is redirected to the prompt, a live re
 
 A live request names a component and no page, so the listener matches the path it runs under as a page load on the request's host, as Livewire runs a page's middleware again on its updates.
 So props a page handed out while its user was verified are refused once the user is not.
-A path no page answers, as on a host its panel is not served on, holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
-The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the panel's setting, never the home page's flag: a dashboard that opens to everyone would otherwise open the search over every resource with it.
+A path does not say whose page handed the props out, because [a panel on a domain mounts before one on none](routing.md#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw) and may serve a page of its own at the same path.
+So the listener reads the panel the raw props name as well: where another panel answers the path on the request's host, or no page does, it holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
+The name is not verified at that point, and a forged one fails UX's checksum before anything runs.
+
+The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the setting of the panel their props name, never the flag of the home page that answers: a dashboard that opens to everyone would otherwise open the search over every resource with it.
 A resource that alone asks, on a panel that does not, is therefore still found by the search, and its pages hold the user.
 
 These stay open: the login, registration and password reset pages, the prompt, and every route that names no page, which are the links, the logout, the home route's redirect and [the panel's own routes](routing.md#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages).

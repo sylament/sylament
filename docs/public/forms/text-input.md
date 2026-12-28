@@ -17,6 +17,7 @@ The example shows a name field: the label "Name", taken from the field's name, a
 `email()`, `url()`, `tel()`, `numeric()` and `integer()` set the input's type, so the browser offers a fitting keyboard.
 Each also adds the matching validation constraint, which your server checks.
 `email()` and `url()` add Symfony's `Email` and `Url` constraints.
+`email()` also refuses an address with a dot first, last or doubled before the `@`, such as `ada..l@example.com`, because Symfony's mailer cannot send to it.
 `url()` accepts a value with an `http` or `https` scheme and a domain with a top-level domain, so `example.com` shows a message.
 `numeric()` adds a check for a number, and `integer()` a check for an optional sign followed by digits.
 

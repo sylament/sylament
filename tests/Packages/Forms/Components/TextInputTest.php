@@ -70,6 +70,9 @@ describe('type sugar', function (): void {
             ->assertHasNoFormErrors([$field]);
     })->with([
         'email' => ['email', 'nope', Email::class, 'ada@example.com'],
+        'an email with a doubled dot' => ['email', 'a..b@example.com', Email::class, 'a.b@example.com'],
+        'an email starting with a dot' => ['email', '.ada@example.com', Email::class, 'ada@example.com'],
+        'an email with a dot before the @' => ['email', 'ada.@example.com', Email::class, 'ada@example.com'],
         'url' => ['site', 'nope', Url::class, 'https://example.com'],
     ]);
 

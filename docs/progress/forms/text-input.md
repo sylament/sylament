@@ -22,7 +22,7 @@ owns:
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`type()` / `getType()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | — |
-| [`email()` / `isEmail()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
+| [`email()` / `isEmail()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#an-email-is-an-address-a-mailer-can-send-to) · [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
 | [`numeric()` / `isNumeric()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) · [diverges](#numeric-seeds-the-step-through-isnumeric-not-the-captured-condition) |
 | [`buildValidationConstraints()` arms](../../../packages/forms/src/Components/TextInput.php) | [`TextInput::email()` / `integer()` / `numeric()` / `url()`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
 | [`password()` / `isPassword()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#a-password-field-never-shows-what-its-record-stores) |
@@ -156,6 +156,12 @@ The field receives that validator through a nullable `#[Required]` setter, `setU
 The constraint class ships in `symfony/security-core`, which `sylament/support` requires, so whether the class exists says nothing about whether the validator can run.
 A request whose signed-in user is no `PasswordAuthenticatedUserInterface` still fails at validate time, with the validator's own `ConstraintDefinitionException`.
 Both packages are `suggest`s on `sylament/forms`, since a form that never calls `currentPassword()` needs no SecurityBundle.
+
+### An email is an address a mailer can send to
+
+Filament's `email()` is Laravel's `email` rule, which reads an address by RFC 5322 and so refuses one with a dot first, last or doubled before the `@` (`.ada@example.com`, `ada.@example.com`, `a..b@example.com`).
+Symfony's `Email` checks the browser's pattern by default, which accepts the three, and its `strict` mode, which refuses them, needs `egulias/email-validator`.
+The arm therefore keeps the constraint in the mode the application configures (`framework.validation.email_validation_mode`) and hands it a `normalizer` that spoils such an address with a trailing space, which every mode refuses, so the message and its `Email::class` key stay the constraint's own.
 
 ## Divergences
 

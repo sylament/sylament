@@ -337,6 +337,15 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     }
 
     /**
+     * Makes an address with a dot first, last or doubled before its `@` one the constraint refuses in every mode, because
+     * the browser's pattern, its default, accepts the three and a mailer sends to none of them.
+     */
+    private static function spoilUndeliverableAddress(string $address): string
+    {
+        return preg_match('/^\.|\.\.|\.@/', $address) === 1 ? $address . ' ' : $address;
+    }
+
+    /**
      * @return list<Constraint>
      */
     protected function buildValidationConstraints(): array
@@ -344,7 +353,7 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
         $constraints = parent::buildValidationConstraints();
 
         if ($this->isEmail()) {
-            $constraints[] = new Email();
+            $constraints[] = new Email(normalizer: self::spoilUndeliverableAddress(...));
         }
 
         if ($this->isNumeric()) {

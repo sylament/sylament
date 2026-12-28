@@ -9,6 +9,7 @@ use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Entity\Patron;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\ContactPrompt;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -111,4 +112,13 @@ it('throws for a user class that names no address to verify, naming the contract
     expect(fn() => ($this->mountPrompt)($patron)->render())->toThrow(static function (LogicException $exception): void {
         expect($exception->getMessage())->toContain(Patron::class)->toContain(MustVerifyEmail::class);
     });
+});
+
+it('refuses to send a link for a verifiable that is no user, naming the method', function (): void {
+    $prompt = $this->createLiveComponent(ContactPrompt::class, ['panelId' => 'verified-desk'], $this->client)->actingAs($this->reload($this->ada), 'account_desk');
+
+    expect($prompt->render()->crawler())->toContainElement(SchemasSelectors::TEXT, "We've sent an email to contact@example.com containing instructions on how to verify your email address.")
+        ->and(fn() => $prompt->call('mountAction', ['name' => 'resendNotification']))->toThrow(static function (LogicException $exception): void {
+            expect($exception->getMessage())->toContain(ContactPrompt::class . '::getVerifiable()')->toContain(UserInterface::class);
+        });
 });

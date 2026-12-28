@@ -85,6 +85,10 @@ class EmailVerificationPrompt extends SimplePage
                     return;
                 }
 
+                if (! $user instanceof UserInterface) {
+                    throw new LogicException(sprintf('%s::getVerifiable() answered a %s, and a link is signed for a user alone: return the signed-in one, which implements %s.', static::class, get_debug_type($user), UserInterface::class));
+                }
+
                 $limiter = $this->accountLimiter ?? throw $this->missingVerificationServices();
                 $seconds = $limiter->hitAddress('resendNotification', 2) ?? $limiter->hitUser('resendNotification', $user, 2);
 
@@ -119,7 +123,7 @@ class EmailVerificationPrompt extends SimplePage
      * @throws AccessDeniedException for a guest
      * @throws LogicException        for a user class that cannot say whether its address is verified
      */
-    protected function getVerifiable(): MustVerifyEmail&UserInterface
+    protected function getVerifiable(): MustVerifyEmail
     {
         $user = ($this->accountUsers ?? throw $this->missingVerificationServices())->getUser();
 

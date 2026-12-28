@@ -64,6 +64,7 @@ On a page load, never on a live request, the listener keeps the URL as the firew
 ### The prompt names the address and holds the link that sends another email
 
 The page reads the signed-in user through `getVerifiable()` and names the address the link was sent to, `getEmailForVerification()`.
+An override may answer any `MustVerifyEmail`, as in Filament, and "Resend it" throws for one that is no user, because the link is signed for a user.
 Opening it sends nothing: the first email is sent by the page that registered the user or changed the address.
 "Resend it" is `resendNotificationAction()`, printed inside the sentence before it, so an application changes the link by overriding that method.
 The two keep Filament's two catalogue keys, and the period stays part of the action's label.

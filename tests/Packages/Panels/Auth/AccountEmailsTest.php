@@ -97,6 +97,19 @@ it("names the panel's brand in the header, a Markup one by its text", function (
         ->and((new Crawler((string) ($this->renderEmail)($email)->getHtmlBody()))->filter('body')->text())->toContain('Acme & Co');
 });
 
+it("says its document's language and direction", function (string $locale, string $lang, string $dir): void {
+    $email = $this::getContainer()->get(LocaleSwitcher::class)
+        ->runWithLocale($locale, fn() => $this->emails->verifyEmail($this->panel, 'ada@example.com', $this->link));
+
+    $html = new Crawler((string) ($this->renderEmail)($email)->getHtmlBody());
+
+    expect($html->filter('html')->attr('lang'))->toBe($lang)
+        ->and($html->filter('html')->attr('dir'))->toBe($dir);
+})->with([
+    'a region' => ['pt_BR', 'pt-BR', 'ltr'],
+    'right to left' => ['ar', 'ar', 'rtl'],
+]);
+
 it('is written in the locale of the request that asked for it', function (): void {
     $switcher = $this::getContainer()->get(LocaleSwitcher::class);
 

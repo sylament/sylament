@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Auth;
 
+use Locale;
 use Sylament\Panels\Auth\Notifications\NoticeOfEmailChangeRequest;
 use Sylament\Panels\Auth\Notifications\ResetPassword;
 use Sylament\Panels\Auth\Notifications\VerifyEmail;
@@ -86,11 +87,13 @@ class AccountEmails
             $brandName = html_entity_decode(strip_tags((string) $brandName), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         }
 
+        $locale = $this->translator->getLocale();
+
         $email
             ->to($recipient)
             ->subject($subject)
-            ->locale($this->translator->getLocale())
-            ->context([...$context, 'brandName' => $brandName]);
+            ->locale($locale)
+            ->context([...$context, 'brandName' => $brandName, 'dir' => Locale::isRightToLeft($locale) ? 'rtl' : 'ltr']);
 
         return $email;
     }

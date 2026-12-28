@@ -40,6 +40,7 @@ The sender is the application's `framework.mailer.headers`, and sending asynchro
 ### Each email is written in the locale of the request that asked for it
 
 The subject is translated when the email is built, and the message carries that locale, under which `BodyRenderer` renders the template, also in a Messenger worker or after the response, where the translator is back on the default locale.
+The layout states that language and its direction on its `<html>`, as the panel's document does.
 A message holds only its context of scalars (the link, the brand name, the new address), so Messenger serializes no entity.
 
 ### The change verification email reads as the verification email

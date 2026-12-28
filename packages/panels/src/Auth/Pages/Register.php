@@ -259,8 +259,6 @@ class Register extends SimplePage
             ->notRegex('/[<>]/')
             ->required()
             ->maxLength(255)
-            // Security: unique() binds what it is handed, so a list the browser writes is read as no email rather than bound as several.
-            ->mutateStateForValidationUsing(static fn(mixed $state): mixed => is_array($state) ? null : $state)
             ->unique($this->getUserClass());
     }
 

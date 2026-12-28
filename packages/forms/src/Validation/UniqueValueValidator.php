@@ -11,6 +11,7 @@ use Sylament\Schemas\State\AssociationReader;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
+use Symfony\Component\Validator\Exception\UnexpectedValueException;
 
 /**
  * @internal
@@ -31,6 +32,11 @@ class UniqueValueValidator extends ConstraintValidator
 
         if ($value === null || $value === '') {
             return;
+        }
+
+        // Security: a list a client writes for a single value would bind as several, so the validator answers it as Symfony's own constraints answer a value of another type.
+        if (is_array($value)) {
+            throw new UnexpectedValueException($value, 'scalar');
         }
 
         // A uniqueness check that silently does nothing is a security-shaped failure,

@@ -154,6 +154,7 @@ The copy, hide-password and show-password labels and the default copy message ar
 `currentPassword()` appends Symfony's `UserPassword` constraint, whose validator is SecurityBundle's `security.validator.user_password`, resolved through the same `ContainerConstraintValidatorFactory` route forms' own validators take.
 The field receives that validator through a nullable `#[Required]` setter, `setUserPasswordValidator()`, which gets `null` in a kernel without SecurityBundle, and building its constraints there throws a `LogicException` naming `symfony/security-bundle`, rather than failing at validate time with the factory's `ValidatorException`.
 The constraint class ships in `symfony/security-core`, which `sylament/support` requires, so whether the class exists says nothing about whether the validator can run.
+A value that is no string, which a client can write, is read as no password, because that validator throws for one.
 A request whose signed-in user is no `PasswordAuthenticatedUserInterface` still fails at validate time, with the validator's own `ConstraintDefinitionException`.
 Both packages are `suggest`s on `sylament/forms`, since a form that never calls `currentPassword()` needs no SecurityBundle.
 

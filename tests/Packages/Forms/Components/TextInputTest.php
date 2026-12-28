@@ -7,6 +7,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
@@ -240,6 +241,16 @@ describe('currentPassword()', function (): void {
         expect($classes(TextInput::make('current')->password()->currentPassword()))->toContain(UserPassword::class)
             ->and($classes(TextInput::make('current')->password()))->not->toContain(UserPassword::class);
     });
+
+    it('reads a value that is no string as no password', function (mixed $written): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('current')->password()->currentPassword());
+        $host->data = ['current' => $written];
+
+        expect(fn() => $host->validateSchema($schema))->toThrow(function (ValidationException $exception): void {
+            expect($exception->getErrors())->toBe(['data.current' => ["This value should be the user's current password."]]);
+        });
+    })->with(['a list' => [['secret', 'x']], 'a number' => [12345678]]);
 });
 
 describe('password', function (): void {

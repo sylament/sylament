@@ -389,12 +389,15 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
 
     public function mutateStateForValidation(mixed $state): mixed
     {
-        return parent::mutateStateForValidation($this->trimState($this->stripCharactersFromState($state)));
+        $state = parent::mutateStateForValidation($this->trimState($this->stripCharactersFromState($state)));
+
+        // Security: Symfony's validator throws for a current password that is no string, which a client can write.
+        return $this->evaluate($this->isCurrentPassword) && ! is_string($state) ? null : $state;
     }
 
     public function mutatesStateForValidation(): bool
     {
-        return parent::mutatesStateForValidation() || $this->hasStripCharacters() || $this->isTrimmed();
+        return parent::mutatesStateForValidation() || $this->hasStripCharacters() || $this->isTrimmed() || $this->evaluate($this->isCurrentPassword);
     }
 
     /**

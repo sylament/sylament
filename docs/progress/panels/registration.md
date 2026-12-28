@@ -48,7 +48,6 @@ How it is mounted, what it works on and who reaches it is the [account pages'](a
 A firewall whose users have no entity provider therefore fails when the page opens, and not at the first registration ([diverges](account-pages.md#the-user-class-is-the-one-the-firewalls-entity-provider-loads)).
 A test mounts the page inside a request for its path, or on a page that sets `$userClass`, because the live tester mounts it outside any request, where no firewall answers.
 A page that replaces the fields calls `parent::form($schema)->components([…])`, which keeps the state path and the binding that Filament sets in `defaultForm()`.
-The email field reads a list the browser writes in place of a string as no email, because `unique()` would bind it as several values.
 
 ### No seam of the page is handed the plain password
 

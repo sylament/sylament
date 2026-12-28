@@ -19,7 +19,7 @@ This file covers the `unique()` / `exists()` family of `CanBeValidated`; the res
 | --- | --- | --- | --- | --- |
 | [`unique()` / `exists()` / `uniqueValidationIgnoresRecordByDefault()` / `shouldUniqueValidationIgnoreRecordByDefault()`](../../../packages/forms/src/Components/Concerns/CanBeValidated.php) | [`CanBeValidated`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | done | — | [diverges](#unique-and-exists-are-one-dql-probe-behind-a-container-service) · [semantics](#the-defaults-are-filaments-and-no-entity-class-means-no-constraint) · [diverges](#the-exclusion-is-by-key-so-a-record-of-another-class-can-exclude-a-row) · [semantics](#a-sticky-field-probes-the-database-on-every-request) |
 | `scopedUnique()` / `scopedExists()` | [`CanBeValidated`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | skipped | — | [diverges](#scopedunique-and-scopedexists-have-nothing-to-scope) · [semantics](#a-row-a-filter-hides-reads-as-free-to-unique) |
-| [`UniqueValue`](../../../packages/forms/src/Validation/UniqueValue.php) and [`ExistingValue`](../../../packages/forms/src/Validation/ExistingValue.php) with their validators | — | done | — | [diverges](#the-constraints-are-named-uniquevalue-and-existingvalue) · [diverges](#the-validators-are-container-services-and-throw-when-built-without-the-reader) · [semantics](#a-malformed-ignored-key-excludes-nothing) · [semantics](#exists-probes-a-column-never-a-key) · [semantics](#exists-over-an-array-is-one-count-over-the-distinct-values) |
+| [`UniqueValue`](../../../packages/forms/src/Validation/UniqueValue.php) and [`ExistingValue`](../../../packages/forms/src/Validation/ExistingValue.php) with their validators | — | done | — | [diverges](#the-constraints-are-named-uniquevalue-and-existingvalue) · [diverges](#the-validators-are-container-services-and-throw-when-built-without-the-reader) · [semantics](#a-malformed-ignored-key-excludes-nothing) · [semantics](#exists-probes-a-column-never-a-key) · [semantics](#exists-over-an-array-is-one-count-over-the-distinct-values) · [semantics](#unique-answers-a-list-as-a-value-of-the-wrong-type) |
 
 ## Semantics
 
@@ -69,6 +69,12 @@ The probe runs through the entity manager, so Doctrine's SQL filters apply to it
 A soft-deleted row still holds the column's database unique index, so under a soft-delete filter `unique()` reads its value as free and the flush meets a `UniqueConstraintViolationException`, a 500.
 That is the policy rather than an oversight: `unique()` answers what the entity's own filters show, as Filament's `scopedUnique()` answers through the model's global scopes.
 The record check's taken-**key** probe is the one read that suspends every filter, because a primary key is unique whatever a filter shows ([what the taken-key probe cannot see](../schemas/association-reader.md#what-the-taken-key-probe-cannot-see)).
+
+### unique() answers a list as a value of the wrong type
+
+A client can write a list where a field holds one value, and binding it would run a query over several values, which the database refuses.
+The validator throws the `UnexpectedValueException` Symfony's own constraints throw for another type, which the validator turns into the message "This value should be of type scalar.", without running a statement.
+`exists()` takes a list, because the state of a multiple select is one.
 
 ## Divergences
 

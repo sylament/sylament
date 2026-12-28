@@ -34,6 +34,15 @@ it('reads a blank value as free without running a statement', function (mixed $v
         ->and($this->statementsRun())->toBe([]);
 })->with(['null' => [null], 'an empty string' => ['']]);
 
+it('refuses a list the browser wrote for the value, without running a statement', function (): void {
+    $this->seed(new Product('Lamp'));
+    $violations = $this::getContainer()->get(ValidatorInterface::class)->validate(['Lamp', 'Desk'], new UniqueValue(Product::class, 'name'));
+
+    expect($violations)->toHaveCount(1)
+        ->and($violations->get(0)->getMessage())->toBe('This value should be of type scalar.')
+        ->and($this->statementsRun())->toBe([]);
+});
+
 it('refuses to probe when it was built without the association reader, naming the bundle that wires it', function (): void {
     $validator = Validation::createValidatorBuilder()
         ->setConstraintValidatorFactory(new ConstraintValidatorFactory([UniqueValueValidator::class => new UniqueValueValidator()]))

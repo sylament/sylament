@@ -408,7 +408,6 @@ class EditProfile extends Page
             ->notRegex('/[<>]/')
             ->required()
             ->maxLength(255)
-            ->mutateStateForValidationUsing(self::readText(...))
             ->unique(ignoreRecord: true)
             ->live(debounce: 500);
     }
@@ -447,7 +446,6 @@ class EditProfile extends Page
             ->belowContent(new TranslatableMessage('auth.pages.edit_profile.form.current_password.below_content', [], 'sylament-panels'))
             ->password()
             ->autocomplete('current-password')
-            ->mutateStateForValidationUsing(self::readText(...))
             ->currentPassword()
             ->revealable($this->getPanel()->arePasswordsRevealable())
             ->required()
@@ -479,14 +477,6 @@ class EditProfile extends Page
             ->label(new TranslatableMessage('auth.pages.edit_profile.actions.cancel.label', [], 'sylament-panels'))
             ->color('gray')
             ->url($this->getPanel()->getUrl());
-    }
-
-    /**
-     * A list a request puts where a text belongs reads as no text, before a constraint queries it or checks it as a password, which throws for one.
-     */
-    private static function readText(#[SensitiveParameter] mixed $state): ?string
-    {
-        return is_string($state) ? $state : null;
     }
 
     /**

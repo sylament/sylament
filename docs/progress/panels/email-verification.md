@@ -108,7 +108,7 @@ It is a service only on a kernel with SecurityBundle, since it reads the firewal
 
 Filament reads `emailVerification()`'s `$isRequired` once, as it registers the routes; here the gate evaluates it on each request, so a closure may answer differently from one request to the next.
 `requiresEmailVerification()` on a panel without `emailVerification()` asks nothing, because the panel has no prompt to send a user to, where Filament fails on the missing route.
-[`sylament:check`](panel-checks.md) reports a panel without it one of whose pages asks for a verified address.
+[`sylament:check`](panel-checks.md#a-page-that-asks-for-a-verified-address-on-a-panel-that-verifies-none-is-not-gated) reports a panel without it one of whose pages asks for a verified address.
 
 ### A guest signs in first, and a user class without the contract throws
 

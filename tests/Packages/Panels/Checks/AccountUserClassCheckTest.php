@@ -108,7 +108,7 @@ it('reports a user class whose email a page cannot write', function (): void {
 });
 
 it('judges the members each account page writes, on a user class whose constructor is private', function (Closure $panel, string $members): void {
-    $findings = ($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')), SealedUser::class);
+    $findings = array_values(array_filter(($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')), SealedUser::class), static fn(Finding $finding): bool => str_contains($finding->message, 'cannot write')));
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
@@ -148,8 +148,9 @@ it('says to cover an account page with a firewall where none matches it', functi
     $findings = $this::securityFindings(new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()), $panels, router: $router, security: $this::securityWithoutFirewall());
 
     expect($findings)->toHaveCount(1)
-        ->and($findings[0]->message)->toContain('no firewall covers it')
         // Nobody can be signed in there, so no provider of the application's own makes the page work.
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('no firewall covers it')
         ->and($findings[0]->fix)->toContain('Cover the panel with a firewall')->not->toContain('are no Doctrine entities');
 });
 
@@ -227,10 +228,16 @@ it('reports a user class the registration page cannot build, since its construct
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->message)->toContain('Panel "own"', 'constructor', $user::class)
-        ->and($findings[0]->fix)->toContain('makeUser()', 'defaults')
+        ->and($findings[0]->fix)->toContain('makeUser()', 'a default for every argument')
         // A page of the application's own builds its user as it likes.
         ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration((new class extends Register {})::class), $user::class))->toBe([])
         ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->profile(), $user::class))->toBe([]);
+});
+
+it('reports a user class the registration page cannot build, since its constructor is private', function (): void {
+    $findings = ($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration(), SealedUser::class);
+
+    expect(array_last($findings)?->message)->toContain('Panel "own"', 'constructor is not public', SealedUser::class);
 });
 
 it('reports a user class that maps no field email, on a panel whose pages look its users up by one', function (Closure $panel): void {
@@ -248,6 +255,8 @@ it('reports a user class that maps no field email, on a panel whose pages look i
 })->with([
     'registration' => [fn(Panel $panel): Panel => $panel->registration()],
     'a password reset' => [fn(Panel $panel): Panel => $panel->passwordReset()],
+    'the shipped reset page alone' => [fn(Panel $panel): Panel => $panel->passwordReset('App\\RequestController')],
+    'the shipped request page alone' => [fn(Panel $panel): Panel => $panel->passwordReset(resetAction: 'App\\ResetController')],
     'email change verification' => [fn(Panel $panel): Panel => $panel->emailChangeVerification()],
     'the profile' => [fn(Panel $panel): Panel => $panel->profile()],
 ]);

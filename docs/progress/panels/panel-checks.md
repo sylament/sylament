@@ -28,7 +28,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginThrottlingCheck`: a `login()` panel whose firewall has no `login_throttling` | no counterpart | done | — | [semantics](#a-login-firewall-with-no-login_throttling-lets-a-password-be-guessed) |
 | `AccountUserClassCheck`: an account page whose user class no entity provider and no `$userClass` tells | no counterpart | done | — | [semantics](#the-user-class-of-an-account-page-comes-from-its-firewall-or-the-page) |
 | `AccountUserClassCheck`: `emailVerification()` over a user class without `MustVerifyEmail`, and a member a shipped page writes that it cannot | no counterpart | done | — | [semantics](#a-user-class-must-have-what-the-shipped-pages-ask-of-it) |
-| `AccountUserClassCheck`: the shipped registration page over a user class whose constructor requires arguments | no counterpart | done | — | [semantics](#the-shipped-registration-page-needs-a-user-class-it-can-build) |
+| `AccountUserClassCheck`: the shipped registration page over a user class whose constructor requires arguments or is not public | no counterpart | done | — | [semantics](#the-shipped-registration-page-needs-a-user-class-it-can-build) |
 | `AccountUserClassCheck`: account pages that look users up by email over an entity that maps no field `email` | no counterpart | done | — | [semantics](#the-account-pages-look-users-up-by-a-mapped-email) |
 | `AccountUserClassCheck`: an `EquatableInterface` user class under `passwordReset()` or `profile()` | no counterpart | done | — | [semantics](#an-equatableinterface-user-class-decides-alone-whether-a-new-password-ends-sessions) |
 | `TrustedHostsCheck`: a panel that emails links on any host | no counterpart | done | — | [semantics](#a-panel-that-emails-links-must-not-build-them-on-any-host) |
@@ -178,6 +178,7 @@ It is a warning, since a proxy, a web application firewall or the application's 
 `AccountUserClassCheck` judges the class of each account page's firewall, or for a register or reset page the `$userClass` the page declares, which wins as it does at runtime.
 A `$userClass` naming a class that does not exist is an error that names the page, and the firewall's class is no stand-in, since the page asks for the one it names.
 Where neither tells, it is an error with `registration()` or `passwordReset()`, whose pages throw there, and a warning on a panel whose account pages are all for signed-in users, `profile()` and the verification and email-change links: those refuse a user no Doctrine manager holds, but work when the application's own provider loads Doctrine entities, so the fix says what is wrong if they are none.
+Where no firewall covers the page it is an error on any panel, since nobody can be signed in there.
 A page that overrides `getUserClass()` answers the class at request time, so the check says nothing about a class it cannot ask.
 A firewall whose provider is the application's own service is no entity provider either, so such a panel is reported too.
 
@@ -190,7 +191,7 @@ The members of an application's own subclass or controller are not judged, since
 
 ### The shipped registration page needs a user class it can build
 
-`Register`'s `makeUser()` builds the user class with no arguments, so a class whose constructor requires some fails every registration, and the check reports it as an error naming both ways out: a subclass that overrides `makeUser()`, or defaults on the constructor.
+`Register`'s `makeUser()` builds the user class with no arguments, so a class whose constructor requires some, or is not public, fails every registration, and the check reports it as an error naming both ways out: a subclass that overrides `makeUser()`, or a public constructor with a default for every argument.
 Only the shipped page is judged, since a page of the application's own may build its user as it likes.
 
 ### The account pages look users up by a mapped email

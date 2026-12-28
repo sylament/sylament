@@ -141,7 +141,9 @@ class AccountUserClassCheck implements Check
         }
 
         foreach (array_keys($built) as $class) {
-            if ((new ReflectionClass($class)->getConstructor()?->getNumberOfRequiredParameters() ?? 0) > 0) {
+            $constructor = new ReflectionClass($class)->getConstructor();
+
+            if ($constructor instanceof ReflectionMethod && (! $constructor->isPublic() || $constructor->getNumberOfRequiredParameters() > 0)) {
                 yield $this->reportUnbuildableClass($id, $class);
             }
         }
@@ -244,8 +246,8 @@ class AccountUserClassCheck implements Check
     {
         return new Finding(
             Severity::Error,
-            sprintf('Panel "%s" registers users through %s, which builds a %s with no arguments, but its constructor requires some, so every registration fails.', $id, Register::class, $class),
-            sprintf('Override makeUser() on your own subclass of the page, and name it in registration(), or give the constructor of %s defaults.', $class),
+            sprintf('Panel "%s" registers users through %s, which builds a %s with no arguments, but its constructor is not public or requires some, so every registration fails.', $id, Register::class, $class),
+            sprintf('Override makeUser() on your own subclass of the page, and name it in registration(), or make the constructor of %s public with a default for every argument.', $class),
         );
     }
 
@@ -261,8 +263,8 @@ class AccountUserClassCheck implements Check
     private function reportUnknownClass(PanelCheckContext $context, Panel $panel, string $id, string $path, ?string $host, bool $isGuestPage): Finding
     {
         $firewall = $context->getRequestAccess('GET', $path, $host)?->firewall;
-        // The pages for signed-in users work when the application's own provider loads Doctrine entities, which the check cannot tell.
-        $severity = $panel->hasRegistration() || $panel->hasPasswordReset() ? Severity::Error : Severity::Warning;
+        // The pages for signed-in users work when the application's own provider loads Doctrine entities, which the check cannot tell; without a firewall nobody is signed in.
+        $severity = $firewall === null || $panel->hasRegistration() || $panel->hasPasswordReset() ? Severity::Error : Severity::Warning;
 
         return new Finding(
             $severity,
@@ -276,7 +278,7 @@ class AccountUserClassCheck implements Check
                 '%s in config/packages/security.yaml%s.%s',
                 $firewall === null ? 'Cover the panel with a firewall that has an "entity" provider' : sprintf('Give the firewall "%s" an "entity" provider', $firewall),
                 $isGuestPage ? ', or set protected string $userClass on your own subclass of the page' : '',
-                $severity === Severity::Warning && $firewall !== null ? ' If your users are no Doctrine entities, the profile page and the verification links fail for them; if your own provider loads entities, they work.' : '',
+                $severity === Severity::Warning ? ' If your users are no Doctrine entities, the profile page and the verification links fail for them; if your own provider loads entities, they work.' : '',
             ),
         );
     }
@@ -324,7 +326,7 @@ class AccountUserClassCheck implements Check
             yield new Finding(
                 Severity::Warning,
                 sprintf('Panel "%s" signs in %s, which implements EquatableInterface, whose isEqualTo() alone decides whether a session ends, so a new password may leave other sessions signed in.', $id, $class),
-                sprintf('Compare the password in %s::isEqualTo(), or drop the interface and let Symfony compare the password itself.', $class),
+                sprintf('Drop the interface from %1$s and let Symfony compare the password, or compare it in %1$s::isEqualTo(), where the user of the session holds a crc32c hash of it when the class has the __serialize() make:user writes.', $class),
             );
         }
     }

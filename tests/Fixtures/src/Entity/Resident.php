@@ -25,11 +25,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwareInterface, UserInterface
 {
     /**
-     * The changes it recorded, which no column stores.
+     * The changes it recorded, which no column stores, so a loaded resident has none to read, not even an empty list.
      *
      * @var list<string>
      */
-    public array $events = [];
+    public array $events;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -59,7 +59,9 @@ class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwar
         public array $preferences = [],
         #[ORM\Embedded]
         public readonly ResidentContact $contact = new ResidentContact(),
-    ) {}
+    ) {
+        $this->events = [];
+    }
 
     public function setEmail(string $email): void
     {

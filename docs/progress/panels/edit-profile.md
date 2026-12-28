@@ -161,7 +161,8 @@ Here `save()` takes it out before the form is mapped onto the user, so an overri
 
 The user class judges the whole user with the new address on it, whichever form typed it, as it judges one written at once: a domain it refuses is a message at the field, and no email is sent.
 `validateSchemaRecord()` writes the address through the class's own setter for that validation alone and then puts back every property the setter changed, mapped or not, so `handleRecordUpdate()` and the flush see the address exactly as it is stored.
-An object the setter edits in place, such as a collection, keeps the edit.
+A property the setter is the first to write is uninitialized again: Doctrine loads a user without running the constructor, so a list of recorded events that only the constructor sets starts that way.
+An object the setter edits in place, such as a collection, keeps the edit, and so does a readonly or hooked property it is the first to write, which PHP lets nothing unset.
 The emails and their links carry the address as the user class holds it, in lower case for one whose setter lowers it, so the address a user confirms is the one that will be stored.
 A save that keeps the address is judged alike, and sends nothing: a stored address the class has since come to refuse is a message at the field, as on an edit page, until the user asks for one it allows.
 The change link writes the address without asking the class again.

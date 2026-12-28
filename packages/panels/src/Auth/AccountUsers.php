@@ -124,7 +124,8 @@ class AccountUsers
      * Runs the work on the user as a write of the property leaves them, then puts every property the write changed back
      * past the setters, because a setter may normalize the value, stamp a date or record an event.
      *
-     * An object the setter edits in place, such as a collection, keeps the edit.
+     * An object the setter edits in place, such as a collection, keeps the edit, and so does a readonly or hooked property
+     * it is the first to write.
      *
      * @template TResult
      *
@@ -135,11 +136,18 @@ class AccountUsers
     public function preview(UserInterface $user, string $property, ?string $value, Closure $work): mixed
     {
         $values = [];
+        $uninitialized = [];
 
         for ($class = new ReflectionClass($user); $class !== false; $class = $class->getParentClass()) {
             foreach ($class->getProperties() as $reflection) {
-                if (! $reflection->isStatic() && ! $reflection->isVirtual() && $reflection->isInitialized($user)) {
+                if ($reflection->isStatic() || $reflection->isVirtual()) {
+                    continue;
+                }
+
+                if ($reflection->isInitialized($user)) {
                     $values[] = [$reflection, $reflection->getRawValue($user)];
+                } elseif (! $reflection->isReadOnly() && ! $reflection->hasHooks()) {
+                    $uninitialized[] = $reflection;
                 }
             }
         }
@@ -150,8 +158,18 @@ class AccountUsers
             return $work();
         } finally {
             foreach ($values as [$reflection, $previousValue]) {
-                if ($reflection->getRawValue($user) !== $previousValue) {
+                if (! $reflection->isInitialized($user) || $reflection->getRawValue($user) !== $previousValue) {
                     $reflection->setRawValue($user, $previousValue);
+                }
+            }
+
+            // Doctrine loads a user without its constructor, so a typed property that only this sets was uninitialized before the write.
+            foreach ($uninitialized as $reflection) {
+                if ($reflection->isInitialized($user)) {
+                    $name = $reflection->name;
+                    Closure::bind(function () use ($name): void {
+                        unset($this->{$name});
+                    }, $user, $reflection->class)?->__invoke();
                 }
             }
         }

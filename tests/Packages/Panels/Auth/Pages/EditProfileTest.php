@@ -375,7 +375,7 @@ it('takes a new address as the user class holds it, and leaves the stored one as
     $user = ($this->saveAsResident)($resident, ['name' => 'Ada Lovelace', 'email' => $email, 'currentPassword' => 'secret']);
 
     expect(array_keys(($this->sentEmails)()))->toEqualCanonicalizing($recipients)
-        ->and($user->events)->toBe([])
+        ->and(isset($user->events))->toBeFalse()
         ->and($this->reload($resident))->toBeRecord(name: 'Ada Lovelace', email: 'Ada@Example.com');
 })->with([
     'another address' => ['Eve@Example.com', ['Ada@Example.com', 'eve@example.com']],

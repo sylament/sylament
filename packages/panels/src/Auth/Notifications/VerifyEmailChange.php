@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Auth\Notifications;
+
+class VerifyEmailChange extends VerifyEmail
+{
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->htmlTemplate('@SylamentPanels/partials/Email/VerifyEmailChange.html.twig');
+    }
+}

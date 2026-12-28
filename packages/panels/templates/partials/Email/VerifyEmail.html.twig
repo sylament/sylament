@@ -1,0 +1,13 @@
+{% extends '@SylamentPanels/partials/Email/index.html.twig' %}
+
+{% set actionLabel = 'auth.notifications.verify_email.action'|trans(domain: 'sylament-panels') %}
+
+{% block email_body %}
+    {{ parent() }}
+    <p style="margin: 0 0 16px;">{{ 'auth.notifications.verify_email.lines.0'|trans(domain: 'sylament-panels') }}</p>
+{% endblock email_body %}
+
+{% block email_footer %}
+    <p style="margin: 0 0 16px;">{{ 'auth.notifications.verify_email.lines.1'|trans(domain: 'sylament-panels') }}</p>
+    {{ parent() }}
+{% endblock email_footer %}

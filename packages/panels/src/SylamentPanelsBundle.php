@@ -9,6 +9,8 @@ use Sylament\Actions\SylamentActionsBundle;
 use Sylament\Panels\Auth\AccountLimiter;
 use Sylament\Panels\Auth\AccountLinks;
 use Sylament\Panels\Auth\AccountUsers;
+use Sylament\Panels\Auth\AccountEmails;
+use Sylament\Panels\Auth\AccountMailer;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\GuestPageController;
 use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
@@ -257,6 +259,16 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(CurrentUser::class)
                 ->autowire()
                 ->args(['$avatarProviders' => tagged_locator(self::AVATAR_PROVIDER_TAG)])
+            ->set(AccountEmails::class)
+                ->autowire()
+            ->set(AccountMailer::class)
+                ->args([
+                    '$mailer' => service('mailer.mailer')->nullOnInvalid(),
+                    '$localeSwitcher' => service('translation.locale_switcher'),
+                    '$logger' => service('logger')->nullOnInvalid(),
+                ])
+                ->tag('kernel.event_listener', ['event' => KernelEvents::TERMINATE, 'method' => 'onKernelTerminate'])
+                ->tag('kernel.reset', ['method' => 'reset'])
             ->set(RedirectToHomeController::class)
                 ->autowire()
                 ->tag('controller.service_arguments')

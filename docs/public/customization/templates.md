@@ -283,6 +283,17 @@ The example puts a note above the tags manager's table.
 | `relation_manager_tabs` | The manager's tabs, drawn when it has some |
 | `relation_manager_table` | The manager's table |
 
+## Overriding an account email
+
+The emails that a panel's account pages send share the layout `@SylamentPanels/partials/Email/index.html.twig`, and each has a template of its own beside it that extends the layout.
+
+| Block | What it wraps |
+| --- | --- |
+| `email_brand` | The panel's brand name, drawn when the panel has one |
+| `email_body` | The greeting and the lines above the button |
+| `email_action` | The button, and its link as text |
+| `email_footer` | The lines below the button and the sign-off |
+
 ## Overriding the sidebar, the topbar and the user menu
 
 The panel's layout draws the topbar, the sidebar and the page's `<main>` element.

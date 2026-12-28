@@ -1,3 +1,10 @@
 pages:
     dashboard:
         title: 'Nástenka'
+auth:
+    notifications:
+        reset_password:
+            subject: 'Obnovenie hesla'
+            lines:
+                '0': 'Žiadosť o obnovenie hesla pre váš účet.'
+            action: 'Obnoviť heslo'

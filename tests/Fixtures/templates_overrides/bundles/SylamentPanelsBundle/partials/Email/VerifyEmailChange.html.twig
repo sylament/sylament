@@ -1,0 +1,6 @@
+{% extends '@!SylamentPanels/partials/Email/VerifyEmailChange.html.twig' %}
+
+{% block email_footer %}
+    <p>Only the new address opens this link.</p>
+    {{ parent() }}
+{% endblock email_footer %}

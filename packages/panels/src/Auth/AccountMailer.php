@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Auth;
+
+use Closure;
+use LogicException;
+use Psr\Log\LoggerInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Symfony\Contracts\Service\ResetInterface;
+use Throwable;
+
+/**
+ * Sends the account emails after the response, so a slow or failing mail server changes nothing a visitor sees.
+ *
+ * @internal
+ */
+class AccountMailer implements ResetInterface
+{
+    /**
+     * @var list<Closure(): mixed>
+     */
+    private array $queue = [];
+
+    public function __construct(
+        private readonly ?MailerInterface $mailer,
+        private readonly LocaleSwitcher $localeSwitcher,
+        private readonly ?LoggerInterface $logger = null,
+    ) {}
+
+    public function send(TemplatedEmail $email): void
+    {
+        $this->getMailer();
+
+        $this->queue[] = fn() => $this->deliver($email);
+    }
+
+    /**
+     * Runs `$work` after the response, under the locale of the request that queued it, which is reset by then.
+     */
+    public function later(Closure $work): void
+    {
+        $this->getMailer();
+
+        $locale = $this->localeSwitcher->getLocale();
+
+        $this->queue[] = fn(): mixed => $this->localeSwitcher->runWithLocale($locale, static fn() => $work());
+    }
+
+    public function deliver(TemplatedEmail $email): void
+    {
+        $mailer = $this->getMailer();
+
+        try {
+            $mailer->send($email);
+        } catch (Throwable $exception) {
+            $this->logFailure($exception, $email::class);
+        }
+    }
+
+    public function onKernelTerminate(): void
+    {
+        while ($work = array_shift($this->queue)) {
+            try {
+                $work();
+            } catch (Throwable $exception) {
+                // One failed email or lookup never keeps the rest from being sent.
+                $this->logFailure($exception);
+            }
+        }
+    }
+
+    public function reset(): void
+    {
+        $this->queue = [];
+    }
+
+    private function getMailer(): MailerInterface
+    {
+        return $this->mailer ?? throw new LogicException('The account emails need symfony/mailer: run "composer require symfony/mailer" and configure "framework.mailer".');
+    }
+
+    /**
+     * @param class-string<TemplatedEmail>|null $email
+     */
+    private function logFailure(Throwable $exception, ?string $email = null): void
+    {
+        // Security: a link signs its holder in or resets a password, so neither the exception nor a URL in its message is logged.
+        $this->logger?->error('An account email could not be sent.', [
+            'email' => $email,
+            'exception' => $exception::class,
+            'reason' => preg_replace('~\bhttps?://\S+~i', '[link]', $exception->getMessage()),
+        ]);
+    }
+}

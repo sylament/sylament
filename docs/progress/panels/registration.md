@@ -18,7 +18,7 @@ How it is mounted, what it works on and who reaches it is the [account pages'](a
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Auth\Pages\Register`](../../../packages/panels/src/Auth/Pages/Register.php): `form()`, `getNameFormComponent()`, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getPasswordConfirmationFormComponent()`, the title and the heading | [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php), `defaultForm()` included | done | — | [semantics](#the-form-is-bound-to-the-user-class-from-the-page-load-on) · [semantics](#no-seam-of-the-page-is-handed-the-plain-password) · [diverges](#a-password-has-8-characters-to-4096-bytes) |
-| `register()`, `mutateFormDataBeforeRegister()`, `handleRegistration()` and the hooks `beforeFill`, `afterFill`, `beforeValidate`, `afterValidate`, `beforeRegister`, `afterRegister` | the same | done | — | [semantics](#the-hooks-and-the-write-share-one-transaction) · [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
+| `register()`, `mutateFormDataBeforeRegister()`, `handleRegistration()` and the hooks `beforeFill`, `afterFill`, `beforeValidate`, `afterValidate`, `beforeRegister`, `afterRegister` | the same | done | — | [semantics](#the-hooks-and-the-write-share-one-transaction) · [diverges](#a-registration-always-runs-in-a-transaction-and-a-hook-that-halts-it-rolls-it-back) · [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
 | `makeUser()` | no Filament counterpart: `handleRegistration()` creates the model from the data | done | — | [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
 | `getRateLimitedNotification()`, `isRegisterRateLimited()` | the same, over `WithRateLimiting` | done | — | [semantics](#two-attempts-a-minute-by-address-and-by-email) · [diverges](account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) |
 | The verification email and the `Registered` event | `sendEmailVerificationNotification()` and `event(new Registered($user))` | done | — | [account-emails.md](account-emails.md#one-method-sends-every-verification-email) |
@@ -60,7 +60,6 @@ A refused registration hands it back to the browser that sent it, in the page's 
 
 `register()` runs the hooks from `beforeValidate` to `afterRegister`, the validation, the mapping and the write in one transaction on the connection of the user class's manager, so a hook that throws leaves no half-registered user.
 The transaction is the connection's own and not Doctrine's `wrapInTransaction()`, which would close the entity manager on every form the validation refuses.
-A hook that calls `halt()` rolls the transaction back, whatever its flag, and leaves the visitor on the page, where Filament's transaction rolls back and the exception escapes.
 Two registrations of one email that arrive together both pass the validation, and the database's unique key refuses the second with an exception, as in Filament.
 The `Registered` event, the verification email and the sign-in follow the commit.
 
@@ -85,6 +84,12 @@ Here `makeUser(array $data)` answers the new user, the form is mapped onto it as
 The default builds the user class with no arguments and refuses one whose constructor requires some, naming the method to override.
 A key the mutator adds that no field maps is refused by name, because the mapping would drop it.
 Both methods may answer any object, and one that is no `UserInterface` is refused before the commit.
+
+### A registration always runs in a transaction, and a hook that halts it rolls it back
+
+Filament runs `register()` in a transaction only on a panel with `databaseTransactions()`, or a page that switches it on, and the default is off, so a hook that throws after the write leaves the user stored there.
+Here [the transaction](#the-hooks-and-the-write-share-one-transaction) is always opened, because a user left behind would hold their email without the `Registered` event, the verification email or the sign-in, and could not register again.
+A hook that calls `halt()` rolls it back too, whatever the flag it passes, and the visitor stays on the page, where Filament catches no `Halt` in `register()` and the exception escapes.
 
 ### A password has 8 characters to 4,096 bytes
 

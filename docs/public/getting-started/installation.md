@@ -151,7 +151,8 @@ security:
 The login page draws its "remember me" box only when the firewall has `remember_me`, and `login_throttling` needs `symfony/rate-limiter`.
 `make:user` of MakerBundle makes the user class and the provider.
 The rule that gates the panel, in the next section, decides who may enter, by a role, a voter or an `allow_if` expression.
-The user class therefore implements nothing of Sylament's.
+The user class therefore implements nothing of Sylament's to sign in.
+A panel that calls `emailVerification()` asks for `Sylament\Panels\Models\Contracts\MustVerifyEmail` on it.
 
 #### Ordering the access rules
 

@@ -6,12 +6,19 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Events;
 use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Panels\EventListener\RestoreSignedInUserListener;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\EditMember;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\ListMembers;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 beforeEach(function (): void {
     $this->seed($this->ada = new Account('ada@example.com', 'hash', 'Ada'), new Account('bob@example.com', 'hash', 'Bob'));
@@ -140,3 +147,25 @@ it('answers a guest’s live request on a public page', function (): void {
     expect($page->render()->toString())->toContain('pinged by nobody')
         ->and($client->getResponse()->headers->getCookies())->toBe([]);
 });
+
+it('reads the signed-in user of a live request and not of a page load, in a kernel without Doctrine too', function (string $path, bool $isRead): void {
+    $isUserLoaded = false;
+    $tokenStorage = new TokenStorage();
+
+    // Loads the user on the first read of the token, as a lazy firewall does.
+    $tokenStorage->setInitializer(function () use ($tokenStorage, &$isUserLoaded): void {
+        $isUserLoaded = true;
+        $tokenStorage->setToken(new UsernamePasswordToken($this->ada, 'account_desk'));
+    });
+
+    $request = Request::create($path);
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+
+    new RestoreSignedInUserListener($tokenStorage, managerRegistry: null)
+        ->keep(new ControllerEvent($this::getContainer()->get('kernel'), static fn(): Response => new Response(), $request, HttpKernelInterface::MAIN_REQUEST));
+
+    expect($isUserLoaded)->toBe($isRead);
+})->with([
+    'a page load' => ['/account-desk', false],
+    'a live request' => ['/account-desk/_live/AccountHomePage', true],
+]);

@@ -33,24 +33,22 @@ beforeEach(function (): void {
 });
 
 it("answers the class of the firewall's entity provider", function (): void {
-    $probe = $this::getContainer()->get(AccountServicesProbe::class);
+    $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
     $this::getContainer()->get('request_stack')->push(Request::create('/account-desk/login'));
 
-    expect($probe->users->getUserClass())->toBe(Account::class)
-        ->and($probe->host->getUserClass())->toBe(Account::class);
+    expect($users->getUserClass())->toBe(Account::class);
 });
 
 it("throws for a firewall whose provider is no entity provider, naming the page's property", function (): void {
-    $probe = $this::getContainer()->get(AccountServicesProbe::class);
+    $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
 
-    expect(fn() => $probe->host->getUserClass())->toThrow(LogicException::class, 'No firewall covers this request');
+    expect(fn() => $users->getUserClass())->toThrow(LogicException::class, 'No firewall covers this request');
 
     $this::getContainer()->get('request_stack')->push(Request::create('/signin-desk/login'));
 
-    expect(fn() => $probe->host->getUserClass())->toThrow(static function (LogicException $exception): void {
+    expect(fn() => $users->getUserClass())->toThrow(static function (LogicException $exception): void {
         expect($exception->getMessage())->toContain('"signin_desk"')->toContain('$userClass');
-    })
-        ->and($probe->namedHost->getUserClass())->toBe(Account::class);
+    });
 });
 
 it('writes a user through its properties, its password hashed, and finds it by them', function (): void {

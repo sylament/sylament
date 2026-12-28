@@ -151,12 +151,22 @@ It asserts the notification the action sets, and that the settings service holds
 
 ## Testing a page that voters gate
 
-A page or a relation manager whose gate asks the voters, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains, needs the signed-in user at its mount.
-The tester mounts the component outside any request, so the mount reads only the token in `security.token_storage`.
-Put the user's token there as well as calling `actingAs()`, before `createLiveComponent()`.
-Then drive the component with `set()`, `call()` and `mountAction()`, as the actions package's [Testing](../actions/testing.md#calling-a-live-action-and-setting-a-property) page explains.
-`fillForm()`, `callAction()` and `assertActionMounted()` hydrate the component in the test process, carry no signed-in user and are refused.
-A mount that the voters refuse fails with an `AccessDeniedHttpException`.
+A page or a relation manager whose gate asks the voters needs the signed-in user at its mount, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
+Call `actingAs()` with a user that your test database holds, before the first call that drives the component.
+A user that the gate refuses fails that call with an `AccessDeniedHttpException`.
+
+Drive the component with `set()`, `call()` and `refresh()`.
+`fillForm()`, `callAction()` and `assertActionMounted()` read the component in the test process, which holds no signed-in user after the first request, and the gate refuses them.
+
+The example is a page whose `canAccess()` asks for the role `ROLE_EDITOR`.
+
+<Example name="panels/testing/moderation-page" no-preview />
+
+The example tests that page.
+It signs in a stored user that holds the role and asserts that the page shows its text, also after a live request.
+It then signs in a user without the role and asserts that the page refuses them.
+
+<Example name="panels/testing/moderation-access" no-preview />
 
 ## Testing a page of another panel
 

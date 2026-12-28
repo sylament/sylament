@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Infrastructure\Website;
 
+use App\Entity\User;
 use App\Panels\ClientsPanelProvider;
 use App\Panels\PluginCommentsPanelProvider;
 use App\Panels\ResourcesDiscoveryPanelProvider;
@@ -16,6 +17,7 @@ use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Sylament\Website\Database\FixtureDatabaseMiddleware;
 use Sylament\Website\Example\ExampleClassLoader;
 use Sylament\Website\Kernel;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -28,8 +30,8 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * in `docs`, where `framework.test` is on, configured as an application that followed Installation.
  * Every Live Component, resource and plugin the examples declare is a service, `App\Twig\Components\` is
  * named and templated as Symfony Flex's recipe sets it, a default `admin` panel holds what the panels
- * tests mount, the panels of {@see self::PANEL_PROVIDERS} serve beside it, and the database is a SQLite
- * file each test keeps across its requests.
+ * tests mount, the panels of {@see self::PANEL_PROVIDERS} serve beside it, the `main` firewall signs in
+ * the stored `App\Entity\User`s, and the database is a SQLite file each test keeps across its requests.
  */
 final class DocsTestsKernel extends Kernel
 {
@@ -52,6 +54,15 @@ final class DocsTestsKernel extends Kernel
     public function __construct()
     {
         parent::__construct(self::sourceRoot(), 'docs', debug: true);
+    }
+
+    /**
+     * The docs app's bundles and SecurityBundle, which the image that serves the docs does not install.
+     */
+    public function registerBundles(): iterable
+    {
+        yield from parent::registerBundles();
+        yield new SecurityBundle();
     }
 
     /**
@@ -98,6 +109,40 @@ final class DocsTestsKernel extends Kernel
                 'dbal' => [
                     'memory' => false,
                     'path' => DocsTestDatabase::file(),
+                ],
+            ]);
+            $container->loadFromExtension('framework', [
+                // The account pages count their attempts there, so a pool on disk would carry one run's into the next.
+                'cache' => [
+                    'app' => 'cache.adapter.array',
+                ],
+                // On by default in an application, but not where SecurityBundle is a development package.
+                'csrf_protection' => true,
+            ]);
+            // No access_control: an example that needs a rule asks it in its own page's canAccess().
+            $container->loadFromExtension('security', [
+                'password_hashers' => [
+                    User::class => ['algorithm' => 'bcrypt', 'cost' => 4],
+                ],
+                'providers' => [
+                    'app_user_provider' => ['entity' => ['class' => User::class, 'property' => 'email']],
+                ],
+                'firewalls' => [
+                    'main' => [
+                        'lazy' => true,
+                        'provider' => 'app_user_provider',
+                        'form_login' => [
+                            'login_path' => 'sylament.admin.auth.login',
+                            'check_path' => 'sylament.admin.auth.login',
+                            'default_target_path' => 'sylament.admin.home',
+                            'enable_csrf' => true,
+                        ],
+                        'logout' => [
+                            'path' => 'sylament.admin.auth.logout',
+                            'target' => 'sylament.admin.auth.login',
+                            'enable_csrf' => true,
+                        ],
+                    ],
                 ],
             ]);
             $container->loadFromExtension('twig_component', [

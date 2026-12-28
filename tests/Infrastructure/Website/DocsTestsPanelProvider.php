@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Infrastructure\Website;
 
+use App\Sylament\Pages\Moderation;
 use App\Sylament\Pages\Settings;
 use App\Sylament\Resources\Posts\PostResource;
 use App\Sylament\Resources\Posts\TabbedPostResource;
@@ -32,6 +33,7 @@ final class DocsTestsPanelProvider extends PanelProvider
      */
     public const array PAGES = [
         Dashboard::class,
+        Moderation::class,
         Settings::class,
     ];
 
@@ -41,6 +43,8 @@ final class DocsTestsPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->default()
+            ->login()
+            ->registration()
             ->resources(self::RESOURCES)
             ->pages(self::PAGES);
     }

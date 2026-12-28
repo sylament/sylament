@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Auth;
 
-use BackedEnum;
 use Closure;
 use Doctrine\DBAL\LockMode;
-use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
@@ -15,7 +13,6 @@ use ReflectionClass;
 use SensitiveParameter;
 use Stringable;
 use Sylament\Schemas\Exceptions\ValidationException;
-use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Schemas\State\PropertyAccessor;
 use Sylament\Schemas\State\RecordManager;
@@ -257,7 +254,7 @@ class AccountUsers
             // One this request stored past the unit of work, in a statement of the application's own.
             $metadata->getFieldValue($user, $passwordField),
         ];
-        $row = self::readRow($manager, $user, [$passwordField], LockMode::PESSIMISTIC_WRITE);
+        $row = UserRow::read($manager, $user, [$passwordField], LockMode::PESSIMISTIC_WRITE);
 
         // Security: asked before the user is read again, which would hand this session the new password and let it outlive the change that ends it.
         if ($row === null || ! in_array($row[$passwordField], $ownPasswords, true)) {
@@ -283,58 +280,6 @@ class AccountUsers
             ['password', ...$metadata->getFieldNames()],
             static fn(string $field): bool => $metadata->hasField($field) && $metadata->getFieldValue($user, $field) === $password,
         );
-    }
-
-    /**
-     * What the user's row holds for mapped fields, each as the class metadata reads it off a user, an enum as its backing
-     * value. A closed manager answers too, and the user the manager holds stays as it is.
-     *
-     * @param non-empty-list<string> $fields
-     *
-     * @return array<string, mixed>|null null when no row has the user's key
-     */
-    public static function readRow(EntityManagerInterface $manager, UserInterface $user, array $fields, ?LockMode $lockMode = null): ?array
-    {
-        $key = RecordKey::find($manager, $user);
-        $query = $manager->createQueryBuilder()->from($user::class, 'user');
-        $isUser = $key === null ? null : IdentifierConstraint::equals($query, 'user', $user::class, $key, 'key');
-
-        if ($isUser === null) {
-            return null;
-        }
-
-        foreach ($fields as $index => $field) {
-            $query->addSelect("user.{$field} AS field_{$index}");
-        }
-
-        $select = $query->where($isUser)->getQuery();
-
-        if ($lockMode instanceof LockMode) {
-            $select->setLockMode($lockMode);
-        }
-
-        $row = $select->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
-
-        if (! is_array($row)) {
-            return null;
-        }
-
-        $values = [];
-
-        foreach ($fields as $index => $field) {
-            $values[$field] = self::unwrapEnums($row["field_{$index}"] ?? null);
-        }
-
-        return $values;
-    }
-
-    private static function unwrapEnums(mixed $value): mixed
-    {
-        return match (true) {
-            $value instanceof BackedEnum => $value->value,
-            is_array($value) => array_map(self::unwrapEnums(...), $value),
-            default => $value,
-        };
     }
 
     /**

@@ -9,6 +9,7 @@ owns:
   - packages/panels/src/Auth/Concerns/HasUserClass.php
   - packages/panels/src/Auth/Events/
   - packages/panels/src/Auth/GuestPageController.php
+  - packages/panels/src/Auth/UserRow.php
   - packages/panels/src/DependencyInjection/Compiler/UserClassPass.php
   - packages/panels/src/EventListener/RestoreSignedInUserListener.php
 ---
@@ -28,6 +29,7 @@ Each page has a file of its own: [registration.md](registration.md), [password-r
 | [`AccountUsers`](../../../packages/panels/src/Auth/AccountUsers.php): finding, reading, writing, previewing, hashing and saving a user | the Eloquent calls of Filament's account pages | done | — | [semantics](#the-pages-write-the-users-name-email-and-password) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) · [diverges](edit-profile.md#a-new-address-is-held-back-before-the-user-is-mapped) |
 | [`AccountUsers::transaction()`](../../../packages/panels/src/Auth/AccountUsers.php) | `CanUseDatabaseTransactions` on Filament's account pages | done | — | [diverges](#a-transaction-locks-the-users-row-and-reads-it-again) · [diverges](#a-password-another-session-stored-ends-this-session-in-a-transaction-too) |
 | [`RestoreSignedInUserListener`](../../../packages/panels/src/EventListener/RestoreSignedInUserListener.php) | `discardUnsavedRecordChanges()` of [`EditProfile`](../../../vendor/filament/filament/src/Auth/Pages/EditProfile.php) | done | — | [diverges](#a-refused-save-leaves-the-signed-in-user-as-stored-on-every-panel-request-that-writes) |
+| [`UserRow`](../../../packages/panels/src/Auth/UserRow.php) | no Filament counterpart: Filament reads the whole model again | done | — | [diverges](#a-refused-save-leaves-the-signed-in-user-as-stored-on-every-panel-request-that-writes) · [diverges](#a-password-another-session-stored-ends-this-session-in-a-transaction-too) |
 | [`AccountLinks`](../../../packages/panels/src/Auth/AccountLinks.php): `sign()`, `isValid()`, `verify()` | Laravel's `URL::temporarySignedRoute()` and its `signed` middleware, and the password broker's tokens | done | — | [diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged) |
 | [`AccountLinks::getFingerprint()`](../../../packages/panels/src/Auth/AccountLinks.php) | the `verificationSignature` of `FilamentManager::getBlockEmailChangeVerificationUrl()` | done | — | [diverges](#a-link-is-named-by-a-hash-of-its-signature) |
 | [`AccountLimiter`](../../../packages/panels/src/Auth/AccountLimiter.php) | `WithRateLimiting` and the `RateLimiter` calls of Filament's account pages | done | — | [diverges](#an-attempt-counts-by-address-and-by-whom-it-is-about) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |

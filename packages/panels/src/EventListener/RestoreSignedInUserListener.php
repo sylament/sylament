@@ -8,10 +8,10 @@ use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
-use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
 use Sylament\Panels\Auth\Http\Controllers\EmailChangeVerificationController;
 use Sylament\Panels\Auth\Http\Controllers\EmailVerificationController;
+use Sylament\Panels\Auth\UserRow;
 use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -115,7 +115,7 @@ class RestoreSignedInUserListener
             return;
         }
 
-        $row = AccountUsers::readRow($manager, $user, $changedFields);
+        $row = UserRow::read($manager, $user, $changedFields);
 
         // Security: a value neither this request stored nor loaded, such as a password another session stored meanwhile, is never taken over, so that change still ends this session.
         $refusedFields = array_filter(

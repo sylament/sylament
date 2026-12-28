@@ -256,7 +256,7 @@ class AccountUserClassCheck implements Check
                 '%s in config/packages/security.yaml%s.%s',
                 $firewall === null ? 'Cover the panel with a firewall that has an "entity" provider' : sprintf('Give the firewall "%s" an "entity" provider', $firewall),
                 $isGuestPage ? ', or set protected string $userClass on your own subclass of the page' : '',
-                $severity === Severity::Warning ? ' If your users are no Doctrine entities, the profile page and the verification links fail for them; if your own provider loads entities, they work.' : '',
+                $severity === Severity::Warning && $firewall !== null ? ' If your users are no Doctrine entities, the profile page and the verification links fail for them; if your own provider loads entities, they work.' : '',
             ),
         );
     }

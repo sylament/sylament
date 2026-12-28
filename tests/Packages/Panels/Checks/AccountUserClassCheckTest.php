@@ -147,7 +147,8 @@ it('says to cover an account page with a firewall where none matches it', functi
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('no firewall covers it')
-        ->and($findings[0]->fix)->toContain('Cover the panel with a firewall');
+        // Nobody can be signed in there, so no provider of the application's own makes the page work.
+        ->and($findings[0]->fix)->toContain('Cover the panel with a firewall')->not->toContain('are no Doctrine entities');
 });
 
 it('takes the class a guest page names, and leaves a page that decides it in getUserClass() to do so', function (Closure $page): void {

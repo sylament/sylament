@@ -134,6 +134,8 @@ it('reports a user class it cannot find, on a firewall whose provider is no enti
     'a password reset alone' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->passwordReset(), '/signin-desk/memory/password-reset/request', '$userClass', Severity::Error],
     'the profile, which works on the signed-in user' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile(), '/signin-desk/memory/profile', '"entity" provider', Severity::Warning],
     'the verification link, which works on the signed-in user too' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailVerification(), '/signin-desk/memory/email-verification/verify', '"entity" provider', Severity::Warning],
+    // The guest page is a controller the check cannot ask, so the path is the profile's and the severity the panel's.
+    'the profile beside a registration controller' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile()->registration('App\\SomeController'), '/signin-desk/memory/profile', '"entity" provider', Severity::Error],
     'an email change link, likewise' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailChangeVerification(), '/signin-desk/memory/email-change-verification/verify', '"entity" provider', Severity::Warning],
 ]);
 

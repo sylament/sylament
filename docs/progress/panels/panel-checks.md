@@ -193,6 +193,8 @@ Symfony compares passwords to end a user's other sessions only for a class that 
 
 A link is built on the request's host, so with neither `framework.trusted_hosts` nor a panel `domain()`, a request under a forged `Host` puts an attacker's address into a genuine email, and a reset link opened there hands the account over.
 `TrustedHostsCheck` reports an error for a panel with `passwordReset()`, `emailVerification()` or `emailChangeVerification()` in that state.
+It stays silent too when every route an emailed link is built from, the reset page, the verification link, and the change and block links, names a literal host, as an import's `host:` gives it, since the router writes that host into the link and a forged `Host` matches none; a host with a placeholder takes the request's value and does not count.
+A panel's own `domain()` is trusted as it stands, a placeholder in it included.
 A proxy that routes by host stops it too, which the check cannot see.
 
 ### Without a lock factory requests that arrive together can pass a limit

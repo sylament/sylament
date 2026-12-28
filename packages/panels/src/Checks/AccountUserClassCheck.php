@@ -55,6 +55,8 @@ class AccountUserClassCheck implements Check
         /** @var array<class-string, array<string, true>> $members each user class the pages work on => the members they write */
         $members = [];
         $declared = null;
+        /** @var array<class-string, true> $built the classes the shipped registration page builds */
+        $built = [];
         $decidesItself = false;
         $unknown = null;
 
@@ -96,6 +98,10 @@ class AccountUserClassCheck implements Check
                 }
 
                 $members[$class] ??= [];
+
+                if ($page === Register::class) {
+                    $built[$class] = true;
+                }
             }
         }
 
@@ -125,6 +131,12 @@ class AccountUserClassCheck implements Check
 
         foreach ($members as $class => $written) {
             yield from $this->checkClass($panel, $id, $class, array_keys($written));
+        }
+
+        foreach (array_keys($built) as $class) {
+            if ((new ReflectionClass($class)->getConstructor()?->getNumberOfRequiredParameters() ?? 0) > 0) {
+                yield $this->reportUnbuildableClass($id, $class);
+            }
         }
     }
 
@@ -185,6 +197,18 @@ class AccountUserClassCheck implements Check
                 yield $url;
             }
         }
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function reportUnbuildableClass(string $id, string $class): Finding
+    {
+        return new Finding(
+            Severity::Error,
+            sprintf('Panel "%s" registers users through %s, which builds a %s with no arguments, but its constructor requires some, so every registration fails.', $id, Register::class, $class),
+            sprintf('Override makeUser() on your own subclass of the page, and name it in registration(), or give the constructor of %s defaults.', $class),
+        );
     }
 
     private function reportMissingClass(string $id, string $page, string $class): Finding

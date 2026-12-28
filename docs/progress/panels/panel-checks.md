@@ -28,6 +28,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `LoginThrottlingCheck`: a `login()` panel whose firewall has no `login_throttling` | no counterpart | done | — | [semantics](#a-login-firewall-with-no-login_throttling-lets-a-password-be-guessed) |
 | `AccountUserClassCheck`: an account page whose user class no entity provider and no `$userClass` tells | no counterpart | done | — | [semantics](#the-user-class-of-an-account-page-comes-from-its-firewall-or-the-page) |
 | `AccountUserClassCheck`: `emailVerification()` over a user class without `MustVerifyEmail`, and a member a shipped page writes that it cannot | no counterpart | done | — | [semantics](#a-user-class-must-have-what-the-shipped-pages-ask-of-it) |
+| `AccountUserClassCheck`: the shipped registration page over a user class whose constructor requires arguments | no counterpart | done | — | [semantics](#the-shipped-registration-page-needs-a-user-class-it-can-build) |
 | `AccountUserClassCheck`: an `EquatableInterface` user class under `passwordReset()` or `profile()` | no counterpart | done | — | [semantics](#an-equatableinterface-user-class-decides-alone-whether-a-new-password-ends-sessions) |
 | `TrustedHostsCheck`: a panel that emails links on any host | no counterpart | done | — | [semantics](#a-panel-that-emails-links-must-not-build-them-on-any-host) |
 | `AccountLimiterLockCheck`: account pages limited with no `lock.factory` | no counterpart | done | — | [semantics](#without-a-lock-factory-requests-that-arrive-together-can-pass-a-limit) |
@@ -184,6 +185,11 @@ With `emailVerification()`, a user class without `MustVerifyEmail` is an error.
 So is a `name`, `email` or `password` a shipped page writes that `PropertyAccessorInterface::isWritable()` refuses: `Register` and `EditProfile` write all three, `ResetPassword` the password, and `emailChangeVerification()`'s link the email.
 The check asks on an instance built without its constructor, so a class whose constructor is private is judged too.
 The members of an application's own subclass or controller are not judged, since its form may leave a field out.
+
+### The shipped registration page needs a user class it can build
+
+`Register`'s `makeUser()` builds the user class with no arguments, so a class whose constructor requires some fails every registration, and the check reports it as an error naming both ways out: a subclass that overrides `makeUser()`, or defaults on the constructor.
+Only the shipped page is judged, since a page of the application's own may build its user as it likes.
 
 ### An EquatableInterface user class decides alone whether a new password ends sessions
 

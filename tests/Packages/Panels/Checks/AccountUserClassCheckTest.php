@@ -197,6 +197,35 @@ it('leaves the members of a page an application subclasses to it, since its form
     expect(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration((new class extends Register {})::class), $user::class))->toBe([]);
 });
 
+it('reports a user class the registration page cannot build, since its constructor requires arguments', function (): void {
+    $user = new class ('Ada') implements UserInterface {
+        public string $email = '';
+        public string $password = '';
+
+        public function __construct(public string $name) {}
+
+        public function getUserIdentifier(): string
+        {
+            return 'ada';
+        }
+
+        public function getRoles(): array
+        {
+            return [];
+        }
+    };
+
+    $findings = ($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration(), $user::class);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('Panel "own"', 'constructor', $user::class)
+        ->and($findings[0]->fix)->toContain('makeUser()', 'defaults')
+        // A page of the application's own builds its user as it likes.
+        ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration((new class extends Register {})::class), $user::class))->toBe([])
+        ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->profile(), $user::class))->toBe([]);
+});
+
 it('warns of a user class that decides itself whether a password change ends its sessions', function (): void {
     $user = new class implements EquatableInterface, MustVerifyEmail, UserInterface {
         public string $name = '';

@@ -129,6 +129,17 @@ it('reports a user class it cannot find, on a firewall whose provider is no enti
     'the verification link, which works on the signed-in user too' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailVerification(), '/signin-desk/memory/email-verification/verify', '"entity" provider'],
 ]);
 
+it('says to cover an account page with a firewall where none matches it', function (): void {
+    $panels = $this::panelRegistryOf(Panel::make()->id('open')->path('account-desk/open')->profile());
+    $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+
+    $findings = $this::securityFindings(new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()), $panels, router: $router, security: $this::securityWithoutFirewall());
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('no firewall covers it')
+        ->and($findings[0]->fix)->toContain('Cover the panel with a firewall');
+});
+
 it('takes the class a guest page names, and leaves a page that decides it in getUserClass() to do so', function (Closure $page): void {
     expect(($this->onPanel)(Panel::make()->id('memory')->path('signin-desk/memory')->registration($page())))->toBe([]);
 })->with([

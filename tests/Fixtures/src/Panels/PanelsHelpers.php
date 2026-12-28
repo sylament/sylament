@@ -45,8 +45,10 @@ use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
 use Symfony\Component\AssetMapper\ImportMap\RemotePackageStorage;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\ChainRequestMatcher;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
@@ -450,6 +452,21 @@ trait PanelsHelpers
         ?Security $security = null,
     ): array {
         return array_values([...$check->check(static::securityCheckContext($panelRegistry, $withSecurity, rules: $rules, router: $router, userClasses: $userClasses, security: $security))]);
+    }
+
+    /**
+     * The firewalls of a kernel none of which matches any request, which the fixture kernel's `main` leaves no path to.
+     */
+    protected static function securityWithoutFirewall(): Security
+    {
+        $map = new class {
+            public function getFirewallConfig(Request $request): null
+            {
+                return null;
+            }
+        };
+
+        return new Security(new ServiceLocator(['security.firewall.map' => static fn(): object => $map]));
     }
 
     /**

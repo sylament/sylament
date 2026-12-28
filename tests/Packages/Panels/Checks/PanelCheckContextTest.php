@@ -132,17 +132,16 @@ describe('request access', function (): void {
     });
 
     it("answers the authenticators of the firewall that matches, none where none does", function (): void {
-        $context = $this::securityCheckContext();
-
-        expect($context->getFirewallAuthenticators('/account-desk/login', null))->toContain('form_login')->not->toContain('login_throttling')
-            ->and($context->getFirewallAuthenticators('/nobody-covers-this', null))->toBe([]);
+        expect($this::securityCheckContext()->getFirewallAuthenticators('/account-desk/login', null))->toContain('form_login')->not->toContain('login_throttling')
+            ->and($this::securityCheckContext(security: $this::securityWithoutFirewall())->getFirewallAuthenticators('/account-desk/login', null))->toBe([]);
     });
 
     it("answers the class of the entity provider of a path's firewall, and null for any other provider", function (): void {
         $context = $this::securityCheckContext();
 
         expect($context->getFirewallUserClass('/account-desk/register', null))->toBe(Account::class)
-            ->and($context->getFirewallUserClass('/signin-desk/login', null))->toBeNull();
+            ->and($context->getFirewallUserClass('/signin-desk/login', null))->toBeNull()
+            ->and($this::securityCheckContext(security: $this::securityWithoutFirewall())->getFirewallUserClass('/account-desk/register', null))->toBeNull();
     });
 
     it('answers null where the kernel wires no security', function (): void {

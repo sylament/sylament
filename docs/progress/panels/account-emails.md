@@ -5,6 +5,7 @@ ports:
 owns:
   - packages/panels/src/Auth/AccountEmails.php
   - packages/panels/src/Auth/AccountMailer.php
+  - packages/panels/src/Auth/Concerns/CanSendEmailVerification.php
   - packages/panels/src/Auth/Notifications/
   - packages/panels/templates/partials/Email/
 ---
@@ -24,6 +25,7 @@ The sender is the application's `framework.mailer.headers`, and sending asynchro
 | [`Auth\Notifications\NoticeOfEmailChangeRequest`](../../../packages/panels/src/Auth/Notifications/NoticeOfEmailChangeRequest.php) | [`NoticeOfEmailChangeRequest`](../../../vendor/filament/filament/src/Auth/Notifications/NoticeOfEmailChangeRequest.php) | done | — | [diverges](#the-emails-are-templatedemails-not-notifications) |
 | The emails' layout and templates, [`partials/Email/`](../../../packages/panels/templates/partials/Email) | Laravel's notification mail view | done | — | [semantics](#an-application-changes-an-email-through-its-template-or-a-messageevent-listener) |
 | Sending after the response, [`AccountMailer`](../../../packages/panels/src/Auth/AccountMailer.php) | `ShouldQueue` | done | — | [diverges](#every-account-email-goes-out-after-the-response) |
+| [`Concerns\CanSendEmailVerification`](../../../packages/panels/src/Auth/Concerns/CanSendEmailVerification.php): `sendEmailVerificationNotification()` | the method of that name on [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) and [`EmailVerificationPrompt`](../../../vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php) | done | — | [semantics](#one-method-sends-every-verification-email) |
 | `HasIntendedMailRecipient` | [`HasIntendedMailRecipient`](../../../vendor/filament/filament/src/Auth/Notifications/Concerns/HasIntendedMailRecipient.php) | skipped | — | [diverges](#the-recipient-is-fixed-when-the-email-is-built) |
 
 ## Blocks
@@ -53,7 +55,12 @@ An application overrides `templates/bundles/SylamentPanelsBundle/partials/Email/
 The layout styles inline, because mail readers drop stylesheets, and prints the link as text beside the button, so the text part `BodyRenderer` derives from the HTML carries it.
 A template that extends the layout or one of the shipped emails names its button through `actionLabel`, set at its top level, which the layout prints on the button and in the line about the link.
 The recipient is an address alone, so a stored value in the `Name <address>` form is refused rather than sent to the address inside it.
-The reset email states the link's lifetime of 60 minutes.
+The reset email states the lifetime `AccountLinks` gives every link.
+
+### One method sends every verification email
+
+The registration page, the prompt and the profile page compose one trait for Filament's `sendEmailVerificationNotification()`, which sends nothing to a user that is no [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing) or is verified, as Filament's does, nor on a panel without `emailVerification()`, which mounts no route for the link.
+The link is signed while the request runs, from the user as it then is, and the email is built after the response.
 
 ## Divergences
 
@@ -64,10 +71,12 @@ The texts are Laravel's and Filament's under `sylament-panels`; Filament has no 
 
 ### Every account email goes out after the response
 
-Filament queues its notifications; `AccountMailer` holds each email, and any work a page defers, until `kernel.terminate` and runs it in order, under the locale of the request that queued it.
+Filament queues its notifications; `AccountMailer` holds what builds each email, and any work a page defers, until `kernel.terminate` and runs it in order, under the locale of the request that queued it.
+Building the email there too keeps an address that `symfony/mime` refuses, `a..b@example.com` among them, from failing the request after its user was stored.
 A failure is logged with the email's class, the exception's class and its message cut where a URL or a signature starts, never the exception itself, and the rest still go out, so a mail server that is down never leaves a registered user on an error page.
 The mailer is built only when an email is queued or delivered, because `AccountMailer` itself is built after every response; a missing or invalid `MAILER_DSN` is logged at delivery and fails no request.
 Where PHP cannot finish a response early (without `fastcgi_finish_request()`), the visitor waits for the mail server, and routing `SendEmailMessage` through Messenger removes the wait.
+`deliver()`, for deferred work, answers whether the mailer took the email, so a page announces a sent email only when it was.
 The queue empties when the kernel's services reset.
 
 ### The recipient is fixed when the email is built

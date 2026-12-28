@@ -9,6 +9,7 @@ use Sylament\Panels\Auth\Notifications\ResetPassword;
 use Sylament\Panels\Panel;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -36,11 +37,11 @@ beforeEach(function (): void {
 it('sends after the response, in order', function (): void {
     $mailer = $this::getContainer()->get(AccountMailer::class);
 
-    $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
     $mailer->later(function () use ($mailer): void {
         $mailer->deliver($this->emails->verifyEmail($this->panel, 'ada@example.com', 'https://example.com/b'));
     });
-    $mailer->send($this->emails->noticeOfEmailChangeRequest($this->panel, 'ada@example.com', 'new@example.com', 'https://example.com/c'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->noticeOfEmailChangeRequest($this->panel, 'ada@example.com', 'new@example.com', 'https://example.com/c'));
 
     expect(($this->sentSubjects)())->toBe([]);
 
@@ -98,10 +99,10 @@ it('logs a failed email without its link, and sends the next', function (): void
     };
     $mailer = new AccountMailer(static fn(): MailerInterface => $transport, $this::getContainer()->get(LocaleSwitcher::class), $logger);
 
-    $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
     $mailer->later(static fn(): never => throw new RuntimeException('No row for https://example.com/secret?_hash=abc'));
-    $mailer->send($this->emails->verifyEmail($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
-    $mailer->send($this->emails->noticeOfEmailChangeRequest($this->panel, 'ada@example.com', 'new@example.com', 'https://example.com/secret?_hash=abc'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->verifyEmail($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->noticeOfEmailChangeRequest($this->panel, 'ada@example.com', 'new@example.com', 'https://example.com/secret?_hash=abc'));
     $mailer->later(static fn(): never => throw new RuntimeException('GET /admin/password-reset/reset?_hash=abc answered 500'));
     $mailer->later(static fn(): never => throw new RuntimeException("Rejected body: url=https%3A%2F%2Fexample.com%2Fsecret%3F_hash%3Dabc"));
     $mailer->later(static fn(): never => throw new RuntimeException("Rejected part: https://example.com/secret?_ha=\r\nsh=3Dabc"));
@@ -115,9 +116,36 @@ it('logs a failed email without its link, and sends the next', function (): void
         ->not->toContain('secret', '_hash', 'abc');
 });
 
+it('answers whether the mailer took an email', function (): void {
+    $switcher = $this::getContainer()->get(LocaleSwitcher::class);
+    $email = $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a');
+    $refusing = new AccountMailer(static fn(): MailerInterface => new class implements MailerInterface {
+        public function send(RawMessage $message, ?Envelope $envelope = null): void
+        {
+            throw new TransportException('Refused.');
+        }
+    }, $switcher);
+    $unbuilt = new AccountMailer(static fn(): never => throw new RuntimeException('The mailer DSN is invalid.'), $switcher);
+
+    expect($this::getContainer()->get(AccountMailer::class)->deliver($email))->toBeTrue()
+        ->and($refusing->deliver($email))->toBeFalse()
+        ->and($unbuilt->deliver($email))->toBeFalse();
+});
+
+it('fails no request for an address the mailer refuses, and sends the next email', function (): void {
+    $mailer = $this::getContainer()->get(AccountMailer::class);
+
+    $mailer->send(fn(): TemplatedEmail => $this->emails->verifyEmail($this->panel, 'a..b@example.com', 'https://example.com/a'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->verifyEmail($this->panel, 'ada@example.com', 'https://example.com/a'));
+
+    ($this->terminate)();
+
+    expect(($this->sentSubjects)())->toBe(['Verify your email address']);
+});
+
 it('forgets what a request left when the kernel resets', function (): void {
     $mailer = $this::getContainer()->get(AccountMailer::class);
-    $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
 
     $this::getContainer()->get('services_resetter')->reset();
     ($this->terminate)();
@@ -129,9 +157,9 @@ it('throws naming symfony/mailer once used on a kernel without a mailer', functi
     $mailer = new AccountMailer(static fn(): null => null, $this::getContainer()->get(LocaleSwitcher::class));
     $email = $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a');
 
-    expect(fn() => $mailer->send($email))->toThrow(LogicException::class, 'symfony/mailer')
+    expect(fn() => $mailer->send(static fn(): TemplatedEmail => $email))->toThrow(LogicException::class, 'symfony/mailer')
         ->and(fn() => $mailer->later(static fn(): null => null))->toThrow(LogicException::class, 'symfony/mailer')
-        ->and(fn() => $mailer->deliver($email))->toThrow(LogicException::class, 'symfony/mailer');
+        ->and(fn(): bool => $mailer->deliver($email))->toThrow(LogicException::class, 'symfony/mailer');
 });
 
 it('logs a mailer that cannot be built, and throws nothing into the request', function (): void {
@@ -150,7 +178,7 @@ it('logs a mailer that cannot be built, and throws nothing into the request', fu
         $logger,
     );
 
-    $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
+    $mailer->send(fn(): TemplatedEmail => $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
     $mailer->later(static fn(): null => null);
 
     expect($logger->records)->toBe([]);

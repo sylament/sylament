@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
  */
 class AccountLinks
 {
-    private const string LIFETIME = 'PT60M';
+    public const int LIFETIME_MINUTES = 60;
 
     /**
      * The query parameter FrameworkBundle's `uri_signer` writes a signature to.
@@ -32,7 +32,7 @@ class AccountLinks
 
     public function sign(string $url, #[SensitiveParameter] string ...$version): string
     {
-        return $this->uriSigner->sign($url, new DateInterval(self::LIFETIME), $this->joinVersion($version));
+        return $this->uriSigner->sign($url, new DateInterval('PT' . self::LIFETIME_MINUTES . 'M'), $this->joinVersion($version));
     }
 
     public function isValid(string $url, #[SensitiveParameter] string ...$version): bool

@@ -34,11 +34,15 @@ class AccountMailer implements ResetInterface
         private readonly ?LoggerInterface $logger = null,
     ) {}
 
-    public function send(TemplatedEmail $email): void
+    /**
+     * Builds and delivers one email after the response. It is built there too, because an address a form or an import
+     * let through and `symfony/mime` refuses would otherwise fail the request.
+     *
+     * @param Closure(): TemplatedEmail $email
+     */
+    public function send(Closure $email): void
     {
-        $this->getMailer();
-
-        $this->queue[] = fn() => $this->deliver($email);
+        $this->later(fn(): bool => $this->deliver($email()));
     }
 
     /**
@@ -53,21 +57,28 @@ class AccountMailer implements ResetInterface
         $this->queue[] = fn(): mixed => $this->localeSwitcher->runWithLocale($locale, static fn() => $work());
     }
 
-    public function deliver(TemplatedEmail $email): void
+    /**
+     * Hands the email to the mailer, for work {@see later()} runs, and answers whether it took it.
+     */
+    public function deliver(TemplatedEmail $email): bool
     {
         $mailer = $this->getMailer();
 
         if ($mailer instanceof Throwable) {
             $this->logFailure($mailer, $email::class);
 
-            return;
+            return false;
         }
 
         try {
             $mailer->send($email);
         } catch (Throwable $exception) {
             $this->logFailure($exception, $email::class);
+
+            return false;
         }
+
+        return true;
     }
 
     public function onKernelTerminate(): void

@@ -6,11 +6,11 @@ namespace Sylament\Panels;
 
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Actions\SylamentActionsBundle;
+use Sylament\Panels\Auth\AccountEmails;
 use Sylament\Panels\Auth\AccountLimiter;
 use Sylament\Panels\Auth\AccountLinks;
-use Sylament\Panels\Auth\AccountUsers;
-use Sylament\Panels\Auth\AccountEmails;
 use Sylament\Panels\Auth\AccountMailer;
+use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\GuestPageController;
 use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;

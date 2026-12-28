@@ -23,9 +23,6 @@ use Twig\Markup;
  */
 class AccountEmails
 {
-    /** The lifetime of the links the emails carry, which the reset email states. */
-    private const int LINK_LIFETIME_MINUTES = 60;
-
     public function __construct(private readonly TranslatorInterface $translator) {}
 
     public function resetPassword(Panel $panel, string $recipient, string $url): ResetPassword
@@ -35,7 +32,7 @@ class AccountEmails
             $panel,
             $recipient,
             $this->translator->trans('auth.notifications.reset_password.subject', domain: 'sylament-panels'),
-            ['url' => $url, 'expiresInMinutes' => self::LINK_LIFETIME_MINUTES],
+            ['url' => $url, 'expiresInMinutes' => AccountLinks::LIFETIME_MINUTES],
         );
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\Mapping\ClassMetadata;
 use ReflectionClass;
 use ReflectionMethod;
 use Sylament\Panels\Auth\Concerns\HasUserClass;
@@ -27,7 +29,10 @@ use Symfony\Component\Security\Core\User\EquatableInterface;
  */
 class AccountUserClassCheck implements Check
 {
-    public function __construct(private readonly PropertyAccessorInterface $propertyAccessor) {}
+    public function __construct(
+        private readonly PropertyAccessorInterface $propertyAccessor,
+        private readonly ?ManagerRegistry $managerRegistry = null,
+    ) {}
 
     public function getSubject(): string
     {
@@ -263,6 +268,18 @@ class AccountUserClassCheck implements Check
         // isWritable() reads the class alone, so no constructor runs, and a private one builds the instance too.
         $user = ($reflection->isAbstract() || $reflection->isInterface() || $reflection->isEnum()) ? null : $reflection->newInstanceWithoutConstructor();
         $unwritable = $user === null ? [] : array_values(array_filter($written, fn(string $member): bool => ! $this->propertyAccessor->isWritable($user, $member)));
+
+        $looksUpByEmail = $panel->hasRegistration() || $panel->hasPasswordReset() || $panel->hasEmailChangeVerification() || $panel->hasProfile();
+        // A class no manager maps is no Doctrine entity, and there is no metadata to read without Doctrine.
+        $metadata = $looksUpByEmail ? $this->managerRegistry?->getManagerForClass($class)?->getClassMetadata($class) : null;
+
+        if ($metadata instanceof ClassMetadata && ! $metadata->hasField('email')) {
+            yield new Finding(
+                Severity::Error,
+                sprintf('Panel "%s" has account pages that look users up by their email, but %s maps no field "email", so those lookups fail.', $id, $class),
+                sprintf('Map a field "email" on %s, which holds the address the user signs up and resets a password with, or remove the account pages that need it.', $class),
+            );
+        }
 
         if ($unwritable !== []) {
             yield new Finding(

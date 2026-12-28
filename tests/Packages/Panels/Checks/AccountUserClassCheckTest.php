@@ -10,6 +10,7 @@ use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Panels\Checks\SealedUser;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Routing\Loader\ClosureLoader;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 beforeEach(function (): void {
-    $check = new AccountUserClassCheck(PropertyAccess::createPropertyAccessor());
+    $check = new AccountUserClassCheck(PropertyAccess::createPropertyAccessor(), $this::getContainer()->get('doctrine'));
     $accounts = static fn(string $class): array => ['security.user.provider.concrete.accounts' => $class];
 
     $this->onDesk = fn(string $class): array => array_values(array_filter(
@@ -27,11 +28,11 @@ beforeEach(function (): void {
         static fn(Finding $finding): bool => str_contains($finding->message, 'Panel "account-desk"'),
     ));
 
-    $this->onPanel = function (Panel $panel, string $class = Account::class) use ($check, $accounts): array {
+    $this->onPanel = function (Panel $panel, string $class = Account::class, ?AccountUserClassCheck $instead = null) use ($check, $accounts): array {
         $panels = $this::panelRegistryOf($panel);
         $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
 
-        return $this::securityFindings($check, $panels, router: $router, userClasses: $accounts($class));
+        return $this::securityFindings($instead ?? $check, $panels, router: $router, userClasses: $accounts($class));
     };
 });
 
@@ -224,6 +225,31 @@ it('reports a user class the registration page cannot build, since its construct
         // A page of the application's own builds its user as it likes.
         ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration((new class extends Register {})::class), $user::class))->toBe([])
         ->and(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->profile(), $user::class))->toBe([]);
+});
+
+it('reports a user class that maps no field email, on a panel whose pages look its users up by one', function (Closure $panel): void {
+    $lookup = static fn(array $findings): array => array_values(array_filter($findings, static fn(Finding $finding): bool => str_contains($finding->message, 'maps no field "email"')));
+
+    $findings = $lookup(($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')), Garden::class));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('Panel "own"', Garden::class)
+        ->and($findings[0]->fix)->toContain(Garden::class, '"email"')
+        // Without Doctrine there is no metadata to read.
+        ->and($lookup(($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')), Garden::class, new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()))))->toBe([])
+        ->and($lookup(($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')))))->toBe([]);
+})->with([
+    'registration' => [fn(Panel $panel): Panel => $panel->registration()],
+    'a password reset' => [fn(Panel $panel): Panel => $panel->passwordReset()],
+    'email change verification' => [fn(Panel $panel): Panel => $panel->emailChangeVerification()],
+    'the profile' => [fn(Panel $panel): Panel => $panel->profile()],
+]);
+
+it('leaves the email field alone on a panel that only verifies emails', function (): void {
+    $findings = ($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->emailVerification(), Garden::class);
+
+    expect(array_filter($findings, static fn(Finding $finding): bool => str_contains($finding->message, 'maps no field')))->toBe([]);
 });
 
 it('warns of a user class that decides itself whether a password change ends its sessions', function (): void {

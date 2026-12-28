@@ -12,6 +12,7 @@ use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\NotePage;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -276,6 +277,15 @@ it('holds an unverified user at a page that alone asks, on its own host and on o
 
     expect(($this->post)($ada, $url . '/ping', $props))->toBe([204, $prompt])
         ->and(($this->post)($ada, $url . '/ping', array_diff_key($props, ['panelId' => true])))->toBe([204, $prompt]);
+});
+
+it('asks the page of a path that holds an encoded percent sign', function (): void {
+    $client = ($this->signIn)($this->ada);
+    $client->setServerParameter('HTTP_HOST', 'optional-desk.example.test');
+    $page = '/verified-desk-optional/notes/50%252F50';
+    [, $props] = ($this->open)($client, $page);
+
+    expect(($this->post)($client, $page . '/_live/' . NotePage::getComponentName() . '/ping', $props))->toBe([200, null]);
 });
 
 it('asks nothing on a panel without emailVerification()', function (): void {

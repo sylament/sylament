@@ -20,6 +20,6 @@ final class OptionalDeskPanelProvider extends PanelProvider
             ->path('verified-desk-optional')
             ->domain('optional-desk.example.test')
             ->emailVerification(isRequired: false)
-            ->pages([AskingPage::class]);
+            ->pages([AskingPage::class, NotePage::class]);
     }
 }

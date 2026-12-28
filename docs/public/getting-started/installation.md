@@ -270,6 +270,7 @@ Behind a proxy, set [`framework.trusted_proxies`](https://symfony.com/doc/curren
 A Live Component of your own keeps UX's route, `/_components/<component>/<action>`, where only a rule on `^/_components` covers it.
 Mark a component that you use inside panel pages with `route: SylamentPanelsBundle::LIVE_ROUTE`.
 It then posts under its page's path and falls under its page's rule, as the panel's own components do.
+A component on UX's route is also outside the gate of `emailVerification()`, and the mark brings it in.
 The example marks a note component for the panel's live route.
 
 <Example name="getting-started/installation/panel-live-component" no-preview />

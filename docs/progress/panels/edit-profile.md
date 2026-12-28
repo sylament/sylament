@@ -116,6 +116,7 @@ The address counts as new when `getEmailForVerification()` answers another one a
 A link for the old address, opened while the save runs, verifies a user this request read as unverified, and the flush, which sees no change to the mark, would leave the new address verified.
 So the save marks it once more after the write, on the user read again, as Filament clears the column with a second query.
 `handleRecordUpdate()` and that mark share [one transaction that locks the user's row](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), so a write the database refuses, or one that finds [a password another session stored](account-pages.md#a-password-another-session-stored-ends-this-session-in-a-transaction-too), stores nothing.
+The write of a new address runs in that transaction for a user class that verifies none too, because whoever holds the address can reset the password.
 
 ### A new address waits for its link, and the old one can block it
 

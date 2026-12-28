@@ -49,19 +49,24 @@ beforeEach(function (): void {
         return $sent;
     };
 
-    // Saves the profile page inside a request of the desk as a user of a class no firewall loads.
-    $this->saveAsResident = function (Resident $resident, array $data): void {
+    // Saves a panel's profile page inside a request to it as a user of a class no firewall loads, whom it answers as the save left them.
+    $this->saveAsResident = function (Resident $resident, array $data, string $panelId = 'account-desk', ?string $otherPassword = null): Resident {
         $this->client->catchExceptions(false);
-        $this::getContainer()->get(RequestWork::class)->work = function () use ($resident, $data): void {
+        $this::getContainer()->get(RequestWork::class)->work = function () use ($resident, $data, $panelId, $otherPassword, &$user): void {
             $user = $this->reload($resident);
             $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'account_desk', $user->getRoles()));
-            $profile = $this->mountTwigComponent(EditProfile::class, ['panelId' => 'account-desk']);
+
+            if ($otherPassword !== null) {
+                $this->entityManager()->createQuery('UPDATE ' . Resident::class . ' resident SET resident.passwordHash = :password')->execute(['password' => $otherPassword]);
+            }
+
+            $profile = $this->mountTwigComponent(EditProfile::class, ['panelId' => $panelId]);
             $profile->data = [...$profile->data, ...$data];
             $profile->save();
-
-            expect($user->events)->toBe([]);
         };
-        $this->client->request('GET', '/account-desk');
+        $this->client->request('GET', "/{$panelId}/profile");
+
+        return $user;
     };
 
     // Loads the desk's home as a client's next page: 200 while it is signed in, else a redirect to the login page.
@@ -285,6 +290,18 @@ it('stores nothing and ends the session when another session stored a password w
         ->and(($this->loadNextPage)($this->client))->toBe(302);
 });
 
+it('stores a new email of a user class that verifies none, unless another session stored a password meanwhile', function (?string $otherPassword, string $storedEmail): void {
+    $this->seed($resident = new Resident('ada@example.com', $this->hash, ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));
+    $save = fn(): Resident => ($this->saveAsResident)($resident, ['email' => 'eve@example.com', 'currentPassword' => 'secret'], 'profiles-desk', $otherPassword);
+
+    $otherPassword === null ? $save() : expect($save)->toThrow(AccessDeniedException::class);
+
+    expect($this->reload($resident)->email)->toBe($storedEmail);
+})->with([
+    'the same password' => [null, 'eve@example.com'],
+    'another password' => ['another hash', 'ada@example.com'],
+]);
+
 it("keeps the address and emails a link to the new one and a notice to the old, neither holding the other's link", function (): void {
     $profile = ($this->openProfile)()
         ->set('data.email', 'eve@example.com')
@@ -355,9 +372,10 @@ it('lets a user whose stored address the user class refuses move to an allowed o
 it('takes a new address as the user class holds it, and leaves the stored one as it is', function (string $email, array $recipients): void {
     $this->seed($resident = new Resident('Ada@Example.com', $this->hash, ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));
 
-    ($this->saveAsResident)($resident, ['name' => 'Ada Lovelace', 'email' => $email, 'currentPassword' => 'secret']);
+    $user = ($this->saveAsResident)($resident, ['name' => 'Ada Lovelace', 'email' => $email, 'currentPassword' => 'secret']);
 
     expect(array_keys(($this->sentEmails)()))->toEqualCanonicalizing($recipients)
+        ->and($user->events)->toBe([])
         ->and($this->reload($resident))->toBeRecord(name: 'Ada Lovelace', email: 'Ada@Example.com');
 })->with([
     'another address' => ['Eve@Example.com', ['Ada@Example.com', 'eve@example.com']],

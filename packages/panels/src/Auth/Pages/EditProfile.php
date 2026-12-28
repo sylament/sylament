@@ -268,16 +268,19 @@ class EditProfile extends Page
 
             $newEmail = $this->mapUser($schema, $data, $newEmail);
 
-            $hasNewEmail = $user instanceof MustVerifyEmail && $user->getEmailForVerification() !== $emailForVerification;
+            $unverifiedUser = $user instanceof MustVerifyEmail && $user->getEmailForVerification() !== $emailForVerification ? $user : null;
 
-            if ($hasNewEmail) {
-                $user->markEmailAsUnverified();
+            // Security: whatever the class verifies, a new address moves the account, so a session that another one ended with a new password stores none.
+            if ($unverifiedUser !== null || $users->read($user, 'email') !== $this->storedEmail) {
+                $unverifiedUser?->markEmailAsUnverified();
 
-                $users->transaction($user, function () use ($users, $user): void {
+                $users->transaction($user, function () use ($users, $user, $unverifiedUser): void {
                     $this->handleRecordUpdate($user);
 
-                    // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
-                    $users->transaction($user, $user->markEmailAsUnverified(...));
+                    if ($unverifiedUser !== null) {
+                        // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
+                        $users->transaction($unverifiedUser, $unverifiedUser->markEmailAsUnverified(...));
+                    }
                 }, shouldRefresh: false);
             } else {
                 $this->handleRecordUpdate($user);
@@ -304,8 +307,8 @@ class EditProfile extends Page
             $this->data[$field] = null;
         }
 
-        if ($hasNewEmail) {
-            $this->sendEmailVerificationNotification($user);
+        if ($unverifiedUser !== null) {
+            $this->sendEmailVerificationNotification($unverifiedUser);
         }
 
         $this->getSavedNotification()?->send();

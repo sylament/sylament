@@ -186,8 +186,9 @@ The live action belongs to the Live Component that holds the element.
 The traits that host Sylament's actions and tables declare the live actions its templates call.
 Markup of your own calls them by name too.
 
-Every row is a `#[LiveAction]` method of `HasActions` from `sylament/actions` or of the concerns that `HasTable` from `sylament/tables` composes.
+Every row but `register()`, `request()` and `resetPassword()` is a `#[LiveAction]` method of `HasActions` from `sylament/actions` or of the concerns that `HasTable` from `sylament/tables` composes.
 A Live Component that uses the trait has it, and so does a panel page that uses it.
+The other three are live actions of a panel's account pages: the registration page and the two password reset pages each declare one.
 A call passes a row's arguments by name, as `live_action('sortTable', {column: 'title'})` passes `column`.
 
 Each live action answers a request to the live route, also one no markup of yours calls, and the browser writes its arguments.

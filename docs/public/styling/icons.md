@@ -110,6 +110,8 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | Alias | Constant |
 | --- | --- |
 | `global-search.field` | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` |
+| `pages.password-reset.request-password-reset.actions.login` | `PanelsIconAlias::AUTH_PASSWORD_RESET_REQUEST_ACTIONS_LOGIN` |
+| `pages.password-reset.request-password-reset.actions.login.rtl` | `PanelsIconAlias::AUTH_PASSWORD_RESET_REQUEST_ACTIONS_LOGIN_RTL` |
 | `pages.dashboard.navigation-item` | `PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM` |
 | `resources.pages.edit-record.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM` |
 | `resources.pages.manage-related-records.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM` |

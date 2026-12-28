@@ -87,6 +87,7 @@ The example names the storefront panel and gives it a logo.
 `route()` returns the URL of one of the panel's routes from its short name.
 The short name is `pages.<slug>` for a page, `resources.<slug>.<page>` for a page of a resource, and its own name for a route of your own.
 A panel with a login page also has `auth.login` and `auth.logout`.
+A panel with account pages also has their routes, whose short names start with `auth.`.
 It takes the route's parameters as an array keyed by name, and `absolute: false` returns the path without the scheme and host.
 The example returns the URL of the helpdesk panel's dashboard, in a service of your application.
 
@@ -103,6 +104,14 @@ On a panel served on two or more domains, every name also holds the domain after
 | `sylament.<panel>.resources.<slug>.<page>` | Shows a page of a resource, at the panel's path, the resource's slug and the page's path |
 | `sylament.<panel>.auth.login` | Shows the login page of a panel that calls `login()`, at the panel's path followed by the login slug, `/login` unless `loginRouteSlug()` sets another, and takes its sign-in `POST` |
 | `sylament.<panel>.auth.logout` | Takes the sign-out `POST` of a panel that calls `login()`, at the panel's path followed by `/logout`, which the firewall's logout listener answers |
+| `sylament.<panel>.auth.register` | Shows the registration page of a panel that calls `registration()`, at the panel's path followed by `/register` unless `registrationRouteSlug()` sets another |
+| `sylament.<panel>.auth.password-reset.request` | Shows the page of `passwordReset()` that asks for a reset link, at `/password-reset/request` below the panel's path |
+| `sylament.<panel>.auth.password-reset.reset` | Shows the page a reset link opens, at `/password-reset/reset` below the panel's path |
+| `sylament.<panel>.auth.profile` | Shows the profile page of a panel that calls `profile()`, at `/profile` below the panel's path unless the page has another slug |
+| `sylament.<panel>.auth.email-verification.prompt` | Shows the page that asks an unverified user to verify their address, at `/email-verification/prompt`, for `emailVerification()` |
+| `sylament.<panel>.auth.email-verification.verify` | Takes the opened link that verifies an address, at `/email-verification/verify` |
+| `sylament.<panel>.auth.email-change-verification.verify` | Takes the opened link that completes an email change, at `/email-change-verification/verify`, for `emailChangeVerification()` |
+| `sylament.<panel>.auth.email-change-verification.block-verification` | Takes the opened link that blocks an email change, at `/email-change-verification/verify/block` |
 | `sylament.<panel>.<name>` | Answers a route of your own, at the panel's path followed by the route's path |
 | `sylament.<panel>.home` | Redirects to the first entry of the sidebar, on a panel with no page or route of your own at its root, and names the page or your own route at the root when one answers there |
 

@@ -259,6 +259,10 @@ The example adds a note below the content of a simple page.
 
 <Example name="customization/templates/outage-content" no-preview />
 
+The rows from `register_form` to `edit_profile_form_actions` are blocks of the account pages' partials, which extend the simple page's partial.
+A template of yours that overrides one of them extends that page's partial, such as `@SylamentPanels/partials/Register/index.html.twig`.
+A profile page in the panel's layout, `profile(isSimple: false)`, is drawn from `@SylamentPanels/partials/Page/form.html.twig` and takes its `page_*` blocks.
+
 | Block | What it wraps |
 | --- | --- |
 | `simple_page_header` | The simple header, drawn when the page has a heading, a subheading or the logo |

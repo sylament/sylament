@@ -112,7 +112,7 @@ There is no broker here and [the request has no failure to report](#the-page-ans
 
 Filament's `signed` middleware answers a forged or expired link with a 403, and a used one opens a form that says only on submit that its token is invalid.
 Here a link that expired, was forged or used, or names no account gets one answer, on the page load and on the submit alike: a redirect to the page that sends a link, with a notification saying this one is invalid or has expired.
-On the page load the redirect leaves `mount()` as Symfony's `HttpException` with the status 302 and a `Location`, because a page has no response to answer while it mounts, and the kernel answers it with both; it is logged as a warning, as every exception of an HTTP status below 500 is.
+On the page load the redirect leaves `mount()` as Symfony's `HttpException` with the status 302 and a `Location`, because a page has no response to answer while it mounts, and [`GuestPageController`](../../../packages/panels/src/Auth/GuestPageController.php) answers it as a redirect, so no stale link reaches the log or an error page.
 
 ### The typed passwords are form state in `$data`
 

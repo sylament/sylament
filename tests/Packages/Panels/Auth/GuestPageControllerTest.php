@@ -9,6 +9,7 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 beforeEach(function (): void {
     $this->client = $this::getContainer()->get('test.client');
@@ -46,4 +47,11 @@ it('shows the page to a visitor the firewall only remembers', function (): void 
 
     expect($this->client->getResponse()->getStatusCode())->toBe(200)
         ->and($page->filter(Selectors::SIMPLE_PAGE)->attr('data-live-name-value'))->toBe(Register::getComponentName());
+});
+
+it('answers the redirect a page throws while it mounts as a redirect, not as an error', function (): void {
+    $this->client->request('GET', '/account-desk/password-reset/reset?email=ada@example.com');
+
+    expect($this->client->getResponse())->toBeInstanceOf(RedirectResponse::class)
+        ->and($this->client->getResponse()->isRedirect('http://localhost/account-desk/password-reset/request'))->toBeTrue();
 });

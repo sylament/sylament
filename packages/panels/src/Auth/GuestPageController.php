@@ -10,6 +10,7 @@ use Sylament\Panels\Panel;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Answers a panel's registration and password reset pages: a visitor who is fully signed in is sent on to the panel,
@@ -33,6 +34,17 @@ readonly class GuestPageController
             return new RedirectResponse($panel->getUrl());
         }
 
-        return ($this->pages)($request);
+        try {
+            return ($this->pages)($request);
+        } catch (HttpException $exception) {
+            $location = $exception->getHeaders()['Location'] ?? null;
+
+            // A page has no response to answer while it mounts, so one that sends its visitor on throws the redirect.
+            if ($exception->getStatusCode() !== Response::HTTP_FOUND || ! is_string($location)) {
+                throw $exception;
+            }
+
+            return new RedirectResponse($location);
+        }
     }
 }

@@ -115,8 +115,7 @@ On a panel without `emailChangeVerification()` the save writes the new address, 
 The address counts as new when `getEmailForVerification()` answers another one after the mapping than before it.
 A link for the old address, opened while the save runs, verifies a user this request read as unverified, and the flush, which sees no change to the mark, would leave the new address verified.
 So the save marks it once more after the write, on the user read again, as Filament clears the column with a second query.
-`handleRecordUpdate()` and that mark share [one transaction that locks the user's row](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), so a write the database refuses, or one that finds [a password another session stored](account-pages.md#a-password-another-session-stored-ends-this-session-in-a-transaction-too), stores nothing.
-The write of a new address runs in that transaction for a user class that verifies none too, because whoever holds the address can reset the password.
+That mark runs in [the transaction of the write](#a-save-runs-the-edit-pages-steps), so a write the database refuses leaves neither.
 
 ### A new address waits for its link, and the old one can block it
 
@@ -152,7 +151,8 @@ Here `form()` does both, as on [the edit page](edit-record.md), so an override w
 
 `save()` is [the edit page's ladder](edit-record.md#the-save-ladder-runs-filaments-hooks-in-filaments-order) after the limits: `beforeValidate`, `afterValidate` and `beforeSave` around the validation, then `mutateFormDataBeforeSave()`, where Filament's profile page runs the mutator ahead of `beforeSave`.
 A path the mutator adds that no field maps is refused by name ([why](create-record.md#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it)), and `handleRecordUpdate(object $user)` takes the mapped user in place of the user and an array.
-No transaction spans the save, because [page-level transactions are not ported](custom-pages.md#halts-rollback-flag-is-carried-and-ignored), except the write of [a new address stored at once](#a-new-address-written-at-once-is-unverified-and-stays-so), where the flag of a `Halt` thrown from `handleRecordUpdate()` decides.
+No transaction spans the whole save, because [page-level transactions are not ported](custom-pages.md#halts-rollback-flag-is-carried-and-ignored).
+`handleRecordUpdate()` alone runs in [one that locks the user's row](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), where the flag of a `Halt` it throws decides, and which stores nothing once [another session stored a password](account-pages.md#a-password-another-session-stored-ends-this-session-in-a-transaction-too): the save of a session that password ended would undo it, or move the account to an address of its own.
 
 ### A new address is held back before the user is mapped
 

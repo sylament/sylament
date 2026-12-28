@@ -270,21 +270,17 @@ class EditProfile extends Page
 
             $unverifiedUser = $user instanceof MustVerifyEmail && $user->getEmailForVerification() !== $emailForVerification ? $user : null;
 
-            // Security: whatever the class verifies, a new address moves the account, so a session that another one ended with a new password stores none.
-            if ($unverifiedUser !== null || $users->read($user, 'email') !== $this->storedEmail) {
-                $unverifiedUser?->markEmailAsUnverified();
+            $unverifiedUser?->markEmailAsUnverified();
 
-                $users->transaction($user, function () use ($users, $user, $unverifiedUser): void {
-                    $this->handleRecordUpdate($user);
-
-                    if ($unverifiedUser !== null) {
-                        // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
-                        $users->transaction($unverifiedUser, $unverifiedUser->markEmailAsUnverified(...));
-                    }
-                }, shouldRefresh: false);
-            } else {
+            // Security: a session that another one ended with a new password stores nothing, because its save would undo that password or move the account to its own address.
+            $users->transaction($user, function () use ($users, $user, $unverifiedUser): void {
                 $this->handleRecordUpdate($user);
-            }
+
+                if ($unverifiedUser !== null) {
+                    // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
+                    $users->transaction($unverifiedUser, $unverifiedUser->markEmailAsUnverified(...));
+                }
+            }, shouldRefresh: false);
 
             if ($holdsEmail) {
                 if ($newEmail !== null) {

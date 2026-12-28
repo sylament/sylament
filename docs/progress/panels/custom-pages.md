@@ -317,7 +317,8 @@ The same reasoning covers `getLayoutData()`'s third key, [recorded on `SimplePag
 ### `halt()`'s rollback flag is carried and ignored
 
 `halt(bool $shouldRollbackDatabaseTransaction = false)` throws support's `Halt` with the flag set on the exception, and both record pages wrap their hook ladder in `try { … } catch (Halt) { return null; }`.
-Nothing reads the flag: page-level `CanUseDatabaseTransactions` is not ported, so there is no transaction to roll back and no honest place to consult it.
+Neither reads the flag: page-level `CanUseDatabaseTransactions` is not ported, so there is no transaction to roll back and no honest place to consult it.
+The profile page reads it for [the one write it wraps](edit-profile.md#a-save-runs-the-edit-pages-steps).
 It is carried rather than dropped so that porting the transactions concern is additive: the exception already tells it what to do.
 
 What the catch *does* fix is real: without it a `Halt` thrown from a `beforeSave` hook escapes `save()` and answers 500.

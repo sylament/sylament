@@ -265,6 +265,29 @@ it('sends a user whose new email is unverified to the prompt when the page asks 
         ->assertRedirect('http://localhost/profiles-desk/email-verification/prompt');
 });
 
+it('sends a user whose email changed back to the prompt until its link is opened', function (): void {
+    $this->reload($this->ada)->isVerified = true;
+    $this->entityManager()->flush();
+    $open = function (string $url): array {
+        $this->client->request('GET', $url);
+
+        return [$this->client->getResponse()->getStatusCode(), $this->client->getResponse()->headers->get('Location')];
+    };
+
+    expect($open('/verified-desk-members/members'))->toBe([200, null]);
+
+    ($this->openProfile)(panelId: 'verified-desk-members')
+        ->set('data.email', 'lovelace@example.com')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertRedirect('http://localhost/verified-desk-members/email-verification/prompt');
+    $link = ($this->sentEmails)()['lovelace@example.com']['link'];
+
+    expect($open('/verified-desk-members/members'))->toBe([302, 'http://localhost/verified-desk-members/email-verification/prompt'])
+        ->and($open($link))->toBe([302, 'http://localhost/verified-desk-members/members'])
+        ->and($open('/verified-desk-members/members'))->toBe([200, null]);
+});
+
 it('leaves a new email unverified though the link for the old one was opened while it was saved', function (): void {
     ($this->openProfile)(HookedProfile::class)
         ->set('data.name', HookedProfile::VERIFIED_MEANWHILE_NAME)
@@ -276,10 +299,10 @@ it('leaves a new email unverified though the link for the old one was opened whi
     expect([$this->reload($this->ada)->email, $this->reload($this->ada)->isVerified])->toBe(['lovelace@example.com', false]);
 });
 
-it('stores nothing and ends the session when another session stored a password while a new email was saved', function (): void {
+it('stores nothing and ends the session when another session stored a password while a new email or password was saved', function (string $email): void {
     $profile = ($this->openProfile)(HookedProfile::class)
         ->set('data.name', HookedProfile::PASSWORD_CHANGED_MEANWHILE_NAME)
-        ->set('data.email', 'eve@example.com')
+        ->set('data.email', $email)
         ->set('data.password', 'new password')
         ->set('data.passwordConfirmation', 'new password')
         ->set('data.currentPassword', 'secret');
@@ -288,7 +311,7 @@ it('stores nothing and ends the session when another session stored a password w
         ->and($this->client->getResponse()->getStatusCode())->toBe(403)
         ->and($this->reload($this->ada))->toBeRecord(name: 'Ada', email: 'ada@example.com', password: 'another hash')
         ->and(($this->loadNextPage)($this->client))->toBe(302);
-});
+})->with(['both' => ['eve@example.com'], 'the password alone' => ['ada@example.com']]);
 
 it('stores a new email of a user class that verifies none, unless another session stored a password meanwhile', function (?string $otherPassword, string $storedEmail): void {
     $this->seed($resident = new Resident('ada@example.com', $this->hash, ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));

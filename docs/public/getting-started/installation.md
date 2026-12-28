@@ -267,6 +267,9 @@ On several servers, share the [`cache.app`](https://symfony.com/doc/current/cach
 The pool holds the attempt counts, and each email change that waits for its link.
 A server that never saw a change answers its block link with "blocked", while the change still works.
 
+Point `LOCK_DSN` at a store the servers share too, such as Redis or the database, because a `flock` store locks on one machine.
+Symfony's [Lock](https://symfony.com/doc/current/lock.html#available-stores) documentation lists the stores.
+
 Behind a proxy, set [`framework.trusted_proxies`](https://symfony.com/doc/current/deployment/proxies.html), or every visitor shares the proxy's address and its limits.
 
 #### Opening your own Live Components to the panel's rules

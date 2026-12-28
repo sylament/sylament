@@ -166,6 +166,18 @@ it('stops after two attempts a minute, by address and by email', function (array
     'by email' => [['ada@example.com', 'Ada@Example.com', 'ada@example.com'], ['192.0.2.1', '192.0.2.2', '192.0.2.3']],
 ]);
 
+it('says whether an email is taken on a submit alone, not when the page is drawn again after a refused one', function (): void {
+    $this->seed(new Account('bob@example.com', 'hash', 'Bob'));
+
+    $tester = ($this->mountRegister)()->set('data', [...$this->ada, 'email' => 'bob@example.com'])->call('register');
+
+    expect(($this->errorsOf)($tester, 'email'))->toBe(['This value is already taken.']);
+
+    foreach (['bob@example.com', 'eve@example.com'] as $email) {
+        expect(($this->errorsOf)($tester->set('data.email', $email), 'email'))->toBe([]);
+    }
+});
+
 it("leaves a user its checker refuses registered and signed out, with the checker's message on the login page", function (): void {
     ($this->mountRegister)()->set('data', [...$this->ada, 'name' => 'Pending'])->call('register')->assertRedirect('http://localhost/account-desk/login');
 

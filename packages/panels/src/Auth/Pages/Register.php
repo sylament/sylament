@@ -21,6 +21,7 @@ use Sylament\Panels\Pages\Concerns\RefusesUnmappedFormData;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Panel;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\RecordManager;
 use Sylament\Support\Concerns\HasTemplateRenderer;
@@ -150,6 +151,11 @@ class Register extends SimplePage
             $user = $this->getUserConnection()->transactional($this->storeUser(...));
         } catch (Halt) {
             return null;
+        } catch (ValidationException $exception) {
+            // Security: validated again on a later request, which counts as no attempt, the form would say whether an email is taken.
+            $this->forgetValidatedSchema('form');
+
+            throw $exception;
         }
 
         $this->eventDispatcher->dispatch(new Registered($user));

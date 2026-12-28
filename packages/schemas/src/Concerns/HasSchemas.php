@@ -532,7 +532,7 @@ trait HasSchemas
             $this->forgetSchemaValidationErrors($schemaKey);
 
             if ($shouldThrow) {
-                $this->validatedSchemas = array_values(array_diff($this->validatedSchemas, [$schemaKey]));
+                $this->forgetValidatedSchema($schemaKey);
             }
 
             return;
@@ -777,10 +777,21 @@ trait HasSchemas
             return;
         }
 
-        $this->validatedSchemas = array_values(array_diff($this->validatedSchemas, [$schemaKey]));
+        $this->forgetValidatedSchema($schemaKey);
         $this->forgetSchemaValidationErrors($schemaKey);
 
         $this->clearNestedSchemaValidation($schemaKey);
+    }
+
+    /**
+     * Leaves a refused schema's errors to this response alone, so no later request validates it again until its next
+     * submit: a host that limits its submits calls it, because the silent pass answers outside the limit.
+     *
+     * @internal
+     */
+    protected function forgetValidatedSchema(string $schemaKey): void
+    {
+        $this->validatedSchemas = array_values(array_diff($this->validatedSchemas, [$schemaKey]));
     }
 
     public function makeSchema(): Schema

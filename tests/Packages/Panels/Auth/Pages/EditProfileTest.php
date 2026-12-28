@@ -210,6 +210,19 @@ it('stops after five saves a minute, by user and by address', function (): void 
     expect([$this->reload($this->ada)->name, $this->reload($this->bob)->name])->toBe(['Ada 5', 'Bob']);
 });
 
+it('says whether the current password is right on a save alone, not when the page is drawn again after a refused one', function (): void {
+    $profile = ($this->openProfile)()->set('data.email', 'eve@example.com')->set('data.currentPassword', 'guessed')->call('save');
+    $errors = static fn(): array => $profile->render()->crawler()->filter(FormsSelectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text());
+
+    expect($errors())->toBe(["This value should be the user's current password."]);
+
+    foreach (['guessed again', 'secret'] as $password) {
+        $profile->set('data.currentPassword', $password);
+
+        expect($errors())->toBe([]);
+    }
+});
+
 it('answers a list where the email or a password belongs, or a number as a password, with a validation error', function (array $data): void {
     $profile = ($this->openProfile)()
         ->set('data.email', 'eve@example.com')

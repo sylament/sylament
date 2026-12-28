@@ -211,7 +211,7 @@ That user meets a 403 when a menu item runs an action.
 
 #### Setting up the account pages
 
-`registration()`, `passwordReset()`, `emailVerification()`, `emailChangeVerification()` and `profile()` add account pages to a panel.
+`registration()`, `passwordReset()`, `emailVerification()`, `emailChangeVerification()` and `profile()` add account pages, and the links their emails carry, to a panel.
 Those pages need SecurityBundle and more of your application than the login page does.
 
 `registration()` lets anyone create an account, and the rule that gates the panel still decides whether that user enters.

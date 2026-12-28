@@ -8,6 +8,7 @@ use LogicException;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\RateLimiter\RateLimiterBuilder;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 use function Symfony\Component\String\u;
 
@@ -22,6 +23,7 @@ class AccountLimiter
     public function __construct(
         private readonly ?RateLimiterBuilder $builder,
         private readonly RequestStack $requestStack,
+        private readonly AccountUsers $users,
     ) {}
 
     /**
@@ -44,7 +46,7 @@ class AccountLimiter
     }
 
     /**
-     * Counts one attempt on whom it is about: an email someone typed, or a user's record key.
+     * Counts one attempt on an email someone typed. A user counts through {@see hitUser()}.
      *
      * @return ?int the seconds to wait past the limit, else null
      *
@@ -54,6 +56,19 @@ class AccountLimiter
     {
         // Security: a database may match two spellings of one email, so they count as one here.
         return $this->hit(['action' => $action, 'subject' => u($subject)->ascii()->lower()->toString()], $maxAttempts);
+    }
+
+    /**
+     * Counts one attempt by a stored user, or on it, whatever its email.
+     *
+     * @return ?int the seconds to wait past the limit, else null
+     *
+     * @throws LogicException without the builder, or when no manager maps the user's class
+     */
+    public function hitUser(string $action, UserInterface $user, int $maxAttempts): ?int
+    {
+        // Security: two user classes share their record keys, and two keys may differ in case alone, so neither may use up the other's attempts.
+        return $this->hit(['action' => $action, 'class' => $user::class, 'key' => $this->users->getKey($user)], $maxAttempts);
     }
 
     /**

@@ -120,10 +120,11 @@ Filament puts the signature of the email-change link into the link that blocks t
 ### An attempt counts by address and by whom it is about
 
 Filament counts a page's calls by component class, method and address through `WithRateLimiting`, and a registration by the email too.
-`AccountLimiter` counts by address and by subject, the email typed or the user's record key, in one-minute fixed windows of the application's `RateLimiterBuilder`, under the action's name and a `sha256` key, so no address or email is stored.
+`AccountLimiter` counts by address (`hitAddress()`), by the email someone typed (`hitSubject()`) and by the stored user (`hitUser()`), in one-minute fixed windows of the application's `RateLimiterBuilder`, under the action's name and a `sha256` key, so no address or email is stored.
 Each method answers the seconds to wait past the limit, else `null`, so the page decides whether it says so.
 An IPv6 client counts by its /64, as Symfony's `#[RateLimit]` counts it, because one client commonly holds a whole /64.
-A subject is transliterated to ASCII and lower-cased, as Filament's email is, because a database may match two spellings of one address.
+A typed email is transliterated to ASCII and lower-cased, as Filament's is, because a database may match two spellings of one address.
+A user counts by its class and its record key exactly as it is spelled, because the users of two panels may be two classes with the same keys, and two string keys may differ in case alone, so none of them uses up another's attempts.
 Without `symfony/lock` a window is read and then written, so attempts that arrive together can pass the limit together.
 
 ### An event holds the user itself and is final

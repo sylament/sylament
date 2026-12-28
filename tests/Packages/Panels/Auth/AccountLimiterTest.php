@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Auth\AccountLimiter;
+use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Patron;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\AccountServicesProbe;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -46,8 +48,24 @@ it('counts two spellings of one email together', function (): void {
         ->and($this->limiter->hitSubject('register', 'ada@example.com', 2))->toBeInt();
 });
 
+it('counts a user by its class and its key as it is spelled', function (): void {
+    $account = static function (string $email): Account {
+        $account = new Account($email);
+        $account->id = 1;
+
+        return $account;
+    };
+
+    expect($this->limiter->hitUser('save', $account('ada@example.com'), 1))->toBeNull()
+        ->and($this->limiter->hitUser('save', $account('renamed@example.com'), 1))->toBeBetween(1, 61)
+        ->and($this->limiter->hitUser('resend', $account('ada@example.com'), 1))->toBeNull()
+        ->and($this->limiter->hitUser('save', new Patron('1'), 1))->toBeNull()
+        ->and($this->limiter->hitUser('save', new Patron('Ab3'), 1))->toBeNull()
+        ->and($this->limiter->hitUser('save', new Patron('aB3'), 1))->toBeNull();
+});
+
 it('throws naming the package without the rate limiter', function (): void {
-    $limiter = new AccountLimiter(null, new RequestStack());
+    $limiter = new AccountLimiter(null, new RequestStack(), $this::getContainer()->get(AccountServicesProbe::class)->users);
 
     expect(fn(): ?int => $limiter->hitAddress('register', 2))->toThrow(LogicException::class, 'symfony/rate-limiter')
         ->and(fn(): ?int => $limiter->hitSubject('register', 'ada@example.com', 2))->toThrow(LogicException::class, 'framework.rate_limiter');

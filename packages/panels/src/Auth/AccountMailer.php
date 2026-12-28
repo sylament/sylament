@@ -106,11 +106,11 @@ class AccountMailer implements ResetInterface
      */
     private function logFailure(Throwable $exception, ?string $email = null): void
     {
-        // Security: a link signs its holder in or resets a password, so neither the exception nor a URL in its message is logged.
+        // Security: a link verifies an address or resets a password, so the exception is never logged, and its message is cut where a URL or a signature starts, to the end, since an encoded or wrapped link has no end to find.
         $this->logger?->error('An account email could not be sent.', [
             'email' => $email,
             'exception' => $exception::class,
-            'reason' => preg_replace('~\bhttps?://\S+~i', '[link]', $exception->getMessage()),
+            'reason' => preg_replace('~(?:https?(?::|%3A)|_hash).*~is', '[link]', $exception->getMessage()),
         ]);
     }
 }

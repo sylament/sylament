@@ -74,8 +74,14 @@ it('logs a failed email without its link, and sends the next', function (): void
         {
             $subject = $message instanceof Email ? (string) $message->getSubject() : '';
 
-            if ($subject === 'Reset your password') {
-                throw new TransportException('Could not send https://example.com/secret?_hash=abc');
+            $reason = [
+                'Reset your password' => 'Could not send https://example.com/secret?_hash=abc',
+                'Your email address is being changed' => 'The API answered {"link":"https:\\/\\/example.com\\/secret?_hash=abc"}',
+                'Verify your email address' => null,
+            ][$subject];
+
+            if ($reason !== null) {
+                throw new TransportException($reason);
             }
 
             $this->sent[] = $subject;
@@ -95,14 +101,18 @@ it('logs a failed email without its link, and sends the next', function (): void
     $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
     $mailer->later(static fn(): never => throw new RuntimeException('No row for https://example.com/secret?_hash=abc'));
     $mailer->send($this->emails->verifyEmail($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
+    $mailer->send($this->emails->noticeOfEmailChangeRequest($this->panel, 'ada@example.com', 'new@example.com', 'https://example.com/secret?_hash=abc'));
+    $mailer->later(static fn(): never => throw new RuntimeException('GET /admin/password-reset/reset?_hash=abc answered 500'));
+    $mailer->later(static fn(): never => throw new RuntimeException("Rejected body: url=https%3A%2F%2Fexample.com%2Fsecret%3F_hash%3Dabc"));
+    $mailer->later(static fn(): never => throw new RuntimeException("Rejected part: https://example.com/secret?_ha=\r\nsh=3Dabc"));
     $mailer->onKernelTerminate();
 
     $log = json_encode($logger->records, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
     expect($transport->sent)->toBe(['Verify your email address'])
-        ->and($logger->records)->toHaveCount(2)
+        ->and($logger->records)->toHaveCount(6)
         ->and($log)->toContain('ResetPassword', 'Could not send', 'RuntimeException')
-        ->not->toContain('example.com/secret', '_hash');
+        ->not->toContain('secret', '_hash', 'abc');
 });
 
 it('forgets what a request left when the kernel resets', function (): void {

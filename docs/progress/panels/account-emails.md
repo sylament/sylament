@@ -63,7 +63,7 @@ The texts are Laravel's and Filament's under `sylament-panels`; Filament has no 
 ### Every account email goes out after the response
 
 Filament queues its notifications; `AccountMailer` holds each email, and any work a page defers, until `kernel.terminate` and runs it in order, under the locale of the request that queued it.
-A failure is logged with the email's class and never its link, and the rest still go out, so a mail server that is down never leaves a registered user on an error page.
+A failure is logged with the email's class, the exception's class and its message cut where a URL or a signature starts, never the exception itself, and the rest still go out, so a mail server that is down never leaves a registered user on an error page.
 The mailer is built only when an email is queued or delivered, because `AccountMailer` itself is built after every response; a missing or invalid `MAILER_DSN` is logged at delivery and fails no request.
 Where PHP cannot finish a response early (without `fastcgi_finish_request()`), the visitor waits for the mail server, and routing `SendEmailMessage` through Messenger removes the wait.
 The queue empties when the kernel's services reset.

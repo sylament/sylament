@@ -53,6 +53,9 @@ The global search and the user menu post [under their panel's home path](global-
 They are told by their class, as [the listeners that place them there](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) tell them, so an application's own subclass under a name of its own asks the same.
 A resource that alone asks, on a panel that does not, is therefore still found by the search, and its pages hold the user.
 
+An application's own live component that keeps UX's route posts under no page's path, so the gate never sees its live requests, as [the path rules never do](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules): props a verified user was handed still run once the address is unverified again.
+Naming the live route in its `#[AsLiveComponent(route:)]` puts it under its page's path, and so under the gate.
+
 These stay open: the login, registration and password reset pages, the prompt, and every route that names no page, which are the links, the logout, the home route's redirect and [the panel's own routes](routing.md#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages).
 A route of a new page a guest or an unverified user needs is added to the listener's list, because one mounted without its page would escape the gate and say nothing.
 The profile page asks like any page.
@@ -105,6 +108,7 @@ It is a service only on a kernel with SecurityBundle, since it reads the firewal
 
 Filament reads `emailVerification()`'s `$isRequired` once, as it registers the routes; here the gate evaluates it on each request, so a closure may answer differently from one request to the next.
 `requiresEmailVerification()` on a panel without `emailVerification()` asks nothing, because the panel has no prompt to send a user to, where Filament fails on the missing route.
+[`sylament:check`](panel-checks.md) reports a panel without it one of whose pages asks for a verified address.
 
 ### A guest signs in first, and a user class without the contract throws
 

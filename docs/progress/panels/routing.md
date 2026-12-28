@@ -122,6 +122,8 @@ A template reads it through [`sy_current_page_path()`](../../../packages/panels/
 [`LivePagePathGuard`](../../../packages/panels/src/EventListener/LivePagePathGuard.php) runs after the firewall (priority 8) and before UX's own `kernel.request` listener (0, which hydrates a `_batch`), so a guest meets the firewall's answer first, and answers 404 to a request on the route whose raw props (the `props` query parameter, else the `data` body field, as UX reads them) carry no stamp, or one that is not exactly the request's page path.
 It only compares what the props say, because they are unverified there: UX verifies their checksum, which covers the stamp, before it sets any prop, so a forged stamp dies before anything hydrates.
 It checks the main request alone, since a sub-request on the route is UX's batch running one action of a request it already checked.
+A page whose URL holds `%252F`, for a parameter whose value is a literal `%2F`, answers 404 to its own live requests: Symfony's URL generator writes the sequence back as `%2F`, which reads as a slash, so the live URL names another path than the stamp.
+A value with a percent sign elsewhere, a space, `?`, `#` or a letter outside ASCII keeps its path.
 
 So props a page handed out run only under that page's path: an anonymous replay meets the firewall's rule on that path, a replay under another page's or panel's path meets the guard, a rule on one page (`^/admin/settings`) holds for its live requests, and a guest page's live requests fall under its own `PUBLIC_ACCESS` rule.
 Those of the shell a page draws are its own too, so a public page in a gated panel serves a guest the refresh of the live sidebar and topbar, whose navigation and badges its page load already draws, under its public rule.

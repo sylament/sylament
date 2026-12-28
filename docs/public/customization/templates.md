@@ -278,6 +278,9 @@ The example adds a note below the content of a simple page.
 | `reset_password_form` | The `<form>` of the page a password reset link opens |
 | `reset_password_form_schema` | The schema of the form that sets the new password |
 | `reset_password_form_actions` | The button row of the form that sets the new password, drawn when the page has buttons |
+| `edit_profile_form_errors` | On a panel's profile page, the list of messages that name no field, drawn when the form has some |
+| `edit_profile_form_schema` | On a panel's profile page, the form's schema |
+| `edit_profile_form_actions` | On a panel's profile page, the form's button row, drawn when the page has buttons |
 
 ## Rendering a relation manager from a template of your own
 

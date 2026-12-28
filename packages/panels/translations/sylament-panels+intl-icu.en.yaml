@@ -26,6 +26,32 @@ auth:
                 '1': 'If you did not create an account, no further action is required.'
             subject: 'Verify your email address'
     pages:
+        edit_profile:
+            actions:
+                cancel:
+                    label: 'Cancel'
+            form:
+                actions:
+                    save:
+                        label: 'Save changes'
+                current_password:
+                    below_content: 'For security, please confirm your password to continue.'
+                    label: 'Current password'
+                email:
+                    label: 'Email address'
+                name:
+                    label: 'Name'
+                password:
+                    label: 'New password'
+                password_confirmation:
+                    label: 'Confirm new password'
+            label: 'Profile'
+            notifications:
+                saved:
+                    title: 'Saved'
+                throttled:
+                    body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+                    title: 'Too many requests'
         email_verification:
             email_verification_prompt:
                 actions:

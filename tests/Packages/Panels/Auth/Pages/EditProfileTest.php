@@ -1,0 +1,272 @@
+<?php
+
+declare(strict_types=1);
+
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Sylament\Actions\Testing\Testable;
+use Sylament\Panels\Auth\Pages\EditProfile;
+use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\HookedProfile;
+use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+beforeEach(function (): void {
+    $this->hash = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 4]);
+    $this->seed($this->ada = new Account('ada@example.com', $this->hash, 'Ada'), $this->bob = new Account('bob@example.com', $this->hash, 'Bob'));
+    $this->client = $this::getContainer()->get('test.client');
+    $this->client->loginUser($this->ada, 'account_desk');
+
+    // Mounts a panel's profile page as Ada, or as the account another client is signed in as.
+    $this->openProfile = function (string $page = EditProfile::class, ?Account $account = null, ?KernelBrowser $client = null): Testable {
+        $user = $this->reload($account ?? $this->ada);
+        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'account_desk', $user->getRoles()));
+
+        return $this->createLiveComponent($page, ['panelId' => $page === HookedProfile::class ? 'profiles-desk' : 'account-desk'], $client ?? $this->client);
+    };
+
+    // Loads the desk's home as a client's next page: 200 while it is signed in, else a redirect to the login page.
+    $this->loadNextPage = function (KernelBrowser $client): int {
+        $client->request('GET', '/account-desk');
+
+        return $client->getResponse()->getStatusCode();
+    };
+});
+
+it('saves the name without asking for a password', function (): void {
+    $profile = ($this->openProfile)()->set('data.name', 'Ada Lovelace');
+
+    expect($profile->render()->crawler()->filter('input[type="password"]'))->toHaveCount(1);
+
+    $profile->call('save')->assertNotified('Saved')->assertNoRedirect();
+
+    expect($this->reload($this->ada)->name)->toBe('Ada Lovelace')
+        ->and($this->reload($this->ada)->password)->toBe($this->hash);
+});
+
+it('asks for the current password once the email or the password changes, and refuses a wrong one', function (string $field, string $value): void {
+    $profile = ($this->openProfile)()->set("data.{$field}", $value)->set('data.passwordConfirmation', 'new password');
+    $status = fn(): int => $this->client->getResponse()->getStatusCode();
+
+    $profile->call('save');
+
+    expect($status())->toBe(422);
+
+    $profile->set('data.currentPassword', 'guessed')->call('save');
+
+    expect($status())->toBe(422)
+        ->and([$this->reload($this->ada)->email, $this->reload($this->ada)->password])->toBe(['ada@example.com', $this->hash]);
+
+    $profile->set('data.currentPassword', 'secret')->call('save')->assertNotified('Saved');
+
+    expect([$this->reload($this->ada)->email, $this->reload($this->ada)->password])->not->toBe(['ada@example.com', $this->hash]);
+})->with([
+    'the email' => ['email', 'lovelace@example.com'],
+    'the password' => ['password', 'new password'],
+]);
+
+it('refuses a taken email, a mismatched confirmation and a password outside its limits, and stores nothing', function (array $data, string $message): void {
+    $profile = ($this->openProfile)()->set('data.currentPassword', 'secret');
+
+    foreach ($data as $field => $value) {
+        $profile->set("data.{$field}", $value);
+    }
+
+    $profile->call('save');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(422)
+        ->and($profile->render()->crawler()->filter(Selectors::FORM)->text())->toContain($message)
+        ->and([$this->reload($this->ada)->email, $this->reload($this->ada)->password])->toBe(['ada@example.com', $this->hash]);
+})->with([
+    'a taken email' => [['email' => 'bob@example.com'], 'This value is already taken.'],
+    'a mismatched confirmation' => [['password' => 'new password', 'passwordConfirmation' => 'other password'], 'This value must match Confirm new password.'],
+    'a password under 8 characters' => [['password' => 'seven77', 'passwordConfirmation' => 'seven77'], 'It should have 8 characters or more.'],
+    'a password over 4096 bytes, though under as many characters' => [['password' => str_repeat('é', 2049), 'passwordConfirmation' => str_repeat('é', 2049)], 'It should have 4096 characters or less.'],
+]);
+
+it('changes the password, keeps this session and ends the others', function (): void {
+    $elsewhere = $this::getContainer()->get('test.client');
+    $elsewhere->loginUser($this->ada, 'account_desk');
+
+    expect(($this->loadNextPage)($elsewhere))->toBe(200);
+
+    ($this->openProfile)()
+        ->set('data.password', 'new password')
+        ->set('data.passwordConfirmation', 'new password')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertNotified('Saved');
+
+    expect(password_verify('new password', $this->reload($this->ada)->password))->toBeTrue()
+        ->and(($this->loadNextPage)($this->client))->toBe(200)
+        ->and(($this->loadNextPage)($elsewhere))->toBe(302);
+});
+
+it('shows no hash in its props or markup, and no password once it is saved', function (): void {
+    $markup = fn(Testable $profile): string => html_entity_decode($profile->render()->toString());
+    $profile = ($this->openProfile)();
+
+    expect($markup($profile))->toContain('ada@example.com')->not->toContain('$2y$');
+
+    $profile->set('data.password', 'new password')->set('data.passwordConfirmation', 'new password')->set('data.currentPassword', 'secret');
+
+    expect($markup($profile))->toContain('new password');
+
+    expect($markup($profile->call('save')))->toContain('ada@example.com')->not->toContain('$2y$')->not->toContain('new password')->not->toContain('secret');
+});
+
+it('keeps the user signed in after a save refused by validation, by a halt and by the database', function (string $page, string $name, string $email, ?string $exception): void {
+    $profile = ($this->openProfile)($page)
+        ->set('data.name', $name)
+        ->set('data.email', $email)
+        ->set('data.currentPassword', 'secret');
+
+    if ($exception === null) {
+        expect($profile->call('save')->render()->crawler()->filter('input[type="password"]'))->toHaveCount(2);
+    } else {
+        expect(static fn(): Testable => $profile->call('save'))->toThrow($exception);
+    }
+
+    expect(($this->loadNextPage)($this->client))->toBe(200)
+        ->and($this->reload($this->ada)->email)->toBe('ada@example.com');
+})->with([
+    'by validation' => [EditProfile::class, MemberConstraints::REFUSED_NAME, 'eve@example.com', null],
+    'by a halt' => [HookedProfile::class, HookedProfile::HALTING_NAME, 'eve@example.com', null],
+    'by the database' => [HookedProfile::class, 'Ada', HookedProfile::CONTESTED_EMAIL, UniqueConstraintViolationException::class],
+]);
+
+it('stops after five saves a minute, by user and by address', function (): void {
+    $elsewhere = $this::getContainer()->get('test.client');
+    $elsewhere->loginUser($this->bob, 'account_desk');
+
+    foreach ([$this->client, $elsewhere] as $client) {
+        $client->setServerParameter('REMOTE_ADDR', '192.0.2.1');
+    }
+
+    $profile = ($this->openProfile)();
+
+    foreach (range(1, 5) as $save) {
+        $profile->set('data.name', "Ada {$save}")->call('save')->assertNotified('Saved');
+    }
+
+    $this->client->setServerParameter('REMOTE_ADDR', '192.0.2.2');
+    $profile->set('data.name', 'Ada 6')->call('save')->assertNotified('Too many requests');
+
+    ($this->openProfile)(account: $this->bob, client: $elsewhere)->set('data.name', 'Bob 1')->call('save')->assertNotified('Too many requests');
+
+    expect([$this->reload($this->ada)->name, $this->reload($this->bob)->name])->toBe(['Ada 5', 'Bob']);
+});
+
+it('answers a list where the email or a password belongs, or a number as a password, with a validation error', function (array $data): void {
+    $profile = ($this->openProfile)()
+        ->set('data.email', 'eve@example.com')
+        ->set('data.password', 'new password')
+        ->set('data.passwordConfirmation', 'new password')
+        ->set('data.currentPassword', 'secret');
+
+    foreach ($data as $field => $value) {
+        $profile->set("data.{$field}", $value);
+    }
+
+    $profile->call('save');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(422)
+        ->and($this->reload($this->ada)->email)->toBe('ada@example.com');
+})->with([
+    'a list as the email' => [['email' => ['x', 'y']]],
+    'a list as the new password' => [['password' => ['x', 'y'], 'passwordConfirmation' => ['x', 'y']]],
+    'a number as the new password' => [['password' => 12345678, 'passwordConfirmation' => 12345678]],
+    'a list as the current password' => [['currentPassword' => ['x', 'y']]],
+]);
+
+it('writes a new email at once, marks it unverified and sends its link, on a panel without email change verification', function (): void {
+    $this->reload($this->ada)->isVerified = true;
+    $this->entityManager()->flush();
+
+    $profile = ($this->openProfile)(HookedProfile::class)
+        ->set('data.email', 'lovelace@example.com')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertNotified('Saved');
+
+    $emails = $this::getContainer()->get('mailer.message_logger_listener')->getEvents()->getMessages();
+    $stored = $this->reload($this->ada);
+
+    expect([$stored->email, $stored->isVerified])->toBe(['lovelace@example.com', false])
+        ->and($emails)->toHaveCount(1)
+        ->and($emails[0])->toBeInstanceOf(Email::class)
+        ->and($emails[0]->getTo()[0]->getAddress())->toBe('lovelace@example.com')
+        ->and($emails[0]->getHtmlBody())->toContain('/profiles-desk/email-verification/verify?')
+        ->and($profile->render()->crawler()->filter('input[type="password"]'))->toHaveCount(1)
+        ->and(($this->loadNextPage)($this->client))->toBe(200);
+});
+
+it('leaves a new email unverified though the link for the old one was opened while it was saved', function (): void {
+    ($this->openProfile)(HookedProfile::class)
+        ->set('data.name', HookedProfile::VERIFIED_MEANWHILE_NAME)
+        ->set('data.email', 'lovelace@example.com')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertNotified('Saved');
+
+    expect([$this->reload($this->ada)->email, $this->reload($this->ada)->isVerified])->toBe(['lovelace@example.com', false]);
+});
+
+it("renders in the simple layout, or in the panel's", function (): void {
+    $simple = $this->visit('/account-desk/profile', client: $this->client);
+    $full = $this->visit('/profiles-desk/profile', client: $this->client);
+
+    expect($simple)->toContainElement(Selectors::SIMPLE_LAYOUT . ' ' . Selectors::formSubmittingTo('save'))
+        ->and($full)->toContainElement(Selectors::SIDEBAR)
+        ->and($full)->toContainElement(Selectors::PAGE . ' ' . Selectors::formSubmittingTo('save'));
+
+    foreach ([[$simple, '/account-desk'], [$full, '/profiles-desk']] as [$page, $panelPath]) {
+        expect($page)->toContainElement(Selectors::PAGE_HEADING, 'Profile')
+            ->and($page)->toContainElement(Selectors::FORM_SUBMIT_BUTTON, 'Save changes')
+            ->and($page)->toContainElement(Selectors::FORM_ACTIONS . " a[href=\"http://localhost{$panelPath}\"]", 'Cancel');
+    }
+});
+
+it('keeps the layout and the template a subclass declares', function (): void {
+    $page = new class extends EditProfile {
+        protected static string $layout = 'App:ProfileLayout';
+
+        protected string $template = '@App/profile.html.twig';
+
+        public function isSimple(): bool
+        {
+            return true;
+        }
+    };
+
+    expect([$page->getLayout(), $page->getTemplate()])->toBe(['App:ProfileLayout', '@App/profile.html.twig']);
+});
+
+it('throws for a user no manager holds', function (): void {
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new User('ada'), 'account_desk', ['ROLE_USER']));
+
+    $this->createLiveComponent(EditProfile::class, ['panelId' => 'account-desk'], $this->client)->render();
+})->throws(LogicException::class, 'No Doctrine manager holds the signed-in user');
+
+it("runs its hooks in the edit page's order, none of them handed the plain password", function (): void {
+    $hooks = fn(): array => $this::getContainer()->get(HookLog::class)->hooks;
+    $profile = ($this->openProfile)(HookedProfile::class);
+    $profile->render();
+
+    expect($hooks())->toBe(['beforeFill', 'afterFill']);
+
+    $profile->set('data.password', 'new password')->set('data.passwordConfirmation', 'new password')->set('data.currentPassword', 'secret')->call('save');
+
+    expect($hooks())->toBe(['beforeValidate', 'afterValidate', 'beforeSave', 'mutateFormDataBeforeSave: bcrypt', 'handleRecordUpdate', 'afterSave']);
+});
+
+it('refuses a value its save mutator adds that no field maps, naming it', function (): void {
+    $profile = ($this->openProfile)(HookedProfile::class)->set('data.name', HookedProfile::NICKNAMED_NAME);
+
+    expect(static fn(): Testable => $profile->call('save'))->toThrow(LogicException::class, 'added [nickname] in mutateFormDataBeforeSave()')
+        ->and($this->reload($this->ada)->name)->toBe('Ada');
+});

@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Sylament\Panels\Auth\Pages\EditProfile;
+use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+
+/**
+ * Records each hook and what the save mutator is handed in the request's {@see HookLog}, adds a value no field maps to
+ * the save of an account named {@see self::NICKNAMED_NAME}, halts the write of one named {@see self::HALTING_NAME}, and stands in for another request that stores something between this one's
+ * validation and its flush: one that
+ * gives Bob's account {@see self::CONTESTED_EMAIL}, and one that verifies the stored address of an
+ * account being named {@see self::VERIFIED_MEANWHILE_NAME}.
+ */
+#[AsLiveComponent]
+final class HookedProfile extends EditProfile
+{
+    public const string HALTING_NAME = 'Halted';
+
+    public const string VERIFIED_MEANWHILE_NAME = 'Verified meanwhile';
+
+    public const string NICKNAMED_NAME = 'Nicknamed';
+
+    public const string CONTESTED_EMAIL = 'contested@example.com';
+
+    public function __construct(
+        private readonly HookLog $hookLog,
+        private readonly EntityManagerInterface $entityManager,
+    ) {}
+
+    protected function beforeFill(): void
+    {
+        $this->hookLog->record('beforeFill');
+    }
+
+    protected function afterFill(): void
+    {
+        $this->hookLog->record('afterFill');
+    }
+
+    protected function beforeValidate(): void
+    {
+        $this->hookLog->record('beforeValidate');
+    }
+
+    protected function afterValidate(): void
+    {
+        $this->hookLog->record('afterValidate');
+    }
+
+    protected function beforeSave(): void
+    {
+        $this->hookLog->record('beforeSave');
+
+        if (($this->data['email'] ?? null) === self::CONTESTED_EMAIL) {
+            $this->entityManager->createQuery('UPDATE ' . Account::class . ' account SET account.email = :email WHERE account.email = :previousEmail')->execute(['email' => self::CONTESTED_EMAIL, 'previousEmail' => 'bob@example.com']);
+        }
+
+        if (($this->data['name'] ?? null) === self::VERIFIED_MEANWHILE_NAME) {
+            $this->entityManager->createQuery('UPDATE ' . Account::class . ' account SET account.isVerified = true')->execute();
+        }
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $password = $data['password'] ?? null;
+
+        $this->hookLog->record('mutateFormDataBeforeSave: ' . (is_string($password) ? password_get_info($password)['algoName'] : 'no password'));
+
+        return ($data['name'] ?? null) === self::NICKNAMED_NAME ? [...$data, 'nickname' => 'Countess'] : $data;
+    }
+
+    protected function handleRecordUpdate(object $user): object
+    {
+        $this->hookLog->record('handleRecordUpdate');
+
+        if ($user instanceof Account && $user->name === self::HALTING_NAME) {
+            $this->halt();
+        }
+
+        return parent::handleRecordUpdate($user);
+    }
+
+    protected function afterSave(): void
+    {
+        $this->hookLog->record('afterSave');
+    }
+}

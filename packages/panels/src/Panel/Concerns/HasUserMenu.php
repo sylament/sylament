@@ -172,6 +172,7 @@ trait HasUserMenu
         $action = Action::make('profile')
             ->label($user !== null ? $this->currentUser->getName($user) : null)
             ->icon($this->resolveIcon(PanelsIconAlias::USER_MENU_PROFILE_ITEM, 'heroicons:user-circle'))
+            ->url($this->getProfileUrl())
             ->sort(-1);
 
         return $this->resolveUserMenuDefaultItem($item, $action);

@@ -6,9 +6,11 @@ use Sylament\Actions\Action;
 use Sylament\Panels\Enums\UserMenuPosition;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Tests\Fixtures\Entity\Account;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 beforeEach(function (): void {
     $this->deskPanel = function (string $id): Panel {
@@ -38,6 +40,16 @@ it('puts the profile item first and the logout item last around the actions it i
     expect(array_map(array_keys(...), $groups))->toBe([['profile', 'billing', 'logout']])
         ->and($groups[0]['profile']->getSort())->toBe(-1)
         ->and($groups[0]['logout']->getSort())->toBe(PHP_INT_MAX);
+});
+
+it("links the user's name to the profile page a panel offers", function (): void {
+    $panel = ($this->deskPanel)('account-desk');
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(new Account('ada@example.com'), 'account_desk'));
+
+    $profile = $panel->getUserMenuItems()['profile'];
+
+    expect($profile->getLabel())->toBe('ada@example.com')
+        ->and($profile->getUrl())->toBe('http://localhost/account-desk/profile');
 });
 
 it('reads a list of arrays as groups, the profile item opening the first and the logout item closing the last, and adds later items to the last group', function (): void {

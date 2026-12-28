@@ -1,0 +1,24 @@
+{% extends '@SylamentPanels/partials/SimplePage/index.html.twig' %}
+
+{% block simple_page_content %}
+    {% set formErrors = this.getErrorsForSchemaStatePath(this.getSchema('form').getStatePath) %}
+    {% set formActions = this.getCachedFormActions %}
+
+    <form class="sy-pa-form" {{ live_action(this.getSubmitFormLiveComponentMethodName ~ ':prevent', event: 'submit') }}>
+        {% if formErrors is not empty %}
+            {% block edit_profile_form_errors %}
+                <ul class="sy-pa-form-errors" data-record-errors>
+                    {% for message in formErrors %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endblock edit_profile_form_errors %}
+        {% endif %}
+
+        {% block edit_profile_form_schema %}{{ sy_render_schema('form') }}{% endblock edit_profile_form_schema %}
+
+        {% if formActions is not empty %}
+            {% block edit_profile_form_actions %}{{ sy_render_schema('formActions') }}{% endblock edit_profile_form_actions %}
+        {% endif %}
+    </form>
+{% endblock simple_page_content %}

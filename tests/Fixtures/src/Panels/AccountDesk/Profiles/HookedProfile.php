@@ -11,11 +11,11 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
- * Records each hook and what the save mutator is handed in the request's {@see HookLog}, adds a value no field maps to
- * the save of an account named {@see self::NICKNAMED_NAME}, halts the write of one named {@see self::HALTING_NAME}, and stands in for another request that stores something between this one's
- * validation and its flush: one that
- * gives Bob's account {@see self::CONTESTED_EMAIL}, and one that verifies the stored address of an
- * account being named {@see self::VERIFIED_MEANWHILE_NAME}.
+ * Records each hook and what the save mutator is handed in the request's {@see HookLog}, and acts on the name or the email
+ * typed: it adds a value no field maps ({@see self::NICKNAMED_NAME}), clears the email as a form with an optional one
+ * does ({@see self::CLEARING_NAME}), halts the write ({@see self::HALTING_NAME}), and stands in for another request that
+ * stores something between this one's validation and its flush, giving Bob's account the email
+ * ({@see self::CONTESTED_EMAIL}) or verifying the stored address ({@see self::VERIFIED_MEANWHILE_NAME}).
  */
 #[AsLiveComponent]
 final class HookedProfile extends EditProfile
@@ -25,6 +25,8 @@ final class HookedProfile extends EditProfile
     public const string VERIFIED_MEANWHILE_NAME = 'Verified meanwhile';
 
     public const string NICKNAMED_NAME = 'Nicknamed';
+
+    public const string CLEARING_NAME = 'Clearing';
 
     public const string CONTESTED_EMAIL = 'contested@example.com';
 
@@ -72,7 +74,11 @@ final class HookedProfile extends EditProfile
 
         $this->hookLog->record('mutateFormDataBeforeSave: ' . (is_string($password) ? password_get_info($password)['algoName'] : 'no password'));
 
-        return ($data['name'] ?? null) === self::NICKNAMED_NAME ? [...$data, 'nickname' => 'Countess'] : $data;
+        return match ($data['name'] ?? null) {
+            self::NICKNAMED_NAME => [...$data, 'nickname' => 'Countess'],
+            self::CLEARING_NAME => [...$data, 'email' => null],
+            default => $data,
+        };
     }
 
     protected function handleRecordUpdate(object $user): object

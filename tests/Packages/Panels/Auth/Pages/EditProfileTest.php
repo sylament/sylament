@@ -12,6 +12,7 @@ use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\HookedProfile;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -22,11 +23,23 @@ beforeEach(function (): void {
     $this->client->loginUser($this->ada, 'account_desk');
 
     // Mounts a panel's profile page as Ada, or as the account another client is signed in as.
-    $this->openProfile = function (string $page = EditProfile::class, ?Account $account = null, ?KernelBrowser $client = null): Testable {
+    $this->openProfile = function (string $page = EditProfile::class, ?Account $account = null, ?KernelBrowser $client = null, ?string $panelId = null): Testable {
         $user = $this->reload($account ?? $this->ada);
         $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'account_desk', $user->getRoles()));
 
-        return $this->createLiveComponent($page, ['panelId' => $page === HookedProfile::class ? 'profiles-desk' : 'account-desk'], $client ?? $this->client);
+        return $this->createLiveComponent($page, ['panelId' => $panelId ?? ($page === HookedProfile::class ? 'profiles-desk' : 'account-desk')], $client ?? $this->client);
+    };
+
+    // The emails the last request sent, by recipient: the link behind the button, and the body with its links decoded.
+    $this->sentEmails = function (): array {
+        $sent = [];
+
+        foreach ($this::getContainer()->get('mailer.message_logger_listener')->getEvents()->getMessages() as $email) {
+            $body = (string) $email->getHtmlBody();
+            $sent[$email->getTo()[0]->getAddress()] = ['link' => (string) new Crawler($body)->filter('a')->attr('href'), 'body' => rawurldecode(html_entity_decode($body))];
+        }
+
+        return $sent;
     };
 
     // Loads the desk's home as a client's next page: 200 while it is signed in, else a redirect to the login page.
@@ -45,11 +58,12 @@ it('saves the name without asking for a password', function (): void {
     $profile->call('save')->assertNotified('Saved')->assertNoRedirect();
 
     expect($this->reload($this->ada)->name)->toBe('Ada Lovelace')
-        ->and($this->reload($this->ada)->password)->toBe($this->hash);
+        ->and($this->reload($this->ada)->password)->toBe($this->hash)
+        ->and(($this->sentEmails)())->toBe([]);
 });
 
 it('asks for the current password once the email or the password changes, and refuses a wrong one', function (string $field, string $value): void {
-    $profile = ($this->openProfile)()->set("data.{$field}", $value)->set('data.passwordConfirmation', 'new password');
+    $profile = ($this->openProfile)(HookedProfile::class)->set("data.{$field}", $value)->set('data.passwordConfirmation', 'new password');
     $status = fn(): int => $this->client->getResponse()->getStatusCode();
 
     $profile->call('save');
@@ -119,8 +133,8 @@ it('shows no hash in its props or markup, and no password once it is saved', fun
     expect($markup($profile->call('save')))->toContain('ada@example.com')->not->toContain('$2y$')->not->toContain('new password')->not->toContain('secret');
 });
 
-it('keeps the user signed in after a save refused by validation, by a halt and by the database', function (string $page, string $name, string $email, ?string $exception): void {
-    $profile = ($this->openProfile)($page)
+it('keeps the user signed in after a save refused by validation, by a halt and by the database', function (string $name, string $email, ?string $exception): void {
+    $profile = ($this->openProfile)(HookedProfile::class)
         ->set('data.name', $name)
         ->set('data.email', $email)
         ->set('data.currentPassword', 'secret');
@@ -134,9 +148,9 @@ it('keeps the user signed in after a save refused by validation, by a halt and b
     expect(($this->loadNextPage)($this->client))->toBe(200)
         ->and($this->reload($this->ada)->email)->toBe('ada@example.com');
 })->with([
-    'by validation' => [EditProfile::class, MemberConstraints::REFUSED_NAME, 'eve@example.com', null],
-    'by a halt' => [HookedProfile::class, HookedProfile::HALTING_NAME, 'eve@example.com', null],
-    'by the database' => [HookedProfile::class, 'Ada', HookedProfile::CONTESTED_EMAIL, UniqueConstraintViolationException::class],
+    'by validation' => [MemberConstraints::REFUSED_NAME, 'eve@example.com', null],
+    'by a halt' => [HookedProfile::HALTING_NAME, 'eve@example.com', null],
+    'by the database' => ['Ada', HookedProfile::CONTESTED_EMAIL, UniqueConstraintViolationException::class],
 ]);
 
 it('stops after five saves a minute, by user and by address', function (): void {
@@ -214,6 +228,74 @@ it('leaves a new email unverified though the link for the old one was opened whi
         ->assertNotified('Saved');
 
     expect([$this->reload($this->ada)->email, $this->reload($this->ada)->isVerified])->toBe(['lovelace@example.com', false]);
+});
+
+it("keeps the address and emails a link to the new one and a notice to the old, neither holding the other's link", function (): void {
+    $profile = ($this->openProfile)()
+        ->set('data.email', 'eve@example.com')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertNotified('Email address change request sent');
+
+    $emails = ($this->sentEmails)();
+    $signature = static function (string $link): string {
+        parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
+
+        return $query['_hash'];
+    };
+
+    expect(array_keys($emails))->toEqualCanonicalizing(['ada@example.com', 'eve@example.com'])
+        ->and($emails['eve@example.com']['link'])->toStartWith('http://localhost/account-desk/email-change-verification/verify?')
+        ->and($emails['ada@example.com']['link'])->toStartWith('http://localhost/account-desk/email-change-verification/verify/block?')
+        ->and($emails['ada@example.com']['body'])->toContain('eve@example.com', $signature($emails['ada@example.com']['link']))->not->toContain($signature($emails['eve@example.com']['link']))
+        ->and($emails['eve@example.com']['body'])->toContain($signature($emails['eve@example.com']['link']))->not->toContain($signature($emails['ada@example.com']['link']))
+        ->and($this->reload($this->ada)->email)->toBe('ada@example.com')
+        ->and($profile->render()->crawler()->filter('input[type="email"]')->attr('value'))->toBe('ada@example.com')
+        ->and($profile->render()->crawler()->filter('input[type="password"]'))->toHaveCount(1);
+});
+
+it('emails links that work: the new address completes the change, unless the old one blocked it', function (bool $isBlocked): void {
+    ($this->openProfile)()->set('data.email', 'eve@example.com')->set('data.currentPassword', 'secret')->call('save');
+
+    $emails = ($this->sentEmails)();
+
+    if ($isBlocked) {
+        $this->client->request('GET', $emails['ada@example.com']['link']);
+    }
+
+    $this->client->request('GET', $emails['eve@example.com']['link']);
+
+    expect($this->reload($this->ada)->email)->toBe($isBlocked ? 'ada@example.com' : 'eve@example.com');
+})->with([
+    'blocked' => [true],
+    'not blocked' => [false],
+]);
+
+it('saves the other fields of the same submit', function (): void {
+    ($this->openProfile)()
+        ->set('data.name', 'Ada Lovelace')
+        ->set('data.email', 'eve@example.com')
+        ->set('data.password', 'new password')
+        ->set('data.passwordConfirmation', 'new password')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertNotified('Saved');
+
+    $stored = $this->reload($this->ada);
+
+    expect([$stored->name, $stored->email])->toBe(['Ada Lovelace', 'ada@example.com'])
+        ->and(password_verify('new password', $stored->password))->toBeTrue();
+});
+
+it('keeps the address a form lets a user clear', function (): void {
+    $profile = ($this->openProfile)(HookedProfile::class, panelId: 'account-desk')
+        ->set('data.name', HookedProfile::CLEARING_NAME)
+        ->call('save')
+        ->assertNotified('Saved');
+
+    expect([$this->reload($this->ada)->name, $this->reload($this->ada)->email])->toBe([HookedProfile::CLEARING_NAME, 'ada@example.com'])
+        ->and(($this->sentEmails)())->toBe([])
+        ->and($profile->render()->crawler()->filter('input[type="email"]')->attr('value'))->toBe('ada@example.com');
 });
 
 it("renders in the simple layout, or in the panel's", function (): void {

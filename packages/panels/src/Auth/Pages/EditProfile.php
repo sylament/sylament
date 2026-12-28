@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Auth\Pages;
 
+use DateTimeImmutable;
 use LogicException;
 use SensitiveParameter;
 use Sylament\Actions\Action;
@@ -11,8 +12,12 @@ use Sylament\Actions\ActionGroup;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Notifications\Notification;
 use Sylament\Panels\Auth\AccountLimiter;
+use Sylament\Panels\Auth\AccountLinks;
 use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\Concerns\CanSendEmailVerification;
+use Sylament\Panels\Auth\Notifications\NoticeOfEmailChangeRequest;
+use Sylament\Panels\Auth\Notifications\VerifyEmailChange;
+use Sylament\Panels\Auth\PendingEmailChanges;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
 use Sylament\Panels\Pages\Concerns\HasTopbar;
 use Sylament\Panels\Pages\Page;
@@ -69,6 +74,10 @@ class EditProfile extends Page
 
     private ?AccountLimiter $accountLimiter = null;
 
+    private ?AccountLinks $accountLinks = null;
+
+    private ?PendingEmailChanges $pendingEmailChanges = null;
+
     /**
      * The address the user is stored with, while a save has written another onto the user itself.
      */
@@ -78,10 +87,12 @@ class EditProfile extends Page
      * @internal
      */
     #[Required]
-    public function setAccountServices(AccountUsers $accountUsers, AccountLimiter $accountLimiter): void
+    public function setAccountServices(AccountUsers $accountUsers, AccountLimiter $accountLimiter, AccountLinks $accountLinks, PendingEmailChanges $pendingEmailChanges): void
     {
         $this->accountUsers = $accountUsers;
         $this->accountLimiter = $accountLimiter;
+        $this->accountLinks = $accountLinks;
+        $this->pendingEmailChanges = $pendingEmailChanges;
     }
 
     public function isSimple(): bool
@@ -237,6 +248,14 @@ class EditProfile extends Page
 
             $this->refuseUnmappedFormData($schema, $state, $data);
 
+            $holdsEmail = $this->getPanel()->hasEmailChangeVerification() && array_key_exists('email', $data);
+            $newEmail = $data['email'] ?? null;
+
+            if ($holdsEmail) {
+                // Security: taken out before the form is mapped, so no override of handleRecordUpdate() stores an address nobody confirmed.
+                unset($data['email']);
+            }
+
             $schema->getData($data);
 
             $hasNewEmail = $user instanceof MustVerifyEmail && $user->getEmailForVerification() !== $emailForVerification;
@@ -250,6 +269,14 @@ class EditProfile extends Page
             if ($hasNewEmail) {
                 // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
                 $users->transaction($user, $user->markEmailAsUnverified(...));
+            }
+
+            if ($holdsEmail) {
+                if (is_string($newEmail)) {
+                    $this->sendEmailChangeVerification($user, $newEmail);
+                }
+
+                $this->data['email'] = $users->read($user, 'email');
             }
 
             $schema->loadStateFromRelationships();
@@ -286,6 +313,38 @@ class EditProfile extends Page
         return $user;
     }
 
+    /**
+     * Emails the new address a link that completes the change and the stored one a notice with a link that blocks it.
+     */
+    protected function sendEmailChangeVerification(UserInterface $user, string $newEmail): void
+    {
+        $storedEmail = (string) $this->getAccountUsers()->read($user, 'email');
+
+        if ($newEmail === '' || $newEmail === $storedEmail) {
+            return;
+        }
+
+        $links = $this->accountLinks ?? throw $this->missingAccountServices();
+        $pendingEmailChanges = $this->pendingEmailChanges ?? throw $this->missingAccountServices();
+        $mailer = $this->getAccountMailer();
+        $emails = $this->getAccountEmails();
+        $panel = $this->getPanel();
+
+        $url = $panel->getVerifyEmailChangeUrl($user, $newEmail);
+        $fingerprint = $links->getFingerprint($url);
+        $blockUrl = $panel->getBlockEmailChangeVerificationUrl($user, $newEmail, $fingerprint);
+
+        $pendingEmailChanges->add($fingerprint, new DateTimeImmutable('+' . AccountLinks::LIFETIME_MINUTES . ' minutes'));
+
+        if ($storedEmail !== '') {
+            $mailer->send(static fn(): NoticeOfEmailChangeRequest => $emails->noticeOfEmailChangeRequest($panel, $storedEmail, $newEmail, $blockUrl));
+        }
+
+        $mailer->send(static fn(): VerifyEmailChange => $emails->verifyEmailChange($panel, $newEmail, $url));
+
+        $this->getEmailChangeVerificationSentNotification($newEmail)?->send();
+    }
+
     protected function getSavedNotification(): ?Notification
     {
         $title = $this->translateText($this->getSavedNotificationTitle());
@@ -297,6 +356,14 @@ class EditProfile extends Page
         return Notification::make()
             ->success()
             ->title($title);
+    }
+
+    protected function getEmailChangeVerificationSentNotification(string $newEmail): ?Notification
+    {
+        return Notification::make()
+            ->success()
+            ->title(new TranslatableMessage('auth.pages.edit_profile.notifications.email_change_verification_sent.title', [], 'sylament-panels'))
+            ->body(new TranslatableMessage('auth.pages.edit_profile.notifications.email_change_verification_sent.body', ['email' => htmlspecialchars($newEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')], 'sylament-panels'));
     }
 
     protected function getSavedNotificationTitle(): string|TranslatableInterface|null

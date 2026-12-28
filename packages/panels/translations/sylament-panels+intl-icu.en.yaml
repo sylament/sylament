@@ -1,4 +1,25 @@
 auth:
+    http:
+        controllers:
+            block_email_change_verification_controller:
+                notifications:
+                    blocked:
+                        body: 'You have successfully blocked an email address change attempt to {email}. If you did not make the original request, please contact us immediately.'
+                        title: 'Email address change blocked'
+                    failed:
+                        body: 'Unfortunately, you were unable to prevent the email address from being changed to {email}, since it was already verified before you blocked it. If you did not make the original request, please contact us immediately.'
+                        title: 'Failed to block email address change'
+            email_change_verification_controller:
+                notifications:
+                    rejected:
+                        body: 'The email change could not be completed. Please try changing your email address again.'
+                        title: 'Email address could not be changed'
+                    unavailable:
+                        body: 'It was claimed by another account while your verification link was outstanding.'
+                        title: 'That email address is no longer available.'
+                    verified:
+                        body: 'Your email address has been successfully changed to {email}.'
+                        title: 'Email address changed'
     notifications:
         layout:
             greeting: 'Hello!'
@@ -47,6 +68,9 @@ auth:
                     label: 'Confirm new password'
             label: 'Profile'
             notifications:
+                email_change_verification_sent:
+                    body: 'A request to change your email address has been sent to {email}. Please check your email to verify the change.'
+                    title: 'Email address change request sent'
                 saved:
                     title: 'Saved'
                 throttled:

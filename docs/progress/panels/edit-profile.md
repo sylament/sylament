@@ -14,6 +14,7 @@ ports:
   - vendor/filament/filament/src/Auth/Http/Responses/Contracts/BlockEmailChangeVerificationResponse.php
 owns:
   - packages/panels/src/Auth/Pages/EditProfile.php
+  - packages/panels/src/Auth/PendingEmailChanges.php
   - packages/panels/src/Auth/Http/Controllers/EmailChangeVerificationController.php
   - packages/panels/src/Auth/Http/Controllers/BlockEmailChangeVerificationController.php
   - packages/panels/src/Auth/Http/Responses/EmailChangeVerificationResponse.php
@@ -39,21 +40,26 @@ How they are mounted and what they work on is the [account pages'](account-pages
 | The five fields' methods: `getNameFormComponent()`, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getPasswordConfirmationFormComponent()`, `getCurrentPasswordFormComponent()` | the same | done | — | [semantics](#the-current-password-is-asked-for-once-the-email-or-the-password-changes) · [semantics](#a-new-password-is-8-characters-to-4096-bytes-and-is-hashed-before-a-hook-sees-it) |
 | [`save()`](../../../packages/panels/src/Auth/Pages/EditProfile.php) with its hooks, `mutateFormDataBeforeSave()`, `handleRecordUpdate()` and `getRedirectUrl()` | the same | done | — | [diverges](#a-save-runs-the-edit-pages-steps) · [semantics](#a-new-password-ends-every-other-session-and-keeps-this-one) · [account-pages.md](account-pages.md#a-refused-save-leaves-the-signed-in-user-as-stored-on-every-panel-request-that-writes) |
 | A new email address written at once, on a panel without `emailChangeVerification()` | the email arm of `handleRecordUpdate()` and `save()` | done | — | [semantics](#a-new-address-written-at-once-is-unverified-and-stays-so) |
-| A new email address held until both ends agree: `sendEmailChangeVerification()`, `getEmailChangeVerificationSentNotification()` | the same two and `getEmailChangeVerificationRecipientWithNewEmail()` | in progress | — | [detail](#the-email-change-links-change-nothing) |
+| A new email address held until its link is opened: [`sendEmailChangeVerification()`](../../../packages/panels/src/Auth/Pages/EditProfile.php), `getEmailChangeVerificationSentNotification()` | the same two and the email arm of `handleRecordUpdate()` | done | — | [semantics](#a-new-address-waits-for-its-link-and-the-old-one-can-block-it) · [diverges](#a-new-address-is-held-back-before-the-user-is-mapped) |
+| `getEmailChangeVerificationRecipientWithNewEmail()` | the same | skipped | — | [account-emails.md](account-emails.md#an-application-changes-an-email-through-its-template-or-a-messageevent-listener) |
+| [`PendingEmailChanges`](../../../packages/panels/src/Auth/PendingEmailChanges.php) | the cache item of `sendEmailChangeVerification()`, [`CanConsumeEmailChangeVerification`](../../../vendor/filament/filament/src/Auth/Http/Requests/Concerns/CanConsumeEmailChangeVerification.php) | done | — | [semantics](#a-pending-change-lives-in-the-applications-cache) |
 | The limit on saves and [`getRateLimitedNotification()`](../../../packages/panels/src/Auth/Pages/EditProfile.php) | the two limits at the top of `save()` | done | — | [diverges](#the-notice-past-the-limit-says-the-wait-once) · [account-pages.md](account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) |
 | [`getSavedNotification()`](../../../packages/panels/src/Auth/Pages/EditProfile.php), `getSavedNotificationTitle()` | the same two | done | — | [create-record.md](create-record.md#the-notification-title-hook-may-return-a-translatable-message) |
-| [`getFormActions()`](../../../packages/panels/src/Auth/Pages/EditProfile.php), `getSaveFormAction()`, `getCancelFormAction()` | the same three | done | — | [diverges](#cancel-links-to-the-panel) · [form-actions.md](form-actions.md#one-method-name-drives-both-the-form-element-and-the-submit-action) |
+| [`getFormActions()`](../../../packages/panels/src/Auth/Pages/EditProfile.php), `getSaveFormAction()`, `getCancelFormAction()`, and the row's inherited `getFormActionsAlignment()` and `hasFullWidthFormActions()` | the same five | done | — | [diverges](#cancel-links-to-the-panel) · [form-actions.md](form-actions.md#one-method-name-drives-both-the-form-element-and-the-submit-action) |
+| `keyBindings(['mod+s'])` on the save action | `getSaveFormAction()` | blocked | `HasKeyBindings` | [actions README](../actions/README.md) |
 | `backAction()` | the same, `@deprecated` | skipped | — | [deprecated for `getCancelFormAction()`](../README.md#statuses) |
 | `content()` and `getFormContentComponent()` | the same two | skipped | — | [form-actions.md](form-actions.md#the-form-element-stays-in-twig-because-the-schemas-form-component-is-unported) |
 | The inline labels of the page in the panel's layout | `inlineLabel()` in `defaultForm()` | skipped | — | [form-actions.md](form-actions.md#inlinelabels-is-not-ported-because-nothing-reads-it) |
 | The fields' `validationAttribute()` | the same | skipped | — | [can-be-validated.md](../forms/can-be-validated.md#validationattribute-is-not-ported) |
+| The password field's `showAllValidationMessages()` | the same | skipped | — | [field.md](../forms/field.md#error-display-shows-every-message-for-the-path) |
+| `getRelativeRouteName()` and `registerRoutes()` | the same two | skipped | — | [account-pages.md](account-pages.md#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) |
+| `isTenantSubscriptionRequired()` | the same | blocked | panel tenancy | — |
 | Database transactions around `save()` | `CanUseDatabaseTransactions` | todo | — | [diverges](#a-save-runs-the-edit-pages-steps) |
 | `getMultiFactorAuthenticationContentComponent()` | the same | blocked | multi-factor authentication | — |
 | The user menu's profile item linking to the page | `getUserProfileMenuItem()` of [`HasUserMenu`](../../../vendor/filament/filament/src/Panel/Concerns/HasUserMenu.php) | done | — | [diverges](#the-user-menus-item-keeps-the-users-name) |
-| [`EmailChangeVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/EmailChangeVerificationController.php) | [`EmailChangeVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/EmailChangeVerificationController.php), [`EmailChangeVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/EmailChangeVerificationRequest.php), [`CanConsumeEmailChangeVerification`](../../../vendor/filament/filament/src/Auth/Http/Requests/Concerns/CanConsumeEmailChangeVerification.php) | in progress | — | [detail](#the-email-change-links-change-nothing) |
-| [`BlockEmailChangeVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/BlockEmailChangeVerificationController.php) | [`BlockEmailChangeVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/BlockEmailChangeVerificationController.php), [`BlockEmailChangeVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/BlockEmailChangeVerificationRequest.php) | in progress | — | [detail](#the-email-change-links-change-nothing) |
-| [`EmailChangeVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/EmailChangeVerificationResponse.php), [`BlockEmailChangeVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/BlockEmailChangeVerificationResponse.php) and their [contracts](../../../packages/panels/src/Auth/Http/Responses/Contracts) | [`EmailChangeVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/EmailChangeVerificationResponse.php), [`BlockEmailChangeVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/BlockEmailChangeVerificationResponse.php) | in progress | — | [detail](#the-email-change-links-change-nothing) · [diverges](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract) |
-| _rest not audited yet_ | — | — | — | — |
+| [`EmailChangeVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/EmailChangeVerificationController.php) | [`EmailChangeVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/EmailChangeVerificationController.php), [`EmailChangeVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/EmailChangeVerificationRequest.php), [`CanConsumeEmailChangeVerification`](../../../vendor/filament/filament/src/Auth/Http/Requests/Concerns/CanConsumeEmailChangeVerification.php) | done | — | [semantics](#the-change-link-completes-a-change-that-is-pending-and-whose-address-is-free) · [diverges](#completing-and-blocking-a-change-take-turns-on-the-users-row) · [diverges](#each-link-counts-its-own-openings) |
+| [`BlockEmailChangeVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/BlockEmailChangeVerificationController.php) | [`BlockEmailChangeVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/BlockEmailChangeVerificationController.php), [`BlockEmailChangeVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/BlockEmailChangeVerificationRequest.php) | done | — | [diverges](#the-block-link-says-whether-the-change-went-through) · [diverges](#completing-and-blocking-a-change-take-turns-on-the-users-row) · [diverges](#each-link-counts-its-own-openings) |
+| [`EmailChangeVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/EmailChangeVerificationResponse.php), [`BlockEmailChangeVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/BlockEmailChangeVerificationResponse.php) and their [contracts](../../../packages/panels/src/Auth/Http/Responses/Contracts) | [`EmailChangeVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/EmailChangeVerificationResponse.php), [`BlockEmailChangeVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/BlockEmailChangeVerificationResponse.php) | done | — | [diverges](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract) |
 
 ## Blocks
 
@@ -64,13 +70,6 @@ The page in the panel's layout draws the blocks of [`partials/Page/form.html.twi
 | `edit_profile_form_errors` | [`partials/EditProfile/index.html.twig`](../../../packages/panels/templates/partials/EditProfile/index.html.twig) | the record-level error list | `<ul class="sy-pa-form-errors">` inside `{% if formErrors is not empty %}` | no |
 | `edit_profile_form_schema` | [`partials/EditProfile/index.html.twig`](../../../packages/panels/templates/partials/EditProfile/index.html.twig) | the form's schema | `sy_render_schema('form')` inside `<form class="sy-pa-form">` | no |
 | `edit_profile_form_actions` | [`partials/EditProfile/index.html.twig`](../../../packages/panels/templates/partials/EditProfile/index.html.twig) | the button row | `sy_render_schema('formActions')` inside `{% if formActions is not empty %}` | no |
-
-## Details
-
-### The email change links change nothing
-
-Both routes are mounted and each controller answers its response, which redirects, without reading the link: neither checks its signature, and neither changes or blocks anything.
-The page sends neither link, and writes a new address at once on a panel with `emailChangeVerification()` too.
 
 ## Semantics
 
@@ -117,6 +116,29 @@ The address counts as new when `getEmailForVerification()` answers another one a
 A link for the old address, opened while the save runs, verifies a user this request read as unverified, and the flush, which sees no change to the mark, would leave the new address verified.
 So the save marks it once more in [a transaction that reads the row again](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), as Filament clears the column with a second query.
 
+### A new address waits for its link, and the old one can block it
+
+On a panel with `emailChangeVerification()` a save stores the other fields of the form and keeps the address.
+It [emails](account-emails.md) the new address the link that completes the change, and the stored one a notice with the link that blocks it; the form shows the stored address again, and a notification names the new one.
+The block link carries [a hash of the change link's signature](account-pages.md#a-link-is-named-by-a-hash-of-its-signature), so neither email holds what the other's link needs.
+A user who had no address is sent the change link alone.
+An address a form of the application's own lets a user clear is not cleared there, because no one could confirm it, and the form shows the stored one again.
+
+### A pending change lives in the application's cache
+
+`PendingEmailChanges` keeps an item in the `cache.app` pool, under the change link's fingerprint and for as long as that link lives, and the change link works only while it is there.
+A lost item, after `cache:pool:clear` for one, ends the change, and the user asks again.
+A cache that fails to remove an item throws, because the notice would otherwise say that a change which can still go through was blocked.
+An application on several servers has to share the pool between them, which the default filesystem adapter does not: a change link opened on another server than the save ran on finds nothing pending, and a block there says it blocked a change whose link still works on the first.
+
+### The change link completes a change that is pending and whose address is free
+
+It writes the address, marks it verified for a user that implements [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing), and dispatches `EmailChangeVerified` with the previous address once the row is stored, or nothing for a user who had none, as Filament does.
+Opening it ends the pending change whatever comes of it, so a change that failed is asked for again, and a used link stays dead even when the user goes back to the old address.
+Filament's three notifications say what happened: `verified`; `unavailable` when the change is not pending or another account has the address; and `rejected` when the database's unique key refuses the write, because another account took the address since the look-up.
+The look-up reads the user class's mapped field `email`, as the form's `unique()` does, and leaves the user out, because a database that ignores case finds them when only the case changes.
+The link is bound to the address the user had, so once it was used, or the address changed another way, it is refused like a forged one or another user's.
+
 ## Divergences
 
 ### An override of `form()` starts from its parent's schema
@@ -129,6 +151,33 @@ Here `form()` does both, as on [the edit page](edit-record.md), so an override w
 `save()` is [the edit page's ladder](edit-record.md#the-save-ladder-runs-filaments-hooks-in-filaments-order) after the limits: `beforeValidate`, `afterValidate` and `beforeSave` around the validation, then `mutateFormDataBeforeSave()`, where Filament's profile page runs the mutator ahead of `beforeSave`.
 A path the mutator adds that no field maps is refused by name ([why](create-record.md#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it)), and `handleRecordUpdate(object $user)` takes the mapped user in place of the user and an array.
 No transaction spans the save, because [page-level transactions are not ported](custom-pages.md#halts-rollback-flag-is-carried-and-ignored).
+
+### A new address is held back before the user is mapped
+
+Filament's `handleRecordUpdate()` takes the new address out of the data it is handed, so an override that never calls its parent writes the address at once.
+Here `save()` takes it out before the form is mapped onto the user, so an override of `handleRecordUpdate()` sees the stored address and cannot skip the two emails, which are queued after the write and before `afterSave`.
+The user class's own constraints see the stored address too, so the form's rules alone judge the new one.
+
+### The block link says whether the change went through
+
+Filament's block link says `failed` whenever nothing is pending any more, a second click on it included.
+Here it reads the address: a user who has the new one is told the change could not be blocked, and any other that it was, however often the link is opened.
+The two addresses are compared without their case, because a user class may store one in lower case, and a completed change would then read as blocked.
+Both notifications stay until they are closed, as in Filament.
+
+### Completing and blocking a change take turns on the user's row
+
+Filament takes a cache lock on the pending item and locks the user's row for the write alone.
+Here each link does all its work in [a transaction that locks the user's row and reads it again](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), so of a change and a block that arrive together one finishes first and the other sees its result.
+The change link's signature is checked before that transaction and once more inside it, against the address read again, so of two change links opened together only one goes through.
+SQLite has no row lock, so there a block can say it blocked a change that goes through at the same moment.
+
+### Each link counts its own openings
+
+Filament's `filament:auth` limiter counts the openings of its three account links together, six a minute for one user.
+Here each link has six of its own, so a user who has used up the change link can still block the change.
+Past them it answers 429 with a `Retry-After` header, and the signature is checked first, so a forged link uses up none.
+A forged link answers 404 and an expired one 403 ([why](account-pages.md#a-link-holds-only-while-what-it-depends-on-is-unchanged)), and a guest is sent to sign in, on a panel without an access rule too.
 
 ### The notice past the limit says the wait once
 

@@ -31,6 +31,7 @@ use Sylament\Panels\Auth\Pages\Login;
 use Sylament\Panels\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Sylament\Panels\Auth\Pages\PasswordReset\ResetPassword;
 use Sylament\Panels\Auth\Pages\Register;
+use Sylament\Panels\Auth\PendingEmailChanges;
 use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
 use Sylament\Panels\AvatarProviders\UiAvatarsProvider;
 use Sylament\Panels\Checks\PanelCheckRunner;
@@ -255,6 +256,8 @@ class SylamentPanelsBundle extends SylamentBundle
             ->set(AccountLimiter::class)
                 ->autowire()
                 ->args(['$builder' => service('limiter_builder')->nullOnInvalid()])
+            ->set(PendingEmailChanges::class)
+                ->args([service('cache.app')])
             ->set(UiAvatarsProvider::class)
                 ->autowire()
                 ->autoconfigure()

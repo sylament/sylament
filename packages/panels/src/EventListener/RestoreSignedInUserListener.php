@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\EventListener;
 
+use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\UnitOfWork;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
 use Sylament\Panels\Auth\Http\Controllers\EmailChangeVerificationController;
 use Sylament\Panels\Auth\Http\Controllers\EmailVerificationController;
@@ -37,7 +39,7 @@ class RestoreSignedInUserListener
     ];
 
     /**
-     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, unitOfWork: UnitOfWork, embeddables: array<string, mixed>, fields: array<string, mixed>}>
+     * @var WeakMap<Request, array{user: UserInterface, manager: EntityManagerInterface, embeddables: array<string, mixed>, fields: array<string, mixed>}>
      */
     private readonly WeakMap $loaded;
 
@@ -49,7 +51,7 @@ class RestoreSignedInUserListener
     }
 
     /**
-     * Keeps the values Doctrine loaded for the user, before UX hydrates a component and anything can write to them.
+     * Keeps the user's mapped values, before UX hydrates a component and anything can write to them.
      */
     public function keep(ControllerEvent $event): void
     {
@@ -73,6 +75,7 @@ class RestoreSignedInUserListener
 
         $metadata = $manager->getClassMetadata($user::class);
         $embeddables = [];
+        $fields = [];
 
         foreach ($metadata->embeddedClasses as $property => $embeddable) {
             if ($embeddable->declaredField === null) {
@@ -80,15 +83,18 @@ class RestoreSignedInUserListener
             }
         }
 
-        $this->loaded[$request] = [
-            'user' => $user,
-            'manager' => $manager,
-            'unitOfWork' => $manager->getUnitOfWork(),
-            'embeddables' => $embeddables,
-            'fields' => $manager->getUnitOfWork()->getOriginalEntityData($user),
-        ];
+        foreach ($metadata->getFieldNames() as $field) {
+            if (! $metadata->isIdentifier($field)) {
+                $fields[$field] = $metadata->getFieldValue($user, $field);
+            }
+        }
+
+        $this->loaded[$request] = ['user' => $user, 'manager' => $manager, 'embeddables' => $embeddables, 'fields' => $fields];
     }
 
+    /**
+     * Keeps a changed value the user's row holds, which this request stored, and puts the loaded one back for any other.
+     */
     public function putBack(ResponseEvent $event): void
     {
         $loaded = $this->loaded[$event->getRequest()] ?? null;
@@ -97,27 +103,60 @@ class RestoreSignedInUserListener
             return;
         }
 
-        ['user' => $user, 'manager' => $manager, 'unitOfWork' => $unitOfWork] = $loaded;
+        ['user' => $user, 'manager' => $manager, 'fields' => $fields] = $loaded;
+        $metadata = $manager->getClassMetadata($user::class);
+        $changedFields = array_keys(array_filter(
+            $fields,
+            fn(mixed $value, string $field): bool => ! $this->isSame($manager, $metadata, $field, $metadata->getFieldValue($user, $field), $value),
+            ARRAY_FILTER_USE_BOTH,
+        ));
 
-        // Security: never a refresh(), which would hand this session a password another session stored meanwhile, so the change would not end it.
-        $stored = match (true) {
-            // A flush failed: it closed the manager, which the application may have reset since, or it never reached the database.
-            ! $manager->isOpen(), $manager->getUnitOfWork() !== $unitOfWork, $unitOfWork->isScheduledForUpdate($user) => $loaded['fields'],
-            $manager->contains($user) => $unitOfWork->getOriginalEntityData($user),
-            default => null,
-        };
-
-        if ($stored === null) {
+        if ($changedFields === []) {
             return;
         }
 
-        $metadata = $manager->getClassMetadata($user::class);
+        $row = AccountUsers::readRow($manager, $user, $changedFields);
+
+        // Security: a value neither this request stored nor loaded, such as a password another session stored meanwhile, is never taken over, so that change still ends this session.
+        $refusedFields = array_filter(
+            $changedFields,
+            fn(string $field): bool => $row === null || ! $this->isSame($manager, $metadata, $field, $metadata->getFieldValue($user, $field), $row[$field]),
+        );
 
         // An embeddable comes before its fields, because a readonly one is replaced whole and refuses a write to them.
-        foreach ([...$loaded['embeddables'], ...$stored] as $field => $value) {
-            if ($metadata->hasField($field) && $metadata->getFieldValue($user, $field) !== $value) {
-                $metadata->setFieldValue($user, $field, $value);
+        foreach ($loaded['embeddables'] as $property => $embeddable) {
+            if (array_any($refusedFields, static fn(string $field): bool => str_starts_with($field, "{$property}."))) {
+                $metadata->setFieldValue($user, $property, $embeddable);
             }
+        }
+
+        foreach ($refusedFields as $field) {
+            if ($metadata->getFieldValue($user, $field) !== $fields[$field]) {
+                $metadata->setFieldValue($user, $field, $fields[$field]);
+            }
+        }
+    }
+
+    /**
+     * Whether a flush would write the same value for both, since a row hands back another object than the one it stored.
+     *
+     * @param ClassMetadata<UserInterface> $metadata
+     */
+    private function isSame(EntityManagerInterface $manager, ClassMetadata $metadata, string $field, mixed $value, mixed $otherValue): bool
+    {
+        if (! is_object($value) || ! is_object($otherValue)) {
+            return $value === $otherValue;
+        }
+
+        $connection = $manager->getConnection();
+        $platform = $connection->getDatabasePlatform();
+        $type = $connection->getConfiguration()->getTypeProvider()->get($metadata->getFieldMapping($field)->type);
+
+        try {
+            return $type->convertToDatabaseValue($value, $platform) === $type->convertToDatabaseValue($otherValue, $platform);
+        } catch (ConversionException) {
+            // An object the field's type refuses was never stored.
+            return false;
         }
     }
 

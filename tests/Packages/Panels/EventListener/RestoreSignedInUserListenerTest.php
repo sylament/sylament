@@ -8,6 +8,9 @@ use Doctrine\ORM\Events;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\EventListener\RestoreSignedInUserListener;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\EditMember;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\ListMembers;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
@@ -16,6 +19,7 @@ use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -131,6 +135,38 @@ it('keeps the user signed in after a flush that stored nothing, whatever it left
     }],
 ]);
 
+it('goes by the row, whatever the entity manager holds of a flush', function (Closure $work, string $storedEmail): void {
+    ($this->openLink)('/account-desk/email-change-verification/verify', $work);
+
+    expect(($this->loadNextPage)())->toBe(200)
+        ->and($this->reload($this->ada)->email)->toBe($storedEmail);
+})->with([
+    'a stored change, and the refused flush of another record after it' => [static function (Account $user, EntityManagerInterface $entityManager): void {
+        $user->email = 'eve@example.com';
+        $entityManager->flush();
+        $entityManager->persist(new Account('bob@example.com', 'hash', 'Bob again'));
+
+        expect(static fn() => $entityManager->flush())->toThrow(UniqueConstraintViolationException::class);
+    }, 'eve@example.com'],
+    'a flushed change an outer transaction rolled back' => [static function (Account $user, EntityManagerInterface $entityManager): void {
+        $entityManager->getConnection()->beginTransaction();
+        $user->email = 'eve@example.com';
+        $entityManager->flush();
+        $entityManager->getConnection()->rollBack();
+    }, 'ada@example.com'],
+]);
+
+it('reads the row of a user the request changed, and none of one it left as loaded', function (string $name, int $reads): void {
+    ($this->openLink)('/account-desk/email-change-verification/verify', static function (Account $user) use ($name): void {
+        $user->name = $name;
+    });
+
+    expect($this->statementsRun())->toHaveCount($reads);
+})->with([
+    'changed' => ['Eve', 2],
+    'as loaded' => ['Ada', 1],
+]);
+
 it('ends a session whose password another session changed while its request ran', function (): void {
     ($this->openLink)('/account-desk/email-change-verification/verify', static function (Account $user, EntityManagerInterface $entityManager): void {
         $entityManager->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
@@ -139,6 +175,45 @@ it('ends a session whose password another session changed while its request ran'
 
     expect(($this->loadNextPage)())->toBe(302);
 });
+
+it('ends a session that tried a new password while another session stored one', function (): void {
+    ($this->openLink)('/account-desk/email-change-verification/verify', static function (Account $user, EntityManagerInterface $entityManager): void {
+        $entityManager->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
+        $user->password = 'refused hash';
+    });
+
+    expect(($this->loadNextPage)())->toBe(302);
+});
+
+it('keeps a stored enum, date and readonly embeddable, and puts back refused ones', function (bool $isStored): void {
+    $this->seed($resident = new Resident('ada@example.com', 'hash', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane')));
+    $user = $this->reload($resident);
+    $tokenStorage = new TokenStorage();
+    $tokenStorage->setToken(new UsernamePasswordToken($user, 'account_desk'));
+    $kernel = $this::getContainer()->get('kernel');
+    $request = Request::create('/account-desk/_live/AccountHomePage');
+    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+    $listener = new RestoreSignedInUserListener($tokenStorage, $this::getContainer()->get('doctrine'));
+
+    $listener->keep(new ControllerEvent($kernel, static fn(): Response => new Response(), $request, HttpKernelInterface::MAIN_REQUEST));
+
+    $user->role = ResidentRole::Owner;
+    $user->movedInAt = new DateTimeImmutable('2026-05-01');
+    $user->address = new ResidentAddress('Harbor Road');
+
+    if ($isStored) {
+        $this->entityManager()->flush();
+    }
+
+    $listener->putBack(new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response()));
+
+    expect([$user->role, $user->movedInAt->format('Y-m-d'), $user->address->street])->toBe($isStored
+        ? [ResidentRole::Owner, '2026-05-01', 'Harbor Road']
+        : [ResidentRole::Tenant, '2020-01-01', 'Mill Lane']);
+})->with([
+    'stored' => [true],
+    'refused' => [false],
+]);
 
 it('answers a guest’s live request on a public page', function (): void {
     $client = $this::getContainer()->get('test.client');

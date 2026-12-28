@@ -97,24 +97,28 @@ Here the hazard is the next request: SecurityBundle writes the token's user into
 [A refused save leaves the record changed](../schemas/can-be-validated.md#a-refused-submit-leaves-the-record-mutated) wherever users reach their own record: on the profile page, an edit page, in a row action, a relation manager or a page of the application's own, and through the links of the account emails.
 
 `RestoreSignedInUserListener` therefore covers every request to the panels' live route and the three link controllers, and no page or controller wraps its work.
-Before UX hydrates the component, it keeps the values Doctrine loaded for the token's user.
-Once the request has its response, and before SecurityBundle writes the session, it puts each mapped field that differs from what is stored back through the class metadata, an embeddable whole, since a readonly one refuses a write to its fields.
-What is stored is the unit of work's original data, which a flush brings up to date, so a stored change stays.
-After a flush that failed, which closes the manager or never reached the database, it is the values kept at the start.
+Before UX hydrates the component, it keeps the value of each mapped field of the token's user.
+Once the request has its response, and before SecurityBundle writes the session, it compares the fields with the kept values, and where some differ it reads those columns of the user's row, once.
+A value the row holds was stored and stays, and any other goes back to the kept one through the class metadata, an embeddable whole, since a readonly one refuses a write to its fields.
+
+The row decides, and not the unit of work, whose record of what is stored is wrong once an outer transaction rolled a flush back and gone once a failed flush closed the manager; a closed manager still runs the query.
+Two objects count as the same value when the field's type writes the same for both, as a flush compares them, because the row hands back another instance than the one that was stored.
+A request that leaves the user as it was loaded runs no query.
 
 Neither a `clone` nor `refresh()` would do.
 A clone runs the user class's own `__clone()`, which in the form Doctrine documents drops the id.
-A refresh would hand this session a password another session stored while the request ran, and the change would not end it.
+A refresh would hand this session a password another session stored while the request ran, and the change would not end it, so a value the row holds and the user does not is never taken over either.
 
 A page load is left out, because reading the token there would, under a lazy firewall, load a user whom nothing else on a public page asks for.
 A user no entity manager holds is left alone, and so is an application's own live component that posts to UX's route instead of the panels' live route.
 
 Its limits:
 
-- everything still unflushed at the response counts as refused, so a listener that stamps the user, with a last-seen date for one, flushes before it;
-- a flushed change that an outer transaction rolled back, as an action's `databaseTransaction()` does, reads as stored, and the next request signs the user out;
-- a stored change is put back when a later flush of the same request closed the manager, and the next request signs the user out;
-- a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity.
+- whatever the request changed and has not flushed by the response counts as refused, so a listener that stamps the user, with a last-seen date for one, flushes before it;
+- the identifier is left as the request left it, since a form [puts back one it changed](../schemas/association-reader.md#a-changed-identifier-is-put-back-and-refused-and-costs-no-statement) itself;
+- a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity;
+- a readonly embeddable nested in a mutable one and replaced there ends the request in an error, because Doctrine's metadata writes a whole embeddable only on the entity itself;
+- an application that refreshes the user itself takes over what another session stored, a new password included.
 
 ### A link holds only while what it depends on is unchanged
 

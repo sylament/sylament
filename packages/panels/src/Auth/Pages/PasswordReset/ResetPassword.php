@@ -327,7 +327,7 @@ class ResetPassword extends SimplePage
         }
 
         $users = $this->getAccountUsers();
-        $hash = $users->hashPassword($this->getUserClass(), $password);
+        $hash = $users->hashPassword($user::class, $password);
 
         return $users->transaction($user, function () use ($users, $user, $hash): bool {
             // Security: the row was just read again under its lock, so of two submits of one link the second finds the first's password, for which the link is not signed.

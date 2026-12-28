@@ -6,6 +6,8 @@ use Sylament\Notifications\Testing\NotificationRecorder;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Twig\PanelsRenderHook;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Attendant;
+use Sylament\Tests\Fixtures\Entity\HeadAttendant;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationsSelectors;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -13,12 +15,15 @@ use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
+use Symfony\Component\PasswordHasher\Hasher\Pbkdf2PasswordHasher;
 
 beforeEach(function (): void {
     $this->client = $this::getContainer()->get('test.client');
     $this->ada = new Account('ada@example.com', password_hash('secret', PASSWORD_BCRYPT, ['cost' => 4]), 'Ada');
     $this->seed($this->ada);
-    $this->linkFor = fn(Account $account, string $panel = 'account-desk', array $parameters = []): string => $this::getContainer()->get(PanelRegistry::class)->get($panel)->getResetPasswordUrl($account, $parameters);
+    $this->linkFor = fn(Account|Attendant $account, string $panel = 'account-desk', array $parameters = []): string => $this::getContainer()->get(PanelRegistry::class)->get($panel)->getResetPasswordUrl($account, $parameters);
     // Posts a live action from the props a page rendered, as its browser does: the page reads its link off the request that loads it, and the tester mounts outside any.
     $this->submit = function (Crawler $page, string $action, array $data, array $props = []): Response {
         $url = $page->filter(Selectors::SIMPLE_PAGE)->attr('data-live-url-value');
@@ -89,6 +94,18 @@ it('takes a link its application gave a parameter of its own', function (): void
 
     expect($response->isRedirect('http://localhost/account-desk/login'))->toBeTrue()
         ->and(($this->hasPassword)('correct horse'))->toBeTrue();
+});
+
+it("hashes the password with the hasher of the user's own class, where the page looks users up by its parent", function (): void {
+    $head = new HeadAttendant('eve@example.com', 'secret');
+    $this->seed($head);
+    $hashers = new PasswordHasherFactory([HeadAttendant::class => new Pbkdf2PasswordHasher(iterations: 1), Attendant::class => new NativePasswordHasher(cost: 4)]);
+    $this->client->disableReboot();
+    $this::getContainer()->set('security.password_hasher_factory', $hashers);
+
+    ($this->submit)($this->client->request('GET', ($this->linkFor)($head, 'guests-desk-attendants')), 'resetPassword', $this->newPassword);
+
+    expect($hashers->getPasswordHasher($head)->verify($this->reload($head)->password, 'correct horse'))->toBeTrue();
 });
 
 it('refuses a link that expired, was forged, was used, or names no account, with one answer', function (Closure $link): void {

@@ -10,6 +10,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use Sylament\Panels\Auth\Concerns\HasUserClass;
 use Sylament\Panels\Auth\Pages\EditProfile;
+use Sylament\Panels\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Sylament\Panels\Auth\Pages\PasswordReset\ResetPassword;
 use Sylament\Panels\Auth\Pages\Register;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
@@ -146,6 +147,18 @@ class AccountUserClassCheck implements Check
     }
 
     /**
+     * Whether a shipped page, or the email change link, looks users up by their email; an application's own page or
+     * controller may look them up otherwise.
+     */
+    private function looksUpByEmail(Panel $panel): bool
+    {
+        return $panel->getRegistrationRouteAction() === Register::class
+            || ($panel->hasPasswordReset() && ($panel->getRequestPasswordResetRouteAction() === RequestPasswordReset::class || $panel->getResetPasswordRouteAction() === ResetPassword::class))
+            || ($panel->hasProfile() && $panel->getProfilePage() === EditProfile::class)
+            || $panel->hasEmailChangeVerification();
+    }
+
+    /**
      * @return list<array{string, mixed, list<string>}> each guest page's route name, its action, and the members the
      *                                                  shipped page writes, none for an application's own page, whose
      *                                                  form may drop a field
@@ -269,9 +282,8 @@ class AccountUserClassCheck implements Check
         $user = ($reflection->isAbstract() || $reflection->isInterface() || $reflection->isEnum()) ? null : $reflection->newInstanceWithoutConstructor();
         $unwritable = $user === null ? [] : array_values(array_filter($written, fn(string $member): bool => ! $this->propertyAccessor->isWritable($user, $member)));
 
-        $looksUpByEmail = $panel->hasRegistration() || $panel->hasPasswordReset() || $panel->hasEmailChangeVerification() || $panel->hasProfile();
         // A class no manager maps is no Doctrine entity, and there is no metadata to read without Doctrine.
-        $metadata = $looksUpByEmail ? $this->managerRegistry?->getManagerForClass($class)?->getClassMetadata($class) : null;
+        $metadata = $this->looksUpByEmail($panel) ? $this->managerRegistry?->getManagerForClass($class)?->getClassMetadata($class) : null;
 
         if ($metadata instanceof ClassMetadata && ! $metadata->hasField('email')) {
             yield new Finding(

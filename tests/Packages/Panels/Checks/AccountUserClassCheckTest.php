@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Auth\Pages\EditProfile;
 use Sylament\Panels\Auth\Pages\Register;
 use Sylament\Panels\Checks\AccountUserClassCheck;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
@@ -244,6 +245,18 @@ it('reports a user class that maps no field email, on a panel whose pages look i
     'a password reset' => [fn(Panel $panel): Panel => $panel->passwordReset()],
     'email change verification' => [fn(Panel $panel): Panel => $panel->emailChangeVerification()],
     'the profile' => [fn(Panel $panel): Panel => $panel->profile()],
+]);
+
+it("leaves the lookups of an application's own account page or controller to it", function (Closure $panel): void {
+    // Verification makes the check judge the class even where a controller tells it nothing.
+    $findings = ($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')->emailVerification()), Garden::class);
+
+    expect(array_filter($findings, static fn(Finding $finding): bool => str_contains($finding->message, 'maps no field')))->toBe([]);
+})->with([
+    'a registration controller' => [fn(Panel $panel): Panel => $panel->registration('App\\SomeController')],
+    'a registration page' => [fn(Panel $panel): Panel => $panel->registration((new class extends Register {})::class)],
+    'password reset controllers' => [fn(Panel $panel): Panel => $panel->passwordReset('App\\RequestController', 'App\\ResetController')],
+    'a profile page' => [fn(Panel $panel): Panel => $panel->profile((new class extends EditProfile {})::class)],
 ]);
 
 it('leaves the email field alone on a panel that only verifies emails', function (): void {

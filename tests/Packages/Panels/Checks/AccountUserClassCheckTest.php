@@ -104,13 +104,18 @@ it('reports a user class whose email a page cannot write', function (): void {
         ->and($findings[0]->message)->not->toContain('"name"', '"password"');
 });
 
-it('judges the members of a user class whose constructor is private', function (): void {
-    $findings = ($this->onDesk)(SealedUser::class);
+it('judges the members each account page writes, on a user class whose constructor is private', function (Closure $panel, string $members): void {
+    $findings = ($this->onPanel)($panel(Panel::make()->id('own')->path('account-desk/own')), SealedUser::class);
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
-        ->and($findings[0]->message)->toContain('cannot write "name", "email", "password"', SealedUser::class);
-});
+        ->and($findings[0]->message)->toContain(sprintf('cannot write %s on %s', $members, SealedUser::class));
+})->with([
+    'registration' => [fn(Panel $panel): Panel => $panel->registration(), '"name", "email", "password"'],
+    'the profile' => [fn(Panel $panel): Panel => $panel->profile(), '"name", "email", "password"'],
+    'a password reset' => [fn(Panel $panel): Panel => $panel->passwordReset(), '"password"'],
+    'an email change link' => [fn(Panel $panel): Panel => $panel->emailChangeVerification(), '"email"'],
+]);
 
 it('reports a user class it cannot find, on a firewall whose provider is no entity provider', function (Closure $panel, string $path, string $fix): void {
     $findings = ($this->onPanel)($panel());
@@ -122,6 +127,7 @@ it('reports a user class it cannot find, on a firewall whose provider is no enti
 })->with([
     'a guest page, which may name the class itself' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->registration()->passwordReset(), '/signin-desk/memory/register', '$userClass'],
     'the profile, which works on the signed-in user' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile(), '/signin-desk/memory/profile', '"entity" provider'],
+    'the verification link, which works on the signed-in user too' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailVerification(), '/signin-desk/memory/email-verification/verify', '"entity" provider'],
 ]);
 
 it('takes the class a guest page names, and leaves a page that decides it in getUserClass() to do so', function (Closure $page): void {

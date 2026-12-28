@@ -32,6 +32,6 @@ it('refuses a value that names no to-many association of a fixture entity', func
 })->with([
     'no association' => ['Post', 'the relationship "Post" is not <Entity>.<association>'],
     'an unknown entity' => ['Nope.tags', 'the relationship "Nope.tags" names no entity of fixtures/Entity/'],
-    'an unmapped property' => ['Post.nope', 'the relationship "Post.nope" names no to-many association of App\\Entity\\Post'],
-    'a to-one association' => ['Post.author', 'the relationship "Post.author" names no to-many association of App\\Entity\\Post'],
+    'an unmapped property' => ['Post.nope', 'the relationship "Post.nope" names no to-many association of ' . Post::class],
+    'a to-one association' => ['Post.author', 'the relationship "Post.author" names no to-many association of ' . Post::class],
 ]);

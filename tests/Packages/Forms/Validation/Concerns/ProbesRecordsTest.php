@@ -23,7 +23,7 @@ it('refuses to probe through a reader with no entity manager, naming the arm and
 
 it('refuses a property the entity does not map, naming the fields it does, before any statement', function (): void {
     expect(fn() => $this::getContainer()->get(ValidatorInterface::class)->validate('Lamp', new UniqueValue(Product::class, 'title')))
-        ->toThrow(LogicException::class, 'unique() probes [Sylament\Tests\Fixtures\Entity\Product] by [title], which is not a mapped field of that entity. Name a field it maps: [id], [name].')
+        ->toThrow(LogicException::class, 'unique() probes [' . Product::class . '] by [title], which is not a mapped field of that entity. Name a field it maps: [id], [name].')
         ->and($this->statementsRun())->toBe([]);
 });
 

@@ -8,6 +8,8 @@ use Sylament\Actions\DeleteBulkAction;
 use Sylament\Actions\Exceptions\ActionNotResolvableException;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\AtelierResolvingHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
@@ -271,7 +273,7 @@ describe('resolving', function (): void {
 
     it('throws when a frame names a schema on a host that is not a schema host', function (): void {
         expect(fn() => $this->createLiveComponent(ActionStackHost::class)->call('mountAction', ['name' => 'ping', 'context' => ['schemaComponent' => 'form']]))
-            ->toThrow(LogicException::class, 'is not a schema host — implement Sylament\Schemas\Contracts\InteractsWithSchemas and use the Sylament\Schemas\Concerns\HasSchemas trait.');
+            ->toThrow(LogicException::class, 'is not a schema host — implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
     });
 
     it('throws when an action with a form mounts on a host without schemas, and mounts one without a form', function (): void {

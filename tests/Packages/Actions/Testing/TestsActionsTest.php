@@ -5,6 +5,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\AssertionFailedError;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\MountedActionsHost;
 use Sylament\Tests\Fixtures\Actions\NestedModalHost;
@@ -26,7 +27,7 @@ it('fails asserting that an action exists when the host resolves none by its nam
     $tester = $this->createLiveComponent(ToolbarHost::class)->assertActionExists('archive');
 
     expect(fn() => $tester->assertActionExists('nope'))
-        ->toThrow(AssertionFailedError::class, 'Failed asserting that an action with name [nope] exists on the [Sylament\Tests\Fixtures\Actions\ToolbarHost] component.');
+        ->toThrow(AssertionFailedError::class, 'Failed asserting that an action with name [nope] exists on the [' . ToolbarHost::class . '] component.');
 });
 
 it('fails asserting that an action exists when the check rejects it, with the message the closure generates', function (): void {
@@ -34,9 +35,9 @@ it('fails asserting that an action exists when the check rejects it, with the me
     $tester = $this->createLiveComponent(ToolbarHost::class)->assertActionExists('restore', checkActionUsing: $isRestore);
 
     expect(fn() => $tester->assertActionExists('archive', checkActionUsing: $isRestore))
-        ->toThrow(AssertionFailedError::class, 'Failed asserting that an action with the name [archive] and provided configuration exists on the [Sylament\Tests\Fixtures\Actions\ToolbarHost] component.')
+        ->toThrow(AssertionFailedError::class, 'Failed asserting that an action with the name [archive] and provided configuration exists on the [' . ToolbarHost::class . '] component.')
         ->and(fn() => $tester->assertActionExists('archive', checkActionUsing: $isRestore, generateMessageUsing: fn(string $name, string $host): string => "No restore named [{$name}] on [{$host}]."))
-        ->toThrow(AssertionFailedError::class, 'No restore named [archive] on [Sylament\Tests\Fixtures\Actions\ToolbarHost].');
+        ->toThrow(AssertionFailedError::class, 'No restore named [archive] on [' . ToolbarHost::class . '].');
 });
 
 it('fails asserting that a missing nested or table action exists, never throwing past the assertion', function (): void {
@@ -60,7 +61,7 @@ it('fails asserting that a hidden action is visible', function (): void {
 
 it('refuses a table record on a host that is not a table', function (): void {
     expect(fn() => $this->createLiveComponent(CodeForm::class)->mountAction(TestAction::make('clear')->table(new stdClass())))
-        ->toThrow(LogicException::class, 'is not a table host: it does not implement [Sylament\Tables\Contracts\InteractsWithTable]');
+        ->toThrow(LogicException::class, 'is not a table host: it does not implement [' . InteractsWithTable::class . ']');
 });
 
 it('keeps a modal action mounted with its errors until its data passes', function (): void {

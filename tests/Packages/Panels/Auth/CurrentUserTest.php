@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\AvatarProviders\Contracts\AvatarProvider;
 use Sylament\Panels\Panel;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Infrastructure\User;
@@ -39,7 +40,7 @@ it('refuses a default avatar provider that is no tagged service, naming the cont
     $panel = Panel::make()->id('avatars')->defaultAvatarProvider(stdClass::class);
 
     expect(fn(): string => $this->currentUser->getAvatarUrl(new User('ada'), $panel))
-        ->toThrow(LogicException::class, 'The default avatar provider "stdClass" of panel "avatars" is no Sylament\Panels\AvatarProviders\Contracts\AvatarProvider service');
+        ->toThrow(LogicException::class, 'The default avatar provider "stdClass" of panel "avatars" is no ' . AvatarProvider::class . ' service');
 });
 
 it("reads whether the request's firewall has remember-me, and nothing without a request", function (): void {

@@ -7,6 +7,7 @@ use Sylament\Panels\Commands\MakeResourceCommand;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
+use Sylament\Tests\Fixtures\Entity\Atelier;
 use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 
 beforeEach(function (): void {
@@ -59,7 +60,7 @@ it('attaches the records of a many-to-many association, and notes the adder and 
 
     expect((string) file_get_contents("{$this->managers}/PigmentsRelationManager.php"))->toContain('AttachAction::make()', 'DetachAction::make()', 'DetachBulkAction::make()')
         ->not->toContain('AssociateAction')
-        ->and(preg_replace('/\s*\n\s*(?:!\s*)?/', ' ', $tester->getDisplay()))->toContain('"pigments" is a many-to-many association, so it attaches and detaches records.', 'Sylament\Tests\Fixtures\Entity\Atelier has no addPigment() and no removePigment()');
+        ->and(preg_replace('/\s*\n\s*(?:!\s*)?/', ' ', $tester->getDisplay()))->toContain('"pigments" is a many-to-many association, so it attaches and detaches records.', Atelier::class . ' has no addPigment() and no removePigment()');
 });
 
 it('takes --attach or --associate over the mapping, and refuses both', function (): void {
@@ -96,7 +97,7 @@ it('takes the title attribute from the option in place of the argument', functio
 });
 
 it('refuses an association that is not to-many, a resource the panel does not know and an existing manager, before it writes', function (): void {
-    expect(fn() => ($this->run)('lease', 'id'))->toThrow(RuntimeCommandException::class, 'Sylament\Tests\Fixtures\Entity\Atelier maps no to-many association "lease"; its to-many associations are: easels, apprentices, pigments, plaques, stocks.')
+    expect(fn() => ($this->run)('lease', 'id'))->toThrow(RuntimeCommandException::class, Atelier::class . ' maps no to-many association "lease"; its to-many associations are: easels, apprentices, pigments, plaques, stocks.')
         ->and(fn() => ($this->run)('apprentices', 'id', resource: 'GhostResource'))->toThrow(RuntimeCommandException::class, 'No resource "GhostResource" was found for the "makers" panel')
         ->and($this::makerProject() . '/src/Sylament/Makers/Resources/Ateliers/RelationManagers')->not->toBeDirectory();
 

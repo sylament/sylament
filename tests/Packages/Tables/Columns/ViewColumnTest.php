@@ -27,5 +27,5 @@ it('lands its template inside the cell the table opens and aligns, leaving its o
 
 it('refuses to name a template it was never given, naming its class', function (): void {
     expect(fn(): string => ViewColumn::make('orbit')->getTemplate())
-        ->toThrow(LogicException::class, 'The [Sylament\Tables\Columns\ViewColumn] column has no template. Call template() on it, or declare a $template property on a subclass.');
+        ->toThrow(LogicException::class, 'The [' . ViewColumn::class . '] column has no template. Call template() on it, or declare a $template property on a subclass.');
 });

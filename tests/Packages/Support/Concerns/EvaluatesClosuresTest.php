@@ -20,5 +20,5 @@ it('resolves a container service into a closure of a make()-built component, and
 
     expect($this->renderSchemaComponent(Html::make($content)))->toContainElement('p', 'Resolved')
         ->and(fn(): mixed => new Html()->content($content)->getContent())
-        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Schemas\Components\Html], but [$registry] was unresolvable.');
+        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [' . Html::class . '], but [$registry] was unresolvable.');
 });

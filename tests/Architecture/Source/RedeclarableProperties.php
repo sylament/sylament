@@ -26,6 +26,7 @@ use Sylament\Panels\Pages\Concerns\HasTopbar;
 use Sylament\Panels\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Sylament\Panels\Pages\Concerns\InteractsWithHeaderActions;
 use Sylament\Panels\Pages\Dashboard;
+use Sylament\Panels\Pages\Enums\SubNavigationPosition;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Resources\Concerns\InteractsWithRelationshipTable;
@@ -56,7 +57,9 @@ use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Components\Wizard\Step;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\IconPosition;
+use Sylament\Support\Enums\Width;
 use Sylament\Tables\Columns\CheckboxColumn;
 use Sylament\Tables\Columns\ColorColumn;
 use Sylament\Tables\Columns\IconColumn;
@@ -66,6 +69,7 @@ use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Columns\TextInputColumn;
 use Sylament\Tables\Columns\ToggleColumn;
 use Sylament\Tables\Table;
+use Twig\Markup;
 
 /**
  * The protected properties an application is documented to redeclare (`docs/internals/stability.md`, row P4b), each
@@ -96,18 +100,18 @@ final class RedeclarableProperties
         [Textarea::class, 'template', false, 'string'],
         [Toggle::class, 'template', false, 'string'],
         [HasUserClass::class, 'userClass', false, 'string'],
-        [HasSubNavigation::class, 'subNavigationPosition', true, '?Sylament\Panels\Pages\Enums\SubNavigationPosition'],
+        [HasSubNavigation::class, 'subNavigationPosition', true, '?' . SubNavigationPosition::class],
         [HasTopbar::class, 'hasTopbar', false, 'bool'],
         [HasUnsavedDataChangesAlert::class, 'hasUnsavedDataChangesAlert', false, '?bool'],
-        [InteractsWithHeaderActions::class, 'headerActionsAlignment', false, '?Sylament\Support\Enums\Alignment'],
+        [InteractsWithHeaderActions::class, 'headerActionsAlignment', false, '?' . Alignment::class],
         [Dashboard::class, 'navigationSort', true, '?int'],
         [Dashboard::class, 'routePath', true, 'string'],
         [Page::class, 'activeNavigationIcon', true, 'string|BackedEnum|null'],
         [Page::class, 'heading', false, '?string'],
         [Page::class, 'isDiscovered', true, 'bool'],
         [Page::class, 'layout', true, 'string'],
-        [Page::class, 'maxContentWidth', false, 'Sylament\Support\Enums\Width|string|null'],
-        [Page::class, 'navigationBadgeTooltip', true, 'string|Twig\Markup|null'],
+        [Page::class, 'maxContentWidth', false, Width::class . '|string|null'],
+        [Page::class, 'navigationBadgeTooltip', true, 'string|' . Markup::class . '|null'],
         [Page::class, 'navigationGroup', true, 'string|UnitEnum|null'],
         [Page::class, 'navigationIcon', true, 'string|BackedEnum|null'],
         [Page::class, 'navigationLabel', true, '?string'],
@@ -134,14 +138,14 @@ final class RedeclarableProperties
         [\Sylament\Panels\Resources\Pages\Page::class, 'resource', true, 'string'],
         [RelationManager::class, 'badge', true, '?string'],
         [RelationManager::class, 'badgeColor', true, '?string'],
-        [RelationManager::class, 'badgeTooltip', true, 'string|Twig\Markup|null'],
+        [RelationManager::class, 'badgeTooltip', true, 'string|' . Markup::class . '|null'],
         [RelationManager::class, 'icon', true, 'string|BackedEnum|null'],
         [RelationManager::class, 'iconPosition', true, IconPosition::class],
         [RelationManager::class, 'template', false, 'string'],
         [RelationManager::class, 'title', true, '?string'],
         [Resource::class, 'activeNavigationIcon', true, 'string|BackedEnum|null'],
         [Resource::class, 'isDiscovered', true, 'bool'],
-        [Resource::class, 'navigationBadgeTooltip', true, 'string|Twig\Markup|null'],
+        [Resource::class, 'navigationBadgeTooltip', true, 'string|' . Markup::class . '|null'],
         [Resource::class, 'navigationGroup', true, 'string|UnitEnum|null'],
         [Resource::class, 'navigationIcon', true, 'string|BackedEnum|null'],
         [Resource::class, 'navigationLabel', true, '?string'],
@@ -154,7 +158,7 @@ final class RedeclarableProperties
         [Resource::class, 'recordTitleAttribute', true, '?string'],
         [Resource::class, 'shouldRegisterNavigation', true, 'bool'],
         [Resource::class, 'slug', true, '?string'],
-        [Resource::class, 'subNavigationPosition', true, '?Sylament\Panels\Pages\Enums\SubNavigationPosition'],
+        [Resource::class, 'subNavigationPosition', true, '?' . SubNavigationPosition::class],
         [BelongsToParent::class, 'parentResource', true, '?string'],
         [HasAuthorization::class, 'shouldCheckPolicyExistence', true, 'bool'],
         [HasAuthorization::class, 'shouldSkipAuthorization', true, 'bool'],

@@ -40,7 +40,7 @@ describe('make()', function (): void {
 
     it('refuses a blank name, naming its class', function (?string $name): void {
         expect(fn(): TextInput => TextInput::make($name))
-            ->toThrow(InvalidArgumentException::class, 'Field of class [Sylament\Forms\Components\TextInput] must have a unique name, passed to the [make()] method.');
+            ->toThrow(InvalidArgumentException::class, 'Field of class [' . TextInput::class . '] must have a unique name, passed to the [make()] method.');
     })->with([
         'no name' => [null],
         'an empty name' => [''],

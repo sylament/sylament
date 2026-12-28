@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Support\DependencyInjection\ComponentResolver;
+use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Commands\MakeColumnCommand;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Fixtures\Forms\PlainSuit;
@@ -22,7 +23,7 @@ it('writes a column class in App\Sylament\Tables\Columns and its template under 
 
     expect((string) file_get_contents("{$this->source}/Sylament/Tables/Columns/StatusSwitcherColumn.php"))->toContain(
         'namespace App\Sylament\Tables\Columns;',
-        'use Sylament\Tables\Columns\Column;',
+        'use ' . Column::class . ';',
         'class StatusSwitcherColumn extends Column',
         "protected string \$template = 'sylament/tables/columns/status-switcher-column.html.twig';",
     )

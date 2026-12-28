@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -32,7 +34,7 @@ it('appends the actions it is pushed after the set before them, which keeps its 
 
 it('refuses a member that is neither an action nor a group', function (): void {
     expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushToolbarActions(['export']))
-        ->toThrow(InvalidArgumentException::class, 'Table toolbar actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
+        ->toThrow(InvalidArgumentException::class, 'Table toolbar actions must be an instance of [' . Action::class . '] or [' . ActionGroup::class . '], got [string].');
 });
 
 it('renders the toolbar band for a toolbar action or a search, and its start group only for the action', function (string $host, array $props, int $toolbar, int $startGroup): void {

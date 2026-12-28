@@ -7,5 +7,5 @@ use Symfony\Component\Validator\Exception\InvalidArgumentException;
 
 it('refuses an empty value list at construction', function (): void {
     expect(fn(): EndsWith => new EndsWith(values: []))
-        ->toThrow(InvalidArgumentException::class, '[Sylament\Forms\Validation\EndsWith] needs at least one value to compare against.');
+        ->toThrow(InvalidArgumentException::class, '[' . EndsWith::class . '] needs at least one value to compare against.');
 });

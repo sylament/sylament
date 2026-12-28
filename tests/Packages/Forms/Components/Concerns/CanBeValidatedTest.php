@@ -286,7 +286,7 @@ describe('validationMessages()', function (): void {
         $schema = $this->host->mapping(TextInput::make('code')->minLength(2)->validationMessages([Length::class => ['message' => 'Too short.']]));
 
         expect(fn() => $schema->getValidationConstraints())
-            ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to [data.code] because Symfony\Component\Validator\Constraints\Length has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
+            ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to [data.code] because ' . Length::class . ' has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
     });
 
     it('reaches the constraints of a When that applies, leaving those of its otherwise branch out of them', function (): void {
@@ -310,7 +310,7 @@ describe('validationMessages()', function (): void {
 
         $refused = $this->host->mapping(CheckboxList::make('codes')->options(['ab' => 'AB'])->nestedRecursiveConstraint(new Length(max: 2))->validationMessages([All::class => 'Short codes only.']));
 
-        expect(fn() => $refused->getValidationConstraints())->toThrow(LogicException::class, 'because Symfony\Component\Validator\Constraints\All has no [message] message option.');
+        expect(fn() => $refused->getValidationConstraints())->toThrow(LogicException::class, 'because ' . All::class . ' has no [message] message option.');
     });
 });
 

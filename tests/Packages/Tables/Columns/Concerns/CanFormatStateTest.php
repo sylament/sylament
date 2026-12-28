@@ -71,7 +71,7 @@ describe('the pipeline', function (): void {
 
     it('refuses a state it cannot stringify, naming the column', function (): void {
         expect(fn(): mixed => TextColumn::make('ticket')->formatState(new IdlessTicket('T-1')))
-            ->toThrow(LogicException::class, 'State of column [ticket] must be stringable; Sylament\Tests\Fixtures\Actions\Record\IdlessTicket given.');
+            ->toThrow(LogicException::class, 'State of column [ticket] must be stringable; ' . IdlessTicket::class . ' given.');
     });
 });
 

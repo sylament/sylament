@@ -75,7 +75,7 @@ describe('declared constraints', function (): void {
         $tester = $this->createLiveComponent(RecordsLaneCellsTable::class);
 
         expect(fn() => $tester->call('updateTableColumnState', ['column' => 'motto', 'record' => 'north', 'input' => 'Onward']))
-            ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to the column [motto] because Symfony\Component\Validator\Constraints\Length has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
+            ->toThrow(LogicException::class, 'Sylament cannot apply a validation message to the column [motto] because ' . Length::class . ' has no [message] message option. Use one of: [maxMessage], [minMessage], [exactMessage], [charsetMessage].');
     });
 });
 

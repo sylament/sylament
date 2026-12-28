@@ -47,7 +47,7 @@ it('refuses to probe when it was built without the association reader, naming th
         ->getValidator();
 
     expect(fn(): ConstraintViolationListInterface => $validator->validate('Lamp', new ExistingValue(Product::class, 'name')))
-        ->toThrow(LogicException::class, 'Sylament\Forms\Validation\ExistingValueValidator is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
+        ->toThrow(LogicException::class, ExistingValueValidator::class . ' is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
 });
 
 it('probes a scalar identifier half as the ordinary column it is', function (object $line): void {
@@ -65,6 +65,6 @@ it('refuses an identifier association as the unmapped field it is, rather than p
     $this->seed(new InvoiceLine(new Invoice(7), line: 2));
 
     expect(fn() => $this::getContainer()->get(ValidatorInterface::class)->validate('7', new ExistingValue(InvoiceLine::class, 'invoice')))
-        ->toThrow(LogicException::class, 'exists() probes [Sylament\Tests\Fixtures\Entity\InvoiceLine] by [invoice], which is not a mapped field of that entity. Name a field it maps: [line], [note].')
+        ->toThrow(LogicException::class, 'exists() probes [' . InvoiceLine::class . '] by [invoice], which is not a mapped field of that entity. Name a field it maps: [line], [note].')
         ->and($this->statementsRun())->toBe([]);
 });

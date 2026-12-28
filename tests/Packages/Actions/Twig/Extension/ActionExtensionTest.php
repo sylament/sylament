@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Tests\Fixtures\Actions\RenderActionHost;
 use Sylament\Tests\Fixtures\Actions\RenderNamedActionHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
@@ -59,6 +60,6 @@ describe('sy_render_action()', function (): void {
 
     it('refuses a template whose this is no actions host', function (): void {
         expect(fn() => $this::getContainer()->get('twig')->createTemplate("{{ sy_render_action('delete') }}")->render([]))
-            ->toThrow(RuntimeError::class, 'Component must be an instance of Sylament\Actions\Contracts\InteractsWithActions');
+            ->toThrow(RuntimeError::class, 'Component must be an instance of ' . InteractsWithActions::class);
     });
 });

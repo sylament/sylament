@@ -31,8 +31,8 @@ use function Sylament\Support\template;
 use function Symfony\Component\Translation\t;
 
 it('refuses a blank id by the class and an id carrying a colon by the id', function (): void {
-    $blank = 'Group of class [Sylament\Tables\Grouping\Group] must have a unique id, passed to the [make()] method.';
-    $colon = 'Group of class [Sylament\Tables\Grouping\Group] has the id [seal:desc], which must not contain a colon';
+    $blank = 'Group of class [' . Group::class . '] must have a unique id, passed to the [make()] method.';
+    $colon = 'Group of class [' . Group::class . '] has the id [seal:desc], which must not contain a colon';
 
     expect(static fn(): Group => Group::make())->toThrow(LogicException::class, $blank)
         ->and(static fn(): Group => Group::make(''))->toThrow(LogicException::class, $blank)

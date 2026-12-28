@@ -403,7 +403,7 @@ describe('panel', function (): void {
     });
 
     it('names its class when built outside the container, with no panel to answer for', function (): void {
-        expect(fn(): Panel => new NotesPage()->getPanel())->toThrow(LogicException::class, 'The page [Sylament\Tests\Fixtures\Panels\Pages\NotesPage] was built outside the container');
+        expect(fn(): Panel => new NotesPage()->getPanel())->toThrow(LogicException::class, 'The page [' . NotesPage::class . '] was built outside the container');
     });
 
     it('carries the panel it was opened in, so a mounted action rebuilds the header for that panel', function (): void {

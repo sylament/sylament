@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\ORM\PersistentCollection;
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Support\Pagination\Paginator;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -23,6 +24,7 @@ use Sylament\Tests\Fixtures\Tables\KeyOverridingProductTable;
 use Sylament\Tests\Fixtures\Tables\KeyShapedPagedTable;
 use Sylament\Tests\Fixtures\Tables\OrderLineTable;
 use Sylament\Tests\Fixtures\Tables\ProductTable;
+use Sylament\Tests\Fixtures\Tables\Record\ShelfItem;
 use Sylament\Tests\Fixtures\Tables\RememberingProductTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Sylament\Tests\Fixtures\Tables\ShapedRecordsTable;
@@ -135,10 +137,10 @@ describe('records', function (): void {
                     ->and($error->getPrevious()?->getMessage())->toBe($message);
             });
     })->with([
-        'an object row with no id' => ['idless', 'Object records must expose a readable non-blank [id] for identification; [Sylament\Tests\Fixtures\Tables\Record\ShelfItem] does not. Give it one, or use array records with a [__key] entry.'],
-        'a string for rows' => ['text', 'The [records()] closure of table [Sylament\Tests\Fixtures\Tables\ShapedRecordsTable] must return an iterable or a [Sylament\Support\Pagination\Paginator], got string.'],
-        'a row that is a number' => ['numberRow', 'Records of table [Sylament\Tests\Fixtures\Tables\ShapedRecordsTable] must be objects or field-keyed arrays, got int.'],
-        'an array row with an integer key' => ['listRow', 'Array records of table [Sylament\Tests\Fixtures\Tables\ShapedRecordsTable] must be keyed by field name; one arrived carrying a non-string key.'],
+        'an object row with no id' => ['idless', 'Object records must expose a readable non-blank [id] for identification; [' . ShelfItem::class . '] does not. Give it one, or use array records with a [__key] entry.'],
+        'a string for rows' => ['text', 'The [records()] closure of table [' . ShapedRecordsTable::class . '] must return an iterable or a [' . Paginator::class . '], got string.'],
+        'a row that is a number' => ['numberRow', 'Records of table [' . ShapedRecordsTable::class . '] must be objects or field-keyed arrays, got int.'],
+        'an array row with an integer key' => ['listRow', 'Array records of table [' . ShapedRecordsTable::class . '] must be keyed by field name; one arrived carrying a non-string key.'],
         'a blank __key' => ['blankKey', 'Record arrays must have a unique, printable [__key] entry for identification.'],
     ]);
 

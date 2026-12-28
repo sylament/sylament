@@ -71,7 +71,7 @@ it('renders the imports sorted and once each, and refuses two classes that would
 
     expect($host->uses([TextInput::class, 'App\Entity\Invoice', TextInput::class]))->toBe("use App\\Entity\\Invoice;\nuse Sylament\\Forms\\Components\\TextInput;")
         ->and(fn(): string => $host->uses(['App\Entity\Select', Select::class]))
-        ->toThrow(RuntimeCommandException::class, 'App\Entity\Select and Sylament\Forms\Components\Select would both be imported as Select: rename one of them, since the generated file cannot import both.');
+        ->toThrow(RuntimeCommandException::class, 'App\Entity\Select and ' . Select::class . ' would both be imported as Select: rename one of them, since the generated file cannot import both.');
 });
 
 it("collapses the dot segments of a directory Composer's loaders answer, as text and never through a symlink", function (): void {

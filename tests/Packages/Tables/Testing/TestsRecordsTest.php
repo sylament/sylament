@@ -5,6 +5,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\AssertionFailedError;
 use Sylament\Actions\DeleteAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Tables\BrowsableProductTable;
@@ -81,5 +82,5 @@ it('sees records in order with other rows between them', function (): void {
 
 it('refuses a component that renders no table, naming the contract it lacks', function (): void {
     expect(fn() => $this->createLiveComponent(CodeForm::class)->assertCanSeeTableRecords([]))
-        ->toThrow(LogicException::class, 'The [' . CodeForm::class . '] component renders no table: it does not implement [Sylament\Tables\Contracts\InteractsWithTable].');
+        ->toThrow(LogicException::class, 'The [' . CodeForm::class . ('] component renders no table: it does not implement [' . InteractsWithTable::class . '].'));
 });

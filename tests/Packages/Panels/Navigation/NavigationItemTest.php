@@ -55,7 +55,7 @@ it('hands its closures the router, the request stack and the icon manager when m
 
     expect([$link->attr('href'), $link->attr('aria-current'), $link->filter('svg')->text()])->toBe(['/admin/articles', 'page', 'Star'])
         ->and(fn(): ?string => new NavigationItem()->label('Articles')->url(fn(UrlGeneratorInterface $router): string => '/articles')->getUrl())
-        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Panels\Navigation\NavigationItem], but [$router] was unresolvable.');
+        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [' . NavigationItem::class . '], but [$router] was unresolvable.');
 });
 
 it('colors its badge by a closure handed the badge it colors', function (): void {

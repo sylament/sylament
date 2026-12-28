@@ -41,7 +41,7 @@ it('refuses an unknown storage, naming it, the registered storages and both ways
 
     expect(fn(): FilesystemOperator => $registry->get('missing.storage'))->toThrow(
         LogicException::class,
-        'No flysystem storage is registered as "missing.storage" (registered: primary.storage, secondary.storage). Configure it under flysystem.storages with league/flysystem-bundle, or tag a League\Flysystem\FilesystemOperator service "flysystem.storage" with storage: "missing.storage".',
+        'No flysystem storage is registered as "missing.storage" (registered: primary.storage, secondary.storage). Configure it under flysystem.storages with league/flysystem-bundle, or tag a ' . FilesystemOperator::class . ' service "flysystem.storage" with storage: "missing.storage".',
     )
         ->and(fn(): FilesystemOperator => $empty->get('missing.storage'))->toThrow(LogicException::class, '(registered: none)');
 });
@@ -50,7 +50,7 @@ it('refuses a tagged service that is not a FilesystemOperator', function (): voi
     $registry = new FilesystemRegistry(new ServiceLocator(['odd.storage' => fn(): stdClass => new stdClass()]));
 
     expect(fn(): FilesystemOperator => $registry->get('odd.storage'))
-        ->toThrow(LogicException::class, 'The service tagged flysystem.storage as "odd.storage" is not a League\Flysystem\FilesystemOperator.');
+        ->toThrow(LogicException::class, 'The service tagged flysystem.storage as "odd.storage" is not a ' . FilesystemOperator::class . '.');
 });
 
 it('has no fallback storage: no name and no configured default throws naming the setting, even with one storage registered', function (): void {

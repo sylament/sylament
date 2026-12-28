@@ -49,7 +49,7 @@ it('refuses to probe when it was built without the association reader, naming th
         ->getValidator();
 
     expect(fn(): ConstraintViolationListInterface => $validator->validate('Lamp', new UniqueValue(Product::class, 'name')))
-        ->toThrow(LogicException::class, 'Sylament\Forms\Validation\UniqueValueValidator is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
+        ->toThrow(LogicException::class, UniqueValueValidator::class . ' is a container service — SylamentFormsBundle registers it with its AssociationReader; a validator built with `new` cannot probe the database.');
 });
 
 describe('exclusion', function (): void {

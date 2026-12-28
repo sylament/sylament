@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Entity\Post;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Infrastructure\Website\DocsKernel;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
@@ -557,7 +558,7 @@ describe('a relationship example', function (): void {
             ->and($process->getErrorOutput())->toContain("tables/relationships.md:6: {$message}");
     })->with([
         'an unknown entity' => ['Nope.tags', 'the relationship "Nope.tags" names no entity of fixtures/Entity/'],
-        'an unknown association' => ['Post.nope', 'the relationship "Post.nope" names no to-many association of App\\Entity\\Post'],
+        'an unknown association' => ['Post.nope', 'the relationship "Post.nope" names no to-many association of ' . Post::class],
     ]);
 });
 

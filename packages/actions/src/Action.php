@@ -157,7 +157,7 @@ class Action extends ViewComponent
 
     protected ?int $nestingIndex = null;
 
-    protected ?Action $parentAction = null;
+    protected ?self $parentAction = null;
 
     /**
      * @internal memo: configure() has returned, so a call on the action is the developer's own

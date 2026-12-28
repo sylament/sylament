@@ -51,7 +51,7 @@ it('throws naming the parameter no source fills, and the class the closure was e
     expect(fn(): mixed => $invoker->call($closure))->toThrow(RuntimeException::class, 'Cannot resolve parameter DateTimeImmutable $date')
         ->and(fn(): mixed => $invoker->call(fn(string $value): string => $value))->toThrow(RuntimeException::class, 'Cannot resolve parameter $value')
         ->and(fn(): mixed => $invoker->call($closure, context: Html::class))
-        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [Sylament\Schemas\Components\Html], but [$date] was unresolvable.');
+        ->toThrow(RuntimeException::class, 'An attempt was made to evaluate a closure for [' . Html::class . '], but [$date] was unresolvable.');
 });
 
 it('refuses a closure typed as a private service, naming the constructor route', function (Closure $closure, string $parameter): void {

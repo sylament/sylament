@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Support\Configuration\NullCurrentOverrides;
 use Sylament\Support\Icons\IconManager;
 use Sylament\Tests\Fixtures\Support\SwitchableOverrides;
+use Symfony\UX\Icons\UXIconsBundle;
 
 it('resolves an alias to the icon registered for it last, keeping the aliases a later registration leaves out', function (): void {
     $icons = $this::getContainer()->get(IconManager::class);
@@ -28,5 +29,5 @@ it("answers the current scope's icon over the registered one per alias, the firs
 
 it('refuses to render an icon without a renderer, naming the UX Icons bundle', function (): void {
     expect(fn(): string => new IconManager(renderer: null, currentOverrides: new NullCurrentOverrides())->renderIcon('support:star'))
-        ->toThrow(LogicException::class, 'Icon rendering requires symfony/ux-icons; register "Symfony\UX\Icons\UXIconsBundle" in your kernel.');
+        ->toThrow(LogicException::class, 'Icon rendering requires symfony/ux-icons; register "' . UXIconsBundle::class . '" in your kernel.');
 });

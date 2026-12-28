@@ -25,7 +25,7 @@ it('finds a pinned property whose type, staticness or declaring class changed', 
         Section::class . '::$template is protected string, pinned as protected ?string.',
         Page::class . '::$layout is protected static string, pinned as protected string.',
         Section::class . '::$headline is not declared.',
-        Dashboard::class . '::$title is declared on Sylament\Panels\Pages\Page.',
+        Dashboard::class . ('::$title is declared on ' . Page::class . '.'),
     ]);
 });
 

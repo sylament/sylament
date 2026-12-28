@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Forms\Commands\MakeFieldCommand;
+use Sylament\Forms\Components\Field;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
 use Sylament\Tests\Fixtures\Forms\Selectors;
@@ -21,7 +22,7 @@ it('writes a field class in App\Sylament\Forms\Components and its template under
 
     expect((string) file_get_contents("{$this->source}/Sylament/Forms/Components/RangeSlider.php"))->toContain(
         'namespace App\Sylament\Forms\Components;',
-        'use Sylament\Forms\Components\Field;',
+        'use ' . Field::class . ';',
         'class RangeSlider extends Field',
         "protected string \$template = 'sylament/forms/components/range-slider.html.twig';",
     )

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkAction;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
@@ -113,7 +114,7 @@ it('places the actions cell where its position says, the two positions on each s
 
 it('refuses a member that is neither an action nor a group', function (): void {
     expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushRecordActions(['open']))
-        ->toThrow(InvalidArgumentException::class, 'Table record actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
+        ->toThrow(InvalidArgumentException::class, 'Table record actions must be an instance of [' . Action::class . '] or [' . ActionGroup::class . '], got [string].');
 });
 
 it('forgets the record actions a second set replaces, so a replaced name is mounted as no action at all', function (): void {

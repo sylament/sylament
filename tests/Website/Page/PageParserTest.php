@@ -306,8 +306,8 @@ it('refuses a component that is no form field', function (string $component, str
     'an empty value' => ['', "the frontmatter's component needs a class name"],
     'a list' => ['[Select]', "the frontmatter's component needs a class name"],
     'no class' => ['Sylament\Forms\Components\Selectt', "the frontmatter's component Sylament\\Forms\\Components\\Selectt is no class"],
-    'a component that is no field' => [Section::class, "the frontmatter's component Sylament\\Schemas\\Components\\Section is no subclass of Sylament\\Forms\\Components\\Field"],
-    'the field base class' => [Field::class, "the frontmatter's component Sylament\\Forms\\Components\\Field is no subclass of Sylament\\Forms\\Components\\Field"],
+    'a component that is no field' => [Section::class, "the frontmatter's component " . Section::class . ' is no subclass of ' . Field::class],
+    'the field base class' => [Field::class, "the frontmatter's component " . Field::class . ' is no subclass of ' . Field::class],
 ]);
 
 it('collects a UtilityInjection tag with its set and extras', function (): void {

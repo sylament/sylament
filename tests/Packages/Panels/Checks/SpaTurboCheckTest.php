@@ -51,7 +51,7 @@ it('reports the pieces of an installed Turbo that are not wired, and the repair 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain($named)
         ->not->toContain('is not installed')
-        ->and($findings[0]->fix)->toContain('Register Symfony\UX\Turbo\TurboBundle');
+        ->and($findings[0]->fix)->toContain('Register ' . TurboBundle::class);
 })->with([
     'the bundle' => [true, true, [], 'the kernel does not register TurboBundle'],
     'the import map entry' => [false, true, ['TurboBundle' => TurboBundle::class], 'importmap.php has no @hotwired/turbo entry'],

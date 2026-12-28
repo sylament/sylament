@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Tables\Table;
 use Sylament\Tests\Fixtures\Entity\Product;
@@ -45,7 +47,7 @@ it("renders a group among its actions in the header band, mounting each of the g
 
 it('refuses a member that is neither an action nor a group', function (): void {
     expect(fn(): Table => new AlignedColumnsTable()->getTable()->pushHeaderActions(['restock']))
-        ->toThrow(InvalidArgumentException::class, 'Table header actions must be an instance of [Sylament\Actions\Action] or [Sylament\Actions\ActionGroup], got [string].');
+        ->toThrow(InvalidArgumentException::class, 'Table header actions must be an instance of [' . Action::class . '] or [' . ActionGroup::class . '], got [string].');
 });
 
 it('marks the header band for the adaptive actions position while it holds header actions in their default place, and not without any or once they sit at the bottom', function (string $host, array $props, int $adaptive): void {

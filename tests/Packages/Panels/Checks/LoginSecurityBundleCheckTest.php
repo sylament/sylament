@@ -28,7 +28,7 @@ it('reports a login() panel of a kernel without SecurityBundle as an error that 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->message)->toContain('Panel "desk" calls login()', 'SecurityBundle')
-        ->and($findings[0]->fix)->toContain('Register Symfony\Bundle\SecurityBundle\SecurityBundle in config/bundles.php')
+        ->and($findings[0]->fix)->toContain('Register ' . SecurityBundle::class . ' in config/bundles.php')
         ->not->toContain('composer require');
 });
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Schemas\Commands\MakeComponentCommand;
+use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Text;
 use Sylament\Support\DependencyInjection\ComponentResolver;
 use Sylament\Tests\Architecture\Documentation\DocumentationFiles;
@@ -21,7 +22,7 @@ it('writes a component class in App\Sylament\Schemas\Components, with its own ma
 
     expect((string) file_get_contents("{$this->source}/Sylament/Schemas/Components/InlineSection.php"))->toContain(
         'namespace App\Sylament\Schemas\Components;',
-        'use Sylament\Schemas\Components\Component;',
+        'use ' . Component::class . ';',
         'class InlineSection extends Component',
         "protected string \$template = 'sylament/schemas/components/inline-section.html.twig';",
         'public static function make(): static',

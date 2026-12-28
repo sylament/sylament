@@ -77,8 +77,8 @@ trait HasPanel
 
         try {
             return $this->getPanelRegistry()->getDefault();
-        } catch (NoDefaultPanelSetException) {
-            throw new RuntimeCommandException(sprintf('Several panels exist and none is the default, so pass --panel with one of: %s.', implode(', ', array_keys($panels))));
+        } catch (NoDefaultPanelSetException $e) {
+            throw new RuntimeCommandException(sprintf('Several panels exist and none is the default, so pass --panel with one of: %s.', implode(', ', array_keys($panels))), previous: $e);
         }
     }
 

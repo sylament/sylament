@@ -50,7 +50,7 @@ it('finds a section that names the wrong fields, an unmapped section, a missing 
             static fn(string $path): ?string => $path === 'forms/select.md' ? null : Textarea::class,
         ))
         ->toBe([
-            'forms/select.md: its component is missing, the page documents Sylament\Forms\Components\Select',
-            'forms/text-input.md: its component is Sylament\Forms\Components\Textarea, the page documents Sylament\Forms\Components\TextInput',
+            'forms/select.md: its component is missing, the page documents ' . Select::class,
+            'forms/text-input.md: its component is ' . Textarea::class . ', the page documents ' . TextInput::class,
         ]);
 });

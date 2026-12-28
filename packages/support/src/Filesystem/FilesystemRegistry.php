@@ -39,7 +39,7 @@ final readonly class FilesystemRegistry
 
         if (!$this->storages->has($name)) {
             throw new LogicException(sprintf(
-                'No flysystem storage is registered as "%s" (registered: %s). Configure it under flysystem.storages with league/flysystem-bundle, or tag a League\Flysystem\FilesystemOperator service "flysystem.storage" with storage: "%s".',
+                'No flysystem storage is registered as "%s" (registered: %s). Configure it under flysystem.storages with league/flysystem-bundle, or tag a ' . FilesystemOperator::class . ' service "flysystem.storage" with storage: "%s".',
                 $name,
                 $this->getNames() === [] ? 'none' : implode(', ', $this->getNames()),
                 $name,
@@ -49,7 +49,7 @@ final readonly class FilesystemRegistry
         $storage = $this->storages->get($name);
 
         if (!$storage instanceof FilesystemOperator) {
-            throw new LogicException(sprintf('The service tagged flysystem.storage as "%s" is not a League\Flysystem\FilesystemOperator.', $name));
+            throw new LogicException(sprintf('The service tagged flysystem.storage as "%s" is not a ' . FilesystemOperator::class . '.', $name));
         }
 
         return $storage;

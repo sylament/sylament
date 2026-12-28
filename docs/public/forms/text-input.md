@@ -72,7 +72,10 @@ The example shows a password field with that button at its end.
 `currentPassword()` checks the value against the password of the signed-in user, through Symfony's [`UserPassword` constraint](https://symfony.com/doc/current/reference/constraints/UserPassword.html).
 
 It needs `symfony/security-bundle` and a configured firewall, as [Symfony's security documentation](https://symfony.com/doc/current/security.html) describes.
-Without `symfony/security-core`, validating the field throws a `LogicException` that names the package.
+Without that package, validating the field throws a `LogicException` that names it.
+
+Only a submit checks the password, so a message about a wrong one disappears at the next live update of the form.
+A user who guesses must submit each guess, where a rate limit can count it.
 
 The example asks for the signed-in user's current password, and any other value shows a validation message.
 

@@ -8,6 +8,7 @@ owns:
   - packages/schemas/src/Components/Contracts/HasValidationConstraints.php
   - packages/schemas/src/Concerns/CanBeValidated.php
   - packages/schemas/src/Exceptions/
+  - packages/schemas/src/Validation/PasswordChecks.php
   - packages/schemas/src/Validation/RecordKeyGuard.php
 ---
 # CanBeValidated (schemas)
@@ -325,9 +326,13 @@ Filament validates only on submit, so an error stays on screen until the next su
 Here a failed submit records the schema key in the `$validatedSchemas` `#[LiveProp]`, and `#[PostHydrate(priority: -20)] revalidateValidatedSchemas()` re-validates each sticky schema silently on every subsequent request — errors clear field-by-field as the user fixes them (the `ValidatableComponentTrait` idiom).
 The pass resolves an identity three ways: a cached name or one of the host's [`getHydratedSchemaNames()`](has-schemas.md#schema-discovery-is-explicit-via-schemas-not-reflection-based) through `getSchema()`, a [component's absolute key](#a-components-child-schema-is-keyed-by-that-component-not-by-the-root) through `getSchemaComponent($key)?->getChildSchema()`, and — when neither answers — nothing, so a sticky identity that no longer resolves (a stale mounted-action name that dodged cleanup, a Step removed from a Wizard) is dropped, the stale-stack self-heal idiom.
 The priority is a **cross-package contract** like [the −10 it sits under](has-schemas.md#livewires-updatingupdated-state-hooks-become-a-predehydrateposthydrate-snapshot-and-diff): −20 runs below the mounted-action schema re-cache (+10, actions) so mounted schemas are resolvable, and below `callAfterSchemaStateUpdated` (−10) so `afterStateUpdated` mutations (live slug generation) settle before re-validation reads state.
+The pass never compares a value with the signed-in user's password: `PasswordChecks` leaves out Symfony's `UserPassword`, alone or nested in a composite, whichever form or modal holds it.
+It would otherwise tell whoever sits at an open session whether each guess is right, on requests nothing counts, so the message on a wrong password lasts for the response of its submit alone.
+A constraint of an application's own that checks a password some other way is not recognized.
+
 The pass runs on requests no limit counts, so a host that limits its submits takes a refused form out of it with the `@internal` `forgetValidatedSchema()`, and the errors then last for the response of that submit alone.
-[The profile and registration pages](../panels/account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) do, because the pass would otherwise tell anyone who redraws the page whether a guessed password is right or an address taken.
-The modal of an action with a [`rateLimit()`](../actions/can-be-rate-limited.md#a-rate-limit-counts-a-minutes-calls-after-the-availability-check-and-before-the-schema) stays in the pass, so after a refused call its fields, a `currentPassword()` one included, are checked on requests the limit does not count.
+[The profile and registration pages](../panels/account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) do, because the pass would otherwise tell anyone who redraws the page whether an address is taken.
+The modal of an action with a [`rateLimit()`](../actions/can-be-rate-limited.md#a-rate-limit-counts-a-minutes-calls-after-the-availability-check-and-before-the-schema) stays in the pass, so after a refused call its other fields, a `unique()` one included, are checked on requests the limit does not count.
 This loop also subsumes Filament's per-field `validateOnly()`: **skipped**, and the sticky pass is deliberately shaped so a `validateOnBlur`-style per-field opt-in could bolt on later — which is what would reverse the skip.
 
 ### The Livewire whole-component validate plumbing is not ported

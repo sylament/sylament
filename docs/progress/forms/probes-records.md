@@ -25,7 +25,7 @@ This file covers the `unique()` / `exists()` family of `CanBeValidated`; the res
 
 ### A sticky field probes the database on every request
 
-The [sticky pass](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model) re-runs every constraint on every request while a schema is sticky, so a `unique()` field costs one indexed probe per request in that state where Filament pays it only on submit.
+The [sticky pass](../schemas/can-be-validated.md#sticky-re-validation-replaces-filaments-submit-only-model) re-runs every constraint but a password check on every request while a schema is sticky, so a `unique()` field costs one indexed probe per request in that state where Filament pays it only on submit.
 Accepted and recorded; a submit-only flag is the reversal if it ever matters.
 
 A blank value never reaches the database: `UniqueValue` and `ExistingValue` are not implicit, so the presence gate strips them from a blank string, and their validators return on `null` and `''` (and `ExistingValueValidator` on `[]`) regardless.

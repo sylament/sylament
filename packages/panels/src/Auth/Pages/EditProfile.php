@@ -296,7 +296,7 @@ class EditProfile extends Page
         } catch (Halt) {
             return null;
         } catch (ValidationException $exception) {
-            // Security: validated again on a later request, which counts as no save, the form would say whether a guessed password is right.
+            // Security: validated again on a later request, which counts as no save, the form would say whether an address is taken.
             $this->forgetValidatedSchema('form');
 
             throw $exception;

@@ -8,10 +8,12 @@ use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
+use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
 use Sylament\Tests\Fixtures\Entity\LighthouseLog;
+use Sylament\Tests\Fixtures\Forms\CurrentPasswordForm;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Forms\TextInputForm;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
@@ -241,6 +243,27 @@ describe('currentPassword()', function (): void {
         expect($classes(TextInput::make('current')->password()->currentPassword()))->toContain(UserPassword::class)
             ->and($classes(TextInput::make('current')->password()))->not->toContain(UserPassword::class);
     });
+
+    it('is checked by a submit alone, so no later live update says whether a guess is right', function (string $field): void {
+        $user = new Account('ada@example.com', password_hash('secret', PASSWORD_BCRYPT, ['cost' => 4]), 'Ada');
+        $this->seed($user);
+        $form = $this->createLiveComponent(CurrentPasswordForm::class)->actingAs($user);
+        $errors = static fn(): array => $form->render()->crawler()->filter(Selectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text());
+
+        $form->set("data.{$field}", 'guessed')->call('save');
+
+        expect($errors())->toBe(['This value should not be blank.', "This value should be the user's current password."]);
+
+        foreach (['guessed again', 'secret'] as $password) {
+            $form->set("data.{$field}", $password);
+
+            expect($errors())->toBe(['This value should not be blank.']);
+        }
+
+        $form->set('data.title', 'Lamp')->set("data.{$field}", 'guessed')->call('save');
+
+        expect($errors())->toBe(["This value should be the user's current password."]);
+    })->with(['through currentPassword()' => ['current'], 'through a constraint of its own' => ['nested']]);
 
     it('reads a value that is no string as no password', function (mixed $written): void {
         $host = $this->validatingRecordMappingHost();

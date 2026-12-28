@@ -19,6 +19,7 @@ use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\PropertyAccessor;
+use Sylament\Schemas\Validation\PasswordChecks;
 use Sylament\Schemas\Validation\PresenceGate;
 use Sylament\Schemas\Validation\RecordKeyGuard;
 use Sylament\Support\Components\Attributes\Exposed;
@@ -516,7 +517,8 @@ trait HasSchemas
 
         foreach ($constraintsByPath as $path => $constraints) {
             $value = $state[$path];
-            $violations = $validator->validate($value, PresenceGate::apply($value, $constraints));
+            // Security: a password is checked by a submit alone, because the silent pass runs on every live request, outside whatever limits the submit, and would answer each guess.
+            $violations = $validator->validate($value, PresenceGate::apply($value, $shouldThrow ? $constraints : PasswordChecks::without($constraints)));
 
             foreach ($violations as $violation) {
                 $errors[$path][] = (string) $violation->getMessage();

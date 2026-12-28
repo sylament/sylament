@@ -10,6 +10,7 @@ owns:
   - packages/panels/src/Auth/Events/
   - packages/panels/src/Auth/GuestPageController.php
   - packages/panels/src/DependencyInjection/Compiler/UserClassPass.php
+  - packages/panels/src/EventListener/RestoreSignedInUserListener.php
 ---
 # Account pages (panels)
 
@@ -26,7 +27,7 @@ Each page has a file of its own: [registration.md](registration.md), [password-r
 | [`UserClassPass`](../../../packages/panels/src/DependencyInjection/Compiler/UserClassPass.php) | no Filament counterpart: Laravel's guard names its provider's model at run time | done | — | [diverges](#the-user-class-is-the-one-the-firewalls-entity-provider-loads) |
 | [`AccountUsers`](../../../packages/panels/src/Auth/AccountUsers.php): finding, reading, writing, hashing and saving a user | the Eloquent calls of Filament's account pages | done | — | [semantics](#the-pages-write-the-users-name-email-and-password) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |
 | [`AccountUsers::transaction()`](../../../packages/panels/src/Auth/AccountUsers.php) | `CanUseDatabaseTransactions` on Filament's account pages | done | — | [diverges](#a-transaction-locks-the-users-row-and-reads-it-again) |
-| [`AccountUsers::restoring()`](../../../packages/panels/src/Auth/AccountUsers.php) | `discardUnsavedRecordChanges()` of [`EditProfile`](../../../vendor/filament/filament/src/Auth/Pages/EditProfile.php) | done | — | [diverges](#a-refused-write-is-taken-back-before-the-session-is-written) |
+| [`RestoreSignedInUserListener`](../../../packages/panels/src/EventListener/RestoreSignedInUserListener.php) | `discardUnsavedRecordChanges()` of [`EditProfile`](../../../vendor/filament/filament/src/Auth/Pages/EditProfile.php) | done | — | [diverges](#a-refused-save-leaves-the-signed-in-user-as-stored-on-every-panel-request-that-writes) |
 | [`AccountLinks`](../../../packages/panels/src/Auth/AccountLinks.php): `sign()`, `isValid()`, `verify()` | Laravel's `URL::temporarySignedRoute()` and its `signed` middleware, and the password broker's tokens | done | — | [diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged) |
 | [`AccountLinks::getFingerprint()`](../../../packages/panels/src/Auth/AccountLinks.php) | the `verificationSignature` of `FilamentManager::getBlockEmailChangeVerificationUrl()` | done | — | [diverges](#a-link-is-named-by-a-hash-of-its-signature) |
 | [`AccountLimiter`](../../../packages/panels/src/Auth/AccountLimiter.php) | `WithRateLimiting` and the `RateLimiter` calls of Filament's account pages | done | — | [diverges](#an-attempt-counts-by-address-and-by-whom-it-is-about) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |
@@ -50,6 +51,7 @@ A user class therefore needs each member a page's form keeps, under exactly that
 `read()` answers a string or `null`, a `Stringable` as its text, and throws for any other value.
 `find()` looks a user up by the criteria a page hands it, on the class's own repository, whichever manager maps the class.
 A password is hashed by the hasher `security.yaml` configures for the user class, so a sign-in and a password upgrade read what the pages wrote.
+`AccountUsers::getUser()` answers only a user a Doctrine manager holds, and throws a `LogicException` for any other, where Filament's throws for a user that is no Eloquent model.
 
 ### Each service exists without its package, and its use throws
 
@@ -94,14 +96,31 @@ Filament wraps a page's work in a database transaction, over the user as the req
 MySQL and PostgreSQL hold the row until the commit; SQLite has no row lock, so there the last write wins.
 A throwable rolls back and closes the entity manager, as Doctrine's `wrapInTransaction()` does.
 
-### A refused write is taken back before the session is written
+### A refused save leaves the signed-in user as stored, on every panel request that writes
 
-Filament refreshes the user model after a save it refused, for the calls the same request still runs.
-Here the hazard is the next request: SecurityBundle writes the token's user into the session as the request leaves it and compares it with the stored one on the next, so a changed identifier or password that was never stored signs the user out.
-`restoring()` runs a page's work and, when it throws anything, refreshes the signed-in user from the database and rethrows.
-A failed flush closes the entity manager, which then refreshes nothing, so the token is handed a copy of the user made before the work, a plain `clone`, on which the user class's own `__clone()` runs.
-Work that ends without throwing keeps its writes, so a page that refuses a save throws inside the closure.
-`AccountUsers::getUser()` answers only a user a Doctrine manager holds, and throws a `LogicException` for any other, where Filament's throws for a user that is no Eloquent model.
+Filament refreshes the user model after a profile save it refused, for the calls the same request still runs.
+Here the hazard is the next request: SecurityBundle writes the token's user into the session as the request leaves it and compares it with the stored one on the next, so an identifier or password that was changed and never stored signs the user out.
+[A refused save leaves the record changed](../schemas/can-be-validated.md#a-refused-submit-leaves-the-record-mutated) wherever users reach their own record: on the profile page, an edit page, in a row action, a relation manager or a page of the application's own, and through the links of the account emails.
+
+`RestoreSignedInUserListener` therefore covers every request to the panels' live route and the three link controllers, and no page or controller wraps its work.
+Before UX hydrates the component, it keeps the values Doctrine loaded for the token's user.
+Once the request has its response, and before SecurityBundle writes the session, it puts each mapped field that differs from what is stored back through the class metadata, an embeddable whole, since a readonly one refuses a write to its fields.
+What is stored is the unit of work's original data, which a flush brings up to date, so a stored change stays.
+After a flush that failed, which closes the manager or never reached the database, it is the values kept at the start.
+
+Neither a `clone` nor `refresh()` would do.
+A clone runs the user class's own `__clone()`, which in the form Doctrine documents drops the id.
+A refresh would hand this session a password another session stored while the request ran, and the change would not end it.
+
+A page load is left out, because reading the token there would, under a lazy firewall, load a user whom nothing else on a public page asks for.
+A user no entity manager holds is left alone, and so is an application's own live component that posts to UX's route instead of the panels' live route.
+
+Its limits:
+
+- everything still unflushed at the response counts as refused, so a listener that stamps the user, with a last-seen date for one, flushes before it;
+- a flushed change that an outer transaction rolled back, as an action's `databaseTransaction()` does, reads as stored, and the next request signs the user out;
+- a stored change is put back when a later flush of the same request closed the manager, and the next request signs the user out;
+- a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity.
 
 ### A link holds only while what it depends on is unchanged
 

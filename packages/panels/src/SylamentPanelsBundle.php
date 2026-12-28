@@ -58,6 +58,7 @@ use Sylament\Panels\EventListener\LivePagePathGuard;
 use Sylament\Panels\EventListener\LivePagePathListener;
 use Sylament\Panels\EventListener\RequireVerifiedEmailListener;
 use Sylament\Panels\EventListener\RestoreLiveComponentPanelListener;
+use Sylament\Panels\EventListener\RestoreSignedInUserListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
 use Sylament\Panels\GlobalSearch\Providers\DefaultGlobalSearchProvider;
@@ -355,7 +356,15 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->alias(EmailVerificationResponseContract::class, EmailVerificationResponse::class)
                 ->set(EmailVerificationController::class)
                     ->autowire()
-                    ->tag('controller.service_arguments');
+                    ->tag('controller.service_arguments')
+                ->set('sylament_panels.restore_signed_in_user_listener', RestoreSignedInUserListener::class)
+                    ->args([
+                        // Untracked, because the answer does not depend on the user it reads, so it is no use of the session.
+                        '$tokenStorage' => service('security.untracked_token_storage'),
+                        '$managerRegistry' => service(ManagerRegistry::class)->nullOnInvalid(),
+                    ])
+                    ->tag('kernel.event_listener', ['event' => KernelEvents::CONTROLLER, 'method' => 'keep', 'priority' => 11])
+                    ->tag('kernel.event_listener', ['event' => KernelEvents::RESPONSE, 'method' => 'putBack', 'priority' => 128]);
         }
 
         $this->loadMakers($configurator, $container);

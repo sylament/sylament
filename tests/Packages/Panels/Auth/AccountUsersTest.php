@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Schemas\State\PropertyAccessor;
@@ -11,7 +10,6 @@ use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\AccountServicesProbe;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -20,15 +18,13 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 beforeEach(function (): void {
-    // Signs an account in, runs the work as the controller of its request to the desk, and answers the client.
-    $this->requestAs = function (Account $account, Closure $work): KernelBrowser {
+    // Signs an account in and runs the work as the controller of its request to the desk.
+    $this->requestAs = function (Account $account, Closure $work): void {
         $client = $this::getContainer()->get('test.client');
         $client->loginUser($account, 'account_desk');
         $client->catchExceptions(false);
         $this::getContainer()->get(RequestWork::class)->work = fn() => $work($this::getContainer()->get(AccountServicesProbe::class)->users);
         $client->request('GET', '/account-desk');
-
-        return $client;
     };
 });
 
@@ -67,30 +63,6 @@ it('writes a user through its properties, its password hashed, and finds it by t
         ->and($users->getKey($found))->toBe((string) $user->id)
         ->and($users->find(Account::class, ['email' => 'bob@example.com']))->toBeNull();
 });
-
-it('keeps the user signed in after a refused write, by validation and by the database', function (Closure $write, string $exception): void {
-    $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'), new Account('bob@example.com', 'hash', 'Bob'));
-
-    $client = ($this->requestAs)($ada, static function (AccountUsers $users) use ($write, $exception): void {
-        $user = $users->getUser();
-
-        expect(fn(): mixed => $users->restoring(fn() => $write($users, $user)))->toThrow($exception);
-    });
-    $client->request('GET', '/account-desk');
-
-    expect($client->getResponse()->getStatusCode())->toBe(200)
-        ->and($this->reload($ada)->email)->toBe('ada@example.com');
-})->with([
-    'by validation' => [static function (AccountUsers $users, Account $user): never {
-        $user->email = 'eve@example.com';
-
-        throw new DomainException('The email is refused.');
-    }, DomainException::class],
-    'by the database' => [static function (AccountUsers $users, Account $user): void {
-        $user->email = 'bob@example.com';
-        $users->save($user);
-    }, UniqueConstraintViolationException::class],
-]);
 
 it("locks and re-reads the user before a transaction's work", function (): void {
     $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'));

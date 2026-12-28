@@ -18,7 +18,6 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Throwable;
 
 /**
  * Finds, reads, writes and saves the application's users for the account pages and the links they send, over the entity
@@ -160,36 +159,6 @@ class AccountUsers
 
             return $work();
         });
-    }
-
-    /**
-     * Runs work that writes to the signed-in user, and takes its writes back when it throws.
-     *
-     * @template TResult
-     *
-     * @param Closure(): TResult $work
-     *
-     * @return TResult
-     */
-    public function restoring(Closure $work): mixed
-    {
-        $user = $this->getUser();
-        $token = $this->getTokenStorage()->getToken();
-        $manager = $this->getManager($user::class);
-        $copy = clone $user;
-
-        try {
-            return $work();
-        } catch (Throwable $throwable) {
-            // The session keeps the token's user as the request leaves it, so a change that was never stored would sign the user out on the next one. A failed flush closes the manager, which then refreshes nothing.
-            if ($manager->isOpen() && $manager->contains($user)) {
-                $manager->refresh($user);
-            } else {
-                $token?->setUser($copy);
-            }
-
-            throw $throwable;
-        }
     }
 
     /**

@@ -151,8 +151,10 @@ An application's own is refused [once it has hydrated](panel.md#an-applications-
 Where the rule gating the page is keyed on the panel's `host`, the other host does not ask it, so on a panel without `emailVerification()` those hooks run there for a guest who holds the props.
 In the second case the application's rule for that path on that host decides, as it does for the panel's other pages, which that host serves too: a rule that opens the path and what is under it to a guest opens the panel's live requests there with its pages.
 
-The cost falls on a panel on no domain that shares its path with one on a domain: that host still serves the pages the other panel lacks, while their search and user menu, which post under the home path the other panel answers, answer 404.
-Panels whose paths never meet on one host lose nothing.
+The cost falls on a panel whose home path a route of another panel answers: the host still serves the pages it alone has there, while their search and user menu, which post under that path, answer 404.
+A panel on no domain meets it on the host of a panel on a domain that has the same path.
+Two panels on the same hosts meet it on all of them when a page of the one mounted first stands at the other's root and the other has only the home redirect there, which the loader lets pass; with a page of its own at that root, the loader [refuses the two pages](#two-mounts-deriving-one-route-name-or-one-literal-path-throw-and-placeholder-equivalent-paths-stay-unguarded) by name.
+Panels whose routes never meet on one host lose nothing.
 
 ### `PanelRouteLoader` mounts the whole panel surface in one pass over the panel registry
 

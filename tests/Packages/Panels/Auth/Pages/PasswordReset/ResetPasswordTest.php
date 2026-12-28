@@ -169,6 +169,7 @@ it('answers a password it cannot take with a validation error', function (mixed 
         ->and(($this->hasPassword)('secret'))->toBeTrue();
 })->with([
     'a list' => [['correct horse'], ['correct horse'], null],
+    'a number' => [123456789, 123456789, 'This value should be of type string.'],
     'a mismatched confirmation' => ['correct horse', 'battery staple', 'This value must match Confirm password.'],
     'one under 8 characters' => ['ščťžýáí', 'ščťžýáí', 'This value is too short. It should have 8 characters or more.'],
     'one over 4096 bytes' => [str_repeat('é', 2049), str_repeat('é', 2049), 'This value is too long. It should have 4096 characters or less.'],

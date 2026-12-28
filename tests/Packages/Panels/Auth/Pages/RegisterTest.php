@@ -86,6 +86,7 @@ it('refuses a taken email, a mismatched confirmation, a password under 8 charact
     'a mismatched confirmation' => [['passwordConfirmation' => 'battery staple'], 'password', 'This value must match Confirm password.'],
     'a password under 8 characters' => [['password' => 'ščťžýáí', 'passwordConfirmation' => 'ščťžýáí'], 'password', 'This value is too short. It should have 8 characters or more.'],
     'a password over 4096 bytes' => [['password' => str_repeat('é', 2049), 'passwordConfirmation' => str_repeat('é', 2049)], 'password', 'This value is too long. It should have 4096 characters or less.'],
+    'a password that is a number' => [['password' => 123456789, 'passwordConfirmation' => 123456789], 'password', 'This value should be of type string.'],
 ]);
 
 it('answers a list where the email belongs with a validation error', function (): void {

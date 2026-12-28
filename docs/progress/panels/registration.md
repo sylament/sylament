@@ -89,6 +89,7 @@ Both methods may answer any object, and one that is no `UserInterface` is refuse
 
 Filament asks for `Password::default()`, which an application configures globally.
 The minimum here is that rule's own default, 8 characters, and the maximum is what Symfony's hashers accept, 4,096 bytes, past which they throw.
+A live request may write a number in place of the text, whose digits pass both, so the field refuses any value that is no string.
 An application changes the rule in `getPasswordFormComponent()`.
 
 ### A user the firewall's checker refuses is registered and sent to sign in

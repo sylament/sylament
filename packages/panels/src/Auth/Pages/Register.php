@@ -271,6 +271,8 @@ class Register extends SimplePage
             ->password()
             ->revealable($this->getPanel()->arePasswordsRevealable())
             ->required()
+            // Security: a live request may write a number, whose digits every other rule here would accept.
+            ->string()
             ->minLength(8)
             // Symfony's hashers refuse a longer password, counted in bytes.
             ->constraint(new Length(max: PasswordHasherInterface::MAX_PASSWORD_LENGTH, countUnit: Length::COUNT_BYTES))

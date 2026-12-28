@@ -89,9 +89,12 @@ it('shows its link as text too, so a reader without HTML can follow it', functio
 it("names the panel's brand in the header, a Markup one by its text", function (): void {
     $panel = Panel::make()->id('mails')->brandName(new Markup('<b>Acme</b> &amp; Co', 'UTF-8'));
 
-    $email = ($this->renderEmail)($this->emails->verifyEmail($panel, 'ada@example.com', $this->link));
+    $email = $this->emails->resetPassword($panel, 'ada@example.com', $this->link);
 
-    expect((new Crawler((string) $email->getHtmlBody()))->filter('body')->text())->toContain('Acme & Co');
+    // Messenger serializes the context, so a Markup name is in it as text, like every other value.
+    expect($email->getContext()['brandName'])->toBe('Acme & Co')
+        ->and(array_filter($email->getContext(), static fn(mixed $value): bool => !is_scalar($value) && $value !== null))->toBe([])
+        ->and((new Crawler((string) ($this->renderEmail)($email)->getHtmlBody()))->filter('body')->text())->toContain('Acme & Co');
 });
 
 it('is written in the locale of the request that asked for it', function (): void {

@@ -65,6 +65,20 @@ it('sends the verification email and dispatches Registered', function (): void {
         ->and($emails[0]->getHtmlBody())->toContain('href="http://localhost/account-desk/email-verification/verify?');
 });
 
+it('holds a freshly registered user at the prompt until the emailed link is opened', function (): void {
+    ($this->mountRegister)(panel: 'verified-desk-members')->set('data', $this->ada)->call('register')->assertRedirect();
+    $link = new Crawler((string) ($this->emails)()[0]->getHtmlBody())->filter('a')->attr('href');
+    $open = function (string $url): array {
+        $this->client->request('GET', $url);
+
+        return [$this->client->getResponse()->getStatusCode(), $this->client->getResponse()->headers->get('Location')];
+    };
+
+    expect($open('/verified-desk-members/members'))->toBe([302, 'http://localhost/verified-desk-members/email-verification/prompt'])
+        ->and($open($link))->toBe([302, 'http://localhost/verified-desk-members/members'])
+        ->and($open('/verified-desk-members/members'))->toBe([200, null]);
+});
+
 it('sends no email on a panel that verifies none', function (): void {
     ($this->mountRegister)(RecordingRegister::class, 'guests-desk')->set('data', $this->ada)->call('register')->assertRedirect();
 

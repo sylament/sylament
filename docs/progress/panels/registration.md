@@ -53,7 +53,8 @@ The email field reads a list the browser writes in place of a string as no email
 ### No seam of the page is handed the plain password
 
 The password field hashes its state as the form dehydrates, with the hasher `security.yaml` configures for the user class, so `mutateFormDataBeforeRegister()`, `makeUser()` and `handleRegistration()` see the hash alone, as in Filament.
-What the visitor typed stays in the page's `$data` until the request ends, where a hook can still read it.
+What the visitor typed stays in the page's `$data`, where a hook can still read it.
+A refused registration hands it back to the browser that sent it, in the page's props and in the two password inputs, as any form does with its state.
 
 ### The hooks and the write share one transaction
 

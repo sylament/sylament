@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Doctrine\DBAL\Exception as DatabaseException;
+use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Panels\Auth\Pages\EditProfile;
 use Sylament\Panels\Auth\Pages\Register;
 use Sylament\Panels\Checks\AccountUserClassCheck;
@@ -249,6 +251,17 @@ it('reports a user class that maps no field email, on a panel whose pages look i
     'email change verification' => [fn(Panel $panel): Panel => $panel->emailChangeVerification()],
     'the profile' => [fn(Panel $panel): Panel => $panel->profile()],
 ]);
+
+it('keeps its other findings where Doctrine needs a database to read the metadata and there is none', function (): void {
+    $registry = $this->createStub(ManagerRegistry::class);
+    // What a manager with a generated id and no configured serverVersion throws while it asks for the platform.
+    $registry->method('getManagerForClass')->willThrowException(new class extends RuntimeException implements DatabaseException {});
+
+    $findings = ($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration(), Garden::class, new AccountUserClassCheck(PropertyAccess::createPropertyAccessor(), $registry));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('cannot write');
+});
 
 it("leaves the lookups of an application's own account page or controller to it", function (Closure $panel): void {
     // Verification makes the check judge the class even where a controller tells it nothing.

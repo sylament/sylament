@@ -198,6 +198,7 @@ Only the shipped page is judged, since a page of the application's own may build
 The shipped pages of `registration()`, `passwordReset()` and `profile()`, and the link of `emailChangeVerification()`, find a user, or refuse a taken address, by the field `email`, so an entity that maps none is an error, read from Doctrine's metadata.
 A panel's own page or controller in their place, a subclass included, is not judged, since its form may leave the field out.
 A kernel without Doctrine has no metadata, and a class no manager maps is no entity, so neither is judged.
+Neither is a manager that has to ask an absent database for its platform, as one with a generated identifier and no `serverVersion` does, so a build without a database keeps the check's other findings.
 
 ### An EquatableInterface user class decides alone whether a new password ends sessions
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\Checks;
 
+use Doctrine\DBAL\Exception as DatabaseException;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\Mapping\ClassMetadata;
 use ReflectionClass;
@@ -147,6 +148,25 @@ class AccountUserClassCheck implements Check
     }
 
     /**
+     * The Doctrine metadata of the class, null without Doctrine, for a class no manager maps, which is no entity, and
+     * where reading it needs a database that does not answer.
+     *
+     * @param class-string $class
+     *
+     * @return ClassMetadata<object>|null
+     */
+    private function getMetadata(string $class): ?ClassMetadata
+    {
+        try {
+            return $this->managerRegistry?->getManagerForClass($class)?->getClassMetadata($class);
+        } catch (DatabaseException) {
+            // A generated identifier without a configured serverVersion makes Doctrine ask the server for its platform,
+            // and a build without one must not lose the check's other findings.
+            return null;
+        }
+    }
+
+    /**
      * Whether a shipped page, or the email change link, looks users up by their email; an application's own page or
      * controller may look them up otherwise.
      */
@@ -282,8 +302,7 @@ class AccountUserClassCheck implements Check
         $user = ($reflection->isAbstract() || $reflection->isInterface() || $reflection->isEnum()) ? null : $reflection->newInstanceWithoutConstructor();
         $unwritable = $user === null ? [] : array_values(array_filter($written, fn(string $member): bool => ! $this->propertyAccessor->isWritable($user, $member)));
 
-        // A class no manager maps is no Doctrine entity, and there is no metadata to read without Doctrine.
-        $metadata = $this->looksUpByEmail($panel) ? $this->managerRegistry?->getManagerForClass($class)?->getClassMetadata($class) : null;
+        $metadata = $this->looksUpByEmail($panel) ? $this->getMetadata($class) : null;
 
         if ($metadata instanceof ClassMetadata && ! $metadata->hasField('email')) {
             yield new Finding(

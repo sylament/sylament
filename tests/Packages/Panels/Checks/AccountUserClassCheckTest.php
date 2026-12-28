@@ -143,6 +143,19 @@ it('takes the class a guest page names, and leaves a page that decides it in get
     })::class],
 ]);
 
+it('reports a $userClass of a page that names no class, rather than judging the firewall\'s', function (): void {
+    $page = (new class extends Register {
+        protected string $userClass = 'App\\Entity\\Missing';
+    })::class;
+
+    $findings = ($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration($page));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('Panel "own"', $page, 'App\\Entity\\Missing')
+        ->and($findings[0]->fix)->toContain('$userClass');
+});
+
 it('leaves the members of a page an application subclasses to it, since its form may drop a field', function (): void {
     $user = new class implements UserInterface {
         public function getUserIdentifier(): string

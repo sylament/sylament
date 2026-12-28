@@ -172,6 +172,7 @@ It is a warning, since a proxy, a web application firewall or the application's 
 ### The user class of an account page comes from its firewall, or the page
 
 `AccountUserClassCheck` judges the class of each account page's firewall, or for a register or reset page the `$userClass` the page declares, which wins as it does at runtime.
+A `$userClass` naming a class that does not exist is an error that names the page, and the firewall's class is no stand-in, since the page asks for the one it names.
 It reports an error where neither tells: a register or reset page throws there, and the profile page and the verification links refuse a user no Doctrine manager holds.
 A page that overrides `getUserClass()` answers the class at request time, so the check says nothing about a class it cannot ask.
 A firewall whose provider is the application's own service is no entity provider either, though it may load Doctrine entities the profile page could save, and such a panel is reported too.

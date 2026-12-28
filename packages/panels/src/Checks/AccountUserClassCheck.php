@@ -71,6 +71,14 @@ class AccountUserClassCheck implements Check
             }
 
             $named = new ReflectionClass($page)->getDefaultProperties()['userClass'] ?? null;
+
+            // The page asks for the class it names, so the firewall's is no stand-in for one that does not exist.
+            if (is_string($named) && ! class_exists($named) && ! interface_exists($named)) {
+                yield $this->reportMissingClass($id, $page, $named);
+
+                continue;
+            }
+
             $named = is_string($named) && class_exists($named) ? $named : null;
             $declared ??= $named;
 
@@ -177,6 +185,15 @@ class AccountUserClassCheck implements Check
                 yield $url;
             }
         }
+    }
+
+    private function reportMissingClass(string $id, string $page, string $class): Finding
+    {
+        return new Finding(
+            Severity::Error,
+            sprintf('Panel "%s" has an account page, %s, whose $userClass names %s, which does not exist, so the page fails.', $id, $page, $class),
+            sprintf('Set $userClass on %s to the class of your users, or remove the property and let the firewall tell it.', $page),
+        );
     }
 
     private function reportUnknownClass(PanelCheckContext $context, string $id, string $path, ?string $host, bool $isGuestPage): Finding

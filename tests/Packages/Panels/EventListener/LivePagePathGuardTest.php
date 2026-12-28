@@ -204,6 +204,22 @@ it('refuses an application’s opted-in component on the host of another panel t
         ->and($post($guest, $tally['url'] . '/increment', $tally['props']))->toBe(404);
 });
 
+it('runs no hook of an application’s opted-in component on a host its panel is not served on', function () use ($read, $admin): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->loginUser($admin());
+    $client->setServerParameter('HTTP_HOST', GatedTwinPanelProvider::DOMAIN);
+    $jotter = $read->call($this, $this->visit('/gated-desk/jotter-page', $client), '[data-live-name-value="Panels:Jotter"]');
+    $type = function (string $host) use ($client, $jotter): array {
+        $client->setServerParameter('HTTP_HOST', $host);
+        $client->request('POST', $jotter['url'], ['data' => json_encode(['props' => $jotter['props'], 'updated' => ['note' => 'typed']], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+        return [$client->getResponse()->getStatusCode(), $this::getContainer()->get(HookLog::class)->hooks];
+    };
+
+    expect($type(mb_strtoupper(GatedTwinPanelProvider::DOMAIN)))->toBe([200, ['noted: typed']])
+        ->and($type('localhost'))->toBe([404, []]);
+});
+
 it('reads the stamp of a live GET from its query, ahead of UX refusing the method a page does not take', function () use ($load, $admin): void {
     $ledger = $load->call($this, $this::getContainer()->get('test.client'), '/gated-desk/ledger-page', $admin());
     $guest = $this::getContainer()->get('test.client');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\EventListener;
 
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -34,6 +35,7 @@ class LivePagePathGuard
 
     public function __construct(
         private readonly RouterInterface $router,
+        private readonly PanelRegistry $panels,
     ) {}
 
     /**
@@ -71,6 +73,14 @@ class LivePagePathGuard
         // what the props' own panel gates.
         if (is_string($panelId) && $panelId !== $propsPanelId) {
             throw new NotFoundHttpException(sprintf('Panel "%s" answers "%s" on host "%s", and the live request under it carries the props of another panel.', $panelId, $pagePath, $request->getHost()));
+        }
+
+        $domains = isset($attributes[RestoreLiveComponentPanelListener::ATTRIBUTE]) ? $this->panels->get($propsPanelId)?->getDomains() ?? [] : [];
+
+        // Security: a stamped component's panel is restored, and refused on a host it is not served on, only once UX
+        // has run the component's update hooks; one with a `panelId` prop is refused while that prop hydrates.
+        if ($domains !== [] && ! in_array($request->getHost(), array_map(mb_strtolower(...), $domains), true)) {
+            throw new NotFoundHttpException(sprintf('Panel "%s" is not served on host "%s".', $propsPanelId, $request->getHost()));
         }
     }
 

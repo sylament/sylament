@@ -146,9 +146,7 @@ The id is as unverified as the stamp, and a forged or removed one fails UX's che
 Two requests have nothing to compare and go on.
 Props that name no panel are none a page hands out: a component takes its page's stamp only in a request a panel serves, which names that panel in the same props.
 Where no panel's route answers the path, either the host is none of the domains of the props' panel, or it serves that panel and a route of the application's own stands on the path there.
-In the first case the panel is [refused on the host](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) with a 404, a component with the `panelId` prop while that prop hydrates, before any `onUpdated` or `#[PostHydrate]` hook.
-An application's own is refused [once it has hydrated](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests), before its live action but after those hooks, which have run with the values the client wrote.
-Where the rule gating the page is keyed on the panel's `host`, the other host does not ask it, so on a panel without `emailVerification()` those hooks run there for a guest who holds the props.
+In the first case the panel is [refused on the host](page.md#a-live-request-is-refused-on-a-host-that-is-none-of-its-panels-domains) with a 404 before any `onUpdated` or `#[PostHydrate]` hook: a component with the `panelId` prop while that prop hydrates, and an application's own by the guard, because its panel is [restored](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) only once those hooks have run.
 In the second case the application's rule for that path on that host decides, as it does for the panel's other pages, which that host serves too: a rule that opens the path and what is under it to a guest opens the panel's live requests there with its pages.
 
 The cost falls on a panel whose home path a route of another panel answers: the host still serves the pages it alone has there, while their search and user menu, which post under that path, answer 404.

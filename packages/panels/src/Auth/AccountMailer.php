@@ -25,8 +25,11 @@ class AccountMailer implements ResetInterface
      */
     private array $queue = [];
 
+    /**
+     * @param Closure(): ?MailerInterface $mailer a closure, because this service is built after every response, and building a mailer builds its transports, which throws without a valid DSN
+     */
     public function __construct(
-        private readonly ?MailerInterface $mailer,
+        private readonly Closure $mailer,
         private readonly LocaleSwitcher $localeSwitcher,
         private readonly ?LoggerInterface $logger = null,
     ) {}
@@ -54,6 +57,12 @@ class AccountMailer implements ResetInterface
     {
         $mailer = $this->getMailer();
 
+        if ($mailer instanceof Throwable) {
+            $this->logFailure($mailer, $email::class);
+
+            return;
+        }
+
         try {
             $mailer->send($email);
         } catch (Throwable $exception) {
@@ -78,9 +87,18 @@ class AccountMailer implements ResetInterface
         $this->queue = [];
     }
 
-    private function getMailer(): MailerInterface
+    /**
+     * The mailer, or what keeps it from being built, as a missing or invalid `MAILER_DSN` does, which only delivering reports, so it fails no request.
+     */
+    private function getMailer(): MailerInterface|Throwable
     {
-        return $this->mailer ?? throw new LogicException('The account emails need symfony/mailer: run "composer require symfony/mailer" and configure "framework.mailer".');
+        try {
+            $mailer = ($this->mailer)();
+        } catch (Throwable $exception) {
+            return $exception;
+        }
+
+        return $mailer ?? throw new LogicException('The account emails need symfony/mailer: run "composer require symfony/mailer" and configure "framework.mailer".');
     }
 
     /**

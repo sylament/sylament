@@ -263,7 +263,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 ->autowire()
             ->set(AccountMailer::class)
                 ->args([
-                    '$mailer' => service('mailer.mailer')->nullOnInvalid(),
+                    '$mailer' => service_closure('mailer.mailer')->nullOnInvalid(),
                     '$localeSwitcher' => service('translation.locale_switcher'),
                     '$logger' => service('logger')->nullOnInvalid(),
                 ])

@@ -5,7 +5,14 @@ declare(strict_types=1);
 use Psr\Log\AbstractLogger;
 use Sylament\Panels\Auth\AccountEmails;
 use Sylament\Panels\Auth\AccountMailer;
+use Sylament\Panels\Auth\Notifications\ResetPassword;
 use Sylament\Panels\Panel;
+use Sylament\Panels\SylamentPanelsBundle;
+use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Envelope;
@@ -83,7 +90,7 @@ it('logs a failed email without its link, and sends the next', function (): void
             $this->records[] = [(string) $message, $context];
         }
     };
-    $mailer = new AccountMailer($transport, $this::getContainer()->get(LocaleSwitcher::class), $logger);
+    $mailer = new AccountMailer(static fn(): MailerInterface => $transport, $this::getContainer()->get(LocaleSwitcher::class), $logger);
 
     $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/secret?_hash=abc'));
     $mailer->later(static fn(): never => throw new RuntimeException('No row for https://example.com/secret?_hash=abc'));
@@ -109,10 +116,57 @@ it('forgets what a request left when the kernel resets', function (): void {
 });
 
 it('throws naming symfony/mailer once used on a kernel without a mailer', function (): void {
-    $mailer = new AccountMailer(null, $this::getContainer()->get(LocaleSwitcher::class));
+    $mailer = new AccountMailer(static fn(): null => null, $this::getContainer()->get(LocaleSwitcher::class));
     $email = $this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a');
 
     expect(fn() => $mailer->send($email))->toThrow(LogicException::class, 'symfony/mailer')
         ->and(fn() => $mailer->later(static fn(): null => null))->toThrow(LogicException::class, 'symfony/mailer')
         ->and(fn() => $mailer->deliver($email))->toThrow(LogicException::class, 'symfony/mailer');
+});
+
+it('logs a mailer that cannot be built, and throws nothing into the request', function (): void {
+    $logger = new class extends AbstractLogger {
+        /** @var list<array<array-key, mixed>> */
+        public array $records = [];
+
+        public function log($level, string|Stringable $message, array $context = []): void
+        {
+            $this->records[] = $context;
+        }
+    };
+    $mailer = new AccountMailer(
+        static fn(): never => throw new RuntimeException('The mailer DSN is invalid.'),
+        $this::getContainer()->get(LocaleSwitcher::class),
+        $logger,
+    );
+
+    $mailer->send($this->emails->resetPassword($this->panel, 'ada@example.com', 'https://example.com/a'));
+    $mailer->later(static fn(): null => null);
+
+    expect($logger->records)->toBe([]);
+
+    $mailer->onKernelTerminate();
+
+    expect($logger->records)->toBe([['email' => ResetPassword::class, 'exception' => RuntimeException::class, 'reason' => 'The mailer DSN is invalid.']]);
+});
+
+it('builds no mail transport after a response that queued no email', function (): void {
+    ($this->terminate)();
+
+    expect($this::getContainer()->initialized(AccountMailer::class))->toBeTrue()
+        ->and($this::getContainer()->initialized('mailer.transports'))->toBeFalse();
+});
+
+it('wires the mailer null-on-invalid and unbuilt, so a kernel without symfony/mailer compiles it', function (): void {
+    $container = new ContainerBuilder(new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => [], 'kernel.debug' => true, 'kernel.project_dir' => dirname(__DIR__, 4), 'kernel.build_dir' => WorkerDirectory::path(), 'kernel.cache_dir' => WorkerDirectory::path()]));
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $container);
+
+    $mailer = $container->getDefinition(AccountMailer::class)->getArgument('$mailer');
+
+    expect($mailer)->toBeInstanceOf(ServiceClosureArgument::class);
+
+    [$reference] = $mailer->getValues();
+
+    expect((string) $reference)->toBe('mailer.mailer')
+        ->and($reference->getInvalidBehavior())->toBe(ContainerInterface::NULL_ON_INVALID_REFERENCE);
 });

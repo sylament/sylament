@@ -17,7 +17,7 @@ class LoginGuestAccessCheck implements Check
 {
     public function getSubject(): string
     {
-        return 'login() access';
+        return 'guest page access';
     }
 
     public function check(CheckContext $context): iterable

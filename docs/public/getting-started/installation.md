@@ -214,6 +214,9 @@ That user meets a 403 when a menu item runs an action.
 `registration()`, `passwordReset()`, `emailVerification()`, `emailChangeVerification()` and `profile()` add account pages to a panel.
 Those pages need SecurityBundle and more of your application than the login page does.
 
+`registration()` lets anyone create an account, and the rule that gates the panel still decides whether that user enters.
+A rule on `ROLE_USER` or `IS_AUTHENTICATED` opens the panel to everyone who registers.
+
 The pages limit attempts through `symfony/rate-limiter`, so each of the five methods needs it.
 `passwordReset()`, `emailVerification()` and `emailChangeVerification()` send emails, so they need `symfony/mailer` too.
 Without a package a method needs, the panel's routes fail to load with a `LogicException` that names it.

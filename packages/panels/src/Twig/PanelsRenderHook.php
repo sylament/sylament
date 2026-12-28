@@ -10,6 +10,10 @@ class PanelsRenderHook
 
     public const string AUTH_LOGIN_FORM_BEFORE = 'panels::auth.login.form.before';
 
+    public const string AUTH_REGISTER_FORM_AFTER = 'panels::auth.register.form.after';
+
+    public const string AUTH_REGISTER_FORM_BEFORE = 'panels::auth.register.form.before';
+
     public const string BODY_END = 'panels::body.end';
 
     public const string BODY_START = 'panels::body.start';

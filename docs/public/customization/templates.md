@@ -268,6 +268,10 @@ The example adds a note below the content of a simple page.
 | `simple_header_subheading` | The subheading in a `<p>`, when the page has one |
 | `simple_layout_header` | The strip that holds the user menu, drawn while `hasTopbar` is on |
 | `simple_layout_content` | The `<main>` element that holds the page |
+| `register_form` | The `<form>` of a panel's registration page |
+| `register_form_errors` | The list of messages that name no field, drawn when the registration form has some |
+| `register_form_schema` | The registration form's schema |
+| `register_form_actions` | The registration form's button row, drawn when the page has buttons |
 
 ## Rendering a relation manager from a template of your own
 

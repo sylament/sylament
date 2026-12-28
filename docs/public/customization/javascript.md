@@ -224,6 +224,7 @@ The example is a button that mounts the `publish` action of such a component, an
 | `removeTableFilters()` | Resets every filter whose indicators the user can remove, the search and the column searches |
 | `resetTableFiltersForm()` | Refills the filters form with its defaults |
 | `gotoTablePage()` | Shows the page `page`, page 1 for a smaller number |
+| `register()` | Submits the form of a panel's registration page, which registers the visitor and signs them in |
 
 ## Binding your markup to Sylament's live props
 

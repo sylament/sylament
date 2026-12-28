@@ -20,6 +20,7 @@ use Sylament\Forms\Components\TagsInput;
 use Sylament\Forms\Components\Textarea;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Components\Toggle;
+use Sylament\Panels\Auth\Concerns\HasUserClass;
 use Sylament\Panels\Pages\Concerns\HasSubNavigation;
 use Sylament\Panels\Pages\Concerns\HasTopbar;
 use Sylament\Panels\Pages\Concerns\HasUnsavedDataChangesAlert;
@@ -94,6 +95,7 @@ final class RedeclarableProperties
         [TextInput::class, 'template', false, 'string'],
         [Textarea::class, 'template', false, 'string'],
         [Toggle::class, 'template', false, 'string'],
+        [HasUserClass::class, 'userClass', false, 'string'],
         [HasSubNavigation::class, 'subNavigationPosition', true, '?Sylament\Panels\Pages\Enums\SubNavigationPosition'],
         [HasTopbar::class, 'hasTopbar', false, 'bool'],
         [HasUnsavedDataChangesAlert::class, 'hasUnsavedDataChangesAlert', false, '?bool'],

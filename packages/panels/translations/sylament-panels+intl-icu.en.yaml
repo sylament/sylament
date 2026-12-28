@@ -41,6 +41,29 @@ auth:
             messages:
                 failed: 'These credentials do not match our records.'
             title: 'Login'
+        register:
+            actions:
+                login:
+                    before: 'or'
+                    label: 'sign in to your account'
+            form:
+                actions:
+                    register:
+                        label: 'Sign up'
+                email:
+                    label: 'Email address'
+                name:
+                    label: 'Name'
+                password:
+                    label: 'Password'
+                password_confirmation:
+                    label: 'Confirm password'
+            heading: 'Sign up'
+            notifications:
+                throttled:
+                    body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+                    title: 'Too many registration attempts'
+            title: 'Register'
 global_search:
     failure_message: 'Search has not completed. Reload the page to try again.'
     field:

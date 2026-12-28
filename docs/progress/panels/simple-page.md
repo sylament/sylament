@@ -55,7 +55,8 @@ Filament's page-tier `HasMaxWidth` trait (`$maxWidth`, `getMaxWidth()`) is `@dep
 | The strip's database-notifications trigger | the `@livewire('database-notifications')` arm | blocked | database notifications | [diverges](#the-simple-layouts-strip-holds-a-signed-in-users-live-menu-and-a-guests-ordinary-one) |
 | The `auth()->check()` gates on the strip | the same two | done | — | [diverges](#the-simple-layouts-strip-holds-a-signed-in-users-live-menu-and-a-guests-ordinary-one) |
 | The login page's render-hook positions (`AUTH_LOGIN_FORM_BEFORE`, `AUTH_LOGIN_FORM_AFTER`) | the `RenderHook` pair in the login page's `content()` | done | — | [authentication.md](authentication.md#surface) |
-| The other auth pages' render-hook positions (`AUTH_REGISTER_FORM_*`, `AUTH_PASSWORD_RESET_REQUEST_FORM_*`, `AUTH_PASSWORD_RESET_RESET_FORM_*`) | the `RenderHook` pairs in the auth pages' `content()` | blocked | panel authentication | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
+| The registration page's render-hook positions (`AUTH_REGISTER_FORM_BEFORE`, `AUTH_REGISTER_FORM_AFTER`) | the `RenderHook` pair in the registration page's `content()` | done | — | [registration.md](registration.md#surface) |
+| The password reset pages' render-hook positions (`AUTH_PASSWORD_RESET_REQUEST_FORM_*`, `AUTH_PASSWORD_RESET_RESET_FORM_*`) | the `RenderHook` pairs in the two pages' `content()` | blocked | the password reset pages' forms | [layout-templates.md](layout-templates.md#panelsrenderhook-carries-a-constant-only-for-a-position-a-template-renders) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks

@@ -116,17 +116,23 @@ it('judges the members each account page writes, on a user class whose construct
     'an email change link' => [fn(Panel $panel): Panel => $panel->emailChangeVerification(), '"email"'],
 ]);
 
-it('reports a user class it cannot find, on a firewall whose provider is no entity provider', function (Closure $panel, string $path, string $fix): void {
+it('reports a user class it cannot find, on a firewall whose provider is no entity provider', function (Closure $panel, string $path, string $fix, Severity $severity): void {
     $findings = ($this->onPanel)($panel());
 
     expect($findings)->toHaveCount(1)
-        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->severity)->toBe($severity)
         ->and($findings[0]->message)->toContain('Panel "memory"', $path, 'signin_desk')
         ->and($findings[0]->fix)->toContain($fix);
+
+    // Only a warning leaves the reader to tell whether it matters, so it says what would be wrong.
+    expect(str_contains($findings[0]->fix, 'are no Doctrine entities'))->toBe($severity === Severity::Warning);
 })->with([
-    'a guest page, which may name the class itself' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->registration()->passwordReset(), '/signin-desk/memory/register', '$userClass'],
-    'the profile, which works on the signed-in user' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile(), '/signin-desk/memory/profile', '"entity" provider'],
-    'the verification link, which works on the signed-in user too' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailVerification(), '/signin-desk/memory/email-verification/verify', '"entity" provider'],
+    'registration and a password reset, which may name the class themselves' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->registration()->passwordReset(), '/signin-desk/memory/register', '$userClass', Severity::Error],
+    'registration alone' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->registration(), '/signin-desk/memory/register', '$userClass', Severity::Error],
+    'a password reset alone' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->passwordReset(), '/signin-desk/memory/password-reset/request', '$userClass', Severity::Error],
+    'the profile, which works on the signed-in user' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile(), '/signin-desk/memory/profile', '"entity" provider', Severity::Warning],
+    'the verification link, which works on the signed-in user too' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailVerification(), '/signin-desk/memory/email-verification/verify', '"entity" provider', Severity::Warning],
+    'an email change link, likewise' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->emailChangeVerification(), '/signin-desk/memory/email-change-verification/verify', '"entity" provider', Severity::Warning],
 ]);
 
 it('says to cover an account page with a firewall where none matches it', function (): void {

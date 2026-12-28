@@ -120,7 +120,7 @@ class AccountUserClassCheck implements Check
         }
 
         if ($unknown !== null) {
-            yield $this->reportUnknownClass($context, $id, ...$unknown);
+            yield $this->reportUnknownClass($context, $panel, $id, ...$unknown);
         }
 
         foreach ($members as $class => $written) {
@@ -196,12 +196,14 @@ class AccountUserClassCheck implements Check
         );
     }
 
-    private function reportUnknownClass(PanelCheckContext $context, string $id, string $path, ?string $host, bool $isGuestPage): Finding
+    private function reportUnknownClass(PanelCheckContext $context, Panel $panel, string $id, string $path, ?string $host, bool $isGuestPage): Finding
     {
         $firewall = $context->getRequestAccess('GET', $path, $host)?->firewall;
+        // The pages for signed-in users work when the application's own provider loads Doctrine entities, which the check cannot tell.
+        $severity = $panel->hasRegistration() || $panel->hasPasswordReset() ? Severity::Error : Severity::Warning;
 
         return new Finding(
-            Severity::Error,
+            $severity,
             sprintf(
                 'Panel "%s" has an account page at %s that works on your users, and their class is unknown: %s.',
                 $id,
@@ -209,9 +211,10 @@ class AccountUserClassCheck implements Check
                 $firewall === null ? 'no firewall covers it' : sprintf('its firewall, "%s", loads them through no Doctrine entity provider', $firewall),
             ),
             sprintf(
-                '%s in config/packages/security.yaml%s.',
+                '%s in config/packages/security.yaml%s.%s',
                 $firewall === null ? 'Cover the panel with a firewall that has an "entity" provider' : sprintf('Give the firewall "%s" an "entity" provider', $firewall),
                 $isGuestPage ? ', or set protected string $userClass on your own subclass of the page' : '',
+                $severity === Severity::Warning ? ' If your users are no Doctrine entities, the profile page and the verification links fail for them; if your own provider loads entities, they work.' : '',
             ),
         );
     }

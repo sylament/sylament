@@ -174,9 +174,9 @@ It is a warning, since a proxy, a web application firewall or the application's 
 
 `AccountUserClassCheck` judges the class of each account page's firewall, or for a register or reset page the `$userClass` the page declares, which wins as it does at runtime.
 A `$userClass` naming a class that does not exist is an error that names the page, and the firewall's class is no stand-in, since the page asks for the one it names.
-It reports an error where neither tells: a register or reset page throws there, and the profile page and the verification links refuse a user no Doctrine manager holds.
+Where neither tells, it is an error with `registration()` or `passwordReset()`, whose pages throw there, and a warning on a panel whose account pages are all for signed-in users, `profile()` and the verification and email-change links: those refuse a user no Doctrine manager holds, but work when the application's own provider loads Doctrine entities, so the fix says what is wrong if they are none.
 A page that overrides `getUserClass()` answers the class at request time, so the check says nothing about a class it cannot ask.
-A firewall whose provider is the application's own service is no entity provider either, though it may load Doctrine entities the profile page could save, and such a panel is reported too.
+A firewall whose provider is the application's own service is no entity provider either, so such a panel is reported too.
 
 ### A user class must have what the shipped pages ask of it
 

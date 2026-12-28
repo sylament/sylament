@@ -140,11 +140,27 @@ A Live Component of your own swaps Filament's trait and interface names, and kee
 ### Names on your user class
 
 Filament's two contracts for a user keep their roles and take the toolkit's name in their method.
+Laravel's contract for email verification becomes Sylament's, whose `markEmailAsVerified()` changes the object and saves nothing.
 
 | Filament | Sylament | On |
 | --- | --- | --- |
 | `getFilamentName()` | `getSylamentName()` | `HasName`, as [Installation](installation.md#naming-and-picturing-the-signed-in-user) explains |
 | `getFilamentAvatarUrl()` | `getSylamentAvatarUrl()` | `HasAvatar`, as [Installation](installation.md#naming-and-picturing-the-signed-in-user) explains |
+| `Illuminate\Contracts\Auth\MustVerifyEmail` | `Sylament\Panels\Models\Contracts\MustVerifyEmail` | the user class of a panel that calls `emailVerification()` |
+
+### Names on the account pages
+
+The account pages take Filament's names, and change the arguments where a token, an array of data or a rate-limiting exception has no counterpart.
+
+| Filament | Sylament | On |
+| --- | --- | --- |
+| `$userModel`, `getUserModel()` | `$userClass`, `getUserClass()` | `Register` and the two password reset pages |
+| `handleRegistration()`, which creates the user from `$data` | `makeUser()`, which receives `$data` and builds the user, and `handleRegistration()`, which saves the user it receives | `Register` |
+| `handleRecordUpdate()`, which writes `$data` onto the user | `handleRecordUpdate()`, which saves the user the form was mapped onto | `EditProfile` |
+| `getResetPasswordUrl($token, $user)` | `getResetPasswordUrl($user)` | `Panel` |
+| the `$verificationSignature` argument | `$verification`, a hash of the change link's signature | `getBlockEmailChangeVerificationUrl()` on `Panel` |
+| `getRateLimitedNotification($exception)` | `getRateLimitedNotification($seconds)` | the registration, password reset, email verification prompt and profile pages |
+| `getSentNotification($status)` | `getSentNotification()` | `RequestPasswordReset` |
 
 ### Names in templates, stylesheets and icons
 

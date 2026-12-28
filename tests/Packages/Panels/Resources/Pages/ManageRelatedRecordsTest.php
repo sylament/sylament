@@ -27,7 +27,6 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 beforeEach(function (): void {
     $this->pantry = new Larder('Pantry');
@@ -280,9 +279,7 @@ describe('its default action authorization', function (): void {
 
             return ['margin' => $names($margin), 'sealed' => $names($sealed)];
         };
-        // The tester mounts outside any request, under the token set here, and mounts the header action on a live request.
         $mountsHeaderEdit = function (User $user, Dossier $dossier): array {
-            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
             $tester = $this->createLiveComponent(AuditedManageFolios::class, ['record' => $dossier->id, 'panelId' => 'page-gates'])
                 ->actingAs($user)
                 ->mountAction('edit');

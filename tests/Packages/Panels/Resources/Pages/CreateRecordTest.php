@@ -52,7 +52,6 @@ use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 describe('the page', function (): void {
     it('opens the resource form empty under a "Create" title, crumb and page classes', function (): void {
@@ -214,9 +213,6 @@ describe('a create', function (): void {
     });
 
     it('lands a create on the index when its user may open neither the view nor the edit page of the new record', function (string $page, User $user, array $data, string $recordClass, array $fields, string $index): void {
-        // The tester mounts outside any request, so its mount reads the token set here, and every step after it is a live
-        // request.
-        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
         $tester = $this->createLiveComponent($page, ['panelId' => 'page-gates'])->actingAs($user);
 
         foreach ($data as $path => $value) {
@@ -237,10 +233,8 @@ describe('a create', function (): void {
     ]);
 
     it('lands a create on the view page of a record its user may view', function (): void {
-        // The dossier voter grants viewAny and create to ROLE_EDITOR, and view on a dossier to its owner; the tester mounts
-        // outside any request, so its mount reads the token set here, and every step after it is a live request.
+        // The dossier voter grants viewAny and create to ROLE_EDITOR, and view on a dossier to its owner.
         $editor = new User('ada', ['ROLE_EDITOR']);
-        $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($editor, 'main', $editor->getRoles()));
 
         $tester = $this->createLiveComponent(CreateHandedDossier::class, ['panelId' => 'page-gates'])
             ->actingAs($editor)

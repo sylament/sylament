@@ -42,7 +42,6 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 it('renders the edit page filled with the record', function (): void {
     $this->seed($article = new Article('Draft'));
@@ -456,12 +455,9 @@ describe('its redirect after a save', function (): void {
     beforeEach(function (): void {
         // The dossier voter grants viewAny to ROLE_EDITOR, view on a dossier to its owner and to ROLE_AUDITOR, and update
         // to its owner alone; the audited dossiers have no view page, the handed and the veiled ones have one, and the
-        // veiled dossiers' edit page refuses through security-core's own AccessDeniedException. The tester mounts outside
-        // any request, so its mount reads the token set here, and every step after it is a live request.
+        // veiled dossiers' edit page refuses through security-core's own AccessDeniedException.
         $this->seed($this->dossier = new Dossier('Draft', owner: 'ada'));
         $this->save = function (string $page, User $user, string $path, string $value): Testable {
-            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
-
             return $this->createLiveComponent($page, ['record' => $this->dossier->id, 'panelId' => 'page-gates'])
                 ->actingAs($user)
                 ->set($path, $value)

@@ -24,6 +24,7 @@ use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Panel;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
 use Sylament\Support\Enums\Operation;
@@ -34,7 +35,9 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Mapping\ClassMetadataInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -254,6 +257,10 @@ class EditProfile extends Page
             if ($holdsEmail) {
                 // Security: taken out before the form is mapped, so no override of handleRecordUpdate() stores an address nobody confirmed.
                 unset($data['email']);
+
+                if (is_string($newEmail)) {
+                    $this->refuseInvalidEmail($schema, $user, $newEmail);
+                }
             }
 
             $schema->getData($data);
@@ -520,6 +527,48 @@ class EditProfile extends Page
             static::class,
             implode(', ', $paths),
         ));
+    }
+
+    /**
+     * Refuses a new address the user class's own constraints on `email` refuse, and files their messages as
+     * `validateSchemaRecord()` files those of a mapped value.
+     *
+     * @throws ValidationException
+     */
+    private function refuseInvalidEmail(Schema $schema, UserInterface $user, string $email): void
+    {
+        $validator = $this->schemaStateValidator ?? throw $this->missingAccountServices();
+        $metadata = $validator->getMetadataFor($user);
+
+        // Asked first, because a validator with `property_metadata_existence_check` throws for a property without constraints.
+        if (! $metadata instanceof ClassMetadataInterface || ! $metadata->hasPropertyMetadata('email')) {
+            return;
+        }
+
+        $messages = [];
+        $constraints = [];
+
+        foreach ($validator->validatePropertyValue($user, 'email', $email) as $violation) {
+            $messages[] = (string) $violation->getMessage();
+            $constraint = $violation->getConstraint();
+
+            if ($constraint instanceof Constraint) {
+                $constraints[] = $constraint::class;
+            }
+        }
+
+        if ($messages === []) {
+            return;
+        }
+
+        $path = $schema->getRecordViolationPathTranslator()->translateToErrorPath('email') ?? (string) $schema->getStatePath();
+        $errors = [$path => array_values(array_unique($messages))];
+
+        $this->schemaValidationErrors['form'] = $errors;
+        $this->schemaValidationErrorConstraints['form'] = [$path => array_values(array_unique($constraints))];
+        $this->validatedSchemas = array_values(array_unique([...$this->validatedSchemas, 'form']));
+
+        throw new ValidationException($errors);
     }
 
     private function getAccountUsers(): AccountUsers

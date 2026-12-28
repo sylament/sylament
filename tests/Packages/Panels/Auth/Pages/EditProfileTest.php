@@ -6,6 +6,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Auth\Pages\EditProfile;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\HookedProfile;
@@ -252,6 +253,20 @@ it("keeps the address and emails a link to the new one and a notice to the old, 
         ->and($this->reload($this->ada)->email)->toBe('ada@example.com')
         ->and($profile->render()->crawler()->filter('input[type="email"]')->attr('value'))->toBe('ada@example.com')
         ->and($profile->render()->crawler()->filter('input[type="password"]'))->toHaveCount(1);
+});
+
+it('refuses a new address the user class refuses, at its field and before any email', function (): void {
+    $profile = ($this->openProfile)()
+        ->set('data.name', 'Ada Lovelace')
+        ->set('data.email', MemberConstraints::REFUSED_EMAIL)
+        ->set('data.currentPassword', 'secret')
+        ->call('save');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(422)
+        ->and($profile->render()->crawler()->filter('input[type="email"]')->attr('aria-invalid'))->toBe('true')
+        ->and($profile->render()->crawler()->filter(FormsSelectors::ERROR_MESSAGE)->each(static fn(Crawler $message): string => $message->text()))->toBe(['This value should not be equal to "refused@example.com".'])
+        ->and(($this->sentEmails)())->toBe([])
+        ->and([$this->reload($this->ada)->name, $this->reload($this->ada)->email])->toBe(['Ada', 'ada@example.com']);
 });
 
 it('emails links that work: the new address completes the change, unless the old one blocked it', function (bool $isBlocked): void {

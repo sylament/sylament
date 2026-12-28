@@ -18,8 +18,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 final class UserRow
 {
     /**
-     * What the user's row holds for mapped fields, each as the class metadata reads it off a user, an enum as its backing
-     * value. A closed manager answers too, and the user the manager holds stays as it is.
+     * What the user's row holds for mapped fields, each as the class metadata reads it off a user, an enum its
+     * `enumType` names as the backing value. A closed manager answers too, and the user the manager holds stays as it is.
      *
      * @param non-empty-list<string> $fields
      *
@@ -51,10 +51,12 @@ final class UserRow
             return null;
         }
 
+        $metadata = $manager->getClassMetadata($user::class);
         $values = [];
 
         foreach ($fields as $index => $field) {
-            $values[$field] = self::unwrapEnums($row["field_{$index}"] ?? null);
+            $value = $row["field_{$index}"] ?? null;
+            $values[$field] = $metadata->getFieldMapping($field)->enumType === null ? $value : self::unwrapEnums($value);
         }
 
         return $values;

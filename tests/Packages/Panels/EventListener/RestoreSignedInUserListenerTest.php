@@ -15,6 +15,7 @@ use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\EditMember;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\ListMembers;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
+use Sylament\Tests\Fixtures\Panels\Doctrine\Standing;
 use Sylament\Tests\Fixtures\Panels\GatedDesk\OpenPage;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,6 +53,24 @@ beforeEach(function (): void {
         $this->client->request('GET', $path);
 
         expect($this->client->getResponse()->getStatusCode())->toBe(200);
+    };
+
+    // Runs the work on a stored resident between the listener's two halves of a live request, and answers them as the response leaves them.
+    $this->requestAsResident = function (Closure $work): Resident {
+        $this->seed($resident = new Resident('ada@example.com', 'hash', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));
+        $user = $this->reload($resident);
+        $tokenStorage = new TokenStorage();
+        $tokenStorage->setToken(new UsernamePasswordToken($user, 'account_desk'));
+        $kernel = $this::getContainer()->get('kernel');
+        $request = Request::create('/account-desk/_live/AccountHomePage');
+        $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
+        $listener = new RestoreSignedInUserListener($tokenStorage, $this::getContainer()->get('doctrine'));
+
+        $listener->keep(new ControllerEvent($kernel, static fn(): Response => new Response(), $request, HttpKernelInterface::MAIN_REQUEST));
+        $work($user, $this->entityManager());
+        $listener->putBack(new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response()));
+
+        return $user;
     };
 });
 
@@ -185,34 +204,48 @@ it('ends a session that tried a new password while another session stored one', 
     expect(($this->loadNextPage)())->toBe(302);
 });
 
-it('keeps a stored enum, date and readonly embeddable, and puts back refused ones', function (bool $isStored): void {
-    $this->seed($resident = new Resident('ada@example.com', 'hash', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane')));
-    $user = $this->reload($resident);
-    $tokenStorage = new TokenStorage();
-    $tokenStorage->setToken(new UsernamePasswordToken($user, 'account_desk'));
-    $kernel = $this::getContainer()->get('kernel');
-    $request = Request::create('/account-desk/_live/AccountHomePage');
-    $request->attributes->add($this::getContainer()->get('router')->matchRequest($request));
-    $listener = new RestoreSignedInUserListener($tokenStorage, $this::getContainer()->get('doctrine'));
+it('keeps stored enums, dates and readonly embeddables, and puts back refused ones', function (Closure $store, array $values): void {
+    $user = ($this->requestAsResident)(static function (Resident $user, EntityManagerInterface $entityManager) use ($store): void {
+        $user->role = ResidentRole::Owner;
+        $user->standing = Standing::Overdue;
+        $user->movedInAt = new DateTimeImmutable('2026-05-01');
+        $user->address = new ResidentAddress('Harbor Road');
+        $store($entityManager);
+    });
 
-    $listener->keep(new ControllerEvent($kernel, static fn(): Response => new Response(), $request, HttpKernelInterface::MAIN_REQUEST));
-
-    $user->role = ResidentRole::Owner;
-    $user->movedInAt = new DateTimeImmutable('2026-05-01');
-    $user->address = new ResidentAddress('Harbor Road');
-
-    if ($isStored) {
-        $this->entityManager()->flush();
-    }
-
-    $listener->putBack(new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response()));
-
-    expect([$user->role, $user->movedInAt->format('Y-m-d'), $user->address->street])->toBe($isStored
-        ? [ResidentRole::Owner, '2026-05-01', 'Harbor Road']
-        : [ResidentRole::Tenant, '2020-01-01', 'Mill Lane']);
+    expect([$user->role, $user->standing, $user->movedInAt->format('Y-m-d'), $user->address->street])->toBe($values);
 })->with([
-    'stored' => [true],
-    'refused' => [false],
+    'stored, by an entity manager closed since' => [static function (EntityManagerInterface $entityManager): void {
+        $entityManager->flush();
+        $entityManager->close();
+    }, [ResidentRole::Owner, Standing::Overdue, '2026-05-01', 'Harbor Road']],
+    'refused' => [static fn(): null => null, [ResidentRole::Tenant, Standing::Good, '2020-01-01', 'Mill Lane']],
+]);
+
+it('leaves what a request stored in the row when something flushes after its response', function (Closure $work, Closure $read, mixed $stored): void {
+    $user = ($this->requestAsResident)($work);
+    $this->entityManager()->flush();
+
+    expect($read($this->reload($user)))->toEqual($stored);
+})->with([
+    'an enum the column’s own type answers' => [static function (Resident $user, EntityManagerInterface $entityManager): void {
+        $user->standing = Standing::Overdue;
+        $entityManager->flush();
+    }, static fn(Resident $resident): Standing => $resident->standing, Standing::Overdue],
+    'a decimal with more digits than its column' => [static function (Resident $user, EntityManagerInterface $entityManager): void {
+        $user->rent = '1250.500';
+        $entityManager->flush();
+    }, static fn(Resident $resident): float => (float) $resident->rent, 1250.5],
+    // Every row hands the object back as an array, and MySQL's the keys in an order of its own.
+    'a JSON document that holds an object' => [static function (Resident $user, EntityManagerInterface $entityManager): void {
+        $user->preferences = ['contact' => (object) ['by' => 'mail'], 'floor' => 2];
+        $entityManager->flush();
+    }, static fn(Resident $resident): array => $resident->preferences, ['contact' => ['by' => 'mail'], 'floor' => 2]],
+    'a value the request then replaced and never flushed' => [static function (Resident $user, EntityManagerInterface $entityManager): void {
+        $user->name = 'Eve';
+        $entityManager->flush();
+        $user->name = 'Refused';
+    }, static fn(Resident $resident): string => $resident->name, 'Eve'],
 ]);
 
 it('answers a guest’s live request on a public page', function (): void {

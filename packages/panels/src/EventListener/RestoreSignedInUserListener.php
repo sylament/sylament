@@ -93,7 +93,7 @@ class RestoreSignedInUserListener
     }
 
     /**
-     * Keeps a changed value the user's row holds, which this request stored, and puts the loaded one back for any other.
+     * Keeps a changed value this request stored, and puts the user back to what they were for any other.
      */
     public function putBack(ResponseEvent $event): void
     {
@@ -116,23 +116,31 @@ class RestoreSignedInUserListener
         }
 
         $row = UserRow::read($manager, $user, $changedFields);
+        $recorded = $manager->getUnitOfWork()->getOriginalEntityData($user);
+        $values = [];
 
-        // Security: a value neither this request stored nor loaded, such as a password another session stored meanwhile, is never taken over, so that change still ends this session.
-        $refusedFields = array_filter(
-            $changedFields,
-            fn(string $field): bool => $row === null || ! $this->isSame($manager, $metadata, $field, $metadata->getFieldValue($user, $field), $row[$field]),
-        );
+        foreach ($changedFields as $field) {
+            if ($row !== null && $this->isSame($manager, $metadata, $field, $metadata->getFieldValue($user, $field), $row[$field])) {
+                continue;
+            }
+
+            // Security: a value only the row holds is never taken over, since another session may have stored it, such as a password whose change ends this session.
+            // It may also be what this request stored, spelled another way, as a row does a decimal; the unit of work has that as it was flushed.
+            $values[$field] = $row === null || $this->isSame($manager, $metadata, $field, $fields[$field], $row[$field]) || ! array_key_exists($field, $recorded)
+                ? $fields[$field]
+                : $recorded[$field];
+        }
 
         // An embeddable comes before its fields, because a readonly one is replaced whole and refuses a write to them.
         foreach ($loaded['embeddables'] as $property => $embeddable) {
-            if (array_any($refusedFields, static fn(string $field): bool => str_starts_with($field, "{$property}."))) {
+            if (array_any(array_keys($values), static fn(string $field): bool => str_starts_with($field, "{$property}."))) {
                 $metadata->setFieldValue($user, $property, $embeddable);
             }
         }
 
-        foreach ($refusedFields as $field) {
-            if ($metadata->getFieldValue($user, $field) !== $fields[$field]) {
-                $metadata->setFieldValue($user, $field, $fields[$field]);
+        foreach ($values as $field => $value) {
+            if ($metadata->getFieldValue($user, $field) !== $value) {
+                $metadata->setFieldValue($user, $field, $value);
             }
         }
     }

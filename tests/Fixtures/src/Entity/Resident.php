@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Entity;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Sylament\Tests\Fixtures\Panels\Doctrine\Standing;
+use Sylament\Tests\Fixtures\Panels\Doctrine\StandingType;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -13,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * A class of users no firewall loads, with a value of each kind a stored row does not hand back as the same scalar: an
- * enum, a date and a readonly embeddable. Its passwords are hashed as an {@see Account}'s, by a hasher it names itself,
+ * enum the mapping names, one the column's own type answers, a date, a decimal, a JSON document and a readonly
+ * embeddable. Its passwords are hashed as an {@see Account}'s, by a hasher it names itself,
  * and it takes an address in lower case alone, which its setter makes of any other and records, while a row may hold one
  * from before that rule.
  */
@@ -46,6 +50,13 @@ class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwar
         public ResidentAddress $address,
         #[ORM\Column]
         public string $name = '',
+        #[ORM\Column(type: StandingType::NAME, length: 16)]
+        public Standing $standing = Standing::Good,
+        #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 2)]
+        public string $rent = '900.00',
+        /** @var array<string, mixed> */
+        #[ORM\Column]
+        public array $preferences = [],
     ) {}
 
     public function setEmail(string $email): void

@@ -56,6 +56,7 @@ use Sylament\Panels\DependencyInjection\RelationManagerResolver;
 use Sylament\Panels\EventListener\BootCurrentPanelListener;
 use Sylament\Panels\EventListener\LivePagePathGuard;
 use Sylament\Panels\EventListener\LivePagePathListener;
+use Sylament\Panels\EventListener\RequireVerifiedEmailListener;
 use Sylament\Panels\EventListener\RestoreLiveComponentPanelListener;
 use Sylament\Panels\GlobalSearch\GlobalSearchProviderRegistry;
 use Sylament\Panels\GlobalSearch\Providers\Contracts\GlobalSearchProvider;
@@ -344,7 +345,10 @@ class SylamentPanelsBundle extends SylamentBundle
             $configurator->services()
                 ->get(CurrentUser::class)
                     ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils')])
-                // The response uses a trait of symfony/security-http, so the container cannot load its class without the package.
+                // The gate and the response use a trait of symfony/security-http, so the container cannot load their classes without the package.
+                ->set('sylament_panels.require_verified_email_listener', RequireVerifiedEmailListener::class)
+                    ->autowire()
+                    ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 1])
                 ->set(EmailVerificationResponse::class)
                     ->autowire()
                 ->alias(EmailVerificationResponseContract::class, EmailVerificationResponse::class)

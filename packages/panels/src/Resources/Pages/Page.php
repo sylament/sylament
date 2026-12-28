@@ -79,6 +79,14 @@ abstract class Page extends BasePage
         return new PageRegistration(static::class, $path);
     }
 
+    /**
+     * The answer of the page's resource.
+     */
+    public static function isEmailVerificationRequired(Panel $panel): bool
+    {
+        return static::getResource()::isEmailVerificationRequired($panel);
+    }
+
     public function getResourceInstance(): Resource
     {
         return $this->getResourceRegistry()->get(static::getResource());

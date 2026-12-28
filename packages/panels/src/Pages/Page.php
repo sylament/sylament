@@ -312,6 +312,14 @@ abstract class Page implements HasRenderHookScopes, InteractsWithActions, Intera
         return $panel->generateRouteName('pages.' . str_replace('/', '.', static::getSlug()));
     }
 
+    /**
+     * Whether the page opens only to a user whose email address is verified, on a panel with `emailVerification()`.
+     */
+    public static function isEmailVerificationRequired(Panel $panel): bool
+    {
+        return $panel->isEmailVerificationRequired();
+    }
+
     public static function getComponentName(): string
     {
         return str_replace('\\', ':', static::class);

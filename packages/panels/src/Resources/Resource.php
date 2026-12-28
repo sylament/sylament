@@ -159,6 +159,15 @@ abstract class Resource
         return [];
     }
 
+    /**
+     * Whether the resource's pages open only to a user whose email address is verified, on a panel with
+     * `emailVerification()`.
+     */
+    public static function isEmailVerificationRequired(Panel $panel): bool
+    {
+        return $panel->isEmailVerificationRequired();
+    }
+
     public function hasPage(string $page): bool
     {
         return array_key_exists($page, $this->getPages());

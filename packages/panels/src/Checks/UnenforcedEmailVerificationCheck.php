@@ -48,11 +48,11 @@ class UnenforcedEmailVerificationCheck implements Check
             yield new Finding(
                 Severity::Error,
                 sprintf(
-                    'Panel "%s" does not call emailVerification(), yet %s asks for a verified email address, so it reads as gated and is not.',
+                    'Panel "%s" does not switch emailVerification() on, yet %s asks for a verified email address, so it reads as gated and is not.',
                     $id,
                     count($asking) === 1 ? $asking[0] : sprintf('%s (and %d more)', $asking[0], count($asking) - 1),
                 ),
-                'Call emailVerification() on the panel, or remove requiresEmailVerification() and each isEmailVerificationRequired() that answers true.',
+                'Call emailVerification() on the panel, or remove requiresEmailVerification() and each isEmailVerificationRequired() that answers true; a panel that switches verification off on purpose calls emailVerification(null, isRequired: false).',
             );
         }
     }

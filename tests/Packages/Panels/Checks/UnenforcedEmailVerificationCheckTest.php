@@ -46,6 +46,16 @@ it('reports a panel without emailVerification() that has a page asking for a ver
     })::class), 'EditProfile'],
 ]);
 
+it('words the finding for a panel that switches verification off with no prompt as well', function (): void {
+    $findings = ($this->check)(Panel::make()->id('off')->emailVerification(null)->pages([MembersPage::class]));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('does not switch emailVerification() on')
+        ->and($findings[0]->fix)->toContain('emailVerification(null, isRequired: false)')
+        // As the fix says.
+        ->and(($this->check)(Panel::make()->id('off')->emailVerification(null, isRequired: false)->pages([MembersPage::class])))->toBe([]);
+});
+
 it('stays silent once the panel verifies emails, and on a panel whose pages do not ask', function (): void {
     expect(($this->check)(Panel::make()->id('verifying')->emailVerification()->pages([AskingPage::class, MembersPage::class])->resources([AskingGardenResource::class])))->toBe([])
         ->and(($this->check)(Panel::make()->id('open')->pages([LobbyPage::class, MembersPage::class])->resources([PublicGardenResource::class, MembersGardenResource::class])->profile()))->toBe([])

@@ -83,7 +83,7 @@ it('refuses a link when another request stored a new address after the user was 
     $link = $this->desk->getVerifyEmailUrl($this->ada);
     $this->client->loginUser($this->ada, 'account_desk');
     $this::getContainer()->get(RequestWork::class)->work = function (): Response {
-        $this->entityManager()->getConnection()->update('account', ['email' => 'ada@example.org'], ['id' => $this->ada->id]);
+        $this->entityManager()->getConnection()->update('Account', ['email' => 'ada@example.org'], ['id' => $this->ada->id]);
 
         return $this::getContainer()->get(EmailVerificationController::class)($this::getContainer()->get('request_stack')->getCurrentRequest());
     };

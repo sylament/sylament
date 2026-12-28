@@ -160,7 +160,7 @@ class select_controller_default extends Controller {
   #onRender = () => {
     const select = this.#select;
     const component = this.#component;
-    if (select === null || component === null) {
+    if (select === null || component === null || !this.element.isConnected) {
       return;
     }
     select.replaceOptions(optionsOf(this.optionsValue));

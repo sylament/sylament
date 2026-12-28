@@ -70,7 +70,11 @@ class tags_input_controller_default extends Controller {
     }
     this.#component = component;
     this.#binding = parseBinding(this.modelBindingValue);
-    const onRender = () => this.#sync();
+    const onRender = () => {
+      if (this.element.isConnected) {
+        this.#sync();
+      }
+    };
     component.on("render:finished", onRender);
     this.#unsubscribe = () => component.off("render:finished", onRender);
     this.#sync();

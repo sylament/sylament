@@ -129,7 +129,13 @@ export default class extends Controller<HTMLElement> {
     this.#component = component;
     this.#binding = parseBinding(this.modelBindingValue);
 
-    const onRender = (): void => this.#sync();
+    // `render:finished` reaches a field the morph removed before Stimulus disconnects it, and the
+    // value store throws on a nested path whose ancestors are gone, which stops the host's requests.
+    const onRender = (): void => {
+      if (this.element.isConnected) {
+        this.#sync();
+      }
+    };
     component.on("render:finished", onRender);
     this.#unsubscribe = (): void => component.off("render:finished", onRender);
 

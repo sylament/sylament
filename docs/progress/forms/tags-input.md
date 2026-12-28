@@ -96,6 +96,7 @@ That is deliberate rather than an oversight: the write is not a DOM event on a b
 ### The chip list is client-owned after the first paint
 
 `div.sy-fo-tags-input-tags-ctn` carries `data-live-ignore`, so the morph never descends into it, and the controller is what keeps it in step: on `connect()` and on every `render:finished` it re-reads `valueStore.get(statePath)` and reconciles the chips against that list whenever it differs from the `data-value`s on screen.
+A `render:finished` that removed the field itself is ignored ([why](../../internals/assets.md#why-must-a-controller-repaint-from-the-live-components-data)).
 Reconciles, not rebuilds: a chip whose value is still in the list keeps its node and moves only if its position changed, and only a value with no node left to claim is cloned from the `<template>`.
 That reuse is load-bearing rather than an optimization — the delete button lives on the chip, and a repaint that removed it between `mousedown` and `mouseup` dispatches the `click` at the container instead, losing the delete silently.
 A chip clicked while half-typed text sits in the box sets exactly that up, since the blur fires `createTag()` first.

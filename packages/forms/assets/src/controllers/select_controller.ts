@@ -243,7 +243,9 @@ export default class extends Controller<HTMLSelectElement> {
     const select = this.#select;
     const component = this.#component;
 
-    if (select === null || component === null) {
+    // `render:finished` reaches a field the morph removed before Stimulus disconnects it, and the
+    // value store throws on a nested path whose ancestors are gone, which stops the host's requests.
+    if (select === null || component === null || !this.element.isConnected) {
       return;
     }
 

@@ -12,14 +12,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
-it('opens the sidebar from one toggle button and ends on the user menu, holding no live root of its own on a panel with nothing to search', function (): void {
+it("opens the sidebar from one toggle button and ends on the user menu, which opens clear of the bar's clip, holding no live root of its own on a panel with nothing to search", function (): void {
     $page = $this->visit('/shell/shelf');
     $toggle = $page->filter('[aria-controls="' . Selectors::SIDEBAR_ID . '"]');
 
     expect($toggle->count())->toBe(1)
         ->and($page->filter(Selectors::TOPBAR . ' button[aria-controls="' . Selectors::SIDEBAR_ID . '"][aria-expanded="false"][aria-label="Toggle sidebar"][data-sylament--panels--sidebar-target="toggleButton"]')->count())->toBe(1)
         ->and($toggle->attr('data-action'))->toBe('sylament--panels--sidebar#toggle')
-        ->and($page->filter(Selectors::TOPBAR . ' .sy-pa-topbar-end ' . SupportSelectors::DROPDOWN . SupportSelectors::KEPT_DROPDOWN . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(1)
+        ->and($page->filter(Selectors::TOPBAR . ' .sy-pa-topbar-end ' . SupportSelectors::DROPDOWN . SupportSelectors::TELEPORTED_DROPDOWN . ' ' . Selectors::USER_MENU_TRIGGER)->count())->toBe(1)
         ->and($page->filter(Selectors::GLOBAL_SEARCH)->count())->toBe(0)
         ->and($page->filter(Selectors::LIVE_TOPBAR . ' ' . TablesSelectors::LIVE_PROPS)->count())->toBe(0);
 });

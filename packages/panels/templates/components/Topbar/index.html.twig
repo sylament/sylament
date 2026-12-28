@@ -188,7 +188,7 @@
             {% endif %}
 
             {% if userMenuPanel is null or userMenuPanel.getUserMenuPosition.name == 'Topbar' %}
-                {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />{% endblock topbar_user_menu %}
+                {% block topbar_user_menu %}<twig:SylamentPanels:UserMenu :teleport="true" :hasThemeSwitcher="hasThemeSwitcher" :defaultThemeMode="defaultThemeMode" />{% endblock topbar_user_menu %}
             {% endif %}
         </div>
 

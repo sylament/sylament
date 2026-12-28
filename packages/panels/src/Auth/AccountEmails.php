@@ -11,6 +11,7 @@ use Sylament\Panels\Auth\Notifications\VerifyEmail;
 use Sylament\Panels\Auth\Notifications\VerifyEmailChange;
 use Sylament\Panels\Panel;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Markup;
 
@@ -90,7 +91,8 @@ class AccountEmails
         $locale = $this->translator->getLocale();
 
         $email
-            ->to($recipient)
+            // Security: an Address takes an address alone, where a string may name one person and address another (`Ada <mallory@example.com>`).
+            ->to(new Address($recipient))
             ->subject($subject)
             ->locale($locale)
             ->context([...$context, 'brandName' => $brandName, 'dir' => Locale::isRightToLeft($locale) ? 'rtl' : 'ltr']);

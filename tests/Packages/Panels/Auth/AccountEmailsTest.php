@@ -11,6 +11,7 @@ use Sylament\Panels\Panel;
 use Symfony\Bridge\Twig\Mime\BodyRenderer;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Markup;
@@ -109,6 +110,11 @@ it("says its document's language and direction", function (string $locale, strin
     'a region' => ['pt_BR', 'pt-BR', 'ltr'],
     'right to left' => ['ar', 'ar', 'rtl'],
 ]);
+
+it('takes its recipient as an address alone, never a name with one', function (): void {
+    expect(fn() => $this->emails->verifyEmail($this->panel, 'Ada <mallory@example.com>', $this->link))
+        ->toThrow(RfcComplianceException::class);
+});
 
 it('is written in the locale of the request that asked for it', function (): void {
     $switcher = $this::getContainer()->get(LocaleSwitcher::class);

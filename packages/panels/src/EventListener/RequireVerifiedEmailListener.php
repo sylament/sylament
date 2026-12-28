@@ -20,7 +20,6 @@ use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -151,8 +150,9 @@ class RequireVerifiedEmailListener
     }
 
     /**
-     * A live request asks the page whose path it runs under. The search and the user menu ask their panel, since a home
-     * page that opens to everyone would otherwise open them too.
+     * A live request asks the page whose path it runs under, which `LivePagePathGuard` found to be of the panel its props
+     * name. The search and the user menu ask their panel, since a home page that opens to everyone would otherwise open
+     * them too.
      */
     private function getPanelRequiringLiveRequest(Request $request): ?Panel
     {
@@ -162,21 +162,17 @@ class RequireVerifiedEmailListener
             return null;
         }
 
-        $route = $this->matchPage($request->attributes->getString(LivePagePathListener::PAGE_PATH_ATTRIBUTE));
+        $route = LivePagePathGuard::matchPage($this->router, $request->attributes->getString(LivePagePathListener::PAGE_PATH_ATTRIBUTE));
         $panel = $this->getRoutePanel($route);
-        $propsPanel = $this->panels->get($this->readPanelId($request));
 
         if ($this->isPanelComponent($request->attributes->getString('_live_component'))) {
-            $panel = $propsPanel ?? $panel;
+            // A route of the application's own may answer the home's path, so the props name the panel there.
+            $propsPanelId = $request->attributes->get(LivePagePathGuard::PROPS_PANEL_ATTRIBUTE);
+            $panel ??= is_string($propsPanelId) ? $this->panels->get($propsPanelId) : null;
 
             if ($panel instanceof Panel) {
                 return $panel->hasEmailVerification() && $panel->isEmailVerificationRequired() ? $panel : null;
             }
-        }
-
-        // Security: another panel answers the path on this host, and its page cannot say whether the one that handed out the props asks.
-        if ($propsPanel instanceof Panel && $propsPanel !== $panel && $propsPanel->hasEmailVerification()) {
-            return $propsPanel;
         }
 
         // Security: a path no page answers holds the user whatever the panel's setting, because a page may ask on its own.
@@ -200,37 +196,6 @@ class RequireVerifiedEmailListener
     }
 
     /**
-     * The panel the raw props name, read where `LivePagePathGuard` reads the page's path: the id
-     * `RestoreLiveComponentPanelListener` stamped, else the `panelId` prop, which a component without the stamp holds.
-     * Nothing has verified the props yet, and a forged id fails UX's checksum before anything runs.
-     */
-    private function readPanelId(Request $request): ?string
-    {
-        $props = $request->query->has('props')
-            ? $this->decode($request->query->all()['props'])
-            : $this->decode($request->request->all()['data'] ?? null)['props'] ?? null;
-
-        if (! is_array($props)) {
-            return null;
-        }
-
-        $attributes = $props['@attributes'] ?? null;
-        $panelId = (is_array($attributes) ? $attributes[RestoreLiveComponentPanelListener::ATTRIBUTE] ?? null : null) ?? $props['panelId'] ?? null;
-
-        return is_string($panelId) ? $panelId : null;
-    }
-
-    /**
-     * @return array<mixed>|null
-     */
-    private function decode(mixed $json): ?array
-    {
-        $decoded = is_string($json) ? json_decode($json, true) : null;
-
-        return is_array($decoded) ? $decoded : null;
-    }
-
-    /**
      * The panels with `emailVerification()` that the live request's page can belong to, so one under any other panel's
      * path matches no route.
      *
@@ -243,31 +208,6 @@ class RequireVerifiedEmailListener
 
             return $panel->hasEmailVerification() && ($path === '' || str_starts_with($livePrefix, $path . '/'));
         });
-    }
-
-    /**
-     * The attributes of the route that answers a page load at the path, or none.
-     *
-     * @param string $path the page's path as the listener records it, decoded
-     *
-     * @return array<array-key, mixed>
-     */
-    private function matchPage(string $path): array
-    {
-        $context = $this->router->getContext();
-        $get = clone $context;
-        $get->setMethod('GET');
-
-        $this->router->setContext($get);
-
-        try {
-            // The router decodes the path, so a "%" the page's path holds is encoded again.
-            return $this->router->match(str_replace('%', '%25', $path));
-        } catch (RoutingException) {
-            return [];
-        } finally {
-            $this->router->setContext($context);
-        }
     }
 
     /**

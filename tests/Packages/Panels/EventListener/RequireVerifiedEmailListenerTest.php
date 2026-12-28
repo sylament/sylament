@@ -275,6 +275,17 @@ it('holds an unverified user at a page that alone asks, on its own host and on o
         ->and(($this->post)($ada, $url . '/ping', array_diff_key($props, ['panelId' => true])))->toBe([204, $prompt]);
 });
 
+it("asks a user menu's own panel where no panel answers its home path on the host", function (): void {
+    $client = ($this->signIn)($this->ada);
+    $client->setServerParameter('HTTP_HOST', 'optional-desk.example.test');
+    [$url, $props] = ($this->open)($client, '/verified-desk-optional/notes/50', Selectors::LIVE_USER_MENU);
+    $own = ($this->post)($client, $url, $props);
+    $client->setServerParameter('HTTP_HOST', 'localhost');
+
+    expect($own)->toBe([200, null])
+        ->and(($this->post)($client, $url, $props))->toBe([404, null]);
+});
+
 it('refuses an unverified user a page that alone asks on the host of another panel that serves its path', function (): void {
     [$url, $props] = ($this->open)(($this->signIn)($this->grace), '/verified-desk-asking/asking');
     $client = ($this->signIn)($this->ada);

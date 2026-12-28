@@ -22,6 +22,12 @@ use Symfony\Component\Routing\RouterInterface;
 class LivePagePathGuard
 {
     /**
+     * The id of the panel the live request's raw props name, or null, which a listener after the guard reads. Nothing
+     * has verified it yet: a forged one fails UX's checksum before anything runs.
+     */
+    public const string PROPS_PANEL_ATTRIBUTE = '_sylament_props_panel';
+
+    /**
      * The key UX keeps a component's attributes under in its dehydrated props.
      */
     private const string ATTRIBUTES_KEY = '@attributes';
@@ -58,7 +64,8 @@ class LivePagePathGuard
             return;
         }
 
-        $panelId = $this->matchPage($pagePath)['_sylament_panel'] ?? null;
+        $request->attributes->set(self::PROPS_PANEL_ATTRIBUTE, $propsPanelId);
+        $panelId = self::matchPage($this->router, $pagePath)['_sylament_panel'] ?? null;
 
         // Security: the rules this path draws on this host are written for the panel that answers it here, and may open
         // what the props' own panel gates.
@@ -74,21 +81,21 @@ class LivePagePathGuard
      *
      * @return array<array-key, mixed>
      */
-    private function matchPage(string $path): array
+    public static function matchPage(RouterInterface $router, string $path): array
     {
-        $context = $this->router->getContext();
+        $context = $router->getContext();
         $get = clone $context;
         $get->setMethod('GET');
 
-        $this->router->setContext($get);
+        $router->setContext($get);
 
         try {
             // The router decodes the path, so a "%" the page's path holds is encoded again.
-            return $this->router->match(str_replace('%', '%25', $path));
+            return $router->match(str_replace('%', '%25', $path));
         } catch (RoutingException) {
             return [];
         } finally {
-            $this->router->setContext($context);
+            $router->setContext($context);
         }
     }
 

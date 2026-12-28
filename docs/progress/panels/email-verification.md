@@ -46,9 +46,8 @@ A verified user passes; an unverified one is redirected to the prompt, a live re
 
 A live request names a component and no page, so the listener matches the path it runs under as a page load on the request's host, as Livewire runs a page's middleware again on its updates.
 So props a page handed out while its user was verified are refused once the user is not.
-A path does not say whose page handed the props out, because [a panel on a domain mounts before one on none](routing.md#a-panel-on-a-domain-mounts-before-a-panel-on-none-and-two-panels-on-one-host-and-path-throw) and may serve a page of its own at the same path.
-So the listener reads the panel the raw props name as well: where another panel answers the path on the request's host, or no page does, it holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
-The name is not verified at that point, and a forged one fails UX's checksum before anything runs.
+The page that answers the path there is the one that handed the props out, because [the guard refuses a live request whose props name another path or panel](routing.md#a-live-request-runs-only-where-its-own-panel-answers-its-pages-path) before the listener runs.
+Where no page answers it, the listener holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
 
 The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the setting of the panel their props name, never the flag of the home page that answers: a dashboard that opens to everyone would otherwise open the search over every resource with it.
 They are told by their class, as [the listeners that place them there](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) tell them, so an application's own subclass under a name of its own asks the same.

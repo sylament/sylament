@@ -58,6 +58,23 @@ it('knows the new address by the case the user class stored it in', function ():
     expect(($this->openLink)($link))->toContainElement(NotificationSelectors::TITLE, 'Failed to block email address change');
 });
 
+it('tells a blocked change of the case alone from one that went through, on a second click too', function (bool $isChanged, string $title): void {
+    $links = $this->requester->request($this->ada, 'Ada@Example.com');
+
+    if ($isChanged) {
+        ($this->openLink)($links['change']);
+    }
+
+    foreach (range(1, 2) as $click) {
+        expect(($this->openLink)($links['block']))->toContainElement(NotificationSelectors::TITLE, $title);
+    }
+
+    expect($this->reload($this->ada)->email)->toBe($isChanged ? 'Ada@Example.com' : 'ada@example.com');
+})->with([
+    'blocked' => [false, 'Email address change blocked'],
+    'gone through' => [true, 'Failed to block email address change'],
+]);
+
 it('answers a second click like the first', function (): void {
     $link = $this->requester->request($this->ada, 'eve@example.com')['block'];
 

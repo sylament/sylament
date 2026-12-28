@@ -172,6 +172,7 @@ The change link writes the address without asking the class again.
 Filament's block link says `failed` whenever nothing is pending any more, a second click on it included.
 Here it reads the address: a user who has the new one is told the change could not be blocked, and any other that it was, however often the link is opened.
 The two addresses are compared without their case, because a user class may store one in lower case, and a completed change would then read as blocked.
+A user who still has the address the link was made for, spelled as it was then, is told the change was blocked before that comparison, because a change may be one of case alone; the link carries that address as `previousEmail`.
 Both notifications stay until they are closed, as in Filament.
 
 ### Completing and blocking a change take turns on the user's row

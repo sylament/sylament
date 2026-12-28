@@ -45,8 +45,10 @@ class BlockEmailChangeVerificationController
         $isBlocked = $this->users->transaction($user, function () use ($request, $user, $newEmail): bool {
             $this->pendingEmailChanges->remove($request->query->getString('verification'));
 
-            // A user class may store an address in lower case.
-            return mb_strtolower((string) $this->users->read($user, 'email')) !== mb_strtolower($newEmail);
+            $email = (string) $this->users->read($user, 'email');
+
+            // A user class may store the new address in lower case, and a change may be one of case alone.
+            return $email === $request->query->getString('previousEmail') || mb_strtolower($email) !== mb_strtolower($newEmail);
         });
 
         $this->getNotification($isBlocked, $newEmail)->send();

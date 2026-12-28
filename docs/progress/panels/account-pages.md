@@ -186,7 +186,7 @@ The page or controller whose work an event announces dispatches it once that wor
 ### A link's path names nobody, and the panel chooses what the link depends on
 
 Filament's paths carry the user's id with a hash or the encrypted new email, and its reset link a token.
-Here no path has a placeholder, and the query carries only what the page needs to know: the stored address in a reset link, the new address in the two links of an email change.
+Here no path has a placeholder, and the query carries only what the page needs to know: the stored address in a reset link, the new address in the two links of an email change, and in the one that blocks it the address the user had, [which tells whether the change went through](edit-profile.md#the-block-link-says-whether-the-change-went-through).
 The four getters on the panel sign each link ([diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged)) under a version that binds it to its user:
 
 - `getResetPasswordUrl($user)` under the user identifier and the stored password hash, so any new password ends it, and without Filament's `$token`, since there is none;

@@ -69,7 +69,7 @@ it('signs the link it builds for a user', function (Closure $build, string $path
     'to block the change' => [
         static fn(Panel $panel, Account $user): string => $panel->getBlockEmailChangeVerificationUrl($user, 'ada+new@example.com', 'fingerprint'),
         'email-change-verification/verify/block',
-        ['email' => 'ada+new@example.com', 'verification' => 'fingerprint'],
+        ['email' => 'ada+new@example.com', 'previousEmail' => 'ada@example.com', 'verification' => 'fingerprint'],
         ['1'],
     ],
 ]);

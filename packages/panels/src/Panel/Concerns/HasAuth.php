@@ -471,9 +471,11 @@ trait HasAuth
      */
     public function getBlockEmailChangeVerificationUrl(UserInterface $user, string $newEmail, string $verification, array $parameters = []): string
     {
+        $users = $this->getAccountUsers();
+
         return $this->getAccountLinks()->sign(
-            $this->route('auth.email-change-verification.block-verification', ['email' => $newEmail, 'verification' => $verification, ...$parameters]),
-            $this->getAccountUsers()->getKey($user),
+            $this->route('auth.email-change-verification.block-verification', ['email' => $newEmail, 'previousEmail' => $users->read($user, 'email'), 'verification' => $verification, ...$parameters]),
+            $users->getKey($user),
         );
     }
 

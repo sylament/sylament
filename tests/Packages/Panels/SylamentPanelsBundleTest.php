@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Auth\AccountLimiter;
+use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Checks\PanelCheckRunner;
 use Sylament\Panels\Commands\MakeThemeCommand;
 use Sylament\Panels\Commands\PanelInstaller;
@@ -11,6 +13,7 @@ use Sylament\Panels\Pages\Dashboard;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\RelationManagers\RelationGroup;
+use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Panels\Twig\Components\GlobalSearch;
 use Sylament\Support\Checks\Check;
@@ -23,6 +26,7 @@ use Symfony\Bundle\MakerBundle\MakerInterface;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 it('registers the panel, the dashboard, the relation group, every navigation object and every Twig component as services, so make() builds each through the container', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/panels/src';
@@ -96,6 +100,25 @@ it("tags each check that reads the panels with support's check tag, leaving no a
         ->and($container->getDefinition('sylament_panels.check_runner')->getDecoratedService()[0] ?? null)->toBe('sylament_support.check_runner')
         ->and((string) $container->getAlias(InstallsPanels::class))->toBe('sylament_panels.panel_installer')
         ->and($container->getDefinition('sylament_panels.panel_installer')->getClass())->toBe(PanelInstaller::class);
+});
+
+it('hands the account limiter and the route loader null for the rate limiter and the mailer a kernel lacks, and tells the loader it runs no SecurityBundle', function (): void {
+    $parameters = new ParameterBag(['kernel.environment' => 'test', 'kernel.bundles' => []]);
+    $loaded = new ContainerBuilder($parameters);
+    new SylamentPanelsBundle()->getContainerExtension()?->load([], $loaded);
+
+    $container = new ContainerBuilder($parameters);
+    $limiter = $container->setDefinition(AccountLimiter::class, $loaded->getDefinition(AccountLimiter::class))->setPublic(true);
+    $loader = $container->setDefinition('sylament_panels.route_loader', $loaded->getDefinition('sylament_panels.route_loader'))->setPublic(true);
+
+    foreach ([RequestStack::class, AccountUsers::class, PanelRegistry::class, ResourceRegistry::class, 'routing.loader.php'] as $id) {
+        $container->register($id)->setSynthetic(true);
+    }
+
+    $container->compile();
+
+    expect($limiter->getArgument(0))->toBeNull()
+        ->and(array_slice($loader->getArguments(), 4))->toBe([false, null, null]);
 });
 
 it('registers the makers only in a kernel that runs MakerBundle, each under a dotted id with its class', function (array $bundles, array $makers): void {

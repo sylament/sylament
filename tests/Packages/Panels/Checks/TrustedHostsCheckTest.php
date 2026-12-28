@@ -70,3 +70,22 @@ it('reports a panel one of whose emailed links any host still reaches', function
     'a host with a placeholder, which a forged one can fill' => [fn(): Panel => Panel::make()->id('mail')->passwordReset(), fn(string $name): string => '{tenant}.example.test'],
     'a block link without a host beside a change link with one' => [fn(): Panel => Panel::make()->id('mail')->emailChangeVerification(), fn(string $name): string => str_ends_with($name, 'block-verification') ? '' : 'mail.example.test'],
 ]);
+
+it('reports a panel whose emailed link any host reaches in one locale alone', function (): void {
+    $panel = Panel::make()->id('mail')->passwordReset();
+    // As a localized import mounts them: the reset route once per locale, each with the host the import gives it.
+    $router = new Router(new ClosureLoader(), function () use ($panel): RouteCollection {
+        $routes = $this->loadPanelRoutes($this::panelRegistryOf($panel), $this::getContainer()->get(ResourceRegistry::class));
+        $name = $panel->generateRouteName('auth.password-reset.reset');
+        $reset = $routes->get($name) ?? throw new LogicException('The panel mounts no reset route.');
+        $routes->remove($name);
+
+        foreach (['en' => 'mail.example.test', 'sk' => '{tenant}.example.test'] as $locale => $host) {
+            $routes->add("{$name}.{$locale}", (clone $reset)->setDefault('_locale', $locale)->setHost($host));
+        }
+
+        return $routes;
+    });
+
+    expect(($this->check)($panel, router: $router))->toHaveCount(1);
+});

@@ -1,5 +1,9 @@
 {% extends '@!SylamentPanels/partials/Email/VerifyEmailChange.html.twig' %}
 
+{% block email_brand %}
+    <p>Sent by {{ brandName }}</p>
+{% endblock email_brand %}
+
 {% block email_footer %}
     <p>Only the new address opens this link.</p>
     {{ parent() }}

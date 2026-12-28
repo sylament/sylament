@@ -133,3 +133,11 @@ it("takes an application's override of its template", function (): void {
     expect((new Crawler((string) $email->getHtmlBody()))->filter('body')->text())
         ->toContain('Only the new address opens this link.', 'Regards,');
 });
+
+it('draws an override of its brand only on a panel with one', function (): void {
+    $this::bootKernel(['environment' => 'template_overrides']);
+    $text = fn(Panel $panel): string => (new Crawler((string) ($this->renderEmail)($this->emails->verifyEmailChange($panel, 'ada@example.com', $this->link))->getHtmlBody()))->filter('body')->text();
+
+    expect($text($this->panel))->toContain('Sent by Acme')
+        ->and($text(Panel::make()->id('mails')->brandName('')))->not->toContain('Sent by');
+});

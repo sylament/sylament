@@ -41,7 +41,8 @@ Each page has a file of its own: [registration.md](registration.md), [password-r
 ### The pages write the user's `name`, `email` and `password`
 
 The pages and controllers read and write these three members on the user class by getter and setter or public property, through the port's `PropertyAccessor`, as Filament's fill the three attributes of an Eloquent user.
-A user class therefore needs each member a page's form keeps, under exactly that name, and another column behind it is the entity's own affair: `getEmail()` may read any field.
+A user class therefore needs each member a page's form keeps, under exactly that name.
+`email` is a mapped field of the class too, because the `unique()` of the two forms that take an address, the password reset pages and the link of an email change look a user up by it in a query; behind `name` and `password` another column is the entity's own affair, so `getPassword()` may read any field.
 `read()` answers a string or `null`, a `Stringable` as its text, and throws for any other value.
 `find()` looks a user up by the criteria a page hands it, on the class's own repository, whichever manager maps the class.
 A password is hashed by the hasher `security.yaml` configures for the user class, or by the one a user names who implements Symfony's `PasswordHasherAwareInterface`, so a sign-in and a password upgrade read what the pages wrote.

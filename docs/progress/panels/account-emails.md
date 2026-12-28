@@ -50,7 +50,7 @@ A message holds only its context of scalars (the link, the brand name, the new a
 
 An application overrides `templates/bundles/SylamentPanelsBundle/partials/Email/<Email>.html.twig` for one email, or `index.html.twig` for all four, and a `MessageEvent` listener reaches the message by its class.
 The layout styles inline, because mail readers drop stylesheets, and prints the link as text beside the button, so the text part `BodyRenderer` derives from the HTML carries it.
-A child template names its button through `actionLabel`, set at its top level, which the layout prints on the button and in the line about the link.
+A template that extends the layout or one of the shipped emails names its button through `actionLabel`, set at its top level, which the layout prints on the button and in the line about the link.
 The reset email states the link's lifetime of 60 minutes.
 
 ## Divergences

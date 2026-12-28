@@ -130,8 +130,10 @@ it("takes an application's override of its template", function (): void {
 
     $email = ($this->renderEmail)($this->emails->verifyEmailChange($this->panel, 'ada@example.com', $this->link));
 
-    expect((new Crawler((string) $email->getHtmlBody()))->filter('body')->text())
-        ->toContain('Only the new address opens this link.', 'Regards,');
+    $html = new Crawler((string) $email->getHtmlBody());
+
+    expect($html->filter('body')->text())->toContain('Only the new address opens this link.', 'Regards,')
+        ->and($html->filter('a')->first()->text())->toBe('Confirm the new address');
 });
 
 it('draws an override of its brand only on a panel with one', function (): void {

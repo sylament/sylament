@@ -1,6 +1,6 @@
 {% extends '@SylamentPanels/partials/Email/index.html.twig' %}
 
-{% set actionLabel = 'auth.notifications.notice_of_email_change_request.action'|trans(domain: 'sylament-panels') %}
+{% set actionLabel = actionLabel ?? 'auth.notifications.notice_of_email_change_request.action'|trans(domain: 'sylament-panels') %}
 
 {% block email_body %}
     {{ parent() }}

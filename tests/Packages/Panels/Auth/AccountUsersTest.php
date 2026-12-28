@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 use Sylament\Panels\Auth\AccountUsers;
 use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\State\PropertyAccessor;
+use Sylament\Support\Exceptions\Halt;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\AccountServicesProbe;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
@@ -86,6 +91,66 @@ it("locks and re-reads the user before a transaction's work", function (): void 
             TestPlatform::Sqlite => 0,
             TestPlatform::MySql, TestPlatform::PostgreSql => 1,
         });
+});
+
+it('stores what the work flushed before a halt, not before a rollback or a validation error, and still answers the user', function (Exception $exception, string $storedName): void {
+    $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'));
+
+    ($this->requestAs)($ada, function (AccountUsers $users) use ($exception): void {
+        $user = $users->getUser();
+
+        expect(fn(): mixed => $users->transaction($user, function () use ($user, $exception): never {
+            $user->name = 'Renamed';
+            $this->entityManager()->flush();
+
+            throw $exception;
+        }))->toThrow($exception::class)
+            ->and($users->getUser())->toBe($user);
+    });
+
+    expect($this->reload($ada)->name)->toBe($storedName);
+})->with([
+    'a halt' => [new Halt(), 'Renamed'],
+    'a halt that asks for a rollback' => [new Halt()->rollBackDatabaseTransaction(), 'Ada'],
+    'a validation error' => [new ValidationException(['data.name' => ['Refused.']]), 'Ada'],
+]);
+
+it('refuses a transaction of the signed-in user once another session stored a password, whatever field holds it', function (): void {
+    $this->seed($resident = new Resident('ada@example.com', 'hash', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane')));
+    $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
+    $user = $this->reload($resident);
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'account_desk', $user->getRoles()));
+    $this->entityManager()->createQuery('UPDATE ' . Resident::class . " resident SET resident.passwordHash = 'another hash'")->execute();
+    $hasRun = false;
+
+    expect(function () use ($users, $user, &$hasRun): void {
+        $users->transaction($user, static function () use (&$hasRun): void {
+            $hasRun = true;
+        });
+    })->toThrow(AccessDeniedException::class)
+        ->and($hasRun)->toBeFalse()
+        ->and($user->getPassword())->toBe('hash');
+});
+
+it('runs a transaction of the signed-in user whose password this request stored itself', function (): void {
+    $this->seed($ada = new Account('ada@example.com', 'hash', 'Ada'));
+
+    ($this->requestAs)($ada, function (AccountUsers $users): void {
+        $user = $users->getUser();
+        $user->password = 'own hash';
+        $this->entityManager()->createQuery('UPDATE ' . Account::class . " account SET account.password = 'own hash'")->execute();
+
+        expect($users->transaction($user, static fn(): string => $user->getPassword()))->toBe('own hash');
+    });
+});
+
+it('hands the work the new password of a user who is not the signed-in one', function (): void {
+    $this->seed(new Account('ada@example.com', 'hash', 'Ada'));
+    $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
+    $user = $users->find(Account::class, ['email' => 'ada@example.com']);
+    $this->entityManager()->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
+
+    expect($users->transaction($user, static fn(): string => $user->getPassword()))->toBe('another hash');
 });
 
 it('throws for a user no manager holds', function (): void {

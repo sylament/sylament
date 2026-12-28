@@ -92,6 +92,20 @@ it('refuses a link when another request stored a new address after the user was 
         ->and($this->reload($this->ada))->toBeRecord(email: 'ada@example.org', isVerified: false);
 });
 
+it('verifies nothing and ends the session when another session stored a password since this one loaded the user', function (): void {
+    $link = $this->desk->getVerifyEmailUrl($this->ada);
+    $this->client->loginUser($this->ada, 'account_desk');
+    $this::getContainer()->get(RequestWork::class)->work = function (): Response {
+        $this->entityManager()->getConnection()->update('Account', ['password' => 'another hash'], ['id' => $this->ada->id]);
+
+        return $this::getContainer()->get(EmailVerificationController::class)($this::getContainer()->get('request_stack')->getCurrentRequest());
+    };
+
+    expect(($this->get)($link))->toBe([403, null])
+        ->and($this->reload($this->ada)->hasVerifiedEmail())->toBeFalse()
+        ->and(($this->get)('/verified-desk'))->toBe([302, 'http://localhost/account-desk/login']);
+});
+
 it("verifies from the emailed link under an import prefix and on a panel's domain", function (string $environment, string $host, string $firewall, string $path): void {
     $this::bootKernel(['environment' => $environment]);
     $this->client = $this::getContainer()->get('test.client');

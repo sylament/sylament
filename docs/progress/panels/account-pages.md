@@ -26,7 +26,7 @@ Each page has a file of its own: [registration.md](registration.md), [password-r
 | [`Concerns\HasUserClass`](../../../packages/panels/src/Auth/Concerns/HasUserClass.php): `$userClass`, `getUserClass()` | `$userModel` and `getUserModel()` of [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) | done | — | [diverges](#the-user-class-is-the-one-the-firewalls-entity-provider-loads) |
 | [`UserClassPass`](../../../packages/panels/src/DependencyInjection/Compiler/UserClassPass.php) | no Filament counterpart: Laravel's guard names its provider's model at run time | done | — | [diverges](#the-user-class-is-the-one-the-firewalls-entity-provider-loads) |
 | [`AccountUsers`](../../../packages/panels/src/Auth/AccountUsers.php): finding, reading, writing, hashing and saving a user | the Eloquent calls of Filament's account pages | done | — | [semantics](#the-pages-write-the-users-name-email-and-password) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |
-| [`AccountUsers::transaction()`](../../../packages/panels/src/Auth/AccountUsers.php) | `CanUseDatabaseTransactions` on Filament's account pages | done | — | [diverges](#a-transaction-locks-the-users-row-and-reads-it-again) |
+| [`AccountUsers::transaction()`](../../../packages/panels/src/Auth/AccountUsers.php) | `CanUseDatabaseTransactions` on Filament's account pages | done | — | [diverges](#a-transaction-locks-the-users-row-and-reads-it-again) · [diverges](#a-password-another-session-stored-ends-this-session-in-a-transaction-too) |
 | [`RestoreSignedInUserListener`](../../../packages/panels/src/EventListener/RestoreSignedInUserListener.php) | `discardUnsavedRecordChanges()` of [`EditProfile`](../../../vendor/filament/filament/src/Auth/Pages/EditProfile.php) | done | — | [diverges](#a-refused-save-leaves-the-signed-in-user-as-stored-on-every-panel-request-that-writes) |
 | [`AccountLinks`](../../../packages/panels/src/Auth/AccountLinks.php): `sign()`, `isValid()`, `verify()` | Laravel's `URL::temporarySignedRoute()` and its `signed` middleware, and the password broker's tokens | done | — | [diverges](#a-link-holds-only-while-what-it-depends-on-is-unchanged) |
 | [`AccountLinks::getFingerprint()`](../../../packages/panels/src/Auth/AccountLinks.php) | the `verificationSignature` of `FilamentManager::getBlockEmailChangeVerificationUrl()` | done | — | [diverges](#a-link-is-named-by-a-hash-of-its-signature) |
@@ -86,9 +86,25 @@ The members are `$userClass` and `getUserClass()` for Filament's `$userModel` an
 ### A transaction locks the user's row and reads it again
 
 Filament wraps a page's work in a database transaction, over the user as the request loaded it.
-`transaction()` first refreshes the user with `LockMode::PESSIMISTIC_WRITE`, so of two requests about one user the second reads what the first stored, runs the work, and flushes.
+`transaction()` first locks the user's row and refreshes the user, so of two requests about one user the second reads what the first stored, runs the work, and flushes.
+Work that stores what is already on the user, as the profile page's save does, passes `shouldRefresh: false`, because the refresh would drop it.
 MySQL and PostgreSQL hold the row until the commit; SQLite has no row lock, so there the last write wins.
-A throwable rolls back and closes the entity manager, as Doctrine's `wrapInTransaction()` does.
+
+A `Halt` thrown by the work commits what was flushed before it unless it asks for a rollback, as Filament's pages and [an action's transaction](../actions/can-use-database-transactions.md#the-transaction-trio-resolves-a-doctrine-connection-instead-of-a-facade) have it, and a validation error rolls back.
+Both leave the entity manager open, because the page still draws the user, whom a closed manager no longer holds.
+Any other throwable rolls back and closes it, as Doctrine's `wrapInTransaction()` does.
+
+### A password another session stored ends this session, in a transaction too
+
+Laravel keeps a hash of the password in the session and compares it as a request starts, and [SecurityBundle compares the session's user](edit-profile.md#a-new-password-ends-every-other-session-and-keeps-this-one) with the stored one then.
+The refresh of `transaction()` would undo that for a request already running when another session stores a new password: the user would take the new hash over, SecurityBundle would write it into this session, and the session would outlive the change meant to end it.
+So once the row is locked, and before the refresh, `transaction()` compares the stored password of the signed-in user with the one the request loaded, and throws security-core's `AccessDeniedException` when they differ.
+The work never runs, the request answers 403 with nothing stored, and the next request finds the old hash in the session and signs the user out.
+
+The password is the mapped field whose value `getPassword()` answers, whatever its name.
+A password this request stored itself is no other session's, whether it went through a flush or a statement of the application's own.
+A user class whose `getPassword()` answers no mapped field as it is, such as one that builds the hash or reads it off another entity, is not compared.
+A user who is not the signed-in one is not either, so the reset page still answers a link another submit used as [any other dead link](password-reset.md#a-link-that-opens-nothing-sends-the-visitor-to-ask-for-another).
 
 ### A refused save leaves the signed-in user as stored, on every panel request that writes
 
@@ -118,7 +134,7 @@ Its limits:
 - the identifier is left as the request left it, since a form [puts back one it changed](../schemas/association-reader.md#a-changed-identifier-is-put-back-and-refused-and-costs-no-statement) itself;
 - a mutable object edited in place is out of reach, as it is for a flush, which compares it by identity;
 - a readonly embeddable nested in a mutable one and replaced there ends the request in an error, because Doctrine's metadata writes a whole embeddable only on the entity itself;
-- an application that refreshes the user itself takes over what another session stored, a new password included.
+- an application that refreshes the signed-in user itself takes over what another session stored, a new password included, where [`transaction()` refuses](#a-password-another-session-stored-ends-this-session-in-a-transaction-too).
 
 ### A link holds only while what it depends on is unchanged
 

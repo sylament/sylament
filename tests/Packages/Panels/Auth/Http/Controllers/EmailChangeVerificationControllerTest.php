@@ -140,6 +140,24 @@ it('refuses a link whose address another request changed since this one loaded t
         ->and($this->reload($this->ada)->email)->toBe('lovelace@example.com');
 });
 
+it('changes nothing and ends the session when another session stored a password since this one loaded the user', function (): void {
+    $link = $this->requester->request($this->ada, 'eve@example.com')['change'];
+    $this::getContainer()->get(RequestWork::class)->work = function (): Response {
+        $this->entityManager()->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
+
+        return $this::getContainer()->get(EmailChangeVerificationController::class)($this::getContainer()->get('request_stack')->getMainRequest());
+    };
+
+    $this->client->request('GET', $link);
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(403)
+        ->and($this->reload($this->ada)->email)->toBe('ada@example.com');
+
+    $this->client->request('GET', '/account-desk');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/account-desk/login'))->toBeTrue();
+});
+
 it('sends a guest to sign in on a panel with no access rule', function (): void {
     $guest = $this::getContainer()->get('test.client');
     $guest->request('GET', $this->requester->request($this->ada, 'eve@example.com', 'unruled-desk-profiles')['change']);

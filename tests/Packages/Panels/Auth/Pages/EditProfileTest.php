@@ -16,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 beforeEach(function (): void {
     $this->hash = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 4]);
@@ -229,6 +230,20 @@ it('leaves a new email unverified though the link for the old one was opened whi
         ->assertNotified('Saved');
 
     expect([$this->reload($this->ada)->email, $this->reload($this->ada)->isVerified])->toBe(['lovelace@example.com', false]);
+});
+
+it('stores nothing and ends the session when another session stored a password while a new email was saved', function (): void {
+    $profile = ($this->openProfile)(HookedProfile::class)
+        ->set('data.name', HookedProfile::PASSWORD_CHANGED_MEANWHILE_NAME)
+        ->set('data.email', 'eve@example.com')
+        ->set('data.password', 'new password')
+        ->set('data.passwordConfirmation', 'new password')
+        ->set('data.currentPassword', 'secret');
+
+    expect(static fn(): Testable => $profile->call('save'))->toThrow(AccessDeniedException::class)
+        ->and($this->client->getResponse()->getStatusCode())->toBe(403)
+        ->and($this->reload($this->ada))->toBeRecord(name: 'Ada', email: 'ada@example.com', password: 'another hash')
+        ->and(($this->loadNextPage)($this->client))->toBe(302);
 });
 
 it("keeps the address and emails a link to the new one and a notice to the old, neither holding the other's link", function (): void {

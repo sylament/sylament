@@ -15,7 +15,8 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * typed: it adds a value no field maps ({@see self::NICKNAMED_NAME}), clears the email as a form with an optional one
  * does ({@see self::CLEARING_NAME}), halts the write ({@see self::HALTING_NAME}), and stands in for another request that
  * stores something between this one's validation and its flush, giving Bob's account the email
- * ({@see self::CONTESTED_EMAIL}) or verifying the stored address ({@see self::VERIFIED_MEANWHILE_NAME}).
+ * ({@see self::CONTESTED_EMAIL}), verifying the stored address ({@see self::VERIFIED_MEANWHILE_NAME}) or changing the
+ * password ({@see self::PASSWORD_CHANGED_MEANWHILE_NAME}).
  */
 #[AsLiveComponent]
 final class HookedProfile extends EditProfile
@@ -23,6 +24,8 @@ final class HookedProfile extends EditProfile
     public const string HALTING_NAME = 'Halted';
 
     public const string VERIFIED_MEANWHILE_NAME = 'Verified meanwhile';
+
+    public const string PASSWORD_CHANGED_MEANWHILE_NAME = 'Password changed meanwhile';
 
     public const string NICKNAMED_NAME = 'Nicknamed';
 
@@ -65,6 +68,10 @@ final class HookedProfile extends EditProfile
 
         if (($this->data['name'] ?? null) === self::VERIFIED_MEANWHILE_NAME) {
             $this->entityManager->createQuery('UPDATE ' . Account::class . ' account SET account.isVerified = true')->execute();
+        }
+
+        if (($this->data['name'] ?? null) === self::PASSWORD_CHANGED_MEANWHILE_NAME) {
+            $this->entityManager->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
         }
     }
 

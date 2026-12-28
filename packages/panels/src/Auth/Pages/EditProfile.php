@@ -269,13 +269,15 @@ class EditProfile extends Page
 
             if ($hasNewEmail) {
                 $user->markEmailAsUnverified();
-            }
 
-            $this->handleRecordUpdate($user);
+                $users->transaction($user, function () use ($users, $user): void {
+                    $this->handleRecordUpdate($user);
 
-            if ($hasNewEmail) {
-                // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
-                $users->transaction($user, $user->markEmailAsUnverified(...));
+                    // Security: a link for the old address, opened since this request read the user as unverified, marked the row verified, and the write above sees no change to undo there.
+                    $users->transaction($user, $user->markEmailAsUnverified(...));
+                }, shouldRefresh: false);
+            } else {
+                $this->handleRecordUpdate($user);
             }
 
             if ($holdsEmail) {

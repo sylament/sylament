@@ -114,7 +114,8 @@ The remember-me cookie signs the password too, so on this device as well it stop
 On a panel without `emailChangeVerification()` the save writes the new address, and for a user that implements [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing) marks it unverified and [emails its link](account-emails.md); when the panel requires verification, the save lands on the prompt.
 The address counts as new when `getEmailForVerification()` answers another one after the mapping than before it.
 A link for the old address, opened while the save runs, verifies a user this request read as unverified, and the flush, which sees no change to the mark, would leave the new address verified.
-So the save marks it once more in [a transaction that reads the row again](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), as Filament clears the column with a second query.
+So the save marks it once more after the write, on the user read again, as Filament clears the column with a second query.
+`handleRecordUpdate()` and that mark share [one transaction that locks the user's row](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), so a write the database refuses, or one that finds [a password another session stored](account-pages.md#a-password-another-session-stored-ends-this-session-in-a-transaction-too), stores nothing.
 
 ### A new address waits for its link, and the old one can block it
 
@@ -150,7 +151,7 @@ Here `form()` does both, as on [the edit page](edit-record.md), so an override w
 
 `save()` is [the edit page's ladder](edit-record.md#the-save-ladder-runs-filaments-hooks-in-filaments-order) after the limits: `beforeValidate`, `afterValidate` and `beforeSave` around the validation, then `mutateFormDataBeforeSave()`, where Filament's profile page runs the mutator ahead of `beforeSave`.
 A path the mutator adds that no field maps is refused by name ([why](create-record.md#a-value-a-mutate-hook-adds-that-no-field-maps-is-refused-where-filaments-fill-keeps-or-drops-it)), and `handleRecordUpdate(object $user)` takes the mapped user in place of the user and an array.
-No transaction spans the save, because [page-level transactions are not ported](custom-pages.md#halts-rollback-flag-is-carried-and-ignored).
+No transaction spans the save, because [page-level transactions are not ported](custom-pages.md#halts-rollback-flag-is-carried-and-ignored), except the write of [a new address stored at once](#a-new-address-written-at-once-is-unverified-and-stays-so), where the flag of a `Halt` thrown from `handleRecordUpdate()` decides.
 
 ### A new address is held back before the user is mapped
 

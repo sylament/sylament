@@ -13,14 +13,18 @@ use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use SensitiveParameter;
 use Stringable;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Schemas\State\PropertyAccessor;
 use Sylament\Schemas\State\RecordManager;
+use Sylament\Support\Exceptions\Halt;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Throwable;
 
 /**
  * Finds, reads, writes and saves the application's users for the account pages and the links they send, over the entity
@@ -144,24 +148,102 @@ class AccountUsers
     }
 
     /**
-     * Runs the work in a transaction that first locks the user's row and reads it again, then flushes. A throwable
-     * closes the manager, as `wrapInTransaction()` does.
+     * Runs the work in a transaction that first locks the user's row and reads the user again, then flushes.
+     *
+     * A halt commits what was flushed before it unless it asks for a rollback, and a validation error rolls back; after
+     * either the manager stays open for what the page still draws. Any other throwable rolls back and closes it, as
+     * `wrapInTransaction()` does.
      *
      * @template TResult
      *
      * @param Closure(): TResult $work
+     * @param bool               $shouldRefresh false for a user who holds changes the work is to store, which another read would drop
      *
      * @return TResult
+     *
+     * @throws AccessDeniedException when the user is the signed-in one, and another session stored a new password since this request loaded them
+     * @throws Throwable             what the work or its flush throws
      */
-    public function transaction(UserInterface $user, Closure $work): mixed
+    public function transaction(UserInterface $user, Closure $work, bool $shouldRefresh = true): mixed
     {
         $manager = $this->getManager($user::class);
+        $connection = $manager->getConnection();
+        $connection->beginTransaction();
 
-        return $manager->wrapInTransaction(static function () use ($manager, $user, $work): mixed {
-            $manager->refresh($user, LockMode::PESSIMISTIC_WRITE);
+        try {
+            $this->lock($manager, $user);
 
-            return $work();
-        });
+            if ($shouldRefresh) {
+                $manager->refresh($user);
+            }
+
+            $result = $work();
+
+            $manager->flush();
+            $connection->commit();
+
+            return $result;
+        } catch (Halt $halt) {
+            $halt->shouldRollbackDatabaseTransaction() ? $connection->rollBack() : $connection->commit();
+
+            throw $halt;
+        } catch (ValidationException $exception) {
+            $connection->rollBack();
+
+            throw $exception;
+        } catch (Throwable $exception) {
+            $manager->close();
+
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function lock(EntityManagerInterface $manager, UserInterface $user): void
+    {
+        $passwordField = $this->tokenStorage?->getToken()?->getUser() === $user ? $this->findPasswordField($manager, $user) : null;
+
+        if ($passwordField === null) {
+            $manager->lock($user, LockMode::PESSIMISTIC_WRITE);
+
+            return;
+        }
+
+        $metadata = $manager->getClassMetadata($user::class);
+        $ownPasswords = [
+            $manager->getUnitOfWork()->getOriginalEntityData($user)[$passwordField] ?? null,
+            // One this request stored past the unit of work, in a statement of the application's own.
+            $metadata->getFieldValue($user, $passwordField),
+        ];
+        $row = self::readRow($manager, $user, [$passwordField], LockMode::PESSIMISTIC_WRITE);
+
+        // Security: asked before the user is read again, which would hand this session the new password and let it outlive the change that ends it.
+        if ($row === null || ! in_array($row[$passwordField], $ownPasswords, true)) {
+            throw new AccessDeniedException('Another session changed the password of the signed-in user while this request ran.');
+        }
+    }
+
+    /**
+     * The mapped field `getPassword()` reads, whatever the user class calls it.
+     */
+    private function findPasswordField(EntityManagerInterface $manager, UserInterface $user): ?string
+    {
+        $password = $user instanceof PasswordAuthenticatedUserInterface ? $user->getPassword() : null;
+
+        if ($password === null) {
+            return null;
+        }
+
+        $metadata = $manager->getClassMetadata($user::class);
+
+        // `password` comes first, because an empty one may equal another empty field.
+        return array_find(
+            ['password', ...$metadata->getFieldNames()],
+            static fn(string $field): bool => $metadata->hasField($field) && $metadata->getFieldValue($user, $field) === $password,
+        );
     }
 
     /**
@@ -172,7 +254,7 @@ class AccountUsers
      *
      * @return array<string, mixed>|null null when no row has the user's key
      */
-    public static function readRow(EntityManagerInterface $manager, UserInterface $user, array $fields): ?array
+    public static function readRow(EntityManagerInterface $manager, UserInterface $user, array $fields, ?LockMode $lockMode = null): ?array
     {
         $key = RecordKey::find($manager, $user);
         $query = $manager->createQueryBuilder()->from($user::class, 'user');
@@ -186,7 +268,13 @@ class AccountUsers
             $query->addSelect("user.{$field} AS field_{$index}");
         }
 
-        $row = $query->where($isUser)->getQuery()->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
+        $select = $query->where($isUser)->getQuery();
+
+        if ($lockMode instanceof LockMode) {
+            $select->setLockMode($lockMode);
+        }
+
+        $row = $select->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY);
 
         if (! is_array($row)) {
             return null;

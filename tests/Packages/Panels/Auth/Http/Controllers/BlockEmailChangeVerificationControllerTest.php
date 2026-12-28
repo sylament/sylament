@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use Sylament\Panels\Auth\Http\Controllers\BlockEmailChangeVerificationController;
 use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Fixtures\Notifications\Selectors as NotificationSelectors;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\EmailChangeRequester;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Response;
 
 beforeEach(function (): void {
     $this->seed($this->ada = new Account('ada@example.com', 'hash', 'Ada'), $this->bob = new Account('bob@example.com', 'hash', 'Bob'));
@@ -72,6 +75,28 @@ it("refuses another user's link, a forged and an expired one", function (Closure
     'forged' => [fn(): string => str_replace('verification=', 'verification=0', $this->requester->request($this->ada, 'eve@example.com')['block']), 404],
     'expired' => [fn(): string => $this->requester->requestTwoHoursAgo($this->ada, 'eve@example.com')['block'], 403],
 ]);
+
+it('blocks nothing and ends the session when another session stored a password since this one loaded the user', function (): void {
+    $links = $this->requester->request($this->ada, 'eve@example.com');
+    $this::getContainer()->get(RequestWork::class)->work = function (): Response {
+        $this->entityManager()->createQuery('UPDATE ' . Account::class . " account SET account.password = 'another hash'")->execute();
+
+        return $this::getContainer()->get(BlockEmailChangeVerificationController::class)($this::getContainer()->get('request_stack')->getMainRequest());
+    };
+
+    $this->client->request('GET', $links['block']);
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(403);
+
+    $this->client->request('GET', '/account-desk');
+
+    expect($this->client->getResponse()->isRedirect('http://localhost/account-desk/login'))->toBeTrue();
+
+    $this->client->loginUser($this->reload($this->ada), 'account_desk');
+    ($this->openLink)($links['change']);
+
+    expect($this->reload($this->ada)->email)->toBe('eve@example.com');
+});
 
 it('sends a guest to sign in on a panel with no access rule', function (): void {
     $guest = $this::getContainer()->get('test.client');

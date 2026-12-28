@@ -30,7 +30,11 @@ class UnenforcedEmailVerificationCheck implements Check
 
     public function check(CheckContext $context): iterable
     {
-        foreach (PanelCheckContext::of($context)->getPanels() as $id => $panel) {
+        $context = PanelCheckContext::of($context);
+        // The route loader reads every resource too, so one that cannot be read is the routes' failure, reported once.
+        $context->getRoutes();
+
+        foreach ($context->getPanels() as $id => $panel) {
             if ($panel->hasEmailVerification()) {
                 continue;
             }

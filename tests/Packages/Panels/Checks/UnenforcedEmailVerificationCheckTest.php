@@ -7,6 +7,7 @@ use Sylament\Panels\Checks\UnenforcedEmailVerificationCheck;
 use Sylament\Panels\Panel;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Severity;
+use Sylament\Support\Checks\SourceUnavailable;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\AskingPage;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\LobbyPage;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\MembersGardenResource;
@@ -15,6 +16,9 @@ use Sylament\Tests\Fixtures\Panels\AccountDesk\Verified\PublicGardenResource;
 use Sylament\Tests\Fixtures\Panels\Checks\AskingGardenResource;
 use Sylament\Tests\Fixtures\Panels\Checks\ListAskingGardens;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
+use Symfony\Component\Routing\Loader\ClosureLoader;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
 
 beforeEach(function (): void {
     $project = WorkerDirectory::path() . '/storage/check-unenforced-verification';
@@ -58,6 +62,15 @@ it('reports nothing for a condition that cannot be evaluated outside a request, 
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain(AskingPage::class)->not->toContain(MembersPage::class);
+});
+
+it('leaves a resource no service registers to the routes, whose failure it is', function (): void {
+    $panels = $this::panelRegistryOf(Panel::make()->id('open')->resources(['App\\MissingResource']));
+    $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+    $check = new UnenforcedEmailVerificationCheck($this::getContainer()->get(ResourceRegistry::class));
+
+    // The runner reports a source once however many checks need it, where an error of the check's own would repeat it.
+    expect(fn(): array => $this::securityFindings($check, $panels, router: $router))->toThrow(SourceUnavailable::class, 'The routes could not be loaded');
 });
 
 it("finds nothing in the kernel's panels, and throws over none of them", function (): void {

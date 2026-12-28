@@ -110,9 +110,9 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | Alias | Constant |
 | --- | --- |
 | `global-search.field` | `PanelsIconAlias::GLOBAL_SEARCH_FIELD` |
+| `pages.dashboard.navigation-item` | `PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM` |
 | `pages.password-reset.request-password-reset.actions.login` | `PanelsIconAlias::AUTH_PASSWORD_RESET_REQUEST_ACTIONS_LOGIN` |
 | `pages.password-reset.request-password-reset.actions.login.rtl` | `PanelsIconAlias::AUTH_PASSWORD_RESET_REQUEST_ACTIONS_LOGIN_RTL` |
-| `pages.dashboard.navigation-item` | `PanelsIconAlias::PAGES_DASHBOARD_NAVIGATION_ITEM` |
 | `resources.pages.edit-record.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_EDIT_RECORD_NAVIGATION_ITEM` |
 | `resources.pages.manage-related-records.navigation-item` | `PanelsIconAlias::RESOURCES_PAGES_MANAGE_RELATED_RECORDS_NAVIGATION_ITEM` |
 | `sidebar.collapse-button` | `PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON` |
@@ -124,6 +124,8 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | `theme-switcher.system-button` | `PanelsIconAlias::THEME_SWITCHER_SYSTEM_BUTTON` |
 | `topbar.group.toggle-button` | `PanelsIconAlias::TOPBAR_GROUP_TOGGLE_BUTTON` |
 | `topbar.open-sidebar-button` | `PanelsIconAlias::TOPBAR_OPEN_SIDEBAR_BUTTON` |
+| `user-menu.logout-button` | `PanelsIconAlias::USER_MENU_LOGOUT_BUTTON` |
+| `user-menu.profile-item` | `PanelsIconAlias::USER_MENU_PROFILE_ITEM` |
 | `user-menu.trigger` | `PanelsIconAlias::USER_MENU_TRIGGER` |
 
 ### Aliases of the forms package

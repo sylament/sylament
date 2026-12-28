@@ -21,6 +21,8 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
+use function Sylament\Support\filled;
+
 /**
  * The sources one run of the checks reads, the panels among them.
  *
@@ -41,6 +43,8 @@ final class PanelCheckContext extends CheckContext
      * @param array<string, string> $bundles     the `kernel.bundles` parameter: each bundle's name => its class
      * @param Security|null         $security    the firewalls, null without SecurityBundle
      * @param AccessMapInterface|null $accessMap the `access_control` rules, null without SecurityBundle
+     * @param array<string, class-string> $userClasses each Doctrine entity provider's service id => its class
+     * @param list<string>|string|null $trustedHosts the `kernel.trusted_hosts` parameter: a string or null when an environment variable gives it
      */
     public function __construct(
         string $projectDirectory,
@@ -54,6 +58,9 @@ final class PanelCheckContext extends CheckContext
         private readonly PanelRegistry $panelRegistry,
         private readonly ?Security $security = null,
         private readonly ?AccessMapInterface $accessMap = null,
+        private readonly array $userClasses = [],
+        private readonly array|string|null $trustedHosts = [],
+        private readonly bool $hasLockFactory = false,
     ) {
         parent::__construct($projectDirectory, $bundles, $environment, $isDebug, $importMapConfigReader, $assetMapperRepository, $router, $installedPackageReader);
 
@@ -107,13 +114,7 @@ final class PanelCheckContext extends CheckContext
             return null;
         }
 
-        // The routes' load failure is the routes' one, reported once, and not that of each check that asks.
-        $this->getRoutes();
-
-        // A client address of RFC 5737's documentation range, which no `ips` rule names, so the probe reads as a stranger.
-        $request = Request::create('http://' . ($host ?? 'localhost') . $path, $method, server: ['REMOTE_ADDR' => self::PROBE_ADDRESS]);
-        $this->matchRoute($request);
-
+        $request = $this->createProbe($method, $path, $host);
         $firewall = $this->security->getFirewallConfig($request);
         $logoutPath = $firewall?->getLogout()['path'] ?? null;
         [$attributes] = $this->accessMap->getPatterns($request);
@@ -126,6 +127,46 @@ final class PanelCheckContext extends CheckContext
             $attributes === null ? null : array_values(array_map(static fn(mixed $attribute): string => $attribute instanceof Stringable ? 'allow_if ' . $attribute : (is_scalar($attribute) ? (string) $attribute : get_debug_type($attribute)), $attributes)),
             is_string($logoutPath) && $logoutPath !== '' ? $logoutPath : null,
         );
+    }
+
+    /**
+     * The keys of the authenticators of the firewall that answers a `GET` of the path, `login_throttling` among them;
+     * empty without SecurityBundle or a firewall.
+     *
+     * @return list<string>
+     */
+    public function getFirewallAuthenticators(string $path, ?string $host): array
+    {
+        return array_values(array_filter($this->security?->getFirewallConfig($this->createProbe('GET', $path, $host))?->getAuthenticators() ?? [], is_string(...)));
+    }
+
+    /**
+     * The entity class the provider of the firewall that answers a `GET` of the path loads; null without SecurityBundle
+     * or a firewall, and for a provider that is no Doctrine entity provider.
+     *
+     * @return class-string|null
+     */
+    public function getFirewallUserClass(string $path, ?string $host): ?string
+    {
+        $provider = $this->security?->getFirewallConfig($this->createProbe('GET', $path, $host))?->getProvider();
+
+        return $provider === null ? null : ($this->userClasses[$provider] ?? null);
+    }
+
+    /**
+     * Whether `framework.trusted_hosts` names the hosts the application answers.
+     */
+    public function hasTrustedHosts(): bool
+    {
+        return filled($this->trustedHosts);
+    }
+
+    /**
+     * Whether the application has the `lock.factory` through which the rate limiter counts one request at a time.
+     */
+    public function hasLockFactory(): bool
+    {
+        return $this->hasLockFactory;
     }
 
     /**
@@ -221,6 +262,21 @@ final class PanelCheckContext extends CheckContext
         $requirement = $route->getRequirement('_locale');
 
         return $route->getDefault('_locale') === $locale || ($requirement !== null && preg_match('#^(?:' . $requirement . ')$#', $locale) === 1);
+    }
+
+    /**
+     * A request as the firewall meets it, which its own rules and the first matching `access_control` rule judge.
+     */
+    private function createProbe(string $method, string $path, ?string $host): Request
+    {
+        // The routes' load failure is the routes' one, reported once, and not that of each check that asks.
+        $this->getRoutes();
+
+        // A client address of RFC 5737's documentation range, which no `ips` rule names, so the probe reads as a stranger.
+        $request = Request::create('http://' . ($host ?? 'localhost') . $path, $method, server: ['REMOTE_ADDR' => self::PROBE_ADDRESS]);
+        $this->matchRoute($request);
+
+        return $request;
     }
 
     /**

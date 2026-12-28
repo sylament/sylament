@@ -120,3 +120,31 @@ it('stays silent on a rule an allow_if expression decides, which a check cannot 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {
     expect($this::securityFindings(new LoginGuestAccessCheck(), withSecurity: false, rules: [$this::pathAccessRule('^/plain-desk', 'ROLE_ADMIN')]))->toBe([]);
 });
+
+it("reports nothing in the account desk, whose rule opens its guest pages and nothing beside them", function (): void {
+    expect(($this->check)('account-desk'))->toBe([]);
+});
+
+it('reports a register or reset page a guest cannot open, naming the rule to add', function (string $path, string $page, string $rule): void {
+    $findings = ($this->check)('account-desk', $this::pathAccessRule('^' . $path . '$', 'ROLE_ADMIN'));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain($page, 'panel "account-desk"', $path, 'ROLE_ADMIN')
+        ->and($findings[0]->fix)->toContain($rule, 'PUBLIC_ACCESS');
+})->with([
+    'registration' => ['/account-desk/register', 'registration page', '^/account-desk/register(?:/|$)'],
+    'the request of a reset link' => ['/account-desk/password-reset/request', 'password reset request page', '^/account-desk/password-reset(?:/|$)'],
+    'the reset' => ['/account-desk/password-reset/reset', 'password reset page', '^/account-desk/password-reset(?:/|$)'],
+]);
+
+it('warns of a PUBLIC_ACCESS rule that would open a route beside the register page, or beside the two reset pages', function (string $pattern, string $sibling): void {
+    $findings = ($this->check)('account-desk', $this::pathAccessRule($pattern, 'PUBLIC_ACCESS'));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Warning)
+        ->and($findings[0]->message)->toContain('would open ' . $sibling, 'ROLE_USER');
+})->with([
+    'registration' => ['^/account-desk/register', '/account-desk/registers'],
+    'password reset' => ['^/account-desk/password-reset', '/account-desk/password-resets'],
+]);

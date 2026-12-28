@@ -21,6 +21,7 @@ use Sylament\Panels\Checks\SpaTurboCheck;
 use Sylament\Panels\Checks\StylesheetAssetCheck;
 use Sylament\Panels\Checks\ThemeAssetCheck;
 use Sylament\Panels\Commands\PanelInstaller;
+use Sylament\Panels\DependencyInjection\Compiler\UserClassPass;
 use Sylament\Panels\DependencyInjection\DiscoverableComponents;
 use Sylament\Panels\GlobalSearch\GlobalSearchResult;
 use Sylament\Panels\GlobalSearch\GlobalSearchResults;
@@ -73,7 +74,8 @@ trait PanelsHelpers
             throw new LogicException('The container holds no routing PHP file loader or no kernel environment.');
         }
 
-        return new PanelRouteLoader($panels, $resources, $routeFileLoader, $environment)();
+        // A panel that switches an account page on needs the loader to hold both services, which it never calls.
+        return new PanelRouteLoader($panels, $resources, $routeFileLoader, $environment, rateLimiterBuilder: static fn(): null => null, mailer: static fn(): null => null)();
     }
 
     /**
@@ -319,6 +321,7 @@ trait PanelsHelpers
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
+     * @param list<string>|string|null $trustedHosts the `kernel.trusted_hosts` parameter
      */
     protected static function panelCheckContext(
         string $projectDirectory,
@@ -328,6 +331,8 @@ trait PanelsHelpers
         array $bundles = [],
         bool $isDebug = true,
         string $environment = 'dev',
+        array|string|null $trustedHosts = [],
+        bool $hasLockFactory = false,
     ): PanelCheckContext {
         $container = static::getContainer();
         $router ??= $container->get('router');
@@ -349,6 +354,8 @@ trait PanelsHelpers
             router: $router,
             installedPackageReader: $installedPackages,
             panelRegistry: $panelRegistry,
+            trustedHosts: $trustedHosts,
+            hasLockFactory: $hasLockFactory,
         );
     }
 
@@ -358,6 +365,7 @@ trait PanelsHelpers
      *
      * @param list<string>|array<string, array{type?: string, requires?: list<string>, keywords?: list<string>, psr4?: array<string, list<string>>, isDev?: bool}> $packages
      * @param array<string, string> $bundles
+     * @param list<string>|string|null $trustedHosts
      *
      * @return list<Finding>
      */
@@ -370,16 +378,20 @@ trait PanelsHelpers
         array $bundles = [],
         bool $isDebug = true,
         string $environment = 'dev',
+        array|string|null $trustedHosts = [],
+        bool $hasLockFactory = false,
     ): array {
-        return array_values([...$check->check(static::panelCheckContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment))]);
+        return array_values([...$check->check(static::panelCheckContext($projectDirectory, $packages, $panelRegistry ?? new PanelRegistry([]), $router, $bundles, $isDebug, $environment, $trustedHosts, $hasLockFactory))]);
     }
 
     /**
      * The sources of a security check as the panels' runner wires them in the kernel under test: its router, its firewalls
      * and its `access_control`, over the panels the test hands over, the kernel's when null.
      *
-     * @param array<string, string>|null $bundles the `kernel.bundles` parameter, the kernel's when null
-     * @param list<AccessMapInterface>   $rules   rules tried before the kernel's own, through a {@see PrependedAccessMap}
+     * @param array<string, string>|null       $bundles     the `kernel.bundles` parameter, the kernel's when null
+     * @param list<AccessMapInterface>         $rules       rules tried before the kernel's own, through a {@see PrependedAccessMap}
+     * @param array<string, class-string>|null $userClasses each entity provider's service id and its class, the kernel's when null
+     * @param Security|null                    $security    the firewalls, the kernel's when null
      */
     protected static function securityCheckContext(
         ?PanelRegistry $panelRegistry = null,
@@ -387,6 +399,8 @@ trait PanelsHelpers
         ?array $bundles = null,
         array $rules = [],
         ?RouterInterface $router = null,
+        ?array $userClasses = null,
+        ?Security $security = null,
     ): PanelCheckContext {
         $container = static::getContainer();
         $project = WorkerDirectory::path() . '/storage/security-checks';
@@ -397,9 +411,11 @@ trait PanelsHelpers
             throw new LogicException('The kernel holds no router or no panel registry.');
         }
 
-        $security = $container->get('security.helper');
+        $security ??= $container->get('security.helper');
+        $userClasses ??= $container->getParameter(UserClassPass::PARAMETER);
         $accessMap = $container->get('security.access_map');
 
+        /** @var array<string, class-string> $userClasses */
         return new PanelCheckContext(
             projectDirectory: $project,
             bundles: $bundles ?? static::kernelBundles(),
@@ -412,13 +428,15 @@ trait PanelsHelpers
             panelRegistry: $panelRegistry,
             security: ($withSecurity && $security instanceof Security) ? $security : null,
             accessMap: ($withSecurity && $accessMap instanceof AccessMapInterface) ? new PrependedAccessMap($rules, $accessMap) : null,
+            userClasses: $userClasses,
         );
     }
 
     /**
      * What one security check finds over {@see securityCheckContext()}, in the order it yields.
      *
-     * @param list<AccessMapInterface> $rules
+     * @param list<AccessMapInterface>         $rules
+     * @param array<string, class-string>|null $userClasses
      *
      * @return list<Finding>
      */
@@ -428,8 +446,10 @@ trait PanelsHelpers
         bool $withSecurity = true,
         array $rules = [],
         ?RouterInterface $router = null,
+        ?array $userClasses = null,
+        ?Security $security = null,
     ): array {
-        return array_values([...$check->check(static::securityCheckContext($panelRegistry, $withSecurity, rules: $rules, router: $router))]);
+        return array_values([...$check->check(static::securityCheckContext($panelRegistry, $withSecurity, rules: $rules, router: $router, userClasses: $userClasses, security: $security))]);
     }
 
     /**

@@ -20,9 +20,17 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `ThemeAssetCheck`: a panel theme no asset path holds, or one with no path | no counterpart | done | — | [semantics](#a-panels-theme-must-be-a-path-an-asset-path-holds) |
 | `StylesheetAssetCheck`: a stylesheet a panel's `assets()` registers that no asset path holds | no counterpart | done | — | [semantics](#a-stylesheet-a-panel-registers-must-be-a-path-an-asset-path-holds) |
 | The kernel's firewalls and `access_control` as a source of the checks: what they make of a request a check fabricates, null without SecurityBundle | no counterpart | done | — | [semantics](#a-check-asks-the-kernels-firewalls-and-rules-about-a-request-it-fabricates) |
+| The account checks' readers: the authenticators and the user class of a path's firewall, whether the application names its hosts and has a lock factory | no counterpart | done | — | [semantics](#the-account-checks-read-the-firewall-the-hosts-and-the-lock-from-the-context) |
 | `LoginSecurityBundleCheck`: a panel with `login()` in a kernel that does not register SecurityBundle | no counterpart | done | — | [semantics](#a-login-panel-needs-securitybundle-registered) |
 | `LoginGuestAccessCheck`: a login URL that a rule keeps from a guest | no counterpart | done | — | [semantics](#a-login-page-a-guest-cannot-open-redirects-to-itself) |
 | `LoginGuestAccessCheck`: a `PUBLIC_ACCESS` rule that opens the login page and a route beside it | no counterpart | done | — | [semantics](#a-public_access-rule-that-opens-the-login-page-must-not-open-the-routes-beside-it) |
+| `LoginGuestAccessCheck`: the register and password reset pages, judged as the login page is | no counterpart | done | — | [semantics](#the-register-and-reset-pages-are-judged-as-the-login-page-is) |
+| `LoginThrottlingCheck`: a `login()` panel whose firewall has no `login_throttling` | no counterpart | done | — | [semantics](#a-login-firewall-with-no-login_throttling-lets-a-password-be-guessed) |
+| `AccountUserClassCheck`: an account page whose user class no entity provider and no `$userClass` tells | no counterpart | done | — | [semantics](#the-user-class-of-an-account-page-comes-from-its-firewall-or-the-page) |
+| `AccountUserClassCheck`: `emailVerification()` over a user class without `MustVerifyEmail`, and a member a shipped page writes that it cannot | no counterpart | done | — | [semantics](#a-user-class-must-have-what-the-shipped-pages-ask-of-it) |
+| `AccountUserClassCheck`: an `EquatableInterface` user class under `passwordReset()` or `profile()` | no counterpart | done | — | [semantics](#an-equatableinterface-user-class-decides-alone-whether-a-new-password-ends-sessions) |
+| `TrustedHostsCheck`: a panel that emails links on any host | no counterpart | done | — | [semantics](#a-panel-that-emails-links-must-not-build-them-on-any-host) |
+| `AccountLimiterLockCheck`: account pages limited with no `lock.factory` | no counterpart | done | — | [semantics](#without-a-lock-factory-requests-that-arrive-together-can-pass-a-limit) |
 | `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
@@ -143,3 +151,48 @@ Every component a panel registers posts to the live route under its page's path,
 `LiveComponentsRuleCheck` reports it as a note, never a warning, because the rule may be exactly what the application wants, and says how an application component joins its page's rule, `#[AsLiveComponent(route: SylamentPanelsBundle::LIVE_ROUTE)]`.
 The rule's pattern is not readable, so the check asks for the access of a `POST` to a sample of the route `ux_live_component` and of a path no rule singles out, and reports a rule when the first is ruled and the second differs, which is why a rule covering the whole site, `^/`, stays silent.
 It is silent in an application with no panel and in a kernel without SecurityBundle.
+
+### The account checks read the firewall, the hosts and the lock from the context
+
+`getFirewallAuthenticators()` and `getFirewallUserClass()` answer for the firewall that matches a `GET` of a path, probed as `getRequestAccess()` probes it: the authenticators' keys, `login_throttling` among them, and the class the firewall's provider loads, looked up in the `sylament_panels.user_classes` parameter the panels' [`UserClassPass`](../../../packages/panels/src/DependencyInjection/Compiler/UserClassPass.php) fills from the Doctrine entity providers.
+`hasTrustedHosts()` reads the `kernel.trusted_hosts` parameter, which `framework.trusted_hosts` fills and which is otherwise the `SYMFONY_TRUSTED_HOSTS` environment variable, null when unset.
+`hasLockFactory()` says whether the application has the `lock.factory` service, which the runner takes as a closure null on a kernel without it and never calls.
+
+### The register and reset pages are judged as the login page is
+
+`LoginGuestAccessCheck` asks of `auth.register`, `auth.password-reset.request` and `auth.password-reset.reset` what it asks of `auth.login`: an error for a page a rule keeps from a guest, a warning for a `PUBLIC_ACCESS` rule that opens a route beside it.
+The two reset pages sit under one prefix, which one rule covers, so their repair names `^<panel>/password-reset(?:/|$)` and the warning probes `<panel>/password-resets`, once for both: a probe beside each page would report the anchored prefix rule itself.
+A panel that mounts them without a prefix is judged on each page's own path.
+
+### A login firewall with no login_throttling lets a password be guessed
+
+`LoginThrottlingCheck` warns of a `login()` panel whose login URL a securing firewall answers without `login_throttling` among its authenticators, because sign-in is SecurityBundle's and Sylament limits only the account pages.
+It is a warning, since a proxy, a web application firewall or the application's own listener may limit sign-in instead.
+
+### The user class of an account page comes from its firewall, or the page
+
+`AccountUserClassCheck` judges the class of each account page's firewall, or for a register or reset page the `$userClass` the page declares, which wins as it does at runtime.
+It reports an error where neither tells: a register or reset page throws there, and the profile page and the verification links refuse a user no Doctrine manager holds.
+A page that overrides `getUserClass()` answers the class at request time, so the check says nothing about a class it cannot ask.
+A firewall whose provider is the application's own service is no entity provider either, though it may load Doctrine entities the profile page could save, and such a panel is reported too.
+
+### A user class must have what the shipped pages ask of it
+
+With `emailVerification()`, a user class without `MustVerifyEmail` is an error.
+So is a `name`, `email` or `password` a shipped page writes that `PropertyAccessorInterface::isWritable()` refuses: `Register` and `EditProfile` write all three, `ResetPassword` the password, and `emailChangeVerification()`'s link the email.
+The members of an application's own subclass or controller are not judged, since its form may leave a field out.
+
+### An EquatableInterface user class decides alone whether a new password ends sessions
+
+Symfony compares passwords to end a user's other sessions only for a class that is no `EquatableInterface`, so with `passwordReset()` or `profile()` a user class implementing it is a warning, whose `isEqualTo()` has to compare the password itself.
+
+### A panel that emails links must not build them on any host
+
+A link is built on the request's host, so with neither `framework.trusted_hosts` nor a panel `domain()`, a request under a forged `Host` puts an attacker's address into a genuine email, and a reset link opened there hands the account over.
+`TrustedHostsCheck` reports an error for a panel with `passwordReset()`, `emailVerification()` or `emailChangeVerification()` in that state.
+A proxy that routes by host stops it too, which the check cannot see.
+
+### Without a lock factory requests that arrive together can pass a limit
+
+`RateLimiterBuilder` counts one request at a time only through `lock.factory`, which `symfony/lock` brings, so `AccountLimiterLockCheck` warns of a panel with any account page on an application without it.
+It reads the service alone, so an application that names another factory in `framework.rate_limiter.builder.lock_factory` is warned although it locks, and one that sets it to `null` is not.

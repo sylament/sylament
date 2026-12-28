@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+use Sylament\Panels\Auth\Pages\Register;
+use Sylament\Panels\Checks\AccountUserClassCheck;
+use Sylament\Panels\Models\Contracts\MustVerifyEmail;
+use Sylament\Panels\Panel;
+use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\ResourceRegistry;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
+use Sylament\Tests\Fixtures\Entity\Account;
+use Symfony\Component\PropertyAccess\PropertyAccess;
+use Symfony\Component\Routing\Loader\ClosureLoader;
+use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
+use Symfony\Component\Security\Core\User\EquatableInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+
+beforeEach(function (): void {
+    $check = new AccountUserClassCheck(PropertyAccess::createPropertyAccessor());
+    $accounts = static fn(string $class): array => ['security.user.provider.concrete.accounts' => $class];
+
+    $this->onDesk = fn(string $class): array => array_values(array_filter(
+        $this::securityFindings($check, userClasses: $accounts($class)),
+        static fn(Finding $finding): bool => str_contains($finding->message, 'Panel "account-desk"'),
+    ));
+
+    $this->onPanel = function (Panel $panel, string $class = Account::class) use ($check, $accounts): array {
+        $panels = $this::panelRegistryOf($panel);
+        $router = new Router(new ClosureLoader(), fn(): RouteCollection => $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class)));
+
+        return $this::securityFindings($check, $panels, router: $router, userClasses: $accounts($class));
+    };
+});
+
+it('finds nothing in the account desk, whose user class does all its pages ask', function (): void {
+    expect(($this->onDesk)(Account::class))->toBe([]);
+});
+
+it('reports a user class that cannot be verified on a panel that verifies emails', function (): void {
+    $user = new class implements UserInterface {
+        public string $name = '';
+        public string $email = '';
+        public string $password = '';
+
+        public function getUserIdentifier(): string
+        {
+            return 'ada';
+        }
+
+        public function getRoles(): array
+        {
+            return [];
+        }
+    };
+
+    $findings = ($this->onDesk)($user::class);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('emailVerification()', MustVerifyEmail::class)
+        ->and($findings[0]->fix)->toContain(MustVerifyEmail::class);
+});
+
+it('reports a user class whose email a page cannot write', function (): void {
+    $user = new class implements MustVerifyEmail, UserInterface {
+        public string $name = '';
+        public string $password = '';
+        public private(set) string $email = '';
+
+        public function getUserIdentifier(): string
+        {
+            return 'ada';
+        }
+
+        public function getRoles(): array
+        {
+            return [];
+        }
+
+        public function getEmailForVerification(): string
+        {
+            return $this->email;
+        }
+
+        public function hasVerifiedEmail(): bool
+        {
+            return true;
+        }
+
+        public function markEmailAsVerified(): void {}
+
+        public function markEmailAsUnverified(): void {}
+    };
+
+    $findings = ($this->onDesk)($user::class);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('cannot write "email"')
+        ->and($findings[0]->message)->not->toContain('"name"', '"password"');
+});
+
+it('reports a user class it cannot find, on a firewall whose provider is no entity provider', function (Closure $panel, string $path, string $fix): void {
+    $findings = ($this->onPanel)($panel());
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Error)
+        ->and($findings[0]->message)->toContain('Panel "memory"', $path, 'signin_desk')
+        ->and($findings[0]->fix)->toContain($fix);
+})->with([
+    'a guest page, which may name the class itself' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->registration()->passwordReset(), '/signin-desk/memory/register', '$userClass'],
+    'the profile, which works on the signed-in user' => [fn(): Panel => Panel::make()->id('memory')->path('signin-desk/memory')->profile(), '/signin-desk/memory/profile', '"entity" provider'],
+]);
+
+it('takes the class a guest page names, and leaves a page that decides it in getUserClass() to do so', function (Closure $page): void {
+    expect(($this->onPanel)(Panel::make()->id('memory')->path('signin-desk/memory')->registration($page())))->toBe([]);
+})->with([
+    'the property' => [fn(): string => (new class extends Register {
+        protected string $userClass = Account::class;
+    })::class],
+    'the method' => [fn(): string => (new class extends Register {
+        protected function getUserClass(): string
+        {
+            return Account::class;
+        }
+    })::class],
+]);
+
+it('leaves the members of a page an application subclasses to it, since its form may drop a field', function (): void {
+    $user = new class implements UserInterface {
+        public function getUserIdentifier(): string
+        {
+            return 'ada';
+        }
+
+        public function getRoles(): array
+        {
+            return [];
+        }
+    };
+
+    expect(($this->onPanel)(Panel::make()->id('own')->path('account-desk/own')->registration((new class extends Register {})::class), $user::class))->toBe([]);
+});
+
+it('warns of a user class that decides itself whether a password change ends its sessions', function (): void {
+    $user = new class implements EquatableInterface, MustVerifyEmail, UserInterface {
+        public string $name = '';
+        public string $email = '';
+        public string $password = '';
+
+        public function getUserIdentifier(): string
+        {
+            return 'ada';
+        }
+
+        public function getRoles(): array
+        {
+            return [];
+        }
+
+        public function isEqualTo(UserInterface $user): bool
+        {
+            return true;
+        }
+
+        public function getEmailForVerification(): string
+        {
+            return $this->email;
+        }
+
+        public function hasVerifiedEmail(): bool
+        {
+            return true;
+        }
+
+        public function markEmailAsVerified(): void {}
+
+        public function markEmailAsUnverified(): void {}
+    };
+
+    $findings = ($this->onDesk)($user::class);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Warning)
+        ->and($findings[0]->message)->toContain('EquatableInterface', 'password');
+});
+
+it('reports nothing for a panel that uses none of the account pages', function (): void {
+    expect(($this->onPanel)(Panel::make()->id('plain')->path('signin-desk/plain')->login()))->toBe([]);
+});
+
+it('finds nothing when the container holds no SecurityBundle services', function (): void {
+    expect($this::securityFindings(new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()), new PanelRegistry([]), withSecurity: false))->toBe([]);
+});

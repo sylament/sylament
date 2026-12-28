@@ -8,12 +8,26 @@ use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\SourceUnavailable;
+use Sylament\Tests\Fixtures\Entity\Account;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Component\HttpFoundation\RequestMatcher\IpsRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\Router;
+
+it('reads whether the application names the hosts it answers', function (array|string|null $hosts, bool $trusted): void {
+    $project = WorkerDirectory::path() . '/storage/panel-check-context';
+    $this->writeCheckProject($project);
+
+    expect($this::panelCheckContext($project, trustedHosts: $hosts)->hasTrustedHosts())->toBe($trusted);
+})->with([
+    'none' => [[], false],
+    'an empty environment variable' => ['', false],
+    'an unset environment variable' => [null, false],
+    'a list' => [['^example\.com$'], true],
+    'one pattern' => ['^example\.com$', true],
+]);
 
 it('reads the panels before the routes, so a provider that throws is one failure and never also a routing one', function (): void {
     $project = WorkerDirectory::path() . '/storage/panel-check-context';
@@ -111,6 +125,20 @@ describe('request access', function (): void {
         expect($context->getFirewallPathUrls('sylament.exit-desk.sign-out'))->toBe([['path' => '/exit-desk/sign-out', 'host' => null]])
             ->and($context->getFirewallPathUrls('/desk/sign-out', 'desk.example.test'))->toBe([['path' => '/desk/sign-out', 'host' => 'desk.example.test']])
             ->and($context->getFirewallPathUrls('sylament.exit-desk'))->toBe([]);
+    });
+
+    it("answers the authenticators of the firewall that matches, none where none does", function (): void {
+        $context = $this::securityCheckContext();
+
+        expect($context->getFirewallAuthenticators('/account-desk/login', null))->toContain('form_login')->not->toContain('login_throttling')
+            ->and($context->getFirewallAuthenticators('/nobody-covers-this', null))->toBe([]);
+    });
+
+    it("answers the class of the entity provider of a path's firewall, and null for any other provider", function (): void {
+        $context = $this::securityCheckContext();
+
+        expect($context->getFirewallUserClass('/account-desk/register', null))->toBe(Account::class)
+            ->and($context->getFirewallUserClass('/signin-desk/login', null))->toBeNull();
     });
 
     it('answers null where the kernel wires no security', function (): void {

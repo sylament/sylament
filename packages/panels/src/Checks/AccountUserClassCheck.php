@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Panels\Checks;
+
+use ReflectionClass;
+use ReflectionMethod;
+use Sylament\Panels\Auth\Concerns\HasUserClass;
+use Sylament\Panels\Auth\Pages\EditProfile;
+use Sylament\Panels\Auth\Pages\PasswordReset\ResetPassword;
+use Sylament\Panels\Auth\Pages\Register;
+use Sylament\Panels\Models\Contracts\MustVerifyEmail;
+use Sylament\Panels\Pages\Page;
+use Sylament\Panels\Panel;
+use Sylament\Support\Checks\Check;
+use Sylament\Support\Checks\CheckContext;
+use Sylament\Support\Checks\Finding;
+use Sylament\Support\Checks\Severity;
+use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
+use Symfony\Component\Security\Core\User\EquatableInterface;
+
+/**
+ * Judges the user class the account pages of a panel work on.
+ *
+ * @internal
+ */
+class AccountUserClassCheck implements Check
+{
+    public function __construct(private readonly PropertyAccessorInterface $propertyAccessor) {}
+
+    public function getSubject(): string
+    {
+        return 'account page user class';
+    }
+
+    public function check(CheckContext $context): iterable
+    {
+        $context = PanelCheckContext::of($context);
+
+        if (! $context->hasSecurity()) {
+            return;
+        }
+
+        foreach ($context->getPanels() as $id => $panel) {
+            yield from $this->checkPanel($context, $panel, $id);
+        }
+    }
+
+    /**
+     * @return iterable<Finding>
+     */
+    private function checkPanel(PanelCheckContext $context, Panel $panel, string $id): iterable
+    {
+        /** @var array<class-string, array<string, true>> $members each user class the pages work on => the members they write */
+        $members = [];
+        $declared = null;
+        $decidesItself = false;
+        $unknown = null;
+
+        foreach ($this->getGuestPages($panel) as [$routeName, $page, $written]) {
+            if (! is_string($page) || ! is_subclass_of($page, Page::class) || ! method_exists($page, 'getUserClass')) {
+                continue;
+            }
+
+            // A page that overrides getUserClass() answers the class itself, which a check cannot ask without a request.
+            if (new ReflectionMethod($page, 'getUserClass')->getFileName() !== new ReflectionClass(HasUserClass::class)->getFileName()) {
+                $decidesItself = true;
+
+                continue;
+            }
+
+            $named = new ReflectionClass($page)->getDefaultProperties()['userClass'] ?? null;
+            $named = is_string($named) && class_exists($named) ? $named : null;
+            $declared ??= $named;
+
+            foreach ($this->getUrls($context, $panel, $routeName) as ['path' => $path, 'host' => $host]) {
+                $class = $named ?? $context->getFirewallUserClass($path, $host);
+
+                if ($class === null) {
+                    $unknown ??= [$path, $host, true];
+
+                    continue;
+                }
+
+                foreach ($written as $member) {
+                    $members[$class][$member] = true;
+                }
+
+                $members[$class] ??= [];
+            }
+        }
+
+        foreach ($this->getSignedInRoutes($panel) as [$routeName, $written]) {
+            foreach ($this->getUrls($context, $panel, $routeName) as ['path' => $path, 'host' => $host]) {
+                $class = $context->getFirewallUserClass($path, $host) ?? $declared;
+
+                if ($class === null) {
+                    if (! $decidesItself) {
+                        $unknown ??= [$path, $host, false];
+                    }
+
+                    continue;
+                }
+
+                foreach ($written as $member) {
+                    $members[$class][$member] = true;
+                }
+
+                $members[$class] ??= [];
+            }
+        }
+
+        if ($unknown !== null) {
+            yield $this->reportUnknownClass($context, $id, ...$unknown);
+        }
+
+        foreach ($members as $class => $written) {
+            yield from $this->checkClass($panel, $id, $class, array_keys($written));
+        }
+    }
+
+    /**
+     * @return list<array{string, mixed, list<string>}> each guest page's route name, its action, and the members the
+     *                                                  shipped page writes, none for an application's own page, whose
+     *                                                  form may drop a field
+     */
+    private function getGuestPages(Panel $panel): array
+    {
+        $pages = [];
+
+        if ($panel->hasRegistration()) {
+            $action = $panel->getRegistrationRouteAction();
+            $pages[] = ['auth.register', $action, $action === Register::class ? ['name', 'email', 'password'] : []];
+        }
+
+        if ($panel->hasPasswordReset()) {
+            $action = $panel->getResetPasswordRouteAction();
+            $pages[] = ['auth.password-reset.request', $panel->getRequestPasswordResetRouteAction(), []];
+            $pages[] = ['auth.password-reset.reset', $action, $action === ResetPassword::class ? ['password'] : []];
+        }
+
+        return $pages;
+    }
+
+    /**
+     * @return list<array{string, list<string>}> each route that works on the signed-in user, and the members it writes
+     */
+    private function getSignedInRoutes(Panel $panel): array
+    {
+        $routes = [];
+
+        if ($panel->hasProfile()) {
+            $routes[] = ['auth.profile', $panel->getProfilePage() === EditProfile::class ? ['name', 'email', 'password'] : []];
+        }
+
+        if ($panel->hasEmailVerification()) {
+            $routes[] = ['auth.email-verification.verify', []];
+        }
+
+        if ($panel->hasEmailChangeVerification()) {
+            $routes[] = ['auth.email-change-verification.verify', ['email']];
+        }
+
+        return $routes;
+    }
+
+    /**
+     * @return iterable<array{path: string, host: string|null}>
+     */
+    private function getUrls(PanelCheckContext $context, Panel $panel, string $routeName): iterable
+    {
+        foreach ($context->getPanelRoutes($panel, $routeName) as $route) {
+            $url = $context->getProbeUrl($route);
+
+            if ($url !== null) {
+                yield $url;
+            }
+        }
+    }
+
+    private function reportUnknownClass(PanelCheckContext $context, string $id, string $path, ?string $host, bool $isGuestPage): Finding
+    {
+        $firewall = $context->getRequestAccess('GET', $path, $host)?->firewall;
+
+        return new Finding(
+            Severity::Error,
+            sprintf(
+                'Panel "%s" has an account page at %s that works on your users, and their class is unknown: %s.',
+                $id,
+                $path,
+                $firewall === null ? 'no firewall covers it' : sprintf('its firewall, "%s", loads them through no Doctrine entity provider', $firewall),
+            ),
+            sprintf(
+                '%s in config/packages/security.yaml%s.',
+                $firewall === null ? 'Cover the panel with a firewall that has an "entity" provider' : sprintf('Give the firewall "%s" an "entity" provider', $firewall),
+                $isGuestPage ? ', or set protected string $userClass on your own subclass of the page' : '',
+            ),
+        );
+    }
+
+    /**
+     * @param class-string $class
+     * @param list<string> $written
+     *
+     * @return iterable<Finding>
+     */
+    private function checkClass(Panel $panel, string $id, string $class, array $written): iterable
+    {
+        if ($panel->hasEmailVerification() && ! is_a($class, MustVerifyEmail::class, true)) {
+            yield new Finding(
+                Severity::Error,
+                sprintf('Panel "%s" calls emailVerification(), but its user class, %s, does not implement %s, so the panel cannot tell whether an address is verified.', $id, $class, MustVerifyEmail::class),
+                sprintf('Implement %s on %s, or remove the emailVerification() call.', MustVerifyEmail::class, $class),
+            );
+        }
+
+        $reflection = new ReflectionClass($class);
+        // isWritable() reads the class alone, so the instance is never constructed.
+        $user = $reflection->isInstantiable() ? $reflection->newInstanceWithoutConstructor() : null;
+        $unwritable = $user === null ? [] : array_values(array_filter($written, fn(string $member): bool => ! $this->propertyAccessor->isWritable($user, $member)));
+
+        if ($unwritable !== []) {
+            yield new Finding(
+                Severity::Error,
+                sprintf('Panel "%s" has account pages that cannot write "%s" on %s, which they save through a setter or a public property.', $id, implode('", "', $unwritable), $class),
+                sprintf('Give %s a setter or a publicly writable property for each, or use your own page, whose form leaves the field out.', $class),
+            );
+        }
+
+        if (($panel->hasPasswordReset() || $panel->hasProfile()) && is_a($class, EquatableInterface::class, true)) {
+            yield new Finding(
+                Severity::Warning,
+                sprintf('Panel "%s" signs in %s, which implements EquatableInterface, whose isEqualTo() alone decides whether a session ends, so a new password may leave other sessions signed in.', $id, $class),
+                sprintf('Compare the password in %s::isEqualTo(), or drop the interface and let Symfony compare the password itself.', $class),
+            );
+        }
+    }
+}

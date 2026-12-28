@@ -3,6 +3,7 @@ description: The resource's create page, which binds the resource form to the re
 ports:
   - vendor/filament/filament/src/Resources/Pages/CreateRecord.php
 owns:
+  - packages/panels/src/Pages/Concerns/RefusesUnmappedFormData.php
   - packages/panels/src/Resources/Pages/CreateRecord.php
 ---
 # CreateRecord (panels)
@@ -190,6 +191,7 @@ That is Eloquent's `preventSilentlyDiscardingAttributes()` branch, always on, an
 Overwriting a mapped key is unchanged, and a key a hidden or non-dehydrated component maps is written, because the map carries it.
 Because the check runs before `makeRecord()`, a value only `makeRecord()` reads must be computed there.
 The record actions and `Select`'s option forms refuse the same way, in the same words.
+[The registration page](registration.md#the-form-is-mapped-onto-a-user-that-makeuser-builds) and [the profile page](edit-profile.md#a-save-runs-the-edit-pages-steps) refuse alike, each with its own way out, through the trait the four pages share, [`RefusesUnmappedFormData`](../../../packages/panels/src/Pages/Concerns/RefusesUnmappedFormData.php).
 
 ### The notification title hook may return a translatable message
 

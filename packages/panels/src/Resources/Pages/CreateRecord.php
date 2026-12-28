@@ -11,6 +11,7 @@ use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Notifications\Notification;
 use Sylament\Panels\Pages\Concerns\HasUnsavedDataChangesAlert;
+use Sylament\Panels\Pages\Concerns\RefusesUnmappedFormData;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Support\Enums\Operation;
@@ -28,6 +29,7 @@ use function Sylament\Support\blank;
 abstract class CreateRecord extends Page
 {
     use HasUnsavedDataChangesAlert;
+    use RefusesUnmappedFormData;
 
     protected string $template = '@SylamentPanels/partials/Page/form.html.twig';
 
@@ -127,7 +129,7 @@ abstract class CreateRecord extends Page
 
             $data = $this->mutateFormDataBeforeCreate($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data);
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or set it on the record in makeRecord() or handleRecordCreation().');
 
             $this->callHook('beforeCreate');
 
@@ -314,34 +316,6 @@ abstract class CreateRecord extends Page
         if ($reader->describeRelationship($relationship)->isManyToMany) {
             $reader->detach($relationship, $record);
         }
-    }
-
-    /**
-     * Refuse by name every path `mutateFormDataBeforeCreate()` added to the
-     * validated state that no component of the form maps, which the mapping
-     * would drop.
-     *
-     * @param array<string, mixed> $state the validated state the hook was handed
-     * @param array<string, mixed> $data  the hook's answer
-     *
-     * @throws LogicException when the hook added a path no component of the form maps
-     */
-    private function refuseUnmappedFormData(Schema $schema, array $state, array $data): void
-    {
-        $paths = $schema->findUnmappedAdditions($state, $data);
-
-        if ($paths === []) {
-            return;
-        }
-
-        throw new LogicException(sprintf(
-            'The %s added [%s] in %s, but no component of its %s maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or %s.',
-            sprintf('resource page [%s]', static::class),
-            implode(', ', $paths),
-            'mutateFormDataBeforeCreate()',
-            'form',
-            'set it on the record in makeRecord() or handleRecordCreation()',
-        ));
     }
 
     /**

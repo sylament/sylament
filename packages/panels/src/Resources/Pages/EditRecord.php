@@ -7,7 +7,6 @@ namespace Sylament\Panels\Resources\Pages;
 use BackedEnum;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
-use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\CreateAction;
@@ -16,6 +15,7 @@ use Sylament\Actions\EditAction;
 use Sylament\Actions\ViewAction;
 use Sylament\Notifications\Notification;
 use Sylament\Panels\Pages\Concerns\HasUnsavedDataChangesAlert;
+use Sylament\Panels\Pages\Concerns\RefusesUnmappedFormData;
 use Sylament\Panels\Resources\Pages\Concerns\HasRelationManagers;
 use Sylament\Panels\Resources\Pages\Concerns\InteractsWithRecord;
 use Sylament\Panels\Twig\PanelsIconAlias;
@@ -42,6 +42,7 @@ abstract class EditRecord extends Page
     use HasRelationManagers;
     use HasUnsavedDataChangesAlert;
     use InteractsWithRecord;
+    use RefusesUnmappedFormData;
 
     protected string $template = '@SylamentPanels/partials/EditRecord/index.html.twig';
 
@@ -168,7 +169,7 @@ abstract class EditRecord extends Page
 
             $data = $this->mutateFormDataBeforeSave($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data);
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or set it on the record in handleRecordUpdate().');
 
             $schema->setAssociationReader($schema->getAssociationReader()->withEntityManager($this->getEntityManager()));
 
@@ -338,34 +339,6 @@ abstract class EditRecord extends Page
         $entityManager->flush();
 
         return $record;
-    }
-
-    /**
-     * Refuse by name every path `mutateFormDataBeforeSave()` added to the
-     * validated state that no component of the form maps, which the mapping
-     * would drop.
-     *
-     * @param array<string, mixed> $state the validated state the hook was handed
-     * @param array<string, mixed> $data  the hook's answer
-     *
-     * @throws LogicException when the hook added a path no component of the form maps
-     */
-    private function refuseUnmappedFormData(Schema $schema, array $state, array $data): void
-    {
-        $paths = $schema->findUnmappedAdditions($state, $data);
-
-        if ($paths === []) {
-            return;
-        }
-
-        throw new LogicException(sprintf(
-            'The %s added [%s] in %s, but no component of its %s maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or %s.',
-            sprintf('resource page [%s]', static::class),
-            implode(', ', $paths),
-            'mutateFormDataBeforeSave()',
-            'form',
-            'set it on the record in handleRecordUpdate()',
-        ));
     }
 
     protected function getSavedNotification(): ?Notification

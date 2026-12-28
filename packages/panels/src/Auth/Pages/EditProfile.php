@@ -20,6 +20,7 @@ use Sylament\Panels\Auth\Notifications\VerifyEmailChange;
 use Sylament\Panels\Auth\PendingEmailChanges;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
 use Sylament\Panels\Pages\Concerns\HasTopbar;
+use Sylament\Panels\Pages\Concerns\RefusesUnmappedFormData;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Panel;
@@ -54,6 +55,7 @@ class EditProfile extends Page
 {
     use CanSendEmailVerification;
     use HasTopbar;
+    use RefusesUnmappedFormData;
 
     private const string PANEL_LAYOUT_TEMPLATE = '@SylamentPanels/partials/Page/form.html.twig';
 
@@ -252,7 +254,7 @@ class EditProfile extends Page
 
             $data = $this->mutateFormDataBeforeSave($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data);
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The profile page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the save would drop them. Map each with a component — a Hidden one for a value the user should not type — or set it on the user in handleRecordUpdate().');
 
             $holdsEmail = $this->getPanel()->hasEmailChangeVerification() && array_key_exists('email', $data);
             $newEmail = null;
@@ -519,27 +521,6 @@ class EditProfile extends Page
         return static::isEmailVerificationRequired($panel) && $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()
             ? $panel->getEmailVerificationPromptUrl()
             : null;
-    }
-
-    /**
-     * @param array<string, mixed> $state the validated state the hook was handed
-     * @param array<string, mixed> $data  the hook's answer
-     *
-     * @throws LogicException when the hook added a path no component of the form maps
-     */
-    private function refuseUnmappedFormData(Schema $schema, #[SensitiveParameter] array $state, #[SensitiveParameter] array $data): void
-    {
-        $paths = $schema->findUnmappedAdditions($state, $data);
-
-        if ($paths === []) {
-            return;
-        }
-
-        throw new LogicException(sprintf(
-            'The profile page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the save would drop them. Map each with a component — a Hidden one for a value the user should not type — or set it on the user in handleRecordUpdate().',
-            static::class,
-            implode(', ', $paths),
-        ));
     }
 
     /**

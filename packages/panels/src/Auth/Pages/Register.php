@@ -17,6 +17,7 @@ use Sylament\Panels\Auth\Concerns\CanSendEmailVerification;
 use Sylament\Panels\Auth\Concerns\HasUserClass;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\Events\Registered;
+use Sylament\Panels\Pages\Concerns\RefusesUnmappedFormData;
 use Sylament\Panels\Pages\SimplePage;
 use Sylament\Panels\Panel;
 use Sylament\Schemas\Components\Component;
@@ -51,6 +52,7 @@ class Register extends SimplePage
     use CanSendEmailVerification;
     use HasTemplateRenderer;
     use HasUserClass;
+    use RefusesUnmappedFormData;
 
     /**
      * @var array<string, mixed>
@@ -354,7 +356,7 @@ class Register extends SimplePage
 
         $data = $this->mutateFormDataBeforeRegister($state);
 
-        $this->refuseUnmappedFormData($schema, $state, $data);
+        $this->refuseUnmappedFormData($schema, $state, $data, 'The registration page [%s] added [%s] in mutateFormDataBeforeRegister(), but no field of its form maps those paths, so the user would be stored without them. Map each with a field, a Hidden one for a value the visitor should not type, or set it on the user in makeUser() or handleRegistration().');
 
         $this->callHook('beforeRegister');
 
@@ -380,30 +382,6 @@ class Register extends SimplePage
         } finally {
             $schema->record($binding);
         }
-    }
-
-    /**
-     * Refuses by name every path the mutator added to the validated state that no field of the form maps, which the
-     * mapping would drop.
-     *
-     * @param array<string, mixed> $state
-     * @param array<string, mixed> $data
-     *
-     * @throws LogicException when the mutator added a path no field maps
-     */
-    private function refuseUnmappedFormData(Schema $schema, #[SensitiveParameter] array $state, #[SensitiveParameter] array $data): void
-    {
-        $paths = $schema->findUnmappedAdditions($state, $data);
-
-        if ($paths === []) {
-            return;
-        }
-
-        throw new LogicException(sprintf(
-            'The registration page [%s] added [%s] in mutateFormDataBeforeRegister(), but no field of its form maps those paths, so the user would be stored without them. Map each with a field, a Hidden one for a value the visitor should not type, or set it on the user in makeUser() or handleRegistration().',
-            static::class,
-            implode(', ', $paths),
-        ));
     }
 
     private function requireUser(object $user): UserInterface

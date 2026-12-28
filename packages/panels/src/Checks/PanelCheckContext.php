@@ -158,7 +158,11 @@ final class PanelCheckContext extends CheckContext
      */
     public function hasTrustedHosts(): bool
     {
-        return filled($this->trustedHosts);
+        // A string is split as the kernel splits it.
+        $patterns = is_string($this->trustedHosts) ? preg_split('/\s*+,\s*+(?![^{]*})/', $this->trustedHosts) : ($this->trustedHosts ?? []);
+
+        // Security: an empty pattern matches every host, so one among named hosts opens the application to any.
+        return $patterns !== false && $patterns !== [] && array_all($patterns, filled(...));
     }
 
     /**

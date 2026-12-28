@@ -156,6 +156,7 @@ It is silent in an application with no panel and in a kernel without SecurityBun
 
 `getFirewallAuthenticators()` and `getFirewallUserClass()` answer for the firewall that matches a `GET` of a path, probed as `getRequestAccess()` probes it: the authenticators' keys, `login_throttling` among them, and the class the firewall's provider loads, looked up in the `sylament_panels.user_classes` parameter the panels' [`UserClassPass`](../../../packages/panels/src/DependencyInjection/Compiler/UserClassPass.php) fills from the Doctrine entity providers.
 `hasTrustedHosts()` reads the `kernel.trusted_hosts` parameter, which `framework.trusted_hosts` fills and which is otherwise the `SYMFONY_TRUSTED_HOSTS` environment variable, null when unset.
+It answers true only for a list whose every pattern is filled, a string split as the kernel splits it, because `Request::setTrustedHosts()` turns an empty entry, such as an empty environment variable, into a pattern that matches every host.
 `hasLockFactory()` says whether the application has the `lock.factory` service, which the runner takes as a closure null on a kernel without it and never calls.
 
 ### The register and reset pages are judged as the login page is

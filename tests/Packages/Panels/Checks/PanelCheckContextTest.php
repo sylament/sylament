@@ -27,6 +27,10 @@ it('reads whether the application names the hosts it answers', function (array|s
     'an unset environment variable' => [null, false],
     'a list' => [['^example\.com$'], true],
     'one pattern' => ['^example\.com$', true],
+    'a list of empty environment variables, whose patterns match every host' => [['', ''], false],
+    'one empty pattern beside a named host' => [['^example\.com$', ''], false],
+    'an environment variable that lists an empty pattern' => ['^example\.com$,', false],
+    'an environment variable that lists two hosts' => ['^example\.com$,^example\.org$', true],
 ]);
 
 it('reads the panels before the routes, so a provider that throws is one failure and never also a routing one', function (): void {

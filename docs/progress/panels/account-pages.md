@@ -33,14 +33,8 @@ Each page has a file of its own: [registration.md](registration.md), [password-r
 | [`AccountLimiter`](../../../packages/panels/src/Auth/AccountLimiter.php) | `WithRateLimiting` and the `RateLimiter` calls of Filament's account pages | done | — | [diverges](#an-attempt-counts-by-address-and-by-whom-it-is-about) · [semantics](#each-service-exists-without-its-package-and-its-use-throws) |
 | The routes of the account pages and links, and the packages they need | the `auth.` routes of [`routes/web.php`](../../../vendor/filament/filament/routes/web.php) | done | — | [semantics](#the-account-pages-are-mounted-for-a-panel-that-calls-their-methods) · [semantics](#an-account-page-without-its-package-throws-where-the-panel-is-read) · [diverges](#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) |
 | [`GuestPageController`](../../../packages/panels/src/Auth/GuestPageController.php) | the signed-in half of `mount()` on [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php) and the two pages of [`PasswordReset/`](../../../vendor/filament/filament/src/Auth/Pages/PasswordReset) | done | — | [diverges](#a-controller-turns-a-signed-in-visitor-away-from-the-guest-pages) |
-| [`Events\Registered`](../../../packages/panels/src/Auth/Events/Registered.php), [`Events\EmailChangeVerified`](../../../packages/panels/src/Auth/Events/EmailChangeVerified.php) | [`Auth/Events/`](../../../vendor/filament/filament/src/Auth/Events) | in progress | — | [detail](#nothing-dispatches-the-events) · [diverges](#an-event-holds-the-user-itself-and-is-final) |
-| [`Events\Verified`](../../../packages/panels/src/Auth/Events/Verified.php), [`Events\PasswordReset`](../../../packages/panels/src/Auth/Events/PasswordReset.php), [`Events\PasswordResetLinkSent`](../../../packages/panels/src/Auth/Events/PasswordResetLinkSent.php) | Laravel's `Illuminate\Auth\Events`, which Filament's pages dispatch | in progress | — | [detail](#nothing-dispatches-the-events) · [diverges](#an-event-holds-the-user-itself-and-is-final) |
-
-## Details
-
-### Nothing dispatches the events
-
-The classes exist, and each is dispatched by the page or controller whose work it announces, which is not ported: `Registered` by the registration page, `PasswordResetLinkSent` and `PasswordReset` by the two password reset pages, `Verified` by the email verification link, `EmailChangeVerified` by the email change link.
+| [`Events\Registered`](../../../packages/panels/src/Auth/Events/Registered.php), [`Events\EmailChangeVerified`](../../../packages/panels/src/Auth/Events/EmailChangeVerified.php) | [`Auth/Events/`](../../../vendor/filament/filament/src/Auth/Events) | done | — | [diverges](#an-event-holds-the-user-itself-and-is-final) |
+| [`Events\Verified`](../../../packages/panels/src/Auth/Events/Verified.php), [`Events\PasswordReset`](../../../packages/panels/src/Auth/Events/PasswordReset.php), [`Events\PasswordResetLinkSent`](../../../packages/panels/src/Auth/Events/PasswordResetLinkSent.php) | Laravel's `Illuminate\Auth\Events`, which Filament's pages dispatch | done | — | [diverges](#an-event-holds-the-user-itself-and-is-final) |
 
 ## Semantics
 
@@ -150,6 +144,7 @@ Without `symfony/lock` a window is read and then written, so attempts that arriv
 
 Laravel's `SerializesModels` queues an event's user as an identifier, and Filament's two events are open classes with a protected user.
 Here the five are `final readonly` value objects with a public `$user`, any `UserInterface`, dispatched through the application's event dispatcher, and Filament's `getUser()` and `getPreviousEmail()` stay on the two events that have them.
+The page or controller whose work an event announces dispatches it once that work is stored: `Registered` the registration page, `PasswordResetLinkSent` (once the mailer took the email) and `PasswordReset` the two password reset pages, `Verified` the verification link, and `EmailChangeVerified` the link that changes the address.
 
 ### A link's path names nobody, and the panel chooses what the link depends on
 

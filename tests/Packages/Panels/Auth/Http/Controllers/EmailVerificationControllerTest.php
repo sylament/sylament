@@ -108,11 +108,7 @@ it("verifies from the emailed link under an import prefix and on a panel's domai
     expect($link)->toStartWith("http://{$host}{$path}/email-verification/verify?")
         ->and(($this->get)($link))->toBe([302, "http://{$host}{$path}"])
         ->and($this->reload($this->ada)->hasVerifiedEmail())->toBeTrue();
-})->with([
-    'a prefix' => ['prefixed_panel_routes', 'localhost', 'main', '/en/verified-desk'],
-    'a localized prefix' => ['localized_panel_routes', 'localhost', 'main', '/fr/verified-desk'],
-    'a domain' => ['test', 'verified-desk.example.test', 'account_desk', '/verified-desk-hosted'],
-]);
+})->with('verified desk mounts');
 
 it('sends a guest to sign in on a panel with no access rule', function (): void {
     $link = $this::getContainer()->get(PanelRegistry::class)->get('unruled-desk')->getVerifyEmailUrl($this->ada);

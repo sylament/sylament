@@ -139,7 +139,7 @@ The two `_RTL` aliases wait for a server-known direction the templates can read.
 ### `PanelsRenderHook` carries a constant only for a position a template renders
 
 `PanelsRenderHook` carries Filament's names and values for every position a panels template renders: the Document's, the two layouts', the shell's, the page chrome's, the band's, the simple page's and the resource tables', and `RenderHookNamesTest` fails a constant no template renders and a name no constant carries.
-The positions of an unported host wait with their host, each a blocked row of the file that owns the host: the auth pages' form positions ([simple-page.md](simple-page.md)), the tenant menu's and the user menu's profile positions (above), and the page widgets' ([custom-pages.md](custom-pages.md)).
+The positions of an unported host wait with their host, each a blocked row of the file that owns the host: the tenant menu's and the user menu's profile positions (above), and the page widgets' ([custom-pages.md](custom-pages.md)).
 Four of Filament's constants are not shipped at all, because no Filament template or schema renders them: `RESOURCE_PAGES_LIST_RECORDS_TABS_START` and `_END` and `RESOURCE_TABS_START` and `_END`, which Filament declares and its resources' tabs component never passes to `startRenderHooks()` or `endRenderHooks()`, so a constant here would compile and render nothing.
 
 ### The shell renders Filament's layout positions

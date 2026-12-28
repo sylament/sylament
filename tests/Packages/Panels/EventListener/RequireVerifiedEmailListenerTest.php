@@ -234,11 +234,7 @@ it("holds under an import prefix and on a panel's domain", function (string $env
         ->and(($this->post)($ada, $url . '/ping', $props))->toBe([204, $prompt])
         ->and(($this->get)($ada, $prompt))->toBe([200, null])
         ->and(($this->post)($grace, $url . '/ping', $props))->toBe([200, null]);
-})->with([
-    'a prefix' => ['prefixed_panel_routes', 'localhost', 'main', '/en/verified-desk'],
-    'a localized prefix' => ['localized_panel_routes', 'localhost', 'main', '/fr/verified-desk'],
-    'a domain' => ['test', 'verified-desk.example.test', 'account_desk', '/verified-desk-hosted'],
-]);
+})->with('verified desk mounts');
 
 it('holds an unverified user where another panel answers the path on the host', function (): void {
     $grace = ($this->signIn)($this->grace);

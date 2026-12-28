@@ -156,7 +156,7 @@ A ported plugin also changes `implements Plugin` to `extends Plugin` ([the diver
 | build on Sylament's browser behavior: the `@sylament/support` exports, the events a controller's Contract lists and the lifecycle events of the controllers that wrap a library | [javascript-module.md](../support/javascript-module.md#application-code-extends-a-wrapped-library-through-a-document-listener-in-its-entry) |
 
 It cannot, by design, register a macro ([component.md](../support/component.md#macroable-is-not-ported)), reach a service through a facade, keep per-request state in its properties, call a `Panel` setter in `boot()`, add a hook except through a provider or `Panel::renderHook()`, have an unregistered class built by `make()`, or replace templates wholesale.
-It cannot yet reach what Sylament has not ported: widgets, the rest of authentication (registration, password reset, profile editing and email verification), per-panel middleware, tenancy and database notifications.
+It cannot yet reach what Sylament has not ported: widgets, multi-factor authentication, per-panel middleware, tenancy and database notifications.
 
 ### These mistakes fail silently
 

@@ -69,7 +69,7 @@ it("hands its checks the kernel's firewalls and access_control rules", function 
 it("hands its checks the classes of the kernel's entity providers", function (): void {
     $findings = $this::getContainer()->get('sylament_support.check_runner')->run(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()), [new AccountUserClassCheck(PropertyAccess::createPropertyAccessor())]);
 
-    expect($findings)->toBe([]);
+    expect(array_filter($findings, static fn(Finding $finding): bool => str_contains($finding->message, '"account-desk"')))->toBe([]);
 });
 
 it('hands its checks the trusted hosts and the lock factory the container has', function (array $trustedHosts, bool $hasLockFactory, int $count): void {

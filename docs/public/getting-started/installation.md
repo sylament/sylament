@@ -170,7 +170,8 @@ security:
 
 The first rule opens the guest pages to guests: the login page, and the registration and password reset pages of [the account pages](#setting-up-the-account-pages).
 The login page links to registration and password reset when the panel offers them, so a panel that offers either needs this rule.
-Leave `register` or `password-reset` out of the pattern when the panel does not offer that page, because the rule otherwise opens a page of your own at that path.
+Leave `register` or `password-reset` out of the pattern when the panel does not offer that page.
+The rule otherwise opens a page of your own at that path.
 The pattern matches each of these paths and what is under it, because a page's own live requests post under its path, such as `/admin/register/_live/…`.
 It stops there, because a rule written `^/admin/login` also opens `/admin/logins`.
 That path belongs to a page or resource of the panel whose path only starts with the same letters.

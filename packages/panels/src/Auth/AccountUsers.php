@@ -161,15 +161,16 @@ class AccountUsers
     }
 
     /**
-     * Hashes a password with the hasher `security.yaml` configures for the user class.
+     * Hashes a password with the hasher `security.yaml` configures for the user, who may name one, or for the class of
+     * one who does not exist yet.
      *
-     * @param class-string<UserInterface> $userClass
+     * @param UserInterface|class-string<UserInterface> $user
      */
-    public function hashPassword(string $userClass, #[SensitiveParameter] string $password): string
+    public function hashPassword(UserInterface|string $user, #[SensitiveParameter] string $password): string
     {
         $passwordHashers = $this->passwordHashers ?? throw $this->missingSecurityBundle();
 
-        return $passwordHashers->getPasswordHasher($userClass)->hash($password);
+        return $passwordHashers->getPasswordHasher($user instanceof UserInterface && ! $user instanceof PasswordAuthenticatedUserInterface ? $user::class : $user)->hash($password);
     }
 
     public function getKey(UserInterface $user): string

@@ -142,6 +142,14 @@ it('changes the password, keeps this session and ends the others', function (): 
         ->and(($this->loadNextPage)($elsewhere))->toBe(302);
 });
 
+it('hashes a new password with the hasher the user names', function (): void {
+    $this->seed($resident = new Resident('ada@example.com', $this->hash, ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));
+
+    ($this->saveAsResident)($resident, ['password' => 'new password', 'passwordConfirmation' => 'new password', 'currentPassword' => 'secret']);
+
+    expect(password_verify('new password', $this->reload($resident)->passwordHash))->toBeTrue();
+});
+
 it('shows no hash in its props or markup, and no password once it is saved', function (): void {
     $markup = fn(Testable $profile): string => html_entity_decode($profile->render()->toString());
     $profile = ($this->openProfile)();

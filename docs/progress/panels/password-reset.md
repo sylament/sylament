@@ -73,7 +73,7 @@ On a submit the check runs inside `AccountUsers::transaction()`, after the row w
 
 `getPasswordFormComponent()` hands on the password as it is typed and `resetPassword()` hashes it, as in Filament, where the registration page's field hashes its own state.
 A replaced field therefore needs no `dehydrateStateUsing()`, and one that hashes would have its hash hashed again.
-The hasher is the one `security.yaml` configures for the class of the user found, which may be a subclass of the one the page looks users up by, because a sign-in verifies the password with that hasher.
+The hasher is the one `security.yaml` configures for the user found, whose class may be a subclass of the one the page looks users up by and who [may name one](account-pages.md#the-pages-write-the-users-name-email-and-password), because a sign-in verifies the password with that hasher.
 Every other session of the user ends with the old password, and so does a remember-me cookie, because Symfony compares both with the stored one; Filament renews the remember token itself.
 The page signs nobody in.
 

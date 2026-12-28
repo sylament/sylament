@@ -445,7 +445,7 @@ class EditProfile extends Page
             ->minLength(8)
             ->constraint(new Length(max: PasswordHasherInterface::MAX_PASSWORD_LENGTH, countUnit: Length::COUNT_BYTES))
             ->autocomplete('new-password')
-            ->dehydrateStateUsing(fn(#[SensitiveParameter] string $state): string => $this->getAccountUsers()->hashPassword($this->getUser()::class, $state))
+            ->dehydrateStateUsing(fn(#[SensitiveParameter] string $state): string => $this->getAccountUsers()->hashPassword($this->getUser(), $state))
             ->live(debounce: 500)
             ->same('passwordConfirmation');
     }

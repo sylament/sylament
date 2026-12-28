@@ -44,7 +44,8 @@ The pages and controllers read and write these three members on the user class b
 A user class therefore needs each member a page's form keeps, under exactly that name, and another column behind it is the entity's own affair: `getEmail()` may read any field.
 `read()` answers a string or `null`, a `Stringable` as its text, and throws for any other value.
 `find()` looks a user up by the criteria a page hands it, on the class's own repository, whichever manager maps the class.
-A password is hashed by the hasher `security.yaml` configures for the user class, so a sign-in and a password upgrade read what the pages wrote.
+A password is hashed by the hasher `security.yaml` configures for the user class, or by the one a user names who implements Symfony's `PasswordHasherAwareInterface`, so a sign-in and a password upgrade read what the pages wrote.
+A registration hashes the password before `makeUser()` builds the user, so it goes by the class alone.
 `AccountUsers::getUser()` answers only a user a Doctrine manager holds, and throws a `LogicException` for any other, where Filament's throws for a user that is no Eloquent model.
 
 ### Each service exists without its package, and its use throws

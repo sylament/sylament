@@ -72,6 +72,11 @@ class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwar
         return $this->passwordHash;
     }
 
+    public function setPassword(string $hash): void
+    {
+        $this->passwordHash = $hash;
+    }
+
     public function getPasswordHasherName(): string
     {
         return Account::class;

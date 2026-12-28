@@ -9,7 +9,7 @@ use Sylament\Panels\PanelProvider;
 
 /**
  * A panel over the accounts themselves, behind the account desk's own firewall, so signed-in users edit the record they
- * are signed in as.
+ * are signed in as, with a password reset for {@see \Sylament\Tests\Fixtures\Entity\Resident}s, whom no firewall loads.
  */
 final class MembersDeskPanelProvider extends PanelProvider
 {
@@ -18,6 +18,7 @@ final class MembersDeskPanelProvider extends PanelProvider
         return $panel
             ->id('profiles-desk-members')
             ->path('profiles-desk-members')
+            ->passwordReset(resetAction: ResidentResetPassword::class)
             ->resources([MemberResource::class]);
     }
 }

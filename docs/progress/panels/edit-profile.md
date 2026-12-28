@@ -111,7 +111,7 @@ The remember-me cookie signs the password too, so on this device as well it stop
 
 ### A new address written at once is unverified, and stays so
 
-On a panel without `emailChangeVerification()` the save writes the new address, and for a user that implements [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing) marks it unverified and [emails its link](account-emails.md); when the panel requires verification, the save lands on the prompt.
+On a panel without `emailChangeVerification()` the save writes the new address, and for a user that implements [`MustVerifyEmail`](email-verification.md#the-contract-changes-the-user-and-saves-nothing) marks it unverified and [emails its link](account-emails.md); when [the page asks for a verified address](email-verification.md#an-unverified-user-is-held-on-a-page-load-and-on-every-live-request-under-its-path), by its panel's setting or its own `isEmailVerificationRequired()`, the save lands on the prompt.
 The address counts as new when `getEmailForVerification()` answers another one after the mapping than before it.
 A link for the old address, opened while the save runs, verifies a user this request read as unverified, and the flush, which sees no change to the mark, would leave the new address verified.
 So the save marks it once more after the write, on the user read again, as Filament clears the column with a second query.

@@ -12,6 +12,7 @@ use Sylament\Tests\Fixtures\Entity\ResidentRole;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\AskingProfile;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\HookedProfile;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -238,6 +239,17 @@ it('writes a new email at once, marks it unverified and sends its link, on a pan
         ->and($emails[0]->getHtmlBody())->toContain('/profiles-desk/email-verification/verify?')
         ->and($profile->render()->crawler()->filter('input[type="password"]'))->toHaveCount(1)
         ->and(($this->loadNextPage)($this->client))->toBe(200);
+});
+
+it('sends a user whose new email is unverified to the prompt when the page asks for a verified one, whatever its panel does', function (): void {
+    $this->reload($this->ada)->isVerified = true;
+    $this->entityManager()->flush();
+
+    ($this->openProfile)(AskingProfile::class, panelId: 'profiles-desk')
+        ->set('data.email', 'lovelace@example.com')
+        ->set('data.currentPassword', 'secret')
+        ->call('save')
+        ->assertRedirect('http://localhost/profiles-desk/email-verification/prompt');
 });
 
 it('leaves a new email unverified though the link for the old one was opened while it was saved', function (): void {

@@ -516,7 +516,7 @@ class EditProfile extends Page
     {
         $panel = $this->getPanel();
 
-        return $panel->isEmailVerificationRequired() && $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()
+        return static::isEmailVerificationRequired($panel) && $user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()
             ? $panel->getEmailVerificationPromptUrl()
             : null;
     }

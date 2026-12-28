@@ -35,9 +35,7 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Mapping\ClassMetadataInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -85,6 +83,11 @@ class EditProfile extends Page
      * The address the user is stored with, while a save has written another onto the user itself.
      */
     private ?string $storedEmail = null;
+
+    /**
+     * The new address a save holds back while the form is mapped: as it was typed, then as the user class holds it.
+     */
+    private ?string $newEmail = null;
 
     /**
      * @internal
@@ -252,18 +255,16 @@ class EditProfile extends Page
             $this->refuseUnmappedFormData($schema, $state, $data);
 
             $holdsEmail = $this->getPanel()->hasEmailChangeVerification() && array_key_exists('email', $data);
-            $newEmail = $data['email'] ?? null;
+            $newEmail = null;
 
             if ($holdsEmail) {
+                $newEmail = is_string($data['email']) ? $data['email'] : null;
+
                 // Security: taken out before the form is mapped, so no override of handleRecordUpdate() stores an address nobody confirmed.
                 unset($data['email']);
-
-                if (is_string($newEmail)) {
-                    $this->refuseInvalidEmail($schema, $user, $newEmail);
-                }
             }
 
-            $schema->getData($data);
+            $newEmail = $this->mapUser($schema, $data, $newEmail);
 
             $hasNewEmail = $user instanceof MustVerifyEmail && $user->getEmailForVerification() !== $emailForVerification;
 
@@ -281,7 +282,7 @@ class EditProfile extends Page
             }
 
             if ($holdsEmail) {
-                if (is_string($newEmail)) {
+                if ($newEmail !== null) {
                     $this->sendEmailChangeVerification($user, $newEmail);
                 }
 
@@ -310,6 +311,26 @@ class EditProfile extends Page
         $redirectUrl = $this->getEmailVerificationPromptUrl($user) ?? $this->getRedirectUrl();
 
         return $redirectUrl === null ? null : new RedirectResponse($redirectUrl);
+    }
+
+    /**
+     * Validates the user with the address a save holds back on them, and leaves the stored one.
+     */
+    public function validateSchemaRecord(Schema $schema, object $record): void
+    {
+        if ($this->newEmail === null || $record !== $this->getUser()) {
+            parent::validateSchemaRecord($schema, $record);
+
+            return;
+        }
+
+        $users = $this->getAccountUsers();
+
+        $this->newEmail = $users->preview($record, 'email', $this->newEmail, function () use ($schema, $record, $users): ?string {
+            parent::validateSchemaRecord($schema, $record);
+
+            return $users->read($record, 'email');
+        });
     }
 
     /**
@@ -522,45 +543,26 @@ class EditProfile extends Page
     }
 
     /**
-     * Refuses a new address the user class's own constraints on `email` refuse, and files their messages as
-     * `validateSchemaRecord()` files those of a mapped value.
+     * Maps the form onto the user, whom {@see validateSchemaRecord()} judges with the new address on them.
      *
-     * @throws ValidationException
+     * @param array<string, mixed> $data     the form's state, without an address the save holds back
+     * @param ?string              $newEmail that address
+     *
+     * @return ?string the address as the user class holds it, or null when it is the stored one
+     *
+     * @throws ValidationException when the user class refuses the user
      */
-    private function refuseInvalidEmail(Schema $schema, UserInterface $user, string $email): void
+    private function mapUser(Schema $schema, #[SensitiveParameter] array $data, ?string $newEmail): ?string
     {
-        $validator = $this->schemaStateValidator ?? throw $this->missingAccountServices();
-        $metadata = $validator->getMetadataFor($user);
+        $this->newEmail = $newEmail;
 
-        // Asked first, because a validator with `property_metadata_existence_check` throws for a property without constraints.
-        if (! $metadata instanceof ClassMetadataInterface || ! $metadata->hasPropertyMetadata('email')) {
-            return;
+        try {
+            $schema->getData($data);
+
+            return $newEmail === $this->storedEmail ? null : $this->newEmail;
+        } finally {
+            $this->newEmail = null;
         }
-
-        $messages = [];
-        $constraints = [];
-
-        foreach ($validator->validatePropertyValue($user, 'email', $email) as $violation) {
-            $messages[] = (string) $violation->getMessage();
-            $constraint = $violation->getConstraint();
-
-            if ($constraint instanceof Constraint) {
-                $constraints[] = $constraint::class;
-            }
-        }
-
-        if ($messages === []) {
-            return;
-        }
-
-        $path = $schema->getRecordViolationPathTranslator()->translateToErrorPath('email') ?? (string) $schema->getStatePath();
-        $errors = [$path => array_values(array_unique($messages))];
-
-        $this->schemaValidationErrors['form'] = $errors;
-        $this->schemaValidationErrorConstraints['form'] = [$path => array_values(array_unique($constraints))];
-        $this->validatedSchemas = array_values(array_unique([...$this->validatedSchemas, 'form']));
-
-        throw new ValidationException($errors);
     }
 
     private function getAccountUsers(): AccountUsers

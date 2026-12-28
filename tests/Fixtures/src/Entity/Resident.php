@@ -6,22 +6,34 @@ namespace Sylament\Tests\Fixtures\Entity;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * A class of users no firewall loads, with a value of each kind a stored row does not hand back as the same scalar: an
- * enum, a date and a readonly embeddable.
+ * enum, a date and a readonly embeddable. Its passwords are hashed as an {@see Account}'s, by a hasher it names itself,
+ * and it takes an address in lower case alone, which its setter makes of any other and records, while a row may hold one
+ * from before that rule.
  */
 #[ORM\Entity]
-class Resident implements PasswordAuthenticatedUserInterface, UserInterface
+class Resident implements PasswordAuthenticatedUserInterface, PasswordHasherAwareInterface, UserInterface
 {
+    /**
+     * The changes it recorded, which no column stores.
+     *
+     * @var list<string>
+     */
+    public array $events = [];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     public int $id;
 
     public function __construct(
+        #[Assert\Regex('/[A-Z]/', match: false)]
         #[ORM\Column(length: 180)]
         public string $email,
         #[ORM\Column]
@@ -32,7 +44,15 @@ class Resident implements PasswordAuthenticatedUserInterface, UserInterface
         public DateTimeImmutable $movedInAt,
         #[ORM\Embedded]
         public ResidentAddress $address,
+        #[ORM\Column]
+        public string $name = '',
     ) {}
+
+    public function setEmail(string $email): void
+    {
+        $this->email = mb_strtolower($email);
+        $this->events[] = "moved to {$this->email}";
+    }
 
     public function getUserIdentifier(): string
     {
@@ -50,5 +70,10 @@ class Resident implements PasswordAuthenticatedUserInterface, UserInterface
     public function getPassword(): string
     {
         return $this->passwordHash;
+    }
+
+    public function getPasswordHasherName(): string
+    {
+        return Account::class;
     }
 }

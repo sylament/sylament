@@ -11,6 +11,7 @@ use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
+use ReflectionClass;
 use SensitiveParameter;
 use Stringable;
 use Sylament\Schemas\Exceptions\ValidationException;
@@ -120,6 +121,43 @@ class AccountUsers
     public function write(UserInterface $user, string $property, #[SensitiveParameter] ?string $value): void
     {
         $this->propertyAccessor->setOnRecord($user, $property, $value);
+    }
+
+    /**
+     * Runs the work on the user as a write of the property leaves them, then puts every property the write changed back
+     * past the setters, because a setter may normalize the value, stamp a date or record an event.
+     *
+     * An object the setter edits in place, such as a collection, keeps the edit.
+     *
+     * @template TResult
+     *
+     * @param Closure(): TResult $work
+     *
+     * @return TResult
+     */
+    public function preview(UserInterface $user, string $property, ?string $value, Closure $work): mixed
+    {
+        $values = [];
+
+        for ($class = new ReflectionClass($user); $class !== false; $class = $class->getParentClass()) {
+            foreach ($class->getProperties() as $reflection) {
+                if (! $reflection->isStatic() && ! $reflection->isVirtual() && $reflection->isInitialized($user)) {
+                    $values[] = [$reflection, $reflection->getRawValue($user)];
+                }
+            }
+        }
+
+        try {
+            $this->write($user, $property, $value);
+
+            return $work();
+        } finally {
+            foreach ($values as [$reflection, $previousValue]) {
+                if ($reflection->getRawValue($user) !== $previousValue) {
+                    $reflection->setRawValue($user, $previousValue);
+                }
+            }
+        }
     }
 
     /**

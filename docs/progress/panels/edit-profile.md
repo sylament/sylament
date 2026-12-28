@@ -158,10 +158,12 @@ No transaction spans the save, because [page-level transactions are not ported](
 Filament's `handleRecordUpdate()` takes the new address out of the data it is handed, so an override that never calls its parent writes the address at once.
 Here `save()` takes it out before the form is mapped onto the user, so an override of `handleRecordUpdate()` sees the stored address and cannot skip the two emails, which are queued after the write and before `afterSave`.
 
-The user class's own constraints on `email` judge the new address before it is held back, whichever form typed it, as they judge one written at once, so a domain the class refuses is a message at the field and no email is sent.
-The change link writes the address without asking them again.
-They are asked in the validator's default group, with the user as their object, so a constraint on the class itself, or in a later group of a sequence, sees the stored address.
-The rest of the user is validated with the stored address on it, so a user whose stored address the class refuses cannot save this form at all, not even to change that address.
+The user class judges the whole user with the new address on it, whichever form typed it, as it judges one written at once: a domain it refuses is a message at the field, and no email is sent.
+`validateSchemaRecord()` writes the address through the class's own setter for that validation alone and then puts back every property the setter changed, mapped or not, so `handleRecordUpdate()` and the flush see the address exactly as it is stored.
+An object the setter edits in place, such as a collection, keeps the edit.
+The emails and their links carry the address as the user class holds it, in lower case for one whose setter lowers it, so the address a user confirms is the one that will be stored.
+A save that keeps the address is judged alike, and sends nothing: a stored address the class has since come to refuse is a message at the field, as on an edit page, until the user asks for one it allows.
+The change link writes the address without asking the class again.
 
 ### The block link says whether the change went through
 

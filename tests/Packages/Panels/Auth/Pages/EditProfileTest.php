@@ -6,10 +6,14 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Sylament\Actions\Testing\Testable;
 use Sylament\Panels\Auth\Pages\EditProfile;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Members\MemberConstraints;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Profiles\HookedProfile;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\RequestWork;
 use Sylament\Tests\Fixtures\Panels\Selectors;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -42,6 +46,21 @@ beforeEach(function (): void {
         }
 
         return $sent;
+    };
+
+    // Saves the profile page inside a request of the desk as a user of a class no firewall loads.
+    $this->saveAsResident = function (Resident $resident, array $data): void {
+        $this->client->catchExceptions(false);
+        $this::getContainer()->get(RequestWork::class)->work = function () use ($resident, $data): void {
+            $user = $this->reload($resident);
+            $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'account_desk', $user->getRoles()));
+            $profile = $this->mountTwigComponent(EditProfile::class, ['panelId' => 'account-desk']);
+            $profile->data = [...$profile->data, ...$data];
+            $profile->save();
+
+            expect($user->events)->toBe([]);
+        };
+        $this->client->request('GET', '/account-desk');
     };
 
     // Loads the desk's home as a client's next page: 200 while it is signed in, else a redirect to the login page.
@@ -283,6 +302,47 @@ it('refuses a new address the user class refuses, at its field and before any em
         ->and(($this->sentEmails)())->toBe([])
         ->and([$this->reload($this->ada)->name, $this->reload($this->ada)->email])->toBe(['Ada', 'ada@example.com']);
 });
+
+it('refuses a new address that a constraint on the user class itself refuses, in a later group too', function (): void {
+    $profile = ($this->openProfile)()
+        ->set('data.name', 'Ada Lovelace')
+        ->set('data.email', MemberConstraints::RESERVED_EMAIL)
+        ->set('data.currentPassword', 'secret')
+        ->call('save');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(422)
+        ->and($profile->render()->crawler())->toContainElement(FormsSelectors::ERROR_MESSAGE, 'This address is reserved.')
+        ->and(($this->sentEmails)())->toBe([])
+        ->and($this->reload($this->ada))->toBeRecord(name: 'Ada', email: 'ada@example.com');
+});
+
+it('lets a user whose stored address the user class refuses move to an allowed one, not keep it', function (): void {
+    $this->seed($carol = new Account(MemberConstraints::REFUSED_EMAIL, $this->hash, 'Carol'));
+    $this->client->loginUser($carol, 'account_desk');
+
+    $profile = ($this->openProfile)(account: $carol)->set('data.name', 'Caroline')->call('save');
+
+    expect($this->client->getResponse()->getStatusCode())->toBe(422)
+        ->and($profile->render()->crawler()->filter('input[type="email"]')->attr('aria-invalid'))->toBe('true')
+        ->and($this->reload($carol)->name)->toBe('Carol');
+
+    $profile->set('data.email', 'carol@example.com')->set('data.currentPassword', 'secret')->call('save')->assertNotified('Email address change request sent');
+
+    expect(array_keys(($this->sentEmails)()))->toEqualCanonicalizing([MemberConstraints::REFUSED_EMAIL, 'carol@example.com'])
+        ->and($this->reload($carol))->toBeRecord(name: 'Caroline', email: MemberConstraints::REFUSED_EMAIL);
+});
+
+it('takes a new address as the user class holds it, and leaves the stored one as it is', function (string $email, array $recipients): void {
+    $this->seed($resident = new Resident('Ada@Example.com', $this->hash, ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'), 'Ada'));
+
+    ($this->saveAsResident)($resident, ['name' => 'Ada Lovelace', 'email' => $email, 'currentPassword' => 'secret']);
+
+    expect(array_keys(($this->sentEmails)()))->toEqualCanonicalizing($recipients)
+        ->and($this->reload($resident))->toBeRecord(name: 'Ada Lovelace', email: 'Ada@Example.com');
+})->with([
+    'another address' => ['Eve@Example.com', ['Ada@Example.com', 'eve@example.com']],
+    'the stored one, from before the class wrote it in lower case' => ['Ada@Example.com', []],
+]);
 
 it('emails links that work: the new address completes the change, unless the old one blocked it', function (bool $isBlocked): void {
     ($this->openProfile)()->set('data.email', 'eve@example.com')->set('data.currentPassword', 'secret')->call('save');

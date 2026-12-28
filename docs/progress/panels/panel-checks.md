@@ -32,6 +32,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `AccountUserClassCheck`: account pages that look users up by email over an entity that maps no field `email` | no counterpart | done | — | [semantics](#the-account-pages-look-users-up-by-a-mapped-email) |
 | `AccountUserClassCheck`: an `EquatableInterface` user class under `passwordReset()` or `profile()` | no counterpart | done | — | [semantics](#an-equatableinterface-user-class-decides-alone-whether-a-new-password-ends-sessions) |
 | `TrustedHostsCheck`: a panel that emails links on any host | no counterpart | done | — | [semantics](#a-panel-that-emails-links-must-not-build-them-on-any-host) |
+| `UnenforcedEmailVerificationCheck`: a page asking for a verified address on a panel without `emailVerification()` | no counterpart | done | — | [semantics](#a-page-that-asks-for-a-verified-address-on-a-panel-that-verifies-none-is-not-gated) |
 | `AccountLimiterLockCheck`: account pages limited with no `lock.factory` | no counterpart | done | — | [semantics](#without-a-lock-factory-requests-that-arrive-together-can-pass-a-limit) |
 | `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
@@ -208,6 +209,13 @@ A link is built on the request's host, so with neither `framework.trusted_hosts`
 It stays silent too when every route an emailed link is built from, the reset page, the verification link, and the change and block links, names a literal host, as an import's `host:` gives it, since the router writes that host into the link and a forged `Host` matches none; a host with a placeholder takes the request's value and does not count.
 A panel's own `domain()` is trusted as it stands, a placeholder in it included.
 A proxy that routes by host stops it too, which the check cannot see.
+
+### A page that asks for a verified address on a panel that verifies none is not gated
+
+The gate runs only on a panel with `emailVerification()`, so on any other panel `requiresEmailVerification()`, or a page or resource whose `isEmailVerificationRequired()` answers true, reads as gated and is not.
+`UnenforcedEmailVerificationCheck` reports it as an error over the panel's pages, its resources' pages and its profile page, asking each as the gate does.
+It is a check and no exception, since `Panel::configureUsing()` may spread the setting over panels that never verify, and a setting no page takes up is left alone.
+A condition that throws outside a request reports nothing and fails no check, while a page beside it that asks on its own is still reported.
 
 ### Without a lock factory requests that arrive together can pass a limit
 

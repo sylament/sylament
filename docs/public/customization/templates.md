@@ -272,6 +272,12 @@ The example adds a note below the content of a simple page.
 | `register_form_errors` | The list of messages that name no field, drawn when the registration form has some |
 | `register_form_schema` | The registration form's schema |
 | `register_form_actions` | The registration form's button row, drawn when the page has buttons |
+| `request_password_reset_form` | The `<form>` of a panel's page that asks for a password reset link |
+| `request_password_reset_form_schema` | The schema of that form |
+| `request_password_reset_form_actions` | The button row of that form, drawn when the page has buttons |
+| `reset_password_form` | The `<form>` of the page a password reset link opens |
+| `reset_password_form_schema` | The schema of the form that sets the new password |
+| `reset_password_form_actions` | The button row of the form that sets the new password, drawn when the page has buttons |
 
 ## Rendering a relation manager from a template of your own
 

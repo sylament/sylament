@@ -41,6 +41,47 @@ auth:
             messages:
                 failed: 'These credentials do not match our records.'
             title: 'Login'
+        password_reset:
+            request_password_reset:
+                actions:
+                    login:
+                        label: 'back to login'
+                form:
+                    actions:
+                        request:
+                            label: 'Send email'
+                    email:
+                        label: 'Email address'
+                heading: 'Forgot password?'
+                notifications:
+                    sent:
+                        body: 'If your account doesn''t exist, you will not receive the email.'
+                        title: 'We have emailed your password reset link.'
+                    throttled:
+                        body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+                        title: 'Too many requests'
+                title: 'Reset your password'
+            reset_password:
+                form:
+                    actions:
+                        reset:
+                            label: 'Reset password'
+                    email:
+                        label: 'Email address'
+                    password:
+                        label: 'Password'
+                    password_confirmation:
+                        label: 'Confirm password'
+                heading: 'Reset your password'
+                notifications:
+                    invalid:
+                        title: 'This password reset link is invalid or has expired.'
+                    reset:
+                        title: 'Your password has been reset.'
+                    throttled:
+                        body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+                        title: 'Too many reset attempts'
+                title: 'Reset your password'
         register:
             actions:
                 login:

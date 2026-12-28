@@ -1,0 +1,19 @@
+{% extends '@SylamentPanels/partials/SimplePage/index.html.twig' %}
+
+{% block simple_page_content %}
+    {% set formActions = this.getCachedFormActions %}
+
+    {{ sy_render_hook('panels::auth.password-reset.request.form.before', scopes: this.getRenderHookScopes) }}
+
+    {% block request_password_reset_form %}
+        <form class="sy-pa-form" {{ live_action(this.getSubmitFormLiveComponentMethodName ~ ':prevent', event: 'submit') }}>
+            {% block request_password_reset_form_schema %}{{ sy_render_schema('form') }}{% endblock request_password_reset_form_schema %}
+
+            {% if formActions is not empty %}
+                {% block request_password_reset_form_actions %}{{ sy_render_schema('formActions') }}{% endblock request_password_reset_form_actions %}
+            {% endif %}
+        </form>
+    {% endblock request_password_reset_form %}
+
+    {{ sy_render_hook('panels::auth.password-reset.request.form.after', scopes: this.getRenderHookScopes) }}
+{% endblock simple_page_content %}

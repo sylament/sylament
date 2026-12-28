@@ -93,6 +93,8 @@ Filament wraps a page's work in a database transaction, over the user as the req
 `transaction()` first locks the user's row and refreshes the user, so of two requests about one user the second reads what the first stored, runs the work, and flushes.
 Work that stores what is already on the user, as the profile page's save does, passes `shouldRefresh: false`, because the refresh would drop it.
 MySQL and PostgreSQL hold the row until the commit; SQLite has no row lock, so there the last write wins.
+The statement that reads the user takes the lock itself, because MySQL answers a plain read inside a transaction the application opened earlier as the row was at that transaction's first read.
+On PostgreSQL the lock is a statement of its own: it refuses `FOR UPDATE` on an outer join, which Doctrine's read of a user with an inverse one-to-one holds, and its default isolation level answers the plain read that follows from the row as it is.
 
 A `Halt` thrown by the work commits what was flushed before it unless it asks for a rollback, as Filament's pages and [an action's transaction](../actions/can-use-database-transactions.md#the-transaction-trio-resolves-a-doctrine-connection-instead-of-a-facade) have it, and a validation error rolls back.
 Both leave the entity manager open, because the page still draws the user, whom a closed manager no longer holds.
@@ -102,7 +104,7 @@ Any other throwable rolls back and closes it, as Doctrine's `wrapInTransaction()
 
 Laravel keeps a hash of the password in the session and compares it as a request starts, and [SecurityBundle compares the session's user](edit-profile.md#a-new-password-ends-every-other-session-and-keeps-this-one) with the stored one then.
 The refresh of `transaction()` would undo that for a request already running when another session stores a new password: the user would take the new hash over, SecurityBundle would write it into this session, and the session would outlive the change meant to end it.
-So once the row is locked, and before the refresh, `transaction()` compares the stored password of the signed-in user with the one the request loaded, and throws security-core's `AccessDeniedException` when they differ.
+So once the row is locked, `transaction()` compares the stored password of the signed-in user with the one the request loaded, and when they differ it leaves the loaded one on the user and throws security-core's `AccessDeniedException`.
 The work never runs, the request answers 403 with nothing stored, and the next request finds the old hash in the session and signs the user out.
 
 The password is the mapped field whose value `getPassword()` answers, whatever its name.

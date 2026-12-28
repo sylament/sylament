@@ -153,6 +153,19 @@ it('hands the work the new password of a user who is not the signed-in one', fun
     expect($users->transaction($user, static fn(): string => $user->getPassword()))->toBe('another hash');
 });
 
+it('hands the work the user as another connection stored them since a transaction of the application read them', function (): void {
+    $this->seed(new Account('ada@example.com', 'hash', 'Ada'));
+    $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
+    $connection = $this->entityManager()->getConnection();
+    $connection->beginTransaction();
+    $user = $users->find(Account::class, ['email' => 'ada@example.com']);
+    $this::getContainer()->get('doctrine')->getConnection('secondary')->executeStatement("UPDATE Account SET password = 'another hash'");
+    $password = $users->transaction($user, static fn(): string => $user->getPassword());
+    $connection->rollBack();
+
+    expect($password)->toBe('another hash');
+})->skip(TestPlatform::current() === TestPlatform::Sqlite, 'SQLite lets no other connection write while a transaction reads.');
+
 it('throws for a user no manager holds', function (): void {
     $users = $this::getContainer()->get(AccountServicesProbe::class)->users;
     $tokens = $this::getContainer()->get('security.token_storage');

@@ -6,6 +6,7 @@ namespace Sylament\Panels\Auth;
 
 use Closure;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
@@ -202,7 +203,7 @@ class AccountUsers
     }
 
     /**
-     * Runs the work in a transaction that first locks the user's row and reads the user again, then flushes.
+     * Runs the work in a transaction that first locks the user's row and reads the user again from it, then flushes.
      *
      * A halt commits what was flushed before it unless it asks for a rollback, and a validation error rolls back; after
      * either the manager stays open for what the page still draws. Any other throwable rolls back and closes it, as
@@ -225,11 +226,7 @@ class AccountUsers
         $connection->beginTransaction();
 
         try {
-            $this->lock($manager, $user);
-
-            if ($shouldRefresh) {
-                $manager->refresh($user);
-            }
+            $this->lock($manager, $user, $shouldRefresh);
 
             $result = $work();
 
@@ -256,28 +253,49 @@ class AccountUsers
         }
     }
 
-    private function lock(EntityManagerInterface $manager, UserInterface $user): void
+    /**
+     * @throws AccessDeniedException when the user is the signed-in one, and another session stored a new password
+     */
+    private function lock(EntityManagerInterface $manager, UserInterface $user, bool $shouldRefresh): void
     {
         $passwordField = $this->tokenStorage?->getToken()?->getUser() === $user ? $this->findPasswordField($manager, $user) : null;
 
-        if ($passwordField === null) {
+        // The read takes the lock itself, because MySQL answers a plain one from before the lock inside a transaction the application opened earlier.
+        // PostgreSQL refuses to lock an outer join, which the read of a user with an inverse one-to-one holds, and answers a plain read from the row as it is.
+        $readLock = $manager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform ? LockMode::NONE : LockMode::PESSIMISTIC_WRITE;
+
+        if ($readLock === LockMode::NONE || ($passwordField === null && ! $shouldRefresh)) {
             $manager->lock($user, LockMode::PESSIMISTIC_WRITE);
+        }
+
+        if ($passwordField === null) {
+            if ($shouldRefresh) {
+                $manager->refresh($user, $readLock);
+            }
 
             return;
         }
 
         $metadata = $manager->getClassMetadata($user::class);
-        $ownPasswords = [
-            $manager->getUnitOfWork()->getOriginalEntityData($user)[$passwordField] ?? null,
-            // One this request stored past the unit of work, in a statement of the application's own.
-            $metadata->getFieldValue($user, $passwordField),
-        ];
-        $row = UserRow::read($manager, $user, [$passwordField], LockMode::PESSIMISTIC_WRITE);
+        // One this request stored past the unit of work, in a statement of the application's own, is on the user alone.
+        $password = $metadata->getFieldValue($user, $passwordField);
+        $ownPasswords = [$password, $manager->getUnitOfWork()->getOriginalEntityData($user)[$passwordField] ?? $password];
 
-        // Security: asked before the user is read again, which would hand this session the new password and let it outlive the change that ends it.
-        if ($row === null || ! in_array($row[$passwordField], $ownPasswords, true)) {
-            throw new AccessDeniedException('Another session changed the password of the signed-in user while this request ran.');
+        if ($shouldRefresh) {
+            $manager->refresh($user, $readLock);
+            $storedPassword = $metadata->getFieldValue($user, $passwordField);
+        } else {
+            $storedPassword = UserRow::read($manager, $user, [$passwordField], $readLock)[$passwordField] ?? null;
         }
+
+        if (in_array($storedPassword, $ownPasswords, true)) {
+            return;
+        }
+
+        // Security: the user keeps the password this session signed in with, because the new one in the session would let it outlive the change that ends it.
+        $metadata->setFieldValue($user, $passwordField, $password);
+
+        throw new AccessDeniedException('Another session changed the password of the signed-in user while this request ran.');
     }
 
     /**

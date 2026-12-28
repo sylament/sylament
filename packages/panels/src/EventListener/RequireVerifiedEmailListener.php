@@ -6,6 +6,7 @@ namespace Sylament\Panels\EventListener;
 
 use LogicException;
 use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Panels\Auth\Http\Responses\Contracts\EmailVerificationResponse;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
 use Sylament\Panels\Pages\Page;
 use Sylament\Panels\Panel;
@@ -24,7 +25,7 @@ use Symfony\Component\Security\Http\Util\TargetPathTrait;
 /**
  * Sends a signed-in user whose email address is not verified to the panel's prompt, from a page that asks for a verified
  * address and from every live request under that page's path, after the firewall and the guard of the page's path and
- * before UX reads the props.
+ * before UX reads the props. A verified user who opens the prompt is sent on from it.
  *
  * @internal
  */
@@ -41,8 +42,10 @@ class RequireVerifiedEmailListener
         'auth.register',
         'auth.password-reset.request',
         'auth.password-reset.reset',
-        'auth.email-verification.prompt',
+        self::PROMPT_ROUTE,
     ];
+
+    private const string PROMPT_ROUTE = 'auth.email-verification.prompt';
 
     /**
      * The components that post under their panel's home path, whatever page draws them.
@@ -53,6 +56,7 @@ class RequireVerifiedEmailListener
         private readonly PanelRegistry $panels,
         private readonly CurrentUser $currentUser,
         private readonly RouterInterface $router,
+        private readonly EmailVerificationResponse $response,
     ) {}
 
     /**
@@ -70,6 +74,17 @@ class RequireVerifiedEmailListener
 
         $request = $event->getRequest();
         $route = $request->attributes->all();
+
+        if ($this->isPrompt($route)) {
+            $user = $this->currentUser->getUser();
+
+            if ($user instanceof MustVerifyEmail && $user->hasVerifiedEmail()) {
+                $event->setResponse($this->response->toResponse($request));
+            }
+
+            return;
+        }
+
         $isLive = $this->getRouteName($route) === SylamentPanelsBundle::LIVE_ROUTE;
         $panel = $isLive ? $this->getPanelRequiringLiveRequest($request) : $this->getPanelRequiringPage($route);
 
@@ -97,7 +112,19 @@ class RequireVerifiedEmailListener
             $this->saveTargetPath($request->getSession(), $firewall, $request->getUri());
         }
 
-        $event->setResponse(new RedirectResponse($panel->route('auth.email-verification.prompt')));
+        $event->setResponse(new RedirectResponse($panel->route(self::PROMPT_ROUTE)));
+    }
+
+    /**
+     * Whether the route answers with a panel's prompt page. A controller of the application's own decides for itself.
+     *
+     * @param array<array-key, mixed> $route
+     */
+    private function isPrompt(array $route): bool
+    {
+        $panel = $this->getRoutePanel($route);
+
+        return $panel instanceof Panel && isset($route['_sylament_page']) && $this->getRouteName($route) === $panel->generateRouteName(self::PROMPT_ROUTE);
     }
 
     /**

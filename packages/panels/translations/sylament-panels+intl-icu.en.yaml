@@ -26,6 +26,22 @@ auth:
                 '1': 'If you did not create an account, no further action is required.'
             subject: 'Verify your email address'
     pages:
+        email_verification:
+            email_verification_prompt:
+                actions:
+                    resend_notification:
+                        label: 'Resend it'
+                heading: 'Verify your email address'
+                messages:
+                    notification_not_received: 'Not received the email we sent?'
+                    notification_sent: 'We''ve sent an email to {email} containing instructions on how to verify your email address.'
+                notifications:
+                    notification_resend_throttled:
+                        body: 'Please try again in {seconds, plural, one {# second} other {# seconds}}.'
+                        title: 'Too many resend attempts'
+                    notification_resent:
+                        title: 'We''ve resent the email.'
+                title: 'Verify your email address'
         login:
             actions:
                 register:

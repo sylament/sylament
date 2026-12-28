@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Auth\CurrentUser;
+use Sylament\Panels\Auth\Http\Responses\Contracts\EmailVerificationResponse;
+use Sylament\Panels\Auth\Pages\EmailVerification\EmailVerificationPrompt;
 use Sylament\Panels\EventListener\LivePagePathListener;
 use Sylament\Panels\EventListener\RequireVerifiedEmailListener;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
@@ -22,6 +24,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\Router;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 
@@ -171,7 +174,6 @@ it("leaves the guest pages, the prompt, the links, the logout and the panel's ow
 
     expect($guestPages)->toBe(array_fill(0, 4, [200, null]))
         ->and(($this->post)($client, $prompt, $promptProps))->toBe([200, null])
-        ->and(($this->get)($client, $this->desk->getVerifyEmailUrl($this->ada)))->toBe([302, 'http://localhost/verified-desk'])
         ->and(($this->get)($client, $this->desk->getVerifyEmailChangeUrl($this->ada, 'new@example.com')))->toBe([302, 'http://localhost/verified-desk/profile'])
         ->and(($this->get)($client, $this->desk->getBlockEmailChangeVerificationUrl($this->ada, 'new@example.com', hash('sha256', 'change'))))->toBe([302, 'http://localhost/verified-desk/profile'])
         ->and(($this->get)($client, '/verified-desk/reports/2026'))->toBe([200, null]);
@@ -179,7 +181,8 @@ it("leaves the guest pages, the prompt, the links, the logout and the panel's ow
     $client->submit($this->visit($this->prompt, $client)->filter(Selectors::USER_MENU_LOGOUT_FORM)->form());
 
     expect($client->getResponse()->isRedirect('http://localhost/account-desk/login'))->toBeTrue()
-        ->and(($this->get)($client, $this->prompt))->toBe([302, 'http://localhost/account-desk/login']);
+        ->and(($this->get)($client, $this->prompt))->toBe([302, 'http://localhost/account-desk/login'])
+        ->and(($this->get)(($this->signIn)($this->ada), $this->desk->getVerifyEmailUrl($this->ada)))->toBe([302, 'http://localhost/verified-desk']);
 });
 
 it('returns a verified user to the page the gate turned them away from', function (): void {
@@ -189,6 +192,22 @@ it('returns a verified user to the page the gate turned them away from', functio
     expect(($this->get)($client, '/verified-desk/members?tab=2'))->toBe([302, $this->prompt])
         ->and(($this->post)($client, $url, $props, $this->search))->toBe([204, $this->prompt])
         ->and(($this->get)($client, $this->desk->getVerifyEmailUrl($this->ada)))->toBe([302, 'http://localhost/verified-desk/members?tab=2']);
+});
+
+it("sends a verified user on from the prompt page, and leaves a prompt of the application's own to its controller", function (): void {
+    $this::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($this->reload($this->grace), 'account_desk', ['ROLE_USER']));
+    $ask = function (array $attributes): ?string {
+        $request = Request::create($this->prompt);
+        $request->attributes->add(['_route' => 'sylament.verified-desk.auth.email-verification.prompt', '_sylament_panel' => 'verified-desk', ...$attributes]);
+        $this::getContainer()->get('request_stack')->push($request);
+        $event = new RequestEvent($this::$kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $this::getContainer()->get('sylament_panels.require_verified_email_listener')->onKernelRequest($event);
+
+        return $event->getResponse()?->headers->get('Location');
+    };
+
+    expect($ask(['_sylament_page' => EmailVerificationPrompt::class]))->toBe('http://localhost/verified-desk')
+        ->and($ask([]))->toBeNull();
 });
 
 it("holds under an import prefix and on a panel's domain", function (string $environment, string $host, string $firewall, string $path): void {
@@ -232,6 +251,7 @@ it('asks nothing on a panel without emailVerification()', function (): void {
         $this::getContainer()->get(PanelRegistry::class),
         $currentUser,
         new Router(new ClosureLoader(), static fn(): never => throw new LogicException('It matched a route.')),
+        $this::getContainer()->get(EmailVerificationResponse::class),
     );
     $ask = function (string $page, bool $isLive) use ($listener): bool {
         [$url] = ($this->open)(($this->signIn)($this->grace), $page);

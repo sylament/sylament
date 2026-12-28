@@ -13,6 +13,7 @@ owns:
   - packages/panels/src/Auth/Http/Controllers/EmailVerificationController.php
   - packages/panels/src/Auth/Http/Responses/EmailVerificationResponse.php
   - packages/panels/src/Auth/Http/Responses/Contracts/EmailVerificationResponse.php
+  - packages/panels/templates/partials/EmailVerificationPrompt/
 ---
 # Email verification (panels)
 
@@ -24,20 +25,16 @@ How the prompt and the link are mounted is the [account pages'](account-pages.md
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Models\Contracts\MustVerifyEmail`](../../../packages/panels/src/Models/Contracts/MustVerifyEmail.php) | Laravel's `Illuminate\Contracts\Auth\MustVerifyEmail` | done | — | [diverges](#the-contract-changes-the-user-and-saves-nothing) |
-| [`Auth\Pages\EmailVerification\EmailVerificationPrompt`](../../../packages/panels/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php) | [`EmailVerificationPrompt`](../../../vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php) | in progress | — | [detail](#the-prompt-shows-only-its-title-and-the-link-verifies-nothing) |
-| [`EmailVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/EmailVerificationController.php) | [`EmailVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/EmailVerificationController.php), [`EmailVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/EmailVerificationRequest.php) | in progress | — | [detail](#the-prompt-shows-only-its-title-and-the-link-verifies-nothing) |
-| [`EmailVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/EmailVerificationResponse.php) and [its contract](../../../packages/panels/src/Auth/Http/Responses/Contracts/EmailVerificationResponse.php) | [`EmailVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/EmailVerificationResponse.php), [its contract](../../../vendor/filament/filament/src/Auth/Http/Responses/Contracts/EmailVerificationResponse.php) | in progress | — | [detail](#the-prompt-shows-only-its-title-and-the-link-verifies-nothing) · [diverges](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract) |
+| [`Auth\Pages\EmailVerification\EmailVerificationPrompt`](../../../packages/panels/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php): `content()`, `getVerifiable()`, the title and the heading | [`EmailVerificationPrompt`](../../../vendor/filament/filament/src/Auth/Pages/EmailVerification/EmailVerificationPrompt.php) | done | — | [semantics](#the-prompt-names-the-address-and-holds-the-link-that-sends-another-email) |
+| `mount()` | the same | done | — | [diverges](#a-guest-is-refused-the-prompt-and-the-gate-sends-a-verified-user-on-from-it) |
+| `resendNotificationAction()`, `getRateLimitedNotification()`, and [`Resend.html.twig`](../../../packages/panels/templates/partials/EmailVerificationPrompt/Resend.html.twig), the line that holds the action | the same, over `WithRateLimiting` | done | — | [semantics](#the-prompt-names-the-address-and-holds-the-link-that-sends-another-email) · [diverges](account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) |
+| `sendEmailVerificationNotification()` | the same | done | — | [account-emails.md](account-emails.md#one-method-sends-every-verification-email) |
+| `getLayoutData()`'s `hasDatabaseNotifications` | the same | blocked | database notifications | [simple-page.md](simple-page.md#the-simple-layouts-strip-holds-a-signed-in-users-live-menu-and-a-guests-ordinary-one) |
+| [`EmailVerificationController`](../../../packages/panels/src/Auth/Http/Controllers/EmailVerificationController.php) | [`EmailVerificationController`](../../../vendor/filament/filament/src/Auth/Http/Controllers/EmailVerificationController.php), [`EmailVerificationRequest`](../../../vendor/filament/filament/src/Auth/Http/Requests/EmailVerificationRequest.php) | done | — | [semantics](#a-link-verifies-the-address-it-was-signed-for-and-no-other) · [diverges](#a-refused-link-answers-404-403-or-429) |
+| [`EmailVerificationResponse`](../../../packages/panels/src/Auth/Http/Responses/EmailVerificationResponse.php) and [its contract](../../../packages/panels/src/Auth/Http/Responses/Contracts/EmailVerificationResponse.php) | [`EmailVerificationResponse`](../../../vendor/filament/filament/src/Auth/Http/Responses/EmailVerificationResponse.php), [its contract](../../../vendor/filament/filament/src/Auth/Http/Responses/Contracts/EmailVerificationResponse.php) | done | — | [diverges](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract) |
 | The gate: [`RequireVerifiedEmailListener`](../../../packages/panels/src/EventListener/RequireVerifiedEmailListener.php) | Laravel's [`EnsureEmailIsVerified`](../../../vendor/laravel/framework/src/Illuminate/Auth/Middleware/EnsureEmailIsVerified.php), Filament's `verified` middleware | done | — | [semantics](#an-unverified-user-is-held-on-a-page-load-and-on-every-live-request-under-its-path) · [diverges](#the-gate-is-a-request-listener-and-takes-no-middleware-name) · [diverges](#a-guest-signs-in-first-and-a-user-class-without-the-contract-throws) |
 | [`requiresEmailVerification()`](../../../packages/panels/src/Panel/Concerns/HasAuth.php), `isEmailVerificationRequired()` and `emailVerification()`'s `$isRequired` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | done | — | [diverges](#the-panels-setting-is-read-on-every-request) |
 | `emailVerifiedMiddlewareName()`, `getEmailVerifiedMiddlewareName()` and `getEmailVerifiedMiddleware()` | [`HasAuth`](../../../vendor/filament/filament/src/Panel/Concerns/HasAuth.php) | skipped | — | [diverges](#the-gate-is-a-request-listener-and-takes-no-middleware-name) |
-| _rest not audited yet_ | — | — | — | — |
-
-## Details
-
-### The prompt shows only its title, and the link verifies nothing
-
-Both are mounted, the prompt as a page and the link as a controller that answers its response, which redirects.
-The prompt neither names the address nor sends another link, and the controller reads no signature and marks nothing.
 
 ## Semantics
 
@@ -60,7 +57,39 @@ A decorated page is asked as the class the panel lists, [as for its slug](page.m
 
 On a page load, never on a live request, the listener keeps the URL as the firewall's target path, as Laravel's `Redirect::guest()` keeps the intended one, and the opened link [returns there](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract).
 
+### The prompt names the address and holds the link that sends another email
+
+The page reads the signed-in user through `getVerifiable()` and names the address the link was sent to, `getEmailForVerification()`.
+Opening it sends nothing: the first email is sent by the page that registered the user or changed the address.
+"Resend it" is `resendNotificationAction()`, printed inside the sentence before it, so an application changes the link by overriding that method.
+The two keep Filament's two catalogue keys, and the period stays part of the action's label.
+
+A click counts twice, first by the client's address and then by the user, two a minute each, and one past either limit shows Filament's notification with the seconds to wait.
+`getRateLimitedNotification()` builds it and may answer `null` for none; it takes the seconds, where Filament's takes the exception of the rate-limiting package.
+
+### A link verifies the address it was signed for, and no other
+
+[The panel signs the link](account-pages.md#a-links-path-names-nobody-and-the-panel-chooses-what-the-link-depends-on) under the user's record key and address, and the controller checks it against the user who is signed in, so another user's link and one sent to an address since changed are refused.
+It checks twice, as Filament's request does: against the user as the request loaded it, and again [once the row is locked and read again](account-pages.md#a-transaction-locks-the-users-row-and-reads-it-again), because another request may have stored a new address in between, which a link to the old one would otherwise mark verified.
+`Verified` is dispatched after the commit, and only by the opening that marked the address; a later one lands the user all the same.
+
 ## Divergences
+
+### A guest is refused the prompt, and the gate sends a verified user on from it
+
+Filament's `mount()` redirects a guest and a verified user alike to the URL the session kept, else the panel's.
+Here the page, its live requests and the link refuse a guest with security-core's `AccessDeniedException`, so the firewall's entry point sends them to sign in, on a panel no `access_control` rule covers too.
+A page cannot answer a redirect as it loads, because [a controller renders it](routing.md#a-panel-page-is-rendered-by-a-controller-not-routed-to-directly), so `RequireVerifiedEmailListener` answers for a verified user, with [`EmailVerificationResponse`](account-pages.md#where-an-account-page-or-link-lands-is-a-service-behind-a-contract), which lands them where the opened link would.
+A controller of the application's own given as the prompt decides for itself.
+A user who verified the address elsewhere and then clicks "Resend it" is sent on the same way, where Filament sends nothing and announces an email.
+
+### A refused link answers 404, 403 or 429
+
+Laravel's `signed` middleware and Filament's request answer 403 to every link they refuse.
+Here [the signer's own exceptions](account-pages.md#a-link-holds-only-while-what-it-depends-on-is-unchanged) answer: 404 for a link that is forged, unsigned or signed for another user or address, 403 for an expired one.
+A user opens six links a minute, and the next answers 429 with `Retry-After`.
+The attempt counts once the signature holds, as in Filament, so another site that points the browser at forged links uses up nothing.
+Filament's one limiter counts a user's verification and email-change links together; here each kind counts on its own.
 
 ### The gate is a request listener and takes no middleware name
 

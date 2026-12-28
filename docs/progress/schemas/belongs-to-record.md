@@ -179,6 +179,7 @@ That is a privacy improvement, not just a scoping choice — the mutate hooks ex
 It also means the object arm is *precisely* "`attributesToArray()`, scoped to the schema's fields": having built the array it runs the existing array arm unchanged, so state casts, `afterStateHydrated`, and the null-fill pass behave identically to a hand-written `fill([...])`.
 The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belong to the Resource pages, as page surface rather than schema surface.
 [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) is the same read handed back as an array instead of written into the bag, so a fill-side mutator reads the record without filling twice; Eloquent's `attributesToArray()` has no port target, so it is a gap fill rather than a rename, scoped to the declared paths like the rest.
+A declared path is skipped too where its component must never show the stored value: `Component::isFilledFromRecord()` (`@internal`, `true` by default) answers `false` for a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores), and the relationship fills ask it as the root read does, so the path is filled with `null`.
 
 ### Reads are lenient, writes are strict
 

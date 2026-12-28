@@ -34,6 +34,7 @@ use Symfony\Component\Validator\ConstraintValidatorInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
+use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
 class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contracts\HasAffixes
@@ -276,6 +277,39 @@ class TextInput extends Field implements Contracts\CanBeLengthConstrained, Contr
     public function isPassword(): bool
     {
         return (bool) $this->evaluate($this->isPassword);
+    }
+
+    /**
+     * @internal
+     */
+    public function isFilledFromRecord(): bool
+    {
+        return ! $this->isPassword();
+    }
+
+    public function isDehydrated(): bool
+    {
+        // The field never shows the password its record stores, so one left blank means the stored one stays.
+        if ($this->isDehydrated === null && $this->isPasswordOfRecord() && blank($this->getRawState())) {
+            return false;
+        }
+
+        return parent::isDehydrated();
+    }
+
+    protected function isRequiredByRecord(): bool
+    {
+        // A record that takes no null has its password already, which a blank field leaves alone.
+        if ($this->isPasswordOfRecord() && ($this->isDehydrated === null || ! $this->isDehydrated())) {
+            return false;
+        }
+
+        return parent::isRequiredByRecord();
+    }
+
+    private function isPasswordOfRecord(): bool
+    {
+        return $this->isPassword() && is_object($this->getRecord());
     }
 
     public function isPasswordRevealable(): bool

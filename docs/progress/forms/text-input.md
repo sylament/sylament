@@ -25,7 +25,7 @@ owns:
 | [`email()` / `isEmail()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
 | [`numeric()` / `isNumeric()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) · [diverges](#numeric-seeds-the-step-through-isnumeric-not-the-captured-condition) |
 | [`buildValidationConstraints()` arms](../../../packages/forms/src/Components/TextInput.php) | [`TextInput::email()` / `integer()` / `numeric()` / `url()`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#the-type-sugar-constraint-arms-live-in-an-override-not-in-the-setters) |
-| [`password()` / `isPassword()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | — |
+| [`password()` / `isPassword()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [diverges](#a-password-field-never-shows-what-its-record-stores) |
 | [`getInputMode()`](../../../packages/forms/src/Components/TextInput.php) | [`Concerns/HasInputMode.php`](../../../vendor/filament/forms/src/Components/Concerns/HasInputMode.php) | done | — | [diverges](#input-mode-is-a-bespoke-getter-not-the-hasinputmode-concern) |
 | `HasInputMode` (concern) | [`Concerns/HasInputMode.php`](../../../vendor/filament/forms/src/Components/Concerns/HasInputMode.php) | skipped | — | [diverges](#input-mode-is-a-bespoke-getter-not-the-hasinputmode-concern) |
 | [`integer()` / `isInteger()`](../../../packages/forms/src/Components/TextInput.php) | [`TextInput.php`](../../../vendor/filament/forms/src/Components/TextInput.php) | done | — | [semantics](#integer-delegates-to-numeric-so-both-arms-ship-and-the-step-order-matters) · [diverges](#integer-validates-with-a-regex-not-a-type-constraint) · [diverges](#numeric-seeds-the-step-through-isnumeric-not-the-captured-condition) |
@@ -269,6 +269,19 @@ Reversible when `HasInputMode` is ported, at which point the concern replaces th
 Filament renders **no** `type` attribute at all on a revealable input and lets Alpine bind it (`x-bind:type="isPasswordRevealed ? 'text' : 'password'"`).
 An input with no `type` is a text input, so a page whose JavaScript never boots shows the password in clear.
 The port renders `type="password"` and lets the controller swap it, which costs nothing — the buttons are inert until the controller connects, and CSS shows only the reveal one — and fails safe.
+
+### A password field never shows what its record stores
+
+Filament fills an edit form from the model's `attributesToArray()`, which leaves out what the model lists in `$hidden`, and Laravel's user model lists its password there, so the stored hash never reaches the page.
+A Doctrine entity has no such list: a fill reads every declared path, so a `password()` field would put the hash into the host's props and into the input's value.
+`TextInput` therefore answers `false` from [`Component::isFilledFromRecord()`](../schemas/belongs-to-record.md#fillobject-reads-only-the-paths-the-schema-declares) while it is a `password()`, and the root form, a relationship group and a relationship repeater's items all skip it, as Symfony's `PasswordType` renders empty under its default `always_empty`.
+The Serializer's `#[Ignore]`, the nearest thing Symfony has to `$hidden`, is not read: `make:user` does not write it, and an application puts it on ordinary properties to keep them out of an API.
+
+A field that shows nothing cannot tell an unchanged password from a removed one, so a blank one over a record object counts as unchanged: it is left out of the dehydrated state, no `dehydrateStateUsing()` hashes an empty string over the stored hash, and the requirement [derived from a non-nullable property](can-be-validated.md#requirement-is-derived-from-the-records-write-side-types) does not apply, while a declared `required()` does.
+Filament leaves that to the developer's `dehydrated(fn ($state) => filled($state))`, which still works; a `dehydrated()` of the developer's own decides whether a blank value is handed over.
+On a form that creates its record the field is dehydrated and required like any other.
+
+Only a leaf path is skipped: a repeater without `relationship()` reads its items whole out of one array value, so a `password()` inside it shows what that array holds.
 
 ### Copy confirms through a status region, not a tooltip
 

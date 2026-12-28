@@ -56,6 +56,9 @@ The example shows a color input, which draws a swatch the user clicks to pick a 
 
 `password()` makes the input a password input, which hides what the user types.
 
+On a form that edits a record, a `password()` field starts empty, so the stored password never reaches the browser.
+Leaving the field blank keeps the stored password.
+
 `revealable()` adds a button at the end of the input that shows the password and, once shown, a button that hides it again.
 On a field that is not a `password()`, `revealable()` throws a `LogicException` when the field renders.
 

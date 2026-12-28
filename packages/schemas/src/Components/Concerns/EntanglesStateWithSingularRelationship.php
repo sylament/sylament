@@ -160,7 +160,7 @@ trait EntanglesStateWithSingularRelationship
         foreach ($this->getRelatedStateComponents() as $statePath => $component) {
             $statePath = (string) $statePath;
 
-            if ($this->isClaimedByNestedHook($statePath, $claimedStatePaths)) {
+            if ($this->isClaimedByNestedHook($statePath, $claimedStatePaths) || ! $component->isFilledFromRecord()) {
                 continue;
             }
 

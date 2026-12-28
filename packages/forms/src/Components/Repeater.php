@@ -1737,7 +1737,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             foreach ($itemStateComponents as $itemStatePath => $component) {
                 $itemStatePath = (string) $itemStatePath;
 
-                if ($this->isRoutedItemStatePath($itemStatePath, $loadHooks)) {
+                if ($this->isRoutedItemStatePath($itemStatePath, $loadHooks) || ! $component->isFilledFromRecord()) {
                     continue;
                 }
 

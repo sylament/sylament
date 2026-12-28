@@ -166,6 +166,16 @@ trait HasState
     }
 
     /**
+     * Whether a fill reads this component's value off the record; one it does not read is filled with `null`.
+     *
+     * @internal the gate of every fill walk, for a value its component must never show
+     */
+    public function isFilledFromRecord(): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether this component's own state casts flatten an object leaf read off
      * a record into a non-object — the one object a fill may put in the state
      * bag, which is a writable `array` LiveProp the hydrator refuses an object

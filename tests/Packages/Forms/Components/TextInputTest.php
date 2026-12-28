@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Validation\RequiredValue;
+use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Forms\TextInputForm;
+use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
@@ -17,6 +24,8 @@ use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Component\Validator\Constraints\Url;
 use Twig\Error\RuntimeError;
+
+use function Sylament\Support\filled;
 
 describe('rendering', function (): void {
     it('renders its state as the value of its control, and an empty value while it has none', function (): void {
@@ -228,6 +237,89 @@ describe('currentPassword()', function (): void {
         expect($classes(TextInput::make('current')->password()->currentPassword()))->toContain(UserPassword::class)
             ->and($classes(TextInput::make('current')->password()))->not->toContain(UserPassword::class);
     });
+});
+
+describe('password', function (): void {
+    it('shows nothing of a password its record stores, and leaves it stored while the field is blank', function (Closure $makeRecord, Closure $makeComponent, Closure $shown, Closure $stored): void {
+        $record = $makeRecord();
+        $this->seed($record);
+        $record = $this->reload($record);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($makeComponent())->record($record)->fill($record);
+
+        expect($shown($host->data))->toBeNull();
+
+        $schema->getData();
+
+        expect($stored($record))->toBe('$2y$stored');
+    })->with([
+        'a field of the form' => [
+            static function (): Lighthouse {
+                $lighthouse = new Lighthouse();
+                $lighthouse->name = '$2y$stored';
+
+                return $lighthouse;
+            },
+            static fn(): TextInput => TextInput::make('name')->password(),
+            static fn(array $data): mixed => $data['name'],
+            static fn(Lighthouse $lighthouse): string => $lighthouse->name,
+        ],
+        'a field its developer dehydrates only when filled' => [
+            static function (): Lighthouse {
+                $lighthouse = new Lighthouse();
+                $lighthouse->name = '$2y$stored';
+
+                return $lighthouse;
+            },
+            static fn(): TextInput => TextInput::make('name')->password()->dehydrated(static fn(?string $state): bool => filled($state)),
+            static fn(array $data): mixed => $data['name'],
+            static fn(Lighthouse $lighthouse): string => $lighthouse->name,
+        ],
+        'a field of a relationship group' => [
+            static function (): Lighthouse {
+                $lighthouse = new Lighthouse();
+                $lighthouse->name = 'Fastnet';
+                $lighthouse->setLog(new LighthouseLog());
+                $lighthouse->getLog()->keeper = '$2y$stored';
+
+                return $lighthouse;
+            },
+            static fn(): Group => Group::make([TextInput::make('keeper')->password()])->relationship('log'),
+            static fn(array $data): mixed => $data['log']['keeper'],
+            static fn(Lighthouse $lighthouse): string => $lighthouse->getLog()->keeper,
+        ],
+        'a field of a relationship repeater item' => [
+            static function (): Larder {
+                $larder = new Larder('Cellar');
+                $larder->addJar(new LarderJar('$2y$stored'));
+
+                return $larder;
+            },
+            static fn(): Repeater => Repeater::make('jars')->relationship()->components([TextInput::make('label')->password()]),
+            static fn(array $data): mixed => array_first($data['jars'])['label'],
+            static fn(Larder $larder): string => $larder->jars->first()->label,
+        ],
+    ]);
+
+    it('writes the password the user typed over the stored one', function (): void {
+        $card = new CatalogueCard();
+        $card->title = '$2y$stored';
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->password())->record($card)->fill($card);
+        $host->data['title'] = 'typed';
+
+        expect($schema->getData()->title)->toBe('typed');
+    });
+
+    it('hands over a blank one where no record stores any, or where dehydrated() asks for it', function (TextInput $field, string|object $record): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($field)->record($record)->fill();
+
+        expect($schema->getState())->toBe(['title' => null]);
+    })->with([
+        'a form that creates its record' => fn(): array => [TextInput::make('title')->password(), CatalogueCard::class],
+        'an edit form whose field is always dehydrated' => fn(): array => [TextInput::make('title')->password()->dehydrated(), new CatalogueCard()],
+    ]);
 });
 
 describe('revealable', function (): void {

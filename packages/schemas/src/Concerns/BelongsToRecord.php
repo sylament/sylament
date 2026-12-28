@@ -463,7 +463,9 @@ trait BelongsToRecord
      * Read this schema's declared leaf paths off a record, traversing its
      * object graph. Unreadable and uninitialized properties are skipped, as
      * are object-valued leaves other than one the component's state casts
-     * flatten to a non-object ({@see Component::isObjectCarriedByStateCasts()}) —
+     * flatten to a non-object ({@see Component::isObjectCarriedByStateCasts()})
+     * and a component that is never filled from a record
+     * ({@see Component::isFilledFromRecord()}) —
      * the null-fill pass supplies the skipped keys; a
      * null or scalar intermediate supplies null. A component declaring
      * {@see Component::loadStateFromRelationshipsUsing()} supplies its own
@@ -484,6 +486,10 @@ trait BelongsToRecord
             if ($component->hasLoadStateFromRelationships()) {
                 $accessor->setInArray($state, $recordPath, $component->loadStateFromRelationships($record));
 
+                continue;
+            }
+
+            if (! $component->isFilledFromRecord()) {
                 continue;
             }
 

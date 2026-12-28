@@ -6,7 +6,6 @@ use Sylament\Panels\Auth\Pages\Register;
 use Sylament\Panels\Checks\AccountUserClassCheck;
 use Sylament\Panels\Models\Contracts\MustVerifyEmail;
 use Sylament\Panels\Panel;
-use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
@@ -208,5 +207,5 @@ it('reports nothing for a panel that uses none of the account pages', function (
 });
 
 it('finds nothing when the container holds no SecurityBundle services', function (): void {
-    expect($this::securityFindings(new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()), new PanelRegistry([]), withSecurity: false))->toBe([]);
+    expect($this::securityFindings(new AccountUserClassCheck(PropertyAccess::createPropertyAccessor()), withSecurity: false))->toBe([]);
 });

@@ -126,6 +126,14 @@ it("refuses an unverified user's global search under a home that only redirects"
         ->toBe([204, 'http://localhost/unruled-desk/email-verification/prompt']);
 });
 
+it("refuses an unverified user a search of the application's own class", function (): void {
+    $client = ($this->signIn)($this->ada);
+    [$url, $props] = ($this->open)($client, '/verified-desk/directory', '[data-live-name-value="Panels:MembersSearch"]');
+
+    expect($url)->toStartWith('/verified-desk/_live/')
+        ->and(($this->post)($client, $url, $props, $this->search))->toBe([204, $this->prompt]);
+});
+
 it("refuses a page's replayed request once its user is unverified again", function (): void {
     $client = ($this->signIn)($this->grace);
     [$url, $props] = ($this->open)($client, '/verified-desk/members');
@@ -282,6 +290,7 @@ it('asks nothing on a panel without emailVerification()', function (): void {
         $currentUser,
         new Router(new ClosureLoader(), static fn(): never => throw new LogicException('It matched a route.')),
         $this::getContainer()->get(EmailVerificationResponse::class),
+        static fn(): never => throw new LogicException('It read a component.'),
     );
     $ask = function (string $page, bool $isLive) use ($listener): bool {
         [$url] = ($this->open)(($this->signIn)($this->grace), $page);

@@ -51,6 +51,7 @@ So the listener reads the panel the raw props name as well: where another panel 
 The name is not verified at that point, and a forged one fails UX's checksum before anything runs.
 
 The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the setting of the panel their props name, never the flag of the home page that answers: a dashboard that opens to everyone would otherwise open the search over every resource with it.
+They are told by their class, as [the listeners that place them there](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) tell them, so an application's own subclass under a name of its own asks the same.
 A resource that alone asks, on a panel that does not, is therefore still found by the search, and its pages hold the user.
 
 These stay open: the login, registration and password reset pages, the prompt, and every route that names no page, which are the links, the logout, the home route's redirect and [the panel's own routes](routing.md#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages).

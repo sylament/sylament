@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Panels\EventListener;
 
+use Closure;
+use InvalidArgumentException;
 use LogicException;
 use Sylament\Panels\Auth\CurrentUser;
 use Sylament\Panels\Auth\Http\Responses\Contracts\EmailVerificationResponse;
@@ -13,6 +15,8 @@ use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Routing\PanelRouteLoader;
 use Sylament\Panels\SylamentPanelsBundle;
+use Sylament\Panels\Twig\Components\GlobalSearch;
+use Sylament\Panels\Twig\Components\SimpleUserMenu;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -21,6 +25,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
+use Symfony\UX\TwigComponent\ComponentFactory;
 
 /**
  * Sends a signed-in user whose email address is not verified to the panel's prompt, from a page that asks for a verified
@@ -48,15 +53,14 @@ class RequireVerifiedEmailListener
     private const string PROMPT_ROUTE = 'auth.email-verification.prompt';
 
     /**
-     * The components that post under their panel's home path, whatever page draws them.
+     * @param Closure(): ComponentFactory $components a closure, because this service is built on every request, and the factory builds Twig
      */
-    private const array PANEL_COMPONENTS = ['SylamentPanels:GlobalSearch', 'SylamentPanels:SimpleUserMenu'];
-
     public function __construct(
         private readonly PanelRegistry $panels,
         private readonly CurrentUser $currentUser,
         private readonly RouterInterface $router,
         private readonly EmailVerificationResponse $response,
+        private readonly Closure $components,
     ) {}
 
     /**
@@ -162,7 +166,7 @@ class RequireVerifiedEmailListener
         $panel = $this->getRoutePanel($route);
         $propsPanel = $this->panels->get($this->readPanelId($request));
 
-        if (in_array($request->attributes->get('_live_component'), self::PANEL_COMPONENTS, true)) {
+        if ($this->isPanelComponent($request->attributes->getString('_live_component'))) {
             $panel = $propsPanel ?? $panel;
 
             if ($panel instanceof Panel) {
@@ -177,6 +181,22 @@ class RequireVerifiedEmailListener
 
         // Security: a path no page answers holds the user whatever the panel's setting, because a page may ask on its own.
         return $panel instanceof Panel ? $this->getPanelRequiringPage($route) : array_first($panels);
+    }
+
+    /**
+     * Whether the component posts under its panel's home, whatever page draws it, told by its class as
+     * `LivePagePathListener` tells it, so an application's own subclass counts.
+     */
+    private function isPanelComponent(string $name): bool
+    {
+        try {
+            $metadata = ($this->components)()->metadataFor($name);
+        } catch (InvalidArgumentException) {
+            // UX answers 404 to a name it does not know.
+            return false;
+        }
+
+        return ! $metadata->isAnonymous() && (is_a($metadata->getClass(), GlobalSearch::class, true) || is_a($metadata->getClass(), SimpleUserMenu::class, true));
     }
 
     /**

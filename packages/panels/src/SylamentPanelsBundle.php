@@ -348,6 +348,7 @@ class SylamentPanelsBundle extends SylamentBundle
                 // The gate and the response use a trait of symfony/security-http, so the container cannot load their classes without the package.
                 ->set('sylament_panels.require_verified_email_listener', RequireVerifiedEmailListener::class)
                     ->autowire()
+                    ->args(['$components' => service_closure('ux.twig_component.component_factory')])
                     ->tag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onKernelRequest', 'priority' => 1])
                 ->set(EmailVerificationResponse::class)
                     ->autowire()

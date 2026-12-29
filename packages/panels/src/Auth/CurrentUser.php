@@ -147,11 +147,13 @@ class CurrentUser
         [$method, $host] = [$context->getMethod(), $context->getHost()];
         $logoutHost = parse_url($logoutUrl, PHP_URL_HOST);
         $path = u((string) parse_url($logoutUrl, PHP_URL_PATH))->trimPrefix($context->getBaseUrl())->ensureStart('/')->toString();
+        // The listener compares a URL that holds the base URL, which a request reads off the front controller's name.
+        $script = array_intersect_key($this->requestStack->getCurrentRequest()?->server->all() ?? [], ['SCRIPT_NAME' => true, 'SCRIPT_FILENAME' => true, 'PHP_SELF' => true, 'ORIG_SCRIPT_NAME' => true]);
         // The router matches a request by its context, so a `GET` is asked about there.
         $context->setMethod('GET')->setHost(is_string($logoutHost) ? $logoutHost : $host);
 
         try {
-            return $this->router->match($path) !== [] && $this->httpUtils->checkRequestPath(Request::create($path), $logoutPath);
+            return $this->router->match($path) !== [] && $this->httpUtils->checkRequestPath(Request::create($logoutUrl, server: $script), $logoutPath);
         } catch (RoutingException) {
             return false;
         } finally {

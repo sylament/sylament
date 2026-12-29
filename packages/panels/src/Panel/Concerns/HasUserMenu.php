@@ -213,15 +213,14 @@ trait HasUserMenu
      * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
      * action a closure gives that item, or a clone of it that keeps the look, would ever take effect; any other action
      * named `logout` is the application's own sign-out and draws as it does, save a link to the panel's own logout
-     * route, which takes only a `POST`, or to the firewall's logout path where a `GET` reaches no logout, or without the
-     * CSRF token its form posts. Where a `GET` does, a link whose query holds the token, as `getLogoutUrl()` answers it,
-     * signs out.
+     * route, which takes only a `POST`, or to the firewall's logout path whose form posts the CSRF token, which signs out
+     * only with that token in its query, as `getLogoutUrl()` answers it, and where a `GET` reaches the logout.
      *
      * @param array{action: string, fields: array<string, string>, csrf_field: string|null}|null $logoutForm
      *
      * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
      *     confirmation or run an action of its own, or when the item links to the panel's logout route or to the
-     *     firewall's logout path, where a `GET` reaches no logout or is refused without the token its form posts
+     *     firewall's logout path whose form posts the CSRF token, without that token or where a `GET` reaches no logout
      */
     private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?array $logoutForm): void
     {
@@ -240,13 +239,15 @@ trait HasUserMenu
             throw new LogicException(sprintf('The user menu item "logout" links to its panel\'s logout route, %s, which takes only a POST, so the link never signs anyone out: keep the default item\'s look, which posts the firewall\'s logout form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $url));
         }
 
-        if ($url === null || $logoutForm === null || ! $this->isFirewallLogoutUrl($url, $logoutForm['action'])) {
+        if ($url === null || $logoutForm === null || $logoutForm['fields'] === [] || ! $this->isFirewallLogoutUrl($url, $logoutForm['action'])) {
             return;
         }
 
         $reason = match (true) {
+            ! $this->hasQueryParameter($url, $logoutForm['csrf_field']) => 'whose logout form posts the CSRF token the firewall checks, and the link sends none',
+            // Turbo sends a link with this attribute by the method it names.
+            isset($item->getExtraAttributes()['data-turbo-method']) => null,
             $this->currentUser?->isLogoutReachedByGet() === false => 'where the GET of a link reaches no logout',
-            $logoutForm['fields'] !== [] && ! $this->hasQueryParameter($url, $logoutForm['csrf_field']) => 'whose logout form posts the CSRF token the firewall checks, and the link sends none',
             default => null,
         };
 

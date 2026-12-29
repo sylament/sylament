@@ -88,8 +88,7 @@ On a panel that prefetches pages on hover, list that path in `spaUrlExceptions()
 
 An item named `logout` that links to the panel's own logout route is refused with a `LogicException`.
 That route takes only a `POST`.
-A link to another logout path of the firewall is refused too when that path takes no `GET`.
-Under `enable_csrf`, it is also refused when its query holds no token.
+Under `enable_csrf`, a link to another logout path of the firewall is refused too when its query holds no token, or when that path takes no `GET`.
 A path and an absolute URL count alike, with a trailing slash or without one.
 
 `getLogoutUrl()` of the panel returns a URL whose query holds the token.

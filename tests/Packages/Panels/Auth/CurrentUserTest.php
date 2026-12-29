@@ -101,7 +101,7 @@ it("says whether a link reaches the firewall's logout as its logout listener dec
     $router = new Router(new ClosureLoader(), static fn(): RouteCollection => $routes, context: $context = new RequestContext($baseUrl, 'POST'));
 
     $stack = new RequestStack();
-    $stack->push(Request::create("http://localhost{$baseUrl}/anywhere", server: ['SCRIPT_NAME' => "{$baseUrl}/index.php", 'SCRIPT_FILENAME' => '/srv/index.php']));
+    $stack->push(Request::create("http://localhost{$baseUrl}/anywhere", server: ['SCRIPT_NAME' => rawurldecode($baseUrl) . '/index.php', 'SCRIPT_FILENAME' => '/srv/index.php']));
     $logoutUrls = new LogoutUrlGenerator($stack, $router);
     $logoutUrls->registerListener('main', $logoutPath, null, null);
     $firewalls = new readonly class ($logoutPath) {
@@ -121,6 +121,7 @@ it("says whether a link reaches the firewall's logout as its logout listener dec
     'a route that takes a GET' => ['get_logout', true],
     'that route by an alias' => ['renamed_logout', true],
     'that route below an encoded base URL' => ['get_logout', true, '/my%20shop'],
+    'that alias below a base URL' => ['renamed_logout', true, '/shop'],
     'a route that takes only a POST' => ['post_logout', false],
     'such a route beside a page of its path' => ['post_farewell', false],
     'such a route below a catch-all page' => ['caught_logout', false],

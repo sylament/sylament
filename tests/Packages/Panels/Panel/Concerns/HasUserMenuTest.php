@@ -153,6 +153,13 @@ it("signs the user out through the link of the panel's logout URL, where the fir
         ->and($client->getRequest()->getSession()->has('_security_exit_desk'))->toBeFalse();
 });
 
+it('takes a link that Turbo posts with the token to a logout path that takes only a POST', function (): void {
+    $panel = ($this->deskPanel)('verified-desk');
+    $action = Action::make('logout')->url($panel->getLogoutUrl())->extraAttributes(['data-turbo-method' => 'post']);
+
+    expect(array_merge(...$panel->userMenuItems([$action])->getUserMenuItemGroups())['logout'])->toBe($action);
+});
+
 it("takes a link to its firewall's logout path that signs out, or that only looks like it, as the sign-out", function (Closure $url): void {
     $panel = ($this->deskPanel)('exit-desk');
     $action = Action::make('logout')->url($url($panel));

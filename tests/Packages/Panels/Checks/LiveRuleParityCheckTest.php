@@ -67,6 +67,39 @@ it("fills a record page's placeholder to judge it", function (): void {
         ->and($findings[0]->fix)->toContain('^/gated-desk/gardens/[^/]+/edit', 'no $');
 });
 
+describe('a page or its live requests under another firewall', function (): void {
+    beforeEach(function (): void {
+        // The fixture kernel's firewalls, behind one that answers its pattern first with security off or on, as the `dev`
+        // firewall of SecurityBundle's recipe answers `^/assets/`.
+        $this->behind = fn(string $pattern, bool $isSecurityEnabled): array => $this::securityFindings(new LiveRuleParityCheck(), security: $this::securityBehindFirewall('dev', $pattern, $isSecurityEnabled));
+    });
+
+    it('reports a page that lies whole under a firewall with security: false, naming the firewall', function (): void {
+        $findings = ($this->behind)('^/gated-desk/gardens/[^/]+/edit', isSecurityEnabled: false);
+
+        expect($findings)->toHaveCount(1)
+            ->and($findings[0]->severity)->toBe(Severity::Error)
+            ->and($findings[0]->message)->toContain('panel "gated-desk"', 'the firewall "dev" (security: false) answers GET /gated-desk/gardens/1/edit', 'no access_control rule')
+            ->and($findings[0]->fix)->toContain('firewall "dev"', '$slug')->not->toContain('prefix');
+    });
+
+    it('names the other firewall as the cause where only the live requests fall under it, and not the shape of the rule', function (bool $isSecurityEnabled, string $firewall): void {
+        $findings = ($this->behind)('^/gated-desk/ledger-page/', $isSecurityEnabled);
+
+        expect($findings)->toHaveCount(1)
+            ->and($findings[0]->severity)->toBe(Severity::Error)
+            ->and($findings[0]->message)->toContain('panel "gated-desk"', 'GET /gated-desk/ledger-page falls under the firewall "main"', 'POST /gated-desk/ledger-page/_live/component/get under ' . $firewall)
+            ->and($findings[0]->fix)->toContain('firewall "dev"')->not->toContain('prefix');
+    })->with([
+        'with security: false' => [false, 'the firewall "dev" (security: false)'],
+        'with security on' => [true, 'the firewall "dev"'],
+    ]);
+
+    it("leaves a panel that lies whole under it to the check of the panel's access rules", function (): void {
+        expect(($this->behind)('^/gated-desk(?:/|$)', isSecurityEnabled: false))->toBe([]);
+    });
+});
+
 it('finds nothing when the container holds no SecurityBundle services', function (): void {
     expect($this::securityFindings(new LiveRuleParityCheck(), withSecurity: false, rules: [$this::pathAccessRule('^/gated-desk/ledger-page$', 'ROLE_SUPER')]))->toBe([]);
 });

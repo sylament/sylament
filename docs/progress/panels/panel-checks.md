@@ -37,6 +37,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `PanelAccessRuleCheck`: a panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
+| `LiveRuleParityCheck`: a page, or its live requests, under another firewall than the panel | no counterpart | done | — | [semantics](#a-page-or-its-live-requests-can-fall-under-another-firewall-than-the-panel) |
 | `LiveComponentsRuleCheck`: a rule on UX's `/_components`, which now covers only the application's own live components | no counterpart | done | — | [semantics](#a-rule-on-_components-is-a-note-since-it-covers-only-the-applications-own-components) |
 
 ## Semantics
@@ -142,12 +143,24 @@ It is a warning, because `FirewallConfig` does not say whether a firewall is laz
 ### A rule must hold for a page's live requests as for the page
 
 `LiveRuleParityCheck` walks the route collection for each route with a `_sylament_page` that answers `GET`, fills its placeholders with a sample (`{record}` takes `1`) through `getSamplePath()`, and asks the context for the access of `GET <page>` and of `POST <page>/_live/component/get`, the URL every component of the page posts to, on the route's host.
-It reports an error when the two draw another firewall or other attributes, since a rule the developer wrote for the page then does not hold for the page's live requests: a rule anchored with `$`, one keyed on `route`, `attributes` or `methods`, since the live request's route is `sylament_live` and its method is `POST`.
+It reports an error when the two draw other attributes, since a rule the developer wrote for the page then does not hold for the page's live requests: a rule anchored with `$`, one keyed on `route`, `attributes` or `methods`, since the live request's route is `sylament_live` and its method is `POST`.
 The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
 The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
 The pattern it names is built from the route's path, each placeholder a `[^/]+`, so it covers every record of a record page and not the sample the probe filled in.
 The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.
+
+### A page or its live requests can fall under another firewall than the panel
+
+The first firewall whose pattern matches a path answers it, and the `dev` firewall of SecurityBundle's recipe answers `^/assets/` with `security: false`, where no `access_control` rule applies and no token is read.
+On a panel at the site's root, a resource with the slug `assets` has its edit page there, and its list page's live requests, while the list itself is under `main`.
+
+A page that lies whole there draws no rule on either URL, so comparing the two says nothing: `LiveRuleParityCheck` compares it with the panel's home instead, and reports an error when a firewall secures the home and none secures the page.
+It is an error and no warning, because a page that is public on purpose takes a `PUBLIC_ACCESS` rule, under which the signed-in user is still known, so nothing is lost by repairing it.
+A panel whose home no firewall secures either is [the panel access rule's finding](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning), once for the panel and not once per page.
+
+Where the page and its live requests draw two firewalls, the finding names both and asks for one that covers the two, because the rule's shape is not the cause and rewriting it repairs nothing.
+Both repairs offer another path for the page beside a narrower pattern, since `/assets/` is also where AssetMapper serves its files.
 
 ### A rule on /_components is a note, since it covers only the application's own components
 

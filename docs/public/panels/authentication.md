@@ -131,6 +131,12 @@ So does a rule keyed on `route`, `attributes` or `methods`.
 The live requests of every page share one route, `sylament_live`, and their method is `POST`.
 `sylament:check` reports such a rule as an error for each page whose live requests it does not cover.
 
+A rule applies only where a firewall has security on, and the first firewall whose `pattern` matches the path decides.
+The `dev` firewall of SecurityBundle's recipe turns security off under `/assets/`.
+On a panel at the root of your site, a resource with the slug `assets` therefore has open create and edit pages, and its list has open live requests.
+Give the resource another `$slug`, or narrow the pattern of that firewall.
+`sylament:check` reports each page and each page's live requests that such a firewall answers.
+
 A rule keyed on `host` covers the page and its live requests alike on that host.
 On any other host the rule does not apply.
 A panel without `domain()` answers on every host that your application accepts, a forged `Host` header included.

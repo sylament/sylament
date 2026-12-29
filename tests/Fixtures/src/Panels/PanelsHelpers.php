@@ -40,6 +40,7 @@ use Sylament\Tests\Fixtures\Support\FixtureInstalledPackageReader;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 use Sylament\Tests\Infrastructure\WorkerDirectory;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\AssetMapper\AssetMapperRepository;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapConfigReader;
 use Symfony\Component\AssetMapper\ImportMap\ImportMapManager;
@@ -463,6 +464,33 @@ trait PanelsHelpers
             public function getFirewallConfig(Request $request): null
             {
                 return null;
+            }
+        };
+
+        return new Security(new ServiceLocator(['security.firewall.map' => static fn(): object => $map]));
+    }
+
+    /**
+     * The fixture kernel's firewalls behind one more, which answers every path its pattern matches before they do.
+     */
+    protected static function securityBehindFirewall(string $name, string $pattern, bool $isSecurityEnabled): Security
+    {
+        $security = static::getContainer()->get('security.helper');
+
+        if (! $security instanceof Security) {
+            throw new LogicException('The kernel holds no security helper.');
+        }
+
+        $map = new readonly class ($security, new FirewallConfig($name, 'security.user_checker', securityEnabled: $isSecurityEnabled), new PathRequestMatcher($pattern)) {
+            public function __construct(
+                private Security $security,
+                private FirewallConfig $firewall,
+                private PathRequestMatcher $matcher,
+            ) {}
+
+            public function getFirewallConfig(Request $request): ?FirewallConfig
+            {
+                return $this->matcher->matches($request) ? $this->firewall : $this->security->getFirewallConfig($request);
             }
         };
 

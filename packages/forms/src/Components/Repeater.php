@@ -1777,6 +1777,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         $reader = $this->getAssociationReader();
         $accessor = $this->getPropertyAccessor();
         $itemStatePaths = array_map(strval(...), array_keys($this->getItemStateComponents(onlyLeaves: true)));
+        $layoutStatePaths = array_diff($this->getItemStatePaths(), $itemStatePaths);
         $orderColumn = $this->getOrderColumn();
         $routesSaveHooks = array_any(
             $this->getTemplateNestedRelationshipHooks(),
@@ -1835,7 +1836,14 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 )
                 : [];
 
-            foreach ($itemStatePaths as $itemStatePath) {
+            // A cast on a layout may have made an object of the fields inside it, which is then the value to write. The
+            // browser cannot send one.
+            $objectStatePaths = array_filter(
+                $layoutStatePaths,
+                static fn(string $layoutStatePath): bool => is_object($accessor->getFromArray($itemData, $layoutStatePath)),
+            );
+
+            foreach ([...$objectStatePaths, ...$itemStatePaths] as $itemStatePath) {
                 if ($this->isRoutedItemStatePath($itemStatePath, $saveHooks)) {
                     continue;
                 }

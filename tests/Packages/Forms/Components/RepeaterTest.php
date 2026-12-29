@@ -2153,6 +2153,25 @@ describe('the fields of a relationship item', function (): void {
         expect($host->data)->toBe(['jars' => ['record-1' => ['sealedOn' => '2026-03-14', 'seal' => 'wax']]])
             ->and($jar)->sealedOn->toEqual(new DateTimeImmutable('2026-03-14'))->seal->toBe(JarSeal::Wax);
     });
+
+    it('hand over the object a cast on the group around them makes', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar(new LarderJar(label: 'Jam', supplier: $supplier = new Product('Acme')));
+        $this->seed($supplier, $larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            Group::make([TextInput::make('name')])->statePath('supplier')->stateCast(new ObjectStateCast(
+                Product::class,
+                denormalizeUsing: static fn(array $data): Product => new Product($data['name']),
+                normalizeUsing: static fn(Product $product): array => ['name' => $product->name],
+            )),
+        ]))->record($larder);
+        $schema->fill($larder);
+        $host->data['jars']['record-1']['supplier']['name'] = 'Bolt';
+
+        expect($schema->getData()->jars->first()->supplier)->not->toBe($supplier)
+            ->name->toBe('Bolt');
+    });
 });
 
 describe('subclass templates', function (): void {

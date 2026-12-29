@@ -83,6 +83,8 @@ Claimed paths leave the leaf walk — the hook's own key and everything under `k
 The two edges walk leaves in [the singular relationship's sense](../schemas/entangles-state-with-singular-relationship.md#the-subtree-is-read-and-written-per-declared-leaf-not-as-an-attribute-bag): a `Group::statePath()` around fields contributes its fields, never its own path, and a text beside a field nothing.
 Taken whole, a group over an array column would send keys no field maps to the browser and write back what it sends for them, would lose the key of a field that is not saved, and over an object would hand it an array.
 So a mutate callback sees and adds, beneath a group, only what fields of the item declare, as it does beside one.
+A key the group adds to its own value, through `dehydrateStateUsing()`, `mutateDehydratedStateUsing()` or a cast, does not reach the child.
+A group whose cast makes an object of its fields hands the save that object, which is written at the group's path, since no field is left to read beneath it.
 
 Order inside one item is mutate → construct → leaves → nested hooks → order stamp → collection write, so the [identity pairing](repeater.md#a-save-records-which-collection-key-each-item-was-written-to) that follows the write sees children nothing is still going to touch.
 An added item needs no exists-gate: the hook mutates the in-memory child and the caller's single flush sorts the INSERTs.

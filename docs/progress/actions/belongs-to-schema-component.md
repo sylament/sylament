@@ -15,6 +15,7 @@ Both [`Action`](action.md) and [`ActionGroup`](action-group.md) compose it, and 
 | --- | --- | --- | --- | --- |
 | [`schemaComponent()` / `schemaContainer()`](../../../packages/actions/src/Concerns/BelongsToSchemaComponent.php) | [`Concerns/BelongsToSchemaComponent.php`](../../../vendor/filament/actions/src/Concerns/BelongsToSchemaComponent.php) | done | — | — |
 | [`getSchemaComponent()` / `getSchemaContainer()`](../../../packages/actions/src/Concerns/BelongsToSchemaComponent.php) — the own binding, then the container's parent component, then the group | [`Concerns/BelongsToSchemaComponent.php`](../../../vendor/filament/actions/src/Concerns/BelongsToSchemaComponent.php) | done | — | — |
+| [`getBoundSchemaComponent()`](../../../packages/actions/src/Concerns/BelongsToSchemaComponent.php) — the own binding alone, which [`prepareAction()`](../schemas/has-actions.md#each-component-holds-actions-of-its-own) reads | [`Concerns/BelongsToSchemaComponent.php`](../../../vendor/filament/actions/src/Concerns/BelongsToSchemaComponent.php) | done | — | — |
 | [`getSchemaComponentOrFail()`](../../../packages/actions/src/Concerns/BelongsToSchemaComponent.php) | — | done | — | [diverges](#getschemacomponentorfail-throws-where-filament-fatals) |
 
 ## Divergences

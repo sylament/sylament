@@ -26,9 +26,9 @@ trait CanOpenModal
     protected bool|Closure|null $isModalHidden = null;
 
     /**
-     * @var array<Action|ActionGroup>
+     * @var array<Action|ActionGroup>|null
      */
-    protected array $cachedExtraModalFooterActions;
+    protected ?array $cachedExtraModalFooterActions = null;
 
     /**
      * @var array<Action|ActionGroup>|Closure
@@ -36,9 +36,9 @@ trait CanOpenModal
     protected array|Closure $extraModalFooterActions = [];
 
     /**
-     * @var array<string, Action>
+     * @var array<string, Action>|null
      */
-    protected array $cachedModalActions;
+    protected ?array $cachedModalActions = null;
 
     /**
      * @var array<Action|Closure>
@@ -46,9 +46,9 @@ trait CanOpenModal
     protected array $modalActions = [];
 
     /**
-     * @var array<Action|ActionGroup>
+     * @var array<Action|ActionGroup>|null
      */
-    protected array $cachedModalFooterActions;
+    protected ?array $cachedModalFooterActions = null;
 
     /**
      * @var array<Action>|Closure|null

@@ -31,6 +31,7 @@ use Sylament\Tests\Fixtures\Entity\NurseryBench;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
 use Sylament\Tests\Fixtures\Entity\VettedBinderSheet;
+use Sylament\Tests\Fixtures\Forms\ItemActionHost;
 use Sylament\Tests\Fixtures\Forms\Record\LineItem;
 use Sylament\Tests\Fixtures\Forms\Record\LinePart;
 use Sylament\Tests\Fixtures\Forms\Record\LineSheet;
@@ -91,6 +92,25 @@ describe('item schemas', function (): void {
             ->callAction(TestAction::make('ping')->schemaComponent('lines.b'));
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['ping {"name":"Grace"}']);
+    });
+
+    it('keeps the action of one item on that item once the page has rendered', function (): void {
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('rows')->components([TextInput::make('label')->suffixAction(Action::make('generate'))]));
+        $host->data = ['rows' => ['a' => ['label' => '1'], 'b' => ['label' => '2']]];
+        $action = $schema->getAction('generate', 'rows.a.label');
+
+        $schema->render($this::getContainer()->get('twig'));
+
+        expect($action?->getSchemaComponent()?->getKey())->toBe('schema.rows.a.label')
+            ->and($action?->getSchemaComponentState())->toBe('1');
+    });
+
+    it("heads the modal of an item's action with that item's state", function (): void {
+        $tester = $this->createLiveComponent(ItemActionHost::class, ['data' => ['rows' => ['a' => ['label' => '1'], 'b' => ['label' => '2']]]])
+            ->mountAction(TestAction::make('generate')->schemaComponent('rows.a.label'));
+
+        expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Item 1');
     });
 });
 

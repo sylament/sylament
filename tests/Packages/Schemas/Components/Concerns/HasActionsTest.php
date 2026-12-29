@@ -39,6 +39,90 @@ describe('registration', function (): void {
 
         expect($export->getSchemaComponent())->toBe($text);
     });
+
+    it('stamps a main action it was given after its actions were read', function (): void {
+        $text = Text::make('Total');
+        $text->getActions();
+
+        expect($text->action(Action::make('open'))->getAction()?->getSchemaComponent())->toBe($text);
+    });
+});
+
+describe('an action shared between components', function (): void {
+    it('gives each component an object of its own, bound to it, for an action a closure returns to both', function (): void {
+        $shared = Action::make('edit');
+        $first = Text::make('First')->registerActions([static fn(): Action => $shared]);
+        $second = Text::make('Second')->registerActions([static fn(): Action => $shared]);
+
+        $firstAction = $first->getAction('edit');
+        $secondAction = $second->getAction('edit');
+
+        expect($firstAction)->not->toBe($secondAction)
+            ->and($firstAction?->getSchemaComponent())->toBe($first)
+            ->and($secondAction?->getSchemaComponent())->toBe($second);
+    });
+
+    it('binds the main action two components were given to the one asked for it', function (): void {
+        $shared = Action::make('open');
+        $first = Text::make('First')->action($shared);
+        $second = Text::make('Second')->action($shared);
+
+        expect($first->getAction()?->getSchemaComponent())->toBe($first)
+            ->and($second->getAction()?->getSchemaComponent())->toBe($second)
+            ->and($first->getAction()?->getSchemaComponent())->toBe($first);
+    });
+
+    it('gives each component a group of its own for one group prepared for both', function (): void {
+        $group = ActionGroup::make([Action::make('export')]);
+        $first = Text::make('First');
+        $second = Text::make('Second');
+
+        $firstGroup = $first->prepareActionGroup($group);
+        $secondGroup = $second->prepareActionGroup($group);
+
+        expect($firstGroup->getFlatActions()['export']->getSchemaComponent())->toBe($first)
+            ->and($secondGroup->getFlatActions()['export']->getSchemaComponent())->toBe($second);
+    });
+});
+
+describe('a clone', function (): void {
+    it('holds its main action and the registered one as one object of its own', function (): void {
+        $original = Text::make('Total')->action($open = Action::make('open'));
+        $original->getActions();
+
+        $clone = $original->getClone();
+
+        expect($clone->getAction())->toBe($clone->getAction('open'))
+            ->and($clone->getAction())->not->toBe($open)
+            ->and($clone->getAction()?->getSchemaComponent())->toBe($clone)
+            ->and($open->getSchemaComponent())->toBe($original);
+    });
+
+    it('holds affix actions of its own, though the original had read its own', function (): void {
+        $original = TextInput::make('code')->prefixAction(Action::make('clear'))->suffixAction(Action::make('copy'));
+        $original->getActions();
+
+        $clone = $original->getClone();
+
+        expect($clone->getAction('clear')?->getSchemaComponent())->toBe($clone)
+            ->and($clone->getAction('copy')?->getSchemaComponent())->toBe($clone)
+            ->and($original->getAction('copy')?->getSchemaComponent())->toBe($original);
+    });
+
+    it('binds the actions of the modal of its action to itself', function (): void {
+        $original = Text::make('Total')->action(
+            Action::make('edit')
+                ->registerModalActions([Action::make('confirm')])
+                ->extraModalFooterActions([Action::make('reset')]),
+        );
+        $original->getAction()?->getModalActions();
+
+        $clone = $original->getClone();
+        $action = $clone->getAction();
+
+        expect($action?->getModalAction('confirm')?->getSchemaComponent())->toBe($clone)
+            ->and($action?->getModalFooterActions()['reset']->getSchemaComponent())->toBe($clone);
+    });
 });
 
 describe('modal actions', function (): void {

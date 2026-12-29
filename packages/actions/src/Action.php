@@ -711,7 +711,13 @@ class Action extends ViewComponent
 
     public function getClone(): static
     {
-        return clone $this;
+        $clone = clone $this;
+
+        $clone->cachedModalActions = null;
+        $clone->cachedModalFooterActions = null;
+        $clone->cachedExtraModalFooterActions = null;
+
+        return $clone;
     }
 
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter

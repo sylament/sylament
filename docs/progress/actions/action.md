@@ -77,7 +77,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`badge()` / `button()` / `grouped()` / `iconButton()` / `link()` and the `is*()` predicates](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-view-switch-renders-through-twig-templates-not-tohtml-fast-paths) |
 | [`shouldClearRecordAfter()` / `clearRecordAfter()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-base-shouldclearrecordafter-answers-false-without-filaments-unsaved-record-arm) |
 | [`getContext()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#getcontext-drops-the-record-model-gate) |
-| [`getClone()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [action-group.md](action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) · [diverges](#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself) |
+| [`getClone()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [action-group.md](action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) · [diverges](#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself) · [semantics](#a-clone-reads-its-modal-actions-anew) |
 | [`toArray()` / `fromArray()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#the-serialized-enum-values-flatten-to-scalars-and-a-scalableicon-crosses-unflattened) · [semantics](#the-serialized-key-list-drops-alpineclickhandler-and-shouldposttourl) · [semantics](#fromarray-restores-only-the-five-built-in-templates) · [semantics](#fromarray-degrades-a-to-dispatch-with-no-target-component-to-a-plain-dispatch) |
 | [`nestingIndex()` / `getNestingIndex()` / `parentAction()` / `getParentAction()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [diverges](#getcontext-drops-the-record-model-gate) |
 | [`getLiveComponentCallMountedActionName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`getLivewireCallMountedActionName()`) | done | — | [can-open-modal.md](can-open-modal.md) |
@@ -188,6 +188,10 @@ The port's [`HasData`](../../../packages/actions/src/Concerns/HasData.php) has n
 Filament's setters return early when a merged array is strictly equal to one already in the list ([`HasExtraModalOverlayAttributes::extraModalOverlayAttributes()`](../../../vendor/filament/actions/src/Concerns/HasExtraModalOverlayAttributes.php), [`HasExtraModalWindowAttributes::extraModalWindowAttributes()`](../../../vendor/filament/actions/src/Concerns/HasExtraModalWindowAttributes.php)); the port's append it again, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
 
 ## Semantics
+
+### A clone reads its modal actions anew
+
+`getClone()` forgets the cached modal actions, footer actions and extra footer actions, as Filament's does, because each was stamped with the schema component and record of the action it was read on.
 
 ### The record chain reaches the schema, the component and the host
 

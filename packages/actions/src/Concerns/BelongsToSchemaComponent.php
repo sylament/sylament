@@ -28,6 +28,14 @@ trait BelongsToSchemaComponent
         return $this;
     }
 
+    /**
+     * @internal
+     */
+    public function getBoundSchemaComponent(): ?Component
+    {
+        return $this->schemaComponent;
+    }
+
     public function getSchemaComponent(): ?Component
     {
         return $this->schemaComponent ?? $this->getSchemaContainer()?->getParentComponent() ?? $this->getGroup()?->getSchemaComponent();

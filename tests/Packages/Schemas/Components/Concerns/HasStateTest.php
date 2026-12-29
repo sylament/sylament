@@ -244,6 +244,12 @@ describe('a component that only displays', function (): void {
         'no children' => [fn(): Group => Group::make(), true],
     ]);
 
+    it('leaves the default of a field it holds to a field after it', function (): void {
+        $this->host->mapping(DisplayOnlyComponent::make('author')->components([TextInput::make('name')->default('Ada')]), TextInput::make('author.name'))->fill();
+
+        expect($this->host->data)->toBe(['author' => ['name' => 'Ada']]);
+    });
+
     it('fills and saves a field it holds, in a layout that holds nothing else', function (): void {
         $card = new CatalogueCard();
         $card->meta = ['cover' => ['color' => 'red', 'size' => 'L']];

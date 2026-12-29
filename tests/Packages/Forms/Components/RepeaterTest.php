@@ -2244,7 +2244,7 @@ describe('the fields a closure chooses in a relationship item', function (): voi
     it('are saved for an item somebody adds, and shown with its values once it is stored', function (): void {
         CabinetLayoutForm::layOut(static fn(): array => [Repeater::make('drawers')->relationship()->components([
             TextInput::make('label'),
-            Group::make(static fn(Get $get): array => $get('label') === 'New' ? [TextInput::make('code')] : [Text::make('No code')])->statePath('details'),
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'New' ? [TextInput::make('details.code')] : [Text::make('No code')]),
         ])]);
         $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
         $tester->set('data.drawers.added', ['label' => 'New', 'details' => ['code' => '14']])->call('save');
@@ -2254,6 +2254,41 @@ describe('the fields a closure chooses in a relationship item', function (): voi
         $tester->call('save');
 
         expect(($this->stored)($this->reload($this->cabinet)))->toBe([['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm'], ['New', '14', null]]);
+    });
+
+    it('come from a template that a closure chooses whole', function (): void {
+        $schema = $this->validatingRecordMappingHost()->mapping(
+            Hidden::make('details.kind'),
+            Repeater::make('drawers')->relationship()->components(static fn(Get $get): array => match ($get('/data.details.kind')) {
+                'steel' => [TextInput::make('details.code')],
+            }),
+        )->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['details' => ['code' => '12']], ['details' => ['code' => '13']]]);
+    });
+
+    it('are read where a display holds them', function (): void {
+        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('drawers')->relationship()->components([
+            DisplayOnlyComponent::make('details')->components([TextInput::make('code')]),
+        ]))->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['details' => ['code' => '12']], ['details' => ['code' => '13']]]);
+    });
+
+    it('keep a value none of them can show, after a save has read its record again too', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar(new LarderJar(label: 'Jam', sealedOn: $sealedOn = new DateTimeImmutable('2026-03-14')));
+        $this->seed($larder);
+        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('jars')->relationship()->components([
+            Hidden::make('label'),
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'Jam' ? [TextInput::make('sealedOn')] : []),
+        ]))->record($larder);
+        $schema->fill($larder);
+        $schema->getData();
+        $this->entityManager()->flush();
+        $schema->loadStateFromRelationships();
+
+        expect($schema->getData()->jars->first()->sealedOn)->toEqual($sealedOn);
     });
 
     it('reach the fill callback with the values of the item that chose them', function (): void {

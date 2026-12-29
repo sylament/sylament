@@ -105,11 +105,7 @@ trait HasState
             return [];
         }
 
-        $root = $this->getParentComponent()?->getRootContainer();
-
-        $state = $root?->previewedState === null
-            ? $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath)
-            : $this->getPropertyAccessor()->getFromArray($root->previewedState, filled($root->getStatePath()) ? mb_substr($statePath, mb_strlen((string) $root->getStatePath()) + 1) : $statePath);
+        $state = $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath);
 
         if (! is_array($state)) {
             return [];

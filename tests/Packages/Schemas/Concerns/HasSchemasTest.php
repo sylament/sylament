@@ -10,6 +10,7 @@ use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Components\Wizard;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -1065,7 +1066,7 @@ describe('a schema that only displays', function (): void {
         'by one that builds others without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : [TextInput::make('country')]],
     ]);
 
-    it('leaves nothing of a default in a property of the host whose layout turns out to only display once its closure has it', function (): void {
+    it('leaves nothing of a default in a property of the host whose layout turns out to only display once its closure has it', function (Closure $children): void {
         $page = new class implements InteractsWithSchemas {
             use HasSchemas;
 
@@ -1074,10 +1075,13 @@ describe('a schema that only displays', function (): void {
              */
             public ?array $address = null;
         };
-        $page->makeSchema()->components([Group::make(static fn(array $state): array => [DisplayOnlyComponent::make('country')])->statePath('address')->default(['country' => 'NO'])])->fill();
+        $page->makeSchema()->components([Group::make($children)->statePath('address')->default(['country' => 'NO'])])->fill();
 
         expect($page->address)->toBeNull();
-    });
+    })->with([
+        'a display, from a closure that needs it' => [static fn(array $state): array => [DisplayOnlyComponent::make('country')]],
+        'a text' => [static fn(): array => [Text::make('No address')]],
+    ]);
 
     it('fills a property of the host nothing has initialized', function (): void {
         $page = new class implements InteractsWithSchemas {

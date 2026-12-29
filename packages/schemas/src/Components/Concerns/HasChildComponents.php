@@ -357,7 +357,6 @@ trait HasChildComponents
     public function clearCachedChildSchemas(): void
     {
         $this->cachedDefaultChildSchemas = null;
-        $this->builtSlotSchemas = [];
     }
 
     /**

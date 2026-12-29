@@ -18,6 +18,7 @@ use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Schemas\State\Get;
@@ -801,6 +802,14 @@ describe('a field a closure chooses after the fill', function (): void {
             ->and($schema->getState())->toBe(['details' => ['code' => null, 'by' => 'Ada', 'count' => 0]]);
     });
 
+    it('writes an array column whole, with every key its items declare', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('details')->generateUuidUsing(false)->components([TextInput::make('kind'), TextInput::make('code')]))->record($this->cabinet);
+        $host->data = ['details' => [['kind' => 'steel']]];
+
+        expect($schema->getData()->details)->toBe([['kind' => 'steel', 'code' => null]]);
+    });
+
     it('keeps a branch that is nulled when it is blank, since the value it was not shown is none', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(Group::make([TextInput::make('kind'), TextInput::make('details.code')])->statePath('lock')->nullWhenBlank())->record($this->cabinet);
@@ -892,6 +901,19 @@ describe('a record fill whose closures choose the fields', function (): void {
         'in a relationship, by its record' => [static fn(): array => [
             Section::make()->relationship('lock')->components(static fn(mixed $record): array => $record instanceof Cabinet && $record->lock instanceof CabinetLock ? [TextInput::make('details.code')] : [Text::make('No lock')]),
         ], 'lock.details.code', '42'],
+        'in a relationship, by a field of its own whose absence they cannot take' => [static fn(): array => [
+            Section::make()->relationship('lock')->components([
+                Hidden::make('kind')->loadStateFromRelationshipsUsing(static fn(CabinetLock $record): ?string => $record->kind),
+                Section::make()->components(static fn(Get $get): array => match ($get('kind')) {
+                    'disc' => [TextInput::make('details.code')],
+                }),
+            ]),
+        ], 'lock.details.code', '42'],
+        'beside a layout at the path of a relationship that holds nothing' => [static fn(): array => [
+            Group::make(static fn(): array => [])->statePath('lock'),
+            Group::make(static fn(): array => [])->statePath('lock.details'),
+            Section::make()->relationship('lock')->components([TextInput::make('details.code')]),
+        ], 'lock.details.code', '42'],
         'as a relationship' => [static fn(): array => [
             Hidden::make('details.kind'),
             Group::make(static fn(Get $get): array => $get('details.kind') === 'steel' ? [Section::make()->relationship('lock')->components([TextInput::make('details.code')])] : []),
@@ -933,6 +955,68 @@ describe('a record fill whose closures choose the fields', function (): void {
         'a field chosen' => [true, ['closure run' => 3, 'code hydrated' => 1, 'item mutated' => 2, 'kind cast' => 3, 'kind hydrated' => 1]],
     ]);
 
+    it('shows each closure the state of a field after it as its casts leave it, on every run', function (): void {
+        $seen = [];
+        $schema = $this->host->mapping(
+            Section::make()->components(static function (Get $get) use (&$seen): array {
+                $seen[] = $get('details.kind');
+
+                return [TextInput::make('details.code')];
+            }),
+            TextInput::make('details.kind')->stateCast(new class implements StateCast {
+                public function get(mixed $state): mixed
+                {
+                    return $state;
+                }
+
+                public function set(mixed $state): string
+                {
+                    return 'Cast ' . (is_string($state) ? $state : '');
+                }
+            }),
+        )->record($this->cabinet);
+        $schema->fill($this->cabinet);
+
+        expect(array_unique($seen))->toBe(['Cast steel']);
+    });
+
+    it('builds the fields an array chooses, though they were built from another state before the fill', function (): void {
+        $schema = $this->host->mapping(
+            TextInput::make('details.kind'),
+            Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [TextInput::make('details.code')] : []),
+        )->record($this->cabinet);
+        $schema->getFlatComponents();
+        $schema->fill(['details' => ['kind' => 'steel', 'code' => 'Given']]);
+
+        expect($schema->getComponentByStatePath('data.details.code'))->toBeInstanceOf(TextInput::class);
+    });
+
+    it('leaves a form as its own state has it when the record is read beside it', function (): void {
+        $schema = $this->host->mapping(
+            TextInput::make('details.kind'),
+            Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [TextInput::make('details.code')] : []),
+        )->record($this->cabinet);
+        $this->host->data = ['details' => ['kind' => 'wood']];
+
+        expect($schema->getStateFromRecord($this->cabinet))->toBe(['details' => ['kind' => 'steel', 'code' => '4711']])
+            ->and($schema->getComponentByStatePath('data.details.code'))->toBeNull();
+    });
+
+    it('shows a field empty, and keeps its value, where the closure reads the property of the host itself', function (): void {
+        CabinetLayoutForm::layOut(static fn(CabinetLayoutForm $form): array => [
+            Hidden::make('details.kind'),
+            Section::make()->components(static fn(): array => is_array($form->data['details'] ?? null) && $form->data['details']['kind'] === 'steel' ? [TextInput::make('details.code')] : []),
+        ]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+
+        expect($tester->render()->crawler()->filter('input' . Selectors::boundTo('data.details.code')))->toHaveCount(1)
+            ->and($tester->component()->data)->toBe(['details' => ['kind' => 'steel']]);
+
+        $tester->call('save');
+
+        expect($this->reload($this->cabinet)->details)->toEqual(['kind' => 'steel', 'code' => '4711', 'bolts' => 'four']);
+    });
+
     it('leaves nothing in the host when a closure throws while the record is read, or sets something itself', function (): void {
         $this->host->data = ['kept' => 'Yes'];
         $schema = $this->host->mapping(
@@ -972,7 +1056,7 @@ describe('a record fill whose closures choose the fields', function (): void {
             public array $writes = [];
         };
         $schema = $page->makeSchema()->components([
-            Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [TextInput::make('details.code')] : []),
+            Section::make()->components(static fn(Get $get): array => ($get->array('details')['kind'] ?? null) === 'steel' ? [TextInput::make('details.code')] : []),
             Hidden::make('details.kind'),
         ])->record($this->cabinet);
         $state = $schema->getStateFromRecord($this->cabinet);

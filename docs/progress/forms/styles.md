@@ -86,7 +86,7 @@ The `fi-*` class prefix is translated to the forms component code `sy-fo-*` (see
 
 Every rule of vendor's `repeater.css` is ported except the arms keyed off infolists classes, in the table-mode compact block and its no-container-query copy: `.fi-in-entry` / `.fi-in-entry-label` (the entry's own gap and label, which the compact table hides the same way it hides a field's) and `.fi-in-entry-content` (its horizontal padding).
 [`infolists`](../infolists/README.md) ships a bundle class and nothing else, so there is no `sy-in-*` name to hang them on.
-Their siblings are ported (`.sy-fo-field`, `.sy-fo-field-label-content`, `.sy-fo-toggle-buttons .sy-fo-field-content-col` and `.sy-fo-radio`), so the unported rules are exactly the infolists half; the toggle-buttons arm, though, sits on `.sy-fo-toggle-buttons`, the element inside the content column, so it cannot match until the port has a wrapper hook for it ([field.md](field.md#extra-attribute-precedence-is-fixed-by-source-order)).
+Their siblings are ported (`.sy-fo-field`, `.sy-fo-field-label-content`, `.sy-fo-toggle-buttons-wrp .sy-fo-field-content-col` and `.sy-fo-radio`), so the unported rules are exactly the infolists half.
 Add the rules in the same change that gives infolists an entry partial.
 
 ### The field stylesheet omits the leading-schema un-grow

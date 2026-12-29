@@ -267,7 +267,7 @@
                             @apply @xl:hidden;
                         }
 
-                        & .sy-fo-toggle-buttons .sy-fo-field-content-col {
+                        & .sy-fo-toggle-buttons-wrp .sy-fo-field-content-col {
                             @apply @xl:auto-cols-[1fr];
                         }
                     }
@@ -331,7 +331,7 @@
                             @apply lg:hidden;
                         }
 
-                        & .sy-fo-toggle-buttons .sy-fo-field-content-col {
+                        & .sy-fo-toggle-buttons-wrp .sy-fo-field-content-col {
                             @apply lg:auto-cols-[1fr];
                         }
                     }

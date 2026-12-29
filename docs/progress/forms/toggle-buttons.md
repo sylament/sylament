@@ -267,7 +267,7 @@ The port's [`FieldWrapper`](../../../packages/forms/templates/components/FieldWr
 `extraInputAttributes()` is the hatch that reaches the controls, and here it reaches **every** one of them.
 
 Vendor also hands the wrapper `class="fi-fo-toggle-buttons-wrp"` and `tabindex="-1"`.
-The port passes `sy-fo-toggle-buttons-wrp`, which the [inline-label rule](styles.md#the-inline-label-arms-select-the-wrappers-own-columns) keys off, and no `tabindex`, since nothing in the port calls `focus()` on a field wrapper.
+The port passes `sy-fo-toggle-buttons-wrp`, which the [inline-label rule](styles.md#the-inline-label-arms-select-the-wrappers-own-columns) and the table repeater's compact layout key off, and no `tabindex`, since nothing in the port calls `focus()` on a field wrapper.
 
 ### The `boolean()` icons resolve their alias at render, not at call time
 

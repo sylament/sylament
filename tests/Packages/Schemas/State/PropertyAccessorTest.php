@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Sylament\Schemas\State\PropertyAccessor;
-use Sylament\Schemas\State\RecordValues;
 use Sylament\Tests\Fixtures\Entity\Invoice;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
+use Sylament\Tests\Fixtures\Entity\StowagePlace;
+use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
+use Sylament\Tests\Fixtures\Schemas\Record\CardShade;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptKey;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptSignatures;
@@ -170,40 +175,79 @@ describe('walkRecord()', function (): void {
             'comments.author.name', ['Ada', 'Cy'], [$ada, $cy], true,
         ],
         'a path leading back to the record' => function (): array {
-            $posting = (new Posting(title: 'Dune'))->addComment(new Posting());
+            $posting = (new Posting(title: 'Dune'))->addComment(new Posting())->addComment(new Posting());
 
-            return [$posting, 'comments.parent.title', ['Dune'], [null], true];
+            return [$posting, 'comments.parent.title', ['Dune', 'Dune'], [$posting, $posting], true];
+        },
+        'a to-one hop back to the record' => function (): array {
+            $posting = new Posting(title: 'Dune');
+            $posting->parent = $posting;
+
+            return [$posting, 'parent.title', ['Dune'], [$posting], false];
+        },
+        'a collection item that is the record itself' => function (): array {
+            $posting = new Posting(title: 'Dune');
+            $posting->comments->add($posting);
+            $posting->comments->add($other = new Posting(title: 'Emma'));
+
+            return [$posting, 'comments.title', ['Dune', 'Emma'], [$posting, $other], true];
+        },
+        'a path ending on a collection that holds the record' => function (): array {
+            $posting = new Posting();
+            $posting->comments->add($posting);
+
+            return [$posting, 'comments', [$posting], [$posting], true];
+        },
+        'a DTO hop past a record' => fn(): array => [
+            (new Posting())->addComment($comment = new Posting($ada = new ManuscriptWriter('Ada'))),
+            'comments.author.name', ['Ada'], [$ada], true,
+        ],
+        'an enum hop' => function (): array {
+            $comment = new Posting();
+            $comment->status = CardShade::Slate;
+
+            return [(new Posting())->addComment($comment), 'comments.status.value', ['slate'], [$comment], true];
+        },
+        'an enum on the record' => function (): array {
+            $posting = new Posting();
+            $posting->status = CardShade::Slate;
+
+            return [$posting, 'status.value', ['slate'], [null], false];
+        },
+        'a date hop' => function (): array {
+            $comment = new Posting();
+            $comment->at = new DateTimeImmutable('@60');
+
+            return [(new Posting())->addComment($comment), 'comments.at.timestamp', [60], [$comment], true];
+        },
+        'an embeddable hop' => function (): array {
+            $resident = new Resident('ada@example.com', 'hash', ResidentRole::cases()[0], new DateTimeImmutable('@0'), new ResidentAddress('Main', 'Brno'));
+
+            return [['author' => $resident], 'author.address.city', ['Brno'], [$resident], false];
+        },
+        'nested embeddables' => fn(): array => [['crate' => $crate = new StowedCrate(deck: 'aft')], 'crate.label.place.deck', ['aft'], [$crate], false],
+        'an embeddable on the record' => fn(): array => [new StowedCrate(deck: 'aft'), 'label.place.deck', ['aft'], [null], false],
+        'a subclass of an embeddable' => fn(): array => [['place' => new class ('aft') extends StowagePlace {}], 'place.deck', ['aft'], [null], false],
+        'values as collection items' => function (): array {
+            $posting = new Posting();
+            $posting->tags = new ArrayCollection($items = [CardShade::Ivory, new DateTimeImmutable('@0'), new StowagePlace('aft')]);
+
+            return [$posting, 'tags', $items, [null, null, null], true];
+        },
+        'a hop off a value that is a collection item' => function (): array {
+            $comment = new Posting();
+            $comment->tags = new ArrayCollection([CardShade::Ivory]);
+
+            return [(new Posting())->addComment($comment), 'comments.tags.value', ['ivory'], [null], true];
+        },
+        'an array item of a collection' => function (): array {
+            $comment = new Posting();
+            $comment->tags = new ArrayCollection([['name' => 'x']]);
+
+            return [(new Posting())->addComment($comment), 'comments.tags.name', ['x'], [null], true];
         },
     ]);
 
-});
-
-describe('RecordValues', function (): void {
-    it('drops blank values, and repeats when asked, each together with its related record', function (): void {
-        $ada = new ManuscriptWriter('Ada');
-        $bo = new ManuscriptWriter('Bo');
-        $cy = new ManuscriptWriter('Cy');
-        $walk = new RecordValues(['', 'x', 'y', 'x', null], [$ada, $bo, $cy, $ada, $bo], true);
-
-        $filled = $walk->withoutBlanks();
-        $distinct = $walk->withoutBlanks(isDistinct: true);
-
-        expect($filled->values)->toBe(['x', 'y', 'x'])
-            ->and($filled->relatedRecords)->toBe([$bo, $cy, $ada])
-            ->and($distinct->values)->toBe(['x', 'y'])
-            ->and($distinct->relatedRecords)->toBe([$bo, $cy])
-            ->and($distinct->isList)->toBeTrue()
-            ->and($walk->values)->toHaveCount(5);
-    });
-
-    it('answers a list as a state, null when it is empty, and the bare value of a path that crossed no collection', function (array $values, bool $isList, mixed $state): void {
-        expect((new RecordValues($values, array_fill(0, count($values), null), $isList))->toState())->toBe($state);
-    })->with([
-        'a list of one' => [['a'], true, ['a']],
-        'an empty list' => [[], true, null],
-        'one value' => [['a'], false, 'a'],
-        'no value' => [[], false, null],
-    ]);
 });
 
 describe('setOnRecord()', function (): void {

@@ -8,7 +8,7 @@ use function Sylament\Support\blank;
 
 /**
  * What one walk of a record reaches ({@see PropertyAccessor::walkRecord()}): the values, depth-first, each at the index
- * of the object it was read off, and whether the walk crossed a collection, which makes a list of them.
+ * of its related record, and whether the walk crossed a collection, which makes a list of them.
  *
  * @internal
  */
@@ -16,7 +16,8 @@ final readonly class RecordValues
 {
     /**
      * @param list<mixed>       $values
-     * @param list<object|null> $relatedRecords the object each value was read off, null for the record itself
+     * @param list<object|null> $relatedRecords the record each value was read off, null for a value read without
+     *                                          leaving the walked record, or with no record behind it
      */
     public function __construct(
         public array $values,

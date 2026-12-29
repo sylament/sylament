@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sylament\Schemas\State;
 
+use DateTimeInterface;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping\Embeddable;
 use Doctrine\ORM\Mapping\Entity;
 use LogicException;
 use ReflectionClass;
@@ -15,6 +17,7 @@ use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Traversable;
+use UnitEnum;
 
 final readonly class PropertyAccessor
 {
@@ -107,13 +110,16 @@ final readonly class PropertyAccessor
     /**
      * Every value a dotted path reaches from a record, depth-first: one for a walk of to-one hops, one per item for
      * each collection crossed. A null or scalar met before the path ends contributes nothing, and neither does a
-     * segment the record cannot answer, so this never raises what {@see getFromRecord()} does.
+     * segment whose read raises AccessException, which {@see getFromRecord()} passes on; anything else a read throws
+     * passes through.
      *
      * @param object|array<array-key, mixed> $record
+     *
+     * @internal
      */
     public function walkRecord(object|array $record, string $path): RecordValues
     {
-        return $this->walkSegments($record, explode('.', $path), $record, holder: null);
+        return $this->walkSegments($record, explode('.', $path), holder: null, isRecord: true);
     }
 
     /**
@@ -355,10 +361,10 @@ final readonly class PropertyAccessor
 
     /**
      * @param list<string> $segments
-     * @param object|array<array-key, mixed> $record
-     * @param object|null $holder the object the walk last read a property off, or the collection item it stands in
+     * @param object|null $holder the related record of what is read next
+     * @param bool $isRecord whether `$current` is the record the walk began at, whose own reads have no related record
      */
-    private function walkSegments(mixed $current, array $segments, object|array $record, ?object $holder): RecordValues
+    private function walkSegments(mixed $current, array $segments, ?object $holder, bool $isRecord = false): RecordValues
     {
         foreach ($segments as $index => $segment) {
             if ($current instanceof Collection) {
@@ -366,17 +372,19 @@ final readonly class PropertyAccessor
                 $relatedRecords = [];
 
                 foreach ($current as $item) {
-                    $walk = $this->walkSegments($item, array_slice($segments, $index), $record, is_object($item) ? $item : null);
+                    $walk = $this->walkSegments($item, array_slice($segments, $index), $this->asRelatedRecord($item));
 
-                    $values = [...$values, ...$walk->values];
-                    $relatedRecords = [...$relatedRecords, ...$walk->relatedRecords];
+                    array_push($values, ...$walk->values);
+                    array_push($relatedRecords, ...$walk->relatedRecords);
                 }
 
                 return new RecordValues($values, $relatedRecords, isList: true);
             }
 
             if (is_object($current)) {
-                $holder = $current;
+                if (! $isRecord || $index > 0) {
+                    $holder = $this->asRelatedRecord($current) ?? $holder;
+                }
 
                 try {
                     $current = $this->getFromRecord($current, $segment);
@@ -398,13 +406,22 @@ final readonly class PropertyAccessor
         if ($current instanceof Collection) {
             $items = array_values($current->toArray());
 
-            return new RecordValues($items, array_map(
-                static fn(mixed $item): ?object => is_object($item) && $item !== $record ? $item : null,
-                $items,
-            ), isList: true);
+            return new RecordValues($items, array_map($this->asRelatedRecord(...), $items), isList: true);
         }
 
-        return new RecordValues([$current], [$holder === $record ? null : $holder], isList: false);
+        return new RecordValues([$current], [$holder], isList: false);
+    }
+
+    /**
+     * The value as a related record: an object that is no enum, date or embeddable, which a record only holds.
+     */
+    private function asRelatedRecord(mixed $value): ?object
+    {
+        if (! is_object($value) || $value instanceof UnitEnum || $value instanceof DateTimeInterface) {
+            return null;
+        }
+
+        return $this->hasClassAttribute($value, Embeddable::class) ? null : $value;
     }
 
     /**
@@ -621,8 +638,18 @@ final readonly class PropertyAccessor
      */
     private function isRecord(object $value): bool
     {
+        return $this->hasClassAttribute($value, Entity::class);
+    }
+
+    /**
+     * Whether the object's class, or a class it extends, carries the attribute.
+     *
+     * @param class-string $attribute
+     */
+    private function hasClassAttribute(object $value, string $attribute): bool
+    {
         for ($class = new ReflectionClass($value); $class !== false; $class = $class->getParentClass()) {
-            if ($class->getAttributes(Entity::class) !== []) {
+            if ($class->getAttributes($attribute) !== []) {
                 return true;
             }
         }

@@ -132,7 +132,8 @@ Under an import's `{_locale}` it probes each locale the requirement lists, and o
 A home no sample value meets the requirements of is a warning that it could not be judged, because silence would read as closed.
 A panel that lets a guest into its home page is usually a gate that was never written, whether it signs its users in through `login()` or through a single sign-on of the firewall's own, and the finding names the rule to add.
 It is a warning, since a panel may be public by design, and it says to leave it there, or to end it with a `PUBLIC_ACCESS` rule on the panel's path, which states the design where the next reader looks for it.
-That rule ends where the panel's path does, `(?:/|$)`, and goes after every narrower rule, because a bare prefix listed first would open another panel whose path starts with the same letters, and nothing would report it.
+Either rule goes after every narrower one, because a bare prefix listed first would put its weaker role over a stricter rule below it.
+The `PUBLIC_ACCESS` one ends where the panel's path does, `(?:/|$)`, because a bare prefix would open another panel whose path starts with the same letters, and nothing would report it.
 A rule keyed on `host` or on `ips` that the probe does not meet is no reason to leave the warning, because the panel then answers every other host or every other address, so the finding asks for a rule without either key.
 
 ### A logout URL under a rule a signed-in user can fail keeps a refused user signed in
@@ -150,10 +151,11 @@ It is a warning, because `FirewallConfig` does not say whether a firewall is laz
 It reports an error when the two draw other attributes, since a rule the developer wrote for the page then does not hold for the page's live requests: a rule anchored with `$`, one keyed on `route`, `attributes` or `methods`, since the live request's route is `sylament_live` and its method is `POST`.
 The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
-The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
-For a `PUBLIC_ACCESS` rule it is `<path>(?:/_live/|$)` instead, because a prefix would open every page below that one, and no check would report it.
+Where nothing guards the live requests, the fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
+Where another rule guards them, or the page's rule is `PUBLIC_ACCESS`, it is the page's own pattern ending in `(?:/_live/|$)`, because a prefix listed first would put the page's weaker rule over every page below it, and no check would report it.
 A home that only redirects has nothing a live request could replay, so it is reported only when it refuses a guest and its live requests do not.
-The pattern it names is built from the route's path, each placeholder a `[^/]+`, so it covers every record of a record page and not the sample the probe filled in.
+The prefix it names is built from the route's path, each placeholder a `[^/]+`, so it covers every record of a record page and not the sample the probe filled in; the bounded form names no pattern for such a path, because a `[^/]+` would match the pages beside the record too, `create` among them.
+A page is judged in each locale its import lists, and reported once.
 The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.
 
 ### A page or its live requests can fall under another firewall than the panel

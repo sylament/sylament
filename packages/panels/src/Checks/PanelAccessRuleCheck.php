@@ -61,7 +61,7 @@ class PanelAccessRuleCheck implements Check
 
                 $home = $url['host'] . $url['path'];
                 $pattern = $context->getPrefixPattern($route);
-                $advice = 'after the rule for its login page when it has one; a rule on host or ips leaves it open on every other host or to every other address, so add one without either key; #[IsGranted] guards no page of a panel. Leave the warning only for a panel that is public on purpose';
+                $advice = 'listed after every narrower rule, such as the one for its login page; a rule on host or ips leaves it open on every other host or to every other address, so add one without either key; #[IsGranted] guards no page of a panel. Leave the warning only for a panel that is public on purpose';
 
                 yield $access->isSecured
                     ? new Finding(

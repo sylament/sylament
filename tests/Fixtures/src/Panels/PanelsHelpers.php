@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Fixtures\Panels;
 
 use ArrayObject;
+use Closure;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
@@ -53,8 +54,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcher\AttributesRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
+use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\AccessMap;
 use Symfony\Component\Security\Http\AccessMapInterface;
@@ -79,6 +82,39 @@ trait PanelsHelpers
 
         // A panel that switches an account page on needs the loader to hold both services, which it never calls.
         return new PanelRouteLoader($panels, $resources, $routeFileLoader, $environment, rateLimiterBuilder: static fn(): null => null, mailer: static fn(): null => null)();
+    }
+
+    /**
+     * A registry of one panel of a case's own, and a router over the routes it loads, changed as their import may.
+     *
+     * @param Closure(Panel): Panel $configure
+     * @param Closure(RouteCollection): mixed|null $import
+     *
+     * @return array{PanelRegistry, Router}
+     */
+    protected function routedPanel(Closure $configure, ?Closure $import = null): array
+    {
+        $resources = static::getContainer()->get(ResourceRegistry::class);
+
+        if (! $resources instanceof ResourceRegistry) {
+            throw new LogicException('The container holds no resource registry.');
+        }
+
+        $panels = new PanelRegistry([new class ($configure) extends PanelProvider {
+            /**
+             * @param Closure(Panel): Panel $configure
+             */
+            public function __construct(private readonly Closure $configure) {}
+
+            public function panel(Panel $panel): Panel
+            {
+                return ($this->configure)($panel);
+            }
+        }]);
+        $routes = $this->loadPanelRoutes($panels, $resources);
+        $import?->__invoke($routes);
+
+        return [$panels, new Router(new ClosureLoader(), static fn(): RouteCollection => $routes)];
     }
 
     /**

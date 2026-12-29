@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Sylament\Panels\Checks\PanelAccessRuleCheck;
 use Sylament\Panels\Panel;
-use Sylament\Panels\PanelProvider;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Support\Checks\Finding;
@@ -22,21 +21,6 @@ beforeEach(function (): void {
         $this::securityFindings(new PanelAccessRuleCheck(), withSecurity: $withSecurity, rules: array_values($rules)),
         static fn(Finding $finding): bool => str_contains($finding->message, sprintf('Panel "%s"', $panelId)),
     ));
-    // A registry of one panel of the case's own, and a router over the routes it loads, as an import may change them.
-    $this->routed = function (Closure $configure, ?Closure $import = null): array {
-        $panels = new PanelRegistry([new class ($configure) extends PanelProvider {
-            public function __construct(private readonly Closure $configure) {}
-
-            public function panel(Panel $panel): Panel
-            {
-                return ($this->configure)($panel);
-            }
-        }]);
-        $routes = $this->loadPanelRoutes($panels, $this::getContainer()->get(ResourceRegistry::class));
-        $import?->__invoke($routes);
-
-        return [$panels, new Router(new ClosureLoader(), static fn(): RouteCollection => $routes)];
-    };
 });
 
 it("finds nothing in the fixture's sign-in desk, whose home page a rule covers", function (): void {
@@ -70,7 +54,7 @@ it('warns of a login() panel whose home URL no access_control rule covers, and s
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Warning)
         ->and($findings[0]->message)->toContain('Panel "plain-desk"', '/plain-desk', 'no access_control rule')
-        ->and($findings[0]->fix)->toContain('^/plain-desk', 'a rule on host or ips leaves it open on every other host or to every other address');
+        ->and($findings[0]->fix)->toContain('^/plain-desk', 'listed after every narrower rule, such as the one for its login page', 'a rule on host or ips leaves it open on every other host or to every other address');
 });
 
 it('finds nothing once a rule covers the home URL, one that opens the panel on purpose included', function (string $attribute): void {
@@ -97,7 +81,7 @@ it('judges the home URL on the domain the panel is served on, so a rule on that 
 });
 
 it('judges the home URL on each domain the panel is served on, naming the one a rule leaves open', function (): void {
-    [$panels, $router] = ($this->routed)(static fn(Panel $panel): Panel => $panel->id('twin-desk')->path('twin-desk')->domains(['a.example.test', 'b.example.test'])->pages([DeskHomePage::class]));
+    [$panels, $router] = $this->routedPanel(static fn(Panel $panel): Panel => $panel->id('twin-desk')->path('twin-desk')->domains(['a.example.test', 'b.example.test'])->pages([DeskHomePage::class]));
 
     $findings = $this::securityFindings(new PanelAccessRuleCheck(), $panels, rules: [$this::accessRule('ROLE_ADMIN', new HostRequestMatcher('^a\\.example\\.test$'))], router: $router);
 
@@ -106,7 +90,7 @@ it('judges the home URL on each domain the panel is served on, naming the one a 
 });
 
 it('judges a home URL imported under a locale placeholder, and asks for a rule that holds for every locale', function (): void {
-    [$panels, $router] = ($this->routed)(
+    [$panels, $router] = $this->routedPanel(
         static fn(Panel $panel): Panel => $panel->id('tongue-desk')->path('tongue-desk')->pages([DeskHomePage::class]),
         static fn(RouteCollection $routes) => $routes->addPrefix('/{_locale}', requirements: ['_locale' => 'en|fr']),
     );
@@ -119,7 +103,7 @@ it('judges a home URL imported under a locale placeholder, and asks for a rule t
 });
 
 it('judges every locale the import lists, and one its requirement describes', function (string $requirement, ?string $rule, ?string $path): void {
-    [$panels, $router] = ($this->routed)(
+    [$panels, $router] = $this->routedPanel(
         static fn(Panel $panel): Panel => $panel->id('tongue-desk')->path('tongue-desk')->pages([DeskHomePage::class]),
         static fn(RouteCollection $routes) => $routes->addPrefix('/{_locale}', requirements: ['_locale' => $requirement]),
     );

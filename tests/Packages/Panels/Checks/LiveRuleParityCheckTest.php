@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\LiveRuleParityCheck;
+use Sylament\Panels\Panel;
 use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
+use Sylament\Tests\Fixtures\Panels\SignInDesk\DeskHomePage;
 use Symfony\Component\HttpFoundation\RequestMatcher\MethodRequestMatcher;
 use Symfony\Component\HttpFoundation\RequestMatcher\PathRequestMatcher;
 use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Http\AccessMapInterface;
 
 beforeEach(function (): void {
@@ -26,7 +29,7 @@ it('reports a page rule anchored with $, which the live URL under the page never
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->message)->toContain('panel "gated-desk"', 'GET /gated-desk/ledger-page', 'ROLE_SUPER', 'POST /gated-desk/ledger-page/_live/', 'ROLE_ADMIN')
-        ->and($findings[0]->fix)->toContain('^/gated-desk/ledger-page', 'prefix');
+        ->and($findings[0]->fix)->toContain('End its path pattern with (?:/_live/|$)', '^/gated-desk/ledger-page(?:/_live/|$)');
 });
 
 it("reports a rule keyed on a page's route, which its live requests carry the live route's name instead of", function (): void {
@@ -79,11 +82,26 @@ it('leaves a home that is a redirect alone where its live requests are guarded',
     expect(($this->check)($this::pathAccessRule("^{$path}$", $attribute), $this::pathAccessRule("^{$path}/", 'ROLE_SUPER')))->toBe([]);
 })->with(['PUBLIC_ACCESS', 'ROLE_USER']);
 
-it('repairs a rule that opens a page alone with one that opens no page below it', function (): void {
-    $findings = ($this->check)($this::pathAccessRule('^/gated-desk/gardens$', 'PUBLIC_ACCESS'));
+it('repairs a rule by widening it to what is below the page only where nothing guards that', function (string $page, string $attribute, string $fix): void {
+    $findings = ($this->check)($this::pathAccessRule("^{$page}$", $attribute));
 
     expect($findings)->toHaveCount(1)
-        ->and($findings[0]->fix)->toContain('^/gated-desk/gardens(?:/_live/|$)')->not->toContain('no $');
+        ->and($findings[0]->fix)->toContain($fix);
+})->with([
+    'a page opened in a guarded panel' => ['/gated-desk/gardens', 'PUBLIC_ACCESS', '^/gated-desk/gardens(?:/_live/|$)'],
+    'a page of a weaker role in a guarded panel' => ['/gated-desk/gardens', 'ROLE_USER', '^/gated-desk/gardens(?:/_live/|$)'],
+    'the home of a panel nothing else guards' => ['/plain-desk', 'ROLE_USER', 'as a prefix of the page\'s path, ^/plain-desk with no $'],
+]);
+
+it('judges the pages of every locale the import lists', function (): void {
+    [$panels, $router] = $this->routedPanel(
+        static fn(Panel $panel): Panel => $panel->id('tongue-desk')->path('tongue-desk')->pages([DeskHomePage::class]),
+        static fn(RouteCollection $routes) => $routes->addPrefix('/{_locale}', requirements: ['_locale' => 'en|sk']),
+    );
+    $findings = $this::securityFindings(new LiveRuleParityCheck(), $panels, rules: [$this::pathAccessRule('^/en/', 'ROLE_ADMIN'), $this::pathAccessRule('^/sk/tongue-desk$', 'ROLE_ADMIN')], router: $router);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('GET /sk/tongue-desk asks for ROLE_ADMIN, POST /sk/tongue-desk/_live/');
 });
 
 it("fills a record page's placeholder to judge it", function (): void {
@@ -91,7 +109,7 @@ it("fills a record page's placeholder to judge it", function (): void {
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain('GET /gated-desk/gardens/1/edit')
-        ->and($findings[0]->fix)->toContain('^/gated-desk/gardens/[^/]+/edit', 'no $');
+        ->and($findings[0]->fix)->toContain('End its path pattern with (?:/_live/|$)')->not->toContain('[^/]+');
 });
 
 describe('a page or its live requests under another firewall', function (): void {

@@ -18,6 +18,7 @@
         "ext-filter": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "doctrine/collections": "^2.2 || ^3.1",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.7",
         "doctrine/persistence": "^3.3.1 || ^4",

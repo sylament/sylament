@@ -97,7 +97,7 @@ The bootstrap file's name is the recipe's convention, so an application that ren
 ### A missing live-component route is an error because the application's own live components post to it
 
 `LiveComponentRouteCheck` reports a route collection without `ux_live_component`, which UX LiveComponent's recipe creates in `config/routes/ux_live_component.yaml`, and advises the recipe with the caveat that `composer recipes:install --force` rewrites every file it owns.
-Every live component a panel draws posts to the panels' own live route under its page's path ([routing.md](../panels/routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), so the route this check asks for serves the application's own live components that keep UX's route, the hosts of its forms, actions and tables among them.
+Every live component a panel draws posts to the panels' own live route under its page's path ([live-route.md](../panels/live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), so the route this check asks for serves the application's own live components that keep UX's route, the hosts of its forms, actions and tables among them.
 The command exists only under Flex, so the repair also names the route file to write by hand, as SpaTurboCheck's repair names the hand path of its recipe.
 
 ### An override of an ICU domain without intl-icu prints its placeholders as written

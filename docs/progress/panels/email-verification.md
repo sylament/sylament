@@ -40,20 +40,20 @@ How the prompt and the link are mounted is the [account pages'](account-pages.md
 
 ### An unverified user is held on a page load and on every live request under its path
 
-[`RequireVerifiedEmailListener`](../../../packages/panels/src/EventListener/RequireVerifiedEmailListener.php) runs on `kernel.request` for a panel with `emailVerification()`, after the firewall and [`LivePagePathGuard`](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) and before UX reads the props.
+[`RequireVerifiedEmailListener`](../../../packages/panels/src/EventListener/RequireVerifiedEmailListener.php) runs on `kernel.request` for a panel with `emailVerification()`, after the firewall and [`LivePagePathGuard`](live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) and before UX reads the props.
 It asks the page through a static flag, `isEmailVerificationRequired($panel)`: a page and a resource answer the panel's setting, a resource page its resource's, and an override opens one of them, or asks on a panel that does not.
 A verified user passes; an unverified one is redirected to the prompt, a live request through UX's redirect header.
 
 A live request names a component and no page, so the listener matches the path it runs under as a page load on the request's host, as Livewire runs a page's middleware again on its updates.
 So props a page handed out while its user was verified are refused once the user is not.
-The page that answers the path there is the one that handed the props out, because [the guard refuses a live request whose props name another path or panel](routing.md#a-live-request-runs-only-where-its-own-panel-answers-its-pages-path) before the listener runs.
+The page that answers the path there is the one that handed the props out, because [the guard refuses a live request whose props name another path or panel](live-route.md#a-live-request-runs-only-where-its-own-panel-answers-its-pages-path) before the listener runs.
 Where no page answers it, the listener holds the user whatever the panel's setting, because the page that asks may be the one it cannot find.
 
 The global search and the user menu post [under their panel's home path](global-search.md#the-field-posts-under-its-panels-home-path) whatever page draws them, so they ask the setting of the panel their props name, never the flag of the home page that answers: a dashboard that opens to everyone would otherwise open the search over every resource with it.
-They are told by their class, as [the listeners that place them there](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) tell them, so an application's own subclass under a name of its own asks the same.
+They are told by their class, as [the listeners that place them there](live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) tell them, so an application's own subclass under a name of its own asks the same.
 A resource that alone asks, on a panel that does not, is therefore still found by the search, and its pages hold the user.
 
-An application's own live component that keeps UX's route posts under no page's path, so the gate never sees its live requests, as [the path rules never do](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules): props a verified user was handed still run once the address is unverified again.
+An application's own live component that keeps UX's route posts under no page's path, so the gate never sees its live requests, as [the path rules never do](live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules): props a verified user was handed still run once the address is unverified again.
 Naming the live route in its `#[AsLiveComponent(route:)]` puts it under its page's path, and so under the gate.
 
 These stay open: the login, registration and password reset pages, the prompt, and every route that names no page, which are the links, the logout, the home route's redirect and [the panel's own routes](routing.md#a-routes-closure-builds-on-symfonys-routingconfigurator-and-mounts-before-the-pages).

@@ -61,7 +61,7 @@ Without a panel, it resolves or throws by the shape of the request:
 | what that component's hydration builds on a live request (a filterable table's `table()`), which runs [before the panel is current](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests) | throws |
 | a console command | throws |
 | the tester's mount, with or without `panelId`, since UX mounts outside any request | throws |
-| a tester-mounted page or relation manager without `panelId`, save one the tester [places in another panel](routing.md#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to) | throws, and the panel never boots there either |
+| a tester-mounted page or relation manager without `panelId`, save one the tester [places in another panel](live-route.md#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to) | throws, and the panel never boots there either |
 
 Outside a panel request it throws `<class>::get() found no current panel: it runs outside a panel request here (a console command, a live component of the application's own, a test's mount): pass the panel, <class>::get($panel).`
 While the panels are being built, in a provider's `panel()` or a plugin's `register()`, it throws its own `<class>::get() was called without a panel while the panels are being built …` before it reads the current panel, so the message names its fix rather than the registry's.
@@ -190,7 +190,7 @@ A precompiled full replacement sheet shipped as the theme is discouraged: a them
 A plugin ships its testing helpers as `Tests*` traits, which the application composes into its own tester class; how the application names that class to `createLiveComponent()` is the tester seam, `getTestableClass()`, whose two lines and one method are the [semantics](../actions/testable.md#an-application-names-its-own-tester-class-through-gettestableclass) entry of actions' testable.md, and the plugin's README names the trait to add and prefixes its helpers' names with its own.
 A field plugin tests its field through a fixture page and `createLiveComponent()`, as a Filament plugin author tests through a Livewire component of their own.
 A test whose case depends on the panel booting (a plugin's `boot()`, a `bootUsing()` callback, or `get()` from a template or an action) passes `panelId` in the tester's data, on the default panel too: a tester-mounted page or relation manager without it names no panel on its live requests, so nothing boots there, while `getPanel()` still answers the default panel.
-One whose page the default panel does not route is mounted with the `panelId` of the one panel that does, which the tester names in its place ([routing.md](routing.md#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to)).
+One whose page the default panel does not route is mounted with the `panelId` of the one panel that does, which the tester names in its place ([live-route.md](live-route.md#a-test-drives-a-panel-components-live-requests-under-the-page-it-belongs-to)).
 `get()` throws in a tested `mount()` either way, because the tester mounts outside any request.
 A page whose `content()` calls `get()` throws there too, since the tester builds `content` at that mount, so its test also pushes a `Request` carrying `_sylament_panel` onto `request_stack` before `createLiveComponent()`, beside `panelId`.
 

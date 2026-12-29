@@ -85,7 +85,7 @@ And declared items come before loose ones on a sort tie, again matching, because
 
 ### An empty band never resolves a panel
 
-The band is emitted **once**, by [the base page chrome](routing.md) every page template extends.
+The band is emitted **once**, by [the base page chrome](custom-pages.md#the-block-contract-is-the-page-bodys-public-api) every page template extends.
 The chrome reads `this.getCachedSubNavigation` first and only asks for the **position** when that is non-empty:
 
 ```twig

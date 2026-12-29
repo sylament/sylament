@@ -305,7 +305,7 @@ The crumb and search ladders keep Filament's `hasPage() && can*()` form, so a cr
 ### Route middleware is the application's firewall and path rules
 
 Filament's resource and page `$routeMiddleware` / `$withoutRouteMiddleware` and the panel's `authenticatedRoutes()` put Laravel middleware on a route group.
-Symfony gates a route by its firewall and the `access_control` rule its path matches, which reach a resource's pages and their live requests by path ([routing.md](routing.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), and a route an application registers under a panel's path through `routes()` meets that path's rule too, so none of the three is ported.
+Symfony gates a route by its firewall and the `access_control` rule its path matches, which reach a resource's pages and their live requests by path ([live-route.md](live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)), and a route an application registers under a panel's path through `routes()` meets that path's rule too, so none of the three is ported.
 What a signed-in user may do beyond the path's rule is the resource's `HasAuthorization`.
 
 ### Resources are collected from a tag, not discovered on the filesystem

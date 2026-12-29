@@ -77,6 +77,16 @@ trait HasActions
     protected ?array $cachedMountedActions = null;
 
     /**
+     * The frames resolved so far while a stack resolves, which the getters answer meanwhile, so a closure reading
+     * the stack does not start resolving it again.
+     *
+     * @internal
+     *
+     * @var array<Action>|null
+     */
+    protected ?array $resolvingMountedActions = null;
+
+    /**
      * @internal
      *
      * @var array<int, bool>
@@ -508,6 +518,10 @@ trait HasActions
 
         $actionNestingIndex ??= array_key_last($this->mountedActions);
 
+        if ($this->resolvingMountedActions !== null) {
+            return $this->resolvingMountedActions[$actionNestingIndex] ?? null;
+        }
+
         if (array_key_exists((string) $actionNestingIndex, $this->cachedMountedActions ?? [])) {
             return $this->cachedMountedActions[$actionNestingIndex];
         }
@@ -524,6 +538,10 @@ trait HasActions
     {
         if ($this->mountedActions === []) {
             return [];
+        }
+
+        if ($this->resolvingMountedActions !== null) {
+            return $this->resolvingMountedActions;
         }
 
         $cachedMountedActions = $this->cachedMountedActions ?? [];
@@ -697,12 +715,18 @@ trait HasActions
      */
     protected function cacheMountedActions(array $mountedActions): array
     {
+        // A closure may mount or unmount while the stack it belongs to resolves, which starts a resolution inside this one.
+        $outerResolvingMountedActions = $this->resolvingMountedActions;
+        $this->resolvingMountedActions = [];
+
         try {
             return $this->cachedMountedActions = $this->resolveActions($mountedActions);
         } catch (ActionNotResolvableException) {
             $this->forgetCachedMountedActionSchemas();
 
             return $this->cachedMountedActions = [];
+        } finally {
+            $this->resolvingMountedActions = $outerResolvingMountedActions;
         }
     }
 
@@ -770,6 +794,10 @@ trait HasActions
 
             $resolvedActions[] = $resolvedAction;
 
+            if ($this->resolvingMountedActions !== null) {
+                $this->resolvingMountedActions = $resolvedActions;
+            }
+
             $this->getActionsSchemaHostOrNull()?->cacheSchema(
                 "mountedActionSchema{$actionNestingIndex}",
                 $this->getMountedActionSchema($actionNestingIndex, $resolvedAction),
@@ -800,7 +828,7 @@ trait HasActions
             return null;
         }
 
-        // Security: a client names the method through mountAction()'s $name, so refuse before invoking any method of the host's contract (getMountedAction() resolves the stack that names it, and so recurses), any that needs an argument or any that does not declare an action.
+        // Security: a client names the method through mountAction()'s $name, so refuse before invoking any method of the host's contract (the host's own machinery, whose getMountedAction() answers a mounted action under a name that is not its own), any that needs an argument or any that does not declare an action.
         if (method_exists(InteractsWithActions::class, $methodName)) {
             return null;
         }

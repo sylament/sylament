@@ -811,6 +811,25 @@ describe("a schema component's record", function (): void {
             ->and($this->reload($vase))->toBeRecord(name: 'Vase');
     });
 
+    it("runs a modal's item action whose closure reads the stack it is being resolved into", function (string $name): void {
+        $this->seed($lamp = new Product('Lamp'), new Product('Vase'));
+        $context = ['recordKey' => (string) $lamp->id, 'schemaComponent' => 'mountedActionSchema0.consulted'];
+
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->mountAction('consult')
+            ->call('mountAction', ['name' => $name, 'context' => $context]);
+
+        expect($tester->component()->getMountedAction()?->getContext())->toBe($context);
+
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Lamp removed']);
+    })->with([
+        'record()' => ['byRecord'],
+        'schema()' => ['bySchema'],
+        'visible()' => ['byVisibility'],
+    ]);
+
     it('compares the key of a frame that carries a table flag besides its schema component', function (): void {
         $this->seed($lamp = new Product('Lamp'), new Product('Vase'));
 

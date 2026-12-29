@@ -64,13 +64,21 @@ trait HasChildComponents
      * implicit `default` schema (that only happens on an explicit
      * {@see getChildSchema()} call), so state walks don't spawn phantom schemas.
      *
+     * With `$shouldBuild` false no closure runs: a child schema one builds is
+     * answered as it was last built, and left out while it has not been, as are
+     * the children of a display, which it may build from the value it shows.
+     *
      * @return array<Schema>
      */
-    public function getChildSchemas(): array
+    public function getChildSchemas(bool $shouldBuild = true): array
     {
         $schemas = [];
 
         foreach (array_keys($this->childComponents) as $key) {
+            if (! $shouldBuild && ! $this->canAnswerChildSchemaWithoutClosure((string) $key)) {
+                continue;
+            }
+
             if ($key === 'default') {
                 foreach ($this->getCachedDefaultChildSchemas() as $defaultSchema) {
                     $schemas[] = $defaultSchema;
@@ -79,7 +87,9 @@ trait HasChildComponents
                 continue;
             }
 
-            $schema = $this->getChildSchema((string) $key);
+            $schema = ! $shouldBuild && array_key_exists($key, $this->builtSlotSchemas)
+                ? $this->builtSlotSchemas[$key]
+                : $this->getChildSchema((string) $key);
 
             if ($schema instanceof Schema) {
                 $schemas[] = $schema;
@@ -87,6 +97,15 @@ trait HasChildComponents
         }
 
         return $schemas;
+    }
+
+    private function canAnswerChildSchemaWithoutClosure(string $key): bool
+    {
+        if ($key === 'default' ? $this->cachedDefaultChildSchemas !== null : array_key_exists($key, $this->builtSlotSchemas)) {
+            return true;
+        }
+
+        return ! $this->isDisplay() && $this->getKnownChildComponents($key) !== null;
     }
 
     /**

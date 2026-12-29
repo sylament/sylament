@@ -151,6 +151,9 @@ Pinned through a group in a cloned schema, in a cloned `Actions` component and i
 ### A state path leads to the component that holds the state
 
 `getComponentByStatePath()` answers the first [state-bound](component.md#a-component-that-only-displays-is-not-state-bound) component of the path, and one that only displays it when there is no other, so `$get()` and `$set()` reach the field whichever of the two is declared first.
+Past a component that only displays, the search runs no closure: `getChildSchemas(shouldBuild: false)` answers the child schemas a closure built last and leaves out those it has yet to build.
+A closure met there may be building children from the very value the display computes, which would then be asked for while it is computed.
+So a field that only an unbuilt closure holds is found once a walk has built it.
 
 ### A schema's constant state is what its components show, not what its form holds
 

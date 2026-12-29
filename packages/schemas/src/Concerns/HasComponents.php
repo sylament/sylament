@@ -303,7 +303,9 @@ trait HasComponents
     /**
      * Resolve the component owning an absolute state path, descending into child
      * schemas: the first that is state-bound, else the first that names the path
-     * without holding state at it. Never descends into the children of a component in
+     * without holding state at it. Past such a one no closure runs to build child
+     * schemas, because it may be building them from the value that one shows.
+     * Never descends into the children of a component in
      * `$skipComponentsChildContainersWhileSearching` (identity), so a component's
      * own `$get`/`$set` cannot recurse into itself. Callers pass absolute paths.
      *
@@ -313,6 +315,15 @@ trait HasComponents
     {
         $unbound = null;
 
+        return $this->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound) ?? $unbound;
+    }
+
+    /**
+     * @param array<Component> $skipComponentsChildContainersWhileSearching
+     * @param Component|null   $unbound                                     the first component found that names the path without holding state at it
+     */
+    private function findStateBoundComponent(string $statePath, array $skipComponentsChildContainersWhileSearching, ?Component &$unbound): ?Component
+    {
         foreach ($this->getComponents(withActions: false) as $component) {
             $componentStatePath = $component->getStatePath();
 
@@ -331,18 +342,16 @@ trait HasComponents
             }
 
             if (blank($componentStatePath) || str_starts_with($statePath, "{$componentStatePath}.")) {
-                foreach ($component->getChildSchemas() as $childSchema) {
-                    $found = $childSchema->getComponentByStatePath($statePath, $skipComponentsChildContainersWhileSearching);
+                foreach ($component->getChildSchemas(shouldBuild: ! $unbound instanceof Component) as $childSchema) {
+                    $found = $childSchema->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound);
 
-                    if ($found?->isStateBound() === true) {
+                    if ($found instanceof Component) {
                         return $found;
                     }
-
-                    $unbound ??= $found;
                 }
             }
         }
 
-        return $unbound;
+        return null;
     }
 }

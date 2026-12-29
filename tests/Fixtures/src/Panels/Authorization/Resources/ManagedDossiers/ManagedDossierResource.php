@@ -8,13 +8,15 @@ use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ListDossiers;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageGuardedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageLooseFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageNarrowedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageSealingFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageUnguardedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\TitledResource;
 
 /**
  * Dossiers whose folios are managed on relationship-table pages of their own: one speaking through a related resource,
- * one with none, one with none that demands a voter's answer, and one skipping authorization.
+ * one with none, one with none that demands a voter's answer, one skipping authorization, and one whose own `can*()`
+ * overrides refuse.
  */
 final class ManagedDossierResource extends TitledResource
 {
@@ -30,6 +32,7 @@ final class ManagedDossierResource extends TitledResource
             'loose-folios' => ManageLooseFolios::route('/{record}/loose-folios'),
             'guarded-folios' => ManageGuardedFolios::route('/{record}/guarded-folios'),
             'unguarded-folios' => ManageUnguardedFolios::route('/{record}/unguarded-folios'),
+            'narrowed-folios' => ManageNarrowedFolios::route('/{record}/narrowed-folios'),
         ];
     }
 }

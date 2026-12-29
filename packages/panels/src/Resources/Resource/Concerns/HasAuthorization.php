@@ -6,9 +6,9 @@ namespace Sylament\Panels\Resources\Resource\Concerns;
 
 use BackedEnum;
 use LogicException;
-use ReflectionMethod;
 use Sylament\Panels\CurrentPanel;
 use Sylament\Panels\PanelRegistry;
+use Sylament\Panels\Resources\Concerns\HonorsAuthorizationMethodOverrides;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Support\Authorization\AccessDecisions;
 use Sylament\Support\Authorization\AllowedByDefault;
@@ -20,6 +20,8 @@ use UnitEnum;
 
 trait HasAuthorization
 {
+    use HonorsAuthorizationMethodOverrides;
+
     // Security: a resource asks the application's voters each ability Filament's policies answer, on the record, else
     // on its record class. An ability no voter has an opinion on is allowed, as Filament allows one with no policy,
     // unless the resource calls `checkPolicyExistence(false)` or its panel `strictAuthorization()`.
@@ -27,11 +29,6 @@ trait HasAuthorization
     protected static bool $shouldCheckPolicyExistence = true;
 
     protected static bool $shouldSkipAuthorization = false;
-
-    /**
-     * @var array<string, array{0: ?object, 1: AccessDecision}>
-     */
-    protected array $authorizationMethodOverridesInProgress = [];
 
     private ?AuthorizationCheckerInterface $authorizationChecker = null;
 
@@ -131,7 +128,7 @@ trait HasAuthorization
 
     public function getViewAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('viewAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canViewAny', 'viewAny');
     }
 
     public function getCreateAuthorizationResponse(): AccessDecision
@@ -146,42 +143,42 @@ trait HasAuthorization
 
     public function getDeleteAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('delete', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canDelete', 'delete', $record);
     }
 
     public function getDeleteAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('deleteAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canDeleteAny', 'deleteAny');
     }
 
     public function getForceDeleteAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('forceDelete', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canForceDelete', 'forceDelete', $record);
     }
 
     public function getForceDeleteAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('forceDeleteAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canForceDeleteAny', 'forceDeleteAny');
     }
 
     public function getReorderAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('reorder');
+        return $this->getAuthorizationResponseUsingMethodOverride('canReorder', 'reorder');
     }
 
     public function getReplicateAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('replicate', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canReplicate', 'replicate', $record);
     }
 
     public function getRestoreAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('restore', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canRestore', 'restore', $record);
     }
 
     public function getRestoreAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('restoreAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canRestoreAny', 'restoreAny');
     }
 
     public function getViewAuthorizationResponse(object $record): AccessDecision
@@ -339,27 +336,6 @@ trait HasAuthorization
     }
 
     /**
-     * Keeps an application's `canCreate()`, `canEdit()` or `canView()` override answering on the response methods'
-     * path: it may deny what the voters allow, never allow what they deny.
-     *
-     * @internal
-     */
-    protected function getAuthorizationResponseUsingMethodOverride(string $method, string $action, ?object $record = null): AccessDecision
-    {
-        $key = static::class . '::' . $method;
-
-        // The override may call the parent `can*()` method, which calls this method again. Reuse the response computed
-        // for the same record.
-        if (array_key_exists($key, $this->authorizationMethodOverridesInProgress)) {
-            [$inProgressRecord, $inProgressResponse] = $this->authorizationMethodOverridesInProgress[$key];
-
-            return ($inProgressRecord === $record) ? $inProgressResponse : $this->getAuthorizationResponse($action, $record);
-        }
-
-        return $this->applyAuthorizationMethodOverride($method, $this->getAuthorizationResponse($action, $record), $record);
-    }
-
-    /**
      * The voters' answer on any subject, else what an ability no voter answered is worth to the class asking it; the
      * relationship table answers its own questions through it too.
      *
@@ -444,29 +420,6 @@ trait HasAuthorization
         }
 
         return $abstention;
-    }
-
-    /**
-     * Lets an overridden `can*()` method deny a granted response, the parent `can*()` it calls answering that response.
-     */
-    private function applyAuthorizationMethodOverride(string $method, AccessDecision $response, ?object $record): AccessDecision
-    {
-        if (! $response->isGranted) {
-            return $response;
-        }
-
-        if (new ReflectionMethod($this, $method)->getDeclaringClass()->getName() === self::class) {
-            return $response;
-        }
-
-        $key = static::class . '::' . $method;
-        $this->authorizationMethodOverridesInProgress[$key] = [$record, $response];
-
-        try {
-            return ($this->{$method}(...array_filter([$record])) === true) ? $response : AccessDecisions::make(isGranted: false);
-        } finally {
-            unset($this->authorizationMethodOverridesInProgress[$key]);
-        }
     }
 
     /**

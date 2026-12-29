@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Actions\Action;
 use Sylament\Actions\AssociateAction;
 use Sylament\Actions\AttachAction;
 use Sylament\Actions\CreateAction;
@@ -27,9 +28,11 @@ use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Infrastructure\User;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\GuardedFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageGuardedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageLooseFolios;
+use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageNarrowedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageSealingFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\ManagedDossiers\Pages\ManageUnguardedFolios;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
@@ -337,6 +340,50 @@ describe('authorization', function (): void {
             ->and($own->asked)->toBe([])
             ->and(array_map(static fn(?AccessDecision $response): ?bool => $response?->isGranted, array_map($overridingHost->getRelationshipTableActionAuthorizationResponse(...), $relationActions())))->toBe([null, true, true, true, null, null, null])
             ->and($forwarded->asked)->toBe([['attach', Folio::class], ['detach', $this->folio], ['detach', Folio::class]]);
+    });
+
+    it("honors its host's can*() override that denies, on a relation action too, and ignores one that allows", function (): void {
+        // The folio voter grants create on folios to ROLE_EDITOR, the shreddable one refuses the owner delete on a folio
+        // titled "Shreddable", and no voter answers anything else on a folio, which the page then allows by default.
+        $this->seed($shreddable = new Folio(ShreddableFolioVoter::SHREDDABLE, owner: 'ada'));
+        $host = ($this->host)(ManageNarrowedFolios::class);
+        $answers = static fn(Action ...$actions): array => array_map(static fn(Action $action): ?bool => $host->getRelationshipTableActionAuthorizationResponse($action)?->isGranted, $actions);
+        $onRecord = static fn(Folio $folio): array => $answers(
+            view: ViewAction::make()->record($folio),
+            edit: EditAction::make()->record($folio),
+            delete: DeleteAction::make()->record($folio),
+            replicate: ReplicateAction::make()->record($folio),
+            detach: DetachAction::make()->record($folio),
+            dissociate: DissociateAction::make()->record($folio),
+        );
+        $deleteEach = $host->getRelationshipTableIndividualRecordAuthorizationResponseResolver(DeleteBulkAction::make());
+
+        expect($onRecord($this->folio))->toBe(['view' => true, 'edit' => true, 'delete' => true, 'replicate' => true, 'detach' => true, 'dissociate' => true])
+            ->and($onRecord($this->sealed))->toBe(['view' => false, 'edit' => false, 'delete' => false, 'replicate' => false, 'detach' => false, 'dissociate' => false])
+            ->and($answers(DeleteAction::make()->record($shreddable)))->toBe([false])
+            ->and($deleteEach?->__invoke($this->sealed)->isGranted)->toBeFalse()
+            ->and($answers(
+                create: CreateAction::make(),
+                deleteAny: DeleteBulkAction::make(),
+                associate: AssociateAction::make(),
+                attach: AttachAction::make(),
+                detachAny: DetachBulkAction::make(),
+                dissociateAny: DissociateBulkAction::make(),
+            ))->toBe(['create' => false, 'deleteAny' => false, 'associate' => false, 'attach' => false, 'detachAny' => false, 'dissociateAny' => false]);
+    });
+
+    it("offers no action on a row its host's can*() override refuses", function (): void {
+        ($this->signIn)($this->owner);
+        $page = $this->createLiveComponent(ManageNarrowedFolios::class, ['record' => $this->dossier->id, 'panelId' => 'relationship-desk'])
+            ->actingAs($this->owner)
+            ->refresh()
+            ->render()
+            ->crawler();
+        $offered = static fn(Folio $folio): array => $page->filter(TablesSelectors::row((string) $folio->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' [data-live-name-param]')->each(static fn(Crawler $trigger): ?string => $trigger->attr('data-live-name-param'));
+
+        expect($offered($this->folio))->toBe(['edit', 'delete', 'dissociate'])
+            ->and($page->filter(TablesSelectors::row((string) $this->sealed->id)))->toHaveCount(1)
+            ->and($offered($this->sealed))->toBe([]);
     });
 
     it('refuses reordering without reorder', function (): void {

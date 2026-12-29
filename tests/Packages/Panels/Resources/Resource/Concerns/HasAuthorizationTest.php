@@ -265,16 +265,41 @@ it('reads a voter that asks the checker inside itself as answered', function ():
         ->and($folios->canDelete($folio))->toBeFalse();
 });
 
-it('honors a canEdit() override that denies and ignores one that allows', function (): void {
+it('honors a can*() override that denies', function (string $method, bool $isAskedOfRecord): void {
+    ($this->signIn)($this->editor);
+
+    $answer = fn(string $resourceClass, string $title): bool => ($isAskedOfRecord
+        ? ($this->resource)($resourceClass)->{$method}(new Dossier($title, owner: 'ada'))
+        : ($this->resource)($resourceClass)->{$method}())->isGranted;
+
+    expect($answer(EditedDossierResource::class, OverridingDossierResource::SEALED))->toBeTrue()
+        ->and($answer(OverridingDossierResource::class, OverridingDossierResource::SEALED))->toBeFalse()
+        ->and($answer(OverridingDossierResource::class, 'Draft'))->toBe($isAskedOfRecord);
+})->with([
+    'canViewAny()' => ['getViewAnyAuthorizationResponse', false],
+    'canCreate()' => ['getCreateAuthorizationResponse', false],
+    'canEdit()' => ['getEditAuthorizationResponse', true],
+    'canView()' => ['getViewAuthorizationResponse', true],
+    'canDelete()' => ['getDeleteAuthorizationResponse', true],
+    'canDeleteAny()' => ['getDeleteAnyAuthorizationResponse', false],
+    'canForceDelete()' => ['getForceDeleteAuthorizationResponse', true],
+    'canForceDeleteAny()' => ['getForceDeleteAnyAuthorizationResponse', false],
+    'canReorder()' => ['getReorderAuthorizationResponse', false],
+    'canReplicate()' => ['getReplicateAuthorizationResponse', true],
+    'canRestore()' => ['getRestoreAuthorizationResponse', true],
+    'canRestoreAny()' => ['getRestoreAnyAuthorizationResponse', false],
+]);
+
+it('ignores a can*() override that allows what the voters deny', function (): void {
     ($this->signIn)($this->editor);
 
     $dossiers = ($this->resource)(OverridingDossierResource::class);
+    $foreign = new Dossier('Draft', owner: 'cy');
 
-    expect($dossiers->getEditAuthorizationResponse(new Dossier('Draft', owner: 'ada'))->isGranted)->toBeTrue()
-        ->and($dossiers->getEditAuthorizationResponse(new Dossier(OverridingDossierResource::SEALED, owner: 'ada'))->isGranted)->toBeFalse()
-        ->and($dossiers->getCreateAuthorizationResponse()->isGranted)->toBeFalse()
-        ->and($dossiers->getViewAuthorizationResponse(new Dossier('Draft', owner: 'ada'))->isGranted)->toBeTrue()
-        ->and($dossiers->getViewAuthorizationResponse(new Dossier('Draft', owner: 'cy'))->isGranted)->toBeFalse();
+    expect($dossiers->canView($foreign))->toBeTrue()
+        ->and($dossiers->getViewAuthorizationResponse($foreign)->isGranted)->toBeFalse()
+        ->and($dossiers->canDelete($foreign))->toBeTrue()
+        ->and($dossiers->getDeleteAuthorizationResponse($foreign)->isGranted)->toBeFalse();
 });
 
 it('reduces an enum ability to its value or name', function (): void {

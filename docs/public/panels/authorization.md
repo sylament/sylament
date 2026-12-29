@@ -61,14 +61,15 @@ The example adds an Unpublish action to the posts table, which the user sees and
 
 ## Narrowing an ability in code
 
-`canCreate()`, `canEdit()` and `canView()` of a resource can be overridden to refuse a record the voters allow.
-An override that calls its parent keeps the voters' answer and can only deny more.
-One that skips the parent answers alone wherever the resource asks `canEdit()` or `canView()`.
-That includes search results, breadcrumbs, row links and redirects, so it can also allow what the voters deny.
-`canEdit()` and `canView()` receive the record, and a resource that needs a service takes it in its constructor.
+Every `can*()` method of a resource can be overridden to refuse what the voters allow.
+The resource's pages and prebuilt actions follow the refusal, so a `canDelete()` that refuses a record hides its delete action.
+The relation managers that use the resource follow it too.
+The methods about one record receive it, and a resource that needs a service takes it in its constructor.
 
-The delete and replicate actions do not call `canDelete()`, `canDeleteAny()` or `canReplicate()`.
-An override of one of those three therefore stops no such action, so refuse `delete`, `deleteAny` and `replicate` in a voter.
+Call the parent in the override, which keeps the voters' answer, so the override can only deny more.
+An override that skips the parent answers alone wherever a panel calls the method itself, and there it can also allow what the voters deny.
+A panel calls `canEdit()` and `canView()` for search results, breadcrumbs, row links and redirects.
+It calls `canViewAny()` to open the resource, and `canReorder()` to reorder its list.
 
 The example refuses an edit of a published post besides the voters' answer.
 
@@ -80,7 +81,7 @@ The example refuses an edit of a published post besides the voters' answer.
 Set it with `$shouldCheckPolicyExistence` on the resource class, as the example does.
 A relation manager or related-records page without `$relatedResource` has a `$shouldCheckPolicyExistence` of its own, so set it there too.
 
-`skipAuthorization()` makes a resource allow every ability, and `$shouldSkipAuthorization` sets it from the class.
+`skipAuthorization()` makes a resource allow every ability that no `can*()` override refuses, and `$shouldSkipAuthorization` sets it from the class.
 
 The example denies every ability of the posts resource that no voter answers.
 
@@ -155,7 +156,7 @@ A 403 in the table is the refusal of [Authorizing the records of a resource](#au
 | [Edit](edit-record.md#authorizing-the-edit) | `update` on the record, through `canEdit()` of the resource | The edit action is hidden, and the edit page answers 403 |
 | [Action](../actions/actions.md#authorizing-an-action) | An action of your own asks nothing until you call `authorize()`. `CreateAction`, `ViewAction`, `EditAction`, `DeleteAction` and `ReplicateAction` on a resource page or a relation manager ask their ability, and their own `authorize()` replaces it. On a page of your own that belongs to no resource, they ask nothing | Hidden, unless the action shows an authorization message, and a call does not run it |
 | [Option forms of a select](../forms/select.md#creating-options-from-the-field) | Nothing until `createOptionAction()` or `editOptionAction()` calls `authorize()` on the action, so neither `create` nor `update` of the related class. An ability alone is asked about the form's own record, so name the related class, as in `authorize('create', Author::class)`. For an edit, pass a closure that asks about the select's `getSelectedRecord()` | Hidden, and a call does not run it |
-| [Attach, associate, detach and dissociate](relation-managers.md#authorizing-the-managers-table) | Nothing until the manager or the related-records page overrides the matching response method | Hidden, and a call does not run it |
+| [Attach, associate, detach and dissociate](relation-managers.md#authorizing-the-managers-table) | Nothing until the manager or the related-records page overrides the matching `can*()` or response method | Hidden, and a call does not run it |
 | [Bulk action](../actions/bulk-actions.md#authorizing-each-record) | An action of your own asks nothing until you call `authorize()`. `DeleteBulkAction` on a resource page or a relation manager asks `deleteAny` once, and `delete` about each record only with `authorizeIndividualRecords()`. Its own `authorize()` replaces `deleteAny` | Hidden; a record refused one by one stays and is reported as failed |
 | [Editable column](../tables/columns.md#authorizing-an-editable-column) | Nothing until the column calls `authorize()` or `disabled()`, so neither `update` nor `canEdit()` of the resource | The cell is disabled, and a write is ignored |
 | [Reorder](../tables/table.md#reordering-the-records) | `reorder` on a list page, a relation manager and a related-records page. `authorizeReorder()` replaces that ability in the `table()` of a list page's resource, and in the own `table()` of a relation manager or a related-records page. A table on a page of your own asks nothing until `authorizeReorder()` | No reorder button, and no order is written |

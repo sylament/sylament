@@ -16,6 +16,7 @@ owns:
   - packages/panels/src/DependencyInjection/Compiler/ResourcePass.php
   - packages/panels/src/Resources/Pages/PageRegistration.php
   - packages/panels/src/Resources/Resource.php
+  - packages/panels/src/Resources/Concerns/HonorsAuthorizationMethodOverrides.php
   - packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php
   - packages/panels/src/Resources/ResourceRegistry.php
 ---
@@ -61,6 +62,7 @@ Its global search is [global-search.md](global-search.md), its parent nesting an
 | `getWidgets()` | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | blocked | the widgets package's `Widget` | — |
 | [`$isDiscovered` / `isDiscovered()`](../../../packages/panels/src/Resources/Resource.php) | [`Resource.php`](../../../vendor/filament/filament/src/Resources/Resource.php) | done | — | [semantics](discovery.md#an-abstract-class-an-opted-out-class-and-a-simple-page-are-left-out-of-the-list) |
 | [`HasAuthorization`](../../../packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php) — `canAccess()`, `can()`, `authorize()`, `getAuthorizationResponse()`, each ability's `can*()` and `get*AuthorizationResponse()`, `authorizeViewAny()` / `authorizeCreate()` / `authorizeEdit()` / `authorizeView()`, `checkPolicyExistence()` / `skipAuthorization()` and their getters | [`HasAuthorization.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasAuthorization.php) | done | — | [semantics](#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) · [semantics](#strict-authorization-throws-for-each-question-no-voter-answers) · [diverges](#a-resources-authorization-methods-are-instance-methods) · [semantics](#a-resource-page-asks-the-voters-many-times-per-render) |
+| [`getAuthorizationResponseUsingMethodOverride()`](../../../packages/panels/src/Resources/Concerns/HonorsAuthorizationMethodOverrides.php) (`@internal`), a `can*()` override answering on the response methods' path | [`HasAuthorization.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasAuthorization.php) | done | — | [diverges](#every-can-override-denies-on-the-response-methods-path) |
 | [`getRecordAccessResponse()` / `authorizeRecordChain()`](../../../packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php) — the record ladder (Sylament-only, `@internal`) | — | done | — | [diverges](#the-record-ladder-asks-view-and-update-on-the-record-others-hang-under) |
 | [`getSubjectAuthorizationResponse()` / `answerAuthorization()` / `getAuthorizationAbility()`](../../../packages/panels/src/Resources/Resource/Concerns/HasAuthorization.php) — an ability asked of another subject, and the abstain reading and default the [relationship table](interacts-with-relationship-table.md#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) answers through (Sylament-only, `@internal`) | — | done | — | [semantics](#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) |
 | `HasConfiguration` — `make()`, `getConfiguration()`, `withConfiguration()`, and `getDefaultSlug()` beside `getSlug()` | [`HasConfiguration.php`](../../../vendor/filament/filament/src/Resources/Resource/Concerns/HasConfiguration.php) | todo | — | [diverges](#geturl-drops-two-parameters-and-widens-a-third) |
@@ -136,7 +138,7 @@ On a kernel without SecurityBundle the checker is `null`, so every question allo
 A resource built with `new` holds neither the checker nor its panel, and throws before it asks, rather than reading as a kernel without SecurityBundle and allowing ([diverges](#a-new-built-resource-fails-fast-rather-than-degrading)).
 `getSubjectAuthorizationResponse()` (`@internal`) asks the same of any other subject, a record class or a record of another class, under the resource's own switches, and the [relationship table](interacts-with-relationship-table.md#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) asks the questions it asks itself through the same reading and default, `answerAuthorization()` (`@internal`).
 That static takes the current panel and the panel registry beside the checker, which a caller built with `new` cannot hand it, so no caller reaches the allowance of a kernel without SecurityBundle unwired.
-Only an application's `canCreate()`, `canEdit()` and `canView()` overrides answer on the response methods' path, as in Filament, and only to deny: `getCreateAuthorizationResponse()`, `getEditAuthorizationResponse()` and `getViewAuthorizationResponse()` ask the override after a granted answer, and keep a denial whatever it answers.
+An application's `can*()` override answers on the response methods' path too, and only to deny ([diverges](#every-can-override-denies-on-the-response-methods-path)).
 
 ### Strict authorization throws for each question no voter answers
 
@@ -175,6 +177,15 @@ Filament's `canAccess()`, `can()`, `authorize()`, `getAuthorizationResponse()` a
 The map that keeps an override calling its parent `can*()` from asking again, a static in Filament, is an instance property, since a static written on the request path outlives the request in a worker ([diverges](#nothing-is-memoized-in-a-static)).
 An answer is Symfony's `AccessDecision` ([diverges](../support/deny-response.md#a-denial-is-symfonys-accessdecision-not-laravels-response)), and `authorize()` and `authorize*()` throw the firewall's denial ([semantics](../support/deny-response.md#a-refusal-wraps-security-cores-accessdeniedexception-and-carries-no-voters-reason)) where Filament's throw `AuthorizationException`.
 Filament's `helpers.php` functions `authorize()` and `get_authorization_response()` are not ported: a free function reaches the checker only through a global, and the resource's `authorize()` and `getAuthorizationResponse()` answer the same question.
+
+### Every `can*()` override denies on the response methods' path
+
+A page, a prebuilt action and a relation manager ask a resource's `get*AuthorizationResponse()` methods, never its `can*()` methods, so an override of a `can*()` method counts there only when the response method asks it.
+Filament asks it for `canCreate()`, `canEdit()` and `canView()` alone, a compatibility path for resources written before its pages read responses, so a `canDelete()` or `canReplicate()` that refuses leaves the action working and nothing says so.
+Here all twelve response methods go through `getAuthorizationResponseUsingMethodOverride()`: each asks the override after a granted answer, and keeps a denial whatever the override answers, so an override closes what the voters open and never opens what they close.
+The override runs under `skipAuthorization()` too, whose answer is a granted one.
+The [relationship table](interacts-with-relationship-table.md#a-hosts-can-override-denies-as-a-resources-does) answers its own `can*()` overrides through the same path, so the mechanism is a trait both compose, `HonorsAuthorizationMethodOverrides`, where Filament declares it on `HasAuthorization`.
+What calls a `can*()` method itself takes the override's answer alone, as in Filament: `canAccess()` asks `canViewAny()`, a list page's reordering `canReorder()`, and the crumbs, the row links, the redirects and global search `canView()` and `canEdit()`.
 
 ### The record class is declared, never derived from an application namespace
 

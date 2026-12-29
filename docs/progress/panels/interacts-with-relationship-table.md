@@ -33,7 +33,7 @@ The extraction is Filament's own factoring, under Filament's own name.
 | [`getDefaultActionUrl()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the related create / edit / view arms | the identical copies on `RelationManager` and `ManageRelatedRecords` | done | — | [diverges](#the-url-arms-are-hoisted-once-and-carry-the-owner-explicitly) |
 | [`use HasTabs`](../../../packages/panels/src/Resources/Concerns/HasTabs.php) | the same insert | done | — | [has-tabs.md](has-tabs.md) · [diverges](#the-composition-clauses-are-ungrouped-and-asymmetric-between-the-hosts) |
 | `defaultForm()` / `defaultInfolist()`, the two-column wrappers | the same two | skipped | — | [diverges](relation-manager.md#the-defaultform-two-column-wrapper-does-not-port) |
-| [`getAuthorizationResponse()`, `can()`, the eighteen `get*AuthorizationResponse()` and their `can*()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same cluster | done | — | [semantics](#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) · [diverges](#the-forward-names-the-twelve-abilities-a-resource-answers-by-method) |
+| [`getAuthorizationResponse()`, `can()`, the eighteen `get*AuthorizationResponse()` and their `can*()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same cluster | done | — | [semantics](#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) · [diverges](#a-hosts-can-override-denies-as-a-resources-does) · [diverges](#the-forward-names-the-twelve-abilities-a-resource-answers-by-method) |
 | [`checkPolicyExistence()` / `skipAuthorization()` / `shouldCheckPolicyExistence()` / `shouldSkipAuthorization()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same four | done | — | [semantics](#a-related-resource-answers-for-its-own-records-and-the-table-for-the-rest) · [diverges](page.md#a-navigation-setter-refuses-a-page-that-does-not-declare-its-static) |
 | [`getOverriddenAuthorizationResponse()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same | done | — | [semantics](#the-relation-actions-ask-nothing-unless-the-host-overrides-their-method) |
 | [`getRelationshipTableActionAuthorizationResponse()` / `getRelationshipTableIndividualRecordAuthorizationResponseResolver()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) (`@internal`), the table arm of the hosts' default action authorization | the table arms of `RelationManager` and `ManageRelatedRecords`' `getDefaultActionAuthorizationResponse()` and `getDefaultActionIndividualRecordAuthorizationResponseResolver()` | done | — | [diverges](#the-relation-map-is-hoisted-once-and-judges-an-action-holding-no-record-on-its-class) · [diverges](#a-create-action-of-another-record-class-asks-create-under-the-tables-switches) · [semantics](#the-relation-actions-ask-nothing-unless-the-host-overrides-their-method) |
@@ -57,7 +57,7 @@ Naming it once is what keeps a tab label and a band label from drifting apart; t
 ### A related resource answers for its own records, and the table for the rest
 
 `getAuthorizationResponse()` asks the application's voters each ability the table's actions ask, after the host's `skipAuthorization()`, which allows everything first.
-With a `$relatedResource` set and no record, or a record of that resource's class (an `instanceof` test, so a proxy or a subclassed entity counts), it hands the question to the related resource's own method for the ability (`getEditAuthorizationResponse()` for `update`), so that resource's switches, its [abstain default](resource.md#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) and its deny-only `canCreate()`, `canEdit()` or `canView()` override answer for it; a record ability asked with no record is asked of the resource's record class.
+With a `$relatedResource` set and no record, or a record of that resource's class (an `instanceof` test, so a proxy or a subclassed entity counts), it hands the question to the related resource's own method for the ability (`getEditAuthorizationResponse()` for `update`), so that resource's switches, its [abstain default](resource.md#a-resource-allows-an-ability-no-voter-has-an-opinion-on-unless-it-asks-to-be-answered) and its [deny-only `can*()` override](resource.md#every-can-override-denies-on-the-response-methods-path) answer for it; a record ability asked with no record is asked of the resource's record class.
 A record of another class, and every question of a table with no related resource, is asked on the record, else on the table's record class, under the table's own `checkPolicyExistence()` and its panel's `strictAuthorization()`, read off the votes as a resource reads them.
 The table reads its switches off the host class, as Filament's do, so a manager or a page declares `protected static bool $shouldSkipAuthorization = true;` or `$shouldCheckPolicyExistence = false;` for itself; the setters refuse a host that does not declare the static, as a page's navigation setters do.
 
@@ -69,7 +69,7 @@ A host built with `new` holds no checker either, and throws before it asks rathe
 
 ### The relation actions ask nothing unless the host overrides their method
 
-The associate, attach, detach and dissociate actions and their bulk forms ask no ability by default, as in Filament: `getOverriddenAuthorizationResponse()` answers through `getAttachAuthorizationResponse()` and its siblings only where a subclass of the host overrides the method, read by reflection against the host class that composes the tier, and answers `null` otherwise, which the action reads as allowed.
+The associate, attach, detach and dissociate actions and their bulk forms ask no ability by default, as in Filament: `getOverriddenAuthorizationResponse()` answers through `getAttachAuthorizationResponse()` and its siblings only where a subclass of the host overrides the method or its `can*()` method, read by reflection against the host class that composes the tier, and answers `null` otherwise, which the action reads as allowed.
 An override's answer is read as a decision, and anything else throws, as an action's authorization closure does.
 A detach or dissociate action holding no record cannot reach an override that takes one, so on a host that overrides it the action asks its ability of the record class, where Filament's would call the override with no record and fail.
 
@@ -85,6 +85,14 @@ The table asks the condition only once it names a reorder column, so a table tha
 A host with no related resource therefore mounts an action modal on the host's own `form()` override, or on an empty schema when it declares none: it does not error, and the empty-schema arm is pinned because no shipped page reaches it.
 
 ## Divergences
+
+### A host's `can*()` override denies as a resource's does
+
+Filament's host asks its own `can*()` methods for reordering alone, so a manager's `canEdit()` or `canDelete()` that refuses leaves the action working.
+Here each of the eighteen response methods asks the override after a granted answer, through [the path a resource takes](resource.md#every-can-override-denies-on-the-response-methods-path), so one rule holds for both classes an application overrides `can*()` on.
+An overridden `canAttach()`, `canAssociate()`, `canDetach()` or `canDissociate()`, or one of their `*Any()` forms, makes its action ask as an overridden response method does: the ability of the voters first, under the table's switches and default, then the override.
+An action holding no record asks the ability of the record class, and an override that takes the record is asked once the action holds one.
+No action asks `canViewAny()`: whether a manager shows is its [`canViewForRecord()`](relation-manager.md), asked of an instance nothing mounted, which has no table to read a record class off.
 
 ### The forward names the twelve abilities a resource answers by method
 

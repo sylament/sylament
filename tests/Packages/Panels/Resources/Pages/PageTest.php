@@ -19,6 +19,8 @@ use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ActionedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ActionedDossiers\ListDossiers as ActionedListDossiers;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\NarrowedDossiers\ListDossiers as NarrowedListDossiers;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\NarrowedDossiers\NarrowedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\RedactedLogbooks\RedactedLogbookVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDossierResource;
 use Sylament\Tests\Fixtures\Panels\Resources\ArticleResource;
@@ -148,6 +150,27 @@ describe('default action authorization', function (): void {
             'own row' => [],
             'foreign row' => [],
         ]);
+    });
+
+    it("hides and refuses an action its resource's can*() override refuses, though the voters allow it", function (): void {
+        // The editor owns both dossiers, so the voter grants every action; the resource refuses the sealed one.
+        $this->seed($sealed = new Dossier(NarrowedDossierResource::SEALED, owner: 'ada'));
+        $this->client->loginUser($this->editor);
+        $page = $this->visit('/page-gates/narrowed-dossiers', client: $this->client);
+        $offered = fn(Dossier $dossier): array => ($this->names)($page, TablesSelectors::row((string) $dossier->id) . ' ' . TablesSelectors::RECORD_ACTIONS);
+        $delete = fn(Dossier $dossier): Testable => $this->createLiveComponent(NarrowedListDossiers::class, ['panelId' => 'page-gates'], client: $this->client)
+            ->actingAs($this->editor)
+            ->mountAction(TestAction::make('delete')->table($dossier))
+            ->call('callMountedAction');
+
+        expect($offered($this->own))->toBe(['delete', 'replicate'])
+            ->and($offered($sealed))->toBe([])
+            ->and(($this->names)($page, TablesSelectors::TOOLBAR_ACTIONS))->toBe([]);
+
+        $delete($sealed);
+        $delete($this->own);
+
+        expect(array_map(static fn(Dossier $dossier): string => $dossier->title, $this->entityManager()->getRepository(Dossier::class)->findAll()))->toBe(['Ledger', NarrowedDossierResource::SEALED]);
     });
 
     it("draws a list page's header create action only for a user granted create", function (): void {

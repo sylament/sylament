@@ -16,6 +16,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedEditedAtlases\Mana
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedEditedLogbooks\ManagedEditedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedListedLogbooks\ManagedListedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ManagedViewedLogbooks\ManagedViewedLogbookResource;
+use Sylament\Tests\Fixtures\Panels\Authorization\Pages\NarrowedDossiers\NarrowedDossierResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\OrderedFolios\OrderedFolioResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\RedactedLogbooks\RedactedLogbookResource;
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\ScribedLogbooks\ScribedLogbookResource;
@@ -32,8 +33,8 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\VeiledDoss
  * view and to edit, their folios managed there too; dossiers every user may list, each action asking the dossier voter;
  * dossiers an auditor may open but not edit; dossiers a create or a save hands to another owner; dossiers their owner
  * may edit but, under one title, not view, with their folios nested under them; logbooks their owner may edit but,
- * under one title, a voter refuses to view, though their resource's `canView()` allows every logbook; and folios whose
- * reordering no voter answers.
+ * under one title, a voter refuses to view, though their resource's `canView()` allows every logbook; folios whose
+ * reordering no voter answers; and dossiers whose resource's own `can*()` overrides refuse to delete and to replicate.
  */
 final class PageGatesPanelProvider extends PanelProvider
 {
@@ -61,6 +62,7 @@ final class PageGatesPanelProvider extends PanelProvider
                 VeiledDossierFolioResource::class,
                 RedactedLogbookResource::class,
                 OrderedFolioResource::class,
+                NarrowedDossierResource::class,
             ]);
     }
 }

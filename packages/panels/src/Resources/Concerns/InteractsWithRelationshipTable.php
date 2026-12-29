@@ -6,7 +6,6 @@ namespace Sylament\Panels\Resources\Concerns;
 
 use Closure;
 use LogicException;
-use ReflectionMethod;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\AssociateAction;
@@ -53,11 +52,13 @@ trait InteractsWithRelationshipTable
      * Rector splits a grouped `use` and drops the adaptations with it.
      */
     use HasTabs;
+    use HonorsAuthorizationMethodOverrides;
     use RefusesUndeclaredStatics;
 
     // Security: a relationship table asks the application's voters each ability Filament's policies answer, through its
     // related resource for that resource's records, else on the record or the table's record class under its own
-    // switches; the relation actions ask nothing unless the host overrides their `get*AuthorizationResponse()`.
+    // switches; the relation actions ask nothing unless the host overrides their `get*AuthorizationResponse()` or
+    // `can*()`.
 
     protected static string $relationship;
 
@@ -445,92 +446,92 @@ trait InteractsWithRelationshipTable
 
     protected function getAssociateAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('associate');
+        return $this->getAuthorizationResponseUsingMethodOverride('canAssociate', 'associate');
     }
 
     protected function getAttachAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('attach');
+        return $this->getAuthorizationResponseUsingMethodOverride('canAttach', 'attach');
     }
 
     protected function getCreateAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('create');
+        return $this->getAuthorizationResponseUsingMethodOverride('canCreate', 'create');
     }
 
     protected function getDeleteAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('delete', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canDelete', 'delete', $record);
     }
 
     protected function getDeleteAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('deleteAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canDeleteAny', 'deleteAny');
     }
 
     protected function getDetachAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('detach', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canDetach', 'detach', $record);
     }
 
     protected function getDetachAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('detachAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canDetachAny', 'detachAny');
     }
 
     protected function getDissociateAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('dissociate', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canDissociate', 'dissociate', $record);
     }
 
     protected function getDissociateAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('dissociateAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canDissociateAny', 'dissociateAny');
     }
 
     protected function getEditAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('update', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canEdit', 'update', $record);
     }
 
     protected function getForceDeleteAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('forceDelete', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canForceDelete', 'forceDelete', $record);
     }
 
     protected function getForceDeleteAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('forceDeleteAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canForceDeleteAny', 'forceDeleteAny');
     }
 
     protected function getReorderAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('reorder');
+        return $this->getAuthorizationResponseUsingMethodOverride('canReorder', 'reorder');
     }
 
     protected function getReplicateAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('replicate', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canReplicate', 'replicate', $record);
     }
 
     protected function getRestoreAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('restore', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canRestore', 'restore', $record);
     }
 
     protected function getRestoreAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('restoreAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canRestoreAny', 'restoreAny');
     }
 
     protected function getViewAnyAuthorizationResponse(): AccessDecision
     {
-        return $this->getAuthorizationResponse('viewAny');
+        return $this->getAuthorizationResponseUsingMethodOverride('canViewAny', 'viewAny');
     }
 
     protected function getViewAuthorizationResponse(object $record): AccessDecision
     {
-        return $this->getAuthorizationResponse('view', $record);
+        return $this->getAuthorizationResponseUsingMethodOverride('canView', 'view', $record);
     }
 
     protected function canAssociate(): bool
@@ -631,7 +632,7 @@ trait InteractsWithRelationshipTable
     protected function getOverriddenAuthorizationResponse(string $method, ?object $record = null): ?AccessDecision
     {
         // Security: the associate, attach, detach and dissociate actions ask no ability by default, so their
-        // `get*AuthorizationResponse()` methods answer only where the host overrides them.
+        // `get*AuthorizationResponse()` methods answer only where the host overrides them or their `can*()` method.
         if (! $this->isAuthorizationResponseOverridden($method)) {
             return null;
         }
@@ -712,7 +713,9 @@ trait InteractsWithRelationshipTable
 
     private function isAuthorizationResponseOverridden(string $method): bool
     {
-        return new ReflectionMethod($this, $method)->getDeclaringClass()->getName() !== self::class;
+        $canMethod = u($method)->trimPrefix('get')->trimSuffix('AuthorizationResponse')->prepend('can')->toString();
+
+        return $this->isAuthorizationMethodOverridden($method) || (method_exists($this, $canMethod) && $this->isAuthorizationMethodOverridden($canMethod));
     }
 
     private function getCreateActionAuthorizationResponse(CreateAction $action): AccessDecision

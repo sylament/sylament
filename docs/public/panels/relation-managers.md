@@ -239,8 +239,14 @@ Its Edit, Delete and Replicate actions ask `update`, `delete` and `replicate`, a
 A manager with `$relatedResource` asks that resource, as [Authorization](authorization.md#authorizing-the-records-of-a-resource) explains, and answers for its records.
 Any other manager asks the voters for the class the association holds, under `skipAuthorization()` and `checkPolicyExistence()`, which the manager takes as a resource does.
 `getAuthorizationResponse()` and `can()` of the manager answer an ability from code.
-The Attach, Associate, Detach and Dissociate actions ask nothing until the manager overrides the response method of its name, such as `getAttachAuthorizationResponse()`.
 Reordering asks `reorder`.
+
+Override `canCreate()`, `canView()`, `canEdit()`, `canDelete()`, `canDeleteAny()` or `canReplicate()` of the manager to refuse what the voters allow.
+The action of that ability is then hidden, and an override that returns `true` allows nothing the voters deny.
+
+The Attach, Associate, Detach and Dissociate actions ask nothing until the manager overrides the method of their name.
+An override of `canAttach()` can refuse the action, which then also asks the voters `attach`.
+An override of `getAttachAuthorizationResponse()` answers in their place.
 The example lets only a user who may update the post attach a tag.
 
 <Example name="panels/relation-managers/authorize-attach" no-preview />

@@ -254,7 +254,7 @@ class EditProfile extends Page
 
             $data = $this->mutateFormDataBeforeSave($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data, 'The profile page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the save would drop them. Map each with a component — a Hidden one for a value the user should not type — or set it on the user in handleRecordUpdate().');
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The profile page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the save would drop them. Map each with a field for a value the user may choose, or set it on the user in handleRecordUpdate(): a user can write every field, a Hidden one included.');
 
             $holdsEmail = $this->getPanel()->hasEmailChangeVerification() && array_key_exists('email', $data);
             $newEmail = null;

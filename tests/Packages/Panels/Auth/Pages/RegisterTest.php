@@ -145,7 +145,7 @@ it('stores nothing and stays on the page when a hook halts it', function (): voi
 it('refuses by name a value its mutator adds that no field maps', function (): void {
     $tester = ($this->mountRegister)(RecordingRegister::class, 'guests-desk')->set('data', [...$this->ada, 'name' => 'Referred']);
 
-    expect(fn(): Testable => $tester->call('register'))->toThrow(LogicException::class, '[referrer] in mutateFormDataBeforeRegister()')
+    expect(fn(): Testable => $tester->call('register'))->toThrow(LogicException::class, '[referrer] in mutateFormDataBeforeRegister(), but no field of its form maps those paths, so the user would be stored without them. Map each with a field for a value the visitor may choose, or set it on the user in makeUser() or handleRegistration(): a visitor can write every field, a Hidden one included.')
         ->and(($this->accounts)())->toBe([]);
 });
 

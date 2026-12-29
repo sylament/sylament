@@ -362,7 +362,7 @@ class Register extends SimplePage
 
         $data = $this->mutateFormDataBeforeRegister($state);
 
-        $this->refuseUnmappedFormData($schema, $state, $data, 'The registration page [%s] added [%s] in mutateFormDataBeforeRegister(), but no field of its form maps those paths, so the user would be stored without them. Map each with a field, a Hidden one for a value the visitor should not type, or set it on the user in makeUser() or handleRegistration().');
+        $this->refuseUnmappedFormData($schema, $state, $data, 'The registration page [%s] added [%s] in mutateFormDataBeforeRegister(), but no field of its form maps those paths, so the user would be stored without them. Map each with a field for a value the visitor may choose, or set it on the user in makeUser() or handleRegistration(): a visitor can write every field, a Hidden one included.');
 
         $this->callHook('beforeRegister');
 

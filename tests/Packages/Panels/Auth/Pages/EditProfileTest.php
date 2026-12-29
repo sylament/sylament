@@ -513,6 +513,6 @@ it("runs its hooks in the edit page's order, none of them handed the plain passw
 it('refuses a value its save mutator adds that no field maps, naming it', function (): void {
     $profile = ($this->openProfile)(HookedProfile::class)->set('data.name', HookedProfile::NICKNAMED_NAME);
 
-    expect(static fn(): Testable => $profile->call('save'))->toThrow(LogicException::class, 'added [nickname] in mutateFormDataBeforeSave()')
+    expect(static fn(): Testable => $profile->call('save'))->toThrow(LogicException::class, 'added [nickname] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the save would drop them. Map each with a field for a value the user may choose, or set it on the user in handleRecordUpdate(): a user can write every field, a Hidden one included.')
         ->and($this->reload($this->ada)->name)->toBe('Ada');
 });

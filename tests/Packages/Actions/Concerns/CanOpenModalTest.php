@@ -3,14 +3,19 @@
 declare(strict_types=1);
 
 use Sylament\Actions\Action;
+use Sylament\Forms\Components\Repeater;
+use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Text;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\SlideOverPosition;
 use Sylament\Support\Twig\Template;
 use Sylament\Tests\Fixtures\Actions\ModalChromeHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
+use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
@@ -196,13 +201,37 @@ describe('footer', function (): void {
     });
 });
 
+describe('modal actions', function (): void {
+    it("keeps a modal action of one repeater item on that item, its state and its record, once another item's was read", function (string $setter): void {
+        $larder = new Larder();
+        $larder->addJar($fig = new LarderJar(label: 'fig', position: 1));
+        $larder->addJar($plum = new LarderJar(label: 'plum', position: 2));
+        $this->seed($larder);
+        $owner = $this->reload($larder);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            TextInput::make('label')->suffixAction(Action::make('generate')->{$setter}([Action::make('confirm')])),
+        ]));
+        $schema->record($owner)->fill($owner);
+        $confirm = static fn(LarderJar $jar): ?Action => $schema->getAction('generate', "jars.record-{$jar->id}.label")?->getModalAction('confirm');
+        $figs = $confirm($fig);
+        $plums = $confirm($plum);
+
+        $schema->render($this::getContainer()->get('twig'));
+
+        expect([$figs?->getSchemaComponentState(), $figs?->getRecord()?->label])->toBe(['fig', 'fig'])
+            ->and([$plums?->getSchemaComponentState(), $plums?->getRecord()?->label])->toBe(['plum', 'plum']);
+    })->with(['registerModalActions', 'extraModalFooterActions', 'modalFooterActions']);
+});
+
 describe('extra footer actions', function (): void {
     it('answers an extra footer action under its name below the action, from the component holding the action', function (): void {
         $text = Text::make('Total')->registerActions([
-            Action::make('save')->extraModalFooterActions([$confirm = Action::make('confirm')]),
+            Action::make('save')->extraModalFooterActions([Action::make('confirm')]),
         ]);
 
-        expect($text->getAction('save.confirm'))->toBe($confirm);
+        expect($text->getAction('save.confirm')?->getName())->toBe('confirm')
+            ->and($text->getAction('save.confirm')?->getSchemaComponent())->toBe($text);
     });
 
     it('runs a footer action, or one in a footer group, under the open modal, and the parent again from a create-another action', function (): void {

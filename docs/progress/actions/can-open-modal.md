@@ -19,7 +19,7 @@ owns:
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | Modal rendering ([`ActionModal/index.html.twig`](../../../packages/actions/templates/components/ActionModal/index.html.twig)) | [`action-modal.blade.php`](../../../vendor/filament/actions/resources/views/action-modal.blade.php) | in progress | — | [detail](#the-action-modal-template-only-renders-part-of-the-full-action-modal) · [semantics](#the-action-modal-renders-filaments-six-render-hook-positions-under-its-hosts-class) · [semantics](#the-action-modal-forwards-no-attributes-because-it-has-no-single-target) · [diverges](#the-action-modal-is-an-anonymous-twig-component-not-an-included-view) · [diverges](#a-client-side-close-unmounts-the-frame-through-a-wrapper-element) · [diverges](#the-modal-footer-renders-real-action-instances) · [diverges](#the-action-modal-renders-the-record-errors-that-name-no-field) · [diverges](../support/modal.md#returnsfocus-stays-true-where-filaments-action-modal-hardcodes-false) · [diverges](../support/modal.md#the-form-wrapper-carries-live_action-not-wiresubmit) |
-| [`CanOpenModal`](../../../packages/actions/src/Concerns/CanOpenModal.php) (the members not rowed below) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [semantics](actions-icon-alias.md#the-group-trigger-and-the-confirmation-modal-resolve-their-alias-at-render) · [diverges](#modalwidth-takes-a-string-where-filament-also-takes-an-enum) · [diverges](../support/modal.md#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) · [semantics](#the-heading-the-description-and-the-two-button-labels-are-translated-in-their-getters) · [semantics](#a-modals-content-is-markup-and-is-never-translated) |
+| [`CanOpenModal`](../../../packages/actions/src/Concerns/CanOpenModal.php) (the members not rowed below) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [semantics](actions-icon-alias.md#the-group-trigger-and-the-confirmation-modal-resolve-their-alias-at-render) · [diverges](#modalwidth-takes-a-string-where-filament-also-takes-an-enum) · [diverges](../support/modal.md#the-chrome-defaults-are-literal-constants-not-modalcomponent-statics) · [semantics](#the-heading-the-description-and-the-two-button-labels-are-translated-in-their-getters) · [semantics](#a-modals-content-is-markup-and-is-never-translated) · [semantics](#a-modal-reads-copies-of-the-actions-it-was-given) |
 | `unsavedChangesAlert()` / `hasUnsavedChangesAlert()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | todo | — | — |
 | The `->table()` binding in [`prepareModalAction()`](../../../packages/actions/src/Concerns/CanOpenModal.php) / `prepareModalActionGroup()` | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | done | — | [semantics](#a-modals-actions-take-their-parents-table) |
 | `centerModal()` / `modalActions()` / `extraModalActions()` / `modalButton()` / `modalFooter()` / `modalSubheading()` / `makeExtraModalAction()` (deprecated) | [`Concerns/CanOpenModal.php`](../../../vendor/filament/actions/src/Concerns/CanOpenModal.php) | skipped | — | [diverges](#the-deprecated-modal-aliases-are-not-ported) |
@@ -49,6 +49,12 @@ The three slots render in Filament's order between their [render-hook positions]
 **Next step:** the support `Modal` takes an `alert` prop, and the template passes `isConfirmationRequired()` to it.
 
 ## Semantics
+
+### A modal reads copies of the actions it was given
+
+`getModalFooterActions()`, `getExtraModalFooterActions()` and `getModalActions()` copy each action or group they were handed before `prepareModalAction()` binds it, as Filament's do.
+The binding holds the parent's schema component and record, and the object is shared by every copy of the parent, such as the action of each repeater item, so binding it in place would move one item's modal action to another and keep the first record read.
+The object passed to `registerModalActions()` is therefore not the one `getModalAction()` answers, and a fluent call on it after the modal was read changes nothing there.
 
 ### A modal's actions take their parent's table
 

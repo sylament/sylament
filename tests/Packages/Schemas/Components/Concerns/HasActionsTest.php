@@ -128,11 +128,13 @@ describe('a clone', function (): void {
 describe('modal actions', function (): void {
     it('descends into the modal actions of an action by a dotted or a listed path, and answers nothing for a miss on the way', function (): void {
         $text = Text::make('Total')->registerActions([
-            Action::make('edit')->registerModalActions([$confirm = Action::make('confirm')]),
+            Action::make('edit')->registerModalActions([Action::make('confirm')]),
         ]);
 
-        expect($text->getAction('edit.confirm'))->toBe($confirm)
-            ->and($text->getAction(['edit', 'confirm']))->toBe($confirm)
+        expect($text->getAction('edit.confirm')?->getName())->toBe('confirm')
+            ->and($text->getAction('edit.confirm')?->getSchemaComponent())->toBe($text)
+            ->and($text->getAction(['edit', 'confirm'])?->getName())->toBe('confirm')
+            ->and($text->getAction(['edit', 'confirm'])?->getSchemaComponent())->toBe($text)
             ->and($text->getAction('edit.missing'))->toBeNull()
             ->and($text->getAction('missing.confirm'))->toBeNull();
     });

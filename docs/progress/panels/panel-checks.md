@@ -37,7 +37,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `PanelAccessRuleCheck`: a panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
-| `LiveRuleParityCheck`: a page, or its live requests, under another firewall than the panel | no counterpart | done | — | [semantics](#a-page-or-its-live-requests-can-fall-under-another-firewall-than-the-panel) |
+| `LiveRuleParityCheck`: a page no firewall secures on a panel whose home one does, and live requests under another firewall than their page | no counterpart | done | — | [semantics](#a-page-or-its-live-requests-can-fall-under-another-firewall-than-the-panel) |
 | `LiveComponentsRuleCheck`: a rule on UX's `/_components`, which now covers only the application's own live components | no counterpart | done | — | [semantics](#a-rule-on-_components-is-a-note-since-it-covers-only-the-applications-own-components) |
 
 ## Semantics
@@ -124,12 +124,15 @@ A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule i
 
 ### A panel whose home URL no rule covers may be public, so it is a warning
 
-`PanelAccessRuleCheck` asks the context for the access of a `GET` to each panel's home route, `home`, an alias of its root page, and warns when no rule covers it, or no firewall secures it.
+`PanelAccessRuleCheck` asks the context for the access of a `GET` to each panel's home route, `home`, an alias of its root page, on every domain the panel is served on, and warns when no rule covers it, or no firewall secures it.
 Where no firewall secures it, the finding names the firewall as the cause, because a rule that matches the URL applies nowhere without one, and asking for a rule the application already has would lead nowhere.
-It reads the home URL through `getPanelRoutes()` as the login check reads the login URL, so an import prefix is in the path it judges and a panel served on a domain is probed on that host, where a rule keyed on the host covers it.
+On a kernel without SecurityBundle no rule can cover any panel, so each panel without `login()` is warned about there too, and one with `login()` is [an error of its own](#a-login-panel-needs-securitybundle-registered).
+It reads the home URL as the login check reads the login URL, so an import prefix is in the path it judges and a panel served on a domain is probed on that host, where a rule keyed on the host covers it, and the finding names the host.
+The rule it asks for holds a `[^/]+` in place of an import's `{_locale}`, because a rule for the probed locale alone would end the finding and leave the other locales open.
 A panel that lets a guest into its home page is usually a gate that was never written, whether it signs its users in through `login()` or through a single sign-on of the firewall's own, and the finding names the rule to add.
 It is a warning, since a panel may be public by design, and it says to leave it there, or to end it with a `PUBLIC_ACCESS` rule on the panel's path, which states the design where the next reader looks for it.
-A rule keyed on `host` or on `ips` that the probe does not meet is no reason to leave it, because the panel then answers every other host or every other address, so the finding asks for a rule without either key.
+That rule ends where the panel's path does, `(?:/|$)`, and goes after every narrower rule, because a bare prefix listed first would open another panel whose path starts with the same letters, and nothing would report it.
+A rule keyed on `host` or on `ips` that the probe does not meet is no reason to leave the warning, because the panel then answers every other host or every other address, so the finding asks for a rule without either key.
 
 ### A logout URL under a rule a signed-in user can fail keeps a refused user signed in
 
@@ -142,7 +145,7 @@ It is a warning, because `FirewallConfig` does not say whether a firewall is laz
 
 ### A rule must hold for a page's live requests as for the page
 
-`LiveRuleParityCheck` walks the route collection for each route with a `_sylament_page` that answers `GET`, fills its placeholders with a sample (`{record}` takes `1`) through `getSamplePath()`, and asks the context for the access of `GET <page>` and of `POST <page>/_live/component/get`, the URL every component of the page posts to, on the route's host.
+`LiveRuleParityCheck` walks the route collection for each route with a `_sylament_page` that answers `GET`, and the home of a panel that has no page there, under which the panel's search and user menu post, fills the placeholders with a sample (`{record}` takes `1`, a requirement that lists words its first) through `getSamplePath()`, and asks the context for the access of `GET <page>` and of `POST <page>/_live/component/get`, the URL every component of the page posts to, on the route's host.
 It reports an error when the two draw other attributes, since a rule the developer wrote for the page then does not hold for the page's live requests: a rule anchored with `$`, one keyed on `route`, `attributes` or `methods`, since the live request's route is `sylament_live` and its method is `POST`.
 The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
@@ -155,12 +158,16 @@ The check asks nothing without SecurityBundle, and every page of a panel no rule
 The first firewall whose pattern matches a path answers it, and the `dev` firewall of SecurityBundle's recipe answers `^/assets/` with `security: false`, where no `access_control` rule applies and no token is read.
 On a panel at the site's root, a resource with the slug `assets` has its edit page there, and its list page's live requests, while the list itself is under `main`.
 
-A page that lies whole there draws no rule on either URL, so comparing the two says nothing: `LiveRuleParityCheck` compares it with the panel's home instead, and reports an error when a firewall secures the home and none secures the page.
-It is an error and no warning, because a page that is public on purpose takes a `PUBLIC_ACCESS` rule, under which the signed-in user is still known, so nothing is lost by repairing it.
-A panel whose home no firewall secures either is [the panel access rule's finding](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning), once for the panel and not once per page.
+A page that lies whole there draws no rule on either URL, so comparing the two says nothing: `LiveRuleParityCheck` compares it with the panel's home instead, on the page's own host and locale, and reports it when a firewall secures the home and none secures the page.
+A home no firewall secures either is [the panel access rule's finding](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning), once for the panel and not once per page.
+A page under another secured firewall is not reported, since that firewall applies its rules to it.
 
 Where the page and its live requests draw two firewalls, the finding names both and asks for one that covers the two, because the rule's shape is not the cause and rewriting it repairs nothing.
-Both repairs offer another path for the page beside a narrower pattern, since `/assets/` is also where AssetMapper serves its files.
+Two firewalls that share a `context` count as one, since a user signed in under either is signed in under both, and the same rule then holds for both URLs.
+The repair always narrows the firewall that strays or widens the one that secures, since the opposite would end the finding and open both URLs.
+Under `/assets/` it asks for another path alone, because AssetMapper answers that prefix in development whatever the firewall's pattern is.
+
+Each is an error where the home or the page refuses a guest, since a rule the developer wrote does not hold, and a warning on a panel guests can open, which loses only its signed-in user there.
 
 ### A rule on /_components is a note, since it covers only the application's own components
 

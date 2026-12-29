@@ -473,7 +473,7 @@ trait PanelsHelpers
     /**
      * The fixture kernel's firewalls behind one more, which answers every path its pattern matches before they do.
      */
-    protected static function securityBehindFirewall(string $name, string $pattern, bool $isSecurityEnabled): Security
+    protected static function securityBehindFirewall(string $name, string $pattern, bool $isSecurityEnabled, ?string $context = null): Security
     {
         $security = static::getContainer()->get('security.helper');
 
@@ -481,7 +481,7 @@ trait PanelsHelpers
             throw new LogicException('The kernel holds no security helper.');
         }
 
-        $map = new readonly class ($security, new FirewallConfig($name, 'security.user_checker', securityEnabled: $isSecurityEnabled), new PathRequestMatcher($pattern)) {
+        $map = new readonly class ($security, new FirewallConfig($name, 'security.user_checker', securityEnabled: $isSecurityEnabled, context: $context), new PathRequestMatcher($pattern)) {
             public function __construct(
                 private Security $security,
                 private FirewallConfig $firewall,

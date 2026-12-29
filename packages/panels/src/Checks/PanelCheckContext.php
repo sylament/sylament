@@ -126,6 +126,7 @@ final class PanelCheckContext extends CheckContext
             $firewall?->isSecurityEnabled() ?? false,
             $attributes === null ? null : array_values(array_map(static fn(mixed $attribute): string => $attribute instanceof Stringable ? 'allow_if ' . $attribute : (is_scalar($attribute) ? (string) $attribute : get_debug_type($attribute)), $attributes)),
             is_string($logoutPath) && $logoutPath !== '' ? $logoutPath : null,
+            $firewall?->isStateless() === false ? ($firewall->getContext() ?? $firewall->getName()) : null,
         );
     }
 
@@ -185,6 +186,35 @@ final class PanelCheckContext extends CheckContext
     }
 
     /**
+     * The panel's home routes on every domain it is served on, each read as {@see getPanelRoutes()} reads a route.
+     *
+     * @return list<Route>
+     */
+    public function getPanelHomeRoutes(Panel $panel): array
+    {
+        $routes = [];
+
+        foreach (count($panel->getDomains()) > 1 ? $panel->getDomains() : [null] as $domain) {
+            $panel->registerRoutesForDomain($domain, function () use ($panel, &$routes): void {
+                $routes = [...$routes, ...$this->getPanelRoutes($panel, 'home')];
+            });
+        }
+
+        return $routes;
+    }
+
+    /**
+     * The route's path as a rule's pattern: its static parts quoted, each placeholder any segment, so the rule covers every
+     * record of a record page and every locale of an import, and not the sample the probe filled in.
+     */
+    public function getPrefixPattern(Route $route): string
+    {
+        $parts = preg_split('/\{\w+\}/', $route->getPath()) ?: [];
+
+        return '^' . implode('[^/]+', array_map(static fn(string $part): string => str_replace('\\-', '-', preg_quote($part, '#')), $parts));
+    }
+
+    /**
      * The URLs a firewall's path option (`logout.path`) stands for, which names a route or a path: each route the router
      * holds under the name, read as {@see getPanelRoutes()} reads a panel's, or the path itself on the host given.
      *
@@ -236,16 +266,20 @@ final class PanelCheckContext extends CheckContext
     }
 
     /**
-     * A path a request for the route can take, each placeholder filled with its default or a sample, null when the sample
-     * does not meet the placeholder's requirement.
+     * A path a request for the route can take, each placeholder filled with its default, with the first of the words its
+     * requirement lists (`en|sk`) or with a sample, null when the sample does not meet the requirement.
      */
     public function getSamplePath(Route $route): ?string
     {
         $failed = false;
         $path = preg_replace_callback('/\{(\w+)\}/', static function (array $match) use ($route, &$failed): string {
             $default = $route->getDefault($match[1]);
-            $value = is_scalar($default) ? (string) $default : '1';
             $requirement = $route->getRequirement($match[1]);
+            $value = match (true) {
+                is_scalar($default) => (string) $default,
+                $requirement !== null && preg_match('/^[\w-]+(?:\|[\w-]+)*$/', $requirement) === 1 => explode('|', $requirement)[0],
+                default => '1',
+            };
 
             if ($requirement !== null && preg_match('#^(?:' . $requirement . ')$#', $value) !== 1) {
                 $failed = true;

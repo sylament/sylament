@@ -29,6 +29,7 @@ final readonly class RequestAccess
     /**
      * @param list<string>|null $attributes the attributes of the first rule that matches, null when none does; an `allow_if` expression reads as `allow_if <expression>`
      * @param string|null       $logoutPath the `logout.path` of the firewall that matches, a route name or a path, null when it has no logout
+     * @param string|null       $context    the session context the firewall signs its users in under, which another may share; null for a stateless one
      */
     public function __construct(
         public string $method,
@@ -37,6 +38,7 @@ final readonly class RequestAccess
         public bool $isSecured,
         public ?array $attributes,
         public ?string $logoutPath = null,
+        public ?string $context = null,
     ) {}
 
     /**
@@ -94,11 +96,21 @@ final readonly class RequestAccess
     }
 
     /**
-     * Whether another request draws the same firewall and the same rule.
+     * Whether another request draws the same rule under the same firewall, or under one that knows the same users.
      */
     public function equals(self $other): bool
     {
-        return $this->firewall === $other->firewall && $this->isSecured === $other->isSecured && $this->attributes === $other->attributes;
+        return $this->sharesFirewall($other) && $this->isSecured === $other->isSecured && $this->attributes === $other->attributes;
+    }
+
+    /**
+     * Whether another request draws the same firewall, or a secured one of the same session context, where a user signed
+     * in under either is signed in under both.
+     */
+    public function sharesFirewall(self $other): bool
+    {
+        return $this->firewall === $other->firewall
+            || ($this->isSecured && $other->isSecured && $this->context !== null && $this->context === $other->context);
     }
 
     /**

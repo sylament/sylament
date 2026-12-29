@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Panels\Checks\LiveRuleParityCheck;
+use Sylament\Panels\PanelRegistry;
 use Sylament\Panels\SylamentPanelsBundle;
 use Sylament\Support\Checks\Finding;
 use Sylament\Support\Checks\Severity;
@@ -59,6 +60,16 @@ it("reports a page's own rule that answers GET only, since its live requests are
         ->and($findings[0]->message)->toContain('GET /gated-desk/vault-page asks for ROLE_USER', 'POST /gated-desk/vault-page/_live/', 'ROLE_SUPER');
 });
 
+it('judges the home URL of a panel whose home is a redirect, under which its search and its user menu post', function (): void {
+    $panels = $this::getContainer()->get(PanelRegistry::class);
+    $redirecting = array_find(array_keys($panels->all()), fn(string $id): bool => $panels->get($id)?->getRootPage() === null && $this::getContainer()->get('router')->getRouteCollection()->get("sylament.{$id}.home")?->getHost() === '');
+    $path = $this::getContainer()->get('router')->getRouteCollection()->get("sylament.{$redirecting}.home")->getPath();
+    $findings = ($this->check)($this::pathAccessRule('^' . preg_quote($path, '#') . '$', 'ROLE_SUPER'));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain("panel \"{$redirecting}\"", "GET {$path} asks for ROLE_SUPER", "POST {$path}/_live/");
+});
+
 it("fills a record page's placeholder to judge it", function (): void {
     $findings = ($this->check)($this::pathAccessRule('^/gated-desk/gardens/[^/]+/edit$', 'ROLE_SUPER'));
 
@@ -71,7 +82,7 @@ describe('a page or its live requests under another firewall', function (): void
     beforeEach(function (): void {
         // The fixture kernel's firewalls, behind one that answers its pattern first with security off or on, as the `dev`
         // firewall of SecurityBundle's recipe answers `^/assets/`.
-        $this->behind = fn(string $pattern, bool $isSecurityEnabled): array => $this::securityFindings(new LiveRuleParityCheck(), security: $this::securityBehindFirewall('dev', $pattern, $isSecurityEnabled));
+        $this->behind = fn(string $pattern, bool $isSecurityEnabled, ?string $context = null): array => $this::securityFindings(new LiveRuleParityCheck(), security: $this::securityBehindFirewall('dev', $pattern, $isSecurityEnabled, $context));
     });
 
     it('reports a page that lies whole under a firewall with security: false, naming the firewall', function (): void {
@@ -97,6 +108,31 @@ describe('a page or its live requests under another firewall', function (): void
 
     it("leaves a panel that lies whole under it to the check of the panel's access rules", function (): void {
         expect(($this->behind)('^/gated-desk(?:/|$)', isSecurityEnabled: false))->toBe([]);
+    });
+
+    it('leaves a locale that lies whole under it to that check too, though another locale is secured', function (): void {
+        $this::bootKernel(['environment' => 'localized_panel_routes']);
+
+        expect(($this->behind)('^/fr/', isSecurityEnabled: false))->toBe([]);
+    });
+
+    it('finds nothing where the two firewalls share a session and the same rule covers both', function (): void {
+        expect(($this->behind)('^/gated-desk/ledger-page/', true, 'main'))->toBe([]);
+    });
+
+    it('asks for the firewall that is off to be narrowed where the page is the side it answers', function (): void {
+        // The home of the plain desk alone falls under the firewall, so the panel has no secured home to compare with.
+        $findings = array_values(array_filter(($this->behind)('^/plain-desk$', isSecurityEnabled: false), static fn(Finding $finding): bool => str_contains($finding->message, 'GET /plain-desk ')));
+
+        expect($findings)->toHaveCount(1)
+            ->and($findings[0]->fix)->toContain('narrow the pattern of the firewall "dev"')->not->toContain('"main"');
+    });
+
+    it('warns alone where the panel is open to guests, whose pages lose no rule there', function (): void {
+        $findings = ($this->behind)('^/nested/.+', isSecurityEnabled: false);
+
+        expect($findings)->not->toBe([])
+            ->and(array_unique(array_map(static fn(Finding $finding): string => $finding->severity->name, $findings)))->toBe([Severity::Warning->name]);
     });
 });
 

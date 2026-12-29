@@ -30,16 +30,7 @@ class LiveRuleParityCheck implements Check
             return;
         }
 
-        $hasSecuredHome = [];
-
-        foreach ($context->getRoutes() as $route) {
-            $panel = $route->getDefault('_sylament_panel');
-            $methods = $route->getMethods();
-
-            if (! is_string($panel) || ! is_string($route->getDefault('_sylament_page')) || ($methods !== [] && ! in_array('GET', $methods, true))) {
-                continue;
-            }
-
+        foreach ($this->getJudgedRoutes($context) as [$panel, $route]) {
             $url = $context->getProbeUrl($route);
 
             if ($url === null) {
@@ -56,11 +47,14 @@ class LiveRuleParityCheck implements Check
                 continue;
             }
 
-            if (! $page->isSecured && ($hasSecuredHome[$panel] ??= $this->hasSecuredHome($context, $panel))) {
+            $home = $page->isSecured ? null : $this->getHomeAccess($context, $panel, $route);
+
+            if ($home?->isSecured === true) {
                 yield new Finding(
-                    Severity::Error,
-                    sprintf('A page of panel "%s" falls under another firewall than the panel\'s home: %s answers GET %s, so no access_control rule applies to the page, and a user signed in to the panel is a guest there.', $panel, $page->describeFirewall(), $pagePath),
-                    sprintf('In config/packages/security.yaml, %s; or change the page\'s path, with $slug on the page or its resource or with path() on the panel. A page that is public on purpose takes a PUBLIC_ACCESS rule under the panel\'s firewall instead.', $page->firewall === null ? sprintf("widen the pattern of the panel's firewall so that it covers %s", $pagePath) : sprintf('narrow the pattern of the firewall "%s" so that it leaves out %s', $page->firewall, $pagePath)),
+                    // A page of a panel guests may open loses no rule there, only the signed-in user.
+                    $home->isOpenToGuests() === true ? Severity::Warning : Severity::Error,
+                    sprintf('A page of panel "%s" falls under another firewall than the panel\'s home: %s answers GET %s, so no access_control rule applies to the page, and a user signed in to the panel is a guest there.', $panel->getId(), $page->describeFirewall(), $host . $pagePath),
+                    $this->describeRepair($page, $home, $pagePath) . " A page that is public on purpose takes a PUBLIC_ACCESS rule under the panel's firewall instead.",
                 );
 
                 continue;
@@ -70,15 +64,11 @@ class LiveRuleParityCheck implements Check
                 continue;
             }
 
-            if ($page->firewall !== $live->firewall) {
+            if (! $page->sharesFirewall($live)) {
                 yield new Finding(
-                    Severity::Error,
-                    sprintf('The live requests of a page of panel "%s" fall under another firewall than the page: GET %s falls under %s and asks for %s, POST %s under %s and asks for %s, so what guards the page does not guard its live requests.', $panel, $pagePath, $page->describeFirewall(), $page->describe(), $livePath, $live->describeFirewall(), $live->describe()),
-                    sprintf('In config/packages/security.yaml, let one firewall cover %s and everything under it: %s; or change the page\'s path, with $slug on the page or its resource or with path() on the panel.', $pagePath, match (true) {
-                        $live->firewall === null => sprintf('widen the pattern of the firewall "%s"', $page->firewall),
-                        $page->firewall === null => sprintf('narrow the pattern of the firewall "%s"', $live->firewall),
-                        default => sprintf('narrow the pattern of the firewall "%s", or widen that of "%s" when it is listed first', $live->firewall, $page->firewall),
-                    }),
+                    $page->isOpenToGuests() === true ? Severity::Warning : Severity::Error,
+                    sprintf('The live requests of a page of panel "%s" fall under another firewall than the page: GET %s falls under %s and asks for %s, POST %s under %s and asks for %s, so neither the page\'s firewall nor its rule holds for its live requests.', $panel->getId(), $host . $pagePath, $page->describeFirewall(), $page->describe(), $host . $livePath, $live->describeFirewall(), $live->describe()),
+                    $page->isSecured ? $this->describeRepair($live, $page, $pagePath) : $this->describeRepair($page, $live, $pagePath),
                 );
 
                 continue;
@@ -86,34 +76,77 @@ class LiveRuleParityCheck implements Check
 
             yield new Finding(
                 Severity::Error,
-                sprintf('A rule of panel "%s" holds for its page but not for the page\'s live requests: GET %s asks for %s, POST %s asks for %s, so a client who replays a page\'s props reaches the live component under the other rule.', $panel, $pagePath, $page->describe(), $livePath, $live->describe()),
-                sprintf('Write the rule as a prefix of the page\'s path (%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', $this->prefixPattern($route), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
+                sprintf('A rule of panel "%s" holds for its page but not for the page\'s live requests: GET %s asks for %s, POST %s asks for %s, so a client who replays a page\'s props reaches the live component under the other rule.', $panel->getId(), $pagePath, $page->describe(), $livePath, $live->describe()),
+                sprintf('Write the rule as a prefix of the page\'s path (%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', $context->getPrefixPattern($route), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
             );
         }
     }
 
     /**
-     * Whether a firewall secures the panel's home. A panel whose home none secures is reported whole by
-     * {@see PanelAccessRuleCheck}, and not once more for each of its pages.
+     * Each page route with its panel, and the home of a panel that has no page there, under which the panel's search and
+     * user menu post.
+     *
+     * @return iterable<array{Panel, Route}>
      */
-    private function hasSecuredHome(PanelCheckContext $context, string $panelId): bool
+    private function getJudgedRoutes(PanelCheckContext $context): iterable
     {
-        $panel = $context->getPanels()[$panelId] ?? null;
+        $panels = $context->getPanels();
 
-        return $panel instanceof Panel && array_any(
-            $context->getPanelRoutes($panel, 'home'),
-            static fn(Route $route): bool => ($url = $context->getProbeUrl($route)) !== null && $context->getRequestAccess('GET', $url['path'], $url['host'])?->isSecured === true,
-        );
+        foreach ($context->getRoutes() as $route) {
+            $panelId = $route->getDefault('_sylament_panel');
+            $panel = is_string($panelId) ? ($panels[$panelId] ?? null) : null;
+            $methods = $route->getMethods();
+
+            if ($panel instanceof Panel && is_string($route->getDefault('_sylament_page')) && ($methods === [] || in_array('GET', $methods, true))) {
+                yield [$panel, $route];
+            }
+        }
+
+        foreach ($panels as $panel) {
+            foreach ($context->getPanelHomeRoutes($panel) as $route) {
+                if (! is_string($route->getDefault('_sylament_page'))) {
+                    yield [$panel, $route];
+                }
+            }
+        }
     }
 
     /**
-     * The route's path as a rule's pattern: its static parts quoted, each placeholder any segment, so the rule covers every
-     * record of a record page and not the sample the probe filled in.
+     * What the firewall and the rules make of the panel's home on the route's own host and locale, which a home that no
+     * firewall secures leaves to {@see PanelAccessRuleCheck}, reported once and not for each of its pages.
      */
-    private function prefixPattern(Route $route): string
+    private function getHomeAccess(PanelCheckContext $context, Panel $panel, Route $route): ?RequestAccess
     {
-        $parts = preg_split('/\{\w+\}/', $route->getPath()) ?: [];
+        $home = array_find(
+            $context->getPanelHomeRoutes($panel),
+            static fn(Route $home): bool => $home->getHost() === $route->getHost() && $home->getDefault('_locale') === $route->getDefault('_locale'),
+        );
+        $url = $home instanceof Route ? $context->getProbeUrl($home) : null;
 
-        return '^' . implode('[^/]+', array_map(static fn(string $part): string => str_replace('\\-', '-', preg_quote($part, '#')), $parts));
+        return $url === null ? null : $context->getRequestAccess('GET', $url['path'], $url['host']);
+    }
+
+    /**
+     * How one firewall comes to answer both URLs: the pattern of the one that strays gives the path up, or, where none
+     * answers it, the pattern of the one that holds takes it in.
+     */
+    private function describeRepair(RequestAccess $strayed, RequestAccess $held, string $pagePath): string
+    {
+        $path = 'change the page\'s path, with $slug on the page or its resource or with path() on the panel';
+
+        if (str_starts_with($pagePath, '/assets/') || $pagePath === '/assets') {
+            return ucfirst($path) . ": AssetMapper serves every path under /assets/ in development, so narrowing a firewall's pattern is not enough there.";
+        }
+
+        return sprintf(
+            'In config/packages/security.yaml, let one firewall cover %s and everything under it: %s; or %s.',
+            $pagePath,
+            match (true) {
+                $strayed->firewall === null => sprintf('widen the pattern of the firewall "%s"', $held->firewall),
+                $strayed->isSecured => sprintf('narrow the pattern of the firewall "%s", or widen that of "%s" when it is listed first', $strayed->firewall, $held->firewall),
+                default => sprintf('narrow the pattern of the firewall "%s"', $strayed->firewall),
+            },
+            $path,
+        );
     }
 }

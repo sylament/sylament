@@ -72,6 +72,7 @@ The `dev` firewall turns security off for every path it matches.
 On a panel at the root of the site, that includes the create and edit pages of an `assets` or `build` resource.
 It also includes the live requests of that resource's list, and of a page at `/assets` or `/build`.
 Give such a panel a `path()`, or the resource or page another `$slug`.
+`sylament:check` reports each page and each page's live requests that such a firewall answers.
 
 The `main` firewall restricts no path until an `access_control` rule covers the panel.
 Without `login_throttling`, a password can be guessed as often as anyone likes, and [`sylament:check`](../getting-started/installation.md#checking-the-setup) warns about it.
@@ -130,12 +131,6 @@ A rule that ends in `$`, such as `^/admin/settings$`, matches the page and not i
 So does a rule keyed on `route`, `attributes` or `methods`.
 The live requests of every page share one route, `sylament_live`, and their method is `POST`.
 `sylament:check` reports such a rule as an error for each page whose live requests it does not cover.
-
-A rule applies only where a firewall has security on, and the first firewall whose `pattern` matches the path decides.
-The `dev` firewall of SecurityBundle's recipe turns security off under `/assets/`.
-On a panel at the root of your site, a resource with the slug `assets` therefore has open create and edit pages, and its list has open live requests.
-Give the resource another `$slug`, or narrow the pattern of that firewall.
-`sylament:check` reports each page and each page's live requests that such a firewall answers.
 
 A rule keyed on `host` covers the page and its live requests alike on that host.
 On any other host the rule does not apply.

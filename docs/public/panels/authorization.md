@@ -61,7 +61,8 @@ The example adds an Unpublish action to the posts table, which the user sees and
 
 ## Narrowing an ability in code
 
-`canCreate()`, `canEdit()`, `canDelete()` and each other `can*()` method that answers one ability can be overridden to refuse what the voters allow.
+`canCreate()`, `canEdit()`, `canDelete()` and each other `can*()` method named after an ability can be overridden to refuse what the voters allow.
+`can()` itself is not asked, so an override of it stops nothing.
 The resource's pages and prebuilt actions follow the refusal, so a `canDelete()` that refuses a record hides its delete action.
 The relation managers that use the resource follow it too.
 A bulk delete asks `canDeleteAny()`, and `canDelete()` about each record only with `authorizeIndividualRecords()`.
@@ -153,7 +154,7 @@ A 403 in the table is the refusal of [Authorizing the records of a resource](#au
 | Part | What it asks | On a refusal |
 | --- | --- | --- |
 | [Page](pages.md#restricting-who-opens-the-page) | The page's `canAccess()`, which answers `true` until you override it | 403, and no sidebar entry |
-| [Resource page](#gating-the-pages-of-a-record) | The resource's `canAccess()`, on a nested page each parent's `canAccess()` and record ladder, then the page's `canAccess()` | 403, and no sub-navigation entry |
+| [Resource page](#gating-the-pages-of-a-record) | The resource's `canAccess()`, on a nested page each parent's `canAccess()` and record ladder, then the page's `canAccess()`, in which a related-records page asks for the related records as a relation manager does | 403, and no sub-navigation entry |
 | [Relation manager](relation-managers.md#showing-a-relation-manager-for-some-records-only) | The manager's `canViewForRecord()`, then the owner page's `canAccess()`, the owner resource's `canAccess()` and record ladder, and the same two for each parent | The page leaves out its tab, and a live request of the manager answers 403 |
 | [Create](create-record.md#authorizing-the-create) | `create`, through `canCreate()` of the resource | The create action is hidden, and the create page answers 403 |
 | [Edit](edit-record.md#authorizing-the-edit) | `update` on the record, through `canEdit()` of the resource | The edit action is hidden, and the edit page answers 403 |

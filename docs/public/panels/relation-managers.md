@@ -215,6 +215,8 @@ For a manager with `$relatedResource` it answers that resource's `canAccess()`.
 Otherwise it asks the voters for `viewAny` on the class the owner's association holds.
 In each case an override of the manager's `canViewAny()` can refuse.
 The tabs ask both on an instance that nothing mounts, so an override of `canViewForRecord()` reads the owner from `$ownerRecord` and never from `getOwnerRecord()`.
+An override of `canViewAny()` has no owner and no table there, so it asks only its parent and the services of the manager's constructor.
+`getOwnerRecord()`, `can()` or another `can*()` method in it makes the owner's page answer 404.
 An override replaces that default, so call `parent::canViewForRecord($ownerRecord, $pageClass)` to keep it.
 A manager that returns false is left out of that record's page, and out of a group that holds it.
 

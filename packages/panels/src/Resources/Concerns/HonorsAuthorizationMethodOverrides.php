@@ -56,6 +56,12 @@ trait HonorsAuthorizationMethodOverrides
         }
 
         $key = static::class . '::' . $method;
+
+        // The override asks the very gate that is asking it, whose own answer is the one it narrows.
+        if (array_key_exists($key, $this->authorizationMethodOverridesInProgress)) {
+            return $response;
+        }
+
         $this->authorizationMethodOverridesInProgress[$key] = [$record, $response];
 
         try {

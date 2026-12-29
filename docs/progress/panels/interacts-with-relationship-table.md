@@ -93,7 +93,8 @@ Here each of the eighteen response methods asks the override after a granted ans
 An overridden `canAttach()`, `canAssociate()`, `canDetach()` or `canDissociate()`, or one of their `*Any()` forms, makes its action ask as an overridden response method does: the ability of the voters first, under the table's switches and default, then the override.
 An action holding no record asks the ability of the record class, and an override that takes the record is asked once the action holds one.
 Reordering asks the response too, where Filament's `makeTable()` calls `canReorder()`, so an override that answers `true` reorders nothing the voters deny.
-`canViewAny()` is asked by the host's own gate, [`canViewForRecord()`](relation-manager.md#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association) or [`canAccess()`](manage-related-records.md#the-pages-gate-adds-the-owners-record-ladder-to-filaments-arms-and-refuses-without-an-owner), after the answer of its arms, on an instance nothing mounted, so an override of it reads no owner and no table.
+`canViewAny()` is asked by the host's own gate, [`canViewForRecord()`](relation-manager.md#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association) or [`canAccess()`](manage-related-records.md#the-pages-gate-adds-the-owners-record-ladder-to-filaments-arms-and-refuses-without-an-owner), after the answer of its arms, on an instance nothing mounted, so an override of it reads no owner and no table, neither through `can()` nor through another `can*()` method: such a read fails, and the owner's page answers 404.
+An override that asks the very gate asking it gets that gate's own answer, as one that calls its parent does.
 
 ### The forward names the twelve abilities a resource answers by method
 

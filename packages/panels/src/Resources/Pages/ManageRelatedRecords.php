@@ -226,18 +226,23 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
     }
 
     /**
-     * A create, a table action and an action on any record but the owner, such as one in the schema of a row's modal, ask
-     * the relationship table about the listed records; any other action is about the owner, which its own resource
-     * answers for.
+     * A create, a table action and an action on another record of the listed class than the owner, such as one in the
+     * schema of a row's modal, ask the relationship table; the owner's resource answers for any other action, on the
+     * owner or on a record of a class the page does not list.
      *
      * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
      *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
      */
     public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
     {
-        $record = $action->getRecord();
+        if ($action instanceof CreateAction || $action->getTable() instanceof Table) {
+            return $this->getRelationshipTableActionAuthorizationResponse($action);
+        }
 
-        if ($action instanceof CreateAction || $action->getTable() instanceof Table || (is_object($record) && $record !== $this->getRecord())) {
+        $record = $action->getRecord();
+        $listedClass = $this->getRelationshipTableRecordClass();
+
+        if ($record instanceof $listedClass && $record !== $this->getRecord()) {
             return $this->getRelationshipTableActionAuthorizationResponse($action);
         }
 

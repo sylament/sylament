@@ -27,6 +27,7 @@ use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
+use Sylament\Tests\Fixtures\Entity\Logbook;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ShreddableFolioVoter;
 use Sylament\Tests\Fixtures\Panels\Authorization\Resources\GuardedFolioResource;
@@ -401,6 +402,13 @@ describe('authorization', function (): void {
 
         expect($offered($this->folio))->toBe(1)
             ->and($offered($kept))->toBe(0);
+    });
+
+    it("asks the owner's resource about a record the page neither lists nor hangs under", function (): void {
+        $host = ($this->host)(ManageLooseFolios::class);
+
+        expect($host->getDefaultActionAuthorizationResponse(DeleteAction::make()->record(new Logbook('Ship', owner: 'ada')))?->isGranted)->toBeFalse()
+            ->and($host->getDefaultActionAuthorizationResponse(DeleteAction::make()->record($this->folio))?->isGranted)->toBeTrue();
     });
 
     it("closes the page of a host whose canViewAny() override refuses", function (): void {

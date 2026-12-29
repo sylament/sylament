@@ -10,8 +10,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * An owner with an array column of its own and an orphan-removing collection of {@see CabinetDrawer}s, each with one
- * too, so a form can map some keys of an array and leave the others alone, on a record and on its items.
+ * An owner with an array column of its own, a to-one {@see CabinetLock} and an orphan-removing collection of
+ * {@see CabinetDrawer}s, each with an array column too, so a form can map some keys of an array and leave the others
+ * alone, on a record, on its related record and on its items.
  */
 #[ORM\Entity]
 class Cabinet
@@ -26,6 +27,9 @@ class Cabinet
      */
     #[ORM\OneToMany(targetEntity: CabinetDrawer::class, mappedBy: 'cabinet', cascade: ['persist'], orphanRemoval: true)]
     public Collection $drawers;
+
+    #[ORM\OneToOne(cascade: ['persist'])]
+    public ?CabinetLock $lock = null;
 
     /**
      * @param array<string, mixed> $details

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * An item of {@see Cabinet::$drawers}: a label and an array column.
+ * An item of {@see Cabinet::$drawers}: a label, an array column and an orphan-removing collection of
+ * {@see CabinetDivider}s of its own.
  */
 #[ORM\Entity]
 class CabinetDrawer
@@ -22,6 +25,12 @@ class CabinetDrawer
     public ?Cabinet $cabinet = null;
 
     /**
+     * @var Collection<int, CabinetDivider>
+     */
+    #[ORM\OneToMany(targetEntity: CabinetDivider::class, mappedBy: 'drawer', cascade: ['persist'], orphanRemoval: true)]
+    public Collection $dividers;
+
+    /**
      * @param array<string, mixed> $details
      */
     public function __construct(
@@ -29,5 +38,22 @@ class CabinetDrawer
         public string $label = '',
         #[ORM\Column(type: Types::JSON)]
         public array $details = [],
-    ) {}
+    ) {
+        $this->dividers = new ArrayCollection();
+    }
+
+    public function addDivider(CabinetDivider $divider): void
+    {
+        if (!$this->dividers->contains($divider)) {
+            $this->dividers->add($divider);
+            $divider->drawer = $this;
+        }
+    }
+
+    public function removeDivider(CabinetDivider $divider): void
+    {
+        if ($this->dividers->removeElement($divider)) {
+            $divider->drawer = null;
+        }
+    }
 }

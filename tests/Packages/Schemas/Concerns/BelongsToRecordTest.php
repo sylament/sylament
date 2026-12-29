@@ -2,19 +2,27 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Forms\Components\Toggle;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\Casts\EnumStateCast;
+use Sylament\Schemas\State\Get;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
+use Sylament\Tests\Fixtures\Entity\CabinetLock;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
 use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\CardAuthor;
 use Sylament\Tests\Fixtures\Schemas\Record\CardShade;
@@ -729,5 +737,64 @@ describe('a component that only displays', function (): void {
         $schema = $this->host->mapping(TextInput::make('title'), DisplayOnlyComponent::make('shelfMark'))->record(new CatalogueCard());
 
         expect($schema->findUnmappedAdditions(['title' => 'Dune'], ['title' => 'Dune', 'shelfMark' => 'Added']))->toBe(['shelfMark']);
+    });
+});
+
+describe('a field a closure chooses after the fill', function (): void {
+    beforeEach(function (): void {
+        $this->cabinet = new Cabinet(['kind' => 'steel', 'code' => '4711', 'sealed' => true]);
+        $this->cabinet->addDrawer(new CabinetDrawer('Top'));
+        $this->cabinet->lock = new CabinetLock('disc', ['code' => '42']);
+        $this->seed($this->cabinet);
+    });
+
+    it('keeps the value the record holds until someone enters another one', function (Closure $chosen, string $path, Closure $otherwise): void {
+        CabinetLayoutForm::layOut(static fn(): array => [
+            Toggle::make('edit')->dehydrated(false),
+            $chosen(static fn(Get $get, Closure $fields): array => $get('/data.edit') ? $fields() : $otherwise()),
+        ]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+        $tester->set('data.edit', true)->call('save');
+        $cabinet = $this->reload($this->cabinet);
+
+        expect($cabinet->details)->toEqual(['kind' => 'steel', 'code' => '4711', 'sealed' => true])
+            ->and($cabinet->drawers)->toHaveCount(1)
+            ->and($cabinet->lock)->kind->toBe('disc')->details->toBe(['code' => '42']);
+
+        $tester->set($path, 'Typed')->call('save');
+        $cabinet = $this->reload($this->cabinet);
+
+        expect([$cabinet->details['code'], $cabinet->lock->kind, $cabinet->lock->details['code'], $cabinet->drawers->first()->label])->toContain('Typed');
+    })->with([
+        'in a layout without a path' => [static fn(Closure $choose): Section => Section::make()->components(static fn(Get $get): array => $choose($get, static fn(): array => [TextInput::make('details.code'), Toggle::make('details.sealed')])), 'data.details.code'],
+        'in a layout with one' => [static fn(Closure $choose): Group => Group::make(static fn(Get $get): array => $choose($get, static fn(): array => [TextInput::make('code'), Toggle::make('sealed')]))->statePath('details'), 'data.details.code'],
+        'in a relationship' => [static fn(Closure $choose): Section => Section::make()->relationship('lock')->components(static fn(Get $get): array => $choose($get, static fn(): array => [TextInput::make('kind'), TextInput::make('details.code')])), 'data.lock.kind'],
+        'as a relationship' => [static fn(Closure $choose): Group => Group::make(static fn(Get $get): array => $choose($get, static fn(): array => [Section::make()->relationship('lock')->components([TextInput::make('kind'), TextInput::make('details.code')])])), 'data.lock.kind'],
+        'in the items of a collection' => [static fn(Closure $choose): Repeater => Repeater::make('drawers')->relationship()->components([Group::make(static fn(Get $get): array => $choose($get, static fn(): array => [TextInput::make('label')]))]), 'data.drawers.record-1.label'],
+    ])->with([
+        'from nothing' => [static fn(): array => []],
+        'from a text' => [static fn(): array => [Text::make('Locked')]],
+        'from a display' => [static fn(): array => [DisplayOnlyComponent::make('id')]],
+    ]);
+
+    it('writes what its component makes of nothing, and what nobody entered for a record that is not stored', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('details.code'),
+            TextInput::make('details.by')->dehydrateStateUsing(static fn(): string => 'Ada'),
+            TextInput::make('details.count')->dehydrateStateUsing(static fn(mixed $state): int => (int) $state),
+        );
+
+        expect($schema->record($this->cabinet)->getData()->details)->toEqual(['kind' => 'steel', 'code' => '4711', 'sealed' => true, 'by' => 'Ada', 'count' => 0])
+            ->and($schema->record(Cabinet::class)->getData()->details)->toBe(['code' => null, 'by' => 'Ada', 'count' => 0])
+            ->and($schema->getState())->toBe(['details' => ['code' => null, 'by' => 'Ada', 'count' => 0]]);
+    });
+
+    it('keeps a branch that is nulled when it is blank, since the value it was not shown is none', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Group::make([TextInput::make('kind'), TextInput::make('details.code')])->statePath('lock')->nullWhenBlank())->record($this->cabinet);
+        $host->data = ['lock' => ['kind' => null]];
+
+        expect($schema->getData()->lock)->kind->toBeNull()->details->toBe(['code' => '42']);
     });
 });

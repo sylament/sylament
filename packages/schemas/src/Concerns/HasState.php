@@ -29,6 +29,13 @@ trait HasState
      */
     protected ?array $dehydratedComponentsCache = null;
 
+    /**
+     * The state the host held when {@see getState()} read it last, null while it has not.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $submittedState = null;
+
     public function statePath(?string $path): static
     {
         $this->statePath = $path;
@@ -250,6 +257,36 @@ trait HasState
         return $state;
     }
 
+    /**
+     * Whether the host held a key at a path of the record when {@see getState()} read its state last. A property of the
+     * host itself always counts as one.
+     */
+    private function wasStateSubmittedAt(string $recordPath): bool
+    {
+        if ($this->submittedState === null) {
+            return true;
+        }
+
+        if (filled($this->getStatePath())) {
+            return $this->getPropertyAccessor()->hasInArray($this->submittedState, $recordPath);
+        }
+
+        $segments = explode('.', $recordPath, 2);
+
+        if (! isset($segments[1])) {
+            return true;
+        }
+
+        $state = $this->getPropertyAccessor()->get($this->getLiveComponent(), $segments[0]);
+
+        if (! is_array($state)) {
+            return true;
+        }
+
+        /** @var array<string, mixed> $state */
+        return $this->getPropertyAccessor()->hasInArray($state, $segments[1]);
+    }
+
     public function fillStateWithNull(): void
     {
         foreach ($this->getFlatComponents(withActions: false) as $component) {
@@ -274,6 +311,8 @@ trait HasState
     public function getState(bool $shouldCallHooksBefore = true, ?Closure $afterValidate = null): array
     {
         $this->validate();
+
+        $this->submittedState = $this->getRawState();
 
         if ($this->isRoot() && $this->isDisabled()) {
             if ($afterValidate instanceof Closure) {

@@ -8,6 +8,7 @@ use Closure;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\Schema;
 use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -79,22 +80,67 @@ trait HasChildComponents
     }
 
     /**
-     * Whether any component nested under this one carries a state path — at any
-     * depth, through any child-schema key. A leaf decorated with a path-less
+     * Whether any component nested under this one holds state at a path of its own —
+     * at any depth, through any child-schema key. A leaf decorated with a path-less
      * child schema (`helperText()`, `belowContent()`, …) owns none, so it stays
-     * a leaf.
+     * a leaf, as it does beside a component that only displays.
      */
     public function hasPathBearingDescendants(): bool
     {
         foreach ($this->getChildSchemas() as $childSchema) {
             foreach ($childSchema->getFlatComponents(withActions: false) as $descendant) {
-                if ($descendant->hasStatePath()) {
+                if ($descendant->isStateBound()) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * Whether a component nested under this one is state-bound, null when none has a state path. The walk stops at
+     * the first that is and caches no child schema it had to build, because it may run before the state a closure
+     * builds them from is written. The answer found beneath a component is handed to it, so no level is walked twice.
+     */
+    private function hasStateBoundDescendants(): ?bool
+    {
+        $isCached = $this->cachedDefaultChildSchemas !== null;
+        $isStateBound = null;
+
+        try {
+            foreach ($this->getChildSchemas() as $childSchema) {
+                foreach ($childSchema->getComponents(withActions: false) as $component) {
+                    if ($component instanceof HasValidationConstraints && $component->isStateBound()) {
+                        return true;
+                    }
+
+                    $isDescendantStateBound = $component->hasStateBoundDescendants();
+
+                    if ($isDescendantStateBound === true) {
+                        return true;
+                    }
+
+                    if (! $component->hasStatePath()) {
+                        $isStateBound ??= $isDescendantStateBound;
+
+                        continue;
+                    }
+
+                    if ($component->assumeStateBound($isDescendantStateBound ?? true, $component->isStateBound(...))) {
+                        return true;
+                    }
+
+                    $isStateBound = false;
+                }
+            }
+        } finally {
+            if (! $isCached) {
+                $this->cachedDefaultChildSchemas = null;
+            }
+        }
+
+        return $isStateBound;
     }
 
     /**

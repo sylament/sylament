@@ -5,13 +5,16 @@ declare(strict_types=1);
 use Sylament\Forms\Components\KeyValue;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
 use Sylament\Tests\Fixtures\Forms\SavingUploadForm;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NoteForm;
 use Sylament\Tests\Fixtures\Schemas\ProfileForm;
+use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 
 describe('fill', function (): void {
     it('fills its fields from an array, runs each hydrated hook after those of the fields inside it, and writes null where the array says nothing', function (): void {
@@ -151,5 +154,40 @@ describe('getStateSnapshot', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)
             ->toBe(['snapshot: {"author":{"name":null},"stamp":"draft","greeting":"Hello Ada","subject":null}']);
+    });
+});
+
+describe('a component that only displays', function (): void {
+    it('keeps no value of an unsaved field of its path in the saved state', function (Closure $display): void {
+        $card = new CatalogueCard();
+        $card->title = 'Dune';
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->dehydrated(false), $display())->record($card);
+        $schema->fill($card);
+        $host->data['title'] = 'Forged';
+
+        expect($schema->getState())->toBe([])
+            ->and($schema->getStateSnapshot())->toBe([])
+            ->and($schema->getData()->title)->toBe('Dune');
+    })->with([
+        'a display' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('title')],
+        'a layout that holds only displays' => [fn(): Group => Group::make([DisplayOnlyComponent::make('main')])->statePath('title')],
+    ]);
+
+    it('changes nothing a field of its path validates and saves, whichever state hooks it declares', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('title')->maxLength(5),
+            DisplayOnlyComponent::make('title')
+                ->formatStateUsing(static fn(): string => 'Formatted')
+                ->beforeStateDehydrated(static fn(): null => null, shouldUpdateValidatedStateAfter: true)
+                ->dehydrateStateUsing(static fn(): string => 'Dehydrated')
+                ->mutateDehydratedStateUsing(static fn(): string => 'Mutated')
+                ->mutateStateForValidationUsing(static fn(): string => 'Longer than five'),
+        );
+        $schema->fill(['title' => 'Dune']);
+
+        expect($host->data)->toBe(['title' => 'Dune'])
+            ->and($schema->getState())->toBe(['title' => 'Dune']);
     });
 });

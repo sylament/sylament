@@ -12,7 +12,10 @@ use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
+use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\CardAuthor;
 use Sylament\Tests\Fixtures\Schemas\Record\CardShade;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
@@ -663,4 +666,68 @@ describe('loadStateFromRelationships()', function (): void {
         'unbound' => [null],
         'a class-string binding' => [CatalogueCard::class],
     ]);
+});
+
+describe('a component that only displays', function (): void {
+    it('leaves the value it shows out of the bag a record fills', function (): void {
+        $card = new CatalogueCard();
+        $card->title = 'Dune';
+        $card->shelfMark = 'Private';
+
+        $this->host->mapping(TextInput::make('title'), DisplayOnlyComponent::make('shelfMark'))->fill($card);
+
+        expect($this->host->data)->toBe(['title' => 'Dune']);
+    });
+
+    it('leaves a field of its path to fill through its own cast and to save, whichever is declared first', function (Closure $components): void {
+        $card = new CatalogueCard();
+        $card->shade = CardShade::Slate;
+        $schema = $this->host->mapping(...$components())->record($card);
+        $schema->fill($card);
+
+        expect($this->host->data)->toBe(['shade' => 'slate']);
+
+        $this->host->data['shade'] = 'ivory';
+
+        expect($schema->getData()->shade)->toBe(CardShade::Ivory);
+    })->with([
+        'the display first' => [fn(): array => [DisplayOnlyComponent::make('shade'), TextInput::make('shade')->stateCast(new EnumStateCast(CardShade::class))]],
+        'the field first' => [fn(): array => [TextInput::make('shade')->stateCast(new EnumStateCast(CardShade::class)), DisplayOnlyComponent::make('shade')]],
+    ]);
+
+    it('sits beside a component that owns its record subtree, at its path or beneath it', function (string $path): void {
+        $lighthouse = new Lighthouse();
+        $lighthouse->setLog(new LighthouseLog());
+        $schema = $this->host->mapping(DisplayOnlyComponent::make($path), Group::make([TextInput::make('keeper')])->relationship('log'))->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($this->host->data)->toBe(['log' => ['keeper' => '']]);
+
+        $this->host->data['log']['keeper'] = 'Ada';
+
+        expect($schema->getData()->getLog()->keeper)->toBe('Ada');
+    })->with([
+        'at its path' => ['log'],
+        'beneath it' => ['log.openedOn'],
+    ]);
+
+    it('nulls no branch from a layout of its own kind, though a field beneath the same path is blank', function (): void {
+        $card = new CatalogueCard();
+        $card->author = new CardAuthor();
+        $card->author->email = 'ada@example.com';
+        $schema = $this->host->mapping(
+            Group::make([DisplayOnlyComponent::make('email')])->statePath('author')->nullWhenBlank(),
+            TextInput::make('author.name'),
+        )->record($card);
+        $schema->fill($card);
+
+        expect($schema->getData()->author)->toBe($card->author)
+            ->email->toBe('ada@example.com');
+    });
+
+    it('is refused as an addition no component maps when a hook adds its path', function (): void {
+        $schema = $this->host->mapping(TextInput::make('title'), DisplayOnlyComponent::make('shelfMark'))->record(new CatalogueCard());
+
+        expect($schema->findUnmappedAdditions(['title' => 'Dune'], ['title' => 'Dune', 'shelfMark' => 'Added']))->toBe(['shelfMark']);
+    });
 });

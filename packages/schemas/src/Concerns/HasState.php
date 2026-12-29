@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Concerns;
 
 use Closure;
+use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
 
 use function Sylament\Support\filled;
 
@@ -159,12 +161,59 @@ trait HasState
     private function hydrateComponentsState(bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): void
     {
         foreach ($this->getComponents(withActions: false) as $component) {
-            $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            $takeBack = $this->hydrateComponentState($component, $applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
 
             foreach ($component->getChildSchemas() as $childSchema) {
                 $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
             }
+
+            if ($takeBack instanceof Closure && ! $component->isStateBound()) {
+                $takeBack();
+            }
         }
+    }
+
+    /**
+     * Hydrates one component, and answers how to take back what it wrote where only its child schemas can tell
+     * whether it is state-bound: a layout component is when a component inside it is, and those may be built from
+     * the state it has just written.
+     *
+     * @param array<string, true> $appliedStateCastPaths
+     * @param array<string, mixed> $hydratedDefaultState
+     */
+    private function hydrateComponentState(Component $component, bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): ?Closure
+    {
+        if ($component instanceof HasValidationConstraints || ! $component->hasStatePath()) {
+            $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+
+            return null;
+        }
+
+        $accessor = $this->getPropertyAccessor();
+        $host = $this->getLiveComponent();
+        $property = explode('.', (string) $component->getStatePath(), 2)[0];
+
+        try {
+            $before = [$accessor->get($host, $property), $appliedStateCastPaths, $hydratedDefaultState];
+        } catch (AccessException) {
+            // A page that only shows a record has no such property, so nothing may be written before it is known.
+            if ($component->isStateBound()) {
+                $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            }
+
+            return null;
+        }
+
+        $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+
+        if ($before === [$accessor->get($host, $property), $appliedStateCastPaths, $hydratedDefaultState]) {
+            return null;
+        }
+
+        return static function () use ($accessor, $host, $property, $before, &$appliedStateCastPaths, &$hydratedDefaultState): void {
+            [$state, $appliedStateCastPaths, $hydratedDefaultState] = $before;
+            $accessor->set($host, $property, $state);
+        };
     }
 
     public function fillStateWithNull(): void
@@ -395,7 +444,7 @@ trait HasState
                 continue;
             }
 
-            if (! $component->mutatesDehydratedState()) {
+            if (! $component->mutatesDehydratedState() || ! $component->isStateBound()) {
                 continue;
             }
 
@@ -442,7 +491,7 @@ trait HasState
                 continue;
             }
 
-            if (! array_key_exists($statePath, $state) || ! $component->mutatesStateForValidation()) {
+            if (! array_key_exists($statePath, $state) || ! $component->mutatesStateForValidation() || ! $component->isStateBound()) {
                 continue;
             }
 
@@ -478,7 +527,7 @@ trait HasState
     }
 
     /**
-     * Map every dehydrated, path-bearing component in the tree to its absolute
+     * Map every dehydrated, state-bound component in the tree to its absolute
      * state path, so a non-dehydrated component sharing a path can tell whether
      * to leave the key for a dehydrated owner. Built once per {@see getState()}.
      *
@@ -497,7 +546,7 @@ trait HasState
 
             $componentStatePath = $component->getStatePath();
 
-            if ($component->hasStatePath() && $componentStatePath !== null) {
+            if ($component->isStateBound() && $componentStatePath !== null) {
                 $cache[$componentStatePath] = true;
             }
 

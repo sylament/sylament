@@ -305,6 +305,10 @@ trait EntanglesStateWithSingularRelationship
 
         foreach ($this->getChildSchemas() as $childSchema) {
             foreach ($childSchema->getFlatComponents(withActions: false) as $component) {
+                if (! $component->isStateBound()) {
+                    continue;
+                }
+
                 if (! $component->ownsRecordSubtree() && $component->hasPathBearingDescendants()) {
                     continue;
                 }

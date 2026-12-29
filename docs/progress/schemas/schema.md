@@ -60,7 +60,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`getComponent(string\|Closure $findComponentUsing, bool $withActions = true, bool $withHidden = false, bool $isAbsoluteKey = false)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
 | `getComponent()`'s `$skipComponentsChildContainersWhileSearching` arm | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#getcomponent-lacks-the-skip-child-containers-arm) |
 | [`getFlatComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
-| [`getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = [])`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](get.md#the-skip-child-schemas-search-state-is-per-call-with-no-static-re-entrancy-stack) |
+| [`getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = [])`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](get.md#the-skip-child-schemas-search-state-is-per-call-with-no-static-re-entrancy-stack) · [semantics](#a-state-path-leads-to-the-component-that-holds-the-state) |
 | `getFlatFields()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | — |
 | `clearCachedChildSchemas()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#the-schema-level-clearcachedchildschemas-has-every-prerequisite) |
 | `hasCachedComponents()` / `clearCachedComponentsByStatePath()` / `flushCachedHierarchy()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | skipped | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
@@ -144,6 +144,10 @@ A field resolves its wrapper in the [component tier](component.md#a-components-f
 A group's [`getClone()`](../actions/action-group.md#getclone-rebuilds-the-flat-map-from-the-cloned-members-rather-than-cloning-it-separately) clones its members onto the copy, so a member reaches the schema the copy is placed in through its group, and its trigger carries the `schemaComponent` context a mount resolves it by.
 A bare `clone` copies the group alone and leaves its members on the original group, which no schema places when only its copies render (a docs example, every repeater item), so their triggers would carry no context and mount nothing, and every repeater item would share one member.
 Pinned through a group in a cloned schema, in a cloned `Actions` component and in a repeater's items.
+
+### A state path leads to the component that holds the state
+
+`getComponentByStatePath()` answers the first [state-bound](component.md#a-component-that-only-displays-is-not-state-bound) component of the path, and one that only displays it when there is no other, so `$get()` and `$set()` reach the field whichever of the two is declared first.
 
 ## Divergences
 

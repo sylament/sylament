@@ -39,6 +39,7 @@ use Sylament\Tests\Fixtures\Forms\Record\PackedLineItem;
 use Sylament\Tests\Fixtures\Forms\RepeaterHost;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Forms\TemplatedRepeater;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
@@ -1893,6 +1894,69 @@ it('translates its item label, the label between items and its add labels given 
         ->and($render)->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add a line (translated)');
 
     expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
+});
+
+describe('components that only display inside an item', function (): void {
+    it('add no key to an item a record without that key fills, nor to one the user adds', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['heading' => 'One']]);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('meta')->components([
+            TextInput::make('heading'),
+            DisplayOnlyComponent::make('note'),
+            Group::make([DisplayOnlyComponent::make('city')])->statePath('address'),
+        ]))->record($manuscript);
+        $schema->fill($manuscript);
+
+        expect(array_values($host->data['meta']))->toBe([['heading' => 'One']]);
+
+        $host->data['meta']['added'] = ['heading' => 'Two'];
+
+        expect($schema->getState())->toBe(['meta' => [['heading' => 'One'], ['heading' => 'Two']]])
+            ->and($schema->getData()->getMeta())->toBe([['heading' => 'One'], ['heading' => 'Two']]);
+    });
+
+    it('add no key to an item a defaults fill starts', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $host->mapping(Repeater::make('meta')->components([TextInput::make('heading'), DisplayOnlyComponent::make('note')->default('x')]))->fill();
+
+        expect(array_values($host->data['meta']))->toBe([['heading' => null]]);
+    });
+
+    it('keep the value an item already holds at their path, as an item without them does', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['heading' => 'One', 'note' => 'Kept']]);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('meta')->components([TextInput::make('heading'), DisplayOnlyComponent::make('note')]))->record($manuscript);
+        $schema->fill($manuscript);
+
+        expect($schema->getData()->getMeta())->toBe([['heading' => 'One', 'note' => 'Kept']]);
+    });
+
+    it('leave the related record of an item to its fields', function (Closure $supplier): void {
+        $supplier = $supplier();
+        $larder = new Larder('Cellar');
+        $larder->addJar($jar = new LarderJar(label: 'Jam', seal: JarSeal::cases()[0], supplier: $supplier));
+        $this->seed(...array_filter([$supplier, $larder]));
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            TextInput::make('label'),
+            DisplayOnlyComponent::make('position'),
+            Group::make([DisplayOnlyComponent::make('name')])->relationship('supplier'),
+        ]))->record($larder);
+        $schema->fill($larder);
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['label' => 'Jam']]]);
+
+        $host->data['jars']['record-1']['label'] = 'Plums';
+
+        expect($schema->getState())->toBe(['jars' => ['record-1' => ['label' => 'Plums']]])
+            ->and($schema->getData()->jars->first())->toBe($jar)
+            ->and($jar)->label->toBe('Plums')->supplier->toBe($supplier);
+    })->with([
+        'without a supplier' => [static fn(): ?Product => null],
+        'with one' => [static fn(): Product => new Product('Acme')],
+    ]);
 });
 
 describe('subclass templates', function (): void {

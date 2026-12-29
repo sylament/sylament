@@ -32,6 +32,8 @@ use Sylament\Tests\Fixtures\Schemas\CappedHeadlineForm;
 use Sylament\Tests\Fixtures\Schemas\CodeForm;
 use Sylament\Tests\Fixtures\Schemas\ComponentSeamForm;
 use Sylament\Tests\Fixtures\Schemas\ContainerLevelsForm;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
+use Sylament\Tests\Fixtures\Schemas\DisplayPage;
 use Sylament\Tests\Fixtures\Schemas\ExposedMethodField;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NestedBagForm;
@@ -46,6 +48,7 @@ use Sylament\Tests\Fixtures\Schemas\StickyValidationForm;
 use Sylament\Tests\Fixtures\Schemas\UnnamedSchemaHost;
 use Sylament\Tests\Fixtures\Schemas\WizardForm;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints\Type;
 
@@ -924,4 +927,39 @@ describe('the validation identity', function (): void {
             ->set('showDetails', true)
             ->assertHasNoFormErrors();
     });
+});
+
+describe('a schema that only displays', function (): void {
+    it('answers a page and its live request, sending the browser no state of what it shows', function (string $layout, int $shown): void {
+        $tester = $this->createLiveComponent(DisplayPage::class, ['layout' => $layout])->refresh();
+
+        expect($tester->render()->crawler()->filter('[data-display]')->each(static fn(Crawler $display): string => $display->text()))->toBe(array_fill(0, $shown, DisplayOnlyComponent::SHOWN))
+            ->and($tester->component()->oldState)->toBe([])
+            ->and($tester->component()->data)->toBe([]);
+    })->with([
+        'below a state path of the host' => ['bag', 2],
+        'on a host without the properties its paths name' => ['plain', 2],
+        'inside a group with a state path the host has no property for' => ['group', 1],
+        'inside a section on a relationship the host has no property for' => ['relationship', 1],
+    ]);
+
+    it('runs no update hook of its own when the request leaves a field of the same path as it is', function (): void {
+        $runs = 0;
+        $host = new RecordMappingHost();
+        $host->mapping(TextInput::make('title'), DisplayOnlyComponent::make('title')->afterStateUpdated(function () use (&$runs): void {
+            $runs++;
+        }))->fill(['title' => 'Dune']);
+        $host->persistOldState();
+        $host->callAfterSchemaStateUpdated();
+
+        expect($runs)->toBe(0);
+    });
+
+    it('fills nothing on a host without the properties its paths name', function (string $layout): void {
+        $page = new DisplayPage();
+        $page->layout = $layout;
+        $page->getSchema('page')->fill();
+
+        expect($page->data)->toBe([]);
+    })->with(['plain', 'group', 'relationship']);
 });

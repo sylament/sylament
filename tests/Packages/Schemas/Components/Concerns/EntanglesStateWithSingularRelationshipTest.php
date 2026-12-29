@@ -6,6 +6,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Tests\Fixtures\Entity\Berth;
@@ -18,6 +19,7 @@ use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Wharf;
 use Sylament\Tests\Fixtures\Entity\WharfCrane;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
 beforeEach(function (): void {
@@ -147,6 +149,22 @@ describe('the leaves of the related record', function (): void {
             ->name->toBe('Skerryvore')
             ->getLog()->keeper->toBe('Grace');
     });
+});
+
+it('writes a field of a group nested in the relationship when a text sits beside it', function (): void {
+    $lighthouse = new Lighthouse();
+    $lighthouse->name = 'Fastnet';
+    $lighthouse->setLog(new LighthouseLog());
+    $lighthouse->getLog()->keeper = 'Ada';
+    $schema = $this->host->mapping(Group::make([
+        TextInput::make('keeper'),
+        Group::make([TextInput::make('name'), Text::make('As painted on the tower')])->statePath('lighthouse'),
+    ])->relationship('log'))->record($lighthouse);
+    $schema->fill($lighthouse);
+    $this->host->data['log']['lighthouse']['name'] = 'Skerryvore';
+
+    expect($schema->getData())->toBe($lighthouse)
+        ->name->toBe('Skerryvore');
 });
 
 describe('a record that holds no related record', function (): void {
@@ -378,5 +396,106 @@ describe('the subtree', function (): void {
         expect($schema->getData()->getLog()->keeper)->toBe('GRACE')
             ->and($seen)->toBe([LighthouseBeam::Fixed, null])
             ->and($hidden)->toBe(0);
+    });
+});
+
+describe('components that only display', function (): void {
+    it('leave the association as it is when the section holds nothing else, the submission carrying its path or not', function (Closure $log, array $submitted): void {
+        $lighthouse = new Lighthouse();
+        $log = $log();
+        $lighthouse->setLog($log);
+        $schema = $this->host->mapping(
+            TextInput::make('name'),
+            Section::make()->relationship('log')->components([DisplayOnlyComponent::make('keeper')]),
+        )->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($this->host->data)->toBe(['name' => '']);
+
+        $this->host->data = [...$this->host->data, 'name' => 'Fastnet', ...$submitted];
+
+        expect($schema->getState())->toBe(['name' => 'Fastnet'])
+            ->and($schema->getData()->getLog())->toBe($log)
+            ->and($log?->keeper)->toBe($log === null ? null : 'Ada')
+            ->and($lighthouse->name)->toBe('Fastnet');
+    })->with([
+        'none' => [static fn(): ?LighthouseLog => null],
+        'one' => [static function (): LighthouseLog {
+            $log = new LighthouseLog();
+            $log->keeper = 'Ada';
+
+            return $log;
+        }],
+    ])->with([
+        'nothing under the path' => [[]],
+        'a value the client invents' => [['log' => ['keeper' => 'Mallory']]],
+    ]);
+
+    it('leave the related record alone when the relationship is switched off', function (): void {
+        $lighthouse = new Lighthouse();
+        $lighthouse->name = 'Fastnet';
+        $lighthouse->setLog($log = new LighthouseLog());
+        $schema = $this->host->mapping(
+            TextInput::make('name'),
+            Section::make()->relationship('log', condition: false)->components([DisplayOnlyComponent::make('keeper')]),
+        )->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($schema->getData()->getLog())->toBe($log);
+    });
+
+    it('leave a field of the same section to fill and save the related record', function (): void {
+        $lighthouse = new Lighthouse();
+        $lighthouse->setLog($log = new LighthouseLog());
+        $log->keeper = 'Ada';
+        $log->beam = LighthouseBeam::Fixed;
+        $schema = $this->host->mapping(Section::make()->relationship('log')->components([
+            TextInput::make('keeper'),
+            DisplayOnlyComponent::make('beam'),
+        ]))->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($this->host->data)->toBe(['log' => ['keeper' => 'Ada']]);
+
+        $this->host->data['log']['keeper'] = 'Grace';
+
+        expect($schema->getState())->toBe(['log' => ['keeper' => 'Grace']])
+            ->and($schema->getData()->getLog())->toBe($log)
+            ->and($log)->keeper->toBe('Grace')->beam->toBe(LighthouseBeam::Fixed);
+    });
+
+    it('leave the association of a section nested in another one as it is, and the field of the outer one to save', function (?Product $supplier): void {
+        $lighthouse = new Lighthouse();
+        $lighthouse->setLog($log = new LighthouseLog());
+        $log->supplier = $supplier;
+        $schema = $this->host->mapping(Group::make([
+            TextInput::make('keeper'),
+            Group::make([DisplayOnlyComponent::make('name')])->relationship('supplier'),
+        ])->relationship('log'))->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($this->host->data)->toBe(['log' => ['keeper' => '']]);
+
+        $this->host->data['log']['keeper'] = 'Grace';
+
+        expect($schema->getState())->toBe(['log' => ['keeper' => 'Grace']])
+            ->and($schema->getData()->getLog())->toBe($log)
+            ->and($log)->keeper->toBe('Grace')->supplier->toBe($supplier);
+    })->with([
+        'none' => [null],
+        'one' => [new Product('Lens')],
+    ]);
+
+    it('build no related record from a section that holds only another section of them', function (): void {
+        $lighthouse = new Lighthouse();
+        $lighthouse->name = 'Fastnet';
+        $schema = $this->host->mapping(
+            TextInput::make('name'),
+            Group::make([Group::make([DisplayOnlyComponent::make('name')])->relationship('supplier')])->relationship('log'),
+        )->record($lighthouse);
+        $schema->fill($lighthouse);
+
+        expect($this->host->data)->toBe(['name' => 'Fastnet'])
+            ->and($schema->getData()->getLog())->toBeNull();
     });
 });

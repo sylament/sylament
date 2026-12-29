@@ -25,7 +25,7 @@ The operation half lives in [`has-operation.md`](has-operation.md), the optional
 | [`getData()`'s record-validation tail](../../../packages/schemas/src/Concerns/BelongsToRecord.php) + [`getRecordViolationPathTranslator()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) · [diverges](can-be-validated.md#a-refused-submit-leaves-the-record-mutated) · [diverges](can-be-validated.md#a-taken-assigned-key-is-a-field-error-not-a-unique-violation) · [diverges](can-be-validated.md#a-changed-key-is-refused-and-put-back-not-handed-to-doctrine) · [violation-path-translator.md](violation-path-translator.md) |
 | [`findUnmappedAdditions(array $before, array $after)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) — the paths a write seam's hook added that no component maps (`@internal`: the default write seams refuse what it answers) | — | done | — | [semantics](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse) · [diverges](#a-hook-added-key-no-component-maps-is-refused-where-eloquent-writes-or-drops-it) |
 | [`getNullableBranches()` + the branch pass in `getData()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) · [diverges](#a-component-can-own-its-whole-record-subtree) · [semantics](has-nullable-branch.md#a-branch-the-bag-no-longer-carries-is-skipped-not-nulled) · [semantics](has-nullable-branch.md#a-branch-the-record-cannot-null-is-refused-loudly) · [semantics](has-nullable-branch.md#a-nullable-branch-with-no-state-path-is-refused-not-ignored) · [semantics](has-nullable-branch.md#branches-are-ordered-by-path-depth-because-tree-order-is-not-path-order) |
-| [`getNestedRelationshipHooks()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) |
+| [`getNestedRelationshipHooks()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) · [semantics](#a-component-that-only-displays-maps-nothing) |
 | [`fill(object …)` object arm](../../../packages/schemas/src/Concerns/HasState.php) + [`readStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#fillobject-does-not-bind-the-record) |
 | [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) |
 | [`$record` property](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`public $model`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#the-root-record-property-is-protected) |
@@ -98,6 +98,12 @@ Keys are relative to the schema asked, not to the root, so an item schema and th
 
 Filament needs none of this machinery for the nested to-one, and not because its walk is richer: its select is conventionally named for the **foreign-key column** and stays dehydrated (`Select::relationship()` sets `dehydrated(fn (Select $component): bool => (! $component->isMultiple()) && $component->isSaved())`), so `$record->fill($itemData)` writes `author_id` as an ordinary attribute and the hook is not load-bearing there.
 Doctrine maps the association and no foreign-key scalar beside it, so the write has no attribute to land on and the hook is the only route — which is why the port met a wall Filament does not, and why closing it was mapper work rather than transcription.
+
+### A component that only displays maps nothing
+
+A component with a path that is [not state-bound](component.md#a-component-that-only-displays-is-not-state-bound) is left out of the map, of the nullable branches and of `getNestedRelationshipHooks()`, and its relationship hook is neither consulted nor refused.
+So it can name the path of a subtree owner, or one beneath it, where a second field would be refused, and a path it alone names counts as [one no component maps](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse).
+A `relationship()` section that holds only displays leaves its association as it is on save, `condition: false` included, at any depth and inside a repeater item.
 
 ### Two components cannot both map one record path wholesale
 
@@ -253,7 +259,7 @@ Three consequences are deliberate:
   The walk will mechanically traverse a loaded Doctrine association and mutate the associated entity in place — almost never what a form edit means, and undetectable here (this walk is handed no `EntityManager`, so it reads declared PHP types and no mapping metadata, even though `schemas` ships [`AssociationReader`](association-reader.md) for the component tier).
   Associations are declared instead — `relationship()` on the owning component, routed through that reader — and this note is the warning, not a guard.
 
-The container test is `hasPathBearingDescendants()`, and it carries a second arm for the component that is both leaf and container: [a component may own its whole record subtree](#a-component-can-own-its-whole-record-subtree), in which case it maps as a leaf and speaks for every path beneath its own.
+The container test is `hasPathBearingDescendants()`, which counts only state-bound descendants, so a field with a display in a slot stays a leaf, and it carries a second arm for the component that is both leaf and container: [a component may own its whole record subtree](#a-component-can-own-its-whole-record-subtree), in which case it maps as a leaf and speaks for every path beneath its own.
 
 ### A component can own its whole record subtree
 

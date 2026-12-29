@@ -392,7 +392,7 @@ trait HasSchemas
     {
         foreach ($this->getCachedSchemas() as $schema) {
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                if (!$component->hasStatePath()) {
+                if (!$component->isStateBound()) {
                     continue;
                 }
 
@@ -404,7 +404,7 @@ trait HasSchemas
 
         foreach ($this->getCachedSchemas() as $schema) {
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                if (!$component->hasStatePath()) {
+                if (!$component->isStateBound()) {
                     continue;
                 }
 
@@ -476,7 +476,7 @@ trait HasSchemas
 
         foreach ($this->getCachedSchemas() as $schema) {
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                if (!$component->hasStatePath()) {
+                if (!$component->isStateBound()) {
                     continue;
                 }
 

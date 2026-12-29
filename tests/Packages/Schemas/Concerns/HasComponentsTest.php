@@ -9,6 +9,7 @@ use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\RenderCount;
 use Twig\Markup;
@@ -94,6 +95,19 @@ describe('getComponentByStatePath', function (): void {
         expect($schema->getComponentByStatePath('data.address.city'))->toBe($city)
             ->and($schema->getComponentByStatePath('data.address'))->toBe($address)
             ->and($schema->getComponentByStatePath('data.address.city', [$address]))->toBeNull();
+    });
+
+    it('finds the component that holds the state before one that only displays it, which it finds when there is no other', function (): void {
+        $city = TextInput::make('city');
+        $shown = Group::make([DisplayOnlyComponent::make('city')])->statePath('address');
+        $address = Group::make([DisplayOnlyComponent::make('city'), $city])->statePath('address');
+        $country = DisplayOnlyComponent::make('country');
+
+        $schema = Schema::make()->statePath('data')->components([$country, $shown, Section::make()->components([$address]), DisplayOnlyComponent::make('country')]);
+
+        expect($schema->getComponentByStatePath('data.address.city'))->toBe($city)
+            ->and($schema->getComponentByStatePath('data.address'))->toBe($address)
+            ->and($schema->getComponentByStatePath('data.country'))->toBe($country);
     });
 });
 

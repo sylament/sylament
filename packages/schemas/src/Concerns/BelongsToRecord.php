@@ -118,7 +118,9 @@ trait BelongsToRecord
      * stripped by {@see Component::getRecordStatePath()}. A component owning its
      * record subtree ({@see Component::ownsRecordSubtree()}) is the exception —
      * it maps as a leaf despite its path-bearing descendants, and every path
-     * collected beneath it drops out in favor of its own.
+     * collected beneath it drops out in favor of its own. A component with a path
+     * that is not state-bound ({@see Component::isStateBound()}) maps nothing, its
+     * relationship hook included.
      *
      * @internal
      *
@@ -149,11 +151,17 @@ trait BelongsToRecord
         $hooked = [];
 
         foreach ($this->getFlatComponents(withActions: false) as $component) {
+            $isStateBound = $component->isStateBound();
+
+            if (! $isStateBound && $component->hasStatePath()) {
+                continue;
+            }
+
             if ($component->hasLoadStateFromRelationships() || $component->hasSaveRelationships()) {
                 $hooked[] = $component;
             }
 
-            if (! $component->hasStatePath()) {
+            if (! $isStateBound) {
                 continue;
             }
 
@@ -273,7 +281,7 @@ trait BelongsToRecord
                 continue;
             }
 
-            if (! $component->hasStatePath()) {
+            if (! $component->isStateBound()) {
                 continue;
             }
 
@@ -449,6 +457,10 @@ trait BelongsToRecord
                     '%s declares nullWhenBlank() but carries no state path, so it names no property to null. Give it the statePath() of the branch it wraps, or drop nullWhenBlank().',
                     $component::class,
                 ));
+            }
+
+            if (! $component->isStateBound()) {
+                continue;
             }
 
             $branches[$recordPath] = $component;

@@ -95,7 +95,7 @@ trait HasNullableBranch
                 continue;
             }
 
-            $ownerPath = $leaf->hasStatePath() ? $leaf->getStatePath() : null;
+            $ownerPath = $leaf->isStateBound() ? $leaf->getStatePath() : null;
 
             if (! filled($ownerPath)) {
                 continue;
@@ -105,7 +105,7 @@ trait HasNullableBranch
         }
 
         foreach ($flatComponents as $leaf) {
-            if (! $leaf->hasStatePath()) {
+            if (! $leaf->isStateBound()) {
                 continue;
             }
 

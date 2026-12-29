@@ -1920,6 +1920,10 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         $itemStateComponents = [];
 
         foreach ($itemSchema->getFlatComponents(withActions: false) as $component) {
+            if (! $component->isStateBound()) {
+                continue;
+            }
+
             $statePath = $component->getStatePath();
 
             if (($statePath !== null) && str_starts_with($statePath, $prefix)) {

@@ -297,7 +297,8 @@ trait HasComponents
 
     /**
      * Resolve the component owning an absolute state path, descending into child
-     * schemas. Never descends into the children of a component in
+     * schemas: the first that is state-bound, else the first that names the path
+     * without holding state at it. Never descends into the children of a component in
      * `$skipComponentsChildContainersWhileSearching` (identity), so a component's
      * own `$get`/`$set` cannot recurse into itself. Callers pass absolute paths.
      *
@@ -305,11 +306,19 @@ trait HasComponents
      */
     public function getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = []): ?Component
     {
+        $unbound = null;
+
         foreach ($this->getComponents(withActions: false) as $component) {
             $componentStatePath = $component->getStatePath();
 
             if (filled($componentStatePath) && $componentStatePath === $statePath) {
-                return $component;
+                if ($component->isStateBound()) {
+                    return $component;
+                }
+
+                $unbound ??= $component;
+
+                continue;
             }
 
             if (in_array($component, $skipComponentsChildContainersWhileSearching, strict: true)) {
@@ -320,13 +329,15 @@ trait HasComponents
                 foreach ($component->getChildSchemas() as $childSchema) {
                     $found = $childSchema->getComponentByStatePath($statePath, $skipComponentsChildContainersWhileSearching);
 
-                    if ($found !== null) {
+                    if ($found?->isStateBound() === true) {
                         return $found;
                     }
+
+                    $unbound ??= $found;
                 }
             }
         }
 
-        return null;
+        return $unbound;
     }
 }

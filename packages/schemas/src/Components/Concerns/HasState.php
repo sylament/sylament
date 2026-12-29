@@ -175,23 +175,6 @@ trait HasState
     }
 
     /**
-     * Runs a closure that builds children of this component. What it builds decides whether the layout around it is
-     * state-bound, so until then it reads that layout's state as the host holds it.
-     *
-     * @template T
-     *
-     * @param Closure(): T $callback
-     *
-     * @return T
-     */
-    private function whileReadingStateOfHost(Closure $callback): mixed
-    {
-        $owner = $this->getStatePathOwner();
-
-        return $owner instanceof Component ? $owner->assumeStateBound(true, $callback) : $callback();
-    }
-
-    /**
      * The component whose path {@see getStatePath()} names: this one, else the nearest around it that has a path of
      * its own, null when that is a schema bound to the host.
      */
@@ -212,6 +195,17 @@ trait HasState
     }
 
     /**
+     * Whether this component itself answers that it holds no state, where a layout answers for what is inside it.
+     */
+    private function isDisplay(): bool
+    {
+        return $this->hasStatePath() && ! $this->assumeStateBound(true, $this->isStateBound(...));
+    }
+
+    /**
+     * What the host holds at the state path, to a layout too that only displays, as in Filament: its closures may ask
+     * for what a field beneath the same path holds. A display, and a component without a path inside one, reads null.
+     *
      * @throws AccessException when the host has no property for a component that declares validation constraints; any
      *                         other one reads null there, since a page that only shows a record needs none
      */
@@ -219,7 +213,7 @@ trait HasState
     {
         $statePath = $this->getStatePath();
 
-        if (blank($statePath) || ! $this->isStateHeldByHost()) {
+        if (blank($statePath) || $this->getStatePathOwner()?->isDisplay() === true) {
             return null;
         }
 

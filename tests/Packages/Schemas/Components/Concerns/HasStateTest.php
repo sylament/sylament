@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Hidden;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
@@ -251,43 +252,36 @@ describe('a component that only displays', function (): void {
         expect($schema->getStateSnapshot())->toBe(['title' => 'Dune', 'author' => []]);
     });
 
-    it('reads no raw state and writes none, whether it is asked to store a raw value or one through its casts', function (Closure $component, string $path): void {
+    it('writes no raw state, whether it is asked to store a raw value or one through its casts, and reads none itself', function (Closure $component, string $path, ?array $state): void {
         $schema = $this->host->mapping(TextInput::make('title'), TextInput::make('author.name'), $component());
         $this->host->data = ['title' => 'Dune', 'author' => ['name' => 'Ada']];
-        $data = ['title' => 'Dune', 'author' => ['name' => 'Ada']];
         $component = array_find($schema->getFlatComponents(withActions: false), static fn(Component $component): bool => !$component instanceof TextInput && $component->getStatePath() === $path);
 
-        expect($component->getRawState())->toBeNull();
+        expect($component->getRawState())->toBe($state);
 
         $component->rawState('Written');
         $component->state('Written');
 
-        expect($this->host->data)->toBe($data);
+        expect($this->host->data)->toBe(['title' => 'Dune', 'author' => ['name' => 'Ada']]);
     })->with([
-        'a display' => [fn(): Component => DisplayOnlyComponent::make('title'), 'data.title'],
-        'a layout that holds only displays' => [fn(): Component => Group::make([DisplayOnlyComponent::make('name')])->statePath('author'), 'data.author'],
-        'a layout without a path inside one' => [fn(): Component => DisplayOnlyComponent::make('author')->components([Section::make()]), 'data.author'],
+        'a display' => [fn(): Component => DisplayOnlyComponent::make('author'), 'data.author', null],
+        'a layout without a path inside one' => [fn(): Component => DisplayOnlyComponent::make('author')->components([Section::make()]), 'data.author', null],
+        'a layout that holds only displays, which reads what the host holds' => [fn(): Component => Group::make([DisplayOnlyComponent::make('name')])->statePath('author'), 'data.author', ['name' => 'Ada']],
     ]);
 
-    it('gives a layout without a path the state of the layout around it, and null inside one that only displays', function (): void {
-        $seen = [];
-        $see = static function (mixed $state) use (&$seen): bool {
-            $seen[] = $state;
+    it('gives each closure of a layout that holds it what the host holds at the path, and null to a layout inside a display', function (Closure $layout, bool $isShown): void {
+        $schema = $this->host->mapping(Hidden::make('meta.access'), $layout());
+        $schema->fill(['meta' => ['access' => 'open']]);
+        $this->host->persistOldState();
 
-            return true;
-        };
-        $schema = $this->host->mapping(
-            Section::make()->visible($see),
-            Group::make([TextInput::make('name'), Section::make()->visible($see)])->statePath('author'),
-            Group::make([DisplayOnlyComponent::make('name'), Section::make()->visible($see)])->statePath('editor'),
-        );
-        $this->host->data = ['author' => ['name' => 'Ada'], 'editor' => ['name' => 'Grace']];
-        $data = ['author' => ['name' => 'Ada'], 'editor' => ['name' => 'Grace']];
-        $schema->getFlatComponents();
-        $schema->getFlatComponents(withHidden: false);
-
-        expect($seen)->toBe([$data, ['name' => 'Ada'], null]);
-    });
+        expect(in_array(Text::class, array_map(get_class(...), $schema->getFlatComponents(withHidden: false)), true))->toBe($isShown);
+    })->with([
+        'as $state' => [fn(): Group => Group::make([DisplayOnlyComponent::make('code'), Text::make('Open')])->statePath('meta')->visible(static fn(mixed $state): bool => $state === ['access' => 'open']), true],
+        'as $rawState' => [fn(): Group => Group::make([DisplayOnlyComponent::make('code'), Text::make('Open')])->statePath('meta')->visible(static fn(mixed $rawState): bool => $rawState === ['access' => 'open']), true],
+        'as $get() of its own path' => [fn(): Group => Group::make([DisplayOnlyComponent::make('code'), Text::make('Open')])->statePath('meta')->visible(static fn(Get $get): bool => $get('meta') === ['access' => 'open']), true],
+        'in a layout without a path inside it' => [fn(): Group => Group::make([DisplayOnlyComponent::make('code'), Section::make()->components([Text::make('Open')])->visible(static fn(mixed $state): bool => $state === ['access' => 'open'])])->statePath('meta'), true],
+        'in a layout without a path inside a display' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('meta')->components([Section::make()->components([Text::make('Open')])->visible(static fn(mixed $state): bool => $state !== null)]), false],
+    ]);
 });
 
 describe('a layout whose children come from a closure', function (): void {

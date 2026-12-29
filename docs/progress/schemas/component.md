@@ -314,8 +314,12 @@ That covers a `Group::statePath()` or a `Section::relationship()` around display
 A layout that holds no component with a path at all keeps the answer of its own path.
 A custom component that holds a value, implements no `HasValidationConstraints` and takes a display among its children overrides the method to answer true.
 
-A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook, reads `null` as its raw state and ignores a write to it, so `$set()` on a path only a display names writes nothing.
-A component without a path reads the state of the nearest component around it that has one, so a layout inside a display-only layout reads `null` too.
+A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook and ignores a write to its raw state, so `$set()` on a path only a display names writes nothing.
+
+What it reads there depends on who answers.
+A component that itself answers false, a display, reads `null` as its raw state, and so does a component without a path inside one.
+A layout that answers false because of what is inside it reads what the host holds, through `$state`, `$rawState` and `$get()` alike, as in Filament.
+Its closures may ask for what a field beneath the same path holds, and the one that builds its children decides by it whether the layout holds state at all: read as `null`, it would build the field where the record is locked and save what the browser sent for it.
 
 ### Whether a layout holds state is answered without running a closure
 
@@ -325,9 +329,6 @@ Where a closure has yet to build them, the layout counts as state-bound.
 So a closure runs as often as it would if nobody asked, and never before a fill has written the state it builds from.
 Only two places need a certain answer before a walk has given one, and they have the children built first: pruning a component that is not saved, and writing to a property of the host.
 The answer is not memoized, because a change of a nested component's children would have to reach the memo of every layout around it.
-
-While a closure builds children, the nearest layout with a path reads its state as the host holds it, through `$state`, `$rawState` and `$get()` alike.
-What the closure answers decides whether that layout holds state: one that shows a value where the record is locked and edits it elsewhere would otherwise read `null`, build the field, and save what the browser sent for it.
 
 Hydration writes a layout's state before its children are read, since a closure may build them from it, and then takes back what a layout has written that turned out to only display, leaving what a closure of its own set elsewhere meanwhile.
 That works below an array the host holds.

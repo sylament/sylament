@@ -227,7 +227,7 @@ trait HasChildComponents
 
         $key ??= 'default';
 
-        $components = $this->whileReadingStateOfHost(fn() => $this->evaluate($this->childComponents[$key] ?? [])) ?: [];
+        $components = $this->evaluate($this->childComponents[$key] ?? []) ?: [];
 
         $schema = match (true) {
             $components === [] && $key !== 'default' => null,

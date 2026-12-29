@@ -8,6 +8,8 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -59,6 +61,17 @@ describe('the modal', function (): void {
         $tester->callMountedAction()->assertActionNotMounted();
 
         expect($this->reload($sun))->toBeRecord(title: 'Sun', slug: 'sun');
+    });
+
+    it('sends no value a display in an item shows', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '4711', 'note' => 'Behind the door']));
+        $this->seed($cabinet);
+
+        $tester = $this->createLiveComponent(RecordActionsHost::class)->mountAction('editDrawers');
+
+        expect($tester->render()->crawler())->toContainElement('[data-display="code"]', '4711')
+            ->and($tester->component()->mountedActionsData)->toBe([['drawers' => ['record-1' => []]]]);
     });
 
     it('is headed by the bare verb when nothing names its record', function (): void {

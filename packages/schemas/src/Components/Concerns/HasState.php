@@ -283,6 +283,10 @@ trait HasState
             return $accessor->getFromArray($rootState, mb_substr($statePath, mb_strlen($rootStatePath) + 1));
         }
 
+        if ($statePath === $rootStatePath && $rootState !== []) {
+            return $rootState;
+        }
+
         return $rootStatePath === '' && array_key_exists(explode('.', $statePath, 2)[0], $rootState)
             ? $accessor->getFromArray($rootState, $statePath)
             : $accessor->get($this->getLiveComponent(), $statePath);

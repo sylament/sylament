@@ -923,6 +923,63 @@ describe('a record fill whose closures choose the fields', function (): void {
         'filled from what the record gives' => [static fn(array $data): array => $data],
     ]);
 
+    it('sends an item no more than its fields hold, once a closure shows the repeater', function (Closure $drawers, Closure $children): void {
+        CabinetLayoutForm::layOut(static fn(): array => [
+            TextInput::make('details.kind'),
+            $drawers(Repeater::make('drawers')->relationship()->components([
+                Group::make($children)->statePath('details'),
+                Repeater::make('dividers')->relationship()->components([Group::make($children)->statePath('details')]),
+            ])),
+        ]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+        $props = static fn(): string => (string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value');
+
+        expect($props())->toContain('drawers')->not->toContain('"code":')
+            ->and($tester->component()->data['drawers']['record-1'])->toBe(['dividers' => ['record-1' => []]]);
+
+        $tester->set('data.drawers.added', ['dividers' => []])->call('save');
+
+        expect($props())->toContain('record-3')->not->toContain('"code":');
+    })->with([
+        'by its state' => [static fn(Repeater $repeater): Section => Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [$repeater] : [])],
+        'by its record' => [static fn(Repeater $repeater): Section => Section::make()->components(static fn(mixed $record): array => $record instanceof Cabinet ? [$repeater] : [])],
+        'in a tab' => [static fn(Repeater $repeater): Tabs => Tabs::make()->tabs(static fn(): array => [Tab::make('Drawers')->components([$repeater])])],
+        'in a slot' => [static fn(Repeater $repeater): Section => Section::make('Order')->footer(static fn(Get $get): array => $get('details.kind') === 'steel' ? [$repeater] : [])],
+    ])->with([
+        'a display' => [static fn(): array => [DisplayOnlyComponent::make('code')]],
+        'a text' => [static fn(): array => [Text::make('No code')]],
+        'nothing' => [static fn(): array => []],
+    ]);
+
+    it('shows a layout a closure chose the value at its path before the layout chooses by it', function (Closure $around): void {
+        $schema = $this->host->mapping(Hidden::make('details.kind'), $around(Group::make(static fn(?array $state): array => array_map(TextInput::make(...), array_keys($state ?? [])))->statePath('lock.details')))->record($this->cabinet);
+
+        expect($schema->getStateFromRecord($this->cabinet))->toBe(['details' => ['kind' => 'steel'], 'lock' => ['details' => ['code' => '42']]]);
+    })->with([
+        'itself' => [static fn(Group $layout): Group => $layout],
+        'in a section' => [static fn(Group $layout): Section => Section::make()->components(static fn(): array => [$layout])],
+        'in a slot' => [static fn(Group $layout): Section => Section::make('Order')->footer(static fn(Get $get): array => $get('details.kind') === 'steel' ? [$layout] : [])],
+    ]);
+
+    it('keeps a stored password out of the state whichever closure shows its field', function (): void {
+        $schema = $this->host->mapping(
+            Hidden::make('details.kind'),
+            Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [Hidden::make('details.bolts')] : []),
+            Section::make()->components(static fn(Get $get): array => [$get('details.bolts') === 'four' ? TextInput::make('details.code')->password() : TextInput::make('details.code')]),
+        )->record($this->cabinet);
+
+        expect($schema->getStateFromRecord($this->cabinet))->toBe(['details' => ['kind' => 'steel', 'bolts' => 'four']]);
+    });
+
+    it('shows a layout without a path, and $get() of the whole state, what the record holds', function (Closure $children): void {
+        $schema = $this->host->mapping(Hidden::make('details.kind'), Section::make()->components($children))->record($this->cabinet);
+
+        expect($schema->getStateFromRecord($this->cabinet))->toBe(['details' => ['kind' => 'steel', 'code' => '4711']]);
+    })->with([
+        '$state' => [static fn(mixed $state): array => $state === ['details' => ['kind' => 'steel', 'code' => '4711']] || $state === ['details' => ['kind' => 'steel']] ? [TextInput::make('details.code')] : []],
+        '$get()' => [static fn(Get $get): array => ($get->array('/data')['details']['kind'] ?? null) === 'steel' ? [TextInput::make('details.code')] : []],
+    ]);
+
     it('calls no hook more often where nothing is chosen, and runs a hydrated hook once where something is', function (bool $isChosen, array $calls): void {
         $counted = [];
         $count = static function (string $call) use (&$counted): void {
@@ -952,7 +1009,7 @@ describe('a record fill whose closures choose the fields', function (): void {
         expect($counted)->toBe($calls);
     })->with([
         'nothing chosen' => [false, ['code hydrated' => 1, 'item mutated' => 2, 'kind cast' => 1, 'kind hydrated' => 1]],
-        'a field chosen' => [true, ['closure run' => 3, 'code hydrated' => 1, 'item mutated' => 2, 'kind cast' => 3, 'kind hydrated' => 1]],
+        'a field chosen' => [true, ['closure run' => 3, 'code hydrated' => 1, 'item mutated' => 6, 'kind cast' => 3, 'kind hydrated' => 1]],
     ]);
 
     it('shows each closure the state of a field after it as its casts leave it, on every run', function (): void {

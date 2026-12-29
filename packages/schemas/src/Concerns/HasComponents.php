@@ -32,6 +32,13 @@ trait HasComponents
     protected ?array $cachedComponents = null;
 
     /**
+     * The components a record has been read for, while closures choose others by their state; null at any other time.
+     *
+     * @var list<Component>|null
+     */
+    private ?array $shownComponents = null;
+
+    /**
      * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
     public function components(array|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components): static
@@ -260,14 +267,43 @@ trait HasComponents
         $components = [];
 
         foreach ($this->getComponents(withActions: false) as $component) {
-            $components[] = $component;
-
-            foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
-                array_push($components, ...$childSchema->getBuiltFlatComponents());
-            }
+            array_push($components, $component, ...$this->getBuiltFlatComponentsWithin($component));
         }
 
         return $components;
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private function getBuiltFlatComponentsWithin(Component $component): array
+    {
+        $components = [];
+
+        foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
+            array_push($components, ...$childSchema->getBuiltFlatComponents());
+        }
+
+        return $components;
+    }
+
+    /**
+     * Has the closures build child schemas from the state they find, except those of a component, or inside one, whose
+     * own state they have not been shown yet.
+     *
+     * @param array<string, true> $shownPaths the record paths whose state they have been shown
+     */
+    private function buildChildSchemas(array $shownPaths): void
+    {
+        foreach ($this->getComponents(withActions: false) as $component) {
+            if ($component->isStateBound() && $component->choosesChildComponents() && ! isset($shownPaths[(string) $component->getRecordStatePath()])) {
+                continue;
+            }
+
+            foreach ($component->getChildSchemas() as $childSchema) {
+                $childSchema->buildChildSchemas($shownPaths);
+            }
+        }
     }
 
     /**
@@ -355,9 +391,31 @@ trait HasComponents
      */
     public function getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = []): ?Component
     {
+        if ($this->shownComponents !== null) {
+            return $this->findShownComponent($statePath, $skipComponentsChildContainersWhileSearching);
+        }
+
         $unbound = null;
 
         return $this->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound) ?? $unbound;
+    }
+
+    /**
+     * {@see getComponentByStatePath()} among the components whose state the closures are being shown. No other holds
+     * any yet, and to look for one would run the closures around it.
+     *
+     * @param array<Component> $skipComponentsChildContainersWhileSearching
+     */
+    private function findShownComponent(string $statePath, array $skipComponentsChildContainersWhileSearching): ?Component
+    {
+        $components = array_filter(
+            $this->shownComponents ?? [],
+            fn(Component $component): bool => $component->hasStatePath()
+                && $component->getStatePath() === $statePath
+                && ! array_any($skipComponentsChildContainersWhileSearching, fn(Component $skipped): bool => $this->isInsideOwnerTree($component, $skipped)),
+        );
+
+        return array_find($components, static fn(Component $component): bool => $component->isStateBound()) ?? array_first($components);
     }
 
     /**

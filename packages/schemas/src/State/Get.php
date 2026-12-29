@@ -63,6 +63,10 @@ class Get
             return $this->component->getPropertyAccessor()->getFromArray($rootState, mb_substr($path, mb_strlen($rootStatePath) + 1));
         }
 
+        if ($path === $rootStatePath && $rootState !== []) {
+            return $rootState;
+        }
+
         if ($rootStatePath === '' && array_key_exists(explode('.', $path, 2)[0], $rootState)) {
             return $this->component->getPropertyAccessor()->getFromArray($rootState, $path);
         }

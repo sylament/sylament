@@ -14,8 +14,10 @@ use Sylament\Actions\CreateAction;
 use Sylament\Actions\EditAction;
 use Sylament\Actions\ViewAction;
 use Sylament\Forms\Components\Hidden;
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -24,6 +26,7 @@ use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Entity\CharmSatchel;
 use Sylament\Tests\Fixtures\Entity\ClaspedLocket;
@@ -37,6 +40,7 @@ use Sylament\Tests\Fixtures\Entity\QuayMooring;
 use Sylament\Tests\Fixtures\Entity\SatchelCharm;
 use Sylament\Tests\Fixtures\Entity\StampedBulletin;
 use Sylament\Tests\Fixtures\Entity\Terrace;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
@@ -303,6 +307,20 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
             ->schema([
                 TextInput::make('title'),
                 Section::make()->components(static fn(Get $get): array => $get('title') === 'Sun' ? [TextInput::make('slug')] : []),
+            ]);
+    }
+
+    public function editDrawersAction(): EditAction
+    {
+        return EditAction::make('editDrawers')
+            ->recordClass(Cabinet::class)
+            ->record(fn(): ?object => $this->entityManager->getRepository(Cabinet::class)->findOneBy([]))
+            ->schema([
+                Section::make()->components(static fn(?object $record): array => $record instanceof Cabinet ? [
+                    Repeater::make('drawers')->relationship()->components([
+                        Group::make(static fn(): array => [DisplayOnlyComponent::make('code')])->statePath('details'),
+                    ]),
+                ] : []),
             ]);
     }
 

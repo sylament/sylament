@@ -197,33 +197,36 @@ The page that opens would lack it, the next request would show it empty, and a s
 So where a closure chooses fields, `readStateFromRecord()` reads in rounds:
 
 1. The components no closure chooses are read first, and no closure runs.
-   A layout whose own closure is still to choose, such as a `Group::statePath('meta')` that builds a field per key, shows it the whole value at its path.
-2. The closures run on that state, each value as its field's casts leave it.
-3. When the fields they answer, at any depth, are others than those just read, those are read and the closures run again.
+2. The closures run on that state, each value as its field's casts leave it, and `$get()` finds the fields that were read.
+3. The components they answer are read, and so on until a read finds what an earlier one found.
 
-The state it answers holds what the fields of the last round name and nothing else, so a value a closure asked for on the way does not reach the browser.
-A fill then hands the closures the state it was given, whether that is this one or an array a page's `mutateFormDataBeforeFill()` made of it, so the first page shows the fields that array chooses.
-It reads nothing more off the record, because the hook may have withheld a value: a field chosen only now, and one the record cannot supply, is left without a key and [keeps what the record holds](#a-field-the-host-never-held-keeps-what-the-record-holds).
+A closure inside a component that holds state waits until that state was read and shown.
+Until then a layout is read as the whole value at its path, so a `Group::statePath('meta')` that builds a field per key finds the keys, wherever a closure placed it, and an item of a repeater finds its own values.
+A whole value never stays: the next read asks for the fields that closure chose, so the state holds what the fields name and nothing else, and no value a display shows, or a closure asked for on the way, reaches the browser.
 
 While the record is read, the state the closures see is kept in the root schema, which answers it wherever a component would read or write the host.
 The host is not written, so its setter does not run, a property without one can be read for, and nothing stays behind when a closure throws.
 The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but empty, and the save leaves it alone.
 
-**Closures that never settle** are left after ten rounds.
-Two that each show their field while the other's is empty keep trading places, and so would the form between two requests.
-What is left without a value has no key, so no save loses it, which is why nothing throws.
+**Closures that never settle** trade places: two that each show their field while the other's is empty, in the form as well, from one request to the next.
+A read then repeats an earlier one that was not the last, and the state holds what the fields of every read since then name, so whichever field the form shows finds its value.
+A closure that finds a new field after every read, without end, is stopped after fifty.
+
 **A closure that throws** on a state it cannot take throws out of the fill, as it does on any other request.
-It is spared an empty state: every field no closure chooses has its value by then, and only one that needs a value of a field another closure chooses has to do without it once.
+It is spared an empty state: the fields no closure chooses have their values by then, and so have those around it in its own section or item.
+Only one that needs a value of a field another closure chooses beside it has to do without it once.
 
 **What it costs**, for one fill:
 
-| The form | A closure runs | `StateCast::set()` of a field no closure chooses | A relationship repeater's fill callback, per item |
+| The form | A closure runs | `StateCast::set()` of a field no closure chooses | A load hook, and a relationship repeater's fill callback per item |
 | --- | --- | --- | --- |
 | leaves nothing to a closure | — | once | once |
-| closures that add no field | twice | twice | once |
-| closures that add fields | three times | three times | once, twice where they choose inside its items |
+| closures that add no field | twice | twice | twice |
+| closures that add fields | three times | three times | three times |
 
-`afterStateHydrated()` runs once in each, and no query is repeated, because the record's associations are loaded once.
+Closures inside a component another closure chose, or that ask for a field another one chose, add a round for each step.
+`afterStateHydrated()` runs once in each.
+The record's associations are loaded once, but a query in a closure or in a load hook runs as often as that does.
 `set()` is [side-effect-free by contract](#reads-are-lenient-writes-are-strict).
 A form that leaves nothing to a closure takes none of this path.
 The closures components declare for themselves do not count, since they choose no field: a hint, a helper text, the actions of a section or of `Actions`, the field of a simple repeater.

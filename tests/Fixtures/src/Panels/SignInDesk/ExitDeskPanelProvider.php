@@ -21,7 +21,7 @@ final class ExitDeskPanelProvider extends PanelProvider
             ->path('exit-desk')
             ->login()
             ->routes(static function (RoutingConfigurator $routes): void {
-                $routes->add('sign-out', '/sign-out')->methods(['POST']);
+                $routes->add('sign-out', '/sign-out')->methods(['GET', 'POST']);
             })
             ->pages([DeskHomePage::class]);
     }

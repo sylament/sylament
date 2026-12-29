@@ -213,14 +213,14 @@ trait HasUserMenu
      * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
      * action a closure gives that item, or a clone of it that keeps the look, would ever take effect; any other action
      * named `logout` is the application's own sign-out and draws as it does, save a link to the panel's own logout
-     * route, which takes only a `POST`, or to the firewall's logout path without the CSRF token its form posts. A link
-     * whose query holds the token, as `getLogoutUrl()` answers it, signs out wherever that path takes a `GET`.
+     * route, which takes only a `POST`, or to the firewall's logout path where that path takes no `GET`, or without the
+     * CSRF token its form posts. A link whose query holds the token, as `getLogoutUrl()` answers it, signs out there.
      *
      * @param array{action: string, fields: array<string, string>, csrf_field: string|null}|null $logoutForm
      *
      * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
      *     confirmation or run an action of its own, or when the item links to the panel's logout route or to the
-     *     firewall's logout path without the token its form posts
+     *     firewall's logout path, which takes no `GET` or refuses one without the token its form posts
      */
     private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?array $logoutForm): void
     {
@@ -239,8 +239,19 @@ trait HasUserMenu
             throw new LogicException(sprintf('The user menu item "logout" links to its panel\'s logout route, %s, which takes only a POST, so the link never signs anyone out: keep the default item\'s look, which posts the firewall\'s logout form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $url));
         }
 
-        if ($url !== null && $logoutForm !== null && $logoutForm['fields'] !== [] && $this->isFirewallLogoutUrl($url, $logoutForm['action']) && ! $this->hasQueryParameter($url, $logoutForm['csrf_field'])) {
-            throw new LogicException(sprintf('The user menu item "logout" links to its firewall\'s logout path, %s, whose logout form posts the CSRF token the firewall checks, and the link sends none, so it never signs anyone out: keep the default item\'s look, which posts that form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $logoutForm['action']));
+        if ($url === null || $logoutForm === null || ! $this->isFirewallLogoutUrl($url, $logoutForm['action'])) {
+            return;
+        }
+
+        $isReached = $this->currentUser?->isLogoutReachedByGet();
+        $reason = match (true) {
+            $isReached === false => 'which takes no GET',
+            $isReached === true && $logoutForm['fields'] !== [] && ! $this->hasQueryParameter($url, $logoutForm['csrf_field']) => 'whose logout form posts the CSRF token the firewall checks, and the link sends none',
+            default => null,
+        };
+
+        if ($reason !== null) {
+            throw new LogicException(sprintf('The user menu item "logout" links to its firewall\'s logout path, %s, %s, so it never signs anyone out: keep the default item\'s look, which posts that form, and restyle it under the "logout" key with its label, icon, color, sort or visibility, or give an action of your own another sign-out URL.', $logoutForm['action'], $reason));
         }
     }
 
@@ -250,31 +261,43 @@ trait HasUserMenu
     }
 
     /**
-     * The form's action is a path, so the host a link may name is read off the firewall's absolute logout URL.
+     * The form's action is a path where the logout is on the request's host, so the host a link may name is read off the
+     * firewall's absolute logout URL.
      */
     private function isFirewallLogoutUrl(string $url, string $logoutPath): bool
     {
+        if (parse_url($url, PHP_URL_HOST) === null && parse_url($logoutPath, PHP_URL_HOST) !== null) {
+            return false;
+        }
+
         return $this->isSameLocation($url, $this->currentUser?->getLogoutUrl() ?? $logoutPath);
     }
 
     /**
-     * Whether a link leads to the path of another URL, however it spells it: on that URL's host or naming none,
+     * Whether a link leads to the path of another URL, however it spells it: on that URL's host and port or naming none,
      * percent-encoded or not, with a trailing slash, a query string or a fragment.
      */
     private function isSameLocation(string $url, string $target): bool
     {
-        $host = parse_url($url, PHP_URL_HOST);
-        $path = static fn(string $location): string => mb_rtrim(rawurldecode((string) parse_url($location, PHP_URL_PATH)), '/');
+        [$link, $goal] = [parse_url($url), parse_url($target)];
 
-        return $path($url) === $path($target)
-            && ($host === null || strcasecmp((string) $host, (string) parse_url($target, PHP_URL_HOST)) === 0);
+        if (! is_array($link) || ! is_array($goal) || ! isset($link['path'])) {
+            return false;
+        }
+
+        $path = static fn(string $path): string => mb_rtrim(rawurldecode($path), '/');
+        // Two URLs that name no port are one service, whichever scheme a proxy in front of the application speaks.
+        $port = static fn(array $parts): mixed => ($parts['port'] ?? null) === (($parts['scheme'] ?? 'http') === 'https' ? 443 : 80) ? null : ($parts['port'] ?? null);
+
+        return $path($link['path']) === $path($goal['path'] ?? '')
+            && (! isset($link['host']) || (strcasecmp($link['host'], $goal['host'] ?? '') === 0 && $port($link) === $port($goal)));
     }
 
     private function hasQueryParameter(string $url, ?string $name): bool
     {
-        $pairs = explode('&', (string) parse_url($url, PHP_URL_QUERY));
+        $pairs = array_map(static fn(string $pair): array => array_map(urldecode(...), explode('=', $pair, 2)), explode('&', (string) parse_url($url, PHP_URL_QUERY)));
 
-        return $name !== null && array_any($pairs, static fn(string $pair): bool => str_contains($pair, '=') && urldecode(mb_strstr($pair, '=', true) ?: '') === $name);
+        return $name !== null && array_any($pairs, static fn(array $pair): bool => $pair[0] === $name && ($pair[1] ?? '') !== '');
     }
 
     private function resolveUserMenuDefaultItem(Action|Closure|null $item, Action $default): Action

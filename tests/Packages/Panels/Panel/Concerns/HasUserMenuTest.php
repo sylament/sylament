@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 
 beforeEach(function (): void {
     $this->deskPanel = function (string $id): Panel {
@@ -132,7 +133,25 @@ it("refuses a logout item that links to its firewall's logout path, another rout
     'the path with a query string that holds no token' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out?from=menu')]],
     'the path with a trailing slash' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out/')]],
     'the path percent-encoded' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign%2Dout')]],
+    'the path with an empty token' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out?_csrf_token=')]],
 ]);
+
+it('refuses a link to a logout path that takes only a POST, the logout route of another panel on its firewall, though its query holds the token', function (): void {
+    $panel = ($this->deskPanel)('verified-desk');
+
+    $panel->userMenuItems([Action::make('logout')->url($panel->getLogoutUrl())])->getUserMenuItemGroups();
+})->throws(LogicException::class, 'The user menu item "logout" links to its firewall\'s logout path, /account-desk/logout, which takes no GET');
+
+it("signs the user out through the link of the panel's logout URL, where the firewall's logout path takes a GET", function (): void {
+    $client = $this::getContainer()->get('test.client');
+    $client->disableReboot();
+    $client->loginUser(new InMemoryUser('ada', 'secret', ['ROLE_ADMIN']), 'exit_desk');
+    $token = $client->request('GET', '/exit-desk')->filter('form[action="/exit-desk/sign-out"] input[type=hidden]')->attr('value');
+    $client->request('GET', '/exit-desk/sign-out?' . http_build_query(['_csrf_token' => $token]), server: ['HTTP_REFERER' => 'http://localhost/exit-desk']);
+
+    expect($client->getResponse()->isRedirect())->toBeTrue()
+        ->and($client->getRequest()->getSession()->has('_security_exit_desk'))->toBeFalse();
+});
 
 it("takes a link to its firewall's logout path that signs out, or that only looks like it, as the sign-out", function (Closure $url): void {
     $panel = ($this->deskPanel)('exit-desk');
@@ -142,6 +161,7 @@ it("takes a link to its firewall's logout path that signs out, or that only look
 })->with([
     "the panel's logout URL, whose query holds the token" => [static fn(Panel $panel): ?string => $panel->getLogoutUrl()],
     'the path on another host' => [static fn(): string => 'https://id.example.com/exit-desk/sign-out'],
+    'the path on another port of the host' => [static fn(): string => 'http://localhost:8080/exit-desk/sign-out'],
     'a path under it' => [static fn(): string => '/exit-desk/sign-out/everywhere'],
 ]);
 

@@ -15,6 +15,8 @@ use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
@@ -22,6 +24,7 @@ use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Twig\Markup;
 
 use function Sylament\Support\filled;
+use function Symfony\Component\String\u;
 
 /**
  * Reads the signed-in user, its name and avatar, and the request's firewall, for the user menu and the account pages,
@@ -40,6 +43,7 @@ class CurrentUser
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ContainerInterface $avatarProviders,
+        private readonly ?RouterInterface $router = null,
     ) {}
 
     /**
@@ -120,6 +124,35 @@ class CurrentUser
         $firewall = $this->getLogoutFirewallName();
 
         return $firewall !== null ? $this->logoutUrlGenerator?->getLogoutUrl($firewall) : null;
+    }
+
+    /**
+     * Whether a `GET` of the firewall's logout URL, the request a link makes, reaches the firewall's logout: false where
+     * no route takes one, null where the router answers it with another page of that path.
+     */
+    public function isLogoutReachedByGet(): ?bool
+    {
+        $logoutUrl = $this->getLogoutUrl();
+        $logoutPath = $this->getFirewallConfig()?->getLogout()['path'] ?? null;
+
+        if ($logoutUrl === null || ! is_string($logoutPath) || ! $this->router instanceof RouterInterface) {
+            return true;
+        }
+
+        $context = $this->router->getContext();
+        [$method, $host] = [$context->getMethod(), $context->getHost()];
+        $logoutHost = parse_url($logoutUrl, PHP_URL_HOST);
+        $context->setMethod('GET')->setHost(is_string($logoutHost) ? $logoutHost : $host);
+
+        try {
+            $match = $this->router->match(u(rawurldecode((string) parse_url($logoutUrl, PHP_URL_PATH)))->trimPrefix($context->getBaseUrl())->ensureStart('/')->toString());
+        } catch (RoutingException) {
+            return false;
+        } finally {
+            $context->setMethod($method)->setHost($host);
+        }
+
+        return str_starts_with($logoutPath, '/') || in_array($logoutPath, [$match['_route'] ?? null, $match['_canonical_route'] ?? null], true) ? true : null;
     }
 
     /**

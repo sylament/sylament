@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tests\Infrastructure\Website;
 
 use App\Sylament\Pages\Moderation;
+use App\Sylament\Pages\RegisterEmployee;
 use App\Sylament\Pages\Settings;
 use App\Sylament\Resources\Posts\PostResource;
 use App\Sylament\Resources\Posts\TabbedPostResource;
@@ -44,7 +45,7 @@ final class DocsTestsPanelProvider extends PanelProvider
             ->path('admin')
             ->default()
             ->login()
-            ->registration()
+            ->registration(RegisterEmployee::class)
             ->resources(self::RESOURCES)
             ->pages(self::PAGES);
     }

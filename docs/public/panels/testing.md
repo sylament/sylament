@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Test a panel's list, create and edit pages, relation managers, pages of your own and plugins in PHPUnit, on any panel or domain.
+description: Test a panel's list, create and edit pages, relation managers, pages of your own, gated and guest pages and plugins in PHPUnit, on any panel or domain.
 ---
 
 The panels package (`sylament/panels`) adds no methods to the tester a PHPUnit test drives a Live Component through.
@@ -168,6 +168,35 @@ It then signs in a user without the role and asserts that the page refuses them.
 Both users hold `ROLE_ADMIN`, because the panel's access rule also applies to the live request.
 
 <Example name="panels/testing/moderation-access" no-preview />
+
+## Testing a guest page
+
+A registration page works on the user class that the firewall of its request loads, as [Account pages](account-pages.md#preparing-the-user-class) explains.
+The tester mounts a page outside any request, so the mount fails with a `LogicException` that begins `No firewall covers this request`.
+Push a `Request` for the page's path onto the `request_stack` service, create the page and call `render()`, which mounts it.
+Then take the request off the stack.
+
+Drive the page with `set()` and `call()`.
+`fillForm()` builds the form in the test process, outside any request, so it fails with the same exception.
+A registration page whose `$userClass` names the class needs no request, and `fillForm()` works on it.
+The page that asks for a password reset link needs neither.
+
+The page counts the attempts of the test client as it counts a visitor's, so the third registration within a minute is refused.
+Keep the counts out of the next test with a cache that ends with each request:
+
+```yaml
+# config/packages/cache.yaml
+when@test:
+    framework:
+        cache:
+            app: cache.adapter.array
+```
+
+The example tests the `RegisterEmployee` page of [Account pages](account-pages.md#building-the-registered-user), which the default panel takes in `registration()`.
+It registers a user and asserts the redirect to the panel.
+It then reads the user back and asserts the job title, and that the stored password is not the typed one.
+
+<Example name="panels/testing/register-employee" no-preview />
 
 ## Testing a page of another panel
 

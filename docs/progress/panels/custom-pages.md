@@ -312,7 +312,7 @@ Ours renders through UX LiveComponent's `template_from_method: getTemplate`, whi
 `$template` and `getTemplate()` are the port of `$view` and `getView()` under the standing Blade-view → Twig-template [idiom translation](../translations.md#idiom); `getViewData()` has nothing left to do and is not ported.
 A customizer overrides the page's template, and its blocks are Stable names under [row T4 of the Twig promise](../../internals/stability.md#twig).
 
-The same reasoning covers `getLayoutData()`'s third key, [recorded on `SimplePage`](simple-page.md#getlayoutdata-answers-two-keys-where-filaments-answers-three), the only class that fills it.
+The same reasoning covers `getLayoutData()`'s third key, [recorded on `SimplePage`](simple-page.md#getlayoutdata-answers-two-keys-where-filaments-answers-three).
 
 ### `halt()`'s rollback flag is carried and ignored
 

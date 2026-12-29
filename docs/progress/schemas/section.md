@@ -107,7 +107,8 @@ Slot setters replace, so a user `->afterHeader(...)` or `->footer(...)` call dis
 Livewire saves the locale a component mounted in and restores it on every update, so a key slugged from translated text stays stable for the component's lifetime in Filament.
 UX Live keeps no locale: each live request translates in whatever locale the application sets for it.
 An application that reads the locale from the session or the user is unaffected.
-One that reads it from the URL prefixes its live route with `{_locale}`, as UX documents, because a live request that runs in the default locale rebuilds every translated key and loses a mounted action, the validated schema keys, `goToStep()` and the active tab.
+One that reads it from the URL prefixes UX's live route with `{_locale}`, as UX documents, because a live request that runs in the default locale rebuilds every translated key and loses a mounted action, the validated schema keys, `goToStep()` and the active tab.
+The live route of a panel's pages takes the prefix the application imports the panel routes with instead ([live-route.md](../panels/live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules)).
 Nothing checks it.
 
 ### The array-heading constructor shorthand is dropped

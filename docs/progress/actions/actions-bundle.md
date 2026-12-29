@@ -14,7 +14,7 @@ owns:
 # SylamentActionsBundle (actions)
 
 [`Sylament\Actions\SylamentActionsBundle`](../../../packages/actions/src/SylamentActionsBundle.php) ports Filament's [`ActionsServiceProvider`](../../../vendor/filament/actions/src/ActionsServiceProvider.php): Spatie's `PackageServiceProvider` lifecycle becomes a Symfony `AbstractBundle` through [`SylamentBundle`](../../../packages/support/src/SylamentBundle.php).
-`loadExtension()` registers every action class, the host-side [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) component, the [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php) and the [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) as services, none of which Filament's provider binds, and `prependExtension()` maps `assets/dist` into AssetMapper as `@sylament/actions`, which is what makes the built dispatch controller reachable at all.
+`loadExtension()` registers every action class, the host-side [`Modals`](../../../packages/actions/src/Twig/Components/Modals.php) component, the [`ActionExtension`](../../../packages/actions/src/Twig/Extension/ActionExtension.php), the [`ModalsRequirementListener`](../../../packages/actions/src/Twig/ModalsRequirementListener.php) and the [`ActionRateLimiter`](../../../packages/actions/src/RateLimiting/ActionRateLimiter.php) as services, none of which Filament's provider binds, and `prependExtension()` maps `assets/dist` into AssetMapper as `@sylament/actions`, which is what makes the built dispatch controller reachable at all.
 
 ## Surface
 
@@ -32,7 +32,7 @@ owns:
 | Exports/Imports provider wiring (`hasMigrations()`, `hasRoutes('web')`, the `filament.actions` middleware group, `hasCommands()`) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) · [`routes/web.php`](../../../vendor/filament/actions/routes/web.php) | blocked | the Exports/Imports subsystem | [detail](#the-exportsimports-provider-wiring-waits-on-the-exportsimports-subsystem) |
 | [Translations (`hasTranslations()`)](../../../packages/actions/translations) | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) | done | — | [diverges](#the-catalogue-loads-from-the-translations-directory-with-no-wiring) |
 | `Testable::mixin(new TestsActions)` | [`ActionsServiceProvider.php`](../../../vendor/filament/actions/src/ActionsServiceProvider.php) (`packageBooted()`) | skipped | — | [diverges](#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
-| [The tester's `ExceptionRecorder`, registered only in test mode](../../../packages/actions/src/SylamentActionsBundle.php) (`configureTesting()`) | — | done | — | [testable.md](testable.md#the-recorder-exists-only-when-frameworktest-is-on) |
+| [The tester's `ExceptionRecorder`, and its `LiveComponentMountPreparers` over the services tagged `LIVE_COMPONENT_MOUNT_PREPARER_TAG`, both registered only in test mode](../../../packages/actions/src/SylamentActionsBundle.php) (`configureTesting()`) | — | done | — | [testable.md](testable.md#the-recorder-exists-only-when-frameworktest-is-on) · [testable.md](testable.md#createlivecomponent-runs-the-mount-preparers-and-the-tester-keeps-the-router-parameters-they-set) |
 | [The package manifest's requires and suggests](../../../packages/actions/composer.json) | [`actions/composer.json`](../../../vendor/filament/actions/composer.json) | done | — | [diverges](#every-package-declares-what-its-own-source-needs-transitives-notwithstanding) |
 
 ## Contract
@@ -235,15 +235,18 @@ The rule is in [`.claude/rules/repository/manifests.md`](../../../.claude/rules/
   `forms` requires `actions` back for its own field-level actions, the edge Filament's manifests carry too (`filament/actions` requires `filament/forms`, and `filament/forms` requires `filament/actions`).
 - `ext-intl`, `symfony/translation`, `symfony/translation-contracts` and `symfony/yaml`: the package ships a catalogue, which [brings all four](../../../.claude/rules/repository/manifests.md).
 
-Two integrations stay a `suggest` behind a guard.
+These integrations stay a `suggest`, each behind a guard.
 `sylament/tables`: `HasActions` names tables' [`InteractsWithTable`](../../../packages/tables/src/Contracts/InteractsWithTable.php) in `src/` behind an `instanceof` guard, so the branch is dead in an install without the package ([has-actions.md](has-actions.md#the-table-branch-reaches-tables-through-a-guarded-soft-reference)); `filament/actions` does not require `filament/tables` either.
 `sylament/notifications`: [`CanNotify`](can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require) sends a real toast behind a `class_exists()` guard, because `sylament/notifications` requires `sylament/actions` (its notifications carry `Action`s) and a require back would close a composer cycle; Filament's `filament/actions` requires `filament/notifications` outright.
 A test on a kernel that registers both bundles keeps that reference honest.
 
+`symfony/rate-limiter`: without it, an action with a rate limit [throws at its first call](can-be-rate-limited.md#a-rate-limit-without-the-builder-throws).
+`symfony/security-bundle`: without it, an action that asks an ability [throws at its first evaluation](can-be-authorized.md#an-ability-without-securitybundle-throws).
+
 The test tooling [`src/Testing`](../../../packages/actions/src/Testing/) runs on stays a `suggest` too (`phpunit/phpunit`, `symfony/framework-bundle` and the `symfony/browser-kit` its `KernelBrowser` runs on, the `symfony/css-selector` the tester's CSS filter needs, and the `symfony/routing` whose router context the tester puts a [mount preparer's](testable.md#createlivecomponent-runs-the-mount-preparers-and-the-tester-keeps-the-router-parameters-they-set) parameters on), because only an application's test suite loads that code; [`ManifestTest`](../../../tests/Architecture/ManifestTest.php) pins the css-selector one.
 
 The monorepo resolves every package out of one root `vendor/`, so a dropped require breaks no test here; `composer test:dependencies` reports it before the split repository would.
-[`ManifestTest`](../../../tests/Architecture/ManifestTest.php) therefore reads `composer.json` and asserts the three `sylament/*` requires and the two suggestions directly.
+[`ManifestTest`](../../../tests/Architecture/ManifestTest.php) therefore reads `composer.json` and asserts the three `sylament/*` requires and the two `sylament/*` suggestions directly.
 
 ### Livewire-specific provider responsibilities are dropped, not ported
 

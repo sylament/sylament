@@ -28,7 +28,7 @@ Pinned through a rendered `Action`, whose `CanOpenModal` supplies `hasModal()`.
 When no explicit `url` closure resolves a value, `getUrl()` asks the host: `$this->evaluate($this->url) ?? $this->getLiveComponentOrNull()?->getDefaultActionUrl($this)`, Filament's line with its `getHasActionsLivewire()` replaced by the port's [null-tolerant accessor](action.md#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter).
 The throwing `getLiveComponent()` would turn "this action is not on a host" into an exception at render time, which is the case that has to answer `null`.
 The hook is [on the contract, with a `null` default on the trait](interacts-with-actions.md#a-host-answering-the-url-hook-must-discriminate-by-action), and it is what makes the prebuilt [`CreateAction`](create-action.md) and [`EditAction`](edit-action.md) open a page.
-Precedence is Filament's: an explicit `url()` never consults the host, and the `hasModal()` guard wins over both.
+Precedence is Filament's: an explicit `url()` never consults the host, and the `hasModal()` guard wins over both, as does [the guard for a denied action with a tooltip or a notification](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message).
 Pinned by a render on a host that answers the hook for one action name only.
 
 ## Divergences
@@ -50,9 +50,9 @@ Pinned by renders of the action itself: the throw, the `modal()` button and the 
 ### POST-to-url support is not ported
 
 Filament's `CanOpenUrl` also carries `postToUrl()` / `shouldPostToUrl()` / `hasShouldPostToUrl()`, and its renderers branch on `shouldPostToUrl()` to emit a `<form method="post">` instead of an `<a>`, with a CSRF token, `action` and `method` attributes and disabled-state handling that all differ from the plain-link path.
-None of this exists in [`Sylament\Actions\Concerns\CanOpenUrl`](../../../packages/actions/src/Concerns/CanOpenUrl.php), deliberately: no action posts.
+None of this exists in [`Sylament\Actions\Concerns\CanOpenUrl`](../../../packages/actions/src/Concerns/CanOpenUrl.php), deliberately: the one shipped action that draws a `<form method="post">`, [the user menu's Sign out](../panels/user-menu.md#the-sign-out-item-posts-the-firewalls-own-logout-form), posts the firewall's own logout form through a template of its own.
 The [trigger templates](../../../packages/actions/templates/partials/Action/) only emit an `<a>` or a `<button>`, never a `<form>`.
-This is a scope decision for the action surface, not a missing dependency, so it is **skipped** rather than **blocked**, and it reverses the moment an action needs a same-origin state-changing link (Filament's own use case: actions that must not be triggered by a GET, such as destructive links without JS).
+This is a scope decision for the action surface, not a missing dependency, so it is **skipped** rather than **blocked**, and it reverses the moment an action other than the panel's Sign out, [which posts the firewall's own logout form from a template of its own](../panels/user-menu.md#the-sign-out-item-posts-the-firewalls-own-logout-form), needs a same-origin state-changing link (Filament's own use case: actions that must not be triggered by a GET, such as destructive links without JS).
 
 ### `hasShouldOpenUrlInNewTab()` is not ported, because only the fast-path renderers read it
 

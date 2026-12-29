@@ -143,7 +143,7 @@ The page therefore has no live action, and `Login::mount()` fills the username f
 ### The user contracts carry the toolkit's name and Twig's markup
 
 `getFilamentName()` is `getSylamentName()` and `getFilamentAvatarUrl()` is `getSylamentAvatarUrl()` ([renames.md](../renames.md#renames)), and a name is `string|Markup` where Filament's is `string|Htmlable`.
-`CurrentUser::getName()` reduces a `Markup` to its text, as Filament's `getUserName()` does for an `Htmlable`, and a user class implements neither contract: a user without `HasName` is named by its `getUserIdentifier()`, a user without `HasAvatar` takes the panel's default provider, where Filament reads an `avatar_url` attribute.
+`CurrentUser::getName()` reduces a `Markup` to its text, as Filament's `getUserName()` does for an `Htmlable`, and a user class need implement neither contract: a user without `HasName` is named by its `getUserIdentifier()`, a user without `HasAvatar` takes the panel's default provider, where Filament reads an `avatar_url` attribute.
 An avatar URL `HasAvatar` returns is used as it is, a relative path included, where Filament passes it through `url()`.
 
 ### An avatar provider takes any user and is a tagged service

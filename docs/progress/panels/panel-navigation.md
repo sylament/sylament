@@ -111,7 +111,7 @@ The builder of `navigation()` nests no parent and registers no group by `navigat
 
 Filament's `Panel::getNavigation()` resolves a `NavigationManager` out of the container, hands itself to it via a `$navigationManager` property the registration setters then redirect to, and reads the result back — a round trip that buys a per-request scratch object (it clones the panel's groups and items in its constructor) which `navigationGroups()`/`navigationItems()` can still be called on *while* the navigation is being built, the seam plugins register through.
 Ours does the assembly in `HasNavigation::getNavigation()` directly.
-The panel already holds every input (its pages, groups and items), the method needs no service beyond the resource registry, and the manager's mid-build registration arm has no caller here: a plugin adds its groups and items through `navigationGroups()` and `navigationItems()` in its `register()`, while the provider builds the panel, before any navigation is assembled.
+The panel already holds every input (its pages, groups and items), the method needs no service beyond the resource registry, the page resolver and the translator of a group given as a message, and the manager's mid-build registration arm has no caller here: a plugin adds its groups and items through `navigationGroups()` and `navigationItems()` in its `register()`, while the provider builds the panel, before any navigation is assembled.
 The piece worth keeping from it is the cloning discipline, which ours has: groups, items and the items' children are cloned on the way out, so repeated calls neither accumulate items on a registered group nor let one render's mutation reach the next.
 
 That discipline covers `getNavigation()` and nothing else.

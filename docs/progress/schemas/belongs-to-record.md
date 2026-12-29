@@ -118,14 +118,14 @@ The consequence worth knowing: a root-tier `record(fn () => $repository->find($i
 `getData()` reads `getState()` — which validates first — so a caller that has *already* validated and then mutated the array it got back cannot write that array through the state bag: `rawState()` + `getData()` would validate the mutated values a second time (a hashed password against the `Length(max: 20)` that passed on the plaintext, a stamped slug against a uniqueness probe) and re-run every dehydration mutation the components declare, `Repeater`'s item walk and `FileUpload`'s store move among them.
 Handing the array in as `$state` skips exactly one step, `$this->getState()`, and nothing else: the nullable branch pass, the relationship save hooks and the closing `validateSchemaRecord()` all run against the supplied array, so record-level constraints are still answered on the object the mapping produced, and on a host holding a validator a schema registered under no key is [refused there](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object), a clean record included.
 
-The callers are the write-side seams that sit between validation and mapping — the modal actions' `CreateAction`, `EditAction` and `ReplicateAction` bodies after their data hooks, the resource page bases after `mutateFormDataBeforeCreate()`/`mutateFormDataBeforeSave()`, and `Select`'s option actions after theirs.
+The callers are the write-side seams that sit between validation and mapping — the modal actions' `CreateAction`, `EditAction` and `ReplicateAction` bodies after their data hooks, the resource page bases after `mutateFormDataBeforeCreate()`/`mutateFormDataBeforeSave()`, the registration and profile pages after `mutateFormDataBeforeRegister()`/`mutateFormDataBeforeSave()`, and `Select`'s option actions after theirs.
 Every zero-argument call site keeps the validating read.
 Each of those seams first refuses a path its hook added that no component maps ([below](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse)).
 
 ### A hook-added path no component maps is answered for the write seams to refuse
 
 `findUnmappedAdditions(array $before, array $after): array` answers the leaf paths a write seam's hook added to the state it was handed that no component of the schema maps.
-It is `@internal`; its readers are the default write seams, which refuse a non-empty answer by name before mapping: both resource pages after their `mutateFormData…()` hook, `CreateAction`, `EditAction` and `ReplicateAction`'s modal arm at the head of their default write closures — so `using()` is never guarded — and `Select`'s option actions.
+It is `@internal`; its readers are the default write seams, which refuse a non-empty answer by name before mapping: both resource pages and the registration and profile pages after their `mutateFormData…()` hook, `CreateAction`, `EditAction` and `ReplicateAction`'s modal arm at the head of their default write closures — so `using()` is never guarded — and `Select`'s option actions.
 Without the refusal such a value would be dropped in silence, since `getData()` writes the paths the record path map carries and nothing else; writing it instead is no option, because a host's writable `data` prop takes whatever keys a client sends, and writing unmapped state would be mass assignment.
 
 A leaf path of `$after` — a value that is no array, or an empty array — is **added** when `$before` does not hold it, read level by level, an unchanged subtree skipped on `===`; and a path where `$before` held an array and `$after` holds something else is answered too, since a hook writing `null` over a mapped `address.street` branch writes nothing `getData()` reads — no component maps `address` itself.
@@ -177,7 +177,7 @@ Filament's `EditRecord` fills from `$record->attributesToArray()` — every non-
 `readStateFromRecord()` inverts that: it walks the schema's own `getFlatComponents(withActions: false)` and reads only the paths those components declare, so an attribute no field names is never read and never reaches the client.
 That is a privacy improvement, not just a scoping choice — the mutate hooks exist in Filament because the default is over-broad.
 It also means the object arm is *precisely* "`attributesToArray()`, scoped to the schema's fields": having built the array it runs the existing array arm unchanged, so state casts, `afterStateHydrated`, and the null-fill pass behave identically to a hand-written `fill([...])`.
-The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belong to the Resource pages, as page surface rather than schema surface.
+The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belong to the resource, registration and profile pages, as page surface rather than schema surface.
 [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) is the same read handed back as an array instead of written into the bag, so a fill-side mutator reads the record without filling twice; Eloquent's `attributesToArray()` has no port target, so it is a gap fill rather than a rename, scoped to the declared paths like the rest.
 A declared path is skipped too where its component must never show the stored value: `Component::isFilledFromRecord()` (`@internal`, `true` by default) answers `false` for a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores), and the relationship fills ask it as the root read does, so the path is filled with `null`.
 
@@ -186,7 +186,7 @@ A declared path is skipped too where its component must never show the stored va
 The fill read-walk wraps each accessor read in one `catch (AccessException)` and skips the path.
 Symfony's `AccessException` is the common parent of `NoSuchPropertyException` (no accessor at all) and `UninitializedPropertyException` (a typed property never assigned), so the single catch covers both without an `isReadable()` pre-check, which would only be a second copy of the same walk.
 It additionally skips object-valued reads — only scalars, arrays, null and an object **the reading component's own state casts flatten to a non-object** enter the bag.
-So a read has exactly two skip reasons: the object cannot supply the value, or the value is not bag-representable, and the null-fill pass then supplies the key.
+So a path the walk reads has exactly two skip reasons: the object cannot supply the value, or the value is not bag-representable, and the null-fill pass then supplies the key, as it does for [a path it never reads](#fillobject-reads-only-the-paths-the-schema-declares).
 A null or scalar *intermediate* supplies null for the leaf rather than skipping it — the same bag either way, since the null-fill pass would supply the key.
 
 The state-cast exemption is gated on the cast rather than on the type, because the cast is the whole reason the value is representable at all.
@@ -330,7 +330,7 @@ The field case is pinned.
 
 Filament re-reads relationship-backed state inside `Schema::getState()`: after `saveRelationships()` it calls `loadStateFromRelationships(shouldHydrate: true)`, before dehydration, or after the `afterValidate` callback when the host hands one, as its `EditRecord::save()` does.
 Here there is no save walk to hang it on — the hooks run inside `getData()`, against an in-memory graph nothing has flushed yet — so the reload is the **host's** to call once its flush has run.
-[`EditRecord::save()`](../panels/edit-record.md) calls `$schema->loadStateFromRelationships()` after `handleRecordUpdate()` and before `afterSave`.
+[`EditRecord::save()`](../panels/edit-record.md) and [`EditProfile::save()`](../panels/edit-profile.md) call `$schema->loadStateFromRelationships()` after `handleRecordUpdate()` and before `afterSave`.
 The name is Filament's; the `$shouldHydrate` parameter is dropped, because the one caller that matters passes `true` — it always hydrates.
 
 For every component in the record path map that answers `hasLoadStateFromRelationships()`, it reads that state off the bound record through the component's own load hook, hydrates it without defaults, re-hydrates each child schema and calls its after-hydrated hooks, then the component's, and null-fills — `fill()`'s sequence, restricted to the relationship-backed paths.
@@ -340,7 +340,7 @@ It exists because a relationship [`Repeater`](../forms/repeater.md) keys an item
 For an assigned key the second save would be an `EntityIdentityCollisionException` 500, and under the taken-key rule a false *"This value is already used."* on the item just saved; for a generated id every added item would be deleted and re-inserted on **every** save.
 With the reload the second save writes nothing and a generated id keeps its value.
 
-Four costs, all enumerated: a relation-backed component's `afterStateHydrated` hooks run once more per save; a host that flushes itself, outside `EditRecord`, has no reload until it adds the one call after its flush — the demo's `Articles:ArticleForm` does; UI-only state inside a relationship is reset; and a relationship repeater item saved on a blank key fails the save itself.
+Four costs, all enumerated: a relation-backed component's `afterStateHydrated` hooks run once more per save; a host that flushes itself, outside `EditRecord` and `EditProfile`, has no reload until it adds the one call after its flush — the demo's `Articles:ArticleForm` does; UI-only state inside a relationship is reset; and a relationship repeater item saved on a blank key fails the save itself.
 The reload hands a relationship repeater's items and a singular relationship's group back as the record gives them, so a `dehydrated(false)` field there — state the save never wrote — reads what the record gives, `null` where the record holds no such property, after every successful save, rather than keeping what the user typed.
 That third cost is Filament's own behavior, since its reload runs inside the `getState()` its save makes, and it is accepted rather than worked around.
 The fourth is the reload's mint.

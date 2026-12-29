@@ -82,7 +82,7 @@ The panel's `topbar()` ([panel.md](panel.md)) is another trait of the same name 
 
 [`PageController`](routing.md) resolves exactly one value per request and threads it through the Document into the shell as `maxContentWidthClass`:
 
-1. `getLayoutData()['maxContentWidth']` — which only `SimplePage` fills, from `getMaxContentWidth()`;
+1. `getLayoutData()['maxContentWidth']` — which `SimplePage` and the [profile page](edit-profile.md) fill, from `getMaxContentWidth()`;
 2. the page's own `getMaxContentWidth()`;
 3. the panel's — `getSimplePageMaxContentWidth() ?? Width::Large` for the simple shell, `getMaxContentWidth() ?? Width::SevenExtraLarge` for the ordinary one.
 
@@ -131,7 +131,7 @@ Its partial renders the actions its `content()` declares and their modals, but n
 That is a **strictly larger** surface, and the cost of it is one line: `protected static bool $shouldRegisterNavigation = false`, so a simple page stays out of the sidebar unless it asks to be there.
 Without the default, every routable simple page would appear in the navigation of the shell it deliberately does not render.
 
-The `BasePage` split is deferred until auth is ported, the first thing that needs a page knowing no panel.
+The `BasePage` split is not ported ([page.md](page.md#surface)), because every page drawn in this shell, the auth pages included, belongs to a panel.
 
 ### The width default keys on the layout name
 
@@ -152,7 +152,7 @@ The strip holds `UserMenu`, handed the theme switcher's gate and default mode fr
 `SimpleUserMenu` is the one live user menu: `UserMenu` renders as it in the topbar and the sidebar's footer too, so it takes the menu's position, placement, teleport and theme switcher as props, where Filament's draws the topbar position alone, and the live topbar and sidebar host no action ([layout-templates.md](layout-templates.md#the-topbar-and-the-sidebar-host-no-actions-the-user-menu-is-its-own-host)).
 One class serves every position because each would compose the same host concern and post under the same home path, and the strip is no different from the topbar there; Filament's class name is kept, since it is the one Filament gives the menu as its own Livewire host.
 Its root is a `<div>` drawn `display: contents` with no class, ahead of any `style` the caller gives the tag, so the dropdown lays out in each position as the static menu does; Filament's inner `fi-simple-user-menu-ctn` container has no `sy-` twin, since a box around the dropdown would change the sidebar footer's layout.
-A guest's strip holds the ordinary [`UserMenu`](layout-templates.md) with its theme switcher, which mounts nothing.
+A guest's strip holds the ordinary [`UserMenu`](user-menu.md) with its theme switcher, which mounts nothing.
 The login page's strip holds a signed-in user's live menu as every simple page's does, and its actions answer to the panel-wide rule there too, never to the login page's own ([authentication.md](authentication.md#the-login-pages-strip-holds-the-live-user-menu-whose-actions-answer-to-the-panels-rule)).
 The switcher renders behind Filament's gate, `hasDarkMode() && ! isDarkModeForced() && hasThemeSwitcher()` ([semantics](user-menu.md#the-switcher-renders-behind-filaments-gate-which-the-layouts-hand-down-as-props)), so on a panel whose dark mode is off or forced, or whose switcher is off, a guest's strip menu opens empty.
 The database notifications trigger waits on the notifications-persistence surface it belongs to, not on this shell.

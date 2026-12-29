@@ -22,7 +22,7 @@ It is the undo of [`AttachAction`](attach-action.md), and like it, it only makes
 | [`getDefaultName()`](../../../packages/actions/src/DetachAction.php) (`'detach'`) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) | done | — | — |
 | [`setUp()` chrome — label, modal heading (`"Detach {record title}"`), submit label, success title, `defaultColor('danger')`, `requiresConfirmation()`](../../../packages/actions/src/DetachAction.php) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) | done | — | [semantics](#the-headings-interpolate-and-fall-back-to-the-bare-verb) · [diverges](#the-texts-are-catalogue-messages-under-filaments-keys) |
 | [`icon()` resolving `ActionsIconAlias::DETACH_ACTION` and `modalIcon()` resolving `DETACH_ACTION_MODAL`, defaulting to `heroicons:x-mark-20-solid` and `heroicons:x-mark`](../../../packages/actions/src/DetachAction.php) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) (`FilamentIcon::resolve(…) ?? Heroicon::XMark`) | done | — | [diverges](create-action.md#the-default-icons-are-literal-heroicon-names) · [semantics](actions-icon-alias.md#an-action-resolves-its-aliases-when-it-is-built) |
-| [The `action()` body — `detach()` then one `flush()`, then `success()`](../../../packages/actions/src/DetachAction.php) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) | done | — | [semantics](#the-write-goes-through-the-association-reader-on-the-owning-side) |
+| [The `action()` body — `detach()` then one `flush()`, then `success()`](../../../packages/actions/src/DetachAction.php) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) | done | — | [semantics](#the-write-goes-through-the-association-reader-on-the-owning-side) · [diverges](#the-single-detach-reports-success-whatever-its-body-returns) |
 | [`CanCustomizeProcess`](../../../packages/actions/src/Concerns/CanCustomizeProcess.php) (`using()` / `process()`) | [`Concerns/CanCustomizeProcess.php`](../../../vendor/filament/actions/src/Concerns/CanCustomizeProcess.php) | done | — | — |
 | The `allowsDuplicates()` branch (`$record->getRelationValue($pivotAccessor)->delete()`) | [`DetachAction.php`](../../../vendor/filament/actions/src/DetachAction.php) | skipped | — | [diverges](#the-duplicates-arm-is-not-ported) |
 
@@ -80,10 +80,17 @@ None of these is a 500.
 
 ### The duplicates arm is not ported
 
-Filament's `DetachAction` branches on `$table->allowsDuplicates()`: with duplicates allowed it deletes the pivot row the record was hydrated with, else it calls `$relationship->detach($record)`.
-Filament's `DetachBulkAction` fetching arm always deletes through the pivot accessor.
+Filament's `DetachAction` deletes the pivot row the record was hydrated with when `$table->allowsDuplicates()` or when the relationship loads the pivot's own key, else it calls `$relationship->detach($record)`.
+Filament's `DetachBulkAction` fetching arm chooses the same way per record, and deletes through the pivot row for a custom pivot class too.
 Doctrine has no pivot model, and a join table's primary key is the pair, so a duplicate join row is unrepresentable and the branch has nothing to select between: the port carries only `detach()`, on both classes and both arms.
 Same skip as [`AttachAction`](attach-action.md#pivot-data-duplicates-morphs-and-relationshipjoiner-are-not-ported).
+
+### The single detach reports success whatever its body returns
+
+Filament's `DetachAction` calls `failure()` when its body answers `false`: a delete that removed no pivot row, or a `using()` closure that returns `false`.
+The port ignores the answer and calls `success()` after the body: `detach()` and `flush()` throw when they fail and neither says how many rows went, so a record another request already detached, and a `using()` closure that returns `false`, still report a success.
+A `using()` closure that must stop the action calls `halt()` or `cancel()`.
+[`DissociateAction`](dissociate-action.md) and [`AssociateAction`](associate-action.md) ignore the answer the same way, where Filament's two call `failure()` on `false`.
 
 ### The texts are catalogue messages under Filament's keys
 
@@ -92,7 +99,7 @@ The bulk class's two failure titles, `detach.multiple.notifications.detached_par
 
 ### The no-fetch arm detaches through references, not a join-table DELETE
 
-Filament's no-fetch arm hands the plucked keys straight to `$relationship->detach($records)`, which is one `DELETE FROM pivot WHERE … IN (…)` and returns the affected row count.
+Filament's no-fetch arm deletes the join rows by plucked keys and counts the rows that went: in the plain case `$relationship->detach($records)`, one `DELETE FROM pivot WHERE … IN (…)`, and over the pivot rows' own keys where duplicates are allowed or the relationship loads the pivot's key.
 The port cannot answer that way: **DQL cannot target a join table**, because it addresses entities and a many-to-many join table is mapped by no entity.
 Quoting is not the obstacle, since `DissociateBulkAction` writes a DBAL `UPDATE` through Doctrine's own `QuoteStrategy` ([dissociate-action.md](dissociate-action.md#the-by-key-arm-is-a-dql-update-and-a-dbal-one-where-the-foreign-key-spans-several-columns)).
 What keeps the detach on references is the state beside the table: a `detach()` per reference keeps the unit of work's loaded collections and the second-level cache in step with the join rows it removes, and a join-table `DELETE` would bypass both.
@@ -122,5 +129,5 @@ Same shape and same reasoning as [`DeleteBulkAction`](delete-action.md#the-bulk-
 Filament's does not, and there is nothing to port: `vendor/filament/actions/src/DetachBulkAction.php` declares no `failureNotificationTitle()`, and `resources/lang/en/detach.php` carries no `*_partial` or `*_none` key; only `delete.php`, `force-delete.php` and `restore.php` do.
 
 Without a title neither side sends a failure toast: Filament's `sendFailureNotification()` sends only when `filled($notification?->getTitle())`, and the port's returns early when `blank($notification->getTitle())`.
-In Filament a failed detach is therefore silent, its partial failures counted but never shown; in the port, where the atomic shape above makes every failure a whole-batch failure, a silent toast would hide a batch that changed nothing, so the title is added.
+In Filament a failed detach is therefore silent, its partial failures counted but never shown; in the port, where the atomic shape above makes any failure in the default body fail every record it was handed, a silent toast would hide a batch that changed nothing, so the title is added.
 The wording follows `DeleteBulkAction`'s, whose title *is* a port: the two messages and their `successCount` and `totalCount` [injections](can-notify.md#the-failure-title-body-and-override-receive-nine-injections) come from there, not from vendor's detach.

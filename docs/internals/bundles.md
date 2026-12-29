@@ -83,6 +83,8 @@ Why app-wide defaults run from this hook and not from the kernel's `boot()` is i
 A class that extends an optional bundle's class, as each `make:sylament-*` maker extends MakerBundle's `AbstractMaker`, is registered in the bundle's `loadExtension()` only when `SylamentBundle::hasKernelBundle($container, MakerBundle::class)` finds that bundle among the values of `kernel.bundles`.
 Why the guard reads the kernel's bundles and not `ContainerBuilder::willBeAvailable()`, and why each maker gets a dotted id, are in [the guard's reasoning](../progress/support/support-bundle.md#a-class-that-extends-an-optional-bundles-class-is-registered-only-when-the-kernel-runs-that-bundle); which bundles guard it and what pins each guard are in [the guard table](dependencies.md#the-guarded-optionals-and-their-pins).
 
+PHP cannot load a class whose parent, interface or trait is missing, so a class that uses a trait of an optional package takes the same guard: `panels` registers its classes that use `TargetPathTrait` of `symfony/security-http` only when the kernel runs SecurityBundle, which requires that package.
+
 ## Why are color policies public?
 
 `ColorManager::resolveComponent()` fetches a policy with `$container->get($class)`, and a private service is unreachable that way. So every `Colors/Components/` glob carries `->public()`, which breaks the repository's private-by-default habit on purpose. Policies nest by directory, and each glob covers one level, so a package declares one glob per level its policies use: `support` three, `tables` two (its policies all nest), `notifications` two and `schemas` one. See `docs/progress/support/color-policies.md`, section "A policy is a public container service, resolved by class-string".

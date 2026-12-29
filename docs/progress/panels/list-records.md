@@ -96,7 +96,7 @@ The override answers the resource's record **class**, as Filament's `getMountedA
 ### A list page has no Create button until it declares one
 
 `getHeaderActions()` is empty by default, and that is parity: Filament has no framework-level Create button either — its `make:filament-resource` generator writes `CreateAction::make()` into the generated list page.
-The port ships no generator, so a list page lists `CreateAction::make()` in its own `getHeaderActions()`.
+`make:sylament-resource` does the same ([makers.md](makers.md#a-resource-embeds-its-form-and-table-and-its-pages-are-live-components)), and a list page written by hand lists `CreateAction::make()` in its own `getHeaderActions()`.
 
 ## Divergences
 

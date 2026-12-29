@@ -115,8 +115,8 @@ The two `_RTL` aliases wait for a server-known direction the templates can read.
 
 ### `PanelsRenderHook` carries a constant only for a position a template renders
 
-`PanelsRenderHook` carries Filament's names and values for every position a panels template renders: the Document's, the two layouts', the shell's, the page chrome's, the band's, the simple page's and the resource tables', and `RenderHookNamesTest` fails a constant no template renders and a name no constant carries.
-The positions of an unported host wait with their host, each a blocked row of the file that owns the host: the tenant menu's and the user menu's profile positions (above), and the page widgets' ([custom-pages.md](custom-pages.md)).
+`PanelsRenderHook` carries Filament's names and values for every position a panels template renders: the Document's, the two layouts', the shell's, the user menu's, the page chrome's, the band's, the simple page's, the auth forms' and the resource tables', and `RenderHookNamesTest` fails a constant no template renders and a name no constant carries.
+The positions of an unported host wait with their host, each a blocked row of the file that owns the host: the tenant menu's (above) and the page widgets' ([custom-pages.md](custom-pages.md)).
 Four of Filament's constants are not shipped at all, because no Filament template or schema renders them: `RESOURCE_PAGES_LIST_RECORDS_TABS_START` and `_END` and `RESOURCE_TABS_START` and `_END`, which Filament declares and its resources' tabs component never passes to `startRenderHooks()` or `endRenderHooks()`, so a constant here would compile and render nothing.
 
 ### The shell renders Filament's layout positions
@@ -129,8 +129,8 @@ The simple layout's positions are [simple-page.md](simple-page.md#the-simple-lay
 ### The topbar, the sidebar and the user menu render Filament's positions unscoped
 
 `Topbar` renders `panels::topbar.start` first in the bar and `panels::topbar.end` last, after its end group, `panels::topbar.logo.before` and `.after` around the logo in its start group, and global search's pair around the search mount ([global-search.md](global-search.md#the-fields-render-hooks-sit-inside-the-live-root-and-around-the-topbar-mount)), where `livewire/topbar.blade.php` renders them.
-`Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, after the footer that holds the user menu on a panel without a topbar, where `livewire/sidebar.blade.php` renders them; Filament's footer also holds the database-notifications trigger, which waits with database notifications.
-`UserMenu` renders `panels::user-menu.before` and `.after` around its dropdown, as `user-menu.blade.php` brackets its own, so they render wherever the menu does, in the topbar and in the simple shell's strip.
+`Sidebar` renders `panels::sidebar.start` first in its `<aside>`, `panels::sidebar.logo.before` and `.after` around the logo's container inside its header, `panels::sidebar.nav.start` and `.end` at the edges of the navigation landmark, and `panels::sidebar.footer` last, after the footer that holds the user menu when [its position is the sidebar](user-menu.md#the-account-half-draws-for-a-signed-in-user-and-a-guest-keeps-the-theme-switcher), where `livewire/sidebar.blade.php` renders them; Filament's footer also holds the database-notifications trigger, which waits with database notifications.
+`UserMenu` renders `panels::user-menu.before` and `.after` around its dropdown, as `user-menu.blade.php` brackets its own, so they render wherever the menu does: in the topbar, in the sidebar's footer and in the simple shell's strip.
 Each pair sits outside the block of the region it brackets (`topbar_logo`, `sidebar_logo`, `user_menu_dropdown`), and each start or end position inside its region's block at its edge (`sidebar_nav`), so an application overriding a region keeps every hook.
 None of them passes scopes, as Filament's shell passes none, so only a hook registered without scopes renders in the shell, on the page GET and again on every refresh of [the live topbar or sidebar](#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them), whose live request boots the panel that registered it.
 
@@ -377,5 +377,5 @@ Pinned by a refused user's replay of a menu item on the live topbar and sidebar 
 
 Every other value in [`PanelsIconAlias`](../../../packages/panels/src/Twig/PanelsIconAlias.php) is a Filament constant with its `panels::` prefix dropped ([rename](../renames.md)).
 This one has no Filament counterpart at all: v5's user-menu trigger is an `<x-filament::avatar>`, an image, so there is no icon slot to alias and its `USER_MENU_TOGGLE_BUTTON` names the *sidebar* variant's chevron instead.
-Ours renders an `IconButton` holding `heroicons:user-circle` as a stand-in for a guest's missing avatar, sized to the avatar's 32px by a `user-menu.css` rule rather than the icon-button default's 20px, and the alias exists so an application can swap that stand-in without waiting for the avatar.
-It is therefore surface a migrating user cannot have been using; it now draws for a guest only, because a signed-in user's trigger is the avatar.
+Ours renders an `IconButton` holding `heroicons:user-circle` for a guest alone, who has no avatar, sized to the avatar's 32px by a `user-menu.css` rule rather than the icon-button default's 20px, and the alias exists so an application can swap that glyph.
+It is therefore surface a migrating user cannot have been using.

@@ -2,7 +2,7 @@
 paths:
   - "packages/*/src/{Columns,Components,Concerns,Filters,Query,State,Uploads}/**"
   - "packages/actions/src/*.php"
-  - "packages/panels/src/{Pages,Resources,Twig/Components}/**"
+  - "packages/panels/src/{Auth,EventListener,Pages,Resources,Twig/Components}/**"
   - "packages/tables/src/{Table,Grouping}/**"
   - "packages/schemas/src/Identity/**"
   - "packages/forms/src/Validation/**"

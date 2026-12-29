@@ -64,7 +64,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`make()` / `getDefaultName()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | — |
-| [`call()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](bulk-action.md#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) · [detail](#canbehidden-omits-the-tables-visibility-cache) |
+| [`call()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [semantics](bulk-action.md#the-post-call-deselect-reaches-its-host-through-the-nullable-accessor) |
 | [`cancel()` / `halt()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [cancel.md](../support/cancel.md) · [halt.md](../support/halt.md) |
 | `hold()` (deprecated) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | skipped | — | [diverges](#the-deprecated-hold-and-withattributes-aliases-are-not-ported) |
 | [`success()` / `failure()` / `getStatus()`](../../../packages/actions/src/Action.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) | done | — | [bulk-action.md](bulk-action.md) |
@@ -97,7 +97,7 @@ The Livewire → UX LiveComponent, Blade → Twig and `Htmlable` → `Markup` tr
 | [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) | [`Concerns/BelongsToLivewire.php`](../../../vendor/filament/actions/src/Concerns/BelongsToLivewire.php) | done | — | [diverges](#the-live-component-chain-narrows-inline-instead-of-through-a-second-getter) |
 | [`CanBeDisabled`](../../../packages/actions/src/Concerns/CanBeDisabled.php) | [`Concerns/CanBeDisabled.php`](../../../vendor/filament/actions/src/Concerns/CanBeDisabled.php) | done | — | [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
 | [`CanBeHidden`](../../../packages/actions/src/Concerns/CanBeHidden.php) | [`Concerns/CanBeHidden.php`](../../../vendor/filament/actions/src/Concerns/CanBeHidden.php) | in progress | — | [detail](#canbehidden-omits-the-tables-visibility-cache) · [semantics](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) |
-| [`CanBeMounted`](../../../packages/actions/src/Concerns/CanBeMounted.php) (`mount()` / `mountUsing()` / `getMountUsing()` / `fillForm()`) | [`Concerns/CanBeMounted.php`](../../../vendor/filament/actions/src/Concerns/CanBeMounted.php) | done | — | [diverges](#fillform-forwards-the-mounted-schema-and-mount-clears-no-visibility-cache) |
+| [`CanBeMounted`](../../../packages/actions/src/Concerns/CanBeMounted.php) (`mount()` / `mountUsing()` / `getMountUsing()` / `fillForm()`) | [`Concerns/CanBeMounted.php`](../../../vendor/filament/actions/src/Concerns/CanBeMounted.php) | done | — | [diverges](#fillform-forwards-the-mounted-schema-to-its-data-closure) |
 | [`CanBeMarkedAsRead`](../../../packages/actions/src/Concerns/CanBeMarkedAsRead.php) | [`Action.php`](../../../vendor/filament/actions/src/Action.php) (`markAsRead()` and its five siblings) | in progress | — | [detail](#canbemarkedasread-carries-the-flags-nothing-reads-them-yet) |
 | [`CanBeOutlined`](../../../packages/actions/src/Concerns/CanBeOutlined.php) | [`Concerns/CanBeOutlined.php`](../../../vendor/filament/actions/src/Concerns/CanBeOutlined.php) | done | — | [button.md](../support/button.md#the-outlined-variant-is-selected-by-a-prop-and-by-a-second-policy-class) |
 | [`CanBeSorted`](../../../packages/actions/src/Concerns/CanBeSorted.php) (`sort()` / `getSort()`) | [`Concerns/CanBeSorted.php`](../../../vendor/filament/actions/src/Concerns/CanBeSorted.php) | done | — | — |
@@ -158,11 +158,10 @@ Pinned by a case per injection name and type, `liveComponent` included, a real t
 **In:** `hidden()`, `visible()`, `isHidden()`, `isHiddenInGroup()` and `isVisible()`, resolved as Filament's are: `isHidden()` is true when the action's group answers `baseIsHidden()`, the trait's `isHidden()` under Filament's alias on [`ActionGroup`](action-group.md#the-visibility-answers-are-not-cached-and-a-groups-child-walk-is-an-override), and asks `isHiddenInGroup()` otherwise, where an evaluated `$isHidden` that is true wins, then `! evaluate($isVisible)`, then the [authorization fallback](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) `! isAuthorizedOrNotHiddenWhenUnauthorized()`.
 Pinned through the render: a hidden or not visible action is left out of it; and through live requests: a row action of a group its user may not see is refused ([has-actions.md](has-actions.md#a-hidden-group-field-or-column-refuses-its-action)).
 
-**Missing vs Filament:** both answers are cached per record when the action has a table (`prepareVisibilityCache()`, `clearVisibilityCache()`, keyed by `getCurrentVisibilityRecordKey()`), as `isAuthorized()` and `isAuthorizedOrNotHiddenWhenUnauthorized()` are.
+**Missing vs Filament:** for an action with a table, both answers are cached per record for the length of one table render (`Action::withVisibilityCache()`, `prepareVisibilityCache()`, keyed by `Action::getVisibilityCacheRenderPass()` and `getCurrentVisibilityRecordKey()`), as `isAuthorized()` and `isAuthorizedOrNotHiddenWhenUnauthorized()` are, and dropped when `arguments()` changes the arguments (`clearVisibilityCache()`).
 The port caches nothing, so every call asks the voters afresh.
-With nothing cached, `call()`'s `finally` carries no `clearVisibilityCache()` call, which is the second branch of Filament's.
 
-**Next step:** the record-keyed cache can key on `getRecord()` and `hasTable()` as they stand.
+**Next step:** the cache can key on `getRecord()` and `hasTable()` as they stand, and needs a render pass opened around the table's render, as Filament's `Action::withVisibilityCache()` opens one, so no answer outlives the render.
 
 ### CanBeMarkedAsRead carries the flags; nothing reads them yet
 
@@ -273,6 +272,7 @@ The one trigger where the gray branch *is* reachable is `Grouped`, which passes 
 Filament's `toButtonHtml()`, `toLinkHtml()`, `toIconButtonHtml()`, `toBadgeHtml()` and `toGroupedHtml()` each pass `href: ($isDisabled || $shouldPostToUrl) ? null : $url` and keep the `a` tag, so a disabled url action is an `<a>` with no `href`.
 The five partials pass `:href="component.getUrl"` and `:tag="component.getUrl ? 'a' : 'button'"` unconditionally, and the support tags they render write `href` only when the control is not disabled ([a disabled anchor drops its href](../support/button.md#a-disabled-anchor-drops-its-href)).
 A disabled url action therefore renders `<a aria-disabled="true" class="… sy-disabled">` with no `href`, which neither the pointer nor the keyboard follows.
+An action that a denial disables under `authorizationTooltip()` answers no URL, so it [renders a disabled button](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message) instead.
 Filament's `$shouldPostToUrl` arm has no counterpart, because [post to URL is not ported](can-open-url.md#post-to-url-support-is-not-ported).
 A notification action drawn disabled, such as a hidden one the toast still delivers, is inert through the same rule.
 Pinned by a case over the five looks with a disabled `url()` action.
@@ -310,9 +310,8 @@ Filament's base `shouldClearRecordAfter()` answers true when the action's own re
 The port's [`shouldClearRecordAfter()`](../../../packages/actions/src/Action.php) answers false, and `clearRecordAfter()` returns without touching anything, so an action that never opts in keeps the record it was mounted with.
 Doctrine has no flag meaning "this record has a row" ([the same gap](../schemas/component-belongs-to-record.md#the-exists-guarded-members-are-not-ported)), so clearing is an opt-in override: [`CreateAction::shouldClearRecordAfter()`](create-action.md) answers true, as Filament's does, and nothing else overrides either method.
 
-### `fillForm()` forwards the mounted schema, and `mount()` clears no visibility cache
+### `fillForm()` forwards the mounted schema to its data closure
 
-Filament's `mount()` evaluates the mount closure inside a `try`/`finally` that calls `clearVisibilityCache()`; the port has no visibility cache, so its `mount()` only evaluates the closure.
 Filament's `fillForm()` closure is `static`, declares `Action $action, ?Schema $schema` and calls `$action->evaluate($data)`; the port's declares the same and calls `$action->evaluate($data, ['form' => $schema, 'schema' => $schema])`.
 The parameter, never a captured `$this`, is what lets a clone fill from its own record ([diverges](#a-closure-an-action-stores-on-itself-takes-the-action-as-a-parameter-so-a-clone-runs-on-itself)).
 The `form` and `schema` injections let `fillForm(fn (Schema $schema) => …)` read the modal's own schema, which the port's fill closures need because they read the record through [`Schema::getStateFromRecord()`](../schemas/belongs-to-record.md) where Filament's call `$record->attributesToArray()`.

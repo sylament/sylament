@@ -286,7 +286,7 @@ A Doctrine entity has no such list: a fill reads every declared path, so a `pass
 The Serializer's `#[Ignore]`, the nearest thing Symfony has to `$hidden`, is not read: `make:user` does not write it, and an application puts it on ordinary properties to keep them out of an API.
 
 A field that shows nothing cannot tell an unchanged password from a removed one, so a blank one over a record object counts as unchanged: it is left out of the dehydrated state, no `dehydrateStateUsing()` hashes an empty string over the stored hash, and the requirement [derived from a non-nullable property](can-be-validated.md#requirement-is-derived-from-the-records-write-side-types) does not apply, while a declared `required()` does.
-Filament leaves that to the developer's `dehydrated(fn ($state) => filled($state))`, which still works; a `dehydrated()` of the developer's own decides whether a blank value is handed over.
+Filament leaves that to the developer's `dehydrated(fn ($state) => filled($state))`, which still works; a `dehydrated()` of the developer's own decides whether a blank value is handed over, and one answering `true` brings the derived requirement back.
 On a form that creates its record the field is dehydrated and required like any other.
 
 Only a leaf path is skipped: a repeater without `relationship()` reads its items whole out of one array value, so a `password()` inside it shows what that array holds.

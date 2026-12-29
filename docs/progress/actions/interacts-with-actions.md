@@ -8,7 +8,7 @@ owns:
 ---
 # InteractsWithActions (actions)
 
-`Sylament\Actions\Contracts\InteractsWithActions` is the contract a UX LiveComponent implements to host action mounting, as panels' [`Pages\Page`](../panels/custom-pages.md) and [`RelationManager`](../panels/relation-manager.md) and the test hosts do.
+`Sylament\Actions\Contracts\InteractsWithActions` is the contract a UX LiveComponent implements to host action mounting, as the test hosts and panels' [`Pages\Page`](../panels/custom-pages.md), [`RelationManager`](../panels/relation-manager.md) and [`SimpleUserMenu`](../panels/simple-page.md) do.
 `Action` holds a nullable reference to one through [`BelongsToLiveComponent`](../../../packages/actions/src/Concerns/BelongsToLiveComponent.php) (`liveComponent()` / `getLiveComponent()`), typing the callback target abstractly instead of against a concrete class.
 It is a bare interface: no default methods, nothing composed.
 The names are swapped against Filament's: this **interface** ports Filament's `Contracts\HasActions` **interface**, while Sylament's `HasActions` **trait** ([has-actions.md](has-actions.md)) ports Filament's `Concerns\InteractsWithActions` **trait**, as recorded in [renames.md](../renames.md).
@@ -67,7 +67,7 @@ Each lands with the `Action`-side reader that consults it: `getDefaultActionUrl(
 
 ### A host answering the URL hook must discriminate by action
 
-`getDefaultActionUrl()` is asked for **every** action the host renders that has no `url()` of its own, and an action that returns a URL renders as an anchor: [`CanOpenUrl::getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) is what the trigger templates branch on, and only an explicit `->modal()` call suppresses it.
+`getDefaultActionUrl()` is asked for **every** action the host renders that has no `url()` of its own, and an action that returns a URL renders as an anchor: [`CanOpenUrl::getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) is what the trigger templates branch on, and only an explicit `->modal()` call, or a denial that [a tooltip or a notification shows](can-be-authorized.md#an-unauthorized-action-is-hidden-unless-a-tooltip-or-a-notification-shows-its-message), suppresses it.
 So a host that answers unconditionally turns its [`DeleteAction`](delete-action.md) into a link and its confirmation modal never opens.
 Filament's own implementation (`Resources\Pages\Page::getDefaultActionUrl()`) is a chain of `$action instanceof CreateAction` / `instanceof EditAction` guards for exactly this reason, and a host answering only for its `EditAction` keeps its `DeleteAction` a button whose confirmation opens.
 The default the trait ships returns `null`, so the trap is reachable only by a host that overrides it.

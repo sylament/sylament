@@ -184,7 +184,7 @@ The resource maker, the relation manager maker and the related-records page of t
 `make:sylament-panel` calls `generatePanel($io, $id, isForced: $force, failIfExists: ! $force)`, so a provider that exists fails with `src/Panels/<Class>.php already exists: run the command again with --force to overwrite it.` as `RuntimeCommandException`, where `sylament:install --panels` prints "Skipped" and goes on.
 MakerBundle's command returns 0 whatever the maker does, so the exit 1 comes from that exception.
 It writes only the provider: the panel entry, its `sylament` entrypoint and the panels' route import come from `sylament:install --panels` ([semantics](panel-installer.md#only---panels-writes-the-panel-entry-and-the-route-import)), which an application that installed without a panel runs for its first one.
-The panel maker registers nothing in `bootstrap/providers.php`, since a Symfony kernel finds the provider by tag, and has no `--login`, middleware or widget lines, which the provider stub does not write either.
+The panel maker registers nothing in `bootstrap/providers.php`, since a Symfony kernel finds the provider by tag, and what its provider leaves out of Filament's is the installer's ([diverges](panel-installer.md#the-panel-provider-is-written-from-a-stub-into-srcpanels-and-an-existing-one-is-skipped)).
 
 ### The theme maker installs nothing, builds nothing and edits no provider
 

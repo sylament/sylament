@@ -1,5 +1,5 @@
 ---
-description: The trait that builds and sends an action's success and failure notifications through the optional notifications package.
+description: The trait that builds and sends an action's success, failure, unauthorized and rate-limited notifications through the optional notifications package.
 ports:
   - vendor/filament/actions/src/Concerns/CanNotify.php
 owns:

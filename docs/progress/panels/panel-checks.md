@@ -177,6 +177,7 @@ It is a warning, since a proxy, a web application firewall or the application's 
 ### The user class of an account page comes from its firewall, or the page
 
 `AccountUserClassCheck` judges the class of each account page's firewall, or for a register or reset page the `$userClass` the page declares, which wins as it does at runtime.
+A page for signed-in users whose firewall tells no class is judged on the `$userClass` a register or reset page of the panel declares.
 A `$userClass` naming a class that does not exist is an error that names the page, and the firewall's class is no stand-in, since the page asks for the one it names.
 Where neither tells, it is an error with `registration()` or `passwordReset()`, whose pages throw there, and a warning on a panel whose account pages are all for signed-in users, `profile()` and the verification and email-change links: those refuse a user no Doctrine manager holds, but work when the application's own provider loads Doctrine entities, so the fix says what is wrong if they are none.
 Where no firewall covers the page it is an error on any panel, since nobody can be signed in there.

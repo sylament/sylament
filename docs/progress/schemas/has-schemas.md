@@ -8,7 +8,7 @@ owns:
 # HasSchemas (schemas)
 
 [`Sylament\Schemas\Concerns\HasSchemas`](../../../packages/schemas/src/Concerns/HasSchemas.php) is the host-side trait a component mixes in to own one or more [`Schema`](schema.md) instances: it enumerates their names, builds and caches each from a same-named method, fills their state, and fires their `afterStateUpdated` hooks across a request round-trip.
-Panels' [`Page`](../../../packages/panels/src/Pages/Page.php) and [`RelationManager`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) compose it.
+Panels' [`Page`](../../../packages/panels/src/Pages/Page.php), [`RelationManager`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) and [`SimpleUserMenu`](../../../packages/panels/src/Twig/Components/SimpleUserMenu.php) compose it.
 
 The host owns the state shape, not the trait.
 It declares its own state as `#[LiveProp(writable: true)]` properties — a `data` array bag, individual typed props, or one bag per form — and each schema-defining method binds to them with `->statePath(...)`, mirroring Filament's `->statePath($this->getFormStatePath())` (which likewise defaults to no path, i.e. top-level binding).
@@ -78,7 +78,7 @@ A level the host holds as a scalar keeps it, and the pass starts no level below 
 The write works around UX's hydrator: `LiveComponentHydrator::adjustPropertyPathForData()` stops bracketing a path once an intermediate value is missing or `null`, so `data.address.city` on a `data` without `address` reaches PropertyAccess as `[address].city`, a property write on an array, and the exception it throws is swallowed as bad user data.
 Without the write, a host that never fills loses the first value typed below a container its state lacks, and a container a hook sets to `null` (`$set('address', null)`) loses every write below it, because PropertyAccess will not traverse `null`.
 Filament's Livewire starts a missing or `null` level as `[]` before it descends, so the same writes land there, and with the write they land here too.
-A host fills each schema before the first render a user types into, and every shipped host does: panels' `CreateRecord` and `EditRecord` in `mount()`, a mounted action's form through its `mountUsing`, and tables' filters form as the table mounts.
+A host fills each schema before the first render a user types into, and every shipped host does: panels' `CreateRecord` and `EditRecord` and its login, registration, password reset and profile pages in `mount()`, a mounted action's form through its `mountUsing`, and tables' filters form as the table mounts.
 A fill creates every container a field's state path crosses, so without the write a filled host would meet the gap only where its own code sets a container to `null`.
 The pass runs before the snapshot, so a container's snapshot already holds the `[]` the next request reads, and its `afterStateUpdated` hooks run for no request that leaves it alone.
 
@@ -123,7 +123,7 @@ The reflection loop itself is todo: it arrives when a consumer needs the `defaul
 `getDefaultTestingSchemaName()` answers the first name `schemas()` declares, where Filament's answers the first schema its cache holds, because the port keeps no discovered-name cache ([why](#schema-discovery-is-explicit-via-schemas-not-reflection-based)).
 The two name the same schema for a host that builds its declared schemas first, in the order it declares them.
 A host whose `schemas()` declares none answers `null`, so a testing helper called without a schema and with no action mounted, `assertFormSet()` excepted ([tests-forms.md](../forms/tests-forms.md#assertformset-asserts-the-schema-named-form-whichever-action-is-mounted)), throws "declares no schema to test", where Filament's host answers whichever schema its cache holds first.
-Panels' [`Page`](../panels/page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) and [`RelationManager`](../panels/relation-manager.md#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) override it, so no panel host answers `null`.
+Panels' [`Page`](../panels/page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares) and [`RelationManager`](../panels/relation-manager.md#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) override it and answer a name whatever they declare, while the user menu's [`SimpleUserMenu`](../../../packages/panels/src/Twig/Components/SimpleUserMenu.php), which declares none, keeps the trait's `null`.
 
 ### cacheSchema() has no discovery arm and requires its second argument
 

@@ -41,7 +41,7 @@ The demo is an unofficial scratch space for checks the docs previews cannot make
 
 ### 1. Read the map
 
-Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the structure of the `/admin`, `/studio` and `/desk` panels, the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
+Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and templates, the structure of each panel, the sign-in (the seeded users, which panels ask for one and where account mail arrives), the app-owned configuration, the commands and the test buckets. It does not load by itself from a session started in this repo.
 
 ### 2. Sync and start
 
@@ -60,7 +60,7 @@ Read `../demo/CLAUDE.md` first. It holds the layout, the card bases and template
 
 ### 4. Reset
 
-`task console -- app:demo:seed --fresh` truncates and reseeds, which undoes what cards over `query()` and the admin pages wrote during the pass.
+`task console -- app:demo:seed --fresh` truncates and reseeds, which undoes what cards over `query()` and the panels' pages wrote during the pass, registered users included; sign in again after it, because it creates the seeded users anew and an open session's user is gone.
 
 ### 5. Demo traps
 

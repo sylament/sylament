@@ -225,7 +225,7 @@ None of the four is a public method, so none needs a rename row.
 
 ### `transformOptionsForJs()` casts a `Markup` label to text
 
-`setUp()` installs the default `transformOptionsForJsUsing` closure Filament's does — a flat option becomes `{label, value: (string) $value, isDisabled}` and a group `{label: <group key>, options: […]}` — and it is what the four exposed methods and `optionsForJs` map through.
+`setUp()` installs the default `transformOptionsForJsUsing` closure Filament's does — a flat option becomes `{label, value: (string) $value, isDisabled}` and a group `{label: <group key>, options: […]}` — and it is what `getSearchResultsForJs()`, `getOptionsForJs()`, `getOptionLabelsForJs()` and `optionsForJs` map through.
 One port clause: a `Markup` label is cast to a plain string here, so raw HTML travels to the control only under `allowHtml()`, whose controller-side switch decides whether to escape it.
 That bends the codebase's [`Markup`-renders-raw contract](can-allow-html.md#the-switch-opens-exactly-one-hole-per-field) in one place, deliberately: the JS payload is data, not a Twig sink, and the control has exactly one switch for whether it treats a label as markup.
 `transformOptionsForJsUsing(null)` un-installs the default and makes `transformOptionsForJs()` throw, naming the setter — Filament's would `TypeError` on the null return; either way there is no shape to send.
@@ -379,7 +379,7 @@ The controller, its values and its CSS are the template's and the stylesheet's t
   Filament's control fetches `getOptionsForJs` on every open when `hasDynamicOptions()` and probes labels lazily.
   Ours renders `optionsForJs` and `selectedOptions` into the markup on every render, and every live round-trip re-renders, so a "fresh options at open" round-trip buys nothing; the JS asks the server for search results only.
   Dependent options (`options(fn (Get $get) => …)`) therefore follow the last render, so the dependency must be `live()` — which Filament's own dependent-select docs require anyway.
-  The four exposed methods are ported for API parity; only `getSearchResultsForJs()` is called by our JS.
+  `getOptionsForJs()` is exposed for API parity alone, because our JS calls only `getSearchResultsForJs()`.
 - **In the JS branch the hidden `<select>` carries no `data-model`.**
   UX Live's `SetValueOntoModelFieldsPlugin` writes a single `<select data-model>`'s DOM value back into the value store after every render, so an option the user just searched in — which the in-flight render did not know about — would reset the model to `""` silently.
   The controller owns the binding instead, calling `component.set()` itself from the `statePath` and `modelBinding` values the template hands it; the native branch keeps `data-model` unchanged.
@@ -394,18 +394,8 @@ The controller, its values and its CSS are the template's and the stylesheet's t
 
 ### The engine port corrects defects the vendor engine carries
 
-The port is method-for-method vendor's except where `support/resources/js/utilities/select.js` has a bug; each item names the vendor method with its line in the installed 5.9.0 file, then what the port does instead:
-
-1. `destroy()` (2387) leaves a positioning frame queued by `deferPositionDropdown()` to run against the removed container.
-   Ours cancels it there.
-2. `handleDropdownKeydown()`'s Enter with no focused option calls `form.submit()` (1332), which fires no `submit` event; under a `live_action('save:prevent', event: 'submit')` form that navigates away instead of saving.
-   Ours calls `form.requestSubmit()`.
-3. `updateOptionLabelInList()`'s plain-text arm appends a bare text node (1176), dropping the `<span>` its own stylesheet's `.fi-select-input-option > span` arm selects, so a refreshed label loses the option row's truncation.
-   Ours keeps the `span.sy-fo-select-option-label` in both arms.
-4. `selectOption()` finds the badge to remove with `querySelector(\`[data-value="${value}"]\`)` (2129), the value interpolated raw — a value holding a double quote or a backslash throws a `SyntaxError` before the state changes, so that chip can never be deselected.
-   Ours passes the value through `CSS.escape()`.
-5. `handleSearch()`'s empty-query branch (1834) restores the original options but leaves `activeSearchId` alone, so a dynamic search already in flight still commits its results over the emptied box when it lands, and the stale list stays until the dropdown is closed and reopened.
-   Ours bumps the id and clears the searching flag there, the way `closeDropdown()` does.
+Vendor's `updateOptionLabelInList()` (`support/resources/js/utilities/select.js`) replaces a plain-text row's content with a bare text node, dropping the `<span>` its own stylesheet's `.fi-select-input-option > span` rule truncates under `wrapOptionLabels(false)`, so the row is not truncated until the list renders again.
+Ours keeps the `span.sy-fo-select-option-label` in both arms, because `refreshLabels()` repaints that one row and renders no list after it.
 
 ### The search round-trip is a live action that re-renders the host
 

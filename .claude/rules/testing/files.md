@@ -37,7 +37,7 @@ description: Where a root-suite test lives, and what every test file follows.
 
 ## Running and debugging a test
 
-- **Rerun after `rm -rf var/tests/<run>/cache` when a result looks impossible, and before trusting that a deletion stays green,** because a run keeps its compiled container, routes and ux-icons glyphs across an SVG, `Kernel::build()` or compiler-pass edit.
+- **Rerun after `rm -rf var/tests/<run>/cache var/tests/<run>/workers/*/cache` once you edit or remove a fixture SVG, when a result looks impossible, and before trusting that a deletion stays green,** because ux-icons draws a rendered icon from a pool there under its name alone, and debug's freshness check misses an edit to a method body a compiler pass calls on a service class (a page's `isDiscovered()`).
 - **Escape regex metacharacters in a `--filter` title (`of\(\)`),** because Pest matches the filter as a regular expression.
 - **Put a scratch suite under the repo's gitignored `var/`, never the session scratchpad,** because Pest derives a test's namespace from its realpath.
 - **Read a 422 with no visible cause from the latest profile under `var/tests/<run>/cache/<env>/<platform>/profiler/`** (`gzdecode`, `unserialize`, then the validator collector), because the collector holds the violations the response did not show.

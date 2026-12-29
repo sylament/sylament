@@ -159,7 +159,7 @@ Symfony has no such global, so a static method cannot reach a dependency at all.
 If `form()` and `table()` stayed static they could hold no dependency, and neither could any aggregator class they delegate to, which would leave a per-field or per-column leaf class as the only place a dependency can live.
 
 So `Resource` is a service, autoconfigured with the `sylament.panels.resource` tag, and `form()`, `infolist()`, `table()` and every other hook are instance methods.
-The services it needs — Doctrine's `ManagerRegistry`, the URL generator, `CurrentPanel`, `PanelRegistry`, schemas' `PropertyAccessor` and `AssociationReader`, and `ResourceRegistry` — arrive through one `#[Required] setResourceServices()` setter, so a subclass declaring its own constructor dependencies never repeats them.
+The services it needs arrive through `#[Required]` setters, so a subclass declaring its own constructor dependencies never repeats them: Doctrine's `ManagerRegistry`, the URL generator, `CurrentPanel`, `PanelRegistry`, schemas' `PropertyAccessor` and `AssociationReader`, and `ResourceRegistry` through `setResourceServices()`, the authorization checker through `HasAuthorization`'s setter and the translator through `HasTranslator`'s.
 
 The user-facing API stays a class-string: `protected static string $resource = ArticleResource::class;` on a page, `->resources([ArticleResource::class])` on a panel.
 `ResourceRegistry::get()` turns that class-string into the container-built instance through a class-keyed `ServiceLocator`, as `createForm(OrderType::class)` resolves a form type through Symfony Form's registry.
@@ -274,7 +274,7 @@ Filament's signature carries seven parameters; ours carries five.
 `Resource::getUrl()` picks the panel through `CurrentPanel::get() ?? PanelRegistry::getDefault()`, and `CurrentPanel` reads the `_sylament_panel` request attribute the [route loader](routing.md) puts on every panel route.
 A live request goes to the panels' live route, `sylament_live`, which carries no such attribute, so without help every URL minted inside a `#[LiveAction]` or a live re-render — a post-create redirect, a `getDefaultActionUrl()` answer, a crumb — would answer for the **default** panel, and a resource mounted only in another panel would throw `RouteNotFoundException`.
 Filament solves the same problem by re-running `SetUpPanel`, which sets the current panel, on every Livewire update as persistent middleware ([`FilamentServiceProvider.php`](../../../vendor/filament/filament/src/FilamentServiceProvider.php)), and `ValidatePanelOrigin` answers 404 to an update whose snapshot was rendered in another panel ([`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php)).
-Here a panel page, a relation manager, the global search and the live [sidebar and topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) carry the panel id as a `LiveProp` whose hydration writes it back onto the live request and boots the panel before anything resolves ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)), so every URL their live requests mint answers for the panel they were rendered in.
+Here a panel page, a relation manager, the global search, the user menu and the live [sidebar and topbar](layout-templates.md#the-topbar-and-the-sidebar-are-live-on-a-page-of-the-panel-serving-them) carry the panel id as a `LiveProp` whose hydration writes it back onto the live request and boots the panel before anything resolves ([semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates)), so every URL their live requests mint answers for the panel they were rendered in.
 An application's own live component inside a panel page carries no such prop, and its attributes carry the panel instead, so its own live requests answer for the panel it was rendered in, from the controller on, while what its hydration builds answers for the default panel ([panel.md](panel.md#an-applications-own-live-component-in-a-panel-page-carries-the-panel-through-its-live-requests)).
 
 ### Active state is a route-name prefix match
@@ -286,7 +286,7 @@ With no glob to hand over, there is no `getNavigationItemActiveRoutePattern()` h
 
 ### A `new`-built resource fails fast rather than degrading
 
-The services arrive through a `#[Required]` setter, so a resource built with `new` — a unit test, a hand-built instance — holds none of them.
+The services arrive through `#[Required]` setters, so a resource built with `new` — a unit test, a hand-built instance — holds none of them.
 Every method that needs one throws a `LogicException` naming the resource and saying it was built outside the container, rather than returning null or an empty result.
 Degrading to a container-less fallback, the way [`EvaluatesClosures`](../support/component.md) does for its `Invoker`, is wrong here: there is no meaningful entity manager or URL generator to fall back to, and a silently empty query is the failure a reader will not think to question.
 Pure derivations — the slug, the labels once `$recordClass` is declared, `getPages()`, `hasPage()`, and `getRouteBaseName()` for a resource with no parent — need no service and keep working.

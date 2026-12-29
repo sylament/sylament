@@ -72,7 +72,7 @@ Pinned.
 A class-level constraint carries the empty property path, and a property-level one may name a property no component maps (a `slug` the form does not show).
 Both return `null`, and [`validateSchemaRecord()`](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) folds them at the schema's own state path.
 That path belongs to no input, so such a message is carried on the `ValidationException` and reachable through `getErrorsForSchemaStatePath('data')` without being rendered under a field — deliberate: dropping it would lose a refusal the record made, and guessing a field for it would be a lie.
-The resource page's form and the action modal read that path and render it above the form; a host of its own reads it the same way.
+The resource page's form, the registration and profile forms and the action modal read that path and render it above the form; a host of its own reads it the same way.
 
 ### The index is a collection key, not a position
 

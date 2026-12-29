@@ -194,9 +194,24 @@ trait HasState
     {
         $owner = $this->getStatePathOwner();
 
-        return ! $owner instanceof Component
-            || $owner->isStateBound()
-            || ($owner->choosesChildComponents() && ! $owner->isDisplay());
+        return ! $owner instanceof Component || $owner->isStateBound() || $owner->isLeftToClosure();
+    }
+
+    /**
+     * Whether a closure chooses what this layout holds, or a layout inside it.
+     */
+    private function isLeftToClosure(): bool
+    {
+        return $this->hasStatePath() && $this->choosesChildComponents() && ! $this->isDisplay();
+    }
+
+    /**
+     * Whether its closures have left this layout with neither a field nor a display, so that they may still choose a
+     * field for the state at its path. A fill treats it as state-bound, and nothing else does.
+     */
+    private function awaitsFields(): bool
+    {
+        return $this->isLeftToClosure() && $this->hasStateBoundDescendants() === null;
     }
 
     /**
@@ -331,13 +346,15 @@ trait HasState
     }
 
     /**
-     * Whether a fill reads this component's value off the record; one it does not read is filled with `null`.
+     * Whether a fill reads this component's value off the record; a field it does not read is filled with `null`. A
+     * layout its closures have left with neither a field nor a display is read whole, for the field they may choose
+     * after the fill.
      *
      * @internal the gate of every fill walk, for a value its component must never show
      */
     public function isFilledFromRecord(): bool
     {
-        return true;
+        return $this->isStateBound() || $this->awaitsFields();
     }
 
     /**
@@ -502,14 +519,16 @@ trait HasState
      */
     public function hydrateState(bool $applyDefaults = true, array &$appliedStateCastPaths = [], array &$hydratedDefaultState = []): void
     {
-        // A closure that answers nothing with a path may be waiting for the default written below.
-        $mayAwaitDefault = $applyDefaults && $this->hasDefaultState && ($this->childComponents['default'] ?? null) instanceof Closure;
+        if (! $this->isStateBound()) {
+            if (! $this->awaitsFields()) {
+                return;
+            }
 
-        if (! $this->isStateBound() && ! $mayAwaitDefault) {
-            return;
+            // Its closures choose anew, from the state written below.
+            $this->clearCachedChildSchemas();
         }
 
-        if ($this instanceof HasValidationConstraints || ($this->isStateBound() && $this->isStateBelowArrayOfHost())) {
+        if ($this instanceof HasValidationConstraints || $this->isStateBelowArrayOfHost()) {
             $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
 
             return;
@@ -519,7 +538,7 @@ trait HasState
         $throwable = null;
 
         try {
-            if (! $this->isStateBoundOnceBuilt($builders) && (! $mayAwaitDefault || $this->hasStateBoundDescendants() !== null)) {
+            if (! $this->isStateBoundOnceBuilt($builders) && ! ($this->hasDefaultState && $this->awaitsFields())) {
                 return;
             }
         } catch (Throwable $throwable) {
@@ -547,7 +566,7 @@ trait HasState
             $component->clearCachedChildSchemas();
         }
 
-        if (($mayAwaitDefault || $throwable instanceof Throwable) && $rawState !== [] && ! $this->isStateBoundOnceBuilt()) {
+        if ($rawState !== [] && ! $this->isStateBoundOnceBuilt() && ! $this->awaitsFields()) {
             $this->getPropertyAccessor()->set($this->getLiveComponent(), (string) $this->getStatePath(), $rawState[0]);
         }
     }

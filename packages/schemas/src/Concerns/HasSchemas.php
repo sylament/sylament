@@ -403,8 +403,11 @@ trait HasSchemas
         $oldState = [];
 
         foreach ($this->getCachedSchemas() as $schema) {
+            $holdsState = filled($schema->getStatePath());
+
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                if (!$component->isStateBound()) {
+                // A layout a fill reads whole has not changed when it then shows a field.
+                if (!$component->isStateBound() && !($holdsState && $component->isFilledFromRecord())) {
                     continue;
                 }
 

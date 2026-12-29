@@ -307,12 +307,12 @@ trait HasComponents
     }
 
     /**
-     * Whether a state-bound component maps its own path as far as the child schemas that are built can tell. A layout
-     * whose closure has yet to choose its children does: that closure may choose by the whole value there.
+     * Whether a fill reads the whole value at a component's path, as far as the child schemas that are built can tell:
+     * a layout's while its closure has yet to choose its children by that value, or has left it without a field.
      */
     private function isBuiltLeaf(Component $component): bool
     {
-        return array_all($component->getChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => !array_any($childSchema->getBuiltFlatComponents(), static fn(Component $child): bool => $child->isStateBound()));
+        return ! array_any($this->getBuiltFlatComponentsWithin($component), static fn(Component $child): bool => $child->isStateBound() || $child->isFilledFromRecord());
     }
 
     /**

@@ -109,8 +109,9 @@ trait BelongsToRelationship
      * value there: the fields, and a component that owns all that lies beneath its path. A layout stands for the
      * fields inside it. The last one declared keeps a path two of them share, as in the record path map.
      *
-     * With `$shouldBuild` false no closure runs: the components are those built last, or declared. A layout whose
-     * closure has yet to choose its children stands for its whole value then, which that closure may choose by.
+     * With `$shouldBuild` false no closure runs: the components are those built last, or declared, and those a fill
+     * reads. A layout stands for its whole value then while its closure has yet to choose its children, or has left it
+     * without a field ({@see Component::isFilledFromRecord()}).
      *
      * @internal
      *
@@ -131,7 +132,9 @@ trait BelongsToRelationship
 
             $statePath = $component->getStatePath();
 
-            if ($nestedComponents === [] && $component->isStateBound() && $statePath !== null && str_starts_with($statePath, $prefix)) {
+            $isMapped = $component->isStateBound() || (! $shouldBuild && $component->isFilledFromRecord());
+
+            if ($nestedComponents === [] && $isMapped && $statePath !== null && str_starts_with($statePath, $prefix)) {
                 $components[mb_substr($statePath, mb_strlen($prefix))] = $component;
             }
 

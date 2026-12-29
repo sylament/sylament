@@ -220,7 +220,7 @@ trait HasState
                 $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, $shouldBuild);
             }
 
-            if ($takeBack instanceof Closure && ! $component->isStateBound()) {
+            if ($takeBack instanceof Closure && ! $component->isStateBound() && ! $component->isFilledFromRecord()) {
                 $takeBack();
             }
         }

@@ -9,6 +9,7 @@ use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
@@ -374,6 +375,27 @@ describe('a layout whose children come from a closure', function (): void {
         $schema->fill();
 
         expect($this->host->data)->toBe(['author' => ['kind' => 'person', 'name' => null]]);
+    });
+
+    it('fills its state from its default and its casts though they show no field yet', function (): void {
+        $schema = $this->host->mapping(Group::make(static fn(): array => [])->statePath('author')->default(['name' => 'Ada'])->stateCast(new class implements StateCast {
+            public function get(mixed $state): mixed
+            {
+                return $state;
+            }
+
+            public function set(mixed $state): mixed
+            {
+                return is_array($state) ? array_map(mb_strtoupper(...), $state) : $state;
+            }
+        }));
+        $schema->fill();
+
+        expect($this->host->data)->toBe(['author' => ['name' => 'ADA']]);
+
+        $schema->fill(['author' => ['name' => 'Grace']]);
+
+        expect($this->host->data)->toBe(['author' => ['name' => 'GRACE']]);
     });
 
     it('saves no value for what they show in place of a field, though the browser sends one', function (): void {

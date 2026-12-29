@@ -22,6 +22,7 @@ use Sylament\Tests\Fixtures\Entity\BenchPot;
 use Sylament\Tests\Fixtures\Entity\BerthCleat;
 use Sylament\Tests\Fixtures\Entity\BerthMooring;
 use Sylament\Tests\Fixtures\Entity\BoundVolume;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\IndexedBinder;
@@ -1066,7 +1067,7 @@ describe('a schema that only displays', function (): void {
         'by one that builds others without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : [TextInput::make('country')]],
     ]);
 
-    it('leaves nothing of a default in a property of the host whose layout turns out to only display once its closure has it', function (Closure $children): void {
+    it('leaves nothing of a default in a property of the host whose layout turns out to only display once its closure has it', function (): void {
         $page = new class implements InteractsWithSchemas {
             use HasSchemas;
 
@@ -1075,13 +1076,36 @@ describe('a schema that only displays', function (): void {
              */
             public ?array $address = null;
         };
-        $page->makeSchema()->components([Group::make($children)->statePath('address')->default(['country' => 'NO'])])->fill();
+        $page->makeSchema()->components([Group::make(static fn(array $state): array => [DisplayOnlyComponent::make('country')])->statePath('address')->default(['country' => 'NO'])])->fill();
 
         expect($page->address)->toBeNull();
-    })->with([
-        'a display, from a closure that needs it' => [static fn(array $state): array => [DisplayOnlyComponent::make('country')]],
-        'a text' => [static fn(): array => [Text::make('No address')]],
-    ]);
+    });
+
+    it('keeps the default in a property of the host whose layout shows no field yet', function (): void {
+        $page = new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            /**
+             * @var array<string, mixed>|null
+             */
+            public ?array $address = null;
+        };
+        $page->makeSchema()->components([Group::make(static fn(): array => [])->statePath('address')->default(['country' => 'NO'])])->fill();
+
+        expect($page->address)->toBe(['country' => 'NO']);
+    });
+
+    it('asks a host for no property for a layout that shows no field', function (): void {
+        $cabinet = new Cabinet(['kind' => 'steel']);
+        $page = new DisplayPage();
+        $schema = $page->makeSchema()->record($cabinet)->components([Group::make(static fn(): array => [Text::make('No details')])->statePath('details')]);
+        $page->cacheSchema('page', $schema);
+        $schema->fill();
+        $schema->fill($cabinet);
+        $page->persistOldState();
+
+        expect($page->oldState)->toBe([]);
+    });
 
     it('fills a property of the host nothing has initialized', function (): void {
         $page = new class implements InteractsWithSchemas {

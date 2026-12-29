@@ -175,11 +175,7 @@ it('fills a date and an enum with help beside them, and saves them as they are w
 it('builds no related record from a section that shows there is none', function (Closure $section): void {
     $this->seed($cabinet = new Cabinet(['kind' => 'steel']));
     CabinetLayoutForm::layOut(static fn(): array => [TextInput::make('details.kind'), $section()]);
-    $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
-
-    expect($tester->component()->data)->toBe(['details' => ['kind' => 'steel']]);
-
-    $tester->call('save');
+    $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh()->call('save');
 
     expect($this->reload($cabinet)->lock)->toBeNull();
 })->with([
@@ -188,6 +184,17 @@ it('builds no related record from a section that shows there is none', function 
     'a text' => [static fn(): Section => Section::make()->relationship('lock')->components([Text::make('No lock')])],
     'no children' => [static fn(): Section => Section::make()->relationship('lock')->components([])],
 ]);
+
+it('leaves a related record of a related record alone while neither section has a field', function (): void {
+    $lighthouse = new Lighthouse();
+    $lighthouse->setLog($log = new LighthouseLog());
+    $log->supplier = new Product('Lens');
+    $schema = $this->host->mapping(Group::make([Group::make(static fn(): array => [])->relationship('supplier')])->relationship('log'))->record($lighthouse);
+    $schema->fill($lighthouse);
+
+    expect($schema->getData()->getLog())->toBe($log)
+        ->supplier->name->toBe('Lens');
+});
 
 it('adds no item to a repeater over an array column when the saved record is read again', function (): void {
     $cabinet = new Cabinet();

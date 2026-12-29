@@ -144,23 +144,40 @@ trait BelongsToRecord
     }
 
     /**
+     * {@see getRecordPathMap()} as a fill reads it, with the layouts it reads whole though they hold no field
+     * ({@see Component::isFilledFromRecord()}).
+     *
+     * @return array<string, Component>
+     */
+    private function getFillPathMap(): array
+    {
+        $map = $this->getRecordPathMap();
+
+        return $this->choosesComponents() ? $this->collectRecordPaths(shouldBuild: false)[0] : $map;
+    }
+
+    /**
      * {@see getRecordPathMap()}, beside the paths it dropped beneath a subtree
      * owner — which a violation raised inside that owner's related record is
      * still spoken in.
      *
-     * With `$shouldBuild` false no closure runs, a layout whose closure has yet to choose its children maps the whole
-     * value at its path, and nothing is refused, since the walk that builds them asks again.
+     * With `$shouldBuild` false it is the map a fill reads by: no closure runs, a layout whose closure has yet to
+     * choose its children, or has left it without a field, maps the whole value at its path, and nothing is refused,
+     * since the walk that builds the children asks again.
      *
      * @return array{array<string, Component>, array<string, Component>}
      */
     private function collectRecordPaths(bool $shouldBuild = true): array
     {
+        // Without a state path the host's own properties hold the state, and a page may have none for such a layout.
+        $readsWholeLayouts = ! $shouldBuild && filled($this->getStatePath());
+
         $map = [];
         $owners = [];
         $hooked = [];
 
         foreach ($shouldBuild ? $this->getFlatComponents(withActions: false) : $this->getBuiltFlatComponents() as $component) {
-            $isStateBound = $component->isStateBound();
+            $isStateBound = $component->isStateBound() || ($readsWholeLayouts && $component->isFilledFromRecord());
 
             if (! $isStateBound && $component->hasStatePath()) {
                 continue;
@@ -499,7 +516,7 @@ trait BelongsToRecord
     protected function readStateFromRecord(object $record): array
     {
         if (! $this->isRoot() || ! $this->choosesComponents()) {
-            return $this->readMappedState($record, $this->getRecordPathMap());
+            return $this->readMappedState($record, $this->getFillPathMap());
         }
 
         [$previewedState, $shownComponents] = [$this->previewedState, $this->shownComponents];
@@ -527,16 +544,15 @@ trait BelongsToRecord
      */
     private function readStateOfChosenComponents(object $record): array
     {
-        $states = [];
         $reads = [];
         $shownPaths = [];
 
         do {
-            $states[] = $this->readMappedState($record, $this->collectRecordPaths(shouldBuild: false)[0]);
-            $repeated = $this->repeatsRead(array_last($states), $this->getBuiltFlatComponents(), $shownPaths, $reads);
+            $state = $this->readMappedState($record, $this->collectRecordPaths(shouldBuild: false)[0]);
+            $repeated = $this->repeatsRead($state, $this->getBuiltFlatComponents(), $shownPaths, $reads);
 
             if ($repeated === null) {
-                $this->previewState(array_last($states));
+                $this->previewState($state);
                 $this->forgetChildSchemas();
                 $this->buildChildSchemas($shownPaths);
             }
@@ -545,10 +561,7 @@ trait BelongsToRecord
         // The walks above refuse nothing.
         $this->getRecordPathMap();
 
-        /** @var array<string, mixed> $state */
-        $state = array_replace_recursive(...array_slice($states, $repeated ?? -1));
-
-        return $state;
+        return $this->mergeReads($reads, $repeated);
     }
 
     /**
@@ -556,28 +569,78 @@ trait BelongsToRecord
      * been shown the state of the same components, leave them nothing new to choose by. An object counts by its class,
      * since a record may answer another instance to each read.
      *
-     * @param array<string, mixed>                                   $state
-     * @param list<Component>                                        $components those it was made for
-     * @param array<string, true>                                    $shownPaths of the components whose closures are shown their state from this read on
-     * @param list<array{array<string, mixed>, array<string, true>}> $reads
+     * @param array<string, mixed> $state
+     * @param list<Component>      $components those it was made for
+     * @param array<string, true>  $shownPaths of the components whose closures are shown their state from this read on
+     * @param list<array{state: array<string, mixed>, found: array{array<string, mixed>, array<string, true>}, wholePaths: list<string>, displayedPaths: list<string>}> $reads
      */
     private function repeatsRead(array $state, array $components, array &$shownPaths, array &$reads): ?int
     {
+        $wholePaths = [];
+        $displayedPaths = [];
+
         foreach ($components as $component) {
-            if ($component->hasStatePath() && $component->choosesChildComponents()) {
-                $shownPaths[(string) $component->getRecordStatePath()] = true;
+            if (! $component->hasStatePath()) {
+                continue;
+            }
+
+            $recordPath = (string) $component->getRecordStatePath();
+
+            if ($component->choosesChildComponents()) {
+                $shownPaths[$recordPath] = true;
+            }
+
+            if ($component->isStateBound()) {
+                continue;
+            }
+
+            if ($component->isFilledFromRecord()) {
+                $wholePaths[] = $recordPath;
+            } else {
+                $displayedPaths[] = $recordPath;
             }
         }
 
-        array_walk_recursive($state, static function (mixed &$value): void {
+        $found = $state;
+
+        array_walk_recursive($found, static function (mixed &$value): void {
             $value = is_object($value) ? $value::class : $value;
         });
 
-        $read = [$state, $shownPaths];
-        $repeated = array_search($read, $reads, true);
-        $reads[] = $read;
+        $repeated = array_search([$found, $shownPaths], array_column($reads, 'found'), true);
+        $reads[] = [
+            'state' => $state,
+            'found' => [$found, $shownPaths],
+            'wholePaths' => $wholePaths,
+            'displayedPaths' => array_values(array_diff($displayedPaths, $wholePaths)),
+        ];
 
         return $repeated === false ? null : $repeated;
+    }
+
+    /**
+     * What the reads found since the one the last of them repeats: the last alone, unless their closures trade places.
+     *
+     * @param list<array{state: array<string, mixed>, found: array{array<string, mixed>, array<string, true>}, wholePaths: list<string>, displayedPaths: list<string>}> $reads
+     *
+     * @return array<string, mixed>
+     */
+    private function mergeReads(array $reads, ?int $repeated): array
+    {
+        $reads = array_slice($reads, $repeated === null ? -1 : $repeated + 1);
+        $displayedPaths = array_merge(...array_column($reads, 'displayedPaths'));
+        $states = [];
+
+        foreach ($reads as $read) {
+            // Security: a layout that shows a display once its closure sees the whole value does not hand it out.
+            $this->getPropertyAccessor()->forgetFromArray($read['state'], array_values(array_intersect($read['wholePaths'], $displayedPaths)));
+            $states[] = $read['state'];
+        }
+
+        /** @var array<string, mixed> $state */
+        $state = array_replace_recursive(...$states);
+
+        return $state;
     }
 
     /**
@@ -605,6 +668,7 @@ trait BelongsToRecord
     {
         $accessor = $this->getPropertyAccessor();
         $state = [];
+        $withheldPaths = [];
 
         foreach ($map as $recordPath => $component) {
             $recordPath = (string) $recordPath;
@@ -616,6 +680,8 @@ trait BelongsToRecord
             }
 
             if (! $component->isFilledFromRecord()) {
+                $withheldPaths[] = $recordPath;
+
                 continue;
             }
 
@@ -631,6 +697,9 @@ trait BelongsToRecord
 
             $accessor->setInArray($state, $recordPath, $value);
         }
+
+        // Security: a layout read whole holds the value of a field elsewhere beneath its path too.
+        $accessor->forgetFromArray($state, $withheldPaths);
 
         return $state;
     }
@@ -650,7 +719,7 @@ trait BelongsToRecord
             return;
         }
 
-        foreach ($this->getRecordPathMap() as $component) {
+        foreach ($this->getFillPathMap() as $component) {
             if (! $component->hasLoadStateFromRelationships()) {
                 continue;
             }
@@ -682,17 +751,20 @@ trait BelongsToRecord
      */
     private function loadStateOfChosenComponents(Component $component, object $record): void
     {
+        $accessor = $this->getPropertyAccessor();
+        $recordPath = (string) $component->getRecordStatePath();
         $loads = [];
         $shownPaths = [];
 
         do {
-            $state = $component->loadStateFromRelationships($record);
-            $component->rawState($state);
-            $component->hydrateState(applyDefaults: false);
-
             $components = [$component, ...$this->getBuiltFlatComponentsWithin($component)];
-            $repeated = $this->repeatsRead(['state' => $state], $components, $shownPaths, $loads);
-            $this->shownComponents = [...$components, ...$this->getBuiltFlatComponents()];
+            $state = [];
+            $accessor->setInArray($state, $recordPath, $component->loadStateFromRelationships($record));
+            $repeated = $this->repeatsRead($state, $components, $shownPaths, $loads);
+
+            $component->rawState($accessor->getFromArray($repeated === null ? $state : $this->mergeReads($loads, $repeated), $recordPath));
+            $component->hydrateState(applyDefaults: false);
+            $this->shownComponents = [$component, ...$this->getBuiltFlatComponents()];
 
             try {
                 foreach ($components as $builtComponent) {

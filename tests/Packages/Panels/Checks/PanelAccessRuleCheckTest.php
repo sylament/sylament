@@ -25,9 +25,25 @@ it("finds nothing in the fixture's sign-in desk, whose home page a rule covers",
     expect(($this->check)('signin-desk'))->toBe([]);
 });
 
-it('finds nothing in a panel without login(), however open its home page is', function (): void {
+it('warns of a panel without login() alike, and says when to leave it', function (): void {
+    $findings = ($this->check)('nested');
+
     expect(($this->check)('gated-desk'))->toBe([])
-        ->and(($this->check)('nested'))->toBe([]);
+        ->and($findings)->toHaveCount(1)
+        ->and($findings[0]->severity)->toBe(Severity::Warning)
+        ->and($findings[0]->message)->toContain('Panel "nested"', '/nested', 'no access_control rule')
+        ->and($findings[0]->fix)->toContain('^/nested', 'Leave the warning only for a panel that is public on purpose');
+});
+
+it('warns of a panel whose home URL no firewall secures, and names that as the cause though a rule matches the URL', function (): void {
+    $findings = array_values(array_filter(
+        $this::securityFindings(new PanelAccessRuleCheck(), rules: [$this::pathAccessRule('^/plain-desk', 'ROLE_USER')], security: $this::securityWithoutFirewall()),
+        static fn(Finding $finding): bool => str_contains($finding->message, 'Panel "plain-desk"'),
+    ));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->message)->toContain('no firewall covers its home URL, /plain-desk', 'no access_control rule applies there')
+        ->and($findings[0]->fix)->toContain('firewall', '^/plain-desk');
 });
 
 it('warns of a login() panel whose home URL no access_control rule covers, and says what a host or ips rule leaves open', function (): void {
@@ -39,9 +55,9 @@ it('warns of a login() panel whose home URL no access_control rule covers, and s
         ->and($findings[0]->fix)->toContain('^/plain-desk', 'a rule on host or ips leaves it open on every other host or to every other address');
 });
 
-it('finds nothing once a rule covers the home URL', function (): void {
-    expect(($this->check)('plain-desk', true, $this::pathAccessRule('^/plain-desk', 'ROLE_USER')))->toBe([]);
-});
+it('finds nothing once a rule covers the home URL, one that opens the panel on purpose included', function (string $attribute): void {
+    expect(($this->check)('plain-desk', true, $this::pathAccessRule('^/plain-desk', $attribute)))->toBe([]);
+})->with(['ROLE_USER', 'PUBLIC_ACCESS']);
 
 it('judges the home URL the routes are imported with, under a prefix', function (): void {
     $this::bootKernel(['environment' => 'prefixed_panel_routes']);

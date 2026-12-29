@@ -108,4 +108,16 @@ final readonly class RequestAccess
     {
         return $this->isRuled() ? implode(', ', $this->attributes ?? []) : 'no rule';
     }
+
+    /**
+     * The firewall as a sentence names it: its name, with `security: false` when it has it, or that none matches.
+     */
+    public function describeFirewall(): string
+    {
+        return match (true) {
+            $this->firewall === null => 'no firewall',
+            $this->isSecured => sprintf('the firewall "%s"', $this->firewall),
+            default => sprintf('the firewall "%s" (security: false)', $this->firewall),
+        };
+    }
 }

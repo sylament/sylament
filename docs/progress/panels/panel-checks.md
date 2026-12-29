@@ -34,7 +34,7 @@ Every class there is `@internal`; how a finding prints, what its severity means 
 | `TrustedHostsCheck`: a panel that emails links on any host | no counterpart | done | — | [semantics](#a-panel-that-emails-links-must-not-build-them-on-any-host) |
 | `UnenforcedEmailVerificationCheck`: a page asking for a verified address on a panel without `emailVerification()` | no counterpart | done | — | [semantics](#a-page-that-asks-for-a-verified-address-on-a-panel-that-verifies-none-is-not-gated) |
 | `AccountLimiterLockCheck`: account pages limited with no `lock.factory` | no counterpart | done | — | [semantics](#without-a-lock-factory-requests-that-arrive-together-can-pass-a-limit) |
-| `PanelAccessRuleCheck`: a `login()` panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-login-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
+| `PanelAccessRuleCheck`: a panel whose home URL no `access_control` rule covers | no counterpart | done | — | [semantics](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning) |
 | `LogoutAccessCheck`: a `login()` panel's logout URL under a rule a signed-in user can fail | no counterpart | done | — | [semantics](#a-logout-url-under-a-rule-a-signed-in-user-can-fail-keeps-a-refused-user-signed-in) |
 | `LiveRuleParityCheck`: a page whose live `POST` URL draws other `access_control` attributes than its `GET` URL | no counterpart | done | — | [semantics](#a-rule-must-hold-for-a-pages-live-requests-as-for-the-page) |
 | `LiveComponentsRuleCheck`: a rule on UX's `/_components`, which now covers only the application's own live components | no counterpart | done | — | [semantics](#a-rule-on-_components-is-a-note-since-it-covers-only-the-applications-own-components) |
@@ -121,14 +121,14 @@ It warns when the sibling is public too and the home URL is refused a guest, whi
 The repair is the rule anchored to the page and what is under it, `^/admin/login(?:/|$)`.
 A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule is reported all the same, since the probe cannot tell it from the wide rule, which is why the finding is a warning.
 
-### A login panel whose home URL no rule covers may be public, so it is a warning
+### A panel whose home URL no rule covers may be public, so it is a warning
 
-`PanelAccessRuleCheck` asks the context for the access of a `GET` to each `login()` panel's home route, `home`, an alias of its root page, and warns when no rule covers it, or no firewall secures it.
+`PanelAccessRuleCheck` asks the context for the access of a `GET` to each panel's home route, `home`, an alias of its root page, and warns when no rule covers it, or no firewall secures it.
+Where no firewall secures it, the finding names the firewall as the cause, because a rule that matches the URL applies nowhere without one, and asking for a rule the application already has would lead nowhere.
 It reads the home URL through `getPanelRoutes()` as the login check reads the login URL, so an import prefix is in the path it judges and a panel served on a domain is probed on that host, where a rule keyed on the host covers it.
-A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
-It is a warning, since a panel may be public by design.
+A panel that lets a guest into its home page is usually a gate that was never written, whether it signs its users in through `login()` or through a single sign-on of the firewall's own, and the finding names the rule to add.
+It is a warning, since a panel may be public by design, and it says to leave it there, or to end it with a `PUBLIC_ACCESS` rule on the panel's path, which states the design where the next reader looks for it.
 A rule keyed on `host` or on `ips` that the probe does not meet is no reason to leave it, because the panel then answers every other host or every other address, so the finding asks for a rule without either key.
-A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.
 
 ### A logout URL under a rule a signed-in user can fail keeps a refused user signed in
 

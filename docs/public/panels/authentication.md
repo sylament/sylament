@@ -113,7 +113,7 @@ A user the third rule refuses would otherwise meet a 403 on the sign-out and sta
 The rule ends in `$` because the logout listener answers that one path, and the rule then opens nothing below it.
 A firewall that is not lazy runs its logout listener first and needs no such rule.
 
-The third rule gates the panel, and `sylament:check` warns when a panel with `login()` has none.
+The third rule gates the panel, and `sylament:check` warns when a panel has none.
 
 ## Covering the live requests of a page
 
@@ -319,9 +319,7 @@ security:
         - { path: ^/staff, roles: ROLE_STAFF }
 ```
 
-> [!WARNING]
-> `sylament:check` does not warn when no rule covers a panel without `login()`.
-> Such a panel is open to guests, and nothing reports it.
+Without the second rule the panel is open to guests, and `sylament:check` warns about it.
 
 The firewall's logout ends the application's session, and a link that goes straight to the identity provider does not.
 The token stays stored, so the user is still signed in to `/staff` on their return.

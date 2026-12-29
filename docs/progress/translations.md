@@ -194,11 +194,11 @@ The hold moves only if that consumer goes away.
 
 ### `CanBeMarkedAsRequired` moves down into schemas
 
-One trait moves **down a package** for the same who-composes-it reason, except that here the layering forces it rather than merely suggesting it:
+This trait moves **down a package** for the same who-composes-it reason, except that here the layering forces it rather than merely suggesting it:
 
 | Filament | Sylament | Which trait |
 | --- | --- | --- |
-| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanBeMarkedAsRequired` alone |
+| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanBeMarkedAsRequired` |
 
 Filament hosts the trait in forms yet imports it from schemas' `Fieldset` (`vendor/filament/schemas/src/Components/Fieldset.php`) — an upward import from schemas into forms.
 Here `forms` depends on `schemas`, so that direction cannot be reproduced, and the trait has to sit at or below the lower package for both consumers to reach it.
@@ -212,7 +212,8 @@ See [schemas/can-be-marked-as-required.md](schemas/can-be-marked-as-required.md)
 | --- | --- | --- |
 | `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `HasHint`, which infolists' copy folds into |
 
-Forms and infolists both compose it and infolists may not require forms, so it sits in the package both require.
+Forms' `Field` composes it and infolists' entries are its intended second consumer.
+Infolists may not require forms, so the trait sits below both.
 See [schemas/has-hint.md](schemas/has-hint.md#one-trait-in-schemas-serves-what-filament-writes-twice).
 
 ### `FusedGroup` moves up into forms

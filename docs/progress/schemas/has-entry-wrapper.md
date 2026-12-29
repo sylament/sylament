@@ -16,7 +16,7 @@ The component tier's [`HasEntryWrapper`](../../../packages/schemas/src/Component
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | `entryWrapperView()`, `getEntryWrapperView()`, `getCustomEntryWrapperView()` on a component | [`Components\Concerns\HasEntryWrapper`](../../../vendor/filament/schemas/src/Components/Concerns/HasEntryWrapper.php) | done | — | [semantics](#an-entry-wrapper-resolves-as-a-field-wrapper-does) |
-| `entryWrapperView()`, `getCustomEntryWrapperView()` on a schema | [`Concerns\HasEntryWrapper`](../../../vendor/filament/schemas/src/Concerns/HasEntryWrapper.php) | done | — | [semantics](#an-entry-wrapper-resolves-as-a-field-wrapper-does) |
+| `entryWrapperView()`, `getCustomEntryWrapperView()` on a schema | [`Concerns\HasEntryWrapper`](../../../vendor/filament/schemas/src/Concerns/HasEntryWrapper.php) | done | — | [semantics](#an-entry-wrapper-resolves-as-a-field-wrapper-does) · [semantics](#a-schemas-entry-wrapper-does-not-reach-inside-a-layout-that-sets-none) |
 | `getEntryWrapperAbsoluteView()` | [`HasEntryWrapper::getEntryWrapperAbsoluteView()`](../../../vendor/filament/schemas/src/Components/Concerns/HasEntryWrapper.php) | skipped | — | [diverges](#getentrywrapperabsoluteview-is-a-blade-view-path) |
 
 ## Semantics
@@ -25,6 +25,12 @@ The component tier's [`HasEntryWrapper`](../../../packages/schemas/src/Component
 
 `getEntryWrapperView()` is the component's own `entryWrapperView()`, else its container's `getCustomEntryWrapperView()`, else `SylamentInfolists:EntryWrapper`, which the infolists package is to provide.
 A schema that names none answers the view its parent component names on itself, one level up only, as [a schema's field-wrapper view does](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up).
+
+### A schema's entry wrapper does not reach inside a layout that sets none
+
+A schema's `entryWrapperView()` reaches the components directly in it.
+A component in the child schema of a layout inside it, such as a `Section` or a `Group` that sets no `entryWrapperView()` of its own, renders through the default, as a field does [under `fieldWrapperView()`](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up).
+A layout that sets one hands it to the components directly in it.
 
 ## Divergences
 

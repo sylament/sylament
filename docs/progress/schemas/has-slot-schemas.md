@@ -23,9 +23,11 @@ Forms' [`Field`](../forms/field.md) composes it and adds its two error-message s
 ### The slots are one trait, where Filament copies them into each component
 
 Filament writes the constants, setters and both child-schema hooks into forms' [`Field`](../../../vendor/filament/forms/src/Components/Field.php) and again into infolists' [`Entry`](../../../vendor/filament/infolists/src/Components/Entry.php).
-The port keeps one copy, in schemas because both packages require it, under a name Filament has no trait for.
+The port keeps one copy, under a name Filament has no trait for.
+It sits in schemas: forms' `Field` composes it, infolists' entries are its intended second consumer, and infolists may not require forms.
 `Field::ABOVE_LABEL_SCHEMA_KEY` and its siblings stay readable on the composing class.
-Forms' [`FusedGroup`](../forms/fused-group.md) and the [`Section`](section.md) component keep slots of their own, because their sets of slots and their action sizes differ.
+The [`Section`](section.md) component keeps slots of its own, because its set of slots and its action sizes differ.
+Forms' [`FusedGroup`](../forms/fused-group.md) keeps its own too: it has the same ten slots at the same small size, but configures six of them, aligns only the after-label slot to the end and gives every child schema the plain field wrapper.
 
 ### A component with slots of its own adds them to `getSlotSchemaKeys()`
 

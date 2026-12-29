@@ -29,8 +29,9 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * A host, a table's too, whose schema `form` draws a `remove` action per product, keyed by
  * position, and whose schema `picker` is a select of products with a `preview` action taking
  * the one picked. Its `review` action opens a modal whose `featured` section holds the first
- * product, and whose `copied` section holds a copy of it made anew on each read, both with a
- * `remove` action. Its `consult` action opens a modal holding the section its `section`
+ * product, whose `copied` section holds a copy of it made anew on each read, both with a
+ * `remove` action, and whose `unanswered` section holds another such copy with a `remove`
+ * whose `record()` answers null; writing its live `drop` field deletes the first product. Its `consult` action opens a modal holding the section its `section`
  * argument names, whose action reads `$mountedActions` in `record()`, `schema()` or
  * `visible()`, and `inquire` one whose action
  * asks in `record()` whether it has a schema. Every item action deletes its record and records
@@ -88,14 +89,21 @@ class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas,
 
     public function reviewAction(): Action
     {
+        $copy = function (): ?Product {
+            $first = $this->products()[0] ?? null;
+
+            return $first === null ? null : clone $first;
+        };
+
         return Action::make('review')
             ->schema([
+                TextInput::make('drop')->live()->afterStateUpdated(function (): void {
+                    $this->entityManager->remove($this->products()[0]);
+                    $this->entityManager->flush();
+                }),
                 $this->holding('featured', fn(): ?Product => $this->products()[0] ?? null, Action::make('remove')),
-                $this->holding('copied', function (): ?Product {
-                    $first = $this->products()[0] ?? null;
-
-                    return $first === null ? null : clone $first;
-                }, Action::make('remove')),
+                $this->holding('copied', $copy, Action::make('remove')),
+                $this->holding('unanswered', $copy, Action::make('remove')->record(fn(): ?Product => null)),
             ]);
     }
 

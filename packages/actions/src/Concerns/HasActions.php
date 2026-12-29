@@ -1082,20 +1082,27 @@ trait HasActions
      */
     private function namesAnotherRecordThanItsSchema(Action $action): bool
     {
-        $record = $action->getRecord(withDefault: false);
+        $owner = $action;
 
-        if (! $record || $record === ($action->getSchemaContainer()?->getRecord() ?? $action->getSchemaComponent()?->getRecord())) {
+        while ($owner !== null && ! $owner->hasRecord()) {
+            $owner = $owner->getGroup();
+        }
+
+        if ($owner === null) {
             return false;
         }
 
-        // Security: a component's record() closure is read again on every call and may answer a new object each time, so identity alone would leave such an item's action uncompared.
-        for ($owner = $action; $owner !== null; $owner = $owner->getGroup()) {
-            if ($owner->hasRecord()) {
-                return true;
-            }
+        $record = $action->getRecord(withDefault: false);
+        $schemaRecord = $action->getSchemaContainer()?->getRecord() ?? $action->getSchemaComponent()?->getRecord();
+
+        if (! $record || $record === $schemaRecord) {
+            return false;
         }
 
-        return false;
+        // Security: a component's record() closure is read again on every call and may answer a new object each time, which a `record()` answering null falls back to, so objects are told apart by class and key, never by identity alone.
+        return ! is_object($record) || ! is_object($schemaRecord)
+            || $record::class !== $schemaRecord::class
+            || $action->resolveRecordKey($record) !== $action->resolveRecordKey($schemaRecord);
     }
 
     /**

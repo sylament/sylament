@@ -796,7 +796,25 @@ describe("a schema component's record", function (): void {
     })->with([
         'a section answering one object' => ['featured'],
         'a section answering a new object on each read' => ['copied'],
+        'an action whose record() answers null, over such a section' => ['unanswered'],
     ]);
+
+    it("refuses a modal's item action whose section record the confirming request replaced", function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
+        $client = $this::getContainer()->get('test.client');
+
+        $root = $this->createLiveComponent(PositionalItemsHost::class, client: $client)
+            ->mountAction('review')
+            ->call('mountAction', ['name' => 'remove', 'context' => ['schemaComponent' => 'mountedActionSchema0.featured', 'recordKey' => (string) $lamp->id]])
+            ->render()
+            ->crawler();
+
+        $client->request('POST', $root->filter('[data-live-url-value]')->attr('data-live-url-value') . '/callMountedAction', ['data' => json_encode(['props' => $this::liveProps($root), 'updated' => ['mountedActionsData.0.drop' => 'now'], 'args' => ['arguments' => []]], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']);
+
+        expect($client->getResponse()->getStatusCode())->toBe(200)
+            ->and($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($this->reload($vase))->toBeRecord(name: 'Vase');
+    });
 
     it('runs an action with a record of its own on that record, though its button was drawn for another', function (): void {
         $this->seed($alpha = new Product('Alpha'), $beta = new Product('Beta'));

@@ -111,6 +111,10 @@ The example declares an action labeled Publish, which `PublishPostAction::make()
 
 <Example name="customization/components/publish-post-action" no-preview />
 
+> [!WARNING]
+> A closure you pass in `setUp()` takes the action as its `Action $action` parameter, never through `$this`.
+> A modal and every item of a repeater run a copy of the action, so `$this` is another object, with no record and no arguments.
+
 ## Replacing the loading indicator
 
 `Sylament\Support\Contracts\LoadingIndicator` is the interface of the spinner that every `<twig:SylamentSupport:LoadingIndicator>` tag draws, which [Loading indicator](../support/loading-indicator.md) explains.

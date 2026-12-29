@@ -30,6 +30,7 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | Per-frame schema re-cache at hydrate | `Concerns/InteractsWithActions.php` `resolveActions()` | done | — | [diverges](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities) · [semantics](#a-mounted-modals-validation-errors-survive-an-unrelated-live-update) |
 | [`getAction(string $name)`](../../../packages/actions/src/Concerns/HasActions.php) | `Concerns/InteractsWithActions.php` `getAction()` | in progress | — | [detail](#getaction-finds-an-action-by-its-method-and-mounts-it-only-under-its-own-name) · [diverges](#getaction-answers-a-mismatched-action-uncached-where-filaments-answers-null) |
 | [`resolveActions()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveActions()` | done | — | [semantics](#an-unauthorized-action-is-refused-on-every-live-request) · [diverges](#resolution-stops-at-the-first-null-frame-and-a-deeper-frame-reaches-schema-context-only-through-the-cache) · [diverges](#no-resolved-action-is-booted) · [diverges](#resolveactions-takes-no-ismounting-flag) · [diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) · [diverges](#the-mounted-action-schema-re-cache-runs-above-callafterschemastateupdated-by-explicit-posthydrate-priorities) · [diverges](#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing) |
+| `resolveActions()`'s copy of an action already on the stack | `Concerns/InteractsWithActions.php` `resolveActions()` | todo | — | [detail](#an-action-mounted-on-top-of-itself-shares-one-object-between-its-frames) |
 | [`getMaxMountedActions()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `getMaxMountedActions()` | done | — | [semantics](#a-stack-deeper-than-getmaxmountedactions-never-resolves) |
 | [`resolveAction()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveAction()` | done | — | [diverges](#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing) |
 | [`resolveTableAction()`](../../../packages/actions/src/Concerns/HasActions.php) (protected) | `Concerns/InteractsWithActions.php` `resolveTableAction()` | done | — | [semantics](#a-client-supplied-record-key-is-type-checked-before-the-lookup) · [diverges](#the-table-branch-reaches-tables-through-a-guarded-soft-reference) · [diverges](#a-table-context-on-a-non-table-host-is-a-wiring-bug-not-a-miss) · [diverges](#a-record-or-column-action-resolved-without-a-record-key-mounts-nothing) |
@@ -55,6 +56,12 @@ The stack's rendering, its per-frame modal ids and its open state are in [modals
 | _rest not audited yet_ | — | — | — | — |
 
 ## Details
+
+### An action mounted on top of itself shares one object between its frames
+
+Filament's `resolveActions()` copies an action that already stands in the stack it is resolving, so each frame keeps its own parent, arguments and nesting index.
+The port's does not, so where one component's action is mounted twice, the upper frame's arguments and index replace the lower one's.
+A request that mounts it for two records and calls it twice runs both calls on the second record; a request per click runs each on its own.
 
 ### `mountAction()` lacks three of Filament's arms
 

@@ -55,6 +55,7 @@ The three slots render in Filament's order between their [render-hook positions]
 `getModalFooterActions()`, `getExtraModalFooterActions()` and `getModalActions()` copy each action or group they were handed before `prepareModalAction()` binds it, as Filament's do.
 The binding holds the parent's schema component and record, and the object is shared by every copy of the parent, such as the action of each repeater item, so binding it in place would move one item's modal action to another and keep the first record read.
 The object passed to `registerModalActions()` is therefore not the one `getModalAction()` answers, and a fluent call on it after the modal was read changes nothing there.
+A closure that a custom action class sets in its `setUp()` takes the action as a parameter for the same reason: a captured `$this` is the object that was copied, which holds no record, no arguments and no host.
 
 ### A modal's actions take their parent's table
 

@@ -9,7 +9,7 @@ owns:
 
 [`Sylament\Schemas\Components\Concerns\HasHint`](../../../packages/schemas/src/Components/Concerns/HasHint.php) holds a component's hint, which `setUpHint()` registers in the [after-label slot](has-slot-schemas.md).
 Forms' [`Field`](../forms/field.md) composes it.
-`setUpHint()` calls `afterLabel()`, so a class composes the trait beside [`HasSlotSchemas`](has-slot-schemas.md) or declares that method itself.
+`setUpHint()` fills the slot under `AFTER_LABEL_SCHEMA_KEY`, so a class composes the trait beside [`HasSlotSchemas`](has-slot-schemas.md) or declares that constant itself; it does so through `fixedChildComponents()`, because a hint [chooses no field](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose).
 
 ## Surface
 

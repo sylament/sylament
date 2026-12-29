@@ -8,8 +8,11 @@ use Sylament\Panels\Resources\Pages\EditRecord;
 use Sylament\Tests\Fixtures\Panels\Resources\CabinetResource;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
+use function Sylament\Support\blank;
+
 /**
- * An edit page that shows the last two digits of the code alone, and withholds the note.
+ * An edit page that shows the last two digits of the code alone and withholds the note, so its save leaves out either
+ * one nobody typed.
  */
 #[AsLiveComponent]
 final class EditCabinet extends EditRecord
@@ -35,6 +38,10 @@ final class EditCabinet extends EditRecord
 
         if (is_string($details['code'] ?? null) && str_starts_with($details['code'], '**')) {
             unset($details['code']);
+        }
+
+        if (blank($details['note'] ?? null)) {
+            unset($details['note']);
         }
 
         return [...$data, 'details' => $details];

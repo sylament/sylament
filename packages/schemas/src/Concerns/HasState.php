@@ -30,13 +30,6 @@ trait HasState
     protected ?array $dehydratedComponentsCache = null;
 
     /**
-     * The state the host held when {@see getState()} read it last, null while it has not.
-     *
-     * @var array<string, mixed>|null
-     */
-    private ?array $submittedState = null;
-
-    /**
      * The state this schema answers in place of its host's while it is read off a record, null otherwise. The host is
      * not written meanwhile, so nothing is left in it whatever a closure does.
      *
@@ -169,11 +162,7 @@ trait HasState
 
         $this->callAfterStateHydrated();
 
-        if ($hasChosenComponents) {
-            $this->fillHeldStateWithNull($this->getFlatComponents(withActions: false));
-        } else {
-            $this->fillStateWithNull();
-        }
+        $this->fillStateWithNull();
 
         if ($isRecordFill) {
             $this->refuseUnmappedRelationshipHooksAfterFill();
@@ -312,53 +301,10 @@ trait HasState
         return $state;
     }
 
-    /**
-     * Whether this root schema's state has a key at a path of the record, or did when `$state` was read. Without a state
-     * path the host's own properties hold it, and a property itself always counts as a key.
-     *
-     * @param array<string, mixed> $state
-     */
-    private function holdsStateAt(string $recordPath, array $state): bool
-    {
-        if (filled($this->getStatePath())) {
-            return $this->getPropertyAccessor()->hasInArray($state, $recordPath);
-        }
-
-        $segments = explode('.', $recordPath, 2);
-
-        if (! isset($segments[1])) {
-            return true;
-        }
-
-        $state = $this->getPropertyAccessor()->get($this->getLiveComponent(), $segments[0]);
-
-        if (! is_array($state)) {
-            return true;
-        }
-
-        /** @var array<string, mixed> $state */
-        return $this->getPropertyAccessor()->hasInArray($state, $segments[1]);
-    }
-
     public function fillStateWithNull(): void
     {
         foreach ($this->getFlatComponents(withActions: false) as $component) {
             $component->fillStateWithNull();
-        }
-    }
-
-    /**
-     * The null-fill of a fill whose closures choose components: a field neither the record nor the host's fill gave a
-     * value is left without a key, so a save knows that it was never shown one.
-     *
-     * @param array<Component> $components of this root schema
-     */
-    private function fillHeldStateWithNull(array $components): void
-    {
-        foreach ($components as $component) {
-            if ($this->holdsStateAt($component->getRecordStatePath() ?? '', $this->getRawState())) {
-                $component->fillStateWithNull();
-            }
         }
     }
 
@@ -379,8 +325,6 @@ trait HasState
     public function getState(bool $shouldCallHooksBefore = true, ?Closure $afterValidate = null): array
     {
         $this->validate();
-
-        $this->submittedState = $this->getRawState();
 
         if ($this->isRoot() && $this->isDisabled()) {
             if ($afterValidate instanceof Closure) {

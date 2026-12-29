@@ -21,7 +21,7 @@ The operation half lives in [`has-operation.md`](has-operation.md), the optional
 | [`getRecord(bool $withParentComponentRecord = true)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`getRecord()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | — |
 | [`getRecordInstance()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`getModelInstance()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#getrecordinstance-constructs-with-new-not-the-container) |
 | [`hasOwnRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](component-belongs-to-record.md#the-nearest-record-frame-is-the-first-node-above-a-component-that-binds-one) |
-| [`getData(?array $state = null)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#reads-are-lenient-writes-are-strict) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#a-field-the-host-never-held-keeps-what-the-record-holds) · [diverges](#a-missing-singular-intermediate-is-constructed-from-its-declared-type) · [semantics](#a-caller-that-has-already-validated-hands-the-state-in) · [semantics](#a-refused-submit-on-the-query-lane-shows-in-the-row-until-the-next-request) · [diverges](#a-serializer-based-mapper-is-rejected-for-collection-population) |
+| [`getData(?array $state = null)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#reads-are-lenient-writes-are-strict) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#a-field-a-closure-chooses-after-the-fill-shows-up-empty-and-is-saved-so) · [diverges](#a-missing-singular-intermediate-is-constructed-from-its-declared-type) · [semantics](#a-caller-that-has-already-validated-hands-the-state-in) · [semantics](#a-refused-submit-on-the-query-lane-shows-in-the-row-until-the-next-request) · [diverges](#a-serializer-based-mapper-is-rejected-for-collection-population) |
 | [`getData()`'s record-validation tail](../../../packages/schemas/src/Concerns/BelongsToRecord.php) + [`getRecordViolationPathTranslator()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) · [diverges](can-be-validated.md#a-refused-submit-leaves-the-record-mutated) · [diverges](can-be-validated.md#a-taken-assigned-key-is-a-field-error-not-a-unique-violation) · [diverges](can-be-validated.md#a-changed-key-is-refused-and-put-back-not-handed-to-doctrine) · [violation-path-translator.md](violation-path-translator.md) |
 | [`findUnmappedAdditions(array $before, array $after)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) — the paths a write seam's hook added that no component maps (`@internal`: the default write seams refuse what it answers) | — | done | — | [semantics](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse) · [diverges](#a-hook-added-key-no-component-maps-is-refused-where-eloquent-writes-or-drops-it) |
 | [`getNullableBranches()` + the branch pass in `getData()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) · [diverges](#a-component-can-own-its-whole-record-subtree) · [semantics](has-nullable-branch.md#a-branch-the-bag-no-longer-carries-is-skipped-not-nulled) · [semantics](has-nullable-branch.md#a-branch-the-record-cannot-null-is-refused-loudly) · [semantics](has-nullable-branch.md#a-nullable-branch-with-no-state-path-is-refused-not-ignored) · [semantics](has-nullable-branch.md#branches-are-ordered-by-path-depth-because-tree-order-is-not-path-order) |
@@ -206,7 +206,7 @@ A whole value never stays: the next read asks for the fields that closure chose,
 
 While the record is read, the state the closures see is kept in the root schema, which answers it wherever a component would read or write the host.
 The host is not written, so its setter does not run, a property without one can be read for, and nothing stays behind when a closure throws.
-The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but empty, and the save leaves it alone.
+The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but [empty, and is saved so](#a-field-a-closure-chooses-after-the-fill-shows-up-empty-and-is-saved-so).
 
 **Closures that never settle** trade places: two that each show their field while the other's is empty, in the form as well, from one request to the next.
 A read then repeats an earlier one that was not the last, and the state holds what the fields of every read since then name, so whichever field the form shows finds its value.
@@ -269,7 +269,7 @@ One hole is inherited rather than introduced, and is worth naming because the ga
 A cast-less component bound to one can leave instances nested in the bag; the exemption neither widens nor narrows that.
 
 `getData()` is the opposite.
-It writes every leaf path of the validated state, [a field the host never held](#a-field-the-host-never-held-keeps-what-the-record-holds) apart, and lets `NoSuchPropertyException` surface when the target cannot take one: by calling it you have declared that this state is the object's data, and silently dropping a key would silently drop a user's edit.
+It writes **every** leaf path of the validated state and lets `NoSuchPropertyException` surface when the target cannot take one: by calling it you have declared that this state is the object's data, and silently dropping a key would silently drop a user's edit.
 Two errors are softened.
 A missing intermediate *object*: `setOnRecord()` wraps it in a `LogicException` naming the path, because Symfony's own message explains nothing at this boundary.
 And a property **no setter can change** — a `public readonly` one, or a private one behind a getter alone: left alone when it already holds the value the state writes, and refused by name — the path, the class, the two value types — when it holds another or none yet ([property-accessor.md](property-accessor.md#a-property-no-setter-can-change-is-left-alone-when-it-already-holds-the-value)).
@@ -281,25 +281,25 @@ The **second** throw is the other way round.
 After the leaf walk, the written record is validated in its own right — [record-sourced constraints](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) are answered against the object the mapping produced, which means by then the record already carries the rejected value ([the cost of that ordering](can-be-validated.md#a-refused-submit-leaves-the-record-mutated)).
 So the two failure modes of one call differ: a state failure leaves the record untouched, and a record failure leaves it mutated and unflushed.
 
-### A field the host never held keeps what the record holds
+### A field a closure chooses after the fill shows up empty and is saved so
 
-A closure may choose a field after the fill: a toggle turns an *Edit the code* section on, and its field was not there when the record was read.
-The host's state has no key for it then, so the field shows up empty, whatever the record holds.
-`getState()` answers `null` for such a key, as Filament does, and Filament's save writes that `null` over the stored value although nobody saw or entered anything.
-`getData()` leaves the path alone instead, inside a relationship and inside the item of a collection too, where that record is stored.
-A branch declared `nullWhenBlank()` with such a field inside it is not nulled either, because its fields do not all say what the record holds.
+A closure may choose a field once the form is filled: a toggle turns an *Edit the code* section on.
+Filament's state holds every attribute of the record by then, so the field finds its value there.
+Here the fill read [what the fields it had name](#fillobject-reads-only-the-paths-the-schema-declares), so the new field has no key, shows up empty, and an untouched save writes what it shows: `null`, or what the field's casts make of it, a toggle's `false`.
+A repeater on a relationship that shows up so holds no item, and the save **deletes the stored ones**; a `relationship()` section whose `condition:` finds nothing in the empty state removes its record.
 
-The key's absence from the host's state is the evidence, read as `getState()` began, before any hook.
-A field somebody has typed in and cleared has its key, with `null` or an empty string in it, and is written.
-What the component makes of nothing itself is written as well (`dehydrateStateUsing(fn (): int => $userId)`), because that value is the application's; only a blank one, or the one the field's own casts make of `null` (a toggle's `false`), counts as nothing.
-A record that is not stored yet has nothing to keep, so a create page, and an item or a related record a save builds, take `null` for such a field.
+It is the same where one field takes the place of another, because only what the fields shown name is sent.
+A group whose closure answers `a` for one kind and `b` for the other sends `a` alone, so `b` is empty once somebody switches the kind, whatever its column held.
 
-Two cases are left as they are.
-A schema without a state path keeps its fields in the host's own properties, and a property always has a value, so a field that is a property itself writes `null` there; a key of an array property is covered.
-A repeater a closure chooses after the fill shows no item, and adding one makes that one the whole collection.
+Declaring the field and switching it with `visible()` avoids all of it, a repeater and a `condition:` included: the fill reads a hidden field with the others, and a save leaves it out while it is hidden.
 
-The field does not carry its stored value when it shows up, although that would be better to look at.
-The host may have masked or removed a value from what [the fill read](#a-record-fill-shows-its-closures-the-record-before-they-choose) (`mutateFormDataBeforeFill()`), which the schema cannot know about a field that was not there: a late read off the record could show the user what the host withholds.
+```php
+TextInput::make('code')->visible(fn (Get $get): bool => (bool) $get('edit')),
+```
+
+Two other answers were weighed.
+A save cannot leave a path alone because the state has no key for it: `$set('meta', [])`, a state an action assigns and a `fill()` without the key leave none either, and there the empty field is meant, while a wizard's *Next*, a native select and a cast that makes something of `null` add the key without anybody entering a value.
+The field cannot be read off the record when it shows up either: the host may have masked or removed the value from what the fill read (`mutateFormDataBeforeFill()`), which the schema cannot know of a field that was not there, so a late read could show the user what the host withholds.
 
 ### A hook-added key no component maps is refused, where Eloquent writes or drops it
 

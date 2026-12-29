@@ -2275,22 +2275,6 @@ describe('the fields a closure chooses in a relationship item', function (): voi
         expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['details' => ['code' => '12']], ['details' => ['code' => '13']]]);
     });
 
-    it('keep a value none of them can show, after a save has read its record again too', function (): void {
-        $larder = new Larder('Cellar');
-        $larder->addJar(new LarderJar(label: 'Jam', sealedOn: $sealedOn = new DateTimeImmutable('2026-03-14')));
-        $this->seed($larder);
-        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('jars')->relationship()->components([
-            Hidden::make('label'),
-            Section::make()->components(static fn(Get $get): array => $get('label') === 'Jam' ? [TextInput::make('sealedOn')] : []),
-        ]))->record($larder);
-        $schema->fill($larder);
-        $schema->getData();
-        $this->entityManager()->flush();
-        $schema->loadStateFromRelationships();
-
-        expect($schema->getData()->jars->first()->sealedOn)->toEqual($sealedOn);
-    });
-
     it('reach the fill callback with the values of the item that chose them', function (): void {
         $seen = [];
         $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('drawers')->relationship()

@@ -301,7 +301,7 @@ describe('a field its form chooses by the record', function (): void {
 
         expect($html)->not->toContain('4711')->not->toContain('Behind the door')
             ->and($this->tester->render()->crawler()->filter(Selectors::field('details.code'))->attr('value'))->toBe('**11')
-            ->and($this->tester->component()->data)->toBe(['details' => ['kind' => 'steel', 'code' => '**11']]);
+            ->and($this->tester->component()->data)->toBe(['details' => ['kind' => 'steel', 'code' => '**11', 'note' => null]]);
     });
 
     it('keeps its value in a save nobody typed before, withheld or not, and takes a new one', function (): void {

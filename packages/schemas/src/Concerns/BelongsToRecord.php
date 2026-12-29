@@ -11,7 +11,6 @@ use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\State\ViolationPathTranslator;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 
-use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
 trait BelongsToRecord
@@ -669,11 +668,7 @@ trait BelongsToRecord
                 $childSchema->hydrateState(applyDefaults: false);
                 $childSchema->callAfterStateHydrated();
 
-                if ($hasChosenComponents) {
-                    $this->fillHeldStateWithNull($childSchema->getFlatComponents(withActions: false));
-                } else {
-                    $childSchema->fillStateWithNull();
-                }
+                $childSchema->fillStateWithNull();
             }
 
             $component->callAfterStateHydrated();
@@ -824,10 +819,8 @@ trait BelongsToRecord
 
         $accessor = $this->getPropertyAccessor();
         $state ??= $this->getState();
-        [$map, $dropped] = $this->collectRecordPaths();
+        $map = $this->getRecordPathMap();
         $recordPaths = array_map(strval(...), array_keys($map));
-        $unshownPaths = $this->findUnshownPaths($state, [...$dropped, ...$map]);
-        $accessor->forgetFromArray($state, $unshownPaths);
 
         $nulledPrefixes = [];
         $nulledPaths = [];
@@ -839,10 +832,6 @@ trait BelongsToRecord
                 if (str_starts_with($branchPath, $prefix)) {
                     continue 2;
                 }
-            }
-
-            if (array_any($unshownPaths, static fn(string $path): bool => str_starts_with($path, $branchPath . '.'))) {
-                continue;
             }
 
             $ownsSubtree = $component->ownsRecordSubtree();
@@ -900,48 +889,6 @@ trait BelongsToRecord
         $this->getLiveComponentOrNull()?->validateSchemaRecord($this, $record);
 
         return $record;
-    }
-
-    /**
-     * The paths of a stored record the state holds nothing for because the host never did: a closure chose their fields
-     * after the fill, so they were never shown the value the record holds, and nobody entered another one. What a
-     * component makes of nothing itself, in `dehydrateStateUsing()` say, is a value like any other.
-     *
-     * @param array<string, mixed>     $state
-     * @param array<string, Component> $components
-     *
-     * @return list<string>
-     */
-    private function findUnshownPaths(array $state, array $components): array
-    {
-        $accessor = $this->getPropertyAccessor();
-        $paths = [];
-
-        foreach ($components as $recordPath => $component) {
-            $recordPath = (string) $recordPath;
-
-            if ($this->submittedState === null || $this->holdsStateAt($recordPath, $this->submittedState) || ! $accessor->hasInArray($state, $recordPath)) {
-                continue;
-            }
-
-            // An item without a stored record, or a value an owner writes whole, has nothing to keep.
-            if (! is_object($component->getContainer()->getRecord()) || $this->findNearestSubtreeOwner($component)?->hasSaveRelationships() === false) {
-                continue;
-            }
-
-            $value = $accessor->getFromArray($state, $recordPath);
-            $empty = null;
-
-            foreach ($component->getStateCasts() as $stateCast) {
-                $empty = $stateCast->get($empty);
-            }
-
-            if (blank($value) || $value === $empty) {
-                $paths[] = $recordPath;
-            }
-        }
-
-        return $paths;
     }
 
     /**

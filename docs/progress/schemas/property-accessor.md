@@ -47,7 +47,7 @@ A path crossing two collections keeps no trace of which outer item a value came 
 A path that ends on a collection lists its items as they are, blanks included, which [`RecordValues::withoutBlanks()`](../../../packages/schemas/src/State/RecordValues.php) drops.
 
 The related record of a value is the last record the path reached on the way to it: the object the last segment was read off, or, past that object, the one an array segment sits in.
-It is `null` for a value read without leaving the record, such as `title` or a key of its array column, and for a value no record stands behind, such as one in an array record or in a collection item that is an array.
+It is `null` for a value read without leaving the record, such as `title` or a key of its array column, and for a value no record stands behind, such as one in an array record or in a collection item that is an array, an enum, a date or an embeddable.
 A path that leads back to the record, by a hop or through a collection that holds it, has left it, so the record is then a related record like any other.
 
 ### The mapper's construct-or-refuse is one method its callers borrow
@@ -155,7 +155,7 @@ Its consumer is tables' [editable-column validation](../tables/has-columns.md#a-
 ### An enum, a date and an embeddable are never a related record
 
 Filament's related record is an Eloquent model, and an enum, a date or a cast value object is an attribute of one.
-The walk therefore passes over a `UnitEnum`, a `DateTimeInterface` and an object whose class, or a parent of it, carries Doctrine's `#[Embeddable]`, both as a hop and as a collection's item: a hop off one keeps the record before it, and a value with no record before it has `null`.
+The walk therefore passes over a `UnitEnum`, a `DateTimeInterface` and an object whose class, or a parent of it, carries Doctrine's `#[Embeddable]`, both as a hop and as a collection's item: a hop off one keeps the record before it, a value with no record before it has `null`, and so does a value read off a collection's item that is one, since an item starts with no record before it.
 So `comments.status.value` answers each comment and `author.address.city` the author, and a closure typed by the entity receives none of these.
 Any other object is a record here, because a record may be a plain DTO.
 That includes a value object of a custom DBAL type and an embeddable mapped in XML, which nothing on the class marks: a value read off one of them has it as its related record.

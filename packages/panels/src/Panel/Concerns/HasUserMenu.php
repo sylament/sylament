@@ -213,14 +213,15 @@ trait HasUserMenu
      * The default logout item's look posts the request firewall's logout form, and no other look, target, confirmation or
      * action a closure gives that item, or a clone of it that keeps the look, would ever take effect; any other action
      * named `logout` is the application's own sign-out and draws as it does, save a link to the panel's own logout
-     * route, which takes only a `POST`, or to the firewall's logout path where that path takes no `GET`, or without the
-     * CSRF token its form posts. A link whose query holds the token, as `getLogoutUrl()` answers it, signs out there.
+     * route, which takes only a `POST`, or to the firewall's logout path where a `GET` reaches no logout, or without the
+     * CSRF token its form posts. Where a `GET` does, a link whose query holds the token, as `getLogoutUrl()` answers it,
+     * signs out.
      *
      * @param array{action: string, fields: array<string, string>, csrf_field: string|null}|null $logoutForm
      *
      * @throws LogicException when the closure has the default item draw another look, name another URL, ask for a
      *     confirmation or run an action of its own, or when the item links to the panel's logout route or to the
-     *     firewall's logout path, which takes no `GET` or refuses one without the token its form posts
+     *     firewall's logout path, where a `GET` reaches no logout or is refused without the token its form posts
      */
     private function assertUserLogoutMenuItem(Action $item, bool $isDefault, ?array $logoutForm): void
     {
@@ -243,10 +244,9 @@ trait HasUserMenu
             return;
         }
 
-        $isReached = $this->currentUser?->isLogoutReachedByGet();
         $reason = match (true) {
-            $isReached === false => 'which takes no GET',
-            $isReached === true && $logoutForm['fields'] !== [] && ! $this->hasQueryParameter($url, $logoutForm['csrf_field']) => 'whose logout form posts the CSRF token the firewall checks, and the link sends none',
+            $this->currentUser?->isLogoutReachedByGet() === false => 'where the GET of a link reaches no logout',
+            $logoutForm['fields'] !== [] && ! $this->hasQueryParameter($url, $logoutForm['csrf_field']) => 'whose logout form posts the CSRF token the firewall checks, and the link sends none',
             default => null,
         };
 
@@ -266,7 +266,9 @@ trait HasUserMenu
      */
     private function isFirewallLogoutUrl(string $url, string $logoutPath): bool
     {
-        if (parse_url($url, PHP_URL_HOST) === null && parse_url($logoutPath, PHP_URL_HOST) !== null) {
+        $logoutHost = parse_url($logoutPath, PHP_URL_HOST);
+
+        if (is_string($logoutHost) && parse_url($url, PHP_URL_HOST) === null && strcasecmp($logoutHost, $this->getRouteUrlGenerator()->getContext()->getHost()) !== 0) {
             return false;
         }
 

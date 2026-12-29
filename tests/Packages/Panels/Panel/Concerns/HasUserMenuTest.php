@@ -140,7 +140,7 @@ it('refuses a link to a logout path that takes only a POST, the logout route of 
     $panel = ($this->deskPanel)('verified-desk');
 
     $panel->userMenuItems([Action::make('logout')->url($panel->getLogoutUrl())])->getUserMenuItemGroups();
-})->throws(LogicException::class, 'The user menu item "logout" links to its firewall\'s logout path, /account-desk/logout, which takes no GET');
+})->throws(LogicException::class, 'The user menu item "logout" links to its firewall\'s logout path, /account-desk/logout, where the GET of a link reaches no logout');
 
 it("signs the user out through the link of the panel's logout URL, where the firewall's logout path takes a GET", function (): void {
     $client = $this::getContainer()->get('test.client');

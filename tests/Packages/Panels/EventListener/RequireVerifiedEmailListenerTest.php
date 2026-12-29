@@ -27,6 +27,7 @@ use Symfony\Component\Routing\Loader\ClosureLoader;
 use Symfony\Component\Routing\Router;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\HttpUtils;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 
 /*
@@ -311,6 +312,7 @@ it('asks nothing on a panel without emailVerification()', function (): void {
         new Security(new ServiceLocator(['security.token_storage' => static fn(): never => throw new LogicException('It read the user.')])),
         new LogoutUrlGenerator(),
         new AuthenticationUtils(new RequestStack()),
+        new HttpUtils(),
     );
     $listener = new RequireVerifiedEmailListener(
         $this::getContainer()->get(PanelRegistry::class),

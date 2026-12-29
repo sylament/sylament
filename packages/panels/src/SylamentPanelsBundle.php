@@ -352,7 +352,7 @@ class SylamentPanelsBundle extends SylamentBundle
         if ($this->hasKernelBundle($container, SecurityBundle::class)) {
             $configurator->services()
                 ->get(CurrentUser::class)
-                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils')])
+                    ->call('setSecurity', [service('security.helper'), service('security.logout_url_generator'), service('security.authentication_utils'), service('security.http_utils')])
                 // The gate and the response use a trait of symfony/security-http, so the container cannot load their classes without the package.
                 ->set('sylament_panels.require_verified_email_listener', RequireVerifiedEmailListener::class)
                     ->autowire()

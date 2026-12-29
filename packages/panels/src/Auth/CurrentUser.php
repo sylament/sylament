@@ -20,6 +20,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\HttpUtils;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Twig\Markup;
 
@@ -40,6 +41,8 @@ class CurrentUser
 
     private ?AuthenticationUtils $authenticationUtils = null;
 
+    private ?HttpUtils $httpUtils = null;
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ContainerInterface $avatarProviders,
@@ -49,11 +52,12 @@ class CurrentUser
     /**
      * Wired by the bundle only when the kernel runs SecurityBundle, so the services it takes are never autowired without it.
      */
-    public function setSecurity(Security $security, LogoutUrlGenerator $logoutUrlGenerator, AuthenticationUtils $authenticationUtils): void
+    public function setSecurity(Security $security, LogoutUrlGenerator $logoutUrlGenerator, AuthenticationUtils $authenticationUtils, HttpUtils $httpUtils): void
     {
         $this->security = $security;
         $this->logoutUrlGenerator = $logoutUrlGenerator;
         $this->authenticationUtils = $authenticationUtils;
+        $this->httpUtils = $httpUtils;
     }
 
     public function getUser(): ?UserInterface
@@ -127,32 +131,32 @@ class CurrentUser
     }
 
     /**
-     * Whether a `GET` of the firewall's logout URL, the request a link makes, reaches the firewall's logout: false where
-     * no route takes one, null where the router answers it with another page of that path.
+     * Whether a `GET` of the firewall's logout URL, the request a link makes, reaches the firewall's logout, as its logout
+     * listener decides it: not where no route takes one, nor where another route than `logout.path` names answers it.
      */
-    public function isLogoutReachedByGet(): ?bool
+    public function isLogoutReachedByGet(): bool
     {
         $logoutUrl = $this->getLogoutUrl();
         $logoutPath = $this->getFirewallConfig()?->getLogout()['path'] ?? null;
 
-        if ($logoutUrl === null || ! is_string($logoutPath) || ! $this->router instanceof RouterInterface) {
+        if ($logoutUrl === null || ! is_string($logoutPath) || ! $this->router instanceof RouterInterface || ! $this->httpUtils instanceof HttpUtils) {
             return true;
         }
 
         $context = $this->router->getContext();
         [$method, $host] = [$context->getMethod(), $context->getHost()];
         $logoutHost = parse_url($logoutUrl, PHP_URL_HOST);
+        $path = u((string) parse_url($logoutUrl, PHP_URL_PATH))->trimPrefix($context->getBaseUrl())->ensureStart('/')->toString();
+        // The router matches a request by its context, so a `GET` is asked about there.
         $context->setMethod('GET')->setHost(is_string($logoutHost) ? $logoutHost : $host);
 
         try {
-            $match = $this->router->match(u(rawurldecode((string) parse_url($logoutUrl, PHP_URL_PATH)))->trimPrefix($context->getBaseUrl())->ensureStart('/')->toString());
+            return $this->router->match($path) !== [] && $this->httpUtils->checkRequestPath(Request::create($path), $logoutPath);
         } catch (RoutingException) {
             return false;
         } finally {
             $context->setMethod($method)->setHost($host);
         }
-
-        return str_starts_with($logoutPath, '/') || in_array($logoutPath, [$match['_route'] ?? null, $match['_canonical_route'] ?? null], true) ? true : null;
     }
 
     /**

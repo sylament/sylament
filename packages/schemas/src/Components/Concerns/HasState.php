@@ -12,6 +12,7 @@ use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 use Symfony\Component\PropertyAccess\Exception\ExceptionInterface;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Throwable;
 
 use function Sylament\Support\blank;
@@ -206,8 +207,9 @@ trait HasState
      * What the host holds at the state path, to a layout too that only displays, as in Filament: its closures may ask
      * for what a field beneath the same path holds. A display, and a component without a path inside one, reads null.
      *
-     * @throws AccessException when the host has no property for a component that declares validation constraints; any
-     *                         other one reads null there, since a page that only shows a record needs none
+     * @throws AccessException when the host cannot answer its property, or has none for a component that declares
+     *                         validation constraints; any other one reads null there, since a page that only shows a
+     *                         record needs none
      */
     public function getRawState(): mixed
     {
@@ -219,7 +221,7 @@ trait HasState
 
         try {
             return $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath);
-        } catch (AccessException $exception) {
+        } catch (NoSuchPropertyException $exception) {
             return $this instanceof HasValidationConstraints ? throw $exception : null;
         }
     }
@@ -464,7 +466,12 @@ trait HasState
             // The closure may need the state written below, and is run again once it is.
         }
 
-        $rawState = $this->getRawState();
+        try {
+            $rawState = [$this->getRawState()];
+        } catch (AccessException) {
+            // The property holds nothing yet, so there is nothing to compare with or to put back.
+            $rawState = [];
+        }
 
         try {
             $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
@@ -472,12 +479,16 @@ trait HasState
             throw $throwable ?? $exception;
         }
 
-        if ($rawState === $this->getRawState()) {
+        if ($rawState === [$this->getRawState()]) {
             return;
         }
 
         foreach ($builders as $component) {
             $component->clearCachedChildSchemas();
+        }
+
+        if ($throwable instanceof Throwable && $rawState !== [] && ! $this->isStateBoundOnceBuilt()) {
+            $this->getPropertyAccessor()->set($this->getLiveComponent(), (string) $this->getStatePath(), $rawState[0]);
         }
     }
 

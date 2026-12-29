@@ -253,8 +253,9 @@ Reversible if the single-value form proves ambiguous.
 ### getChildSchemas() drops the withHidden parameter
 
 Filament's `getChildSchemas(bool $withHidden = false)` returns `[]` for a hidden component unless `withHidden` is true.
-Sylament's `getChildSchemas()` takes no argument and never filters on visibility: it always answers what Filament's `withHidden: true` answers, which is what [`CanBeHidden::hiddenWhenAllChildComponentsHidden()`](can-be-hidden.md) asks for upstream as well.
+Sylament's `getChildSchemas()` has no such parameter and never filters on visibility: it always answers what Filament's `withHidden: true` answers, which is what [`CanBeHidden::hiddenWhenAllChildComponentsHidden()`](can-be-hidden.md) asks for upstream as well.
 A caller that wants Filament's default checks `isHidden()` itself; restore the parameter when a visibility-aware traversal needs it.
+Its own parameter, `bool $shouldBuild = true`, is about closures: with `false` none runs, so a child schema one builds is answered as it was last built and left out while it has not been.
 
 ### Constant state is read by the record walk, and state derived from relationships is not ported
 
@@ -315,10 +316,11 @@ A layout that holds no component with a path at all keeps the answer of its own 
 A custom component that holds a value, implements no `HasValidationConstraints` and takes a display among its children overrides the method to answer true.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook and ignores a write to its raw state, so `$set()` on a path only a display names writes nothing.
+On a path only a layout of displays names, `$set()` writes nothing either once the layout's children are built; before that the layout counts as state-bound, and the value it writes stays in the bag, where `getState()` leaves it out.
 
 What it reads there depends on who answers.
 A component that itself answers false, a display, reads `null` as its raw state, and so does a component without a path inside one.
-A layout that answers false because of what is inside it reads what the host holds, through `$state`, `$rawState` and `$get()` alike, as in Filament.
+A layout that answers false because of what is inside it reads what the host holds, through `$state`, `$rawState` and `$get()` alike, as in Filament: null on a host without the property, an exception where the host has one nothing has initialized.
 Its closures may ask for what a field beneath the same path holds, and the one that builds its children decides by it whether the layout holds state at all: read as `null`, it would build the field where the record is locked and save what the browser sent for it.
 
 ### Whether a layout holds state is answered without running a closure
@@ -327,12 +329,14 @@ The question is [`isStateBound()`](#a-component-that-only-displays-is-not-state-
 A layout answers from the children it has: those a walk has built, else those it declares as components, its slots last.
 Where a closure has yet to build them, the layout counts as state-bound.
 So a closure runs as often as it would if nobody asked, and never before a fill has written the state it builds from.
-Only two places need a certain answer before a walk has given one, and they have the children built first: pruning a component that is not saved, and writing to a property of the host.
+Three places need a certain answer before a walk has given one, and they have the children built first: pruning a component that is not saved, naming the paths a saved component owns, and writing to a property of the host.
 The answer is not memoized, because a change of a nested component's children would have to reach the memo of every layout around it.
 
-Hydration writes a layout's state before its children are read, since a closure may build them from it, and then takes back what a layout has written that turned out to only display, leaving what a closure of its own set elsewhere meanwhile.
+Hydration writes a layout's state before its children are read, since a closure may build them from it, and then puts back what stood at the path of a layout that turned out to only display.
+It touches nothing else, because a closure of the layout may have set another value meanwhile, and that one stays as it was set.
 That works below an array the host holds.
 A property of the host itself may refuse a null, run a setter or answer another object on every read, so there the children are built first, and once more when writing the property changed the state they were built from.
+A closure that throws without that state decides the second time, and the property gets its old value back when it answers displays.
 
 ### getRawState returns null (not []) for a pathless component and skips blank-to-null coercion
 

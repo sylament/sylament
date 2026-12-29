@@ -87,7 +87,8 @@ describe('of a component that only displays', function (): void {
         $host->makeSchema()->components([$display = DisplayOnlyComponent::make('line'), $section = Section::make()])->getComponents();
 
         expect(fn(): mixed => $display->makeGetUtility()($path))->toThrow($exception)
-            ->and(fn(): mixed => $section->makeGetUtility()($path))->toThrow($exception);
+            ->and(fn(): mixed => $section->makeGetUtility()($path))->toThrow($exception)
+            ->and(fn(): mixed => $section->statePath($path)->getRawState())->toThrow($exception);
     })->with([
         'an uninitialized property' => ['late', UninitializedPropertyException::class],
         'a malformed path' => ['a b[', InvalidPropertyPathException::class],

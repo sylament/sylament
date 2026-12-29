@@ -212,6 +212,19 @@ describe('a component that only displays', function (): void {
         ])->statePath('title')],
     ]);
 
+    it('keeps no value of an unsaved field of its path in the state of a repeater item added since the schema was walked', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('books')->components([
+            TextInput::make('title')->dehydrated(false),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('main')])->statePath('title'),
+        ]));
+        $host->data = ['books' => ['a' => ['title' => 'Forged']]];
+        $schema->getFlatComponents();
+        $host->data['books']['b'] = ['title' => 'Forged'];
+
+        expect($schema->getStateSnapshot())->toBe(['books' => [[], []]]);
+    });
+
     it('adds no key to the state of a schema nothing has walked yet', function (): void {
         $host = $this->validatingRecordMappingHost();
         $schema = $host->mapping(TextInput::make('title'), Group::make([

@@ -80,7 +80,11 @@ trait HasChildComponents
             }
 
             if ($key === 'default') {
-                foreach ($this->getCachedDefaultChildSchemas() as $defaultSchema) {
+                $defaultSchemas = $shouldBuild || ! $this->isBuiltOnDemand('default')
+                    ? $this->getCachedDefaultChildSchemas()
+                    : $this->cachedDefaultChildSchemas ?? [];
+
+                foreach ($defaultSchemas as $defaultSchema) {
                     $schemas[] = $defaultSchema;
                 }
 
@@ -97,6 +101,17 @@ trait HasChildComponents
         }
 
         return $schemas;
+    }
+
+    /**
+     * Whether what is declared under a child-schema key names its components only once it is run: a closure, or a
+     * schema, which may hold one.
+     */
+    private function isBuiltOnDemand(string $key): bool
+    {
+        $declared = $this->childComponents[$key] ?? [];
+
+        return $declared instanceof Closure || $declared instanceof Schema;
     }
 
     private function canAnswerChildSchemaWithoutClosure(string $key): bool
@@ -207,7 +222,7 @@ trait HasChildComponents
             return array_merge(...array_map(static fn(Schema $schema): array => array_values($schema->getComponents(withActions: false)), array_values($schemas)));
         }
 
-        if ($declared instanceof Closure || $declared instanceof Schema) {
+        if ($this->isBuiltOnDemand($key)) {
             return $isBuilt ? [] : null;
         }
 

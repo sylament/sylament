@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Forms\Components\Hidden;
+use Sylament\Forms\Components\TagsInput;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
@@ -427,6 +428,33 @@ describe('a layout whose children come from a closure', function (): void {
             return [DisplayOnlyComponent::make('name')];
         })])->statePath('author')],
     ]);
+
+    it('leaves a value a closure of its own replaces elsewhere as the closure left it', function (mixed $from, mixed $to): void {
+        $schema = $this->host->mapping(TagsInput::make('tags'), Group::make(static function (Set $set) use ($to): array {
+            $set('tags', $to);
+
+            return [DisplayOnlyComponent::make('name')];
+        })->statePath('author')->default(['name' => 'x']), TagsInput::make('author.tags'));
+        $this->host->data = ['tags' => $from];
+        $schema->hydrateState(applyDefaults: false);
+
+        expect($this->host->data)->toBe(['tags' => $to]);
+    })->with([
+        'a shorter list' => [['a', 'b', 'c'], ['x']],
+        'an empty one' => [['a', 'b'], []],
+        'other keys' => [['k1' => ['a' => 1]], ['k2' => ['a' => 3]]],
+        'the same keys in another order' => [['k1' => 1, 'k2' => 2], ['k2' => 2, 'k1' => 1]],
+    ]);
+
+    it('leaves what a closure of its own sets beneath a level its write started', function (): void {
+        $this->host->mapping(Group::make(static function (Set $set): array {
+            $set('author.name', 'Ada');
+
+            return [DisplayOnlyComponent::make('city')];
+        })->statePath('author.address')->default(['city' => 'x']))->fill();
+
+        expect($this->host->data)->toBe(['author' => ['name' => 'Ada']]);
+    });
 
     it('leaves a key above its path as it was once they turn out to only display', function (array $data): void {
         $this->host->data = $data;

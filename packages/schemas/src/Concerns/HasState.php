@@ -194,14 +194,35 @@ trait HasState
             return null;
         }
 
-        $accessor = $this->getPropertyAccessor();
-        [$property, $path] = explode('.', (string) $component->getStatePath(), 2);
-        $written = $before;
-        $accessor->setInArray($written, $path, $accessor->getFromArray($this->getArrayOfHost($component) ?? [], $path));
-
-        return function () use ($component, $property, $before, $written, $recordsBefore, &$appliedStateCastPaths, &$hydratedDefaultState): void {
+        return function () use ($component, $before, $recordsBefore, &$appliedStateCastPaths, &$hydratedDefaultState): void {
             [$appliedStateCastPaths, $hydratedDefaultState] = $recordsBefore;
-            $this->getPropertyAccessor()->set($this->getLiveComponent(), $property, $this->takeBack($before, $written, $this->getArrayOfHost($component)));
+
+            $accessor = $this->getPropertyAccessor();
+            [$property, $path] = explode('.', (string) $component->getStatePath(), 2);
+            $state = $this->getArrayOfHost($component) ?? [];
+
+            if ($accessor->hasInArray($before, $path)) {
+                $accessor->setInArray($state, $path, $accessor->getFromArray($before, $path));
+            } else {
+                $accessor->forgetFromArray($state, $path);
+            }
+
+            // The write may have started the levels above the path, or have replaced what stood there.
+            while (str_contains($path, '.')) {
+                $path = mb_substr($path, 0, (int) mb_strrpos($path, '.'));
+
+                if (is_array($accessor->getFromArray($before, $path)) || $accessor->getFromArray($state, $path) !== []) {
+                    break;
+                }
+
+                if ($accessor->hasInArray($before, $path)) {
+                    $accessor->setInArray($state, $path, $accessor->getFromArray($before, $path));
+                } else {
+                    $accessor->forgetFromArray($state, $path);
+                }
+            }
+
+            $accessor->set($this->getLiveComponent(), $property, $state);
         };
     }
 
@@ -227,32 +248,6 @@ trait HasState
 
         /** @var array<string, mixed> $state */
         return $state;
-    }
-
-    /**
-     * What `$before` is now without what one component `$written` over it: a closure of its own may have set other
-     * values meanwhile, and those stay.
-     */
-    private function takeBack(mixed $before, mixed $written, mixed $current): mixed
-    {
-        if ($current === $written) {
-            return $before;
-        }
-
-        if (! is_array($current)) {
-            return $current;
-        }
-
-        $result = is_array($before) ? $before : [];
-        $written = is_array($written) ? $written : [];
-
-        foreach ($current as $key => $value) {
-            if (! array_key_exists($key, $written) || $value !== $written[$key]) {
-                $result[$key] = $this->takeBack($result[$key] ?? null, $written[$key] ?? null, $value);
-            }
-        }
-
-        return $result;
     }
 
     public function fillStateWithNull(): void
@@ -561,11 +556,6 @@ trait HasState
 
     public function hasDehydratedComponent(string $statePath): bool
     {
-        if ($this->dehydratedComponentsCache === null && ! $this->hasListedFlatComponents) {
-            // A layout counts as state-bound until its children are built, and one that only displays owns no path.
-            $this->getFlatComponents(withActions: false);
-        }
-
         $this->dehydratedComponentsCache ??= $this->buildDehydratedComponentsCache();
 
         return $this->dehydratedComponentsCache[$statePath] ?? false;
@@ -589,14 +579,16 @@ trait HasState
                 continue;
             }
 
+            foreach ($component->getChildSchemas() as $childSchema) {
+                $cache = [...$cache, ...$childSchema->buildDehydratedComponentsCache()];
+            }
+
+            // A layout counts as state-bound until its children are built, and this builds those of a hidden one too.
+            $component->hasPathBearingDescendants();
             $componentStatePath = $component->getStatePath();
 
             if ($component->isStateBound() && $componentStatePath !== null) {
                 $cache[$componentStatePath] = true;
-            }
-
-            foreach ($component->getChildSchemas() as $childSchema) {
-                $cache = [...$cache, ...$childSchema->buildDehydratedComponentsCache()];
             }
         }
 

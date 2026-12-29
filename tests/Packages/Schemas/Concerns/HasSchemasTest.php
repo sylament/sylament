@@ -1064,6 +1064,34 @@ describe('a schema that only displays', function (): void {
         'by one that builds others without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : [TextInput::make('country')]],
     ]);
 
+    it('leaves nothing of a default in a property of the host whose layout turns out to only display once its closure has it', function (): void {
+        $page = new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            /**
+             * @var array<string, mixed>|null
+             */
+            public ?array $address = null;
+        };
+        $page->makeSchema()->components([Group::make(static fn(array $state): array => [DisplayOnlyComponent::make('country')])->statePath('address')->default(['country' => 'NO'])])->fill();
+
+        expect($page->address)->toBeNull();
+    });
+
+    it('fills a property of the host nothing has initialized', function (): void {
+        $page = new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            /**
+             * @var array<string, mixed>
+             */
+            public array $address;
+        };
+        $page->makeSchema()->components([Group::make(static fn(): array => [TextInput::make('city')])->statePath('address')->default(['city' => 'Oslo'])])->fill();
+
+        expect($page->address)->toBe(['city' => 'Oslo']);
+    });
+
     it('answers null to a layout that asks for state on a host without the property, where a field is refused', function (Closure $layout): void {
         $seen = [];
         $page = new DisplayPage();

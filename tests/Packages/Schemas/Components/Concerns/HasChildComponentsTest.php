@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
@@ -12,11 +13,34 @@ use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
+use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\RenderCount;
 use Symfony\Component\DomCrawler\Crawler;
 
 use function Sylament\Support\template;
+
+it('answers the child schemas it has without running the closure that builds them again', function (): void {
+    $runs = 0;
+    $host = new RecordMappingHost();
+    $host->data = ['books' => ['a' => ['title' => 'Dune']]];
+    $schema = $host->mapping($repeater = Repeater::make('books')->components(static function () use (&$runs): array {
+        $runs++;
+
+        return [TextInput::make('title')];
+    }));
+    $schema->getComponents();
+
+    expect($repeater->getChildSchemas(shouldBuild: false))->toBe([]);
+
+    $repeater->getChildSchemas();
+    $host->data['books']['b'] = ['title' => 'Emma'];
+    $runs = 0;
+
+    expect($repeater->getChildSchemas(shouldBuild: false))->toHaveCount(1)
+        ->and($runs)->toBe(0)
+        ->and($repeater->getChildSchemas())->toHaveCount(2);
+});
 
 describe('slots', function (): void {
     it('renders its children and each named slot it is given', function (): void {

@@ -247,7 +247,7 @@ class CreateAction extends Action
                 }
 
                 throw new LogicException(sprintf(
-                    "The [%s] action built a [%s] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a field in the action's schema() — a Hidden one for a value the user should not type — or fill it in a prePersist listener.%s",
+                    "The [%s] action built a [%s] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a field in the action's schema() for a value the user may choose, or fill it in a prePersist listener, or take the write over with using(): a user can write every field, a Hidden one included.%s",
                     $this->getName(),
                     $record::class,
                     $schema->isRecordKeyValidated() ? '' : ' The schema switches the key rules off with validateRecordKey(false), so a key field it maps is not refused while blank; switch them back on to have the blank field refused under it.',

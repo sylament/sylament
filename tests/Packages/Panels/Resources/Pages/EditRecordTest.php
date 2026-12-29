@@ -234,7 +234,7 @@ describe('a save', function (): void {
         $tester = $this->createLiveComponent(EditLoggedHerb::class, ['record' => $herb->id, 'panelId' => 'edit-shapes'])
             ->fillForm(['name' => EditLoggedHerb::UNMAPPED_NAME]);
 
-        expect(fn() => $tester->call('save'))->toThrow(LogicException::class, sprintf('The resource page [%s] added [status] in mutateFormDataBeforeSave(), but no component of its form maps those paths', EditLoggedHerb::class))
+        expect(fn() => $tester->call('save'))->toThrow(LogicException::class, sprintf('The resource page [%s] added [status] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or set it on the record in handleRecordUpdate(): a user can write every field, a Hidden one included.', EditLoggedHerb::class))
             ->and($this->reload($herb))->toBeRecord(name: 'Mint', latinName: 'Mentha');
     });
 

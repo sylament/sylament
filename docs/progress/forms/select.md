@@ -448,7 +448,7 @@ The port maps through the option form's record path map instead, which plays `$f
 So both defaults refuse it.
 A path the option action's `mutateDataUsing()` added, present in what the action returned but absent from the validated state it was handed ([`getUnmutatedData()`](../actions/README.md)), that no record path of the option form covers is a `LogicException` before anything is mapped:
 
-> `The [%s] select's [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or take the write over with %s().`
+> `The [%s] select's [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or take the write over with %s(): a user can write every field, a Hidden one included.`
 
 The first `%s` is the select's state path and the second the option action's name.
 The paths are listed comma-separated and never with their values.

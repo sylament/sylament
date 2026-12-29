@@ -129,7 +129,7 @@ abstract class CreateRecord extends Page
 
             $data = $this->mutateFormDataBeforeCreate($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or set it on the record in makeRecord() or handleRecordCreation().');
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or set it on the record in makeRecord() or handleRecordCreation(): a user can write every field, a Hidden one included.');
 
             $this->callHook('beforeCreate');
 
@@ -357,7 +357,7 @@ abstract class CreateRecord extends Page
                 }
 
                 throw new LogicException(sprintf(
-                    'The resource page [%s] built a [%s] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field — a Hidden one for a value the user should not type — or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent.%s',
+                    'The resource page [%s] built a [%s] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field for a value the user may choose, or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent: a user can write every field, a Hidden one included.%s',
                     static::class,
                     $record::class,
                     $form->isRecordKeyValidated() ? '' : ' The schema switches the key rules off with validateRecordKey(false), so a key field it maps is not refused while blank; switch them back on to have the blank field refused under it.',

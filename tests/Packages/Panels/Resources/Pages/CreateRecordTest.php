@@ -188,7 +188,7 @@ describe('a create', function (): void {
         $tester = $this->createLiveComponent(CreateHookedPottedPlant::class, ['panelId' => 'create-shapes'])
             ->fillForm(['name' => CreateHookedPottedPlant::UNMAPPED_NAME]);
 
-        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateHookedPottedPlant::class . '] added [status] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them.');
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, 'The resource page [' . CreateHookedPottedPlant::class . '] added [status] in mutateFormDataBeforeCreate(), but no component of its form maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or set it on the record in makeRecord() or handleRecordCreation(): a user can write every field, a Hidden one included.');
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['beforeValidate', 'afterValidate', 'mutateFormDataBeforeCreate'])
             ->and($this->entityManager()->getRepository(Plant::class)->count())->toBe(0);
@@ -348,7 +348,7 @@ describe('a key still blank after persist()', function (): void {
         $tester = $this->createLiveComponent($page, ['panelId' => 'create-shapes', 'parentRecords' => [$parameter => (string) $parentRecord->id]])
             ->set('data', $data);
 
-        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, "The resource page [{$page}] built a [{$recordClass}] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field — a Hidden one for a value the user should not type — or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent.{$advice}");
+        expect(fn() => $tester->call('create'))->toThrow(LogicException::class, "The resource page [{$page}] built a [{$recordClass}] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a form field for a value the user may choose, or fill it in a prePersist listener, in makeRecord(), or in handleRecordCreation() before calling the parent: a user can write every field, a Hidden one included.{$advice}");
 
         expect($this->entityManager()->getRepository($recordClass)->count())->toBe(0);
     })->with([

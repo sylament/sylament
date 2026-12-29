@@ -86,7 +86,7 @@ Pinned by a relationship-arm case.
 `createRecord()` asks [`AssociationReader::hasBlankAssignedIdentifier()`](../schemas/association-reader.md#a-blank-assigned-identifier-is-read-after-persist-where-a-record-is-created) between `persist()` and `flush()`, in both arms, on the mounted schema's own reader, rebound to the manager the flush writes through (next section).
 A record whose assigned key still holds a blank string there has a key field the modal does not map, because the record check refuses a mapped one as a field error ([the rule](../schemas/can-be-validated.md#a-blank-assigned-key-is-refused-before-anything-is-written)), and every `prePersist` callback and listener has had its chance to fill it.
 So it is a developer error, and the action throws a `LogicException`: *The [create] action built a [App\Entity\Seat] whose identifier is still blank after persist(), so it was not saved.
-Give every identifier field a field in the action's schema() — a Hidden one for a value the user should not type — or fill it in a prePersist listener.*
+Give every identifier field a field in the action's schema() for a value the user may choose, or fill it in a prePersist listener, or take the write over with using(): a user can write every field, a Hidden one included.*
 Nothing is flushed.
 Before the throw, a many-to-many owner gives the record back through the reader's `detach()`, as the mapping's own refusal does, and the record is detached from the manager, so a later flush in the same request does not insert it.
 Without the read, the row would be written with its blank key half.
@@ -161,7 +161,7 @@ Filament's Eloquent `$record->fill($data)` mass-assigns any key the model permit
 Dropped in silence, such a key would fail a non-nullable column at flush and let a defaulted one quietly take its default.
 So the first statement of the default write asks [`Schema::findUnmappedAdditions()`](../schemas/belongs-to-record.md) for every leaf path the hook's answer adds to the array it was handed (read back through `HasData::getUnmutatedData()`) that no component maps, and refuses a non-empty answer before anything is built:
 
-> `The [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or take the write over with using().`
+> `The [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or take the write over with using(): a user can write every field, a Hidden one included.`
 
 The paths are dotted and comma-separated (`body, meta.source`), as Eloquent's *Add fillable property [house, year]* lists them; no value is printed.
 Four shapes pass.
@@ -171,7 +171,8 @@ A key a hidden or `dehydrated(false)` component maps is covered by the map, so t
 And `using()` replaces the default write wholesale, so it is never guarded; neither is a plain `Action` whose own closure reads a hook's key.
 Writing an unmapped path instead is not an option: the data bag is client-writable, so that would be mass assignment.
 Filament has no counterpart (`fill()` writes the key, or with `$fillable` declared drops it in silence unless `preventSilentlyDiscardingAttributes()` is on), so this is that strict Eloquent branch, always on and narrowed to what a hook added.
-The port's shape for the job is a component that owns the path, a `Hidden::make('position')->default(…)` in the create schema, which is what the demo's sections card does.
+The port's shape for a value the user may choose is a component that owns the path, a `Hidden::make('position')->default(…)` in the create schema, which is what the demo's sections card does.
+A client writes a hidden field as it writes any other, so the message sends a value the user must not set to `using()` instead.
 The guard is the trait [`RefusesUnmappedData`](../../../packages/actions/src/Concerns/RefusesUnmappedData.php), and the same call opens [`EditAction`](edit-action.md#the-modal-arm-maps-the-validated-state-onto-the-bound-record)'s and the modal arm of [`ReplicateAction`](replicate-action.md#a-key-mutatedatausing-adds-that-no-component-of-the-modal-maps-is-refused-by-name)'s default writes.
 Pinned through a create by the trait's own cases.
 

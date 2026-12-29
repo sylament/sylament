@@ -175,7 +175,7 @@ Two things follow from the mechanism rather than from a choice of ours: removing
 `pivotData()` has no home in this shape at all, and is **skipped** rather than blocked — for `Select` and for [`CheckboxList`](checkbox-list.md) alike.
 Filament's concern names extra columns to write onto a `BelongsToMany` pivot row.
 A Doctrine many-to-many has no columns to address: a join table the mapping owns is not a row object anything can set a column on, and a join carrying columns of its own is by definition a join *entity*.
-The recipe for one already ships: `Repeater::relationship()` over the join entity, with a nested relation select inside the item schema for the far side, and one `Hidden::make('role')->default(…)` for a constant column.
+The recipe for one already ships: `Repeater::relationship()` over the join entity, with a nested relation select inside the item schema for the far side, and one `Hidden::make('role')->default(…)` for a column the item starts with, which a client can write as it writes any field, so a value the user must not set is set on the entity instead.
 A `pivotData()` shim on top of that would be a second, worse spelling of the same thing, so none is added — the fatal names the missing method, which is the clearest signal available.
 
 The single-flush shape also removes Filament's `dehydrated(false)` for the multiple arm.

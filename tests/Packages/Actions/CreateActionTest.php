@@ -171,7 +171,7 @@ describe('the modal', function (): void {
 describe('a key the modal leaves blank', function (): void {
     it('is refused by name after persist(), and nothing is written', function (): void {
         expect(fn() => $this->createLiveComponent(RecordActionsHost::class)->callAction('createMooring', data: ['label' => 'East']))
-            ->toThrow(LogicException::class, 'The [createMooring] action built a [' . QuayMooring::class . '] whose identifier is still blank after persist(), so it was not saved.');
+            ->toThrow(LogicException::class, 'The [createMooring] action built a [' . QuayMooring::class . "] whose identifier is still blank after persist(), so it was not saved. Give every identifier field a field in the action's schema() for a value the user may choose, or fill it in a prePersist listener, or take the write over with using(): a user can write every field, a Hidden one included.");
 
         expect($this->entityManager()->getRepository(QuayMooring::class)->count())->toBe(0);
     });

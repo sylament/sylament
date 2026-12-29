@@ -169,7 +169,7 @@ abstract class EditRecord extends Page
 
             $data = $this->mutateFormDataBeforeSave($state);
 
-            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or set it on the record in handleRecordUpdate().');
+            $this->refuseUnmappedFormData($schema, $state, $data, 'The resource page [%s] added [%s] in mutateFormDataBeforeSave(), but no component of its form maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or set it on the record in handleRecordUpdate(): a user can write every field, a Hidden one included.');
 
             $schema->setAssociationReader($schema->getAssociationReader()->withEntityManager($this->getEntityManager()));
 

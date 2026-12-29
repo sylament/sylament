@@ -1575,7 +1575,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
         }
 
         throw new LogicException(sprintf(
-            "The [%s] select's [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or take the write over with %s().",
+            "The [%s] select's [%s] action added [%s] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or take the write over with %s(): a user can write every field, a Hidden one included.",
             (string) $this->getStatePath(),
             $action->getName(),
             implode(', ', $paths),

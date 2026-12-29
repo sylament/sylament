@@ -923,7 +923,7 @@ describe('option actions', function (): void {
         $create = fn() => $this->createLiveComponent(SelectRelationshipForm::class)->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data);
 
         if ($written === null) {
-            expect($create)->toThrow(LogicException::class, "The [data.unmapped] select's [createOption] action added [nickname] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component — a Hidden one for a value the user should not type, with required(false) where the record would otherwise require it — or take the write over with createOptionUsing().")
+            expect($create)->toThrow(LogicException::class, "The [data.unmapped] select's [createOption] action added [nickname] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or take the write over with createOptionUsing(): a user can write every field, a Hidden one included.")
                 ->and($this->entityManager()->getRepository(Garden::class)->count([]))->toBe(0);
 
             return;

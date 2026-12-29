@@ -18,10 +18,11 @@ trait RefusesUnmappedData
      * would drop.
      *
      * @param array<string, mixed> $data the hook's answer
+     * @param string $wayOut where the action sets a value the user must not choose
      *
      * @throws LogicException when the hook added a path no component of the schema maps
      */
-    protected function refuseUnmappedData(Schema $schema, array $data): void
+    protected function refuseUnmappedData(Schema $schema, array $data, string $wayOut = 'take the write over with using()'): void
     {
         $paths = $schema->findUnmappedAdditions($this->getUnmutatedData(), $data);
 
@@ -35,7 +36,7 @@ trait RefusesUnmappedData
             implode(', ', $paths),
             'mutateDataUsing()',
             'schema',
-            'take the write over with using()',
+            $wayOut,
         ));
     }
 }

@@ -56,7 +56,7 @@ The example fills the title only, so the preview shows "Untitled post" in the ti
 It runs after `afterValidate()` and before `beforeCreate()`.
 
 A key it adds that no field of the form maps is refused with a `LogicException` that names the key.
-Add a field that maps the key, or set the value on the record in [Making the new record](#making-the-new-record) or [Handling the record creation](#handling-the-record-creation).
+Add a field that maps the key for a value the user may choose, or set the value on the record in [Making the new record](#making-the-new-record) or [Handling the record creation](#handling-the-record-creation).
 
 A key that a field maps can be overwritten.
 The example publishes a featured post at once: it sets `status` to `published` when `featured` is on, whatever the status field holds.

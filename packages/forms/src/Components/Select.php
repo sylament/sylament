@@ -434,7 +434,7 @@ class Select extends Field implements Contracts\CanDisableOptions, Contracts\Has
             $reader = $component->getAssociationReader();
             $record = $schema->getData($action->getData());
             $refusal = static fn(): LogicException => new LogicException(sprintf(
-                'The [%s] select created a [%s] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm().%s',
+                'The [%s] select created a [%s] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm() for a value the user may choose, or fill it in a prePersist callback or entity listener of its class, or take the write over with createOptionUsing(): a user can write every field, a Hidden one included.%s',
                 (string) $component->getName(),
                 $record::class,
                 $schema->isRecordKeyValidated() ? '' : ' The schema switches the key rules off with validateRecordKey(false), so a key field it maps is not refused while blank; switch them back on to have the blank field refused under it.',

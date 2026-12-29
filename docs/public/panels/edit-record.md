@@ -57,7 +57,7 @@ The preview binds the form to the first post, which is published.
 
 `mutateFormDataBeforeSave()` receives the validated state, after `beforeSave()`, and returns the array the page maps onto the record.
 A key it adds that no field of the form maps is refused with an exception that names the key.
-Add a field that maps the key, or set the value on the record in [Handling the record update](#handling-the-record-update).
+Add a field that maps the key for a value the user may choose, or set the value on the record in [Handling the record update](#handling-the-record-update).
 The example resets `featured` to `false` on every save, and the resource's form has a `featured` field, which maps the key.
 
 <Example name="panels/edit-record/mutate-save" no-preview />

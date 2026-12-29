@@ -140,7 +140,7 @@ class ReplicateAction extends Action
         $record = $this->getRecordOrFail($record);
 
         if ($schema instanceof Schema) {
-            $this->refuseUnmappedData($schema, $data);
+            $this->refuseUnmappedData($schema, $data, 'set it on the copy in beforeReplicaSaved()');
         }
 
         $manager = $this->getEntityManagerForRecord($record);

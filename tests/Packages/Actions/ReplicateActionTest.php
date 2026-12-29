@@ -249,7 +249,7 @@ describe('the hooks', function (): void {
         $this->seed(new Article('Sun'));
 
         expect(fn() => $this->createLiveComponent(ReplicateHost::class)->callAction('replicateUnmapped', data: ['title' => 'Moon']))
-            ->toThrow(LogicException::class, 'The [replicateUnmapped] action added [unmapped] in mutateDataUsing(), but no component of its schema maps those paths');
+            ->toThrow(LogicException::class, 'The [replicateUnmapped] action added [unmapped] in mutateDataUsing(), but no component of its schema maps those paths, so the default write would drop them. Map each with a component for a value the user may choose, with required(false) where the record would otherwise require it, or set it on the copy in beforeReplicaSaved(): a user can write every field, a Hidden one included.');
 
         expect($this->entityManager()->getRepository(Article::class)->count())->toBe(1);
 

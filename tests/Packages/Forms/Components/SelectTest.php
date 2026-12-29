@@ -1000,7 +1000,7 @@ describe('option actions', function (): void {
 
     it('refuses by name a created option whose identifier is incomplete, writing nothing', function (string $record, string $field, array $data, string $class, string $advice): void {
         expect(fn() => $this->createLiveComponent(SelectBerthForm::class, ['record' => $record])->callAction(TestAction::make('createOption')->schemaComponent($field), data: $data))
-            ->toThrow(LogicException::class, "The [{$field}] select created a [{$class}] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm().{$advice}")
+            ->toThrow(LogicException::class, "The [{$field}] select created a [{$class}] whose identifier is incomplete, so no option could name it. Put every identifier field in createOptionForm() for a value the user may choose, or fill it in a prePersist callback or entity listener of its class, or take the write over with createOptionUsing(): a user can write every field, a Hidden one included.{$advice}")
             ->and($this->entityManager()->getRepository($class)->count([]))->toBe(0);
     })->with([
         'two strings, one no field maps' => [Berth::class, 'partialMooring', ['pier' => 'North', 'label' => 'Quiet'], BerthMooring::class, ''],

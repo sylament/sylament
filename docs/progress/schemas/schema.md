@@ -245,6 +245,7 @@ The signature is **by value** where the dehydration sibling `mutateDehydratedSta
 `pruneStateToMatchKeys()` is ported, but prunes the raw state to a template of the paths the validation walk declares, because the runner returns no validated array to prune by.
 The template is built by the walk `getValidationConstraints()` makes, so a component skipped as neither dehydrated nor validated declares nothing, and a field declares its path even with no constraint, as Filament's every field registers `nullable`.
 A declared key keeps its source value whole, so a repeater's items and a key-value field's pairs pass through.
+A value other than `null` that is no array counts as absent where fields are declared beneath its key: only the browser puts one there, and an unsaved field beneath it would leave it in the saved state.
 `getState()` alone prunes, after validating and before the `beforeStateDehydrated` hooks; `getStateSnapshot()` does not, since a repeater reads its items from it.
 The `Component::withVisibilityCache(...)` wrapper is absent, because [no visibility cache exists](can-be-hidden.md#the-static-visibility-cache-is-not-ported).
 `$afterValidate` is invoked plainly with the final dehydrated state (Filament's `value($afterValidate, $state)` position).

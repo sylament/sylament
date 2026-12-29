@@ -118,6 +118,29 @@ describe('getState', function (): void {
     });
 });
 
+describe('getState of a value the browser sends in place of an array', function (): void {
+    it('drops one that stands where the fields of a component without a saved path are', function (Closure $component): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title'), $component());
+        $host->data = ['title' => 'Dune', 'author' => 'Forged'];
+
+        expect($schema->getState())->not->toContain('Forged')
+            ->toHaveKey('title', 'Dune');
+    })->with([
+        'an unsaved display around a field' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('author')->dehydrated(false)->components([TextInput::make('name')])],
+        'an unsaved layout around a field with a dotted path' => [fn(): Section => Section::make()->dehydrated(false)->components([TextInput::make('author.name')])],
+        'an unsaved field in a layout with the path' => [fn(): Group => Group::make([TextInput::make('name')->dehydrated(false)])->statePath('author')],
+    ]);
+
+    it('keeps a null there, as a record without the related one leaves it', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Group::make([TextInput::make('name')->dehydrated(false)])->statePath('author'));
+        $host->data = ['author' => null];
+
+        expect($schema->getState())->toBe(['author' => null]);
+    });
+});
+
 describe('getState of a disabled root schema', function (): void {
     it('answers nothing, still validates first, and hands nothing to the validated callback', function (): void {
         $host = $this->validatingRecordMappingHost();

@@ -356,7 +356,8 @@ trait HasState
 
     /**
      * Takes the raw state and prunes it to only the keys present in the template,
-     * a declared key keeping its source value whole.
+     * a declared key keeping its source value whole. A value that stands where the
+     * template declares keys beneath is one the browser made up, so it counts as absent.
      *
      * @param array<array-key, mixed> $source
      * @param array<array-key, mixed> $template
@@ -367,7 +368,7 @@ trait HasState
         $result = [];
 
         foreach ($template as $key => $templateValue) {
-            if (! array_key_exists($key, $source)) {
+            if (! array_key_exists($key, $source) || (is_array($templateValue) && $source[$key] !== null && ! is_array($source[$key]))) {
                 $result[$key] = $templateValue;
 
                 continue;

@@ -284,15 +284,7 @@ trait HasComponents
      */
     private function choosesComponents(): bool
     {
-        return array_any($this->getComponents(withActions: false), self::leavesChildrenToClosure(...));
-    }
-
-    /**
-     * Asks the component in its own scope, so that the question is no method an application could call.
-     */
-    private static function leavesChildrenToClosure(Component $component): bool
-    {
-        return Closure::bind(static fn(Component $component): bool => $component->choosesChildComponents(), null, Component::class)($component);
+        return array_any($this->getComponents(withActions: false), static fn(Component $component): bool => $component->choosesChildComponents());
     }
 
     /**

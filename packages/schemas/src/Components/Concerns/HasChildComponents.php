@@ -126,8 +126,10 @@ trait HasChildComponents
     /**
      * Whether it is left to a closure which fields this component holds, or one it declares: its own, or that of a
      * display, which builds its children from the value it shows.
+     *
+     * @internal the question a record fill asks before it reads a form
      */
-    private function choosesChildComponents(): bool
+    public function choosesChildComponents(): bool
     {
         foreach (array_keys($this->childComponents) as $key) {
             $key = (string) $key;

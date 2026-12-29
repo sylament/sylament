@@ -222,7 +222,7 @@ trait HasState
         foreach ($this->getComponents(withActions: false) as $component) {
             $takeBack = null;
 
-            if (! isset($hydratedComponents[spl_object_id($component)]) && ($shouldBuild || $component instanceof HasValidationConstraints || ! self::leavesChildrenToClosure($component))) {
+            if (! isset($hydratedComponents[spl_object_id($component)]) && ($shouldBuild || $component instanceof HasValidationConstraints || ! $component->choosesChildComponents())) {
                 $takeBack = $this->hydrateComponentState($component, $applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
                 $hydratedComponents[spl_object_id($component)] = $component;
             }

@@ -643,7 +643,7 @@ trait BelongsToRecord
                 continue;
             }
 
-            $hasChosenComponents = $this->isRoot() && self::leavesChildrenToClosure($component);
+            $hasChosenComponents = $this->isRoot() && $component->choosesChildComponents();
 
             if ($hasChosenComponents) {
                 $this->loadStateOfChosenComponents($component, $record);

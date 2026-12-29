@@ -30,13 +30,13 @@ it('finds nothing in a panel without login(), however open its home page is', fu
         ->and(($this->check)('nested'))->toBe([]);
 });
 
-it('warns of a login() panel whose home URL no access_control rule covers, and says when that is right', function (): void {
+it('warns of a login() panel whose home URL no access_control rule covers, and says what a host or ips rule leaves open', function (): void {
     $findings = ($this->check)('plain-desk');
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Warning)
         ->and($findings[0]->message)->toContain('Panel "plain-desk"', '/plain-desk', 'no access_control rule')
-        ->and($findings[0]->fix)->toContain('^/plain-desk', 'ips rule');
+        ->and($findings[0]->fix)->toContain('^/plain-desk', 'a rule on host or ips leaves it open on every other host or to every other address');
 });
 
 it('finds nothing once a rule covers the home URL', function (): void {

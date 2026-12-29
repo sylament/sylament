@@ -126,7 +126,8 @@ A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule i
 `PanelAccessRuleCheck` asks the context for the access of a `GET` to each `login()` panel's home route, `home`, an alias of its root page, and warns when no rule covers it, or no firewall secures it.
 It reads the home URL through `getPanelRoutes()` as the login check reads the login URL, so an import prefix is in the path it judges and a panel served on a domain is probed on that host, where a rule keyed on the host covers it.
 A panel that signs in but lets a guest into its home page is usually a gate that was never written, and the finding names the rule to add.
-It is a warning, since an application may gate by a `host` rule or by an `ips` rule that opens it to the network the probe is not on.
+It is a warning, since a panel may be public by design.
+A rule keyed on `host` or on `ips` that the probe does not meet is no reason to leave it, because the panel then answers every other host or every other address, so the finding asks for a rule without either key.
 A panel without `login()` is not judged: it may be public by design, and `LoginGuestAccessCheck` covers the login page's own rule.
 
 ### A logout URL under a rule a signed-in user can fail keeps a refused user signed in

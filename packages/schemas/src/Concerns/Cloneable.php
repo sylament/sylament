@@ -26,6 +26,7 @@ trait Cloneable
         $clone->flushCachedAbsoluteKey();
         $clone->flushCachedAbsoluteStatePath();
         $clone->flushCachedInheritanceKey();
+        $clone->isEvaluatingConstantState = false;
         $clone->cloneComponents();
 
         foreach ($this->afterCloned as $callback) {

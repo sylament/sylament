@@ -13,7 +13,7 @@ use Stringable;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
-use Symfony\Component\PropertyAccess\Exception\ExceptionInterface;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
@@ -48,18 +48,16 @@ class Get
      */
     private function getFromLiveComponent(string $path): mixed
     {
-        if (!$this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas && !$this->component instanceof HasValidationConstraints) {
+        $isField = $this->component instanceof HasValidationConstraints;
+
+        if (! $isField && ! $this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas) {
             return null;
         }
 
         try {
             return $this->component->getPropertyAccessor()->get($this->component->getLiveComponent(), $path);
-        } catch (ExceptionInterface $exception) {
-            if ($this->component instanceof HasValidationConstraints) {
-                throw $exception;
-            }
-
-            return null;
+        } catch (NoSuchPropertyException $exception) {
+            return $isField ? throw $exception : null;
         }
     }
 

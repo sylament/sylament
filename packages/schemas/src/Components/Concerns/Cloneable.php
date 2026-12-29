@@ -29,6 +29,7 @@ trait Cloneable
         $clone->flushCachedParentRepeaterItem();
         $clone->executedAfterStateUpdatedCallbacks = [];
         $clone->assumedStateBound = null;
+        $clone->isReadingConstantState = false;
         $clone->cloneChildComponents();
         $clone->cloneActions();
 

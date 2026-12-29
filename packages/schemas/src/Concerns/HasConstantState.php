@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Sylament\Schemas\Concerns;
 
+use LogicException;
+
+use function Sylament\Support\blank;
+
 /**
  * What the components of this schema show without holding state: an object or an array read at each component's path,
  * the schema's own or that of the nearest record or schema around it.
@@ -16,6 +20,11 @@ trait HasConstantState
     protected array|object|null $constantState = null;
 
     protected bool $isConstantStateFromRawState = false;
+
+    /**
+     * @internal machinery state
+     */
+    protected bool $isEvaluatingConstantState = false;
 
     /**
      * An object, an array, or a closure answering one, which is evaluated on every read.
@@ -106,7 +115,7 @@ trait HasConstantState
     private function resolveNearestConstantState(): ?array
     {
         $statePath = $this->getStatePath();
-        $state = $this->evaluate($this->constantState);
+        $state = $this->evaluateConstantState();
 
         if ($state !== null) {
             return ['state' => $state, 'path' => $statePath, 'isFromRawState' => $this->isConstantStateFromRawState];
@@ -146,5 +155,28 @@ trait HasConstantState
         }
 
         return $record === null ? null : ['state' => $record, 'path' => $recordPath, 'isFromRawState' => false];
+    }
+
+    /**
+     * @return array<string, mixed>|object|null
+     */
+    private function evaluateConstantState(): array|object|null
+    {
+        if ($this->isEvaluatingConstantState) {
+            $name = $this->getKey() ?? $this->getStatePath();
+
+            throw new LogicException(sprintf(
+                'The state() closure of the schema%s asks, itself or through a component of the schema, for the state it computes.',
+                blank($name) ? '' : " [{$name}]",
+            ));
+        }
+
+        $this->isEvaluatingConstantState = true;
+
+        try {
+            return $this->evaluate($this->constantState);
+        } finally {
+            $this->isEvaluatingConstantState = false;
+        }
     }
 }

@@ -78,3 +78,32 @@ it('answers that a state a component was given itself never came from the browse
     expect($given->isConstantStateFromRawState())->toBeFalse()
         ->and($read->isConstantStateFromRawState())->toBeTrue();
 });
+
+it('refuses a closure that asks, itself or through a component, for the state it computes, naming the closure', function (Closure $ask): void {
+    $schema = Schema::make()->key('page');
+    $schema->state(static fn(): array => ['name' => $ask($schema)])->components([
+        $display = DisplayOnlyComponent::make('name'),
+        DisplayOnlyComponent::make('other'),
+    ])->getComponents();
+
+    expect(fn(): mixed => $display->getState())->toThrow(LogicException::class, 'The state() closure of the schema [page]')
+        ->and($schema->state(['name' => 'Kew'])->getConstantState())->toBe(['name' => 'Kew'])
+        ->and($display->getState())->toBe('Kew');
+})->with([
+    'itself' => [static fn(Schema $schema): mixed => $schema->getConstantState()],
+    'through the component being read' => [static fn(Schema $schema): mixed => $schema->getComponents()[0]->getState()],
+    'through another component' => [static fn(Schema $schema): mixed => $schema->getComponents()[1]->getState()],
+]);
+
+it('reads a clone taken while its closure runs', function (): void {
+    $clone = null;
+    $schema = Schema::make();
+    $schema->state(static function () use ($schema, &$clone): array {
+        $clone ??= $schema->getClone();
+
+        return ['name' => 'Kew'];
+    })->components([$display = DisplayOnlyComponent::make('name')])->getComponents();
+
+    expect($display->getState())->toBe('Kew')
+        ->and($clone->getComponents()[0]->getState())->toBe('Kew');
+});

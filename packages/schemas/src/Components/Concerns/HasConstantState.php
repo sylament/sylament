@@ -147,6 +147,11 @@ trait HasConstantState
     private function readConstantStateOnce(): array
     {
         if ($this->isReadingConstantState) {
+            if (isset($this->container)) {
+                // A loop that runs through the closure of a schema is refused there, naming that closure.
+                $this->getContainer()->getConstantState();
+            }
+
             throw new LogicException(sprintf(
                 'The state, default, separator or distinctList() closure of %s [%s] asks, through $state or $get(), for the value it computes.',
                 static::class,

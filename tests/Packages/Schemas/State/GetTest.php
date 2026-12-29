@@ -6,6 +6,8 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Fieldset;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
@@ -16,7 +18,9 @@ use Sylament\Tests\Fixtures\Schemas\Record\Posting;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\StringBackedDigit;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
+use Symfony\Component\PropertyAccess\Exception\InvalidPropertyPathException;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
+use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
 use Twig\Error\RuntimeError;
 
 it('reads the state of the field a path leads to, its own, one up from its container or an absolute one, flagged or written from the root, through that field', function (): void {
@@ -73,6 +77,21 @@ describe('of a component that only displays', function (): void {
 
         expect($display->getState())->toBe(['Typed', 'Kept', ['title' => 'Typed', 'extra' => 'Kept']]);
     });
+
+    it('fails, as a field does, where the host has the property but cannot answer it, and at a path that is none', function (string $path, string $exception): void {
+        $host = new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            public string $late;
+        };
+        $host->makeSchema()->components([$display = DisplayOnlyComponent::make('line'), $section = Section::make()])->getComponents();
+
+        expect(fn(): mixed => $display->makeGetUtility()($path))->toThrow($exception)
+            ->and(fn(): mixed => $section->makeGetUtility()($path))->toThrow($exception);
+    })->with([
+        'an uninitialized property' => ['late', UninitializedPropertyException::class],
+        'a malformed path' => ['a b[', InvalidPropertyPathException::class],
+    ]);
 
     it('leaves a field to fail on a path its host has no property for, and on a schema without a host', function (Closure $schema, string $exception, string $message): void {
         $schema()->components([$field = TextInput::make('data')])->getComponents();

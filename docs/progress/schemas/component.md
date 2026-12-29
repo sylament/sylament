@@ -168,13 +168,15 @@ Why `Field` does not force `mutatesStateForValidation()` to `true` is recorded [
 `constantState()` and `getConstantStateUsing()` are the names that give it one, because `state()` on a component writes its live state.
 A string is then split by `separator()`, and a blank result gives way to `default()`, in [the order a column has](../tables/has-cell-state.md#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order).
 `distinctList()` drops the repeats of a path that crosses a collection and of nothing else, so a list the record itself holds, a JSON column for one, keeps them.
-Nothing is cached, so a record an action changed shows its new value in the same response, and a closure runs once per read.
+The value is never cached, so a property an action changed shows its new value in the same response, and a closure runs once per read, or twice [where the path depends on its answer](schema.md#a-schemas-constant-state-its-path-and-its-origin-come-from-one-source).
+The record of a schema is [memoized](belongs-to-record.md#the-root-tier-memoizes-a-closure-record-the-component-tier-re-evaluates-it), though: once anything has read the record inside a `relationship()` layout, the layout goes on showing it in that request after the association changed to another record, while `supplier.name` read off the outer record shows the new one.
 
 `getConstantStateRelatedRecords()`, Sylament-only, answers the related record of each item, computed from the record in hand rather than left behind by the last read, as Filament's `$relatedRecords` property is.
 An array or a `Traversable` has its elements as items, whatever their keys, and any other value is one item.
 Items read across a collection each have [the record they were read off](property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value); the parts of a separated string and the elements of an array on a related record all have that one record, as Filament's `getRelatedRecordsForState()` fills it.
 An item of a state the component was given, or of a default, has none.
 A blank `author.name` keeps its author, as Filament does, though the state is null and has no item.
+The state and its related records are two reads, so a `Generator` object given as state, which can be walked only once, fails on the second; a closure that returns a new one each time does not.
 
 A path runs through every component around it, a field and its slots included: a display `createdBy` in the `belowContent()` of a field `name` reads `name.createdBy`, as in Filament, and shows nothing off a record whose name is a string.
 
@@ -259,6 +261,7 @@ A caller that wants Filament's default checks `isHidden()` itself; restore the p
 Filament's `HasState` composes `CanGetStateFromRelationships`, which finds the Eloquent relation a path names, loads its results and reads an attribute off each, and `getConstantStateFromRecord()` chooses between that and `data_get()`.
 A Doctrine association is a property like any other, so [`PropertyAccessor::walkRecord()`](property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value) reads every path alone, whether the constant state is an entity, a plain object or an array, and answers the related records beside the values.
 The trait, `getConstantStateFromRecord()` and `getStatePathForRelationship()` therefore have nothing left to do and are not ported.
+An object is read by its properties alone, one that implements `ArrayAccess` included, where `data_get()` reads the keys of that one.
 A path that crosses a collection answers a list however many items it reaches, as [a column's](../tables/has-cell-state.md#the-list-shape-follows-each-rows-walk-where-filaments-is-cached-off-the-first-row) does.
 
 `loadStateFromRelationships()` on the trait is not ported either, and constant state does not bring it back: the Doctrine relation layer answers the relationship read with the [per-component hook pair](belongs-to-record.md#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) consulted by the two mapping edges, and its post-save re-read is what [`Schema::loadStateFromRelationships()`](belongs-to-record.md#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) runs from the root, over the record path map.
@@ -269,12 +272,13 @@ A path that crosses a collection answers a list however many items it reaches, a
 Filament answers the same where the container's constant state lies at no path, and throws below a state path such as `data`, where the two paths are equal; whether a component can show a whole record should not depend on where its schema keeps a form.
 
 Any other path that does not lie below the container's throws, as in Filament.
-Every path is built from the paths around it, so the only way there is a component moved to another schema after its path was read, which [keeps the old one](#belongstocontainer-lacks-getmodelrootcontainer-and-the-re-parenting-flush); the message names both paths and the fix.
+Every path is built from the paths around it, so what leads there is a path that changed after a component read its own and [kept it](#belongstocontainer-lacks-getmodelrootcontainer-and-the-re-parenting-flush): a component moved to another schema, or a schema given another `statePath()`; the message names both paths and the fix.
 
 ### A closure that asks for the constant state it computes throws
 
 A `constantState()` or `default()` closure that takes `$state`, a `separator()` closure on a string and a `distinctList()` closure on a list all ask for the value they are computing, and so does one that reads its own path through `$get()`.
 Filament recurses there until the process dies; here the second read throws a `LogicException` naming the component, as [a column's](../tables/has-cell-state.md#a-closure-that-takes-state-throws-instead-of-recursing) does.
+The `state()` closure of a schema that asks for the state it computes, itself or through a component of the schema, is refused the same way, with a message that names the schema's closure rather than the component it went through.
 A form field is not touched: its `$state` is the host's, so its `default()` closure receives the state the fill replaces.
 
 ### Child-schema recursion moves from the component trait up to the schema trait

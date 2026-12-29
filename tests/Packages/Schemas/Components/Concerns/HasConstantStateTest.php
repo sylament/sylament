@@ -244,6 +244,18 @@ describe('a closure that asks for the value it computes', function (): void {
         'its choice to drop repeats' => [static fn(DisplayOnlyComponent $display): DisplayOnlyComponent => $display->statePath('comments')->distinctList(static fn(mixed $state): bool => true)],
     ]);
 
+    it('leaves a clone that was taken meanwhile to be read', function (): void {
+        $clone = null;
+        Schema::make()->record(new Posting(title: 'Dune'))->components([$display = DisplayOnlyComponent::make('title')->constantState(static function (Component $component) use (&$clone): string {
+            $clone ??= $component->getClone();
+
+            return 'By Ada';
+        })])->getComponents();
+
+        expect($display->getState())->toBe('By Ada')
+            ->and($clone->getState())->toBe('By Ada');
+    });
+
     it('reads the state of a form field in its default, as the bag holds it before the fill', function (): void {
         $host = $this->validatingRecordMappingHost();
         $host->data = ['title' => 'Kept'];

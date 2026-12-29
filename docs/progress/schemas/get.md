@@ -30,6 +30,7 @@ A path no component names is read off the host, whose accessor throws when the h
 Filament's `data_get()` answers null there for every component.
 A field keeps the error, because its schema is bound to the host's properties and the path can only be misspelled.
 A component that implements no `HasValidationConstraints`, a layout or one that [only displays](component.md#a-component-that-only-displays-is-not-state-bound), reads null instead, because it may sit on a page that has no such property, or in a schema with no host at all.
+Only the missing property reads null: one the host has but never initialized, a malformed path and a failing getter surface for every component.
 The host is asked for only then, so `$get()` of another component works in a schema rendered without one.
 
 ### The skip-child-schemas search state is per-call, with no static re-entrancy stack

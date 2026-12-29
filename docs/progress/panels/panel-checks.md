@@ -128,7 +128,8 @@ A rule that deliberately opens a sibling route by its own `PUBLIC_ACCESS` rule i
 Where no firewall secures it, the finding names the firewall as the cause, because a rule that matches the URL applies nowhere without one, and asking for a rule the application already has would lead nowhere.
 On a kernel without SecurityBundle no rule can cover any panel, so each panel without `login()` is warned about there too, and one with `login()` is [an error of its own](#a-login-panel-needs-securitybundle-registered).
 It reads the home URL as the login check reads the login URL, so an import prefix is in the path it judges and a panel served on a domain is probed on that host, where a rule keyed on the host covers it, and the finding names the host.
-The rule it asks for holds a `[^/]+` in place of an import's `{_locale}`, because a rule for the probed locale alone would end the finding and leave the other locales open.
+Under an import's `{_locale}` it probes each locale the requirement lists, and one that meets a requirement such as `[a-z]{2}`, and the rule it asks for holds a `[^/]+` in that place, so it covers every locale.
+A home no sample value meets the requirements of is a warning that it could not be judged, because silence would read as closed.
 A panel that lets a guest into its home page is usually a gate that was never written, whether it signs its users in through `login()` or through a single sign-on of the firewall's own, and the finding names the rule to add.
 It is a warning, since a panel may be public by design, and it says to leave it there, or to end it with a `PUBLIC_ACCESS` rule on the panel's path, which states the design where the next reader looks for it.
 That rule ends where the panel's path does, `(?:/|$)`, and goes after every narrower rule, because a bare prefix listed first would open another panel whose path starts with the same letters, and nothing would report it.
@@ -150,6 +151,8 @@ It reports an error when the two draw other attributes, since a rule the develop
 The routes come from the router's collection, so an import prefix is already in the path the rule is judged on.
 A route whose sample fails a placeholder's requirement is skipped, and so is a route whose host holds a placeholder, since a request cannot name its host.
 The fix is the prefix-shaped rule, the shape every live request of the page shares, as the page's own path does.
+For a `PUBLIC_ACCESS` rule it is `<path>(?:/_live/|$)` instead, because a prefix would open every page below that one, and no check would report it.
+A home that only redirects has nothing a live request could replay, so it is reported only when it refuses a guest and its live requests do not.
 The pattern it names is built from the route's path, each placeholder a `[^/]+`, so it covers every record of a record page and not the sample the probe filled in.
 The check asks nothing without SecurityBundle, and every page of a panel no rule covers is equal: no rule on either URL.
 
@@ -158,7 +161,7 @@ The check asks nothing without SecurityBundle, and every page of a panel no rule
 The first firewall whose pattern matches a path answers it, and the `dev` firewall of SecurityBundle's recipe answers `^/assets/` with `security: false`, where no `access_control` rule applies and no token is read.
 On a panel at the site's root, a resource with the slug `assets` has its edit page there, and its list page's live requests, while the list itself is under `main`.
 
-A page that lies whole there draws no rule on either URL, so comparing the two says nothing: `LiveRuleParityCheck` compares it with the panel's home instead, on the page's own host and locale, and reports it when a firewall secures the home and none secures the page.
+A page that lies whole there draws no rule on either URL, so comparing the two says nothing: `LiveRuleParityCheck` compares it with the panel's home instead, on the page's own host, and in its own locale where the import has more than one, and reports it when a firewall secures the home and none secures the page.
 A home no firewall secures either is [the panel access rule's finding](#a-panel-whose-home-url-no-rule-covers-may-be-public-so-it-is-a-warning), once for the panel and not once per page.
 A page under another secured firewall is not reported, since that firewall applies its rules to it.
 
@@ -167,7 +170,7 @@ Two firewalls that share a `context` count as one, since a user signed in under 
 The repair always narrows the firewall that strays or widens the one that secures, since the opposite would end the finding and open both URLs.
 Under `/assets/` it asks for another path alone, because AssetMapper answers that prefix in development whatever the firewall's pattern is.
 
-Each is an error where the home or the page refuses a guest, since a rule the developer wrote does not hold, and a warning on a panel guests can open, which loses only its signed-in user there.
+Each is an error where a rule that would refuse a guest matches one of the two URLs, applied there or not, since a rule the developer wrote does not hold, and a warning where none does, as on a panel guests can open, which loses only its signed-in user there.
 
 ### A rule on /_components is a note, since it covers only the application's own components
 

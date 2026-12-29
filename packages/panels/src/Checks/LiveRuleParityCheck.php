@@ -47,12 +47,17 @@ class LiveRuleParityCheck implements Check
                 continue;
             }
 
+            // A home that only redirects draws nothing a live request could replay, so it matters only as the guard of the search and the user menu.
+            if (! is_string($route->getDefault('_sylament_page')) && ($page->isOpenToGuests() !== false || $live->isOpenToGuests() !== true)) {
+                continue;
+            }
+
             $home = $page->isSecured ? null : $this->getHomeAccess($context, $panel, $route);
 
             if ($home?->isSecured === true) {
                 yield new Finding(
-                    // A page of a panel guests may open loses no rule there, only the signed-in user.
-                    $home->isOpenToGuests() === true ? Severity::Warning : Severity::Error,
+                    // A page that no rule would guard loses only the signed-in user there.
+                    $home->hasGuardingRule() || $page->hasGuardingRule() ? Severity::Error : Severity::Warning,
                     sprintf('A page of panel "%s" falls under another firewall than the panel\'s home: %s answers GET %s, so no access_control rule applies to the page, and a user signed in to the panel is a guest there.', $panel->getId(), $page->describeFirewall(), $host . $pagePath),
                     $this->describeRepair($page, $home, $pagePath) . " A page that is public on purpose takes a PUBLIC_ACCESS rule under the panel's firewall instead.",
                 );
@@ -66,7 +71,7 @@ class LiveRuleParityCheck implements Check
 
             if (! $page->sharesFirewall($live)) {
                 yield new Finding(
-                    $page->isOpenToGuests() === true ? Severity::Warning : Severity::Error,
+                    $page->hasGuardingRule() || $live->hasGuardingRule() ? Severity::Error : Severity::Warning,
                     sprintf('The live requests of a page of panel "%s" fall under another firewall than the page: GET %s falls under %s and asks for %s, POST %s under %s and asks for %s, so neither the page\'s firewall nor its rule holds for its live requests.', $panel->getId(), $host . $pagePath, $page->describeFirewall(), $page->describe(), $host . $livePath, $live->describeFirewall(), $live->describe()),
                     $page->isSecured ? $this->describeRepair($live, $page, $pagePath) : $this->describeRepair($page, $live, $pagePath),
                 );
@@ -76,8 +81,8 @@ class LiveRuleParityCheck implements Check
 
             yield new Finding(
                 Severity::Error,
-                sprintf('A rule of panel "%s" holds for its page but not for the page\'s live requests: GET %s asks for %s, POST %s asks for %s, so a client who replays a page\'s props reaches the live component under the other rule.', $panel->getId(), $pagePath, $page->describe(), $livePath, $live->describe()),
-                sprintf('Write the rule as a prefix of the page\'s path (%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', $context->getPrefixPattern($route), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
+                sprintf('A rule of panel "%s" holds for its page but not for the page\'s live requests: GET %s asks for %s, POST %s asks for %s, so a client who replays a page\'s props reaches the live component under the other rule.', $panel->getId(), $host . $pagePath, $page->describe(), $host . $livePath, $live->describe()),
+                $page->isPublic() ? $this->describePublicRepair($context->getPrefixPattern($route)) : sprintf('Write the rule as a prefix of the page\'s path (%s, with no $ and no route, attributes or methods key), which its live requests under %s/%s/ share.', $context->getPrefixPattern($route), mb_rtrim($pagePath, '/'), PanelRouteLoader::LIVE_SEGMENT),
             );
         }
     }
@@ -117,13 +122,19 @@ class LiveRuleParityCheck implements Check
      */
     private function getHomeAccess(PanelCheckContext $context, Panel $panel, Route $route): ?RequestAccess
     {
-        $home = array_find(
-            $context->getPanelHomeRoutes($panel),
-            static fn(Route $home): bool => $home->getHost() === $route->getHost() && $home->getDefault('_locale') === $route->getDefault('_locale'),
-        );
+        $homes = array_filter($context->getPanelHomeRoutes($panel), static fn(Route $home): bool => $home->getHost() === $route->getHost());
+        $home = array_find($homes, static fn(Route $home): bool => $home->getDefault('_locale') === $route->getDefault('_locale')) ?? array_first($homes);
         $url = $home instanceof Route ? $context->getProbeUrl($home) : null;
 
         return $url === null ? null : $context->getRequestAccess('GET', $url['path'], $url['host']);
+    }
+
+    /**
+     * The rule that opens a page with its live requests and no page below it, which a prefix would open too.
+     */
+    private function describePublicRepair(string $pattern): string
+    {
+        return sprintf('Write the rule as { path: %s, roles: PUBLIC_ACCESS }, which opens the page and its live requests and no page below it.', str_ends_with($pattern, '/') ? $pattern . '(?:_live/|$)' : $pattern . '(?:/_live/|$)');
     }
 
     /**

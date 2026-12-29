@@ -118,6 +118,23 @@ it('judges a home URL imported under a locale placeholder, and asks for a rule t
         ->and($findings[0]->fix)->toContain('{ path: ^/[^/]+/tongue-desk, roles: ROLE_USER }');
 });
 
+it('judges every locale the import lists, and one its requirement describes', function (string $requirement, ?string $rule, ?string $path): void {
+    [$panels, $router] = ($this->routed)(
+        static fn(Panel $panel): Panel => $panel->id('tongue-desk')->path('tongue-desk')->pages([DeskHomePage::class]),
+        static fn(RouteCollection $routes) => $routes->addPrefix('/{_locale}', requirements: ['_locale' => $requirement]),
+    );
+
+    $findings = $this::securityFindings(new PanelAccessRuleCheck(), $panels, rules: $rule === null ? [] : [$this::pathAccessRule($rule, 'ROLE_ADMIN')], router: $router);
+
+    expect(array_map(static fn(Finding $finding): bool => str_contains($finding->message, (string) $path), $findings))->toBe($path === null ? [] : [true]);
+})->with([
+    'the locale a rule leaves out' => ['en|sk', '^/en/', 'home URL, /sk/tongue-desk'],
+    'a group of locales' => ['(?:en|sk)', null, 'home URL, /en/tongue-desk'],
+    'a pattern' => ['[a-z]{2}', null, 'home URL, /en/tongue-desk'],
+    'a pattern no sample meets' => ['x-[0-9]{3}', null, 'could not be judged'],
+    'every locale covered' => ['en|sk', '^/[^/]+/tongue-desk', null],
+]);
+
 it('ends the PUBLIC_ACCESS rule it offers where the path of the panel ends, so it opens no path beside it', function (): void {
     expect(($this->check)('plain-desk')[0]->fix)->toContain('{ path: ^/plain-desk(?:/|$), roles: PUBLIC_ACCESS } listed after every narrower rule');
 });

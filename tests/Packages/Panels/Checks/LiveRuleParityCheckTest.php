@@ -50,7 +50,7 @@ it("matches the page's route on the host the panel is served on, so a rule keyed
     $findings = ($this->check)($this::routeAccessRule('^' . preg_quote($names[0], '#') . '$', 'ROLE_SUPER'));
 
     expect($findings)->toHaveCount(1)
-        ->and($findings[0]->message)->toContain('panel "root-desk"', 'GET /', 'ROLE_SUPER', 'POST /_live/');
+        ->and($findings[0]->message)->toContain('panel "root-desk"', 'GET root-desk.localhost/ ', 'ROLE_SUPER', 'POST root-desk.localhost/_live/');
 });
 
 it("reports a page's own rule that answers GET only, since its live requests are POSTs", function (): void {
@@ -68,6 +68,22 @@ it('judges the home URL of a panel whose home is a redirect, under which its sea
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->message)->toContain("panel \"{$redirecting}\"", "GET {$path} asks for ROLE_SUPER", "POST {$path}/_live/");
+});
+
+it('leaves a home that is a redirect alone where its live requests are guarded', function (string $attribute): void {
+    $routes = $this::getContainer()->get('router')->getRouteCollection();
+    $panels = $this::getContainer()->get(PanelRegistry::class);
+    $redirecting = array_find(array_keys($panels->all()), static fn(string $id): bool => $panels->get($id)?->getRootPage() === null && $routes->get("sylament.{$id}.home")?->getHost() === '');
+    $path = preg_quote($routes->get("sylament.{$redirecting}.home")->getPath(), '#');
+
+    expect(($this->check)($this::pathAccessRule("^{$path}$", $attribute), $this::pathAccessRule("^{$path}/", 'ROLE_SUPER')))->toBe([]);
+})->with(['PUBLIC_ACCESS', 'ROLE_USER']);
+
+it('repairs a rule that opens a page alone with one that opens no page below it', function (): void {
+    $findings = ($this->check)($this::pathAccessRule('^/gated-desk/gardens$', 'PUBLIC_ACCESS'));
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->fix)->toContain('^/gated-desk/gardens(?:/_live/|$)')->not->toContain('no $');
 });
 
 it("fills a record page's placeholder to judge it", function (): void {
@@ -126,6 +142,13 @@ describe('a page or its live requests under another firewall', function (): void
 
         expect($findings)->toHaveCount(1)
             ->and($findings[0]->fix)->toContain('narrow the pattern of the firewall "dev"')->not->toContain('"main"');
+    });
+
+    it('keeps the error on a panel open to guests for a page whose own rule is lost there', function (): void {
+        $security = $this::securityBehindFirewall('dev', '^/nested/.+', false);
+        $severities = array_map(static fn(Finding $finding): string => $finding->severity->name, $this::securityFindings(new LiveRuleParityCheck(), rules: [$this::pathAccessRule('^/nested/', 'ROLE_ADMIN')], security: $security));
+
+        expect(array_values(array_unique($severities)))->toBe([Severity::Error->name]);
     });
 
     it('warns alone where the panel is open to guests, whose pages lose no rule there', function (): void {

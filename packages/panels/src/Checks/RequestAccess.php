@@ -69,6 +69,14 @@ final readonly class RequestAccess
     }
 
     /**
+     * Whether the rule that matches would refuse a guest, or might, were it applied: true also where no firewall applies it.
+     */
+    public function hasGuardingRule(): bool
+    {
+        return filled($this->attributes) && ! in_array(AuthenticatedVoter::PUBLIC_ACCESS, $this->attributes, true);
+    }
+
+    /**
      * Whether every signed-in user passes: true without a rule or for one that lists `PUBLIC_ACCESS` or an
      * authentication level (`IS_AUTHENTICATED`, `IS_AUTHENTICATED_FULLY`, …), which sends a user who lacks the level to
      * sign in again rather than refusing them, null when an `allow_if` expression decides, false when the rule asks

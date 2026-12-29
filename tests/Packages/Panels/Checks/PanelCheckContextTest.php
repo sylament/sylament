@@ -162,6 +162,6 @@ describe('request access', function (): void {
 
         expect($context->getSamplePath(new Route('/gardens/{record}/edit')))->toBe('/gardens/1/edit')
             ->and($context->getSamplePath(new Route('/{_live_component}/{_live_action}', ['_live_action' => 'get'])))->toBe('/1/get')
-            ->and($context->getSamplePath(new Route('/gardens/{record}', requirements: ['record' => '[a-z]+'])))->toBeNull();
+            ->and($context->getSamplePath(new Route('/gardens/{record}', requirements: ['record' => '[A-Z]{3}'])))->toBeNull();
     });
 });

@@ -186,7 +186,8 @@ final class PanelCheckContext extends CheckContext
     }
 
     /**
-     * The panel's home routes on every domain it is served on, each read as {@see getPanelRoutes()} reads a route.
+     * The panel's home routes on every domain it is served on, each read as {@see getPanelRoutes()} reads a route, and once
+     * where two names lead to one URL.
      *
      * @return list<Route>
      */
@@ -196,11 +197,13 @@ final class PanelCheckContext extends CheckContext
 
         foreach (count($panel->getDomains()) > 1 ? $panel->getDomains() : [null] as $domain) {
             $panel->registerRoutesForDomain($domain, function () use ($panel, &$routes): void {
-                $routes = [...$routes, ...$this->getPanelRoutes($panel, 'home')];
+                foreach ($this->getPanelRoutes($panel, 'home') as $route) {
+                    $routes[$route->getHost() . $route->getPath()] ??= $route;
+                }
             });
         }
 
-        return $routes;
+        return array_values($routes);
     }
 
     /**
@@ -249,46 +252,67 @@ final class PanelCheckContext extends CheckContext
     }
 
     /**
-     * The path and host a request for the route can take, null when it cannot be fabricated: a placeholder of the path the
-     * sample does not meet, or a host that holds a placeholder.
+     * The path and host a request for the route can take, null when it cannot be fabricated: a placeholder of the path no
+     * sample meets, or a host that holds a placeholder.
      *
      * @return array{path: string, host: string|null}|null
      */
     public function getProbeUrl(Route $route): ?array
     {
-        $path = $this->getSamplePath($route);
-
-        if ($path === null || str_contains($route->getHost(), '{')) {
-            return null;
-        }
-
-        return ['path' => $path, 'host' => $route->getHost() === '' ? null : $route->getHost()];
+        return $this->getProbeUrls($route)[0] ?? null;
     }
 
     /**
-     * A path a request for the route can take, each placeholder filled with its default, with the first of the words its
-     * requirement lists (`en|sk`) or with a sample, null when the sample does not meet the requirement.
+     * The path and host of a request for the route in each locale its `{_locale}` placeholder lists, one for a route
+     * without the placeholder, none when no request can be fabricated.
+     *
+     * @return list<array{path: string, host: string|null}>
      */
-    public function getSamplePath(Route $route): ?string
+    public function getProbeUrls(Route $route): array
+    {
+        if (str_contains($route->getHost(), '{')) {
+            return [];
+        }
+
+        $locales = str_contains($route->getPath(), '{_locale}') ? $this->getSampleValues($route, '_locale') : [null];
+        $paths = array_filter(array_map(fn(?string $locale): ?string => $this->getSamplePath($route, $locale), $locales), is_string(...));
+
+        return array_values(array_map(static fn(string $path): array => ['path' => $path, 'host' => $route->getHost() === '' ? null : $route->getHost()], $paths));
+    }
+
+    /**
+     * A path a request for the route can take, each placeholder filled with the first of its samples, null when one has none.
+     */
+    public function getSamplePath(Route $route, ?string $locale = null): ?string
     {
         $failed = false;
-        $path = preg_replace_callback('/\{(\w+)\}/', static function (array $match) use ($route, &$failed): string {
-            $default = $route->getDefault($match[1]);
-            $requirement = $route->getRequirement($match[1]);
-            $value = match (true) {
-                is_scalar($default) => (string) $default,
-                $requirement !== null && preg_match('/^[\w-]+(?:\|[\w-]+)*$/', $requirement) === 1 => explode('|', $requirement)[0],
-                default => '1',
-            };
+        $path = preg_replace_callback('/\{(\w+)\}/', function (array $match) use ($route, $locale, &$failed): string {
+            $value = ($match[1] === '_locale' ? $locale : null) ?? $this->getSampleValues($route, $match[1])[0] ?? null;
+            $failed = $failed || $value === null;
 
-            if ($requirement !== null && preg_match('#^(?:' . $requirement . ')$#', $value) !== 1) {
-                $failed = true;
-            }
-
-            return $value;
+            return $value ?? '';
         }, $route->getPath());
 
         return ($failed || $path === null) ? null : $path;
+    }
+
+    /**
+     * Values that meet the placeholder's requirement: its default, then the words the requirement lists (`en|sk`), else a
+     * number or a locale code where it has neither.
+     *
+     * @return list<string>
+     */
+    private function getSampleValues(Route $route, string $placeholder): array
+    {
+        $default = $route->getDefault($placeholder);
+        $requirement = $route->getRequirement($placeholder);
+        $words = preg_match('/^(?:\((?:\?:)?)?([\w-]+(?:\|[\w-]+)*)\)?$/', $requirement ?? '', $match) === 1 ? explode('|', $match[1]) : [];
+        $values = [...(is_scalar($default) ? [(string) $default] : []), ...$words];
+
+        return array_values(array_filter(
+            array_unique($values === [] ? ['1', 'en', 'en_US'] : $values),
+            static fn(string $value): bool => $requirement === null || preg_match('#^(?:' . $requirement . ')$#', $value) === 1,
+        ));
     }
 
     /**

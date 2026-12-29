@@ -170,12 +170,18 @@ A schema reads its own state, else its record, else the record its parent compon
 The third is not Filament's: there `Group::make([...])->record($other)` hands its closures `$other` as `$record` while its entries go on reading the outer record.
 Filament has a path for the case, `getRecordConstantStatePath()` on the component, but never reaches it, because the parent's constant state it tests first is an array where there is none; it is not ported.
 Only a component around the schema counts, so a component's own `record()` changes what its closures receive and not what it shows.
-A record binding that names only a class, as a [`relationship()`](entangles-state-with-singular-relationship.md) over no related record has, answers nothing, so the read falls to the outer schema at the full path, `supplier.name`, which is null there as well.
+The record given to a component that owns its subtree, as a [`relationship()`](entangles-state-with-singular-relationship.md) layout does, is the owner of the association, so it is read at the path around the component, where the component's own path leads on to the related record.
+
+A record binding that names only a class says that there is no record yet, and `$record` is null there.
+It keeps out what lies at its own path, whether the schema or the component around it holds the binding, so `Section::make()->record(fn () => $garden->supplier ?? Product::class)` shows nothing for a garden without a supplier.
+Where a path lies between, the outer state is still read through it, so a `relationship()` over no related record reads `supplier.name`, which is null on a record and may hold a value in a state given as an array.
+A closure that answers null binds nothing: `$record` is the outer record there, and that record is what shows.
 
 `getConstantStatePath()` answers the absolute state path of that same source, which a component's own path is read below.
 Filament decides the state, the path and the browser mark apart, testing the unevaluated property for the last two, so a closure that answers null leaves the state to the record or the outer schema while the path and the mark stay the closure's, and a component below `Group::statePath('author')` then reads `name` off a record that holds it at `author.name`.
 Here one private method answers all three.
-Its cost is a second run of a closure in the one case where the path depends on its answer: a nested schema with a closure state and no record of its own.
+Its cost is a second run of a closure where the path depends on its answer: the state closure of a nested schema without a record of its own, and the `record()` closure of a component around the schema.
+The latter is never memoized, so it runs at least twice for every component read inside, and a query belongs before it, not in it.
 
 ### A schema copies an action only another component's schema holds
 

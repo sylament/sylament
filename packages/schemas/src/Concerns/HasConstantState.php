@@ -98,27 +98,53 @@ trait HasConstantState
      * The constant state found before the schema further out is asked: this schema's own, its record, or the record
      * of the component around it. Null when none answers.
      *
+     * A record binding that names only a class says that there is no record yet, so it keeps out what lies at its own
+     * path, and nothing is shown; a state at a path further out is still read through the path between them.
+     *
      * @return array{state: array<string, mixed>|object, path: ?string, isFromRawState: bool}|null
      */
     private function resolveNearestConstantState(): ?array
     {
+        $statePath = $this->getStatePath();
         $state = $this->evaluate($this->constantState);
 
         if ($state !== null) {
-            return ['state' => $state, 'path' => $this->getStatePath(), 'isFromRawState' => $this->isConstantStateFromRawState];
+            return ['state' => $state, 'path' => $statePath, 'isFromRawState' => $this->isConstantStateFromRawState];
         }
 
         $record = $this->getRecord(withParentComponentRecord: false);
 
         if ($record !== null) {
-            return ['state' => $record, 'path' => $this->getStatePath(), 'isFromRawState' => false];
+            return ['state' => $record, 'path' => $statePath, 'isFromRawState' => false];
         }
 
         $parentComponent = $this->getParentComponent();
-        $record = $parentComponent?->getRecord(withContainerRecord: false);
 
-        return $record === null
-            ? null
-            : ['state' => $record, 'path' => $parentComponent->getStatePath(), 'isFromRawState' => false];
+        if ($parentComponent === null) {
+            return null;
+        }
+
+        $container = $parentComponent->getContainer();
+        $emptyPaths = is_string($this->record) ? [$statePath] : [];
+
+        // The record given to a component that owns its subtree holds the association its path names.
+        $recordPath = $parentComponent->ownsRecordSubtree() ? $container->getStatePath() : $parentComponent->getStatePath();
+        $record = $parentComponent->getRecord(withContainerRecord: false);
+
+        if ($record === null && $parentComponent->getRecordClass(withContainerRecord: false) !== null) {
+            $emptyPaths[] = $recordPath;
+        }
+
+        $outerPath = match (true) {
+            $record !== null => $recordPath,
+            $emptyPaths !== [] => $container->getConstantStatePath(),
+            default => null,
+        };
+
+        if (in_array($outerPath, $emptyPaths, strict: true)) {
+            return ['state' => [], 'path' => $outerPath, 'isFromRawState' => false];
+        }
+
+        return $record === null ? null : ['state' => $record, 'path' => $recordPath, 'isFromRawState' => false];
     }
 }

@@ -33,7 +33,8 @@ describe('the binding', function (): void {
         expect($section->getRecord())->toBe($product)
             ->and($section->getRecordClass())->toBe(Product::class)
             ->and($section->getRecordInstance())->toBe($product)
-            ->and($section->getRecord(withContainerRecord: false))->toBeNull();
+            ->and($section->getRecord(withContainerRecord: false))->toBeNull()
+            ->and($section->getRecordClass(withContainerRecord: false))->toBeNull();
     });
 
     it('declares a class without binding an instance, and builds one when an instance is asked for', function (): void {
@@ -42,6 +43,7 @@ describe('the binding', function (): void {
 
         expect($section->getRecord())->toBeNull()
             ->and($section->getRecordClass())->toBe(CardAuthor::class)
+            ->and($section->getRecordClass(withContainerRecord: false))->toBe(CardAuthor::class)
             ->and($section->getRecordInstance())->toBeInstanceOf(CardAuthor::class);
     });
 

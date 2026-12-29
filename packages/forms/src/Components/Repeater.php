@@ -249,13 +249,10 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             return false;
         }
 
-        if (! array_key_exists(mb_substr($path, 0, $separator), $this->getCachedDefaultChildSchemas())) {
-            return false;
-        }
-
+        $itemSchema = $this->getCachedDefaultChildSchemas()[mb_substr($path, 0, $separator)] ?? null;
         $itemPath = mb_substr($path, $separator + 1);
 
-        return ($itemPath !== '') && array_key_exists($itemPath, $this->getTemplateNestedRelationshipHooks());
+        return ($itemPath !== '') && ($itemSchema instanceof Schema) && array_key_exists($itemPath, $itemSchema->getNestedRelationshipHooks());
     }
 
     /**
@@ -432,17 +429,22 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     }
 
     /**
-     * The dotted state paths the item schema declares, relative to one item —
-     * those of its fields, which a fill reads off each related record and a save
-     * writes back onto it, and those of the layouts around them.
-     * Read off a clone, so the shared field instances the item schemas are cloned
-     * from keep their own cached paths.
+     * The dotted state paths the item schemas declare, relative to one item —
+     * those of their fields, which a fill reads off each related record and a save
+     * writes back onto it, and those of the layouts around them. A closure may
+     * choose others in each item, so every item adds its own to the template's.
      *
      * @return list<string>
      */
     public function getItemStatePaths(): array
     {
-        return array_map(strval(...), array_keys($this->getItemStateComponents()));
+        $itemStatePaths = [];
+
+        foreach ([$this->makeTemplateSchema(), ...$this->getCachedDefaultChildSchemas()] as $itemSchema) {
+            $itemStatePaths += $itemSchema instanceof Schema ? array_flip($this->getStatePathsWithin($itemSchema)) : [];
+        }
+
+        return array_map(strval(...), array_keys($itemStatePaths));
     }
 
     public function defaultItems(int|Closure $count): static
@@ -1713,21 +1715,29 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $reader = $this->getAssociationReader();
         $accessor = $this->getPropertyAccessor();
-        $itemStateComponents = $this->getItemStateComponents(onlyLeaves: true);
-
-        $loadHooks = array_filter(
-            $this->getTemplateNestedRelationshipHooks(),
-            static fn(Component $component): bool => $component->hasLoadStateFromRelationships(),
-        );
 
         $related = $accessor->getFromRecord($record, $this->getRelationshipNameOrFail());
 
         $items = [];
+        $templateComponents = null;
 
         foreach (is_iterable($related) ? $related : [] as $child) {
             if (! is_object($child)) {
                 continue;
             }
+
+            $itemKey = $this->getRecordItemKey($reader->getRecordKey($child));
+            $itemSchema = $this->cachedDefaultChildSchemas[$itemKey] ?? null;
+
+            // No closure runs here: the schema shows each one its item first, and asks again for what they choose by it.
+            $itemStateComponents = $itemSchema instanceof Schema
+                ? $this->getRelatedStateComponents($itemSchema, $itemSchema->getStatePath() . '.', shouldBuild: false)
+                : $templateComponents ??= $this->getTemplateStateComponents();
+
+            $loadHooks = array_filter(
+                $itemStateComponents,
+                static fn(Component $component): bool => $component->hasLoadStateFromRelationships(),
+            );
 
             $itemData = [];
 
@@ -1755,7 +1765,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 $accessor->setInArray($itemData, $itemStatePath, $value);
             }
 
-            $items[$this->getRecordItemKey($reader->getRecordKey($child))] = $this->requireFilledItemData($itemData);
+            $items[$itemKey] = $this->requireFilledItemData($itemData);
         }
 
         return $items;
@@ -1776,13 +1786,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         $name = $this->getRelationshipNameOrFail();
         $reader = $this->getAssociationReader();
         $accessor = $this->getPropertyAccessor();
-        $itemStatePaths = array_map(strval(...), array_keys($this->getItemStateComponents(onlyLeaves: true)));
-        $layoutStatePaths = array_diff($this->getItemStatePaths(), $itemStatePaths);
         $orderColumn = $this->getOrderColumn();
-        $routesSaveHooks = array_any(
-            $this->getTemplateNestedRelationshipHooks(),
-            static fn(Component $component): bool => $component->hasSaveRelationships(),
-        );
 
         $related = $accessor->getFromRecord($record, $name);
 
@@ -1829,17 +1833,20 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 $newRecords[] = $child;
             }
 
-            $saveHooks = $routesSaveHooks
-                ? array_filter(
-                    $this->getItemSchemaOrFail((string) $itemKey)->getNestedRelationshipHooks(),
-                    static fn(Component $component): bool => $component->hasSaveRelationships(),
-                )
-                : [];
+            // Each item is asked for its own fields, because a closure may choose others in each.
+            $itemSchema = $this->getItemSchemaOrFail((string) $itemKey);
+            $itemStateComponents = $this->getRelatedStateComponents($itemSchema, $itemSchema->getStatePath() . '.');
+            $itemStatePaths = array_map(strval(...), array_keys($itemStateComponents));
+
+            $saveHooks = array_filter(
+                $itemStateComponents,
+                static fn(Component $component): bool => $component->hasSaveRelationships(),
+            );
 
             // A cast on a layout may have made an object of the fields inside it, which is then the value to write. The
             // browser cannot send one.
             $objectStatePaths = array_filter(
-                $layoutStatePaths,
+                array_diff($this->getStatePathsWithin($itemSchema), $itemStatePaths),
                 static fn(string $layoutStatePath): bool => is_object($accessor->getFromArray($itemData, $layoutStatePath)),
             );
 
@@ -1897,56 +1904,49 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     }
 
     /**
-     * The relationship hooks one item declares, keyed by their item-relative
-     * paths — read off the template, because a fill runs before a single item
-     * exists to read from. The same walk answers
-     * {@see routesNestedRelationshipHookAt()}, so what the mapper is told is
-     * routed and what the fill routes are one set.
-     *
-     * @return array<string, Component>
+     * The schema every item's is cloned from, as a clone, so that the shared field
+     * instances keep their own cached paths.
      */
-    private function getTemplateNestedRelationshipHooks(): array
+    private function makeTemplateSchema(): ?Schema
     {
-        return $this->getChildSchema()?->getClone()->getNestedRelationshipHooks() ?? [];
+        return $this->getChildSchema()?->getClone();
     }
 
     /**
-     * The item fields behind {@see getItemStatePaths()}, keyed by that path — the
-     * last declared keeping a path two share, as the record path map's own
-     * overwrite does — so a fill can ask the one reading a leaf about its casts.
-     * The leaves alone are what crosses to the related record: a layout's path names
-     * a whole value, keys no field maps included.
+     * What a fill reads for an item the state does not hold yet: the components its template declares, without those a
+     * closure chooses by the item.
      *
      * @return array<string, Component>
      */
-    private function getItemStateComponents(bool $onlyLeaves = false): array
+    private function getTemplateStateComponents(): array
     {
-        $itemSchema = $this->getChildSchema()?->getClone();
+        $templateSchema = $this->isBuiltOnDemand('default') ? null : $this->makeTemplateSchema();
 
-        if (! $itemSchema instanceof Schema) {
-            return [];
-        }
+        return $templateSchema instanceof Schema
+            ? $this->getRelatedStateComponents($templateSchema, $templateSchema->getStatePath() . '.', shouldBuild: false)
+            : [];
+    }
 
+    /**
+     * The paths of every state-bound component of an item's schema, relative to the
+     * item.
+     *
+     * @return list<string>
+     */
+    private function getStatePathsWithin(Schema $itemSchema): array
+    {
         $prefix = $itemSchema->getStatePath() . '.';
-        $itemStateComponents = [];
+        $statePaths = [];
 
         foreach ($itemSchema->getFlatComponents(withActions: false) as $component) {
-            if (! $component->isStateBound()) {
-                continue;
-            }
-
-            if ($onlyLeaves && ! $component->ownsRecordSubtree() && $component->hasPathBearingDescendants()) {
-                continue;
-            }
-
-            $statePath = $component->getStatePath();
+            $statePath = $component->isStateBound() ? $component->getStatePath() : null;
 
             if (($statePath !== null) && str_starts_with($statePath, $prefix)) {
-                $itemStateComponents[mb_substr($statePath, mb_strlen($prefix))] = $component;
+                $statePaths[] = mb_substr($statePath, mb_strlen($prefix));
             }
         }
 
-        return $itemStateComponents;
+        return array_values(array_unique($statePaths));
     }
 
     /**

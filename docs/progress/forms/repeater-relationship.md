@@ -65,16 +65,16 @@ Ours reads the column through a closure rather than passing it as Filament's tru
 ### A nested relation-backed field is routed by the item, not by the map
 
 `Select::make('author')->relationship()` inside a `relationship()` repeater — the join-entity-with-a-payload shape — maps nothing of its own: the repeater [owns its record subtree](repeater.md#a-repeater-owns-its-record-subtree), so the mapper drops every path beneath it, and a hook on a dropped path [is refused](../schemas/belongs-to-record.md#a-hook-the-record-path-map-does-not-carry-is-refused) unless the owner [speaks for it](../schemas/belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused).
-`routesNestedRelationshipHookAt()` is the repeater speaking: an owner-relative path naming an item and then something the item template declares a hook at is one this repeater routes, and both edges then run it against the *child*, which is the only record the hook could ever have meant.
+`routesNestedRelationshipHookAt()` is the repeater speaking: an owner-relative path naming an item and then something that item declares a hook at is one this repeater routes, and both edges then run it against the *child*, which is the only record the hook could ever have meant.
 
 The vouch answers from the walk that routes, so the two cannot disagree — and the walk is [`Schema::getNestedRelationshipHooks()`](../schemas/belongs-to-record.md), whose keys are already item-relative.
-Both halves of the path are checked, and the first half is the one easy to skip: the leading segment has to name one of the items the repeater currently holds, and only then is the remainder matched against the template's hooks.
+Both halves of the path are checked, and the first half is the one easy to skip: the leading segment has to name one of the items the repeater currently holds, and only then is the remainder matched against that item's hooks.
 What that leaves refused is deliberate and loud: a hooked component in a **decoration** schema (`belowContent()` and its nine siblings hang off the repeater itself, and neither edge walks them) names no item, so the vouch says no and the map refuses it by name rather than letting it never fire — and a *dotted* decoration path is refused for that same reason, rather than vouched for by a remainder that happens to spell an item's hook.
 
-The two edges discover from different places, and the asymmetry is forced.
-`fill()` runs before a single item exists — the raw state is still empty, so `getDefaultChildSchemas()` has no keys to build from — and reads the **template** child schema, off a clone, the same discipline [`getItemStatePaths()`](repeater.md#every-item-schema-is-keyed-as-well-as-re-pathed) uses.
-The save has the real thing, so it reads the **per-item** schema, whose components are the very ones the map dropped.
-It asks for that schema only where the template declares a **save** hook — the one edge that reads it — and an item key the built schemas do not cover, one a caller added by hand to the array it passed `getData()`, is built on the spot exactly as they are.
+Both edges ask each item's own schema, because a closure in the template may choose other fields in each item, by the item's own values.
+A fill meets items the state does not hold yet, so for those it reads the **template**, off a clone and without running a closure; once the state holds them, [the root asks again](../schemas/belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose) wherever their closures chose other fields.
+The save has the real thing: the item schemas whose components are the very ones the map dropped.
+An item key the built schemas do not cover, one a caller added by hand to the array it passed `getData()`, is built on the spot exactly as they are.
 So a hand-supplied item routes the hooks its template declares, and behaves the same whether or not the repeater carries one; the only shape left to throw is a repeater with no item schema at all, which has nothing to route from.
 
 Claimed paths leave the leaf walk — the hook's own key and everything under `key.` — and the subtraction is **per edge**, mirroring the root edges exactly: the fill routes the load-hooked keys and leaves save-only ones their ordinary leaf read, the save routes the save-hooked keys and leaves load-only ones their ordinary `setOnRecord()`.

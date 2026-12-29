@@ -13,17 +13,21 @@ use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Casts\DateTimeStateCast;
 use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Schemas\State\Casts\ObjectStateCast;
+use Sylament\Schemas\State\Get;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\AtelierLease;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDivider;
 use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
@@ -44,11 +48,13 @@ use Sylament\Tests\Fixtures\Forms\RepeaterHost;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Forms\TemplatedRepeater;
 use Sylament\Tests\Fixtures\Schemas\CabinetForm;
+use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
+use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -2171,6 +2177,100 @@ describe('the fields of a relationship item', function (): void {
 
         expect($schema->getData()->jars->first()->supplier)->not->toBe($supplier)
             ->name->toBe('Bolt');
+    });
+});
+
+describe('the fields a closure chooses in a relationship item', function (): void {
+    beforeEach(function (): void {
+        $this->cabinet = new Cabinet(['kind' => 'steel']);
+        $this->cabinet->addDrawer($drawer = new CabinetDrawer('Top', ['code' => '12', 'note' => 'Oak']));
+        $this->cabinet->addDrawer(new CabinetDrawer('Bottom', ['code' => '13', 'note' => 'Elm']));
+        $drawer->addDivider(new CabinetDivider('Left', ['code' => '99']));
+        $this->seed($this->cabinet);
+        $this->stored = static fn(Cabinet $cabinet): array => $cabinet->drawers->map(static fn(CabinetDrawer $drawer): array => [
+            $drawer->label,
+            $drawer->details['code'] ?? null,
+            $drawer->details['note'] ?? null,
+            ...$drawer->dividers->map(static fn(CabinetDivider $divider): string => $divider->label . ' ' . ($divider->details['code'] ?? ''))->toArray(),
+        ])->toArray();
+    });
+
+    it('fill and save as each item chooses, whatever the others do', function (Closure $components, string $path, string $value, array $typed): void {
+        CabinetLayoutForm::layOut(static fn(): array => [Hidden::make('details.kind'), Repeater::make('drawers')->relationship()->components($components())]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+
+        expect($tester->render()->crawler()->filter('input' . SchemasSelectors::boundTo("data.drawers.{$path}"))->attr('value'))->toBe($value);
+
+        $tester->call('save')->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe([['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]);
+
+        $tester->set("data.drawers.{$path}", 'Typed')->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe($typed);
+    })->with([
+        'by a field of the item' => [static fn(): array => [
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [TextInput::make('details.code')] : [TextInput::make('details.note')]),
+            Hidden::make('label'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by one, in the item that chooses another field' => [static fn(): array => [
+            Hidden::make('label'),
+            Section::make()->components(static fn(Get $get): array => match ($get('label')) {
+                'Top' => [TextInput::make('details.code')],
+                'Bottom' => [TextInput::make('details.note')],
+            }),
+        ], 'record-2.details.note', 'Elm', [['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Typed']]],
+        'by the value at the path of their layout' => [static fn(): array => [
+            Group::make(static fn(?array $state): array => ($state['note'] ?? null) === 'Oak' ? [TextInput::make('note'), TextInput::make('code')] : [Hidden::make('note')])->statePath('details'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by the record of the item' => [static fn(): array => [
+            Group::make(static fn(mixed $record): array => $record instanceof CabinetDrawer && $record->label === 'Top' ? [TextInput::make('code')] : [Text::make('No code')])->statePath('details'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by a field of the owner' => [static fn(): array => [
+            Section::make()->components(static fn(Get $get): array => $get('/data.details.kind') === 'steel' ? [TextInput::make('details.code')] : []),
+        ], 'record-2.details.code', '13', [['Top', '12', 'Oak', 'Left 99'], ['Bottom', 'Typed', 'Elm']]],
+        'in the items of an item' => [static fn(): array => [
+            Repeater::make('dividers')->relationship()->components([
+                Hidden::make('label'),
+                Group::make(static fn(Get $get): array => $get('label') === 'Left' ? [TextInput::make('code')] : [])->statePath('details'),
+            ]),
+        ], 'record-1.dividers.record-1.details.code', '99', [['Top', '12', 'Oak', 'Left Typed'], ['Bottom', '13', 'Elm']]],
+        'as the items of an item' => [static fn(): array => [
+            Hidden::make('label'),
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [Repeater::make('dividers')->relationship()->components([TextInput::make('details.code')])] : []),
+        ], 'record-1.dividers.record-1.details.code', '99', [['Top', '12', 'Oak', 'Left Typed'], ['Bottom', '13', 'Elm']]],
+    ]);
+
+    it('are saved for an item somebody adds, and shown with its values once it is stored', function (): void {
+        CabinetLayoutForm::layOut(static fn(): array => [Repeater::make('drawers')->relationship()->components([
+            TextInput::make('label'),
+            Group::make(static fn(Get $get): array => $get('label') === 'New' ? [TextInput::make('code')] : [Text::make('No code')])->statePath('details'),
+        ])]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+        $tester->set('data.drawers.added', ['label' => 'New', 'details' => ['code' => '14']])->call('save');
+
+        expect($tester->component()->data['drawers']['record-3'])->toBe(['label' => 'New', 'details' => ['code' => '14']]);
+
+        $tester->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe([['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm'], ['New', '14', null]]);
+    });
+
+    it('reach the fill callback with the values of the item that chose them', function (): void {
+        $seen = [];
+        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('drawers')->relationship()
+            ->mutateRelationshipDataBeforeFillUsing(static function (array $state) use (&$seen): array {
+                $seen[] = $state;
+
+                return $state;
+            })
+            ->components([
+                Hidden::make('label'),
+                Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [TextInput::make('details.code')] : []),
+            ]))->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['label' => 'Top', 'details' => ['code' => '12']], ['label' => 'Bottom']])
+            ->and(array_slice($seen, -2))->toBe([['label' => 'Top', 'details' => ['code' => '12']], ['label' => 'Bottom']]);
     });
 });
 

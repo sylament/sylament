@@ -1964,7 +1964,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     private function makeItemSchema(string $itemKey): ?Schema
     {
-        $itemSchema = $this->getChildSchema()?->statePath($itemKey)->key($itemKey)->getClone();
+        $itemSchema = $this->getChildSchema()?->statePath($itemKey)->key($itemKey)->inlineLabel(false)->getClone();
 
         if (! $itemSchema instanceof Schema) {
             return null;

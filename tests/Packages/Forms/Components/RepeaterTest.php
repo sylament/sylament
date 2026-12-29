@@ -77,6 +77,15 @@ describe('item schemas', function (): void {
             ->and($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): string => $item->attr('id') ?? ''))->toBe(['schema.lines.0', 'schema.lines.1']);
     });
 
+    it("keeps the labels of an item's fields above them in an inline form, save where the item asks for one beside", function (): void {
+        $crawler = $this->renderSchemaComponent(
+            Group::make([Repeater::make('lines')->components([TextInput::make('name'), TextInput::make('code')->inlineLabel()])])->inlineLabel(),
+            ['lines' => ['a' => ['name' => 'Ada', 'code' => 'A1']]],
+        );
+
+        expect($crawler->filter(FormsSelectors::INLINE_LABEL . ' > ' . FormsSelectors::LABEL_COLUMN)->each(static fn(Crawler $column): string => mb_trim($column->text())))->toBe(['Lines', 'Code']);
+    });
+
     it('gives each item its own action instances', function (): void {
         $host = new RecordMappingHost();
         $repeater = $host->mapping(Repeater::make('lines')->components([TextInput::make('name'), Actions::make([Action::make('ping'), ActionGroup::make([Action::make('publish')])])]))->getComponent('lines');

@@ -14,6 +14,8 @@ use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
+use function Sylament\Support\wrap;
+
 trait HasChildComponents
 {
     /**
@@ -25,6 +27,13 @@ trait HasChildComponents
      * @var array<array-key, Schema>|null
      */
     protected ?array $cachedDefaultChildSchemas = null;
+
+    /**
+     * What each key but `default` was last built into, null where it held nothing.
+     *
+     * @var array<string, Schema|null>
+     */
+    private array $builtSlotSchemas = [];
 
     /**
      * @param Schema|array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure|null $components
@@ -43,6 +52,7 @@ trait HasChildComponents
     {
         $this->childComponents[$key] = $components;
         $this->cachedDefaultChildSchemas = null;
+        unset($this->builtSlotSchemas[$key]);
 
         return $this;
     }
@@ -87,60 +97,102 @@ trait HasChildComponents
      */
     public function hasPathBearingDescendants(): bool
     {
-        foreach ($this->getChildSchemas() as $childSchema) {
-            foreach ($childSchema->getFlatComponents(withActions: false) as $descendant) {
-                if ($descendant->isStateBound()) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return $this->hasStateBoundDescendants(shouldBuild: true) === true;
     }
 
     /**
-     * Whether a component nested under this one is state-bound, null when none has a state path. The walk stops at
-     * the first that is and caches no child schema it had to build, because it may run before the state a closure
-     * builds them from is written. The answer found beneath a component is handed to it, so no level is walked twice.
+     * Whether a component nested under this one is state-bound, null when none has a state path. Children a closure
+     * has yet to build may hold anything, so they make the answer yes, unless `$shouldBuild` has them built for it.
+     * The answer found beneath a component is handed to it, so no level is walked twice.
+     *
+     * @param list<Component> $builders the components whose default children were built for the answer
      */
-    private function hasStateBoundDescendants(): ?bool
+    private function hasStateBoundDescendants(bool $shouldBuild = false, array &$builders = []): ?bool
     {
-        $isCached = $this->cachedDefaultChildSchemas !== null;
         $isStateBound = null;
+        $keys = array_keys($this->childComponents);
 
-        try {
-            foreach ($this->getChildSchemas() as $childSchema) {
-                foreach ($childSchema->getComponents(withActions: false) as $component) {
-                    if ($component instanceof HasValidationConstraints && $component->isStateBound()) {
-                        return true;
-                    }
-
-                    $isDescendantStateBound = $component->hasStateBoundDescendants();
-
-                    if ($isDescendantStateBound === true) {
-                        return true;
-                    }
-
-                    if (! $component->hasStatePath()) {
-                        $isStateBound ??= $isDescendantStateBound;
-
-                        continue;
-                    }
-
-                    if ($component->assumeStateBound($isDescendantStateBound ?? true, $component->isStateBound(...))) {
-                        return true;
-                    }
-
-                    $isStateBound = false;
-                }
+        // The slots last, so a field among the children proper answers before a slot has to be built.
+        foreach ([...array_intersect($keys, ['default']), ...array_diff($keys, ['default'])] as $key) {
+            if ($shouldBuild) {
+                $this->buildChildComponents((string) $key, $builders);
             }
-        } finally {
-            if (! $isCached) {
-                $this->cachedDefaultChildSchemas = null;
+
+            $components = $this->getKnownChildComponents((string) $key);
+
+            if ($components === null) {
+                return true;
+            }
+
+            foreach ($components as $component) {
+                if ($component instanceof HasValidationConstraints && $component->isStateBound()) {
+                    return true;
+                }
+
+                // A component that repeats its declared children and holds no item yet has given them no container to build in.
+                $isDescendantStateBound = $component->hasStateBoundDescendants($shouldBuild && isset($component->container), $builders);
+
+                if ($isDescendantStateBound === true) {
+                    return true;
+                }
+
+                if (! $component->hasStatePath()) {
+                    $isStateBound ??= $isDescendantStateBound;
+
+                    continue;
+                }
+
+                if ($component->assumeStateBound($isDescendantStateBound ?? $component->isStateBoundWithoutDescendants(), $component->isStateBound(...))) {
+                    return true;
+                }
+
+                $isStateBound = false;
             }
         }
 
         return $isStateBound;
+    }
+
+    /**
+     * @param list<Component> $builders
+     */
+    private function buildChildComponents(string $key, array &$builders): void
+    {
+        if ($key !== 'default') {
+            if (! array_key_exists($key, $this->builtSlotSchemas)) {
+                $this->getChildSchema($key);
+            }
+
+            return;
+        }
+
+        if ($this->cachedDefaultChildSchemas === null) {
+            $this->getCachedDefaultChildSchemas();
+            $builders[] = $this;
+        }
+    }
+
+    /**
+     * The components under a child-schema key as they were last built, else as they are declared, without building
+     * any: null when a closure or a schema declares them and nothing has built them yet.
+     *
+     * @return list<Component>|null
+     */
+    private function getKnownChildComponents(string $key): ?array
+    {
+        $isBuilt = $key === 'default' ? $this->cachedDefaultChildSchemas !== null : array_key_exists($key, $this->builtSlotSchemas);
+        $schemas = $key === 'default' ? $this->cachedDefaultChildSchemas ?? [] : array_filter([$this->builtSlotSchemas[$key] ?? null]);
+        $declared = $this->childComponents[$key] ?? [];
+
+        if ($schemas !== []) {
+            return array_merge(...array_map(static fn(Schema $schema): array => array_values($schema->getComponents(withActions: false)), array_values($schemas)));
+        }
+
+        if ($declared instanceof Closure || $declared instanceof Schema) {
+            return $isBuilt ? [] : null;
+        }
+
+        return array_values(array_filter(wrap($declared), static fn(mixed $component): bool => $component instanceof Component));
     }
 
     /**
@@ -175,30 +227,24 @@ trait HasChildComponents
 
         $key ??= 'default';
 
-        $components = $this->evaluate($this->childComponents[$key] ?? []) ?: [];
-        if ($components === []) {
-            return $key === 'default'
-                ? $this->configureChildSchema(
-                    $this->makeChildSchema($key),
-                    $key,
-                )
-                : null;
+        $components = $this->whileReadingStateOfHost(fn() => $this->evaluate($this->childComponents[$key] ?? [])) ?: [];
+
+        $schema = match (true) {
+            $components === [] && $key !== 'default' => null,
+            $components instanceof Schema => $components
+                ->liveComponent($this->getLiveComponentOrNull())
+                ->parentComponent($this),
+            $components === [] => $this->makeChildSchema($key),
+            default => $this->makeChildSchema($key)->components($components),
+        };
+
+        $schema = $schema instanceof Schema ? $this->configureChildSchema($schema, $key) : null;
+
+        if ($key !== 'default') {
+            $this->builtSlotSchemas[$key] = $schema;
         }
 
-        if ($components instanceof Schema) {
-            return $this->configureChildSchema(
-                $components
-                    ->liveComponent($this->getLiveComponentOrNull())
-                    ->parentComponent($this),
-                $key,
-            );
-        }
-
-        return $this->configureChildSchema(
-            $this->makeChildSchema($key)
-                ->components($components),
-            $key,
-        );
+        return $schema;
     }
 
     /**
@@ -242,6 +288,7 @@ trait HasChildComponents
     protected function cloneChildComponents(): static
     {
         $this->cachedDefaultChildSchemas = null;
+        $this->builtSlotSchemas = [];
 
         foreach ($this->childComponents as $key => $childComponents) {
             if (is_array($childComponents)) {

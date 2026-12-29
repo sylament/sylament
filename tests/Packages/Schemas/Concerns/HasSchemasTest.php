@@ -11,20 +11,25 @@ use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Wizard;
+use Sylament\Schemas\Concerns\HasSchemas;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Get;
 use Sylament\Tests\Fixtures\Entity\Article;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
 use Sylament\Tests\Fixtures\Entity\BerthCleat;
 use Sylament\Tests\Fixtures\Entity\BerthMooring;
 use Sylament\Tests\Fixtures\Entity\BoundVolume;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
+use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\IndexedBinder;
 use Sylament\Tests\Fixtures\Entity\IndexedBinderSheet;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\NurseryBench;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\StampedBulletin;
 use Sylament\Tests\Fixtures\Entity\VettedBinder;
 use Sylament\Tests\Fixtures\Entity\VettedBinderSheet;
@@ -50,6 +55,7 @@ use Sylament\Tests\Fixtures\Schemas\WizardForm;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\Validator\Constraints\Type;
 
 it('keeps the constraint each error failed beside its message, which the re-rendered host still holds', function (): void {
@@ -962,4 +968,129 @@ describe('a schema that only displays', function (): void {
 
         expect($page->data)->toBe([]);
     })->with(['plain', 'group', 'relationship']);
+
+    it('leaves a property of the host as it is when it is filled, writing nothing to it even for a moment', function (Closure $host, Closure $components): void {
+        $page = $host();
+        $schema = $page->makeSchema()->components($components());
+        $page->cacheSchema('schema', $schema);
+        $schema->fill();
+        $page->persistOldState();
+
+        expect($page->supplier->name)->toBe('Acme')
+            ->and($page->writes)->toBe(0)
+            ->and($page->oldState)->toBe([]);
+    })->with([
+        'one that takes no null' => [static fn(): InteractsWithSchemas => new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            public int $writes = 0;
+
+            public Product $supplier {
+                set {
+                    $this->writes++;
+                    $this->supplier = $value;
+                }
+            }
+
+            public function __construct()
+            {
+                $this->supplier = new Product('Acme');
+                $this->writes = 0;
+            }
+        }],
+        'one that takes a null' => [static fn(): InteractsWithSchemas => new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            public int $writes = 0;
+
+            public ?Product $supplier {
+                set {
+                    $this->writes++;
+                    $this->supplier = $value;
+                }
+            }
+
+            public function __construct()
+            {
+                $this->supplier = new Product('Acme');
+                $this->writes = 0;
+            }
+        }],
+        'one that cannot be written' => [static fn(): InteractsWithSchemas => new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            public int $writes = 0;
+
+            public private(set) Product $supplier;
+
+            public function __construct()
+            {
+                $this->supplier = new Product('Acme');
+            }
+        }],
+        'one that answers another object on every read' => [static fn(): InteractsWithSchemas => new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            public int $writes = 0;
+
+            public Product $supplier {
+                get => new Product('Acme');
+                set {
+                    $this->writes++;
+                }
+            }
+        }],
+    ])->with([
+        'a display' => [static fn(): array => [DisplayOnlyComponent::make('supplier.name')]],
+        'a layout' => [static fn(): array => [Group::make([DisplayOnlyComponent::make('name')])->statePath('supplier')->default(['name' => 'x'])]],
+        'a layout whose children a closure builds' => [static fn(): array => [Group::make(static fn(mixed $state): array => [DisplayOnlyComponent::make('name')])->statePath('supplier')->default(['name' => 'x'])]],
+        'a layout below the property' => [static fn(): array => [Group::make(static fn(): array => [DisplayOnlyComponent::make('name')])->statePath('supplier.maker')]],
+    ]);
+
+    it('fills a property of the host from the default its fields are built from', function (Closure $children): void {
+        $page = new class implements InteractsWithSchemas {
+            use HasSchemas;
+
+            /**
+             * @var array<string, mixed>|null
+             */
+            public ?array $address = null;
+        };
+        $page->makeSchema()->components([Group::make($children)->statePath('address')->default(['country' => 'NO'])])->fill();
+
+        expect($page->address)->toBe(['country' => 'NO', 'city' => null]);
+    })->with([
+        'by a closure that needs it' => [static fn(array $state): array => $state['country'] === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : []],
+        'by one that builds others without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : [TextInput::make('country')]],
+    ]);
+
+    it('answers null to a layout that asks for state on a host without the property, where a field is refused', function (Closure $layout): void {
+        $seen = [];
+        $page = new DisplayPage();
+        $page->cacheSchema('page', $page->makeSchema()->record(new Garden('Kew'))->components([
+            $layout(static function (mixed $state, mixed $rawState, Get $get) use (&$seen): array {
+                $seen = [...$seen, $state, $rawState, $get('/missing'), $get('/missing.name'), $get('absent')];
+
+                return [DisplayOnlyComponent::make('name')];
+            }),
+        ]));
+        $page->persistOldState();
+
+        expect($seen)->toBe([null, null, null, null, null])
+            ->and($page->oldState)->toBe([]);
+
+        $page->cacheSchema('page', $page->makeSchema()->components([TextInput::make('missing')]));
+
+        expect(static fn(): mixed => $page->persistOldState())->toThrow(NoSuchPropertyException::class);
+    })->with([
+        'a layout with a path' => [static fn(Closure $children): Group => Group::make($children)->statePath('missing')],
+        'one without a path inside it' => [static fn(Closure $children): Group => Group::make([Section::make()->components($children)])->statePath('missing')],
+    ]);
+
+    it('surfaces the error of a closure that builds children, not that of a property the host lacks', function (): void {
+        $page = new DisplayPage();
+        $schema = $page->makeSchema()->components([Group::make(static fn(): array => throw new DomainException('The closure failed.'))->statePath('missing')]);
+
+        expect(static fn(): Schema => $schema->fill())->toThrow(DomainException::class, 'The closure failed.');
+    });
 });

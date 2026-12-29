@@ -6,7 +6,11 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\State\Get;
+use Sylament\Schemas\State\Set;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Schemas\CabinetForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\ForwardWriterForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -279,6 +283,7 @@ describe('a component that only displays', function (): void {
         );
         $this->host->data = ['author' => ['name' => 'Ada'], 'editor' => ['name' => 'Grace']];
         $data = ['author' => ['name' => 'Ada'], 'editor' => ['name' => 'Grace']];
+        $schema->getFlatComponents();
         $schema->getFlatComponents(withHidden: false);
 
         expect($seen)->toBe([$data, ['name' => 'Ada'], null]);
@@ -307,6 +312,10 @@ describe('a layout whose children come from a closure', function (): void {
             Group::make(static fn(Get $get): array => $get('name') === null ? [TextInput::make('kind')] : []),
             Group::make(static fn(?array $state): array => ($state['kind'] ?? null) === 'person' ? [TextInput::make('name')] : []),
         ])->statePath('author')->default(['kind' => 'person'])],
+        'the default of the layout around it, which shows something as well' => [fn(): Group => Group::make([
+            DisplayOnlyComponent::make('code'),
+            Group::make(static fn(?array $state): array => ($state['kind'] ?? null) === 'person' ? [TextInput::make('kind'), TextInput::make('name')] : []),
+        ])->statePath('author')->default(['kind' => 'person'])],
         'the default of a field before it' => [fn(): Group => Group::make([
             Group::make([TextInput::make('kind')->default('person')]),
             Group::make(static fn(Get $get): array => $get('kind') === 'person' ? [TextInput::make('name')] : []),
@@ -325,6 +334,74 @@ describe('a layout whose children come from a closure', function (): void {
         'from a closure that cannot run without the state' => [static fn(array $state): array => $state['kind'] === 'person' ? [TextInput::make('name')] : []],
     ]);
 
+    it('saves no value for what they show in place of a field, though the browser sends one', function (): void {
+        $this->seed($cabinet = new Cabinet(['access' => 'locked', 'code' => '4711']));
+        $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'locked'])->refresh();
+
+        expect($tester->render()->crawler())
+            ->toContainElement('[data-display="code"]', '4711')
+            ->not->toContainElement('input' . Selectors::boundTo('data.details.code'));
+
+        $tester->set('data.details.code', 'Forged')->call('save');
+
+        expect($this->reload($cabinet)->details)->toEqual(['access' => 'locked', 'code' => '4711']);
+    });
+
+    it('answers them its state as the host holds it, whether they show it or edit it', function (Closure $layout): void {
+        $schema = $this->host->mapping($layout(static fn(mixed $state): array => is_array($state) && ($state['access'] ?? null) === 'locked' ? [DisplayOnlyComponent::make('code')] : [TextInput::make('code')]));
+        $this->host->data = ['details' => ['access' => 'locked', 'code' => 'Forged']];
+
+        $schema->getFlatComponents();
+
+        expect(array_map(get_class(...), $schema->getFlatComponents()))->not->toContain(TextInput::class)
+            ->and($schema->getState())->toBe([]);
+    })->with([
+        'as $state' => [static fn(Closure $children): Group => Group::make(static fn(mixed $state): array => $children($state))->statePath('details')],
+        'as $rawState' => [static fn(Closure $children): Group => Group::make(static fn(mixed $rawState): array => $children($rawState))->statePath('details')],
+        'as $get() of its own path' => [static fn(Closure $children): Group => Group::make(static fn(Get $get): array => $children($get('details')))->statePath('details')],
+        'to a slot of its own' => [static fn(Closure $children): Section => Section::make()->statePath('details')->footer(static fn(mixed $state): array => $children($state))],
+        'to a layout without a path inside it' => [static fn(Closure $children): Group => Group::make([Section::make()->components(static fn(mixed $state): array => $children($state))])->statePath('details')],
+        'to a slot of a layout without a path beside a display' => [static fn(Closure $children): Group => Group::make([
+            DisplayOnlyComponent::make('access'),
+            Section::make()->footer(static fn(mixed $state): array => $children($state)),
+        ])->statePath('details')],
+    ]);
+
+    it('runs the closures no more often than without the paths, in slots and nested, and whatever they read', function (): void {
+        $count = function (bool $hasPaths): array {
+            $runs = ['slot' => 0, 'nested' => 0, 'reading each other' => 0];
+            $run = static function (string $closure, array $components) use (&$runs): array {
+                $runs[$closure]++;
+
+                return $components;
+            };
+            $nested = [TextInput::make('leaf')];
+
+            for ($depth = 1; $depth <= 6; $depth++) {
+                $nested = [Group::make(static fn(mixed $state): array => $run('nested', $nested))->statePath($hasPaths ? "level{$depth}" : null)];
+            }
+
+            $host = $this->validatingRecordMappingHost();
+            $schema = $host->mapping(
+                Section::make()->statePath($hasPaths ? 'outer' : null)->components([
+                    Section::make()->statePath($hasPaths ? 'inner' : null)
+                        ->afterHeader(static fn(): array => $run('slot', [Text::make('Slot')]))
+                        ->components([TextInput::make('title')]),
+                ]),
+                ...$nested,
+                ...array_map(static fn(string $path): Group => Group::make(static fn(Get $get): array => $run('reading each other', [TextInput::make("{$path}Field")->label(implode(' ', array_map(static fn(string $other): string => get_debug_type($hasPaths ? $get($other) : null), ['a', 'b', 'c', 'd'])))]))->statePath($hasPaths ? $path : null), ['a', 'b', 'c', 'd']),
+            );
+            $schema->fill();
+            $host->persistOldState();
+            $host->callAfterSchemaStateUpdated();
+            $schema->getState();
+
+            return $runs;
+        };
+
+        expect($count(true))->toBe($count(false));
+    });
+
     it('answers its state to the closure that builds them', function (): void {
         $schema = $this->host->mapping(
             Group::make(static fn(Get $get, mixed $state): array => $get('author') === $state && $state === ['name' => 'Ada'] ? [TextInput::make('name')] : [])->statePath('author'),
@@ -334,6 +411,55 @@ describe('a layout whose children come from a closure', function (): void {
 
         expect($schema->getState())->toBe(['author' => ['name' => 'Ada'], 'editor' => ['name' => 'Grace']]);
     });
+
+    it('leaves what a closure of its own sets elsewhere while it finds out that they only display', function (Closure $layout): void {
+        $this->host->mapping(TextInput::make('title'), $layout())->fill();
+
+        expect($this->host->data)->toBe(['title' => 'Set']);
+    })->with([
+        'its default' => [fn(): Group => Group::make(static fn(): array => [DisplayOnlyComponent::make('name')])->statePath('author')->default(static function (Set $set): array {
+            $set('title', 'Set');
+
+            return ['name' => 'x'];
+        })],
+        'the closure that builds them' => [fn(): Group => Group::make(static function (Set $set): array {
+            $set('title', 'Set');
+
+            return [DisplayOnlyComponent::make('name')];
+        })->statePath('author')],
+        'one that builds those of a layout inside it' => [fn(): Group => Group::make([Group::make(static function (Set $set): array {
+            $set('../title', 'Set');
+
+            return [DisplayOnlyComponent::make('name')];
+        })])->statePath('author')],
+    ]);
+
+    it('leaves a key above its path as it was once they turn out to only display', function (array $data): void {
+        $this->host->data = $data;
+        $this->host->mapping(Group::make(static fn(): array => [DisplayOnlyComponent::make('name')])->statePath('author.address')->default(['name' => 'x']))->fill();
+
+        expect($this->host->data)->toBe($data);
+    })->with([
+        'none' => [[]],
+        'null' => [['author' => null]],
+        'a scalar' => [['author' => 'Ada']],
+        'an array without it' => [['author' => ['name' => 'Ada']]],
+        'an array with it' => [['author' => ['address' => ['city' => 'Oslo'], 'name' => 'Ada']]],
+    ]);
+
+    it('takes a clone one of its closures makes for what the clone holds', function (Closure $layout): void {
+        $clone = null;
+        $this->host->mapping($layout(static function (Group $component) use (&$clone): array {
+            $clone = $component->getClone()->components([DisplayOnlyComponent::make('name')]);
+
+            return [];
+        }))->fill();
+
+        expect($clone?->isStateBound())->toBeFalse();
+    })->with([
+        'its default' => [static fn(Closure $make): Group => Group::make([DisplayOnlyComponent::make('name')])->statePath('author')->components(static fn(): array => [])->default($make)],
+        'the one that builds its children' => [static fn(Closure $make): Group => Group::make($make)->statePath('author')],
+    ]);
 
     it('leaves nothing of its own default behind when they turn out to only display, to the bag or to a field beneath its path', function (): void {
         $this->host->mapping(

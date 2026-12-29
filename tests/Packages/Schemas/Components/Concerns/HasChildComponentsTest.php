@@ -139,6 +139,46 @@ describe('components that only display among the children', function (): void {
             ->and($schema->getData(['meta' => ['title' => 'Emma']])->meta)->toBe(['title' => 'Emma']);
     });
 
+    it('leave a field a field while nothing has built the slot whose closure answers one', function (): void {
+        $this->host->mapping($field = TextInput::make('title')->belowContent(static fn(): array => [DisplayOnlyComponent::make('shelfMark')]))->getComponents();
+
+        expect($field->hasPathBearingDescendants())->toBeFalse();
+    });
+
+    it('are each asked once whether they hold state, however deep the layouts around them are nested', function (): void {
+        $display = new class extends DisplayOnlyComponent {
+            public int $questions = 0;
+
+            public function isStateBound(): bool
+            {
+                $this->questions++;
+
+                return parent::isStateBound();
+            }
+        };
+        $layout = Group::make([$display->statePath('isbn')])->statePath('level');
+
+        for ($depth = 1; $depth <= 10; $depth++) {
+            $layout = Group::make([$layout])->statePath('level');
+        }
+
+        expect($layout->isStateBound())->toBeFalse()
+            ->and($display->questions)->toBe(1);
+    });
+
+    it('make a section a holder of state once its slot or that of its clone may hold a field', function (): void {
+        $slot = static fn(Section $component): array => $component->getStatePath(isAbsolute: false) === 'copy' ? [TextInput::make('title')] : [DisplayOnlyComponent::make('isbn')];
+        $section = Section::make('Card')->statePath('meta')->components([DisplayOnlyComponent::make('title')])->footer($slot);
+        $this->host->mapping($section)->getFlatComponents();
+
+        expect($section->isStateBound())->toBeFalse()
+            ->and($section->getClone()->statePath('copy')->isStateBound())->toBeTrue();
+
+        $section->footer(static fn(): array => [TextInput::make('title')]);
+
+        expect($section->isStateBound())->toBeTrue();
+    });
+
     it('make a group a holder of state once it is given a field', function (): void {
         $group = Group::make([DisplayOnlyComponent::make('isbn')])->statePath('meta');
         $outer = Group::make([Section::make('Card')->components([$group])])->statePath('card');

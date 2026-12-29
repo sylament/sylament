@@ -31,6 +31,8 @@ trait HasComponents
      */
     protected ?array $cachedComponents = null;
 
+    private bool $hasListedFlatComponents = false;
+
     /**
      * @param array<Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface>|Component|Action|ActionGroup|string|Markup|Template|TranslatableInterface|Closure $components
      */
@@ -38,6 +40,7 @@ trait HasComponents
     {
         $this->components = $components;
         $this->cachedComponents = null;
+        $this->hasListedFlatComponents = false;
 
         return $this;
     }
@@ -55,6 +58,7 @@ trait HasComponents
         }
 
         $this->cachedComponents = null;
+        $this->hasListedFlatComponents = false;
 
         return $this;
     }
@@ -231,6 +235,7 @@ trait HasComponents
     public function getFlatComponents(bool $withActions = true, bool $withHidden = true): array
     {
         $flatComponents = [];
+        $this->hasListedFlatComponents = $this->hasListedFlatComponents || $withHidden;
 
         foreach ($this->getComponents($withActions, $withHidden) as $component) {
             $flatComponents[] = $component;

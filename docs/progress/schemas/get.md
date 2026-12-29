@@ -16,7 +16,7 @@ A schema component's template receives it as `get` ([component.md](component.md#
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`__invoke()` — own-state / sibling / cross-container resolution + raw-bag fallback](../../../packages/schemas/src/State/Get.php) | [`__invoke()`](../../../vendor/filament/schemas/src/Components/Utilities/Get.php) | done | — | [diverges](#a-path-nothing-holds-is-null-to-a-component-that-is-not-state-bound-and-an-error-to-a-field) |
+| [`__invoke()` — own-state / sibling / cross-container resolution + raw-bag fallback](../../../packages/schemas/src/State/Get.php) | [`__invoke()`](../../../vendor/filament/schemas/src/Components/Utilities/Get.php) | done | — | [diverges](#a-path-nothing-holds-is-an-error-to-a-field-and-null-to-any-other-component) |
 | [Typed accessors `string()` / `integer()` / `float()` / `boolean()` / `array()` / `date()` / `enum()`](../../../packages/schemas/src/State/Get.php) | [`string()` …](../../../vendor/filament/schemas/src/Components/Utilities/Get.php) | done | — | [diverges](#date-answers-a-datetimeimmutable-where-filament-answers-carbon) · [diverges](#a-cast-of-a-state-no-scalar-carries-throws-where-filament-casts-it) |
 | [`filled()` / `blank()` convenience predicates](../../../packages/schemas/src/State/Get.php) | [`filled()` / `blank()`](../../../vendor/filament/schemas/src/Components/Utilities/Get.php) | done | — | — |
 | [`value()`, the Twig spelling of `__invoke()`](../../../packages/schemas/src/State/Get.php) | — | done | — | [diverges](#value-is-a-sylament-only-reader-because-a-template-cannot-call-the-object) |
@@ -24,12 +24,12 @@ A schema component's template receives it as `get` ([component.md](component.md#
 
 ## Divergences
 
-### A path nothing holds is null to a component that is not state-bound, and an error to a field
+### A path nothing holds is an error to a field, and null to any other component
 
 A path no component names is read off the host, whose accessor throws when the host has no property for the path's first segment.
 Filament's `data_get()` answers null there for every component.
 A field keeps the error, because its schema is bound to the host's properties and the path can only be misspelled.
-A component that is [not state-bound](component.md#a-component-that-only-displays-is-not-state-bound), one that only displays or a layout component without a path, reads null instead, because it may sit on a page that has no such property, or in a schema with no host at all.
+A component that implements no `HasValidationConstraints`, a layout or one that [only displays](component.md#a-component-that-only-displays-is-not-state-bound), reads null instead, because it may sit on a page that has no such property, or in a schema with no host at all.
 The host is asked for only then, so `$get()` of another component works in a schema rendered without one.
 
 ### The skip-child-schemas search state is per-call, with no static re-entrancy stack

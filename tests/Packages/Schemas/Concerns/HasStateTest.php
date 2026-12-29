@@ -6,6 +6,7 @@ use Sylament\Forms\Components\KeyValue;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
@@ -172,6 +173,43 @@ describe('a component that only displays', function (): void {
     })->with([
         'a display' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('title')],
         'a layout that holds only displays' => [fn(): Group => Group::make([DisplayOnlyComponent::make('main')])->statePath('title')],
+    ]);
+
+    it('keeps no value of an unsaved field of its path in the state of a schema nothing has walked yet', function (Closure $display): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->dehydrated(false), $display());
+        $host->data = ['title' => 'Forged'];
+
+        expect($schema->getStateSnapshot())->toBe([]);
+    })->with([
+        'a layout whose children a closure builds' => [fn(): Group => Group::make(static fn(): array => [DisplayOnlyComponent::make('main')])->statePath('title')],
+        'one that holds a hidden layout of its kind' => [fn(): Group => Group::make([
+            DisplayOnlyComponent::make('main'),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('sub')])->hidden(),
+        ])->statePath('title')],
+    ]);
+
+    it('adds no key to the state of a schema nothing has walked yet', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title'), Group::make([
+            DisplayOnlyComponent::make('main'),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('sub')])->hidden(),
+        ])->statePath('author'));
+        $host->data = ['title' => 'Dune'];
+
+        expect($schema->getStateSnapshot())->toBe(['title' => 'Dune']);
+    });
+
+    it('leaves a field beneath the path of an unsaved layout of its kind in the state of a schema nothing has walked yet', function (Closure $layout): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($layout()->statePath('meta')->hidden(), TextInput::make('meta.title'));
+        $host->data = ['meta' => ['title' => 'Typed']];
+
+        expect($schema->getStateSnapshot())->toBe(['meta' => ['title' => 'Typed']]);
+    })->with([
+        'one whose children a closure builds' => [fn(): Group => Group::make(static fn(): array => [DisplayOnlyComponent::make('isbn')])],
+        'one that holds such a layout, whose closure reads its state' => [fn(): Group => Group::make([Group::make(static fn(mixed $state): array => [DisplayOnlyComponent::make('isbn')])->statePath('sub')])],
+        'one that holds one in a slot' => [fn(): Section => Section::make()->footer([Group::make(static fn(mixed $state): array => [DisplayOnlyComponent::make('isbn')])])],
     ]);
 
     it('changes nothing a field of its path validates and saves, whichever state hooks it declares', function (): void {

@@ -11,6 +11,7 @@ use LogicException;
 use ReflectionEnum;
 use Stringable;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Symfony\Component\PropertyAccess\Exception\ExceptionInterface;
 
@@ -42,19 +43,19 @@ class Get
     }
 
     /**
-     * The host's value at a path no component names. A component that is not state-bound may sit on a host without
-     * the property, or on none, so it reads null there.
+     * The host's value at a path no component names. A component that declares no validation constraints may sit on a
+     * host without the property, or on none, so it reads null there.
      */
     private function getFromLiveComponent(string $path): mixed
     {
-        if (!$this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas && ! $this->component->isStateBound()) {
+        if (!$this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas && !$this->component instanceof HasValidationConstraints) {
             return null;
         }
 
         try {
             return $this->component->getPropertyAccessor()->get($this->component->getLiveComponent(), $path);
         } catch (ExceptionInterface $exception) {
-            if ($this->component->isStateBound()) {
+            if ($this->component instanceof HasValidationConstraints) {
                 throw $exception;
             }
 

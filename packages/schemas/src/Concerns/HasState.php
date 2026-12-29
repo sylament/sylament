@@ -185,37 +185,74 @@ trait HasState
      */
     private function hydrateComponentState(Component $component, bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): ?Closure
     {
-        if ($component instanceof HasValidationConstraints || ! $component->hasStatePath()) {
-            $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+        $before = $component instanceof HasValidationConstraints || ! $component->isStateBound() ? null : $this->getArrayOfHost($component);
+        $recordsBefore = [$appliedStateCastPaths, $hydratedDefaultState];
 
+        $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+
+        if ($before === null) {
             return null;
         }
 
         $accessor = $this->getPropertyAccessor();
-        $host = $this->getLiveComponent();
-        $property = explode('.', (string) $component->getStatePath(), 2)[0];
+        [$property, $path] = explode('.', (string) $component->getStatePath(), 2);
+        $written = $before;
+        $accessor->setInArray($written, $path, $accessor->getFromArray($this->getArrayOfHost($component) ?? [], $path));
+
+        return function () use ($component, $property, $before, $written, $recordsBefore, &$appliedStateCastPaths, &$hydratedDefaultState): void {
+            [$appliedStateCastPaths, $hydratedDefaultState] = $recordsBefore;
+            $this->getPropertyAccessor()->set($this->getLiveComponent(), $property, $this->takeBack($before, $written, $this->getArrayOfHost($component)));
+        };
+    }
+
+    /**
+     * The array of the host that holds the component's state, null when the component's path names a property itself
+     * or leads into anything but an array.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function getArrayOfHost(Component $component): ?array
+    {
+        $segments = explode('.', (string) $component->getStatePath(), 2);
 
         try {
-            $before = [$accessor->get($host, $property), $appliedStateCastPaths, $hydratedDefaultState];
+            $state = isset($segments[1]) ? $this->getPropertyAccessor()->get($this->getLiveComponent(), $segments[0]) : null;
         } catch (AccessException) {
-            // A page that only shows a record has no such property, so nothing may be written before it is known.
-            if ($component->isStateBound()) {
-                $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            return null;
+        }
+
+        if (! is_array($state)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $state */
+        return $state;
+    }
+
+    /**
+     * What `$before` is now without what one component `$written` over it: a closure of its own may have set other
+     * values meanwhile, and those stay.
+     */
+    private function takeBack(mixed $before, mixed $written, mixed $current): mixed
+    {
+        if ($current === $written) {
+            return $before;
+        }
+
+        if (! is_array($current)) {
+            return $current;
+        }
+
+        $result = is_array($before) ? $before : [];
+        $written = is_array($written) ? $written : [];
+
+        foreach ($current as $key => $value) {
+            if (! array_key_exists($key, $written) || $value !== $written[$key]) {
+                $result[$key] = $this->takeBack($result[$key] ?? null, $written[$key] ?? null, $value);
             }
-
-            return null;
         }
 
-        $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
-
-        if ($before === [$accessor->get($host, $property), $appliedStateCastPaths, $hydratedDefaultState]) {
-            return null;
-        }
-
-        return static function () use ($accessor, $host, $property, $before, &$appliedStateCastPaths, &$hydratedDefaultState): void {
-            [$state, $appliedStateCastPaths, $hydratedDefaultState] = $before;
-            $accessor->set($host, $property, $state);
-        };
+        return $result;
     }
 
     public function fillStateWithNull(): void
@@ -523,6 +560,11 @@ trait HasState
 
     public function hasDehydratedComponent(string $statePath): bool
     {
+        if ($this->dehydratedComponentsCache === null && ! $this->hasListedFlatComponents) {
+            // A layout counts as state-bound until its children are built, and one that only displays owns no path.
+            $this->getFlatComponents(withActions: false);
+        }
+
         $this->dehydratedComponentsCache ??= $this->buildDehydratedComponentsCache();
 
         return $this->dehydratedComponentsCache[$statePath] ?? false;

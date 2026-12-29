@@ -1968,6 +1968,20 @@ describe('components that only display inside an item', function (): void {
     ]);
 });
 
+it('leaves the closures of its item template alone while it holds no item', function (): void {
+    $host = $this->validatingRecordMappingHost();
+    $schema = $host->mapping(
+        Group::make([
+            Repeater::make('lines')->components([Group::make(static fn(mixed $state): array => [TextInput::make('name')])->statePath('part')]),
+        ])->statePath('order')->nullWhenBlank(),
+        TextInput::make('title'),
+    );
+    $host->data = ['order' => ['lines' => []], 'title' => 'Dune'];
+
+    expect($schema->getComponentByStatePath('data.order.lines')?->hasPathBearingDescendants())->toBeTrue()
+        ->and($schema->getState())->toBe(['order' => ['lines' => []], 'title' => 'Dune']);
+});
+
 describe('subclass templates', function (): void {
     it("renders a subclass's own template constant for its default, simple and table look", function (Closure $repeater, string $look): void {
         $render = $this->renderSchemaComponent($repeater(), ['lines' => ['a' => ['name' => 'Ada']]]);

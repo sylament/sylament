@@ -145,6 +145,7 @@ Skipping every object-valued leaf here would fill such a field empty, and the ne
 Pinned through a date and an enum cast, and through a real `DateTimePicker` inside a relationship repeater's item.
 
 *Leaf* is meant in the record walk's sense, so the collection filters exactly as [`getRecordPathMap()`](belongs-to-record.md#mapping-walks-the-record-graph-by-declared-leaf-paths) does: a nested container carrying path-bearing components contributes its leaves, never its own path, unless it [owns its subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree).
+A component without a path is no leaf either: its `getStatePath()` answers the path of what is around it, so the text of a field's `helperText()` would take the field's place at its path, and without the field's cast a date or an enum would fill empty and be written as NULL by a save nobody touched.
 Without that filter a plain `Section` at `post` around a field at `post.title` would yield both, and the save's first write would hand the whole subtree array to the object property — the write [the mapper refuses](property-accessor.md#a-missing-singular-intermediate-is-constructed-an-object-collection-is-refused).
 
 ### The stamp is a closure, floored at the target class

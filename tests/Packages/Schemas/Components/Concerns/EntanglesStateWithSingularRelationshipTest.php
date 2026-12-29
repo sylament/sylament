@@ -151,6 +151,23 @@ describe('the leaves of the related record', function (): void {
     });
 });
 
+it('fills a date and an enum with help beside them, and saves them as they are when nobody touches them', function (): void {
+    $lighthouse = new Lighthouse();
+    $lighthouse->name = 'Fastnet';
+    $lighthouse->setLog($log = new LighthouseLog());
+    $log->openedOn = new DateTimeImmutable('2026-03-14');
+    $log->beam = LighthouseBeam::Fixed;
+    $schema = $this->host->mapping(Group::make([
+        TextInput::make('openedOn')->stateCast(new DateTimeStateCast('Y-m-d', 'Y-m-d', date_default_timezone_get(), DateTimeImmutable::class))->helperText('When it first burned'),
+        TextInput::make('beam')->stateCast(new EnumStateCast(LighthouseBeam::class))->belowContent('Seen from the sea'),
+    ])->relationship('log'))->record($lighthouse);
+    $schema->fill($lighthouse);
+
+    expect($this->host->data)->toBe(['log' => ['openedOn' => '2026-03-14', 'beam' => 'fixed']])
+        ->and($schema->getData()->getLog())->toBe($log)
+        ->and($log)->openedOn->toEqual(new DateTimeImmutable('2026-03-14'))->beam->toBe(LighthouseBeam::Fixed);
+});
+
 it('writes a field of a group nested in the relationship when a text sits beside it', function (): void {
     $lighthouse = new Lighthouse();
     $lighthouse->name = 'Fastnet';

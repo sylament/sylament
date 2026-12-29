@@ -15,6 +15,8 @@ use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Casts\DateTimeStateCast;
+use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Schemas\State\Casts\ObjectStateCast;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\VerticalAlignment;
@@ -2028,6 +2030,22 @@ describe('the fields of a relationship item', function (): void {
 
         expect($schema->getData()->jars->first()->supplier)->toBe($supplier)
             ->name->toBe('Bolt');
+    });
+
+    it('fill a date and an enum with help beside them, and save them as they are when nobody touches them', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar($jar = new LarderJar('Jam', new DateTimeImmutable('2026-03-14'), JarSeal::Wax));
+        $this->seed($larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            TextInput::make('sealedOn')->stateCast(new DateTimeStateCast('Y-m-d', 'Y-m-d', date_default_timezone_get(), DateTimeImmutable::class))->helperText('When it was closed'),
+            TextInput::make('seal')->stateCast(new EnumStateCast(JarSeal::class))->belowContent('How it was closed'),
+        ]))->record($larder);
+        $schema->fill($larder);
+        $schema->getData();
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['sealedOn' => '2026-03-14', 'seal' => 'wax']]])
+            ->and($jar)->sealedOn->toEqual(new DateTimeImmutable('2026-03-14'))->seal->toBe(JarSeal::Wax);
     });
 });
 

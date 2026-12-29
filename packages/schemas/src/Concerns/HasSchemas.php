@@ -176,14 +176,17 @@ trait HasSchemas
             default => null,
         };
 
-        if ($methodName === null || method_exists(InteractsWithSchemas::class, $methodName) || (! $this->isSchemaReachable($name) && ! in_array($name, $this->getHydratedSchemaNames(), true))) {
+        // A name the host builds on every request is cached under this spelling anyway, so neither refusal below guards it.
+        $isHydrated = $methodName !== null && in_array($name, $this->getHydratedSchemaNames(), true);
+
+        if ($methodName === null || method_exists(InteractsWithSchemas::class, $methodName) || (! $isHydrated && ! $this->isSchemaReachable($name))) {
             return null;
         }
 
         $methodReflection = new ReflectionMethod($this, $methodName);
 
         // Security: PHP finds a method whatever the case of its name, so another spelling would pass a check of the name.
-        if ($methodReflection->getName() !== $methodName) {
+        if (! $isHydrated && $methodReflection->getName() !== $methodName) {
             return null;
         }
 

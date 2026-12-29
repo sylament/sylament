@@ -16,6 +16,10 @@ Render `page` in the component's template with [`sy_render_schema()`](../live-co
 
 <Example name="schemas/embedded-schema/simple" no-preview />
 
+A panel's [list page](../panels/list-records.md), a `ManageRelatedRecords` page and a [relation manager](../panels/relation-managers.md) use `form()` for their modals.
+One that also shows that schema itself must list `form` in `schemas()`.
+Otherwise the actions of the schema do not run, and a `Select` in it that searches on the server finds nothing.
+
 > [!WARNING]
 > Embed only a schema that the component's template does not also render.
 > A schema shown twice repeats the `id` of every field, so a label in the second copy points at the input of the first.

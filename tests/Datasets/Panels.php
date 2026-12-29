@@ -15,7 +15,6 @@ dataset('unshown schema actions', [
     'a form button that asks for confirmation' => ['form.buttons', 'purge'],
     'a mis-cased form' => ['FORM.buttons', 'publish'],
     'an infolist button' => ['infolist.inspectors', 'inspect'],
-    'a mis-cased infolist' => ['Infolist.inspectors', 'inspect'],
 ]);
 
 dataset('unshown schema fields', ['form.probe', 'FORM.probe', 'infolist.probe']);

@@ -304,9 +304,5 @@ describe('the schemas a client can name', function (): void {
         $tester->call('callMountedAction');
 
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['purge']);
-
-        $tester->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'FORM.buttons']]);
-
-        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 });

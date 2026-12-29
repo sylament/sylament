@@ -192,6 +192,9 @@ trait InteractsWithRelationshipTable
         return $this->getResourceRegistry()->get($relatedResource)->infolist($schema);
     }
 
+    /**
+     * @internal
+     */
     // Security: the host's `form()` and `infolist()` only feed its modals, so a client naming either would run its
     // actions with no record on a page that never shows it.
     protected function isSchemaReachable(string $name): bool

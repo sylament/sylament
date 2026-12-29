@@ -167,7 +167,19 @@ describe('resolveSchemaByName()', function (): void {
         'a second required parameter' => ['pair'],
         'a member of the host contract' => ['validateSchema'],
         'a member of the host contract by its Schema suffix' => ['make'],
+        'another letter case than its method' => ['FORM'],
     ]);
+
+    it('resolves a name the host lists, however it is spelled', function (): void {
+        $host = new class (new HookLog()) extends SchemaResolutionHost {
+            public function schemas(): array
+            {
+                return ['Form'];
+            }
+        };
+
+        expect($host->resolveSchemaByName('Form')?->getKey())->toBe('Form');
+    });
 });
 
 describe('getSchemaComponent()', function (): void {

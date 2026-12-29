@@ -39,9 +39,10 @@ interface InteractsWithSchemas
      * key must: a cached schema wins; otherwise a `<name>()` / `<name>Schema()`
      * method is accepted only after a reflection gate — it may not be a member
      * this interface declares, and its first parameter (its only required one),
-     * or failing that its return type, must be a {@see Schema}; it must be
-     * spelled as declared, and the host must not withhold it (a list page's
-     * `form()`, which only feeds its modals) — and a name the gate refuses answers `null` rather than throwing. **Never resolve a
+     * or failing that its return type, must be a {@see Schema}; unless the
+     * host builds it on every request, it must be spelled as declared and not
+     * withheld by the host (a list page's `form()`, which only feeds its
+     * modals) — and a name the gate refuses answers `null` rather than throwing. **Never resolve a
      * browser-supplied name through {@see getSchema()} instead**: it invokes
      * any same-named single-argument host method, which from a `#[LiveArg]`
      * would be arbitrary method invocation — this reflection gate is what

@@ -2,13 +2,21 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Fieldset;
+use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\IntBackedNumber;
 use Sylament\Tests\Fixtures\Schemas\ReaderForm;
+use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptWriter;
+use Sylament\Tests\Fixtures\Schemas\Record\Posting;
+use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
 use Sylament\Tests\Fixtures\Schemas\StringBackedDigit;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Twig\Error\RuntimeError;
 
 it('reads the state of the field a path leads to, its own, one up from its container or an absolute one, flagged or written from the root, through that field', function (): void {
@@ -29,6 +37,51 @@ it('reads a path inside its own component from the host, unless told to search t
     expect($this->createLiveComponent(ReaderForm::class)->render()->crawler())
         ->toContainElement('legend', 'Skipped 1')
         ->toContainElement('legend', 'Searched true');
+});
+
+describe('of a component that only displays', function (): void {
+    it('reads what another one shows, and null at a path nothing holds, in a schema with a live host and without one', function (Closure $schema): void {
+        $schema = $schema()->record(new Posting(new ManuscriptWriter('Ada'), 'Dune'))->components([
+            DisplayOnlyComponent::make('title'),
+            DisplayOnlyComponent::make('author.name'),
+            DisplayOnlyComponent::make('line')->constantState(static fn(Get $get): string => var_export([
+                $get('title'),
+                $get('author.name'),
+                $get('typo'),
+                $get('typo.deep'),
+                $get(''),
+                $get('typo', isAbsolute: true),
+            ], true)),
+            Section::make()->visible(static fn(Get $get): bool => $get('title') === 'Dune' && $get('typo') === null)->components([DisplayOnlyComponent::make('meta')->default('Seen')]),
+        ]);
+
+        expect($this->renderViewComponent($schema))
+            ->toContainElement("[data-display='line']", "array ( 0 => 'Dune', 1 => 'Ada', 2 => NULL, 3 => NULL, 4 => NULL, 5 => NULL, )")
+            ->toContainElement("[data-display='meta']", 'Seen');
+    })->with([
+        'without a host' => [static fn(): Schema => Schema::make()],
+        'on a host without the properties the paths name' => [static fn(): Schema => new RecordMappingHost()->makeSchema()],
+    ]);
+
+    it('reads the field of a path, and a property of the host no component names', function (): void {
+        $host = new RecordMappingHost();
+        $host->data = ['title' => 'Typed', 'extra' => 'Kept'];
+        $host->mapping(
+            TextInput::make('title'),
+            $display = DisplayOnlyComponent::make('line')->constantState(static fn(Get $get): array => [$get('title'), $get('extra'), $get('data', isAbsolute: true)]),
+        )->getComponents();
+
+        expect($display->getState())->toBe(['Typed', 'Kept', ['title' => 'Typed', 'extra' => 'Kept']]);
+    });
+
+    it('leaves a field to fail on a path its host has no property for, and on a schema without a host', function (Closure $schema, string $exception, string $message): void {
+        $schema()->components([$field = TextInput::make('data')])->getComponents();
+
+        expect(fn(): mixed => $field->makeGetUtility()('typo'))->toThrow($exception, $message);
+    })->with([
+        'a host without the property' => [static fn(): Schema => new RecordMappingHost()->makeSchema(), NoSuchPropertyException::class, 'typo'],
+        'no host' => [static fn(): Schema => Schema::make(), RuntimeException::class, 'Schema is not part of LiveComponent'],
+    ]);
 });
 
 describe('typed readers', function (): void {

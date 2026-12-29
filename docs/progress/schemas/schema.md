@@ -19,6 +19,7 @@ owns:
   - packages/schemas/src/Concerns/CanModifyActions.php
   - packages/schemas/src/Concerns/Cloneable.php
   - packages/schemas/src/Concerns/HasComponents.php
+  - packages/schemas/src/Concerns/HasConstantState.php
   - packages/schemas/src/Concerns/HasFieldWrapper.php
   - packages/schemas/src/Concerns/HasHeadings.php
   - packages/schemas/src/Concerns/HasKey.php
@@ -72,7 +73,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`mutateStateForValidation(array $state)`](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
 | [`getState()`'s prune to the validated keys (`pruneStateToMatchKeys()`)](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
 | `callAfterStateUpdated(string $path)` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | skipped | — | [diverges](#schema-level-afterstateupdated-dispatch-moves-to-the-hosts-posthydrate-pass) |
-| Constant state: `state()` / `constantState()` / `getConstantState()` / `getConstantStatePath()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | infolists entries | — |
+| [Constant state: `state()` / `constantState()` / `getConstantState()` / `getConstantStatePath()` / `constantStateFromRawState()` / `isConstantStateFromRawState()`](../../../packages/schemas/src/Concerns/HasConstantState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [semantics](#a-schemas-constant-state-is-what-its-components-show-not-what-its-form-holds) · [diverges](#a-schemas-constant-state-its-path-and-its-origin-come-from-one-source) · [component.md](component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records) |
 | Partial rendering: `partiallyRender()` / `shouldPartiallyRender()` / `partialRawState()` / `fillPartially()` / `fillPartiallyWithoutLoadingStateFromRelationships()` / `hydrateStatePartially()` / `shouldLoadStateFromRelationshipsWhenHydratingPartially()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | a UX LiveComponent partial-render equivalent | [detail](#partial-rendering-waits-on-a-ux-livecomponent-partial-render-equivalent) |
 | `getStateOnly()` / `getStateExcept()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | todo | — | — |
 | `flushCachedAbsoluteStatePaths()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | todo | — | — |
@@ -149,7 +150,30 @@ Pinned through a group in a cloned schema, in a cloned `Actions` component and i
 
 `getComponentByStatePath()` answers the first [state-bound](component.md#a-component-that-only-displays-is-not-state-bound) component of the path, and one that only displays it when there is no other, so `$get()` and `$set()` reach the field whichever of the two is declared first.
 
+### A schema's constant state is what its components show, not what its form holds
+
+`state()` is `constantState()` under another name: an object, an array, or a closure answering one, which the components of the schema that [only display](component.md#a-component-that-only-displays-is-not-state-bound) read at their own paths.
+It fills nothing, and a field never reads it; `fill()` and `rawState()` write the host's bag, and `getState()` reads that bag.
+A record given with `record()` serves the same readers, so a schema bound to a record needs no `state()`, and one given both shows its `state()`.
+A closure runs on every read, because a memo would show the old value in the response that changed it.
+
+`constantStateFromRawState()` marks a state the browser may have written, such as the raw item of a repeater, and `isConstantStateFromRawState()` is what a component asks before it vouches for something the state names, such as a file.
+The mark belongs to the state it was set beside, so a schema that reads its own record below a marked one is not marked.
+
 ## Divergences
+
+### A schema's constant state, its path and its origin come from one source
+
+A schema reads its own state, else its record, else the record its parent component was given, else the constant state of the schema that component sits in, and an empty array when none answers ([`HasConstantState`](../../../packages/schemas/src/Concerns/HasConstantState.php)).
+The third is not Filament's: there `Group::make([...])->record($other)` hands its closures `$other` as `$record` while its entries go on reading the outer record.
+Filament has a path for the case, `getRecordConstantStatePath()` on the component, but never reaches it, because the parent's constant state it tests first is an array where there is none; it is not ported.
+Only a component around the schema counts, so a component's own `record()` changes what its closures receive and not what it shows.
+A record binding that names only a class, as a [`relationship()`](entangles-state-with-singular-relationship.md) over no related record has, answers nothing, so the read falls to the outer schema at the full path, `supplier.name`, which is null there as well.
+
+`getConstantStatePath()` answers the absolute state path of that same source, which a component's own path is read below.
+Filament decides the state, the path and the browser mark apart, testing the unevaluated property for the last two, so a closure that answers null leaves the state to the record or the outer schema while the path and the mark stay the closure's, and a component below `Group::statePath('author')` then reads `name` off a record that holds it at `author.name`.
+Here one private method answers all three.
+Its cost is a second run of a closure in the one case where the path depends on its answer: a nested schema with a closure state and no record of its own.
 
 ### A schema copies an action only another component's schema holds
 

@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sylament\Schemas\Components\Concerns;
+
+use Closure;
+use LogicException;
+
+use function Sylament\Support\blank;
+
+/**
+ * What this component shows without holding state: its own constant state, else the value at its path in its
+ * container's ({@see \Sylament\Schemas\Concerns\HasConstantState}).
+ */
+trait HasConstantState
+{
+    protected mixed $getConstantStateUsing = null;
+
+    protected bool $hasConstantState = false;
+
+    protected string|Closure|null $separator = null;
+
+    protected bool|Closure $isDistinctList = false;
+
+    /**
+     * @internal machinery state
+     */
+    protected bool $isReadingConstantState = false;
+
+    public function getConstantStateUsing(mixed $callback): static
+    {
+        $this->getConstantStateUsing = $callback;
+        $this->hasConstantState = true;
+
+        return $this;
+    }
+
+    public function constantState(mixed $state): static
+    {
+        $this->getConstantStateUsing($state);
+
+        return $this;
+    }
+
+    public function separator(string|Closure|null $separator = ','): static
+    {
+        $this->separator = $separator;
+
+        return $this;
+    }
+
+    public function getSeparator(): ?string
+    {
+        return $this->evaluate($this->separator);
+    }
+
+    public function distinctList(bool|Closure $condition = true): static
+    {
+        $this->isDistinctList = $condition;
+
+        return $this;
+    }
+
+    public function isDistinctList(): bool
+    {
+        return (bool) $this->evaluate($this->isDistinctList);
+    }
+
+    /**
+     * Read anew on every call, so what an action changed shows in the response that changed it.
+     *
+     * @internal
+     */
+    public function getConstantState(): mixed
+    {
+        return $this->readConstantStateOnce()[0];
+    }
+
+    /**
+     * The related record of each item of {@see getConstantState()}, in order, whatever was read before: the record the
+     * item was read off, null for an item read off the constant state itself, given to this component or defaulted.
+     * The items of an array or a Traversable are its elements, whatever their keys, and any other value is one item.
+     * A null state has no item: the list then holds the related record its blank value was read off, if there is one.
+     *
+     * @internal
+     *
+     * @return list<object|null>
+     */
+    public function getConstantStateRelatedRecords(): array
+    {
+        [$state, $relatedRecords] = $this->readConstantStateOnce();
+
+        return match (true) {
+            is_array($relatedRecords) => $relatedRecords,
+            $state === null => $relatedRecords === null ? [] : [$relatedRecords],
+            is_iterable($state) => array_fill(0, iterator_count($state), $relatedRecords),
+            default => [$relatedRecords],
+        };
+    }
+
+    /**
+     * This component's path below its container's constant state, null when it shows all of that state.
+     *
+     * @internal
+     *
+     * @throws LogicException when the path does not lie below the container's
+     */
+    public function getConstantStatePath(): ?string
+    {
+        $statePath = $this->getStatePath();
+        $containerPath = $this->getContainer()->getConstantStatePath();
+
+        if (blank($statePath) || $statePath === $containerPath) {
+            return null;
+        }
+
+        if (blank($containerPath)) {
+            return $statePath;
+        }
+
+        if (! str_starts_with($statePath, "{$containerPath}.")) {
+            throw new LogicException(sprintf(
+                "The state path [%s] of %s does not lie below the path [%s] of its schema's constant state. A component keeps the path it was first read at, so give each schema its own instance.",
+                $statePath,
+                static::class,
+                $containerPath,
+            ));
+        }
+
+        return mb_substr($statePath, mb_strlen($containerPath) + 1);
+    }
+
+    /**
+     * Security: whether the browser may have written what this component shows.
+     *
+     * @internal
+     */
+    public function isConstantStateFromRawState(): bool
+    {
+        return ! $this->hasConstantState && $this->getContainer()->isConstantStateFromRawState();
+    }
+
+    /**
+     * @return array{mixed, list<object|null>|object|null}
+     */
+    private function readConstantStateOnce(): array
+    {
+        if ($this->isReadingConstantState) {
+            throw new LogicException(sprintf(
+                'The state, default, separator or distinctList() closure of %s [%s] asks, through $state or $get(), for the value it computes.',
+                static::class,
+                $this->getStatePath(isAbsolute: false),
+            ));
+        }
+
+        $this->isReadingConstantState = true;
+
+        try {
+            return $this->readConstantState();
+        } finally {
+            $this->isReadingConstantState = false;
+        }
+    }
+
+    /**
+     * The state, beside a list of one related record per item where the items were read off several, else the one its
+     * items share.
+     *
+     * @return array{mixed, list<object|null>|object|null}
+     */
+    private function readConstantState(): array
+    {
+        [$state, $relatedRecords] = $this->hasConstantState
+            ? [$this->evaluate($this->getConstantStateUsing), null]
+            : $this->readConstantStateFromContainer();
+
+        if (is_string($state) && ($separator = $this->getSeparator())) {
+            $parts = explode($separator, $state);
+            $state = count($parts) === 1 && mb_trim($parts[0]) === '' ? [] : $parts;
+        }
+
+        if (! blank($state)) {
+            return [$state, $relatedRecords];
+        }
+
+        $defaultState = $this->getDefaultState();
+
+        return [$defaultState, $defaultState === null ? $relatedRecords : null];
+    }
+
+    /**
+     * @return array{mixed, list<object|null>|object|null}
+     */
+    private function readConstantStateFromContainer(): array
+    {
+        $containerState = $this->getContainer()->getConstantState();
+        $path = $this->getConstantStatePath();
+
+        if ($path === null) {
+            return [$containerState, null];
+        }
+
+        $walk = $this->getPropertyAccessor()->walkRecord($containerState, $path);
+
+        if (! $walk->isList) {
+            return [$walk->toState(), $walk->relatedRecords[0] ?? null];
+        }
+
+        $walk = $walk->withoutBlanks($this->isDistinctList());
+
+        return [$walk->toState(), $walk->relatedRecords];
+    }
+}

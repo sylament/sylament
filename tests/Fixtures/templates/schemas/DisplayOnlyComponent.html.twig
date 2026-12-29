@@ -1,1 +1,2 @@
-<p data-display="{{ component.getName }}">{{ component.getState }}</p>
+{% set state = component.getState %}
+<p data-display="{{ component.getName }}">{{ state is iterable ? state|join(', ') : state }}</p>

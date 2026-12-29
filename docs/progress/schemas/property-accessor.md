@@ -1,10 +1,12 @@
 ---
 description: The state backend that reads and writes a live host's state bag, a detached array and a record's object graph by dotted path.
-ports: []
+ports:
+  - vendor/filament/schemas/src/StatePathSegment.php
 owns:
   - packages/schemas/src/Components/Concerns/CanAccessProperties.php
   - packages/schemas/src/State/PropertyAccessor.php
   - packages/schemas/src/State/RecordValues.php
+  - packages/schemas/src/State/StatePathSegment.php
 ---
 # PropertyAccessor (schemas)
 
@@ -30,6 +32,7 @@ State concerns reach it through [`CanAccessProperties`](../../../packages/schema
 | [`acceptsNullOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — whether the declared type at a path takes null | — | done | — | [semantics](#the-nullability-probe-lives-here-because-the-type-reader-does) |
 | [`getBuiltinTypeOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — the native type declared at a path | — | done | — | [semantics](#the-nullability-probe-lives-here-because-the-type-reader-does) |
 | [`constructRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record built without arguments, or refused | — | done | — | [semantics](#the-mappers-construct-or-refuse-is-one-method-its-callers-borrow) |
+| [`StatePathSegment::isSafe()`](../../../packages/schemas/src/State/StatePathSegment.php) — whether a key can stand as one segment of a path | [`StatePathSegment.php`](../../../vendor/filament/schemas/src/StatePathSegment.php) | done | — | [repeater.md](../forms/repeater.md#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) |
 | [Service wiring](../../../packages/schemas/src/State/PropertyAccessor.php) — registration, class alias, injection through `CanAccessProperties` | — | done | — | [diverges](#the-accessor-is-injected-not-reached-for) |
 
 ## Semantics

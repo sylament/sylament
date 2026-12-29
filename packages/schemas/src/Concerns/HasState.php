@@ -13,6 +13,8 @@ use function Sylament\Support\filled;
 
 trait HasState
 {
+    use HasConstantState;
+
     protected ?string $statePath = null;
 
     protected ?string $cachedAbsoluteStatePath = null;

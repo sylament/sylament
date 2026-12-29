@@ -11,6 +11,8 @@ use LogicException;
 use ReflectionEnum;
 use Stringable;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Symfony\Component\PropertyAccess\Exception\ExceptionInterface;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
@@ -25,8 +27,6 @@ class Get
 
     public function __invoke(string|Component $path = '', bool $isAbsolute = false): mixed
     {
-        $liveComponent = $this->component->getLiveComponent();
-
         $path = $this->component->resolveRelativeStatePath($path, $isAbsolute);
 
         $component = ($this->component->getStatePath() === $path)
@@ -36,11 +36,30 @@ class Get
                 $this->shouldSkipComponentsChildSchemasWhileSearching ? [$this->component] : [],
             );
 
-        if (!$component instanceof Component) {
-            return $this->component->getPropertyAccessor()->get($liveComponent, $path);
+        return $component instanceof Component
+            ? $component->getState()
+            : $this->getFromLiveComponent($path);
+    }
+
+    /**
+     * The host's value at a path no component names. A component that is not state-bound may sit on a host without
+     * the property, or on none, so it reads null there.
+     */
+    private function getFromLiveComponent(string $path): mixed
+    {
+        if (!$this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas && ! $this->component->isStateBound()) {
+            return null;
         }
 
-        return $component->getState();
+        try {
+            return $this->component->getPropertyAccessor()->get($this->component->getLiveComponent(), $path);
+        } catch (ExceptionInterface $exception) {
+            if ($this->component->isStateBound()) {
+                throw $exception;
+            }
+
+            return null;
+        }
     }
 
     /**

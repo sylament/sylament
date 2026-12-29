@@ -19,6 +19,7 @@ owns:
   - packages/schemas/src/Components/Concerns/CanBeRepeated.php
   - packages/schemas/src/Components/Concerns/Cloneable.php
   - packages/schemas/src/Components/Concerns/HasChildComponents.php
+  - packages/schemas/src/Components/Concerns/HasConstantState.php
   - packages/schemas/src/Components/Concerns/HasFieldWrapper.php
   - packages/schemas/src/Components/Concerns/HasHeadings.php
   - packages/schemas/src/Components/Concerns/HasId.php
@@ -52,7 +53,8 @@ The cross-component schema concerns it composes have their own files: the record
 | `getChildComponentContainer()` / `getChildComponentContainers()` / `clearCachedDefaultChildSchemas()`, deprecated for `getChildSchema()` / `getChildSchemas()` / `clearCachedChildSchemas()` | [`Concerns/HasChildComponents.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasChildComponents.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`HasFieldWrapper`](../../../packages/schemas/src/Components/Concerns/HasFieldWrapper.php) (`fieldWrapperView()`, `getFieldWrapperView()`, `getCustomFieldWrapperView()`) | [`Concerns/HasFieldWrapper.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasFieldWrapper.php) | done | — | [semantics](#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default) · [schema.md](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up) |
 | [`HasId`](../../../packages/schemas/src/Components/Concerns/HasId.php) | [`Concerns/HasId.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasId.php) | done | — | — |
-| [`HasState`](../../../packages/schemas/src/Components/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | in progress | — | [detail](#hasstate-lacks-hydratestatepartially) · [detail](#afterstateupdated-runs-are-keyed-by-the-hook-object-not-by-its-registration) · [semantics](#a-defaults-fill-nulls-a-defaultless-component-and-the-shared-record-is-what-protects-a-containers-default) · [semantics](#dehydration-prunes-around-shared-state-paths-and-pathless-components) · [semantics](#the-mutatestateforvalidation-members-mutate-the-runners-copy-of-one-path) · [diverges](#relationship-derived-and-constant-state-are-dropped-from-the-component-trait) · [diverges](#afterstateupdated-firing-and-bubbling-move-out-of-the-trait-to-the-livecomponent-host) · [diverges](#child-schema-recursion-moves-from-the-component-trait-up-to-the-schema-trait) · [diverges](#getrawstate-returns-null-not--for-a-pathless-component-and-skips-blank-to-null-coercion) · [diverges](#cachedabsolutestatepath-uses-an-explicit-has-flag-instead-of-an-unset-typed-property) · [diverges](#a-component-that-only-displays-is-not-state-bound) |
+| [`HasState`](../../../packages/schemas/src/Components/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | in progress | — | [detail](#hasstate-lacks-hydratestatepartially) · [detail](#afterstateupdated-runs-are-keyed-by-the-hook-object-not-by-its-registration) · [semantics](#a-defaults-fill-nulls-a-defaultless-component-and-the-shared-record-is-what-protects-a-containers-default) · [semantics](#dehydration-prunes-around-shared-state-paths-and-pathless-components) · [semantics](#the-mutatestateforvalidation-members-mutate-the-runners-copy-of-one-path) · [diverges](#afterstateupdated-firing-and-bubbling-move-out-of-the-trait-to-the-livecomponent-host) · [diverges](#child-schema-recursion-moves-from-the-component-trait-up-to-the-schema-trait) · [diverges](#getrawstate-returns-null-not--for-a-pathless-component-and-skips-blank-to-null-coercion) · [diverges](#cachedabsolutestatepath-uses-an-explicit-has-flag-instead-of-an-unset-typed-property) · [diverges](#a-component-that-only-displays-is-not-state-bound) |
+| [Constant state: `getConstantStateUsing()` / `constantState()` / `separator()` / `getSeparator()` / `distinctList()` / `isDistinctList()` / `getConstantState()` / `getConstantStatePath()` / `isConstantStateFromRawState()`](../../../packages/schemas/src/Components/Concerns/HasConstantState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [semantics](#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records) · [diverges](#constant-state-is-read-by-the-record-walk-and-state-derived-from-relationships-is-not-ported) · [diverges](#a-component-at-its-containers-own-path-shows-all-of-its-constant-state) · [diverges](#a-closure-that-asks-for-the-constant-state-it-computes-throws) |
 | `getGetCallback()` / `getSetCallback()`, deprecated for `makeGetUtility()` / `makeSetUtility()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | `isConcealed()`, deprecated for the document `invalid` listener | [`Component.php`](../../../vendor/filament/schemas/src/Components/Component.php) | skipped | — | [schemas-bundle.md](schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 | [`HasKey`](../../../packages/schemas/src/Components/Concerns/HasKey.php) | [`Concerns/HasKey.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasKey.php) | done | — | [live-component.md](live-component.md#the-host-id-is-minted-by-the-host-because-ux-has-no-stable-component-id) |
@@ -98,7 +100,7 @@ The state engine is ported: state-path composition, raw and cast read-write thro
 `formatStateUsing()` registers an `afterStateHydrated()` closure that writes the evaluated callback back through `state()`.
 `hydrateStatePartially()`, Filament's re-hydration of a subset of state paths for partial rendering, waits on the unported `CanPartiallyRender` concern.
 The public `shouldUpdateValidatedStateAfterBeforeStateDehydratedRuns()` getter is not ported; `callBeforeStateDehydrated()` reads the flag it reports directly.
-Every other absent member is a divergence below: relationship-derived and constant state, the `afterStateUpdated` orchestrator and its JS hooks, and `resolveRelativeKey()` with it.
+Every other absent member is a divergence below: state derived from relationships, the `afterStateUpdated` orchestrator and its JS hooks, and `resolveRelativeKey()` with it.
 
 ### `afterStateUpdated()` runs are keyed by the hook object, not by its registration
 
@@ -157,6 +159,22 @@ And the mutated value is what [`PresenceGate`](presence-gate.md) sees, so trimmi
 
 The walk skips a component whose `isNeitherDehydratedNorValidated()` is true, the same guard the [validation collection walk](can-be-validated.md) skips on.
 Why `Field` does not force `mutatesStateForValidation()` to `true` is recorded [with the forms trait](../forms/can-be-validated.md#field-does-not-force-mutatesstateforvalidation-true).
+
+### A component reads its constant state anew each time, and its items carry their records
+
+`getConstantState()` answers what a component [that only displays](#a-component-that-only-displays-is-not-state-bound) shows: the state it was given itself, else the value at its path in its container's [constant state](schema.md#a-schemas-constant-state-is-what-its-components-show-not-what-its-form-holds).
+`constantState()` and `getConstantStateUsing()` are the names that give it one, because `state()` on a component writes its live state.
+A string is then split by `separator()`, and a blank result gives way to `default()`, in [the order a column has](../tables/has-cell-state.md#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order).
+`distinctList()` drops the repeats of a path that crosses a collection and of nothing else, so a list the record itself holds, a JSON column for one, keeps them.
+Nothing is cached, so a record an action changed shows its new value in the same response, and a closure runs once per read.
+
+`getConstantStateRelatedRecords()`, Sylament-only, answers the related record of each item, computed from the record in hand rather than left behind by the last read, as Filament's `$relatedRecords` property is.
+An array or a `Traversable` has its elements as items, whatever their keys, and any other value is one item.
+Items read across a collection each have [the record they were read off](property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value); the parts of a separated string and the elements of an array on a related record all have that one record, as Filament's `getRelatedRecordsForState()` fills it.
+An item of a state the component was given, or of a default, has none.
+A blank `author.name` keeps its author, as Filament does, though the state is null and has no item.
+
+A path runs through every component around it, a field and its slots included: a display `createdBy` in the `belowContent()` of a field `name` reads `name.createdBy`, as in Filament, and shows nothing off a record whose name is a string.
 
 ### Each template ports a PHP `toEmbeddedHtml()`, not a Blade view
 
@@ -234,12 +252,28 @@ Filament's `getChildSchemas(bool $withHidden = false)` returns `[]` for a hidden
 Sylament's `getChildSchemas()` takes no argument and never filters on visibility: it always answers what Filament's `withHidden: true` answers, which is what [`CanBeHidden::hiddenWhenAllChildComponentsHidden()`](can-be-hidden.md) asks for upstream as well.
 A caller that wants Filament's default checks `isHidden()` itself; restore the parameter when a visibility-aware traversal needs it.
 
-### Relationship-derived and constant state are dropped from the component trait
+### Constant state is read by the record walk, and state derived from relationships is not ported
 
-Filament's `HasState` composes `CanGetStateFromRelationships` and carries `loadStateFromRelationships`, the whole constant-state surface (`getConstantStateUsing`, `constantState`, `getConstantState`, `getConstantStatePath`, `getRecordConstantStatePath`, `getConstantStateFromRecord`, `getStatePathForRelationship`, `hasConstantState`) and the list-splitting helpers (`separator`/`getSeparator`, `distinctList`/`isDistinctList`).
-None is ported — they all assume Eloquent models and relationships.
-The Doctrine relation layer does **not** reverse this: it answers the relationship read with the [per-component hook pair](belongs-to-record.md#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) consulted by the two mapping edges, so `loadStateFromRelationships` on the trait has nothing left to do — its post-save re-read is what [`Schema::loadStateFromRelationships()`](belongs-to-record.md#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) runs from the root, over the record path map — and constant state, a *display* value read across a relation and never dehydrated, has no consumer in the port.
-Revisit when one arrives (infolists is the likely first).
+Filament's `HasState` composes `CanGetStateFromRelationships`, which finds the Eloquent relation a path names, loads its results and reads an attribute off each, and `getConstantStateFromRecord()` chooses between that and `data_get()`.
+A Doctrine association is a property like any other, so [`PropertyAccessor::walkRecord()`](property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value) reads every path alone, whether the constant state is an entity, a plain object or an array, and answers the related records beside the values.
+The trait, `getConstantStateFromRecord()` and `getStatePathForRelationship()` therefore have nothing left to do and are not ported.
+A path that crosses a collection answers a list however many items it reaches, as [a column's](../tables/has-cell-state.md#the-list-shape-follows-each-rows-walk-where-filaments-is-cached-off-the-first-row) does.
+
+`loadStateFromRelationships()` on the trait is not ported either, and constant state does not bring it back: the Doctrine relation layer answers the relationship read with the [per-component hook pair](belongs-to-record.md#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) consulted by the two mapping edges, and its post-save re-read is what [`Schema::loadStateFromRelationships()`](belongs-to-record.md#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) runs from the root, over the record path map.
+
+### A component at its container's own path shows all of its constant state
+
+`getConstantStatePath()` is a component's path below its container's, and null for a component without a path of its own, which then shows the whole of the container's constant state.
+Filament answers the same where the container's constant state lies at no path, and throws below a state path such as `data`, where the two paths are equal; whether a component can show a whole record should not depend on where its schema keeps a form.
+
+Any other path that does not lie below the container's throws, as in Filament.
+Every path is built from the paths around it, so the only way there is a component moved to another schema after its path was read, which [keeps the old one](#belongstocontainer-lacks-getmodelrootcontainer-and-the-re-parenting-flush); the message names both paths and the fix.
+
+### A closure that asks for the constant state it computes throws
+
+A `constantState()` or `default()` closure that takes `$state`, a `separator()` closure on a string and a `distinctList()` closure on a list all ask for the value they are computing, and so does one that reads its own path through `$get()`.
+Filament recurses there until the process dies; here the second read throws a `LogicException` naming the component, as [a column's](../tables/has-cell-state.md#a-closure-that-takes-state-throws-instead-of-recursing) does.
+A form field is not touched: its `$state` is the host's, so its `default()` closure receives the state the fill replaces.
 
 ### Child-schema recursion moves from the component trait up to the schema trait
 

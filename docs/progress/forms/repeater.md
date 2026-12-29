@@ -99,7 +99,7 @@ The replacement is a fresh uuid, or the next free integer when uuid generation i
 An existing relationship item whose key is unsafe makes it throw a `LogicException` instead ([`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php)).
 Its `generateUuid()` also discards a `generateUuidUsing()` closure's answer that is not a safe segment and mints a uuid ([`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php)).
 The port's `getDefaultChildSchemas()` paths each item by its raw key through `makeItemSchema()` ([`Repeater.php`](../../../packages/forms/src/Components/Repeater.php)), so a key holding a dot, which a client can write into the host's writable state, re-addresses the item into a nested path, and its `generateUuid()` returns the closure's answer unchecked ([`CanGenerateUuids.php`](../../../packages/forms/src/Components/Concerns/CanGenerateUuids.php)).
-**Next step:** port the safe-segment test beside schemas' state-path code, re-key an unsafe plain-repeater key in `getDefaultChildSchemas()` and fall back to a uuid in `generateUuid()`, leaving the `record=` keys the relationship arm already escapes untouched ([diverges](repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).
+**Next step:** ask schemas' [`StatePathSegment::isSafe()`](../schemas/property-accessor.md#surface), re-key an unsafe plain-repeater key in `getDefaultChildSchemas()` and fall back to a uuid in `generateUuid()`, leaving the `record=` keys the relationship arm already escapes untouched ([diverges](repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).
 
 ## Semantics
 
@@ -300,7 +300,7 @@ The stamp comes back out if the schema-tier fallback is restored.
 ### An item schema carries no constant-state or inline-label stamp
 
 Filament builds each item schema with `->constantState()`, the item's own array for an item that is not an existing relationship record and `null` otherwise, and with `->inlineLabel(false)`; ours builds neither, and both are waiting rather than rejected.
-Constant state is [unported for want of a consumer](../schemas/component.md#relationship-derived-and-constant-state-are-dropped-from-the-component-trait): the Doctrine relation layer has none, and the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps) that would be its natural companion resolves the child directly rather than through a constant.
+Constant state [waits on the entries that would read it](../schemas/component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records), and the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps) that would be its natural companion resolves the child directly rather than through a constant.
 Schemas' `HasInlineLabel` is unported, so an item schema has no inherited inline-label state to switch off.
 Each stamp lands with its owner.
 

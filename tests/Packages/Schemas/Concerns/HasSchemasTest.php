@@ -930,17 +930,17 @@ describe('the validation identity', function (): void {
 });
 
 describe('a schema that only displays', function (): void {
-    it('answers a page and its live request, sending the browser no state of what it shows', function (string $layout, int $shown): void {
+    it('answers a page and its live request, showing the record and sending the browser no state of what it shows', function (string $layout, array $shown): void {
         $tester = $this->createLiveComponent(DisplayPage::class, ['layout' => $layout])->refresh();
 
-        expect($tester->render()->crawler()->filter('[data-display]')->each(static fn(Crawler $display): string => $display->text()))->toBe(array_fill(0, $shown, DisplayOnlyComponent::SHOWN))
+        expect($tester->render()->crawler()->filter('[data-display]')->each(static fn(Crawler $display): string => $display->text()))->toBe($shown)
             ->and($tester->component()->oldState)->toBe([])
             ->and($tester->component()->data)->toBe([]);
     })->with([
-        'below a state path of the host' => ['bag', 2],
-        'on a host without the properties its paths name' => ['plain', 2],
-        'inside a group with a state path the host has no property for' => ['group', 1],
-        'inside a section on a relationship the host has no property for' => ['relationship', 1],
+        'below a state path of the host' => ['bag', ['Kew', 'Acme']],
+        'on a host without the properties its paths name' => ['plain', ['Kew', 'Acme']],
+        'inside a group with a state path the host has no property for' => ['group', ['Acme']],
+        'inside a section on a relationship the host has no property for' => ['relationship', ['Acme']],
     ]);
 
     it('runs no update hook of its own when the request leaves a field of the same path as it is', function (): void {

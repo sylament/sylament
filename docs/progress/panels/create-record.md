@@ -133,7 +133,7 @@ On the create page a form-row action's modal is such a frame: the page's `formAc
 
 The override is only *able* to read the mounted action because the seed's record is a closure.
 `getMountedActionSchema()` builds the schema with `->record(fn () => $this->resolveMountedActionSchemaRecord($mountedAction))` and caches it, and the closure runs when the schema is first asked for its record.
-Were the seed eager, resolving it would call `getMountedActionSchemaRecord()`, which calls `getMountedAction()`, which caches the whole mounted stack from inside the very call that is building and caching a frame's schema.
+Were the seed eager, resolving it would call `getMountedActionSchemaRecord()`, which calls `getMountedAction()` while the stack is still resolving, and that [answers only the frames resolved so far](../actions/has-actions.md#the-getters-answer-the-frames-resolved-so-far-while-a-stack-resolves), without the one whose schema is being built.
 
 ### The page's texts are read from the `sylament-panels` catalogue under Filament's key paths
 

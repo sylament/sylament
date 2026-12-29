@@ -659,9 +659,18 @@ trait HasActions
 
         $actionNestingIndex = $mountedAction?->getNestingIndex() ?? array_key_last($this->mountedActions);
 
-        return $this->cachedMountedActionHasSchema[$actionNestingIndex] ??= count(
-            $this->getMountedActionSchema($actionNestingIndex, $mountedAction)?->getComponents() ?? [],
-        ) > 0;
+        if (isset($this->cachedMountedActionHasSchema[$actionNestingIndex])) {
+            return $this->cachedMountedActionHasSchema[$actionNestingIndex];
+        }
+
+        $hasSchema = count($this->getMountedActionSchema($actionNestingIndex, $mountedAction)?->getComponents() ?? []) > 0;
+
+        // A stack still resolving answers no schema for a frame it has not reached.
+        if ($this->resolvingMountedActions === null) {
+            $this->cachedMountedActionHasSchema[$actionNestingIndex] = $hasSchema;
+        }
+
+        return $hasSchema;
     }
 
     /**
@@ -715,8 +724,6 @@ trait HasActions
      */
     protected function cacheMountedActions(array $mountedActions): array
     {
-        // A closure may mount or unmount while the stack it belongs to resolves, which starts a resolution inside this one.
-        $outerResolvingMountedActions = $this->resolvingMountedActions;
         $this->resolvingMountedActions = [];
 
         try {
@@ -726,7 +733,7 @@ trait HasActions
 
             return $this->cachedMountedActions = [];
         } finally {
-            $this->resolvingMountedActions = $outerResolvingMountedActions;
+            $this->resolvingMountedActions = null;
         }
     }
 
@@ -1036,7 +1043,8 @@ trait HasActions
      * Refuses the record key a client sent for a schema component's frame, at any depth, or for the stack's root frame
      * when `resolveAction()` resolves it: a key that is no string or int, or that differs from the key the action mints,
      * a key sent where it mints none included. A frame that sends no key passes, a table's frame is its own resolver's,
-     * and a deeper frame of a parent's modal action inherits its record.
+     * a parent's modal action above the root is not compared, and neither is a schema component's action whose own
+     * `record()` names another record than its schema's.
      *
      * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
      *
@@ -1052,6 +1060,10 @@ trait HasActions
             return;
         }
 
+        if ($isSchemaComponentFrame && $this->namesAnotherRecordThanItsSchema($action)) {
+            return;
+        }
+
         // Security: the key carries no checksum, so it binds no record and is only compared with the one the action mints from the record its component, its host or its arguments gave it, which refuses a frame whose component now holds another record.
         if (! is_string($recordKey) && ! is_int($recordKey)) {
             throw new ActionNotResolvableException('The record key must be a string or an integer.');
@@ -1062,6 +1074,28 @@ trait HasActions
         if (! is_string($mintedRecordKey) || ((string) $recordKey !== $mintedRecordKey)) {
             throw new ActionNotResolvableException(sprintf('Action [%s] does not belong to the record its key names.', $descriptor['name']));
         }
+    }
+
+    /**
+     * Whether a `record()` of the action's own, or of a group holding it, names another record than its schema's, so
+     * the action is not tied to what its component holds.
+     */
+    private function namesAnotherRecordThanItsSchema(Action $action): bool
+    {
+        $record = $action->getRecord(withDefault: false);
+
+        if (! $record || $record === ($action->getSchemaContainer()?->getRecord() ?? $action->getSchemaComponent()?->getRecord())) {
+            return false;
+        }
+
+        // Security: a component's record() closure is read again on every call and may answer a new object each time, so identity alone would leave such an item's action uncompared.
+        for ($owner = $action; $owner !== null; $owner = $owner->getGroup()) {
+            if ($owner->hasRecord()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

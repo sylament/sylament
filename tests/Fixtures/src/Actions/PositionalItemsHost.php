@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Actions;
 
+use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylament\Actions\Action;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
+use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Concerns\HasSchemas;
@@ -20,15 +22,19 @@ use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\PositionalItems;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
+use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A host, a table's too, whose schema `form` draws a `remove` action per product, keyed by
- * position. Its `review` action opens a modal whose `featured` section holds the first
- * product, with the same `remove` action and a `pick` one taking the product its `product`
- * argument names. Its `consult` action opens a modal whose section holds actions reading
- * `$mountedActions` in `record()`, `schema()` and `visible()`. Each of these actions deletes
- * its record and records its name in the {@see HookLog}.
+ * position, and whose schema `picker` is a select of products with a `preview` action taking
+ * the one picked. Its `review` action opens a modal whose `featured` section holds the first
+ * product, and whose `copied` section holds a copy of it made anew on each read, both with a
+ * `remove` action. Its `consult` action opens a modal holding the section its `section`
+ * argument names, whose action reads `$mountedActions` in `record()`, `schema()` or
+ * `visible()`, and `inquire` one whose action
+ * asks in `record()` whether it has a schema. Every item action deletes its record and records
+ * its name in the {@see HookLog}.
  */
 #[AsLiveComponent(name: 'Actions:PositionalItemsHost', template: '@Fixtures/actions/PositionalItemsHost.html.twig')]
 class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -37,6 +43,12 @@ class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas,
     use HasActions;
     use HasSchemas;
     use HasTable;
+
+    /**
+     * @var array<string, mixed>
+     */
+    #[LiveProp(writable: true)]
+    public array $data = [];
 
     public function __construct(
         private readonly HookLog $hookLog,
@@ -48,7 +60,7 @@ class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas,
      */
     public function schemas(): array
     {
-        return ['form'];
+        return ['form', 'picker'];
     }
 
     public function form(Schema $schema): Schema
@@ -57,6 +69,15 @@ class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas,
             PositionalItems::make([$this->removing(Action::make('remove'))])
                 ->records(fn(): array => $this->products())
                 ->key('items'),
+        ]);
+    }
+
+    public function picker(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->components([
+            Select::make('product')
+                ->options(fn(): array => array_column($this->products(), 'name', 'id'))
+                ->suffixAction($this->removing(Action::make('preview')->record(fn(mixed $state): ?Product => is_numeric($state) ? $this->entityManager->find(Product::class, $state) : null))),
         ]);
     }
 
@@ -69,31 +90,56 @@ class PositionalItemsHost implements InteractsWithActions, InteractsWithSchemas,
     {
         return Action::make('review')
             ->schema([
-                Section::make('Featured')
-                    ->key('featured')
-                    ->record(fn(): ?Product => $this->products()[0] ?? null)
-                    ->components([
-                        $this->removing(Action::make('remove')),
-                        $this->removing(Action::make('pick')->record(fn(array $arguments): ?Product => isset($arguments['product'])
-                            ? $this->entityManager->find(Product::class, $arguments['product'])
-                            : $this->products()[0] ?? null)),
-                    ]),
+                $this->holding('featured', fn(): ?Product => $this->products()[0] ?? null, Action::make('remove')),
+                $this->holding('copied', function (): ?Product {
+                    $first = $this->products()[0] ?? null;
+
+                    return $first === null ? null : clone $first;
+                }, Action::make('remove')),
             ]);
     }
 
     public function consultAction(): Action
     {
+        $first = fn(): ?Product => $this->products()[0] ?? null;
+
+        // One section a mount, so that resolving one action evaluates no other's closure.
         return Action::make('consult')
+            ->schema(fn(array $arguments): array => [match ($arguments['section']) {
+                'byRecord' => $this->holding('byRecord', $first, Action::make('byRecord')->record(fn(array $mountedActions): ?Product => self::rootName($mountedActions) === 'consult' ? $this->products()[1] ?? null : null)),
+                'bySchema' => $this->holding('bySchema', $first, Action::make('bySchema')->schema(static fn(array $mountedActions): array => [TextInput::make(self::rootName($mountedActions) ?? 'orphan')])),
+                default => $this->holding('byVisibility', $first, Action::make('byVisibility')->visible(static fn(array $mountedActions): bool => self::rootName($mountedActions) === 'consult')),
+            }]);
+    }
+
+    public function inquireAction(): Action
+    {
+        return Action::make('inquire')
             ->schema([
-                Section::make('Consulted')
-                    ->key('consulted')
+                Section::make('Asking')
+                    ->key('asking')
                     ->record(fn(): ?Product => $this->products()[0] ?? null)
                     ->components([
-                        $this->removing(Action::make('byRecord')->record(fn(array $mountedActions): ?Product => self::rootName($mountedActions) === 'consult' ? $this->products()[0] : null)),
-                        $this->removing(Action::make('bySchema')->schema(static fn(array $mountedActions): array => [TextInput::make(self::rootName($mountedActions) ?? 'orphan')])),
-                        $this->removing(Action::make('byVisibility')->visible(static fn(array $mountedActions): bool => self::rootName($mountedActions) === 'consult')),
+                        Action::make('asking')
+                            ->record(function (self $liveComponent): ?Product {
+                                $liveComponent->mountedActionHasSchema();
+
+                                return null;
+                            })
+                            ->schema([TextInput::make('reason')])
+                            ->action(function (): void {
+                                $this->hookLog->record('asking');
+                            }),
                     ]),
             ]);
+    }
+
+    /**
+     * @param Closure(): ?Product $record
+     */
+    private function holding(string $key, Closure $record, Action $action): Section
+    {
+        return Section::make($key)->key($key)->record($record)->components([$this->removing($action)]);
     }
 
     /**

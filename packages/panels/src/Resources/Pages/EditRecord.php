@@ -293,9 +293,9 @@ abstract class EditRecord extends Page
 
     /**
      * Answers for the top frame, exactly as Filament's frame-agnostic hook
-     * does. Reading the mounted action here is safe only because the seed's
-     * record closure is lazy — an eager read during resolution would re-enter
-     * the action cache.
+     * does. The seed's record closure is lazy, so this runs once the frame has
+     * resolved — an eager read during resolution would be answered the partial
+     * stack, without the frame being built.
      *
      * @return object|array<string, mixed>|string|null
      */

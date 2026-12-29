@@ -778,11 +778,11 @@ describe("a schema component's record", function (): void {
             ->and($this->reload($desk))->toBeRecord(name: 'Desk');
     });
 
-    it("refuses a modal's item action whose section record was replaced, running nothing", function (): void {
+    it("refuses a modal's item action whose section record was replaced, running nothing", function (string $section): void {
         $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
         $tester = $this->createLiveComponent(PositionalItemsHost::class)
             ->mountAction('review')
-            ->call('mountAction', ['name' => 'remove', 'context' => ['schemaComponent' => 'mountedActionSchema0.featured', 'recordKey' => (string) $lamp->id]]);
+            ->call('mountAction', ['name' => 'remove', 'context' => ['schemaComponent' => "mountedActionSchema0.{$section}", 'recordKey' => (string) $lamp->id]]);
 
         expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['review', 'remove']);
 
@@ -793,42 +793,54 @@ describe("a schema component's record", function (): void {
         expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
             ->and($tester->component()->mountedActions)->toBe([])
             ->and($this->reload($vase))->toBeRecord(name: 'Vase');
-    });
+    })->with([
+        'a section answering one object' => ['featured'],
+        'a section answering a new object on each read' => ['copied'],
+    ]);
 
-    it("refuses a call whose arguments move a modal's item action to another record", function (): void {
-        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
-
-        $tester = $this->createLiveComponent(PositionalItemsHost::class)
-            ->mountAction('review')
-            ->call('mountAction', ['name' => 'pick', 'context' => ['schemaComponent' => 'mountedActionSchema0.featured', 'recordKey' => (string) $lamp->id]]);
-
-        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['review', 'pick']);
-
-        $tester->call('callMountedAction', ['arguments' => ['product' => $vase->id]]);
-
-        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
-            ->and($tester->component()->mountedActions)->toBe([])
-            ->and($this->reload($vase))->toBeRecord(name: 'Vase');
-    });
-
-    it("runs a modal's item action whose closure reads the stack it is being resolved into", function (string $name): void {
-        $this->seed($lamp = new Product('Lamp'), new Product('Vase'));
-        $context = ['recordKey' => (string) $lamp->id, 'schemaComponent' => 'mountedActionSchema0.consulted'];
+    it('runs an action with a record of its own on that record, though its button was drawn for another', function (): void {
+        $this->seed($alpha = new Product('Alpha'), $beta = new Product('Beta'));
 
         $tester = $this->createLiveComponent(PositionalItemsHost::class)
-            ->mountAction('consult')
+            ->set('data.product', (string) $beta->id)
+            ->call('mountAction', ['name' => 'preview', 'context' => ['schemaComponent' => 'picker.product', 'recordKey' => (string) $alpha->id]]);
+
+        expect($tester->component()->getMountedAction()?->getContext()['recordKey'] ?? null)->toBe((string) $beta->id);
+
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Beta removed']);
+    });
+
+    it("runs a modal's item action whose closure reads the stack it is being resolved into", function (string $name, string $removed): void {
+        $this->seed(new Product('Lamp'), new Product('Vase'));
+        $context = ['recordKey' => (string) ($removed === 'Lamp' ? 1 : 2), 'schemaComponent' => "mountedActionSchema0.{$name}"];
+
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->mountAction('consult', ['section' => $name])
             ->call('mountAction', ['name' => $name, 'context' => $context]);
 
         expect($tester->component()->getMountedAction()?->getContext())->toBe($context);
 
         $tester->call('callMountedAction');
 
-        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Lamp removed']);
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(["{$removed} removed"]);
     })->with([
-        'record()' => ['byRecord'],
-        'schema()' => ['bySchema'],
-        'visible()' => ['byVisibility'],
+        'record()' => ['byRecord', 'Vase'],
+        'schema()' => ['bySchema', 'Lamp'],
+        'visible()' => ['byVisibility', 'Lamp'],
     ]);
+
+    it('opens the modal of an action whose record() asks whether it has a schema, running nothing', function (): void {
+        $this->seed($lamp = new Product('Lamp'));
+
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->mountAction('inquire')
+            ->call('mountAction', ['name' => 'asking', 'context' => ['schemaComponent' => 'mountedActionSchema0.asking', 'recordKey' => (string) $lamp->id]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and(array_column($tester->component()->mountedActions, 'name'))->toBe(['inquire', 'asking']);
+    });
 
     it('compares the key of a frame that carries a table flag besides its schema component', function (): void {
         $this->seed($lamp = new Product('Lamp'), new Product('Vase'));

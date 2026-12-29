@@ -14,7 +14,7 @@
     {% endblock checkbox_control %}
 {% endset %}
 
-<twig:component :is="component.getFieldWrapperView" :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component" inlineLabelVerticalAlignment="center">
     <twig:block name="labelPrefix">{% if component.isInline %}{{ input }}{% endif %}</twig:block>
     <twig:block name="content">{% if not component.isInline %}{{ input }}{% endif %}</twig:block>
 </twig:component>

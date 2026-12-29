@@ -15,3 +15,11 @@
 textarea.sy-input {
     @apply min-h-20 resize-y;
 }
+
+.sy-fo-textarea-wrp {
+    &.sy-fo-field-has-inline-label {
+        & > .sy-fo-field-label-col {
+            @apply sm:pt-1.5;
+        }
+    }
+}

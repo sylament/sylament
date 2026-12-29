@@ -26,6 +26,7 @@ use Sylament\Schemas\Concerns\HasComponents;
 use Sylament\Schemas\Concerns\HasEntryWrapper;
 use Sylament\Schemas\Concerns\HasFieldWrapper;
 use Sylament\Schemas\Concerns\HasHeadings;
+use Sylament\Schemas\Concerns\HasInlineLabels;
 use Sylament\Schemas\Concerns\HasKey;
 use Sylament\Schemas\Concerns\HasOperation;
 use Sylament\Schemas\Concerns\HasState;
@@ -64,6 +65,7 @@ class Schema extends ViewComponent
     use HasFieldWrapper;
     use HasGap;
     use HasHeadings;
+    use HasInlineLabels;
     use HasKey;
     use HasOperation;
     use HasState;

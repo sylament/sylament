@@ -34,6 +34,8 @@ final class Selectors
 
     public const string LABEL_HEADING = 'div.sy-fo-field-label';
 
+    public const string INLINE_LABEL = '.sy-fo-field-has-inline-label';
+
     public const string CONTENT_COLUMN = '.sy-fo-field-content-col';
 
     public const string REQUIRED_MARK = '.sy-fo-field-label-required-mark';

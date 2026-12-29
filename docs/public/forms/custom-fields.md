@@ -143,6 +143,7 @@ The example draws the `StarRating` field's stars as a group of radio buttons und
 | Prop | What it does |
 | --- | --- |
 | `labelPrefix`, `labelSuffix` | Draw HTML before or after the label's text, inside the label, as a checkbox draws its box beside its label; pass each as a block. |
+| `inlineLabelVerticalAlignment` | Aligns the label column of a field with an [inline label](fields.md#placing-the-label-beside-the-field): `start`, the default, `center` or `end`. |
 
 ## Replacing the field wrapper
 
@@ -151,7 +152,7 @@ The template opens it through `component.getFieldWrapperView`.
 Set it on a field, or on a schema or a layout component for the fields directly inside it.
 A field inside a layout component nested deeper takes that component's wrapper, or the default one.
 
-A wrapper of your own receives the field as its `field` prop, and the `labelAsHeading`, `labelPrefix` and `labelSuffix` props.
+A wrapper of your own receives the field as its `field` prop, and the `labelAsHeading`, `inlineLabelVerticalAlignment`, `labelPrefix` and `labelSuffix` props.
 It receives the template's markup as its `content` block.
 It draws the slot schemas of [Field features](fields.md#adding-content-around-a-field) itself, with `sy_render_component()`, which [Custom schema components](../schemas/custom-components.md#rendering-the-child-components) explains.
 

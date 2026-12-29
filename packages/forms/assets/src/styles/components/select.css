@@ -97,3 +97,11 @@
         }
     }
 }
+
+.sy-fo-select-wrp {
+    &.sy-fo-field-has-inline-label {
+        & > .sy-fo-field-label-col {
+            @apply sm:pt-1.5;
+        }
+    }
+}

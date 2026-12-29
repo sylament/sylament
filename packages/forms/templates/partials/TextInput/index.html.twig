@@ -74,6 +74,6 @@
     {% endblock text_input_control %}
 {% endset %}
 
-<twig:component :is="component.getFieldWrapperView" :field="component">
+<twig:component :is="component.getFieldWrapperView" :field="component" inlineLabelVerticalAlignment="center">
     {{ control }}
 </twig:component>

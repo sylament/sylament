@@ -301,7 +301,7 @@ The stamp comes back out if the schema-tier fallback is restored.
 
 Filament builds each item schema with `->constantState()`, the item's own array for an item that is not an existing relationship record and `null` otherwise, and with `->inlineLabel(false)`; ours builds neither, and both are waiting rather than rejected.
 Constant state [waits on the entries that would read it](../schemas/component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records), and the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps) that would be its natural companion resolves the child directly rather than through a constant.
-Schemas' `HasInlineLabel` is unported, so an item schema has no inherited inline-label state to switch off.
+So an item's fields inherit the repeater's [inline label](../schemas/has-inline-label.md), which Filament switches off.
 Each stamp lands with its owner.
 
 ### An application's hook runs beside the field's own hydration and dehydration rather than replacing it

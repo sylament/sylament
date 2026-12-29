@@ -37,7 +37,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`HasSlotSchemas`](../../../packages/schemas/src/Components/Concerns/HasSlotSchemas.php) (schemas): the eight label and content slots | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [has-slot-schemas.md](../schemas/has-slot-schemas.md) |
 | [The error-message slots](../../../packages/forms/src/Components/Field.php): their two constants and setters, added to `getSlotSchemaKeys()` | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | — |
 | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig), with the `labelPrefix` / `labelSuffix` slots | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [diverges](#the-label-carries-an-inline-control-modifier-class) · [diverges](#the-native-required-attribute-follows-ismarkedasrequired-not-filaments-isrequired) |
-| `inlineLabelVerticalAlignment` | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | blocked | schemas' `HasInlineLabel` | [detail](#inlinelabelverticalalignment-waits-on-schemas-hasinlinelabel) |
+| [`inlineLabelVerticalAlignment`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig), and the label column an inline label keeps | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [semantics](#an-inline-label-keeps-its-column-and-aligns-it) |
 | [The wrapper dispatch every field template opens with](../../../packages/forms/templates/partials/TextInput/index.html.twig), on [`getFieldWrapperView()`](../../../packages/schemas/src/Components/Concerns/HasFieldWrapper.php) | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [semantics](#a-field-wrapper-takes-field-labelasheading-and-three-slots) · [component.md](../schemas/component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default) |
 | `labelTag` as `labelAsHeading` | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [diverges](#labeltag-is-a-boolean-labelasheading) |
 | [`CanBeValidated`](../../../packages/forms/src/Components/Concerns/CanBeValidated.php) | [`Concerns/CanBeValidated.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeValidated.php) | in progress | — | [can-be-validated.md](can-be-validated.md) |
@@ -60,7 +60,7 @@ An application overrides a block in `templates/components/SylamentForms/FieldWra
 
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
-| `field_wrapper_label` | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | the visible label (`label()`) with its `labelPrefix` and `labelSuffix` slots and the label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`) | `<div class="sy-fo-field-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
+| `field_wrapper_label` | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | the visible label (`label()`) with its `labelPrefix` and `labelSuffix` slots and the label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`), the column empty when an inline label has nothing to show | `<div class="sy-fo-field-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
 | `field_wrapper_error_messages` | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) | the validation messages | `<ul class="sy-fo-field-error-list">`, inside `{% if hasErrors %}`, between the above- and below-error-message schemas (`aboveErrorMessage()`, `belowErrorMessage()`), which stay outside | no |
 
 ## Details
@@ -71,13 +71,14 @@ Filament's `extraFieldWrapperAttributes()` returns early under `merge: true` whe
 The port's setter appends every merged registration ([`HasExtraFieldWrapperAttributes.php`](../../../packages/forms/src/Components/Concerns/HasExtraFieldWrapperAttributes.php)), so a repeated array's class tokens appear twice in the wrapper's `class`, the same gap support's trait carries ([has-extra-attributes.md](../support/has-extra-attributes.md#merging-the-same-array-twice-registers-it-twice)).
 **Next step:** return early when `is_array($attributes)` and `in_array($attributes, $this->extraFieldWrapperAttributes, true)`, and pin a repeated-array merge.
 
-### `inlineLabelVerticalAlignment` waits on schemas' HasInlineLabel
-
-Filament's `wrapEmbeddedHtml()` takes an `inlineLabelVerticalAlignment` parameter, which `TextInput`, `DateTimePicker`, `ColorPicker`, `Checkbox`, `Toggle` and `Slider` pass as `VerticalAlignment::Center`, and renders it as a `fi-vertical-align-*` class on the label column only when the field has an inline label.
-The port's [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) takes no such prop, because nothing renders an inline label: schemas' `HasInlineLabel` is unported.
-What exists is the label column and its base rules; what is missing is the prop, the class and the `field.css` arms [styles.md records](styles.md#the-inline-label-arms-wait-on-schemas-hasinlinelabel).
-
 ## Semantics
+
+### An inline label keeps its column and aligns it
+
+Under [`inlineLabel()`](../schemas/has-inline-label.md) the wrapper's root takes `sy-fo-field-has-inline-label`, and its label column is drawn whether or not it has anything to show, so a field with a hidden or absent label stays in line with its neighbors.
+The column then takes `sy-vertical-align-<value>` from the `inlineLabelVerticalAlignment` prop: `center` from `TextInput`, `DateTimePicker` and `Checkbox`, and `start` from the rest.
+Filament passes `center` on `Toggle`'s inline branch alone, which an inline label [switches off](can-be-inline.md#an-inline-label-switches-isinline-off), so the toggle passes none.
+[`PlainFieldWrapper`](../../../packages/forms/templates/components/PlainFieldWrapper/index.html.twig) declares the prop and reads it nowhere, so it does not reach its root as an attribute, and a field inside a [`FusedGroup`](fused-group.md) stays stacked.
 
 ### The wrapper owns the chrome and the control is transparent
 
@@ -122,8 +123,8 @@ The option groups spread them on every option input and on their group root as F
 ### A field wrapper takes `field`, `labelAsHeading` and three slots
 
 Every field template opens its wrapper as `<twig:component :is="component.getFieldWrapperView" :field="component">`, so a wrapper an application names through `fieldWrapperView()` is any registered Twig component taking the contract `FieldWrapper` and [`PlainFieldWrapper`](fused-group.md#the-plain-wrapper-view-names-a-real-component) take.
-The contract is a `field` prop, the component the wrapper reads its label, id, errors, child schemas and extra attributes off; an optional `labelAsHeading` boolean, `false` by default and passed `true` by the fields Filament gives `labelTag: 'div'`; and three slots, `content` (the tag's body or a `<twig:block name="content">`), `labelPrefix` and `labelSuffix`.
-Filament hands its wrapper view more: `labelTag`, which is [`labelAsHeading`](#labeltag-is-a-boolean-labelasheading) here, `inlineLabelVerticalAlignment`, which [waits on `HasInlineLabel`](#inlinelabelverticalalignment-waits-on-schemas-hasinlinelabel), and the extra attributes and error variables, which a wrapper here reads off `field`.
+The contract is a `field` prop, the component the wrapper reads its label, id, errors, child schemas and extra attributes off; an optional `labelAsHeading` boolean, `false` by default and passed `true` by the fields Filament gives `labelTag: 'div'`; an optional [`inlineLabelVerticalAlignment`](#an-inline-label-keeps-its-column-and-aligns-it) string, `start` by default; and three slots, `content` (the tag's body or a `<twig:block name="content">`), `labelPrefix` and `labelSuffix`.
+Filament hands its wrapper view more: `labelTag`, which is [`labelAsHeading`](#labeltag-is-a-boolean-labelasheading) here, and the extra attributes and error variables, which a wrapper here reads off `field`.
 A wrapper may leave a slot unread, as `PlainFieldWrapper` prints `content` alone.
 
 ## Divergences
@@ -205,7 +206,7 @@ So there is no precedence to inherit.
 The `merge()` chain in [`wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php), `(new Bag)->merge($extraWrapperAttributes)->merge($this->getExtraFieldWrapperAttributes())`, is not that contest either.
 `$extraWrapperAttributes` is the method's own parameter, and its seven callers pass one shape, a hardcoded per-field wrapper class: [`ToggleButtons`](../../../vendor/filament/forms/src/Components/ToggleButtons.php) `fi-fo-toggle-buttons-wrp` (from two call sites, and the only one to add anything further, a `tabindex` of `-1`), [`TagsInput`](../../../vendor/filament/forms/src/Components/TagsInput.php) `fi-fo-tags-input-wrp`, [`Select`](../../../vendor/filament/forms/src/Components/Select.php) `fi-fo-select-wrp`, [`Textarea`](../../../vendor/filament/forms/src/Components/Textarea.php) `fi-fo-textarea-wrp`, [`KeyValue`](../../../vendor/filament/forms/src/Components/KeyValue.php) `fi-fo-key-value-wrp`, [`Toggle`](../../../vendor/filament/forms/src/Components/Toggle.php) `fi-fo-toggle-wrp` (on its non-inline branch only) and [`Slider`](../../../vendor/filament/forms/src/Components/Slider.php) `fi-fo-slider-wrp`.
 It is the seam through which a field names its **own** wrapper, never a route for a user-supplied value.
-All of them but `Slider` are ported and none carries a `sy-fo-*-wrp` hook: each renders inside the shared field wrapper with no extra class, because the rule each hook carries in vendor is an inline-label arm that [waits on schemas' `HasInlineLabel`](styles.md#the-inline-label-arms-wait-on-schemas-hasinlinelabel), except `fi-fo-toggle-buttons-wrp`, which vendor's `repeater.css` also targets for its table layout.
+All of them but `Slider` are ported, and each passes the same hook under its `sy-` name as a `class` on the wrapper tag, which the [inline-label rules](styles.md#the-inline-label-arms-select-the-wrappers-own-columns) key off.
 A hook arrives with the rule that needs it.
 
 The port puts neither setter on an inner element: the input wrapper takes no `extraAttributes()`, so the field wrapper `<div>` is the only element either setter reaches, the maker's stub included, and one has to win.

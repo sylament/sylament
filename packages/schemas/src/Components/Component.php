@@ -20,6 +20,7 @@ use Sylament\Schemas\Components\Concerns\HasFieldWrapper;
 use Sylament\Schemas\Components\Concerns\HasGap;
 use Sylament\Schemas\Components\Concerns\HasHeadings;
 use Sylament\Schemas\Components\Concerns\HasId;
+use Sylament\Schemas\Components\Concerns\HasInlineLabel;
 use Sylament\Schemas\Components\Concerns\HasKey;
 use Sylament\Schemas\Components\Concerns\HasNullableBranch;
 use Sylament\Schemas\Components\Concerns\HasState;
@@ -55,6 +56,7 @@ class Component extends ViewComponent
     use HasGap;
     use HasHeadings;
     use HasId;
+    use HasInlineLabel;
     use HasKey;
     use HasNullableBranch;
     use HasState;

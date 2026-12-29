@@ -23,6 +23,7 @@ use Sylament\Schemas\Concerns\CanBeValidated;
 use Sylament\Schemas\Concerns\CanModifyActions;
 use Sylament\Schemas\Concerns\Cloneable;
 use Sylament\Schemas\Concerns\HasComponents;
+use Sylament\Schemas\Concerns\HasEntryWrapper;
 use Sylament\Schemas\Concerns\HasFieldWrapper;
 use Sylament\Schemas\Concerns\HasHeadings;
 use Sylament\Schemas\Concerns\HasKey;
@@ -58,6 +59,7 @@ class Schema extends ViewComponent
         getAllColumns as private getOwnAllColumns;
     }
     use HasComponents;
+    use HasEntryWrapper;
     use HasExtraAttributes;
     use HasFieldWrapper;
     use HasGap;

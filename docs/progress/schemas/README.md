@@ -32,6 +32,7 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [group.md](group.md) | done | — | `Components/Group.php` | The schemas layout component that takes its children in the factory and claims one cell of the outer grid, stacking them inside it. |
 | [has-actions.md](has-actions.md) | done | — | `Components/Concerns/HasActions.php`, `Components/Contracts/HasAffixActions.php`, `Components/Contracts/HasExtraItemActions.php` | The schemas component trait that registers actions, caches them by name with the affix and extra-item contracts' actions, and stamps each with its component. |
 | [has-columns.md](has-columns.md) | done | — | `Concerns/HasColumns.php` | The column-count concern that `Schema` and the schemas `Component` share, folding `columns()` calls into a breakpoint map for the grid. |
+| [has-entry-wrapper.md](has-entry-wrapper.md) | done | — | `Components/Concerns/HasEntryWrapper.php`, `Concerns/HasEntryWrapper.php` | The two HasEntryWrapper traits, naming the Twig component an entry renders its wrapper through, per component or per schema. |
 | [has-gap.md](has-gap.md) | done | — | `Concerns/HasGap.php` | The HasGap concern on Schema and Component, which sets whether a schema renders inter-item gap and whether it packs densely. |
 | [has-hint.md](has-hint.md) | done | — | `vendor/filament/forms/src/Components/Concerns/HasHint.php` | The concern behind hint(), hintColor(), hintIcon() and hintActions(), which a component prints after its label. |
 | [has-label.md](has-label.md) | done | — | `Components/Concerns/HasLabel.php` | The HasLabel concern that schema components and forms fields share for label(), hiddenLabel(), hasCustomLabel() and translateLabel(). |
@@ -92,14 +93,12 @@ Ports [`filament/schemas`](../../../vendor/filament/schemas) into [`packages/sch
 | [`Components/Concerns/CanOpenUrl.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanOpenUrl.php) | todo | — | — |
 | [`Components/Concerns/CanPartiallyRender.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanPartiallyRender.php) | todo | — | — |
 | [`Components/Concerns/CanPoll.php`](../../../vendor/filament/schemas/src/Components/Concerns/CanPoll.php) | todo | — | — |
-| [`Components/Concerns/HasEntryWrapper.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasEntryWrapper.php) | todo | — | — |
 | [`Components/Concerns/HasInlineLabel.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasInlineLabel.php) | todo | — | [forms' isInline() guard](../forms/can-be-inline.md#isinline-drops-the-hasinlinelabel-guard) |
 | [`Components/Concerns/HasJsRenderer.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasJsRenderer.php) | todo | — | — |
 | [`Components/Concerns/HasMaxWidth.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasMaxWidth.php) | todo | — | [panels' twin](../panels/simple-page.md) |
 | [`Components/Concerns/HasMeta.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasMeta.php) | todo | — | — |
 | [`Components/Contracts/CanConcealComponents.php`](../../../vendor/filament/schemas/src/Components/Contracts/CanConcealComponents.php) | skipped | — | [deprecated for the document `invalid` listener](schemas-bundle.md#a-hidden-invalid-control-reveals-its-containers-before-the-browser-reports-it) |
 | [`Concerns/CanBeHidden.php`](../../../vendor/filament/schemas/src/Concerns/CanBeHidden.php) | todo | — | — |
-| [`Concerns/HasEntryWrapper.php`](../../../vendor/filament/schemas/src/Concerns/HasEntryWrapper.php) | todo | — | — |
 | [`Concerns/HasInlineLabels.php`](../../../vendor/filament/schemas/src/Concerns/HasInlineLabels.php) | todo | — | — |
 | [`Concerns/ResolvesDynamicLivewireProperties.php`](../../../vendor/filament/schemas/src/Concerns/ResolvesDynamicLivewireProperties.php) | skipped | — | [diverges](has-schemas.md#dynamic-livewire-properties-are-not-ported-because-they-hide-from-phpstan) |
 | [`Components/StateCasts/NumberStateCast.php`](../../../vendor/filament/schemas/src/Components/StateCasts/NumberStateCast.php) | todo | — | — |

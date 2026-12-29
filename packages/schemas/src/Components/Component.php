@@ -15,6 +15,7 @@ use Sylament\Schemas\Components\Concerns\Cloneable;
 use Sylament\Schemas\Components\Concerns\HasActions;
 use Sylament\Schemas\Components\Concerns\HasChildComponents;
 use Sylament\Schemas\Components\Concerns\HasColumns;
+use Sylament\Schemas\Components\Concerns\HasEntryWrapper;
 use Sylament\Schemas\Components\Concerns\HasFieldWrapper;
 use Sylament\Schemas\Components\Concerns\HasGap;
 use Sylament\Schemas\Components\Concerns\HasHeadings;
@@ -48,6 +49,7 @@ class Component extends ViewComponent
     use HasActions;
     use HasChildComponents;
     use HasColumns;
+    use HasEntryWrapper;
     use HasExtraAttributes;
     use HasFieldWrapper;
     use HasGap;

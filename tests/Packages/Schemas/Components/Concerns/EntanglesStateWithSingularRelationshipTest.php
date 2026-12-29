@@ -186,6 +186,7 @@ it('builds no related record from a section that shows there is none', function 
     'a text a closure answers without one' => [static fn(): Section => Section::make()->relationship('lock')->components(static fn(mixed $record): array => $record instanceof Cabinet && $record->lock ? [DisplayOnlyComponent::make('kind')] : [Text::make('No lock')])],
     'nothing' => [static fn(): Section => Section::make()->relationship('lock')->components(static fn(): array => [])],
     'a text' => [static fn(): Section => Section::make()->relationship('lock')->components([Text::make('No lock')])],
+    'no children' => [static fn(): Section => Section::make()->relationship('lock')->components([])],
 ]);
 
 it('adds no item to a repeater over an array column when the saved record is read again', function (): void {

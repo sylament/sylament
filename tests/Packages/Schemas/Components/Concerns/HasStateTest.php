@@ -19,6 +19,7 @@ use Sylament\Tests\Fixtures\Schemas\ForwardWriterForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NoteForm;
 use Sylament\Tests\Fixtures\Schemas\OldStateForm;
+use Sylament\Tests\Fixtures\Schemas\PathComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Schemas\StateForm;
@@ -233,7 +234,7 @@ describe('a component that only displays', function (): void {
         'hidden' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('title')->hidden()],
     ]);
 
-    it('is a layout that holds no field, once its closure has answered none, but no component that declares no children', function (Component $component, bool $isStateBound): void {
+    it('is any component that is no field and holds none, once its closure has answered none', function (Component $component, bool $isStateBound): void {
         $this->host->mapping($component->statePath('meta'))->getFlatComponents();
 
         expect($component->isStateBound())->toBe($isStateBound);
@@ -242,7 +243,8 @@ describe('a component that only displays', function (): void {
         'nothing a closure answers' => [fn(): Group => Group::make(static fn(): array => []), false],
         'a layout around a text' => [fn(): Group => Group::make([Section::make()->components([Text::make('None')])]), false],
         'a field' => [fn(): Group => Group::make([Section::make()->components([TextInput::make('title')])]), true],
-        'no children' => [fn(): Group => Group::make(), true],
+        'no children' => [fn(): Group => Group::make(), false],
+        'a component of its own' => [fn(): PathComponent => PathComponent::make('meta'), false],
     ]);
 
     it('leaves the default of a field it holds to a field after it', function (): void {

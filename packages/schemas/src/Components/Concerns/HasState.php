@@ -118,8 +118,8 @@ trait HasState
 
     /**
      * Whether this component's value lives in its host's state: filled, sent to the browser and saved. A component
-     * with a path that declares children and no validation constraints is a layout, and is state-bound only when a
-     * component inside it is. Until a closure has built its children, a layout counts as state-bound.
+     * with a path that declares no validation constraints is state-bound only when a component inside it is. Until a
+     * closure has built its children, it counts as state-bound.
      */
     public function isStateBound(): bool
     {
@@ -128,16 +128,7 @@ trait HasState
         }
 
         return $this instanceof HasValidationConstraints
-            || ($this->assumedStateBound ?? $this->hasStateBoundDescendants() ?? $this->isStateBoundWithoutDescendants());
-    }
-
-    /**
-     * The answer of a component around no component with a path: a layout holds nothing then, while one that declares
-     * no children holds a value of its own.
-     */
-    private function isStateBoundWithoutDescendants(): bool
-    {
-        return ($this->childComponents['default'] ?? []) === [];
+            || ($this->assumedStateBound ?? $this->hasStateBoundDescendants() === true);
     }
 
     /**
@@ -151,7 +142,7 @@ trait HasState
             return $this->isStateBound();
         }
 
-        return $this->assumeStateBound($this->hasStateBoundDescendants(true, $builders) ?? $this->isStateBoundWithoutDescendants(), $this->isStateBound(...));
+        return $this->assumeStateBound($this->hasStateBoundDescendants(true, $builders) === true, $this->isStateBound(...));
     }
 
     /**

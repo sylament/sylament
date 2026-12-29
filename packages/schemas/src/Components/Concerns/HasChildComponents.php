@@ -220,11 +220,11 @@ trait HasChildComponents
 
             $components = $this->getKnownChildComponents((string) $key);
 
-            if ($components === null) {
+            if ($components === null && ! $this->areChildComponentsFixed((string) $key)) {
                 return true;
             }
 
-            foreach ($components as $component) {
+            foreach ($components ?? [] as $component) {
                 if ($component instanceof HasValidationConstraints && $component->isStateBound()) {
                     return true;
                 }
@@ -242,7 +242,7 @@ trait HasChildComponents
                     continue;
                 }
 
-                if ($component->assumeStateBound($isDescendantStateBound ?? $component->isStateBoundWithoutDescendants(), $component->isStateBound(...))) {
+                if ($component->assumeStateBound(false, $component->isStateBound(...))) {
                     return true;
                 }
 

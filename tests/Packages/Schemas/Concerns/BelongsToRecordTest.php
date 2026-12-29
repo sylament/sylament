@@ -35,6 +35,7 @@ use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\Schemas\CountingStateCast;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
+use Sylament\Tests\Fixtures\Schemas\PathComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\CardAuthor;
 use Sylament\Tests\Fixtures\Schemas\Record\CardShade;
 use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
@@ -1167,4 +1168,17 @@ it('neither sends, takes nor writes the column of a layout that holds no field',
     'a text' => [static fn(): Group => Group::make([Text::make('No details')])->statePath('details')],
     'a text a closure answers' => [static fn(): Group => Group::make(static fn(): array => [Text::make('No details')])->statePath('details')],
     'nothing a closure answers' => [static fn(): Group => Group::make(static fn(): array => [])->statePath('details')],
+    'no children' => [static fn(): Group => Group::make([])->statePath('details')],
 ]);
+
+it('neither sends nor writes the value at the path of a component that is no field', function (): void {
+    $this->seed($cabinet = new Cabinet(['kind' => 'steel', 'code' => '4711']));
+    CabinetLayoutForm::layOut(static fn(): array => [TextInput::make('details.kind'), PathComponent::make('details.code')]);
+    $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
+
+    expect($tester->component()->data)->toBe(['details' => ['kind' => 'steel']]);
+
+    $tester->call('save');
+
+    expect($this->reload($cabinet)->details)->toEqual(['kind' => 'steel', 'code' => '4711']);
+});

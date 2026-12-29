@@ -310,11 +310,14 @@ A component's path does two jobs: it names what the component shows, and it says
 Filament needs the split in three places, where its state walks skip `instanceof Entry` ([`HasState`](../../../vendor/filament/schemas/src/Concerns/HasState.php) of the schema and [of the component](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php)); schemas may not name a class of infolists, and a custom read-only component gets the same seam.
 Sylament needs it in every state walk, because its [record path map](belongs-to-record.md#a-component-that-only-displays-maps-nothing) and its [snapshot of old state](has-schemas.md#livewires-updatingupdated-state-hooks-become-a-predehydrateposthydrate-snapshot-and-diff) have no counterpart there: without it a record value the form never offered reaches the browser, and a page that has no property of the path's name throws.
 
-A component with a path is state-bound by default, with one exception: a component that implements no `HasValidationConstraints` and declares children, none of which is state-bound at any depth, only displays as well.
+A component with a path is state-bound when it is a field, which implements `HasValidationConstraints`, or when a component inside it is, at any depth.
+Any other only displays as well.
 That covers a `Group::statePath()` or a `Section::relationship()` around displays, whose save would otherwise build an empty related record.
 It covers one that holds a text, or nothing a closure of it answers, too: `Section::relationship('maker')->components(fn ($record) => $record->maker ? [/* entries */] : [Text::make('No maker yet')])` leaves a missing maker missing, and a `Group::statePath('meta')` around a text neither sends the column to the browser nor writes it.
-A component that declares no children holds a value of its own, and keeps the answer of its path.
-A custom component that holds a value, implements no `HasValidationConstraints` and takes a display among its children overrides the method to answer true.
+A component of an application's own that extends `Component` and carries a path is no field either, with children or without.
+Its value could never be saved, because `getState()` keeps the paths of fields alone, so sending it to the browser would only have the save write `null` in its place.
+One that holds a value extends [`Field`](../../../packages/forms/src/Components/Field.php).
+`state()` and `$set()` write nothing on one that does not, unless it overrides `isStateBound()`, which puts the value into the bag and still not into what is saved.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook and ignores a write to its raw state, so `$set()` on a path only a display names writes nothing.
 On a path only a layout of displays names, `$set()` writes nothing either.

@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Forms\Components\Concerns;
+namespace Sylament\Schemas\Components\Concerns;
 
 use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
-use Sylament\Forms\Components\Field;
 use Sylament\Schemas\Components\Icon;
 use Sylament\Schemas\Components\Text;
 use Sylament\Support\Twig\Template;
@@ -36,24 +35,24 @@ trait HasHint
 
     protected function setUpHint(): void
     {
-        $this->afterLabel(function (Field $component): array {
+        $this->afterLabel(static function (self $component): array {
             $components = [];
 
             if ($component->hasHint()) {
                 $components[] = Text::make(static function (Text $text): string|Markup|null {
-                    /** @var Field $field */
+                    /** @var self $field */
                     $field = $text->getContainer()->getParentComponent();
 
                     return $field->getHint();
                 })
                     ->color(static function (Text $text): string|array|null {
-                        /** @var Field $field */
+                        /** @var self $field */
                         $field = $text->getContainer()->getParentComponent();
 
                         return $field->getHintColor();
                     })
                     ->visible(static function (Text $text): bool {
-                        /** @var Field $field */
+                        /** @var self $field */
                         $field = $text->getContainer()->getParentComponent();
 
                         return filled($field->getHint());
@@ -62,25 +61,25 @@ trait HasHint
 
             if ($component->hasHintIcon()) {
                 $components[] = Icon::make(static function (Icon $icon): string|BackedEnum|Markup|null {
-                    /** @var Field $field */
+                    /** @var self $field */
                     $field = $icon->getContainer()->getParentComponent();
 
                     return $field->getHintIcon();
                 })
                     ->tooltip(static function (Icon $icon): ?string {
-                        /** @var Field $field */
+                        /** @var self $field */
                         $field = $icon->getContainer()->getParentComponent();
 
                         return $field->getHintIconTooltip();
                     })
                     ->visible(static function (Icon $icon): bool {
-                        /** @var Field $field */
+                        /** @var self $field */
                         $field = $icon->getContainer()->getParentComponent();
 
                         return filled($field->getHintIcon());
                     })
                     ->color(static function (Icon $icon): string|array|null {
-                        /** @var Field $field */
+                        /** @var self $field */
                         $field = $icon->getContainer()->getParentComponent();
 
                         return $field->getHintColor();

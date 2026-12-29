@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Group;
 use Sylament\Tests\Fixtures\Forms\HintActionForm;
 use Sylament\Tests\Fixtures\Forms\RepeatedHintActionForm;
 use Sylament\Tests\Fixtures\Forms\Selectors;
@@ -43,6 +44,16 @@ describe('hint', function (): void {
             ->toContainElement(Selectors::LABEL_ROW . ' ' . SchemasSelectors::TEXT, 'Forgotten?')
             ->and($this->renderSchemaComponent(TextInput::make('password')->name(null)->hint('Forgotten?')))
             ->toContainElement(Selectors::LABEL_ROW . ' ' . SchemasSelectors::TEXT, 'Forgotten?');
+    });
+
+    it('shows on a cloned component what the clone was given, leaving the original its own', function (): void {
+        $field = TextInput::make('first')->hint('Original');
+        $clone = $field->getClone()->name('second')->statePath('second')->hint('Cloned')->hintIcon('support:star');
+
+        $render = $this->renderSchemaComponent(Group::make([$field, $clone]));
+
+        expect($render->filter(Selectors::LABEL_ROW)->each(static fn($row): string => $row->text()))
+            ->toBe(['First Original', 'Second Cloned Star']);
     });
 
     it('runs a hint action when it is clicked', function (): void {

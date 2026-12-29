@@ -5,14 +5,12 @@ ports:
   - vendor/filament/forms/src/Components/Concerns/CanBeAutofocused.php
   - vendor/filament/forms/src/Components/Concerns/HasExtraFieldWrapperAttributes.php
   - vendor/filament/forms/src/Components/Concerns/HasHelperText.php
-  - vendor/filament/forms/src/Components/Concerns/HasHint.php
   - vendor/filament/forms/src/Components/Concerns/HasPlaceholder.php
   - vendor/filament/forms/resources/views/components/field-wrapper.blade.php
 owns:
   - packages/forms/src/Components/Concerns/CanBeAutofocused.php
   - packages/forms/src/Components/Concerns/HasExtraFieldWrapperAttributes.php
   - packages/forms/src/Components/Concerns/HasHelperText.php
-  - packages/forms/src/Components/Concerns/HasHint.php
   - packages/forms/src/Components/Concerns/HasPlaceholder.php
   - packages/forms/src/Components/Concerns/ResolvesRepeaterSiblingContext.php
   - packages/forms/src/Components/Field.php
@@ -36,7 +34,8 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`HasLabel`](../../../packages/schemas/src/Components/Concerns/HasLabel.php) (schemas) | [`Concerns/HasLabel.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasLabel.php) | done | — | [has-label.md](../schemas/has-label.md) |
 | State-path seeding through [`HasState`](../../../packages/schemas/src/Components/Concerns/HasState.php) (schemas) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [component.md](../schemas/component.md) |
 | [`getLabel()` / `getDefaultLabel()`](../../../packages/forms/src/Components/Field.php) humanization | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [diverges](#getdefaultlabel-translates-its-humanized-label-under-translatelabel) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
-| [Field-wrapper slots](../../../packages/forms/src/Components/Field.php): the ten constants and setters, `makeChildSchema()` / `configureChildSchema()` | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | — |
+| [`HasSlotSchemas`](../../../packages/schemas/src/Components/Concerns/HasSlotSchemas.php) (schemas): the eight label and content slots | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [has-slot-schemas.md](../schemas/has-slot-schemas.md) |
+| [The error-message slots](../../../packages/forms/src/Components/Field.php): their two constants and setters, added to `getSlotSchemaKeys()` | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | — |
 | [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig), with the `labelPrefix` / `labelSuffix` slots | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [diverges](#the-label-carries-an-inline-control-modifier-class) · [diverges](#the-native-required-attribute-follows-ismarkedasrequired-not-filaments-isrequired) |
 | `inlineLabelVerticalAlignment` | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | blocked | schemas' `HasInlineLabel` | [detail](#inlinelabelverticalalignment-waits-on-schemas-hasinlinelabel) |
 | [The wrapper dispatch every field template opens with](../../../packages/forms/templates/partials/TextInput/index.html.twig), on [`getFieldWrapperView()`](../../../packages/schemas/src/Components/Concerns/HasFieldWrapper.php) | [`Field::wrapEmbeddedHtml()`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [semantics](#a-field-wrapper-takes-field-labelasheading-and-three-slots) · [component.md](../schemas/component.md#a-components-field-wrapper-resolves-its-own-view-then-its-containers-then-forms-default) |
@@ -49,7 +48,7 @@ The Surface table carries no [unaudited row](../../internals/trail.md#an-unaudit
 | [`HasExtraFieldWrapperAttributes`](../../../packages/forms/src/Components/Concerns/HasExtraFieldWrapperAttributes.php) | [`Concerns/HasExtraFieldWrapperAttributes.php`](../../../vendor/filament/forms/src/Components/Concerns/HasExtraFieldWrapperAttributes.php) | in progress | — | [detail](#the-field-wrapper-attribute-setter-registers-a-repeated-array-twice) · [diverges](#extra-attribute-precedence-is-fixed-by-source-order) |
 | [`CanBeAutofocused`](../../../packages/forms/src/Components/Concerns/CanBeAutofocused.php) | [`Concerns/CanBeAutofocused.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeAutofocused.php) | done | — | — |
 | [`HasHelperText`](../../../packages/forms/src/Components/Concerns/HasHelperText.php) | [`Concerns/HasHelperText.php`](../../../vendor/filament/forms/src/Components/Concerns/HasHelperText.php) | done | — | [diverges](#hint-and-helper-text-are-judged-by-their-translated-text) |
-| [`HasHint`](../../../packages/forms/src/Components/Concerns/HasHint.php) | [`Concerns/HasHint.php`](../../../vendor/filament/forms/src/Components/Concerns/HasHint.php) | done | — | [diverges](#setuphint-narrows-its-parameter-to-field) · [diverges](#gethintactions-returns-a-list-not-a-gapped-array) · [diverges](#hint-and-helper-text-are-judged-by-their-translated-text) |
+| [`HasHint`](../../../packages/schemas/src/Components/Concerns/HasHint.php) (schemas) | [`Concerns/HasHint.php`](../../../vendor/filament/forms/src/Components/Concerns/HasHint.php) | done | — | [has-hint.md](../schemas/has-hint.md) · [diverges](#hint-and-helper-text-are-judged-by-their-translated-text) |
 | [`HasPlaceholder`](../../../packages/forms/src/Components/Concerns/HasPlaceholder.php) | [`Concerns/HasPlaceholder.php`](../../../vendor/filament/forms/src/Components/Concerns/HasPlaceholder.php) | done | — | [diverges](#hasplaceholder-is-composed-on-the-base-field) |
 | [`ResolvesRepeaterSiblingContext`](../../../packages/forms/src/Components/Concerns/ResolvesRepeaterSiblingContext.php), no Filament concern of its own | [`Concerns/CanFixIndistinctState.php`](../../../vendor/filament/forms/src/Components/Concerns/CanFixIndistinctState.php) | done | — | [diverges](#the-five-sibling-facts-are-one-value-object-not-string-surgery) |
 | [`hasValidationError()`, `getDescriptionIds()`, `getRequiredDescription()` and `getAccessibilityAttributes()`](../../../packages/forms/src/Components/Field.php), with the wrapper's `{id}-error` and `{id}-required` ids | [`Components/Field.php`](../../../vendor/filament/forms/src/Components/Field.php) | done | — | [semantics](#the-accessibility-members-describe-what-the-wrapper-renders) |
@@ -168,21 +167,6 @@ The tags input's box holds the tag being typed rather than the state, and the ke
 The list is always a `<ul>` carrying `{id}-error` while the field has an id, where Filament puts that id on whichever of a `<ul>`, a `<p>` or a `<div>` it renders, so a control's `aria-describedby` names every message.
 
 The list's two classes drop Filament's `-wrp-` segment, `.sy-fo-field-error-list` / `.sy-fo-field-error-message` for `fi-fo-field-wrp-error-list` / `fi-fo-field-wrp-error-message`, which is a [recorded rename](../renames.md#the-error-list-classes-drop-the-wrapper-segment-filament-renders-nowhere) rather than the systematic `fi-` to `sy-` swap.
-
-### `setUpHint()` narrows its parameter to Field
-
-Filament's forms [`HasHint`](../../../vendor/filament/forms/src/Components/Concerns/HasHint.php) types the `afterLabel()` closure it registers `Field | Placeholder`.
-The port types it `Field` alone, because [`Placeholder`](../../../vendor/filament/forms/src/Components/Placeholder.php) is not ported and the second arm would name a class that does not exist.
-
-The arm is vestigial upstream as well, so it does not widen back when `Placeholder` lands: Filament deprecates `Placeholder` and parents it on [`TextEntry`](../../../vendor/filament/infolists/src/Components/TextEntry.php), whose [`Entry`](../../../vendor/filament/infolists/src/Components/Entry.php) base composes the *infolists* [`HasHint`](../../../vendor/filament/infolists/src/Components/Concerns/HasHint.php), a near-identical duplicate whose own closure is typed `Entry`.
-Nothing that reaches the forms `setUpHint()` can be a `Placeholder`.
-The union comes back only if the two traits are folded into one, which is the infolists port's decision, not this file's.
-
-### `getHintActions()` returns a list, not a gapped array
-
-Filament's `getHintActions()` is `array_filter(array_map(…))`, which preserves the original keys: a hint action whose closure resolves to null leaves the survivors gapped, so two actions minus the first return `[1 => Action]`.
-The port wraps that in `array_values()` and types the return `list<Action>`.
-Only the keys differ: the one shipped consumer spreads the result into the after-label slot, which renumbers regardless, while a positional read is the shape a caller writes and the gap makes it silently miss.
 
 ### HasPlaceholder is composed on the base Field
 

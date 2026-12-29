@@ -206,6 +206,15 @@ Nor is that a style question: the CI split publishes each package standalone, so
 The class name, methods and body are unchanged, which is why this is a relocation rather than a rename.
 See [schemas/can-be-marked-as-required.md](schemas/can-be-marked-as-required.md).
 
+### `HasHint` moves down into schemas
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `HasHint`, which infolists' copy folds into |
+
+Forms and infolists both compose it and infolists may not require forms, so it sits in the package both require.
+See [schemas/has-hint.md](schemas/has-hint.md#one-trait-in-schemas-serves-what-filament-writes-twice).
+
 ### `FusedGroup` moves up into forms
 
 One **component** moves the other way for the same reason, an upward import from schemas into forms:
@@ -239,6 +248,7 @@ Nothing to rename from, so they are listed rather than mapped — and listed at 
 
 | Sylament | On | Why it is not a rename |
 | --- | --- | --- |
+| [`HasSlotSchemas`](schemas/has-slot-schemas.md) | `Sylament\Schemas\Components\Concerns` | Filament [copies the slots into each component](schemas/has-slot-schemas.md#the-slots-are-one-trait-where-filament-copies-them-into-each-component) and has no trait to name. |
 | [`HasNullableBranch`](schemas/has-nullable-branch.md) | `Sylament\Schemas\Components\Concerns` | It holds `nullWhenBlank()` and `isBlankStateValue()`, and Filament has no branch pass for them to belong to. |
 | [`nullWhenBlank()`](schemas/has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) | `Sylament\Schemas\Components\Concerns\HasNullableBranch` | Filament's nearest member, `relationship(condition:)`, has the inverted polarity (true means *save*) and no built-in blank test. |
 | [`isBlankStateValue()`](schemas/has-nullable-branch.md#the-built-in-blank-test-asks-the-branchs-own-leaves) | `Sylament\Schemas\Components\Concerns\HasNullableBranch`, overridden on `Checkbox` / `Toggle` | Filament has no branch pass for the predicate to serve. |

@@ -143,7 +143,7 @@ It prunes by recursing into its child schemas with `isDehydrated: false` — tha
 Every named-slot setter on [`Section`](../../../packages/schemas/src/Components/Section.php) and [`Field`](../../../packages/forms/src/Components/Field.php) funnels through it, so "add this to the slot as well" is never what calling one twice does.
 
 The cost lands on concerns that seed a slot from `setUp()`, because each is written as a slot call and a component can compose several.
-Forms' [`HasHint`](../../../packages/forms/src/Components/Concerns/HasHint.php) registers exactly one `afterLabel()` closure and returns the hint text, the hint icon **and** the hint actions from inside it; splitting the actions into a second `afterLabel()` call would leave the slot holding the actions alone.
+The [`HasHint`](has-hint.md) concern registers exactly one `afterLabel()` closure and returns the hint text, the hint icon **and** the hint actions from inside it; splitting the actions into a second `afterLabel()` call would leave the slot holding the actions alone.
 Filament folds the same three into one closure for the same reason.
 A concern that has to add to a slot another concern owns cannot do it through the setter at all.
 

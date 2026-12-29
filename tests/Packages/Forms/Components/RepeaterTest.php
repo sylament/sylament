@@ -21,6 +21,8 @@ use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\AtelierLease;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
@@ -39,6 +41,7 @@ use Sylament\Tests\Fixtures\Forms\Record\PackedLineItem;
 use Sylament\Tests\Fixtures\Forms\RepeaterHost;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Forms\TemplatedRepeater;
+use Sylament\Tests\Fixtures\Schemas\CabinetForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
@@ -1980,6 +1983,52 @@ it('leaves the closures of its item template alone while it holds no item', func
 
     expect($schema->getComponentByStatePath('data.order.lines')?->hasPathBearingDescendants())->toBeTrue()
         ->and($schema->getState())->toBe(['order' => ['lines' => []], 'title' => 'Dune']);
+});
+
+describe('the fields of a relationship item', function (): void {
+    it('fill and save alone, beside a display in one group, whatever the browser sends at its path', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711']));
+        $this->seed($cabinet);
+        $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'drawers'])->refresh();
+
+        expect($tester->component()->data)->toBe(['drawers' => ['record-1' => ['label' => 'Top', 'details' => ['color' => 'red']]]])
+            ->and($tester->component()->oldState)->not->toContain('4711');
+
+        $tester->set('data.drawers.record-1.details', ['color' => 'blue', 'code' => 'Forged', 'extra' => 'Forged'])->call('save');
+
+        expect($this->reload($cabinet)->drawers->first()->details)->toEqual(['color' => 'blue', 'code' => '4711']);
+    });
+
+    it('keep the keys of an array they do not save, on an item nobody touches', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer($drawer = new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711', 'note' => 'Kept']));
+        $this->seed($cabinet);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([
+            Group::make([TextInput::make('color'), TextInput::make('code')->disabled()])->statePath('details'),
+        ]))->record($cabinet);
+        $schema->fill($cabinet);
+        $schema->getData();
+
+        expect($drawer->details)->toBe(['color' => 'red', 'code' => '4711', 'note' => 'Kept']);
+    });
+
+    it('write through a group onto the object at its path', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar(new LarderJar(label: 'Jam', supplier: $supplier = new Product('Acme')));
+        $this->seed($supplier, $larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([Group::make([TextInput::make('name')])->statePath('supplier')]))->record($larder);
+        $schema->fill($larder);
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['supplier' => ['name' => 'Acme']]]]);
+
+        $host->data['jars']['record-1']['supplier']['name'] = 'Bolt';
+
+        expect($schema->getData()->jars->first()->supplier)->toBe($supplier)
+            ->name->toBe('Bolt');
+    });
 });
 
 describe('subclass templates', function (): void {

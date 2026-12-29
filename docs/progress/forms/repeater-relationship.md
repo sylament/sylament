@@ -80,6 +80,10 @@ So a hand-supplied item routes the hooks its template declares, and behaves the 
 Claimed paths leave the leaf walk — the hook's own key and everything under `key.` — and the subtraction is **per edge**, mirroring the root edges exactly: the fill routes the load-hooked keys and leaves save-only ones their ordinary leaf read, the save routes the save-hooked keys and leaves load-only ones their ordinary `setOnRecord()`.
 `getItemStatePaths()` itself is untouched: the delegated paths stay in it, because the [violation translator](../schemas/violation-path-translator.md) attributes item violations through it.
 
+The two edges walk leaves in [the singular relationship's sense](../schemas/entangles-state-with-singular-relationship.md#the-subtree-is-read-and-written-per-declared-leaf-not-as-an-attribute-bag): a `Group::statePath()` around fields contributes its fields, never its own path.
+Taken whole, a group over an array column would send keys no field maps to the browser and write back what it sends for them, would lose the key of a field that is not saved, and over an object would hand it an array.
+So a mutate callback sees and adds, beneath a group, only what fields of the item declare, as it does beside one.
+
 Order inside one item is mutate → construct → leaves → nested hooks → order stamp → collection write, so the [identity pairing](repeater.md#a-save-records-which-collection-key-each-item-was-written-to) that follows the write sees children nothing is still going to touch.
 An added item needs no exists-gate: the hook mutates the in-memory child and the caller's single flush sorts the INSERTs.
 And recursion needs no code at all — a nested relationship repeater is itself a hook-carrying component, so the discovery yields it as one delegated entry, and its own body repeats the whole scheme one level down against the child it was handed.

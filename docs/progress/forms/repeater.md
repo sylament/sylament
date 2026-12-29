@@ -282,10 +282,10 @@ State order is not that key: the association write goes through the accessor's a
 So the save hook reads the collection back after the write and pairs each element with the item key it was written from — **by identity**, since an item the client added has no record key of its own until a flush — and `getItemKeys()` returns that pairing.
 Before any save (a fill, or an array-mode repeater whose items the record holds as a positional list) there is nothing to pair and the state's own keys are returned in order, which is exactly how a plain array is written.
 
-`getItemStatePaths()` is the same list the fill and save arms walk, published on the contract: a violation naming an in-item path it does not carry is a path no field maps, and the translator [folds it at the item](../schemas/violation-path-translator.md#a-violation-inside-an-item-folds-by-the-same-rule-as-one-at-the-root) rather than inventing a state path — and the message is shown at the schema's own path, because nothing renders an item's own ([the filing](../schemas/violation-path-translator.md#a-message-is-filed-only-under-a-component-that-shows-its-own-errors)).
+`getItemStatePaths()` is the list the fill and save arms take [their leaves](repeater-relationship.md#a-nested-relation-backed-field-is-routed-by-the-item-not-by-the-map) from, layouts with a path included, published on the contract: a violation naming an in-item path it does not carry is a path no field maps, and the translator [folds it at the item](../schemas/violation-path-translator.md#a-violation-inside-an-item-folds-by-the-same-rule-as-one-at-the-root) rather than inventing a state path — and the message is shown at the schema's own path, because nothing renders an item's own ([the filing](../schemas/violation-path-translator.md#a-message-is-filed-only-under-a-component-that-shows-its-own-errors)).
 A component that [only displays](../schemas/component.md#a-component-that-only-displays-is-not-state-bound), a relationship section of displays included, is not on it, so its value never enters the item's state.
 Because the item fill asks each item field whether its casts flatten an object leaf and so keys the fields by their path, a path two item leaves share is listed once.
-Every consumer reads the list as a set — the save writes each path onto the child, and the translator `array_flip()`s it — so nothing depends on the multiplicity.
+The translator reads the list as a set, so nothing depends on the multiplicity.
 
 ## Divergences
 

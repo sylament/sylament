@@ -433,7 +433,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
     /**
      * The dotted state paths the item schema declares, relative to one item —
-     * what a fill reads off each related record and a save writes back onto it.
+     * those of its fields, which a fill reads off each related record and a save
+     * writes back onto it, and those of the layouts around them.
      * Read off a clone, so the shared field instances the item schemas are cloned
      * from keep their own cached paths.
      *
@@ -1712,7 +1713,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $reader = $this->getAssociationReader();
         $accessor = $this->getPropertyAccessor();
-        $itemStateComponents = $this->getItemStateComponents();
+        $itemStateComponents = $this->getItemStateComponents(onlyLeaves: true);
 
         $loadHooks = array_filter(
             $this->getTemplateNestedRelationshipHooks(),
@@ -1775,7 +1776,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         $name = $this->getRelationshipNameOrFail();
         $reader = $this->getAssociationReader();
         $accessor = $this->getPropertyAccessor();
-        $itemStatePaths = $this->getItemStatePaths();
+        $itemStatePaths = array_map(strval(...), array_keys($this->getItemStateComponents(onlyLeaves: true)));
         $orderColumn = $this->getOrderColumn();
         $routesSaveHooks = array_any(
             $this->getTemplateNestedRelationshipHooks(),
@@ -1905,10 +1906,12 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      * The item fields behind {@see getItemStatePaths()}, keyed by that path — the
      * last declared keeping a path two share, as the record path map's own
      * overwrite does — so a fill can ask the one reading a leaf about its casts.
+     * The leaves alone are what crosses to the related record: a layout's path names
+     * a whole value, keys no field maps included.
      *
      * @return array<string, Component>
      */
-    private function getItemStateComponents(): array
+    private function getItemStateComponents(bool $onlyLeaves = false): array
     {
         $itemSchema = $this->getChildSchema()?->getClone();
 
@@ -1921,6 +1924,10 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         foreach ($itemSchema->getFlatComponents(withActions: false) as $component) {
             if (! $component->isStateBound()) {
+                continue;
+            }
+
+            if ($onlyLeaves && ! $component->ownsRecordSubtree() && $component->hasPathBearingDescendants()) {
                 continue;
             }
 

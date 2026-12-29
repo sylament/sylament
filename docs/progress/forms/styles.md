@@ -196,7 +196,7 @@ A layered `!important` would also beat an application's unlayered override, whic
 
 Vendor's [`field.css`](../../../vendor/filament/forms/resources/css/components/field.css) is one rule, `.fi-fo-field { … }`, with every descendant nested inside it under `&`.
 The port's [`field.css`](../../../packages/forms/assets/src/styles/components/field.css) gives each element a top-level rule and nests only the inline-label and vertical-alignment arms under the rule they modify.
-Each selector with a nested vendor counterpart loses specificity: most drop from **(0,2,0) to (0,1,0)** (`-label-ctn`, `-label`, `-label-content`, `-label-col`, `-content-col`, `-content-ctn`, `-content`, and the two error classes), and `.sy-fo-field-label-required-mark` drops from **(0,3,0) to (0,1,0)**, vendor nesting it two deep inside `.fi-fo-field-label-content`.
+Each of its top-level rules with a nested vendor counterpart loses specificity: most drop from **(0,2,0) to (0,1,0)** (`-label-ctn`, `-label`, `-label-content`, `-label-col`, `-content-col`, `-content-ctn`, `-content`, and the two error classes), and `.sy-fo-field-label-required-mark` drops from **(0,3,0) to (0,1,0)**, vendor nesting it two deep inside `.fi-fo-field-label-content`.
 
 The consequence is narrower than it first looks.
 It does **not** change what an ordinary host override can do: everything here ships inside the `components` cascade layer, and [the cascade layers](../../internals/styling.md#why-does-everything-ship-inside-cascade-layers) make unlayered consumer CSS win over any layered rule at any specificity.

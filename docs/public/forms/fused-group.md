@@ -33,7 +33,7 @@ The preview has no `<form>` element, so its submit reaches your server.
 `extraAttributes()` and `extraFieldWrapperAttributes()` add attributes to the element that wraps the group, as [Field features](fields.md#adding-attributes-to-a-field) explains.
 
 > [!WARNING]
-> A `Checkbox` or a `Toggle` in a group shows no control while its label is stacked, and nothing reports it.
+> A `Checkbox` or a `Toggle` in a group shows no control by default, and nothing reports it.
 > Both draw their control inside their label while `inline()` is on, which is the default, and a fused field draws no visible label.
 > An [inline label](fields.md#placing-the-label-beside-the-field) switches `inline()` off, so the control shows.
 

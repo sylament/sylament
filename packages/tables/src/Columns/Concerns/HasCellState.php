@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns\Concerns;
 
 use Closure;
-use Doctrine\Common\Collections\Collection;
 use LogicException;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 
@@ -159,9 +158,7 @@ trait HasCellState
             return $this->getPropertyAccessor()->getFromArray($record, $name);
         }
 
-        $segments = explode('.', $name);
-
-        if (count($segments) === 1) {
+        if (! str_contains($name, '.')) {
             try {
                 return $this->getPropertyAccessor()->getFromRecord($record, $name);
             } catch (AccessException) {
@@ -169,73 +166,17 @@ trait HasCellState
             }
         }
 
-        [$values, $reachedCollection] = $this->walkRecordPath($record, $segments);
+        $walk = $this->getPropertyAccessor()->walkRecord($record, $name);
 
-        if (!$reachedCollection) {
-            return $values[0] ?? null;
+        if ($walk->isList) {
+            $walk = $walk->withoutBlanks($this->isDistinctList());
         }
 
-        $values = array_values(array_filter($values, static fn(mixed $value): bool => !blank($value)));
-
-        if ($this->isDistinctList()) {
-            $values = array_values(array_unique($values, SORT_REGULAR));
-        }
-
-        return $values === [] ? null : $values;
+        return $walk->toState();
     }
 
     public function clearCachedState(): void
     {
         $this->cachedState = [];
-    }
-
-    /**
-     * Every value the path reaches, depth-first — one entry for a walk of
-     * to-one hops, one per item for each collection crossed — paired with
-     * whether a collection was crossed at all. A null or scalar met before the
-     * path ends contributes nothing, and neither does a segment the record
-     * cannot answer.
-     *
-     * @param list<string> $segments
-     *
-     * @return array{list<mixed>, bool}
-     */
-    private function walkRecordPath(mixed $current, array $segments): array
-    {
-        foreach ($segments as $index => $segment) {
-            if ($current instanceof Collection) {
-                $values = [];
-
-                foreach ($current as $item) {
-                    [$itemValues] = $this->walkRecordPath($item, array_slice($segments, $index));
-
-                    $values = [...$values, ...$itemValues];
-                }
-
-                return [$values, true];
-            }
-
-            if (is_object($current)) {
-                try {
-                    $current = $this->getPropertyAccessor()->getFromRecord($current, $segment);
-                } catch (AccessException) {
-                    return [[], false];
-                }
-
-                continue;
-            }
-
-            if (!is_array($current)) {
-                return [[], false];
-            }
-
-            $current = $current[$segment] ?? null;
-        }
-
-        if ($current instanceof Collection) {
-            return [array_values($current->toArray()), true];
-        }
-
-        return [[$current], false];
     }
 }

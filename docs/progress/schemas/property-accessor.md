@@ -4,6 +4,7 @@ ports: []
 owns:
   - packages/schemas/src/Components/Concerns/CanAccessProperties.php
   - packages/schemas/src/State/PropertyAccessor.php
+  - packages/schemas/src/State/RecordValues.php
 ---
 # PropertyAccessor (schemas)
 
@@ -23,6 +24,7 @@ State concerns reach it through [`CanAccessProperties`](../../../packages/schema
 | [`forgetFromArray()`](../../../packages/schemas/src/State/PropertyAccessor.php) — leaf paths unset from a detached array | [`Arr::forget()`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#the-detached-array-trio-ports-laravels-arr-helpers-because-propertyaccess-is-host-only-and-has-no-key-removal) |
 | [`hasInArray()`](../../../packages/schemas/src/State/PropertyAccessor.php) — absent versus present-null in a detached array | [`Arr::has()`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | — |
 | [`getFromRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record's object graph, read by dotted path | [`data_get()`](../../../vendor/laravel/framework/src/Illuminate/Collections/helpers.php) | done | — | [diverges](#the-record-pair-completes-the-data_getdata_set-port-for-object-graphs) |
+| [`walkRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — every value a dotted path reaches, across collections, each with its related record | [`HasCellState::getStateFromRecord()`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#a-record-walk-answers-a-flat-list-and-the-object-each-value-was-read-off) |
 | [`setOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record's object graph, written by dotted path | [`data_set()`](../../../vendor/laravel/framework/src/Illuminate/Collections/helpers.php) | done | — | [diverges](#the-record-pair-completes-the-data_getdata_set-port-for-object-graphs) · [diverges](#a-missing-singular-intermediate-is-constructed-an-object-collection-is-refused) · [diverges](#eloquent-has-no-property-a-setter-cannot-change-so-the-leaf-rule-has-no-counterpart) · [semantics](#a-throwing-setonrecord-can-leave-a-constructed-intermediate-behind) · [semantics](#a-property-no-setter-can-change-is-left-alone-when-it-already-holds-the-value) |
 | [`setAssociationOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — an association value, past the collection refusal | — | done | — | [semantics](#the-association-write-is-the-collection-refusals-counterpart) · [semantics](#a-property-no-setter-can-change-is-left-alone-when-it-already-holds-the-value) |
 | [`acceptsNullOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — whether the declared type at a path takes null | — | done | — | [semantics](#the-nullability-probe-lives-here-because-the-type-reader-does) |
@@ -31,6 +33,21 @@ State concerns reach it through [`CanAccessProperties`](../../../packages/schema
 | [Service wiring](../../../packages/schemas/src/State/PropertyAccessor.php) — registration, class alias, injection through `CanAccessProperties` | — | done | — | [diverges](#the-accessor-is-injected-not-reached-for) |
 
 ## Semantics
+
+### A record walk answers a flat list and the object each value was read off
+
+[`walkRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) reads an object or an array record by dotted path and answers a [`RecordValues`](../../../packages/schemas/src/State/RecordValues.php): the values, their related records at the same indexes, and whether the walk crossed a Doctrine `Collection`.
+A path of to-one hops answers one value, and a `null` it ends on is that value.
+A `null` or scalar met before the path ends, and a segment the record cannot answer, answer no value at all, so `author.name` without an author is an empty result rather than `[null]`.
+Only a `Collection` fans out: a plain array is read by key, so the next segment names one of its keys and not a property of its items.
+
+Across collections the result is one flat list, depth-first.
+A path crossing two collections keeps no trace of which outer item a value came from, an empty collection anywhere adds nothing and still makes the result a list, and an item that answers nothing, such as one whose to-one hop is `null` in the middle of the list, is left out rather than listed as `null`.
+A path that ends on a collection lists its items as they are, blanks included, which [`RecordValues::withoutBlanks()`](../../../packages/schemas/src/State/RecordValues.php) drops.
+
+The related record of a value is the object its last segment was read off, or, past that object, the one an array segment sits in.
+It is `null` when that object is the record itself, however the path led back to it, and for a value no object stands behind, such as one in an array record or in a collection item that is an array.
+A path that ends on a collection has each item as its own related record, `null` for an item that is no object.
 
 ### The mapper's construct-or-refuse is one method its callers borrow
 

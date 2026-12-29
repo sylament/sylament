@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Sylament\Schemas\State\PropertyAccessor;
+use Sylament\Schemas\State\RecordValues;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
@@ -10,6 +12,7 @@ use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptKey;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptSignatures;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptStateBag;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptWriter;
+use Sylament\Tests\Fixtures\Schemas\Record\Posting;
 use Sylament\Tests\Fixtures\Schemas\Record\UnmappedHostPathRedirect;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
@@ -112,6 +115,95 @@ describe('getFromRecord()', function (): void {
         expect(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'editor.name'))->toThrow(UninitializedPropertyException::class)
             ->and(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'publisher'))->toThrow(NoSuchPropertyException::class);
     });
+});
+
+describe('walkRecord()', function (): void {
+    it('answers every value a path reaches, with the object each was read off and whether it crossed a collection', function (object|array $record, string $path, array $values, array $relatedRecords, bool $isList): void {
+        $walk = $this::getContainer()->get(PropertyAccessor::class)->walkRecord($record, $path);
+
+        expect($walk->values)->toBe($values)
+            ->and($walk->relatedRecords)->toBe($relatedRecords)
+            ->and($walk->isList)->toBe($isList);
+    })->with([
+        'a property of the record' => fn(): array => [new Posting(title: 'Dune'), 'title', ['Dune'], [null], false],
+        'a to-one hop' => fn(): array => [new Posting($ada = new ManuscriptWriter('Ada')), 'author.name', ['Ada'], [$ada], false],
+        'a to-one hop to nothing' => fn(): array => [new Posting(), 'author.name', [], [], false],
+        'a null at the end of the path' => fn(): array => [new Posting($ada = new ManuscriptWriter()), 'author.name', [null], [$ada], false],
+        'a DTO getter' => fn(): array => [new ManuscriptWriter('Ada'), 'name', ['Ada'], [null], false],
+        'an array record' => fn(): array => [['meta' => ['title' => 'Arrakis']], 'meta.title', ['Arrakis'], [null], false],
+        'an object inside an array record' => fn(): array => [['author' => $ada = new ManuscriptWriter('Ada')], 'author.name', ['Ada'], [$ada], false],
+        'an array column of the record' => function (): array {
+            $posting = new Posting();
+            $posting->meta = ['title' => 'Arrakis'];
+
+            return [$posting, 'meta.title', ['Arrakis'], [null], false];
+        },
+        'an array column of a collection item' => function (): array {
+            $comment = new Posting();
+            $comment->meta = ['title' => 'Arrakis'];
+
+            return [(new Posting())->addComment($comment), 'comments.meta.title', ['Arrakis'], [$comment], true];
+        },
+        'a misspelled segment' => fn(): array => [new Posting(), 'nope', [], [], false],
+        'a misspelled hop' => fn(): array => [new Posting(), 'nope.deep', [], [], false],
+        'a hop past a scalar' => fn(): array => [new Posting(title: 'Dune'), 'title.length', [], [], false],
+        'a collection crossed' => fn(): array => [
+            (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting($bo = new ManuscriptWriter('Bo'))),
+            'comments.author.name', ['Ada', 'Bo'], [$ada, $bo], true,
+        ],
+        'a path ending on a collection' => function (): array {
+            $posting = new Posting();
+            $posting->tags = new ArrayCollection([$ada = new ManuscriptWriter('Ada'), 'plain', null]);
+
+            return [$posting, 'tags', [$ada, 'plain', null], [$ada, null, null], true];
+        },
+        'two collections, flattened depth-first' => function (): array {
+            $first = (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting($bo = new ManuscriptWriter('Bo')));
+            $second = (new Posting())->addComment(new Posting($cy = new ManuscriptWriter('Cy')));
+
+            return [(new Posting())->addComment($first)->addComment($second), 'comments.comments.author.name', ['Ada', 'Bo', 'Cy'], [$ada, $bo, $cy], true];
+        },
+        'an empty collection' => fn(): array => [new Posting(), 'comments.author.name', [], [], true],
+        'empty collections inside a collection' => fn(): array => [(new Posting())->addComment(new Posting())->addComment(new Posting()), 'comments.comments.author.name', [], [], true],
+        'a null in the middle of a list' => fn(): array => [
+            (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting())->addComment(new Posting($cy = new ManuscriptWriter('Cy'))),
+            'comments.author.name', ['Ada', 'Cy'], [$ada, $cy], true,
+        ],
+        'a path leading back to the record' => function (): array {
+            $posting = (new Posting(title: 'Dune'))->addComment(new Posting());
+
+            return [$posting, 'comments.parent.title', ['Dune'], [null], true];
+        },
+    ]);
+
+});
+
+describe('RecordValues', function (): void {
+    it('drops blank values, and repeats when asked, each together with its related record', function (): void {
+        $ada = new ManuscriptWriter('Ada');
+        $bo = new ManuscriptWriter('Bo');
+        $cy = new ManuscriptWriter('Cy');
+        $walk = new RecordValues(['', 'x', 'y', 'x', null], [$ada, $bo, $cy, $ada, $bo], true);
+
+        $filled = $walk->withoutBlanks();
+        $distinct = $walk->withoutBlanks(isDistinct: true);
+
+        expect($filled->values)->toBe(['x', 'y', 'x'])
+            ->and($filled->relatedRecords)->toBe([$bo, $cy, $ada])
+            ->and($distinct->values)->toBe(['x', 'y'])
+            ->and($distinct->relatedRecords)->toBe([$bo, $cy])
+            ->and($distinct->isList)->toBeTrue()
+            ->and($walk->values)->toHaveCount(5);
+    });
+
+    it('answers a list as a state, null when it is empty, and the bare value of a path that crossed no collection', function (array $values, bool $isList, mixed $state): void {
+        expect((new RecordValues($values, array_fill(0, count($values), null), $isList))->toState())->toBe($state);
+    })->with([
+        'a list of one' => [['a'], true, ['a']],
+        'an empty list' => [[], true, null],
+        'one value' => [['a'], false, 'a'],
+        'no value' => [[], false, null],
+    ]);
 });
 
 describe('setOnRecord()', function (): void {

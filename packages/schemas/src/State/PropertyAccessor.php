@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Sylament\Schemas\State;
 
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping\Entity;
 use LogicException;
 use ReflectionClass;
 use ReflectionMethod;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
 use Symfony\Component\PropertyAccess\Exception\InvalidArgumentException;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
@@ -100,6 +102,18 @@ final readonly class PropertyAccessor
         }
 
         return $value;
+    }
+
+    /**
+     * Every value a dotted path reaches from a record, depth-first: one for a walk of to-one hops, one per item for
+     * each collection crossed. A null or scalar met before the path ends contributes nothing, and neither does a
+     * segment the record cannot answer, so this never raises what {@see getFromRecord()} does.
+     *
+     * @param object|array<array-key, mixed> $record
+     */
+    public function walkRecord(object|array $record, string $path): RecordValues
+    {
+        return $this->walkSegments($record, explode('.', $path), $record, holder: null);
     }
 
     /**
@@ -337,6 +351,60 @@ final readonly class PropertyAccessor
         foreach (is_array($paths) ? $paths : [$paths] as $path) {
             $state = $this->forgetSegments($state, explode('.', $path));
         }
+    }
+
+    /**
+     * @param list<string> $segments
+     * @param object|array<array-key, mixed> $record
+     * @param object|null $holder the object the walk last read a property off, or the collection item it stands in
+     */
+    private function walkSegments(mixed $current, array $segments, object|array $record, ?object $holder): RecordValues
+    {
+        foreach ($segments as $index => $segment) {
+            if ($current instanceof Collection) {
+                $values = [];
+                $relatedRecords = [];
+
+                foreach ($current as $item) {
+                    $walk = $this->walkSegments($item, array_slice($segments, $index), $record, is_object($item) ? $item : null);
+
+                    $values = [...$values, ...$walk->values];
+                    $relatedRecords = [...$relatedRecords, ...$walk->relatedRecords];
+                }
+
+                return new RecordValues($values, $relatedRecords, isList: true);
+            }
+
+            if (is_object($current)) {
+                $holder = $current;
+
+                try {
+                    $current = $this->getFromRecord($current, $segment);
+                } catch (AccessException) {
+                    // A read is lenient: what the record cannot answer is a branch with no value.
+                    return new RecordValues([], [], isList: false);
+                }
+
+                continue;
+            }
+
+            if (! is_array($current)) {
+                return new RecordValues([], [], isList: false);
+            }
+
+            $current = $current[$segment] ?? null;
+        }
+
+        if ($current instanceof Collection) {
+            $items = array_values($current->toArray());
+
+            return new RecordValues($items, array_map(
+                static fn(mixed $item): ?object => is_object($item) && $item !== $record ? $item : null,
+                $items,
+            ), isList: true);
+        }
+
+        return new RecordValues([$current], [$holder === $record ? null : $holder], isList: false);
     }
 
     /**

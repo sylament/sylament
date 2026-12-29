@@ -792,6 +792,11 @@ describe('what a save writes for a field the state has nothing for', function ()
             static fn(Set $set): mixed => $set('lock', []),
             ['lock' => [null, null]],
         ],
+        '$set() of the array around them, which a layout of a text names' => [
+            static fn(): array => [Group::make([Text::make('Its details')])->statePath('details'), TextInput::make('details.code')],
+            static fn(Set $set): mixed => $set('details', []),
+            ['code' => null],
+        ],
         'a state it assigns' => [
             static fn(): array => [TextInput::make('details.kind'), TextInput::make('details.code')],
             static fn(Set $set, CabinetLayoutForm $form): array => $form->data = ['details' => ['kind' => 'wood']],

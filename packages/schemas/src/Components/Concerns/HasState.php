@@ -187,14 +187,17 @@ trait HasState
     }
 
     /**
-     * Whether a write at the state path has a component to reach. A display takes none, and neither does a layout of
-     * nothing else; one that leaves its children to a closure does, since they may depend on the very state written.
+     * Whether a write at the state path has a component to reach. A display takes none, and neither does a layout that
+     * holds one but no field, unless it leaves its children to a closure, since they may depend on the very state
+     * written. A layout of nothing with a path does, for the fields elsewhere that have a path beneath its own.
      */
     private function takesRawState(): bool
     {
         $owner = $this->getStatePathOwner();
 
-        return ! $owner instanceof Component || $owner->isStateBound() || $owner->isLeftToClosure();
+        return ! $owner instanceof Component
+            || $owner->isStateBound()
+            || (! $owner->isDisplay() && ($owner->hasStateBoundDescendants() === null || $owner->choosesChildComponents()));
     }
 
     /**

@@ -154,6 +154,7 @@ Pinned through a group in a cloned schema, in a cloned `Actions` component and i
 Past a component that only displays, the search runs no closure: `getChildSchemas(shouldBuild: false)` answers the child schemas a closure built last and leaves out those it has yet to build.
 A closure met there may be building children from the very value the display computes, which would then be asked for while it is computed.
 So a field that only an unbuilt closure holds is found once a walk has built it.
+A layout whose children closure reads a computed display is therefore declared after the values that display reads: declared before them, it is met while the search looks for one of those, and the display throws.
 
 ### A schema's constant state is what its components show, not what its form holds
 

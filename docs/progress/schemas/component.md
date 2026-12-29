@@ -168,7 +168,7 @@ Why `Field` does not force `mutatesStateForValidation()` to `true` is recorded [
 `constantState()` and `getConstantStateUsing()` are the names that give it one, because `state()` on a component writes its live state.
 A string is then split by `separator()`, and a blank result gives way to `default()`, in [the order a column has](../tables/has-cell-state.md#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order).
 `distinctList()` drops the repeats of a path that crosses a collection and of nothing else, so a list the record itself holds, a JSON column for one, keeps them.
-The value is never cached, so a property an action changed shows its new value in the same response, and a closure runs once per read, or twice [where the path depends on its answer](schema.md#a-schemas-constant-state-its-path-and-its-origin-come-from-one-source).
+The value is never cached, so a property an action changed shows its new value in the same response, and a closure of its own runs once per read, that of a schema or a layout around it more often [where the path depends on its answer](schema.md#a-schemas-constant-state-its-path-and-its-origin-come-from-one-source).
 The record of a schema is [memoized](belongs-to-record.md#the-root-tier-memoizes-a-closure-record-the-component-tier-re-evaluates-it), though: once anything has read the record inside a `relationship()` layout, the layout goes on showing it in that request after the association changed to another record, while `supplier.name` read off the outer record shows the new one.
 
 `getConstantStateRelatedRecords()`, Sylament-only, answers the related record of each item, computed from the record in hand rather than left behind by the last read, as Filament's `$relatedRecords` property is.

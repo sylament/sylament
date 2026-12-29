@@ -153,7 +153,7 @@ trait HasConstantState
             }
 
             throw new LogicException(sprintf(
-                'The state, default, separator or distinctList() closure of %s [%s] asks, through $state or $get(), for the value it computes.',
+                'The state, default, separator or distinctList() closure of %s [%s] asks for the value it computes, through $state or $get(), or through a closure that builds other components.',
                 static::class,
                 $this->getStatePath(isAbsolute: false),
             ));

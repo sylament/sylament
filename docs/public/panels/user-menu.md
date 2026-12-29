@@ -88,8 +88,10 @@ On a panel that prefetches pages on hover, list that path in `spaUrlExceptions()
 
 An item named `logout` that links to the panel's own logout route is refused with a `LogicException`.
 That route takes only a `POST`.
-A link to the logout path of a firewall with `enable_csrf` signs nobody out, because it sends no token.
-The menu refuses only the exact path of the request's firewall, with the same exception.
+A link to the logout path of a firewall with `enable_csrf` signs nobody out without the token.
+The menu refuses it with the same exception, whether it is a path or an absolute URL, and whatever its query.
+Only a link whose query holds the token, as `getLogoutUrl()` of the panel returns it, is drawn.
+It signs the user out when the path is a route of your application that takes a `GET`.
 
 | Function | What it does |
 | --- | --- |

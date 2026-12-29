@@ -119,6 +119,7 @@ it("refuses a logout item that links to its panel's logout route, which takes on
     'a clone of the default restyled by its closure' => [static fn(Panel $panel): array => ['logout' => static fn(Action $action): Action => $action->getClone()->button()]],
     "an action of the application's own given the panel's logout URL" => [static fn(Panel $panel): array => [Action::make('logout')->url($panel->getLogoutUrl())]],
     "an action of the application's own given the panel's logout URL by a closure under another key" => [static fn(Panel $panel): array => ['signout' => static fn(): Action => Action::make('logout')->url($panel->getLogoutUrl())]],
+    'that route with a trailing slash' => [static fn(Panel $panel): array => [Action::make('logout')->url('/signin-desk/logout/')]],
 ]);
 
 it("refuses a logout item that links to its firewall's logout path, another route than its panel's, without the CSRF token that path's form posts, naming the restriction", function (Closure $items): void {
@@ -127,6 +128,21 @@ it("refuses a logout item that links to its firewall's logout path, another rout
     'a clone of the default restyled as a button' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->getClone()->button()]],
     'a clone of the default restyled as a link' => [static fn(): array => ['logout' => static fn(Action $action): Action => $action->getClone()->link()]],
     "an action of the application's own given that path" => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out')]],
+    'the path as an absolute URL' => [static fn(): array => [Action::make('logout')->url('http://LOCALHOST/exit-desk/sign-out')]],
+    'the path with a query string that holds no token' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out?from=menu')]],
+    'the path with a trailing slash' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign-out/')]],
+    'the path percent-encoded' => [static fn(): array => [Action::make('logout')->url('/exit-desk/sign%2Dout')]],
+]);
+
+it("takes a link to its firewall's logout path that signs out, or that only looks like it, as the sign-out", function (Closure $url): void {
+    $panel = ($this->deskPanel)('exit-desk');
+    $action = Action::make('logout')->url($url($panel));
+
+    expect($panel->userMenuItems([$action])->getUserMenuItemGroups()[0]['logout'] ?? null)->toBe($action);
+})->with([
+    "the panel's logout URL, whose query holds the token" => [static fn(Panel $panel): ?string => $panel->getLogoutUrl()],
+    'the path on another host' => [static fn(): string => 'https://id.example.com/exit-desk/sign-out'],
+    'a path under it' => [static fn(): string => '/exit-desk/sign-out/everywhere'],
 ]);
 
 it("takes an action of the application's own named logout as its sign-out on a panel with a logout route, when it links elsewhere or runs", function (Closure $make): void {

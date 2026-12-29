@@ -13,6 +13,7 @@ use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Schemas\CabinetForm;
+use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\ForwardWriterForm;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
@@ -345,6 +346,24 @@ describe('a layout whose children come from a closure', function (): void {
     })->with([
         'from a closure that builds others without the state' => [static fn(?array $state): array => ($state['kind'] ?? null) === 'person' ? [TextInput::make('name')] : []],
         'from a closure that cannot run without the state' => [static fn(array $state): array => $state['kind'] === 'person' ? [TextInput::make('name')] : []],
+    ]);
+
+    it('takes a value set at its path that the closure waits for, and saves it', function (Closure $children): void {
+        $this->seed($cabinet = new Cabinet(['kind' => 'steel', 'code' => '4711']));
+        CabinetLayoutForm::layOut(static fn(): array => [
+            TextInput::make('lookup')->dehydrated(false)->live()->afterStateUpdated(static fn(Set $set): mixed => $set('details', ['code' => 'Found'])),
+            Group::make($children)->statePath('details'),
+        ]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh()->set('data.lookup', 'Typed')->refresh();
+
+        expect($tester->render()->crawler()->filter('input' . Selectors::boundTo('data.details.code'))->attr('value'))->toBe('Found');
+
+        $tester->call('save');
+
+        expect($this->reload($cabinet)->details)->toEqual(['kind' => 'steel', 'code' => 'Found']);
+    })->with([
+        'answering nothing until then' => [static fn(?array $state): array => ($state['code'] ?? null) === 'Found' ? [TextInput::make('code')] : []],
+        'answering a text until then' => [static fn(Get $get): array => $get('/data.details.code') === 'Found' ? [TextInput::make('code')] : [Text::make('No code')]],
     ]);
 
     it('builds them from the default of their layout, though they were built without it before the fill', function (): void {

@@ -317,7 +317,8 @@ A component that declares no children holds a value of its own, and keeps the an
 A custom component that holds a value, implements no `HasValidationConstraints` and takes a display among its children overrides the method to answer true.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook and ignores a write to its raw state, so `$set()` on a path only a display names writes nothing.
-On a path only a layout of displays names, `$set()` writes nothing either once the layout's children are built; before that the layout counts as state-bound, and the value it writes stays in the bag, where `getState()` leaves it out.
+On a path only a layout of displays names, `$set()` writes nothing either.
+A layout that leaves its children to a closure takes the value even while it shows no field, since the closure may choose one by it (`$set('address', [...])` before a group that shows the fields of an address it has); where it then shows none, the value stays in the bag and `getState()` leaves it out.
 
 What it reads there depends on who answers.
 A component that itself answers false, a display, reads `null` as its raw state, and so does a component without a path inside one.

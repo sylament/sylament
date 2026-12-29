@@ -196,6 +196,19 @@ trait HasState
     }
 
     /**
+     * Whether a write at the state path has a component to reach. A display takes none, and neither does a layout of
+     * nothing else; one that leaves its children to a closure does, since they may depend on the very state written.
+     */
+    private function takesRawState(): bool
+    {
+        $owner = $this->getStatePathOwner();
+
+        return ! $owner instanceof Component
+            || $owner->isStateBound()
+            || ($owner->choosesChildComponents() && ! $owner->isDisplay());
+    }
+
+    /**
      * Whether this component itself answers that it holds no state, where a layout answers for what is inside it.
      */
     private function isDisplay(): bool
@@ -230,7 +243,7 @@ trait HasState
     {
         $statePath = $this->getStatePath();
 
-        if (blank($statePath) || ! $this->isStateHeldByHost()) {
+        if (blank($statePath) || ! $this->takesRawState()) {
             return $this;
         }
 
@@ -530,9 +543,7 @@ trait HasState
         }
 
         try {
-            $this->assumeStateBound(true, function () use ($applyDefaults, &$appliedStateCastPaths, &$hydratedDefaultState): void {
-                $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
-            });
+            $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
         } catch (ExceptionInterface $exception) {
             throw $throwable ?? $exception;
         }

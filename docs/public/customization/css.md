@@ -670,8 +670,10 @@ The roots are in [Scoping a rule to one page](#scoping-a-rule-to-one-page).
 | `sy-pa-sub-navigation-sidebar` | The `<ul>` of sub-navigation at the start or the end of a page |
 | `sy-pa-sub-navigation-tabs` | The tab strip of sub-navigation at the top of a page, hidden below the `md` breakpoint |
 | `sy-pa-page-content` | The `<div>` that holds the page's content |
-| `sy-pa-form` | The `<form>` of a create or edit page |
+| `sy-pa-form` | The `<form>` of a create or edit page, of the login page and of an account page |
 | `sy-pa-relation-manager` | Root `<section>` of a [relation manager](../panels/relation-managers.md) |
 | `sy-pa-unsaved-changes` | An empty `<div>` that carries the unsaved changes controller, last in a page that guards its changes |
 | `sy-pa-simple-page-content` | The `<div>` that holds a simple page's header and content |
 | `sy-pa-simple-header` | A simple page's `<header>` with the logo, the heading and the subheading, drawn while it has one of them |
+| `sy-pa-login-form` | The `<form>` of a panel's [login page](../panels/authentication.md) |
+| `sy-pa-login-submit` | The button that submits the login page's form |

@@ -92,316 +92,32 @@ php -S 127.0.0.1:8765 -t public
 > Sylament restricts no path.
 > Until your security configuration does, anyone who reaches your application can open `/admin` and run every action of its panel.
 
-Sylament installs no security configuration and adds no gate of its own.
-A firewall signs users in, and the `access_control` rules of `config/packages/security.yaml` decide who enters.
-[Security](https://symfony.com/doc/current/security.html) in Symfony's documentation explains both.
-Every save and action of a page is a request under that page's path, so the rules that guard a page guard its actions too.
-
-#### Signing in through the panel's login page
-
-`login()` mounts a login page at `/admin/login` that signs users in through Symfony's [form login](https://symfony.com/doc/current/security.html#form-login).
-The example turns the login page on for the admin panel.
-
-<Example name="getting-started/installation/login-panel-provider" no-preview />
-
-`login()` needs SecurityBundle: without `symfony/security-bundle`, the panel's routes fail to load with a `LogicException` that names the package.
+An `access_control` rule of `config/packages/security.yaml` closes the panel.
+The rule needs SecurityBundle, which `composer require webapp` installs too and whose recipe creates the file:
 
 ```console
 composer require symfony/security-bundle
 ```
 
-The panel names two routes after its ID: `sylament.admin.auth.login` for the login page and `sylament.admin.auth.logout` for the sign-out.
-The firewall's `login_path`, `check_path` and `logout` name them.
-One firewall, `main`, holds the login page, the sign-out and the rest of the application, as Symfony's documentation sets up an application.
-`enable_csrf` on `form_login` and `logout` needs `framework.csrf_protection` enabled.
-The login page posts its form natively, so `form_login` reads the fields under its default names and judges the credentials.
-The page shows the last error and the last username that Symfony kept.
-`default_target_path` sends a user who opened the login page directly to the panel's home, the route `sylament.admin.home`.
-
-```yaml
-# config/packages/security.yaml
-security:
-    password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: auto
-    providers:
-        app_user_provider:
-            entity:
-                class: App\Entity\User
-                property: email
-    firewalls:
-        dev:
-            pattern: ^/(_profiler|_wdt|assets|build)/
-            security: false
-        main:
-            lazy: true
-            provider: app_user_provider
-            form_login:
-                login_path: sylament.admin.auth.login
-                check_path: sylament.admin.auth.login
-                default_target_path: sylament.admin.home
-                enable_csrf: true
-            logout:
-                path: sylament.admin.auth.logout
-                target: sylament.admin.auth.login
-                enable_csrf: true
-```
-
-`remember_me` and `login_throttling` are optional and need nothing from the panel.
-`sylament:check` warns when the firewall of a login panel has no `login_throttling`.
-The login page draws its "remember me" box only when the firewall has `remember_me`, and `login_throttling` needs `symfony/rate-limiter`.
-`make:user` of MakerBundle makes the user class and the provider.
-The rule that gates the panel, in the next section, decides who may enter, by a role, a voter or an `allow_if` expression.
-The user class therefore implements nothing of Sylament's to sign in.
-A panel that calls `emailVerification()` asks for `Sylament\Panels\Models\Contracts\MustVerifyEmail` on it.
-
-#### Ordering the access rules
-
-The rules under `access_control` apply in order, and the first one that matches a request decides.
-The panel needs three, in this order.
+The rule opens the panel, its pages and their actions only to users with the role `ROLE_ADMIN`:
 
 ```yaml
 # config/packages/security.yaml
 security:
     access_control:
-        - { path: '^/admin/(login|register|password-reset)(?:/|$)', roles: PUBLIC_ACCESS }
-        - { path: ^/admin/logout$, roles: IS_AUTHENTICATED }
         - { path: ^/admin, roles: ROLE_ADMIN }
 ```
 
-The first rule opens the guest pages to guests: the login page, and the registration and password reset pages of [the account pages](#setting-up-the-account-pages).
-The login page links to registration and password reset when the panel offers them, so a panel that offers either needs this rule.
-Leave `register` or `password-reset` out of the pattern when the panel does not offer that page.
-The rule otherwise opens a page of your own at that path.
-The pattern matches each of these paths and what is under it, because a page's own live requests post under its path, such as `/admin/register/_live/…`.
-It stops there, because a rule written `^/admin/login` also opens `/admin/logins`.
-That path belongs to a page or resource of the panel whose path only starts with the same letters.
+A Live Component of your own that a panel page draws posts to a route of Symfony UX, which this rule does not cover.
+[Authentication](../panels/authentication.md#opening-your-own-live-components-to-the-panels-rules) explains how to bring it under the panel's rules.
 
-The second rule lets every signed-in user sign out.
-A lazy firewall runs `access_control` before its logout listener.
-A user the third rule refuses would otherwise meet a 403 on the sign-out and stay signed in.
-The rule ends in `$` because the logout listener answers that one path, and the rule then opens nothing below it.
-A firewall that is not lazy runs its logout listener first and needs no such rule.
-
-The third rule gates the panel, and `sylament:check` warns when a panel with `login()` has none.
-
-#### Covering the live requests of a page
-
-A page's live requests, its saves and its actions, are `POST` requests under the page's path.
-For the page at `/admin/settings`, the URL is `/admin/settings/_live/<component>/<action>`: the path, the segment `_live`, then the component and the action.
-A rule that holds for the page's path therefore holds for its live requests.
-A rule on `^/admin/settings` covers both, and a page whose rule is `PUBLIC_ACCESS` serves its live requests to a guest.
-
-Only a rule shaped as a prefix of the path holds.
-A rule anchored with `$` matches the page and not its live requests, and so does a rule keyed on `route`, `attributes` or `methods`.
-The live requests of every page share one route, `sylament_live`, and their method is `POST`.
-`sylament:check` reports such a rule as an error for each page whose live requests it does not cover.
-
-A rule keyed on `host` covers the page and its live requests alike on that host.
-A panel served on `domain()` refuses its live request on a host that is not one of its domains with a 404.
-A live request whose component belongs to another panel than the one that answers its path is refused with a 404 too.
-
-The live route is one route for every panel, with `<page path>/_live/<component>/<action>` as its path.
-A panel at `path('')`, which every panel without `path()` is, makes every path of the application a page path.
-A route of your own shaped `/…/_live/<x>` is then answered by the live route when it loads after `config/routes/sylament_panels.yaml`.
-
-Two components post under the panel's home path, `/admin`, whichever page draws them: global search and the user menu.
-The rule for the whole panel therefore governs both.
-A guest who types in the search of a public page meets the firewall's answer.
-A user the panel's rule refuses sees the user menu on a public page of the panel.
-That user meets a 403 when a menu item runs an action.
-
-#### Setting up the account pages
-
-`registration()`, `passwordReset()`, `emailVerification()`, `emailChangeVerification()` and `profile()` add account pages, and the links their emails carry, to a panel.
-Those pages need SecurityBundle and more of your application than the login page does.
-
-`registration()` lets anyone create an account, and the rule that gates the panel still decides whether that user enters.
-A rule on `ROLE_USER` or `IS_AUTHENTICATED` opens the panel to everyone who registers.
-
-The pages limit attempts through `symfony/rate-limiter`, so each of the five methods needs it.
-`passwordReset()`, `emailVerification()` and `emailChangeVerification()` send emails, so they need `symfony/mailer` too.
-Without a package a method needs, the panel's routes fail to load with a `LogicException` that names it.
-`symfony/lock` keeps attempts that arrive together from passing a limit together.
-
-```console
-composer require symfony/mailer symfony/rate-limiter symfony/lock
-```
-
-Give the mailer a sender, because the account emails set none.
-
-```yaml
-# config/packages/mailer.yaml
-framework:
-    mailer:
-        dsn: '%env(MAILER_DSN)%'
-        headers:
-            From: 'Acme <noreply@example.com>'
-```
-
-The emails go out after the response, where PHP can end a response early with `fastcgi_finish_request()`, as PHP-FPM can.
-Elsewhere the visitor waits for the mail server, and the wait can show whether an address has an account.
-There, route `Symfony\Component\Mailer\Messenger\SendEmailMessage` through [Messenger](https://symfony.com/doc/current/messenger.html) to an asynchronous transport.
-
-The account pages leave sign-in to the firewall, so limit it with [`login_throttling`](https://symfony.com/doc/current/security.html#limiting-login-attempts).
-
-```yaml
-# config/packages/security.yaml
-security:
-    firewalls:
-        main:
-            login_throttling: ~
-```
-
-An emailed link is built on the host of the request that asks for it.
-Name the hosts your application answers in `framework.trusted_hosts`, or serve the panel on [`domain()`](../panels/panel.md#serving-the-panel-on-a-domain).
-
-Without either, a request with a forged `Host` header puts an attacker's address into a genuine password reset email.
-A user who opens that link hands the attacker the account.
-
-```yaml
-# config/packages/framework.yaml
-framework:
-    trusted_hosts: ['^app\.example\.com$']
-```
-
-On several servers, share the [`cache.app`](https://symfony.com/doc/current/cache.html) pool between them.
-The pool holds the attempt counts, and each email change that waits for its link.
-A server that never saw a change answers its block link with "blocked", while the change still works.
-
-Point `LOCK_DSN` at a store the servers share too, such as Redis or the database, because a `flock` store locks on one machine.
-Symfony's [Lock](https://symfony.com/doc/current/lock.html#available-stores) documentation lists the stores.
-
-Behind a proxy, set [`framework.trusted_proxies`](https://symfony.com/doc/current/deployment/proxies.html), or every visitor shares the proxy's address and its limits.
-
-#### Opening your own Live Components to the panel's rules
-
-A Live Component of your own keeps UX's route, `/_components/<component>/<action>`, where only a rule on `^/_components` covers it.
-Mark a component that you use inside panel pages with `route: SylamentPanelsBundle::LIVE_ROUTE`.
-It then posts under its page's path and falls under its page's rule, as the panel's own components do.
-A component on UX's route is also outside the gate of `emailVerification()`, and the mark brings it in.
-The example marks a note component for the panel's live route.
-
-<Example name="getting-started/installation/panel-live-component" no-preview />
-
-A component you also render outside panel pages keeps UX's route, because the panel's route admits only the paths of a panel.
-It stays yours to guard.
-Put a rule on `^/_components`, which covers only such components, or `#[IsGranted]` on the class or the action.
-Symfony's [Security](https://symfony.com/doc/current/security.html) explains the attribute.
-An application whose live route prefix carries the locale, `/{_locale}/_components`, needs the rule on `^/[^/]+/_components` instead, because `^/_components` matches none of its live URLs.
-[Translations](../customization/translations.md#translating-sylament-into-another-locale) shows that prefix.
-
-```yaml
-# config/packages/security.yaml
-security:
-    access_control:
-        - { path: ^/[^/]+/_components, roles: ROLE_ADMIN }
-```
-
-#### Giving a panel a firewall of its own
-
-A panel that signs in apart from the rest of the application has a firewall of its own, listed before `main`.
-It has its own `form_login` and `logout`.
-`pattern` selects the panel's requests, and `context: main` shares the session's token with `main`.
-Without the shared context, the panel's pages see the user, and the application's own live components see an anonymous visitor.
-UX serves those components under `/_components`, which falls under `main`.
-The other way is to open those components to the panel's live route, as the previous section explains.
-
-```yaml
-# config/packages/security.yaml
-security:
-    firewalls:
-        admin:
-            pattern: ^/admin
-            context: main
-            lazy: true
-            provider: app_user_provider
-            form_login:
-                login_path: sylament.admin.auth.login
-                check_path: sylament.admin.auth.login
-                default_target_path: sylament.admin.home
-                enable_csrf: true
-            logout:
-                path: sylament.admin.auth.logout
-                target: sylament.admin.auth.login
-                enable_csrf: true
-        main:
-            lazy: true
-            provider: app_user_provider
-```
-
-A panel that signs in through single sign-on calls no `login()`.
-Its firewall lists a `custom_authenticators:` entry, whose authenticator implements `AuthenticationEntryPointInterface` and sends a guest to the identity provider from `start()`, as [Custom Authenticators](https://symfony.com/doc/current/security/custom_authenticator.html) explains.
-The firewall keeps a `logout:` with a `path` of your application, because the user menu's Sign out posts that firewall's logout form and a firewall with no `logout:` hides it.
-
-```yaml
-# config/packages/security.yaml
-security:
-    firewalls:
-        staff:
-            pattern: ^/staff
-            lazy: true
-            custom_authenticators:
-                - App\Security\SsoAuthenticator
-            logout:
-                path: /staff/logout
-                enable_csrf: true
-```
-
-The firewall's logout ends the application's session, and a link that goes straight to the identity provider does not.
-The token stays stored, so the user is still signed in to `/staff` on their return.
-A listener of the firewall's `LogoutEvent` sends the user on to the identity provider once the session has ended, as [Security](https://symfony.com/doc/current/security.html#logging-out) explains.
-The example redirects the default Sign out to the identity provider's sign-out, on the dispatcher of the `staff` firewall.
-
-<Example name="getting-started/installation/sso-logout-listener" no-preview />
-
-An own sign-out that runs an `->action()` under the `logout` key of `userMenuItems()` answers to the panel's rule.
-A user that rule refuses meets its 403 there and is not signed out.
-A `url()` of that action must reach a path that ends the application's session, as the logout path does.
-
-#### Answering the user a rule refuses
-
-A user the panel's rule refuses signs in all the same and meets that rule's 403, as everywhere in Symfony.
-`access_denied_url` renders a page of yours in place of the 403 that a signed-in user meets.
-
-```yaml
-# config/packages/security.yaml
-security:
-    access_denied_url: /no-permission
-```
-
-An `error403` template shows the user why and offers a Sign out.
-A file at `templates/bundles/TwigBundle/Exception/error403.html.twig` replaces Symfony's error page for the status, as [How to Customize Error Pages](https://symfony.com/doc/current/controller/error_pages.html) explains.
-`logout_button()` of SecurityBundle draws the sign-out form of the firewall that answers the request.
-Its CSRF input is filled by the `csrf-protection` Stimulus controller, so the template extends a layout that loads your application's importmap.
-
-```twig
-{# templates/bundles/TwigBundle/Exception/error403.html.twig #}
-{% extends 'base.html.twig' %}
-
-{% block body %}
-    <h1>Access refused</h1>
-
-    {% if app.user %}
-        {{ logout_button('Sign out') }}
-    {% endif %}
-{% endblock %}
-```
-
-A `user_checker` of the firewall refuses a user at sign-in instead.
-Its `checkPostAuth()` throws an `AccountStatusException`, which the login page shows as the sign-in's error, as [How to Create and Enable Custom User Checkers](https://symfony.com/doc/current/security/user_checkers.html) explains.
-
-#### Naming and picturing the signed-in user
-
-The user menu names the signed-in user with `getUserIdentifier()` and pictures them with an avatar from ui-avatars.com, drawn from their initials.
-The browser fetches that avatar, so ui-avatars.com sees the user's IP address and the page's origin as the `Referer`, or its URL under a laxer `Referrer-Policy`.
-A strict Content Security Policy must allow the host in `img-src`.
-A user class implements two contracts of the panels package.
-`HasName::getSylamentName()` returns the name, a string or a `Twig\Markup`, and `HasAvatar::getSylamentAvatarUrl()` returns the avatar's URL, or `null` for the default.
-A user class whose `getSylamentAvatarUrl()` returns a URL avoids the request.
-The panel's `defaultAvatarProvider()` names an avatar provider of your own for the users without one.
-The example is a user class that names itself and gives its avatar from a path.
-
-<Example name="getting-started/installation/staff-user" no-preview />
+Symfony applies the rule only where a firewall covers the path, and only the first rule that matches decides.
+Keep the `main` firewall of SecurityBundle's recipe, which has no `pattern`.
+Put this rule ahead of any broader one, such as a rule on `^/`.
+Otherwise the panel can stay open.
+With the rule in force, every visitor is turned away until a firewall signs users in.
+[Authentication](../panels/authentication.md#configuring-the-firewall) explains the firewall, the panel's login page and the rules that page needs.
+[Account pages](../panels/account-pages.md) adds registration, password reset, email verification and a profile page to the panel.
 
 ## Installing Sylament without a panel
 
@@ -485,15 +201,15 @@ php bin/console sylament:check
 | `discoverResources()` | A warning for a resource or page class in a directory that `discoverResources()` or `discoverPages()` names, when no service registers the class, because the panel then leaves it out. Register it as a service: your services configuration loads `src/` unless an `exclude` covers the file. |
 | `symfony-ux` | A warning for a plugin or Sylament package whose `assets/package.json` declares controllers or importmap entries and whose `composer.json` lacks this keyword. Flex then syncs none of them, and removes a controller you add by hand at the next `composer update`. Ask the package's author to add `"keywords": ["symfony-ux"]`, as [Plugins](../panels/plugins.md#packaging-the-plugin-as-a-bundle) explains. |
 | `login()` | An error for a panel that calls `login()` while the kernel does not register SecurityBundle, because the panel's routes then fail to load. Run `composer require symfony/security-bundle`, whose recipe registers the bundle, or register `Symfony\Bundle\SecurityBundle\SecurityBundle` in `config/bundles.php` when the package is installed. |
-| `guest page access` | An error when the rule that covers the login page, the registration page or a password reset page asks a guest for a role or an authentication level, because the firewall then turns the guest away from it. A warning for a `PUBLIC_ACCESS` rule that opens such a page and the paths that merely start with it, `/admin/logins` among them, while the panel's home stays closed to a guest. Add the anchored `PUBLIC_ACCESS` rule the finding names ahead of the rule that gates the panel, as [Ordering the access rules](#ordering-the-access-rules) explains. |
-| `login() panel rules` | A warning for a panel with `login()` whose home URL no `access_control` rule covers, or no firewall secures, so a guest opens the panel without signing in. Leave it only when a rule on `host` or on `ips` gates the panel. An `#[IsGranted]` guards a controller of your own and never a page of the panel. |
+| `guest page access` | An error when the rule that covers the login page, the registration page or a password reset page asks a guest for a role or an authentication level, because the firewall then turns the guest away from it. A warning for a `PUBLIC_ACCESS` rule that opens such a page and the paths that merely start with it, `/admin/logins` among them, while the panel's home stays closed to a guest. Add the anchored `PUBLIC_ACCESS` rule the finding names ahead of the rule that gates the panel, as [Authentication](../panels/authentication.md#ordering-the-access-rules) explains. |
+| `login() panel rules` | A warning for a panel with `login()` whose home URL no `access_control` rule covers, or no firewall secures, so a guest opens the panel without signing in. A rule on `host` or on `ips` leaves the panel open on every other host or to every other address. Add a rule without either key after it, or, for a `host` rule, serve the panel on `domain()`. Leave the warning only for a panel that is meant to be public. An `#[IsGranted]` guards a controller of your own and never a page of the panel. |
 | `login() sign-out` | A warning for a panel with `login()` whose logout path falls under a rule that asks only for a role or a voter's attribute, because a lazy firewall judges `access_control` before its logout listener and a user the rule refuses cannot sign out. A rule that lists `PUBLIC_ACCESS` or an authentication level such as `IS_AUTHENTICATED` stays silent. Add `{ path: ^/admin/logout$, roles: IS_AUTHENTICATED }` ahead of the rule that covers the path. A warning, since a firewall that is not lazy needs none. |
 | `login() throttling` | A warning for a panel with `login()` whose firewall has no `login_throttling`, so nothing limits how often a password is guessed there. Add `login_throttling: ~` to the firewall, after `composer require symfony/rate-limiter`. A warning, since a proxy or a listener of your own may limit sign-in instead. |
 | `account page user class` | An error for an account page whose user class neither the `entity` provider of its firewall nor a `$userClass` on the page tells, for a `$userClass` that names no class, and, with `emailVerification()`, for a user class that does not implement `Sylament\Panels\Models\Contracts\MustVerifyEmail`. An error too for a user class that maps no `email` field, or lacks a setter or public property for a member a shipped page writes (`name`, `email`, `password`). The same applies to a user class whose constructor requires arguments or is not public while the panel uses the shipped registration page: override `makeUser()` on a page of your own, or make the constructor public with a default for every argument. The finding for an unknown user class is a warning on a panel whose account pages are all for signed-in users, while a firewall covers them. A warning for a user class that implements `EquatableInterface` under `passwordReset()` or `profile()`, because its `isEqualTo()` alone then decides whether a new password ends other sessions. Drop the interface so that Symfony compares the password, or compare it in `isEqualTo()`. The session's user holds a `crc32c` hash of it there when the class has the `__serialize()` that `make:user` writes. |
-| `account email links` | An error for a panel that calls `passwordReset()`, `emailVerification()` or `emailChangeVerification()` with neither `framework.trusted_hosts` nor a `domain()`, as [Setting up the account pages](#setting-up-the-account-pages) explains. A panel whose route import gives the emailed links' routes a fixed `host` is not reported. |
+| `account email links` | An error for a panel that calls `passwordReset()`, `emailVerification()` or `emailChangeVerification()` with neither `framework.trusted_hosts` nor a `domain()`, as [Account pages](../panels/account-pages.md#installing-what-the-account-pages-need) explains. A panel whose route import gives the emailed links' routes a fixed `host` is not reported. |
 | `account page limits` | A warning for a panel with an account page on an application without a `lock.factory` service, so requests that arrive together can pass a limit together. Run `composer require symfony/lock`. |
 | `email verification requirement` | An error for a panel without `emailVerification()` that has a page asking for a verified address, because no unverified user is held back from that page. The panel's `requiresEmailVerification()` asks, and so does a page or resource whose `isEmailVerificationRequired()` returns `true`. Call `emailVerification()`, or remove what asks. |
-| `live requests of pages` | An error for a page whose live requests fall under another rule than the page: a rule anchored with `$`, or keyed on `route`, `attributes` or `methods`. The finding names the prefix-shaped rule to write, as [Covering the live requests of a page](#covering-the-live-requests-of-a-page) explains. |
+| `live requests of pages` | An error for a page whose live requests fall under another rule than the page: a rule anchored with `$`, or keyed on `route`, `attributes` or `methods`. The finding names the prefix-shaped rule to write, as [Authentication](../panels/authentication.md#covering-the-live-requests-of-a-page) explains. |
 | `a rule on the live components route` | A note for a rule that covers `/_components`, which only the Live Components of your own that keep UX's route still use. It asks nothing of you when the rule is meant for them, and names `route: SylamentPanelsBundle::LIVE_ROUTE` for one that must fall under its page's rule. |
 | `symfony/maker-bundle` | A note when the package is not installed or the kernel does not register MakerBundle, because the `make:sylament-*` commands then do not exist. It prints only in the `dev` environment, where MakerBundle's recipe registers it, and never in `test` or `prod`, whether or not the kernel runs in debug. [Installing MakerBundle](#installing-makerbundle) explains the setup. |
 

@@ -13,7 +13,7 @@ It also needs either a resource the signed-in user can search or a provider of y
 The panel asks again on each request, so a user who may open none of the searchable resources sees no field.
 In a panel with [SPA mode](spa-mode.md) on, the field keeps its term and its results across a visit.
 Each search is a request under the panel's home path, whichever page draws the field.
-The `access_control` rule for the whole panel therefore governs it, as [Installation](../getting-started/installation.md#covering-the-live-requests-of-a-page) explains.
+The `access_control` rule for the whole panel therefore governs it, as [Authentication](authentication.md#covering-the-live-requests-of-a-page) explains.
 A guest on a public page of a gated panel meets the firewall's answer to a keystroke.
 A panel that no rule gates keeps the search for everyone.
 
@@ -99,7 +99,7 @@ It leaves out a post the user may not view.
 
 `$isGloballySearchable` set to `false` leaves a resource out of global search: the default provider skips it, and it does not count toward showing the field.
 `canGloballySearch()` decides it in code.
-It is true while `$isGloballySearchable` is true, the resource has searchable attributes, and the user may use the resource, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains for `canAccess()`.
+It is true while `$isGloballySearchable` is true, the resource has searchable attributes, and the user may use the resource, as [Authorization](authorization.md#authorizing-the-records-of-a-resource) explains for `canAccess()`.
 A nested resource also needs the user to pass `canAccess()` of each of its ancestors.
 An override that decides with a service the resource takes in its constructor calls `parent::canGloballySearch()` first, which keeps those access checks.
 The example keeps the tags out of global search.

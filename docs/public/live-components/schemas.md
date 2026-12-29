@@ -113,7 +113,7 @@ After a valid state, the example hands it to the inbox, fills the schema again a
 > Every action of a Live Component, `submit()` included, is a request to the live route under `/_components`.
 > An `access_control` rule on your page's path does not cover it.
 > A rule on `/_components` covers every Live Component of your own that keeps that route.
-> A component inside the pages of a panel opts into the panel's live route to fall under its page's rule, as [Installation](../getting-started/installation.md#opening-your-own-live-components-to-the-panels-rules) explains.
+> A component inside the pages of a panel opts into the panel's live route to fall under its page's rule, as [Authentication](../panels/authentication.md#opening-your-own-live-components-to-the-panels-rules) explains.
 > Add `#[IsGranted]`, which Symfony's [Security](https://symfony.com/doc/current/security.html) explains, to the class or the action of a component that only some users may use.
 
 | Method | What it does |

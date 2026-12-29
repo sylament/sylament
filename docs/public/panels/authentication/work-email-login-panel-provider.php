@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Panels;
 
-use Sylament\Panels\Pages\Dashboard;
+use App\Sylament\Pages\Auth\WorkEmailLogin;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 
-final class InstallationLoginPanelProvider extends PanelProvider
+final class AuthenticationWorkEmailPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
@@ -16,11 +16,8 @@ final class InstallationLoginPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->default()
-            ->login()
-            ->pages([
-                Dashboard::class,
-            ]);
+            ->login(WorkEmailLogin::class);
     }
 }
 
-return InstallationLoginPanelProvider::class;
+return AuthenticationWorkEmailPanelProvider::class;

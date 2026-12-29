@@ -218,7 +218,7 @@ An override replaces that default, so call `parent::canViewForRecord($ownerRecor
 A manager that returns false is left out of that record's page, and out of a group that holds it.
 
 The access check asks more than the hook, and an override of the hook keeps every one of these questions.
-The owner page's own gate, the owner resource's `canAccess()` and the record ladder on the owner must pass, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+The owner page's own gate, the owner resource's `canAccess()` and the record ladder on the owner must pass, as [Authorization](authorization.md#gating-the-pages-of-a-record) explains.
 On the page of a nested resource, each ancestor's `canAccess()` and ladder must pass too, as [Nested resources](nested-resources.md#checking-the-parents) explains.
 A request to a manager that the hook or one of these questions refuses is refused with a 403.
 A guest meets the firewall's entry point.
@@ -236,7 +236,7 @@ The preview frames the edit page of the first post.
 
 A manager's table asks the voters the abilities of its records.
 Its Edit, Delete and Replicate actions ask `update`, `delete` and `replicate`, and its Create action asks `create`.
-A manager with `$relatedResource` asks that resource, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains, and answers for its records.
+A manager with `$relatedResource` asks that resource, as [Authorization](authorization.md#authorizing-the-records-of-a-resource) explains, and answers for its records.
 Any other manager asks the voters for the class the association holds, under `skipAuthorization()` and `checkPolicyExistence()`, which the manager takes as a resource does.
 `getAuthorizationResponse()` and `can()` of the manager answer an ability from code.
 The Attach, Associate, Detach and Dissociate actions ask nothing until the manager overrides the response method of its name, such as `getAttachAuthorizationResponse()`.

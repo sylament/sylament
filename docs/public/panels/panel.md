@@ -86,8 +86,8 @@ The example names the storefront panel and gives it a logo.
 
 `route()` returns the URL of one of the panel's routes from its short name.
 The short name is `pages.<slug>` for a page, `resources.<slug>.<page>` for a page of a resource, and its own name for a route of your own.
-A panel with a login page also has `auth.login` and `auth.logout`.
-A panel with account pages also has their routes, whose short names start with `auth.`.
+A panel with a login page, which [Authentication](authentication.md) explains, also has `auth.login` and `auth.logout`.
+A panel with account pages, which [Account pages](account-pages.md) explains, also has their routes, whose short names start with `auth.`.
 It takes the route's parameters as an array keyed by name, and `absolute: false` returns the path without the scheme and host.
 The example returns the URL of the helpdesk panel's dashboard, in a service of your application.
 

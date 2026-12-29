@@ -5,7 +5,7 @@ description: "Set a panel's content width, sidebar, top navigation, topbar and b
 
 A panel's layout is the frame its pages sit in, and the panels package (`sylament/panels`) provides it.
 The frame holds a sidebar with the navigation, a topbar and the content area of the page.
-The topbar runs across the top and holds the logo, global search and the user menu.
+The topbar runs across the top and holds the logo, global search and the user menu, which [User menu](user-menu.md) explains.
 A wide screen is 64 rem or wider, and below it the sidebar is a drawer that a button opens.
 
 Each layout setting is a method of `Panel`, which you call in a panel provider, as [Panel](panel.md) explains.
@@ -93,22 +93,11 @@ The example gives the sidebar of the directory panel a width of `20rem`.
 `topbar(false)` removes the topbar from the pages of the panel.
 The sidebar then runs the full height of the page and takes over what the topbar held.
 It shows the logo in its header, global search under it when the panel has one, and the user menu in a footer.
-[Global search](global-search.md) explains the search.
+[Global search](global-search.md) explains the search, and [User menu](user-menu.md#placing-the-user-menu) how to put the menu in the sidebar of a panel with a topbar.
 On a narrow screen, a menu button above the page's content opens the drawer in place of the topbar's.
 The example hides the topbar of the console panel.
 
 <Example name="panels/layout/no-topbar" no-preview />
-
-## Placing the user menu
-
-The user menu sits last in the topbar, and at the bottom of the sidebar on a panel without a topbar.
-`userMenu()` takes a `position`, `UserMenuPosition::Topbar` or `UserMenuPosition::Sidebar`, which puts the menu there whether or not the panel has a topbar.
-`userMenu(false)` removes the menu.
-The menu shows its account half, the user's name, the items and Sign out, only to a signed-in user.
-[Installation](../getting-started/installation.md#naming-and-picturing-the-signed-in-user) explains the name and the avatar it shows.
-The example puts the menu of the studio panel at the bottom of its sidebar, though the panel has a topbar.
-
-<Example name="panels/layout/user-menu" no-preview />
 
 ## Hiding the breadcrumbs
 

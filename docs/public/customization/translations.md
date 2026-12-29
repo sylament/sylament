@@ -250,7 +250,7 @@ The `sylament-notifications` domain holds the one text of `sylament/notification
 ## Texts of the panels package
 
 The `sylament-panels` domain holds the texts of `sylament/panels`, in `translations/sylament-panels+intl-icu.en.yaml` of that package.
-Its keys start with the area that draws them, such as `layout`, `global_search`, `pages` and `resources.pages.<page>`.
+Its keys start with the area that draws them, such as `auth` for the login and account pages, `layout`, `global_search`, `pages` and `resources.pages.<page>`.
 `php bin/console debug:translation en --domain=sylament-panels` lists every key with its text.
 [Create record](../panels/create-record.md) and Edit record explain how a page changes its own buttons, notification and title.
 

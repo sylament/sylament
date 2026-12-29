@@ -116,7 +116,7 @@ The preview frames the edit page of the first section, where a save shows its re
 ## Checking the parents
 
 Every page of a nested resource checks the records it hangs under, on its load and on each live request.
-From the nearest ancestor up, it asks the parent resource's `canAccess()` and then the record ladder on the parent record, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+From the nearest ancestor up, it asks the parent resource's `canAccess()` and then the record ladder on the parent record, as [Authorization](authorization.md#gating-the-pages-of-a-record) explains.
 A user who may not open a post therefore meets a refusal on each page of the post's sections.
 The post's own edit page asks `update` alone, so a voter that answers only `view` leaves that page to the default, which allows it.
 A voter that allows the section changes nothing.

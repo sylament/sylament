@@ -1,0 +1,6 @@
+{% set user = sy_current_user() %}
+
+{% if user %}
+    <twig:SylamentPanels:UserAvatar :user="user" />
+    {{ sy_user_name(user) }}
+{% endif %}

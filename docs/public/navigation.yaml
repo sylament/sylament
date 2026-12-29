@@ -15,8 +15,12 @@
     - panels/relation-managers
     - panels/nested-resources
     - panels/pages
+    - panels/authentication
+    - panels/authorization
+    - panels/account-pages
     - panels/navigation
     - panels/sub-navigation
+    - panels/user-menu
     - panels/layout
     - panels/global-search
     - panels/spa-mode

@@ -7,7 +7,7 @@ namespace App\Panels;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 
-final class ResourcesStrictPanelProvider extends PanelProvider
+final class AuthorizationStrictPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
@@ -18,4 +18,4 @@ final class ResourcesStrictPanelProvider extends PanelProvider
     }
 }
 
-return ResourcesStrictPanelProvider::class;
+return AuthorizationStrictPanelProvider::class;

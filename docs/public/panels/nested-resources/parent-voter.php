@@ -8,6 +8,7 @@ use App\Entity\Post;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @extends Voter<string, mixed>
@@ -26,7 +27,7 @@ final class OwnPostVoter extends Voter
         TokenInterface $token,
         ?Vote $vote = null,
     ): bool {
-        if (!$subject instanceof Post) {
+        if (!$subject instanceof Post || !$token->getUser() instanceof UserInterface) {
             return false;
         }
 

@@ -30,7 +30,7 @@ The example lists releases from a `ReleaseFeed` service, which its `records()` c
 > Every interaction with the table, such as a sort, a search or a row action, is a request to the live route under `/_components`.
 > An `access_control` rule on your page's path does not cover it.
 > A rule on `/_components` covers every Live Component of your own that keeps that route.
-> A component inside the pages of a panel opts into the panel's live route to fall under its page's rule, as [Installation](../getting-started/installation.md#opening-your-own-live-components-to-the-panels-rules) explains.
+> A component inside the pages of a panel opts into the panel's live route to fall under its page's rule, as [Authentication](../panels/authentication.md#opening-your-own-live-components-to-the-panels-rules) explains.
 > Add `#[IsGranted]`, which Symfony's [Security](https://symfony.com/doc/current/security.html) explains, to the class of a component that only some users may use.
 > The table finds a record a request names only among the records its query or `records()` closure returns.
 > Restrict who sees which records there.

@@ -28,6 +28,9 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
     #[ORM\Column]
     private string $password = '';
 
+    #[ORM\Column(nullable: true)]
+    private ?string $jobTitle = null;
+
     /**
      * @var list<string>
      */
@@ -67,6 +70,16 @@ class User implements PasswordAuthenticatedUserInterface, UserInterface
     public function setPassword(string $password): void
     {
         $this->password = $password;
+    }
+
+    public function getJobTitle(): ?string
+    {
+        return $this->jobTitle;
+    }
+
+    public function setJobTitle(?string $jobTitle): void
+    {
+        $this->jobTitle = $jobTitle;
     }
 
     /**

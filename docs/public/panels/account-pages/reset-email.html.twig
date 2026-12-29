@@ -1,0 +1,8 @@
+{% extends '@!SylamentPanels/partials/Email/ResetPassword.html.twig' %}
+
+{% block email_footer %}
+    <p style="margin: 0 0 16px;">
+        Forward this email to nobody, because its link sets a new password.
+    </p>
+    {{ parent() }}
+{% endblock email_footer %}

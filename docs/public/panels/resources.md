@@ -101,6 +101,9 @@ The page of such a path takes the key in `mount()`, as `EditRecord` does and a p
 A public property of that name takes it too.
 A placeholder the page cannot mount fails when the routes load, and the error names the page, the path and the placeholder.
 
+The resource's pages and prebuilt actions ask your application's voters, and what no voter answers is allowed, as [Authorization](authorization.md) explains.
+An action of your own and an editable column ask nothing until you call `authorize()` on them.
+
 `$resource` names the resource of a page class, and a page that leaves it unset fails on its first read.
 The example registers the three pages of a resource, and its create page asks for a title and a publication date.
 Its list holds a New post button that links to the create page, and each row links to the edit page.
@@ -200,99 +203,6 @@ The preview frames the list page in a panel of its own.
 | Method | What it does |
 | --- | --- |
 | `getEntityManager()` | Returns the manager that maps `$recordClass`; override it, keeping it public, for a class several managers map |
-
-## Authorizing the records of a resource
-
-A resource asks the voters of your application before it lists, shows or changes a record, as [Action features](../actions/actions.md#authorizing-an-action) explains for an action.
-It asks Symfony's [voters](https://symfony.com/doc/current/security/voters.html) an ability on the record.
-Where no record exists yet, as for the list and the create page, it asks on the resource's record class as a string.
-The abilities are `viewAny`, `view`, `create`, `update`, `delete`, `deleteAny`, `forceDelete`, `forceDeleteAny`, `reorder`, `replicate`, `restore` and `restoreAny`.
-An enum is asked by its value when it is backed, and by its case name otherwise.
-The list page, the sidebar and global search ask `viewAny`, and the edit page asks `update`.
-Each action of a page asks the ability of its kind.
-The example is a voter that lets an editor list and create posts, and lets an author view, update and delete their own.
-
-<Example name="panels/resources/authorization-voter" no-preview />
-
-When every voter abstains on an ability, the resource allows it.
-A resource with no voter therefore keeps working, and a voter only has to answer what it restricts.
-A refusal throws an `AccessDeniedHttpException` whose previous exception is Symfony's `AccessDeniedException`.
-The firewall sends a guest to its entry point and shows a signed-in user its access denied handling, and an application without SecurityBundle answers 403.
-The reasons a voter gives never reach the response with debug off.
-An application without SecurityBundle has no voters, so every ability is allowed.
-
-| Method | What it does |
-| --- | --- |
-| `canAccess()` | Answers whether the user may use the resource at all, which is `viewAny`; the sidebar, the resource's pages and global search ask it |
-| `can()` | Answers one ability, given as a string or an enum, on a record or on the record class |
-| `canViewAny()`, `canCreate()`, `canEdit()`, `canView()`, `canDelete()`, `canDeleteAny()`, `canForceDelete()`, `canForceDeleteAny()`, `canReorder()`, `canReplicate()`, `canRestore()`, `canRestoreAny()` | Answer the ability of their name; those about one record take it |
-| `authorize()`, `authorizeViewAny()`, `authorizeCreate()`, `authorizeEdit()`, `authorizeView()` | Throw the refusal when the answer is a denial |
-| `getAuthorizationResponse()` and `get<Ability>AuthorizationResponse()` | Return the `AccessDecision` that an answer holds, such as `getEditAuthorizationResponse()` |
-
-## Narrowing an ability in code
-
-`canCreate()`, `canEdit()` and `canView()` of a resource can be overridden to refuse a record the voters allow.
-An override that calls its parent keeps the voters' answer and can only deny more.
-One that skips the parent answers alone wherever the resource asks `canEdit()` or `canView()`.
-That includes search results, breadcrumbs, row links and redirects, so it can also allow what the voters deny.
-`canEdit()` and `canView()` receive the record, and a resource that needs a service takes it in its constructor.
-The example refuses an edit of a published post besides the voters' answer.
-
-<Example name="panels/resources/authorization-override" no-preview />
-
-## Requiring a voter for every ability
-
-`checkPolicyExistence(false)` makes a resource take Symfony's answer when no voter has an opinion, which is a denial unless your `access_decision_manager` sets `allow_if_all_abstain`.
-Set it with `$shouldCheckPolicyExistence` on the resource class, as the example does.
-`skipAuthorization()` makes a resource allow every ability, and `$shouldSkipAuthorization` sets it from the class.
-The example denies every ability of the posts resource that no voter answers.
-
-<Example name="panels/resources/authorization-switches" no-preview />
-
-> [!WARNING]
-> `skipAuthorization()` allows every ability of the resource to every user of its panel, the voters included.
-
-`strictAuthorization()` on the panel makes a resource that asks an ability no voter answers throw a `LogicException` that names the ability and the record class.
-Strict mode asks every question separately, so a voter that supports only the post, never the class string, makes `viewAny` and `create` throw.
-The sidebar asks `viewAny` of every resource of the panel, so each of them needs a voter that answers it.
-The example turns it on for the newsroom panel.
-
-<Example name="panels/resources/authorization-strict-panel-provider" no-preview />
-
-Without SecurityBundle no voter can answer, so `strictAuthorization()` and `checkPolicyExistence(false)` throw a `LogicException` that names `symfony/security-bundle`.
-
-## Gating the pages of a record
-
-A page of a resource answers `canAccess(array $parameters = [])`, which says whether the user may open it with those parameters.
-The base answers `true` without a `record` parameter, and `false` when `record` is no record object.
-Given a record, it asks the record ladder, which a resource asks of every record that other pages hang under.
-The ladder passes when a voter grants `view` or `update`.
-It fails when neither is granted and a voter, or an override of `canView()` or `canEdit()`, denies one.
-When both abstain, the resource's own default answers.
-The default passes, is denied under `checkPolicyExistence(false)`, and throws under `strictAuthorization()`.
-Under `skipAuthorization()` no voter is asked, and `view` and `update` both count as granted.
-The ladder then fails only where overrides of `canView()` and `canEdit()` both refuse the record.
-`EditRecord` asks `update` instead.
-The sub-navigation offers an entry for a page only when its `canAccess()` allows it.
-An extra refusal of your own therefore belongs in an override of that method.
-A page registered under `view` also refuses a record whose `view` a voter or an override of `canView()` denies.
-
-| `view` | `update` | The ladder |
-| --- | --- | --- |
-| granted | any | Passes |
-| any | granted | Passes |
-| abstained | denied | Fails |
-| denied | abstained | Fails |
-| denied | denied | Fails |
-| abstained | abstained | The resource's default |
-
-Sub-navigation and the page itself ask `canAccess()` with the record object, on an instance the container builds.
-An override therefore reads its record from `$parameters` and never from `getRecord()`.
-The page checks it again on each live request, after the resource's `canAccess()` and, on a nested page, the parents' checks that [Nested resources](nested-resources.md#checking-the-parents) explains.
-An override that widens the answer loosens the ladder, because it replaces it, so call `parent::canAccess()` to keep it.
-The example adds an audit page that opens only while the site settings hold `audit_open`, besides the resource's ladder.
-
-<Example name="panels/resources/authorization-record-page" no-preview />
 
 ## Getting the URL of a resource's page
 

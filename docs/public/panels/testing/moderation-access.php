@@ -42,7 +42,7 @@ final class ModerationAccessTest extends KernelTestCase
         $user = new User();
         $user->setName('Ada Lovelace');
         $user->setEmail('ada@example.com');
-        $user->setRoles([$role]);
+        $user->setRoles(['ROLE_ADMIN', $role]);
 
         $entityManager = self::getContainer()
             ->get(EntityManagerInterface::class);

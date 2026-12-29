@@ -8,7 +8,7 @@ use Sylament\Panels\Enums\UserMenuPosition;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 
-final class LayoutUserMenuPanelProvider extends PanelProvider
+final class UserMenuPositionPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
@@ -19,4 +19,4 @@ final class LayoutUserMenuPanelProvider extends PanelProvider
     }
 }
 
-return LayoutUserMenuPanelProvider::class;
+return UserMenuPositionPanelProvider::class;

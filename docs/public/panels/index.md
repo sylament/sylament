@@ -32,8 +32,12 @@ The preview serves the resource in a panel of its own, and a write it makes show
 - [Relation managers](relation-managers.md): the related records of a record on its edit page, in tabs or on a page of their own.
 - [Nested resources](nested-resources.md): a resource under a parent resource.
 - [Pages](pages.md): a page of your own, its content, title, header actions and template, and `make:sylament-page`.
+- [Authentication](authentication.md): the firewall that signs users in, the login page, the access rules and single sign-on.
+- [Authorization](authorization.md): the voters that decide on a resource's records and pages, and what each part of a panel asks.
+- [Account pages](account-pages.md): registration, password reset, email verification, a change of email address and the profile.
 - [Navigation](navigation.md): the entries and groups of the sidebar, and links of your own.
 - [Sub-navigation](sub-navigation.md): a band of sibling pages beside a page's content.
+- [User menu](user-menu.md): the menu's items, its place, and the user's name and avatar.
 - [Layout](layout.md): a panel's content width, sidebar, top navigation, top bar and breadcrumbs.
 - [Global search](global-search.md): the search field that finds records across a panel's resources.
 - [SPA mode](spa-mode.md): moving between a panel's pages without full page loads.

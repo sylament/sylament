@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use Sylament\Panels\Models\Contracts\HasAvatar;
-use Sylament\Panels\Models\Contracts\HasName;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-final readonly class StaffUser implements HasAvatar, HasName, UserInterface
+final readonly class MemberUser implements HasAvatar, UserInterface
 {
     /**
      * @param non-empty-string $email
@@ -16,7 +15,6 @@ final readonly class StaffUser implements HasAvatar, HasName, UserInterface
      */
     public function __construct(
         private string $email,
-        private string $fullName,
         private ?string $avatarPath = null,
         private array $roles = [],
     ) {}
@@ -34,15 +32,10 @@ final readonly class StaffUser implements HasAvatar, HasName, UserInterface
         return $this->roles;
     }
 
-    public function getSylamentName(): string
-    {
-        return $this->fullName;
-    }
-
     public function getSylamentAvatarUrl(): ?string
     {
         return $this->avatarPath;
     }
 }
 
-return StaffUser::class;
+return MemberUser::class;

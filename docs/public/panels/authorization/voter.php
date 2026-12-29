@@ -8,6 +8,7 @@ use App\Entity\Post;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @extends Voter<string, mixed>
@@ -21,6 +22,12 @@ final class PostAbilityVoter extends Voter
         'update',
         'delete',
         'deleteAny',
+        'forceDelete',
+        'forceDeleteAny',
+        'reorder',
+        'replicate',
+        'restore',
+        'restoreAny',
     ];
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -38,11 +45,17 @@ final class PostAbilityVoter extends Voter
     ): bool {
         $roles = $token->getRoleNames();
 
-        if (in_array($attribute, ['viewAny', 'create', 'deleteAny'], true)) {
+        $onEveryPost = ['deleteAny', 'forceDeleteAny', 'reorder', 'restoreAny'];
+
+        if (in_array($attribute, $onEveryPost, true)) {
+            return in_array('ROLE_ADMIN', $roles, true);
+        }
+
+        if (in_array($attribute, ['viewAny', 'create'], true)) {
             return in_array('ROLE_EDITOR', $roles, true);
         }
 
-        if (!$subject instanceof Post) {
+        if (!$subject instanceof Post || !$token->getUser() instanceof UserInterface) {
             return false;
         }
 

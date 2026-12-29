@@ -13,7 +13,7 @@ UX's own `InteractsWithLiveComponents` trait cannot create a page or a relation 
 Its live URL holds the page's path, which only the trait of Sylament puts on the router context.
 Every request the tester sends goes to the live route under the path of the page it drives, `/admin/posts/_live/…` for the page at `/admin/posts`.
 The search and the user menu of a panel post under its home path instead.
-The `access_control` rules that [Installation](../getting-started/installation.md#restricting-access-to-the-panel) explains therefore apply to a test as they do to a browser.
+The `access_control` rules that [Authentication](authentication.md#ordering-the-access-rules) explains therefore apply to a test as they do to a browser.
 A test of a gated panel signs in with `actingAs()`, as the actions package's [Testing](../actions/testing.md#passing-a-client-with-a-signed-in-user) page explains, and an anonymous call on a panel behind `form_login` is redirected to the login page.
 A call fails with Symfony's `AccessDeniedException` for a signed-in user the rule refuses, and for a firewall with no entry point.
 
@@ -151,7 +151,7 @@ It asserts the notification the action sets, and that the settings service holds
 
 ## Testing a page that voters gate
 
-A page or a relation manager whose gate asks the voters needs the signed-in user at its mount, as [Resources](resources.md#authorizing-the-records-of-a-resource) explains for a resource.
+A page or a relation manager whose gate asks the voters needs the signed-in user at its mount, as [Authorization](authorization.md#authorizing-the-records-of-a-resource) explains for a resource.
 Call `actingAs()` with a user that your test database holds, before the first call that drives the component.
 A user that the gate refuses fails that call with an `AccessDeniedHttpException`.
 
@@ -165,6 +165,7 @@ The example is a page whose `canAccess()` asks for the role `ROLE_EDITOR`.
 The example tests that page.
 It signs in a stored user that holds the role and asserts that the page shows its text, also after a live request.
 It then signs in a user without the role and asserts that the page refuses them.
+Both users hold `ROLE_ADMIN`, because the panel's access rule also applies to the live request.
 
 <Example name="panels/testing/moderation-access" no-preview />
 

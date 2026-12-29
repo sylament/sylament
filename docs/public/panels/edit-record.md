@@ -116,7 +116,7 @@ The list the redirect opens therefore shows the fixtures and no "Saved" notifica
 
 ## Authorizing the edit
 
-`authorizeAccess()` refuses a user the resource's `update` ability denies on the record, and `canAccess()` answers the same question, as [Resources](resources.md#gating-the-pages-of-a-record) explains.
+`authorizeAccess()` refuses a user the resource's `update` ability denies on the record, and `canAccess()` answers the same question, as [Authorization](authorization.md#gating-the-pages-of-a-record) explains.
 The page asks `authorizeAccess()` when it loads, before it fills the form and runs `beforeFill()`, on every live request, and again when the user saves.
 The sub-navigation and the page's relation managers ask `canAccess()` alone, on an instance that nothing mounts.
 A refusal they must honor therefore goes in a `canAccess()` override that calls `parent::canAccess($parameters)` and reads the record from `$parameters`, never from `getRecord()`.

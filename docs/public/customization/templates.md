@@ -73,6 +73,7 @@ The example adds a note, in `templates/components/SylamentActions/ActionModal.ht
 | --- | --- |
 | `field` | Takes the field the wrapper draws; the tag has no default for it, so every call passes one |
 | `labelAsHeading` | Draws the label as a `<div>` that names the group, for a field that holds several inputs |
+| `inlineLabelVerticalAlignment` | Takes what the field's template passes and draws nothing from it, since the wrapper has no label column |
 | `content` | Holds the markup between the label and the end of the wrapper, as a block or a prop |
 
 ## Replacing a whole template
@@ -678,7 +679,7 @@ Both are anonymous Twig components, so Overriding a block of a Twig component ex
 
 | Block | What it wraps |
 | --- | --- |
-| `field_wrapper_label` | The visible label column with the label's prefix and suffix and the label schemas, drawn when the field has one of them |
+| `field_wrapper_label` | The visible label column with the label's prefix and suffix and the label schemas, drawn when the field has one of them, and empty when an [inline label](../forms/fields.md#placing-the-label-beside-the-field) has none to draw |
 | `field_wrapper_error_messages` | The list of validation messages, when the field has some |
 | `plain_field_wrapper_label` | The label that screen readers read, when the field has a label |
 

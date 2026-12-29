@@ -13,6 +13,7 @@ use Sylament\Forms\Components\TextInput;
 use Sylament\Forms\Components\Toggle;
 use Sylament\Forms\Components\ToggleButtons;
 use Sylament\Forms\Components\ViewField;
+use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Tests\Fixtures\Forms\Selectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -68,6 +69,20 @@ describe('inline label', function (): void {
         'key-value' => [fn(): KeyValue => KeyValue::make('meta'), '.sy-fo-key-value-wrp', 'start'],
         'toggle buttons' => [fn(): ToggleButtons => ToggleButtons::make('status')->options(['a' => 'A']), '.sy-fo-toggle-buttons-wrp', 'start'],
         'grouped toggle buttons' => [fn(): ToggleButtons => ToggleButtons::make('status')->options(['a' => 'A'])->grouped(), '.sy-fo-toggle-buttons-wrp', 'start'],
+    ]);
+});
+
+describe('inlineLabelVerticalAlignment', function (): void {
+    it("takes support's enum as well as its value, and aligns to the top when given none", function (?VerticalAlignment $alignment, string $class): void {
+        $field = ViewField::make('agree')
+            ->template('@Fixtures/forms/AlignedFieldWrapperTag.html.twig')
+            ->templateData(['alignment' => $alignment])
+            ->inlineLabel();
+
+        expect($this->renderSchemaComponent($field))->toContainElement(Selectors::LABEL_COLUMN . '.' . $class, 'Agree');
+    })->with([
+        'the enum' => [VerticalAlignment::Center, 'sy-vertical-align-center'],
+        'null' => [null, 'sy-vertical-align-start'],
     ]);
 });
 

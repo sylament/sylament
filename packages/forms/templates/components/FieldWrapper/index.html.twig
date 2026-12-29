@@ -21,6 +21,7 @@
 {% set belowErrorMessageSchema = field.getChildSchema('below_error_message') %}
 
 {% set hasInlineLabel = field.hasInlineLabel %}
+{% set labelColumnAlignment = inlineLabelVerticalAlignment.value ?? inlineLabelVerticalAlignment ?? 'start' %}
 {% set showVisibleLabel = field.getLabel is not null and not field.isLabelHidden %}
 {% set hasLabelAffix = labelPrefix is not empty or labelSuffix is not empty %}
 {% set hasErrors = field.getErrorMessages is not empty %}
@@ -47,7 +48,7 @@
     {% if showVisibleLabel or hasInlineLabel or hasLabelAffix or aboveLabelSchema or belowLabelSchema or beforeLabelSchema or afterLabelSchema %}
         {% block field_wrapper_label %}
             <div {{ sy_attrs({
-                class: ['sy-fo-field-label-col', hasInlineLabel ? 'sy-vertical-align-' ~ inlineLabelVerticalAlignment],
+                class: ['sy-fo-field-label-col', hasInlineLabel ? 'sy-vertical-align-' ~ labelColumnAlignment],
             }) }}>
                 {{ sy_render_component(aboveLabelSchema) }}
 

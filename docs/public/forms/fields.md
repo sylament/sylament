@@ -32,7 +32,7 @@ The example shows a search field with no visible label, which the user reads fro
 `inlineLabel()` places a field's label in a column beside the field, on a screen at least 640px wide, and above it on a narrower one.
 Call it on a schema or on a layout component to place the labels of every field inside it, at any depth, and `inlineLabel(false)` on a field or a layout component inside keeps the labels there above.
 A `Checkbox` or a `Toggle` then draws its control in the field's column rather than beside its label, whatever `inline()` says.
-The fields of a `FusedGroup` take no labels of their own, so only the group's label moves.
+The fields in a `FusedGroup` show no labels, so only the group's label moves.
 The example places the labels of a name and an email field beside them, and keeps the label of the bio field above it.
 
 <Example name="forms/fields/inline-label" />

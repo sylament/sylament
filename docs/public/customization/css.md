@@ -456,6 +456,7 @@ A field's control sits inside the field wrapper's `sy-fo-field`.
 | Class | What it marks |
 | --- | --- |
 | `sy-fo-field` | Root `<div>` of every field but a hidden one, and of each child of a fused group |
+| `sy-fo-field-has-inline-label` | The same root `<div>`, while the field's [label sits beside it](../forms/fields.md#placing-the-label-beside-the-field) |
 | `sy-fo-field-label-content` | The `<span>` with the label text and the required mark, drawn while the label is visible |
 | `sy-fo-field-error-list` | The `<ul>` that holds a field's validation messages |
 | `sy-fo-field-error-message` | One `<li>` per validation message of the field |

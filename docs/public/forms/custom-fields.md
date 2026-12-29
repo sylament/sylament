@@ -143,7 +143,7 @@ The example draws the `StarRating` field's stars as a group of radio buttons und
 | Prop | What it does |
 | --- | --- |
 | `labelPrefix`, `labelSuffix` | Draw HTML before or after the label's text, inside the label, as a checkbox draws its box beside its label; pass each as a block. |
-| `inlineLabelVerticalAlignment` | Aligns the label column of a field with an [inline label](fields.md#placing-the-label-beside-the-field): `start`, the default, `center` or `end`. |
+| `inlineLabelVerticalAlignment` | Aligns the label column of a field with an [inline label](fields.md#placing-the-label-beside-the-field): `start`, the default, `center` or `end`, as text or a `VerticalAlignment` case. |
 
 ## Replacing the field wrapper
 

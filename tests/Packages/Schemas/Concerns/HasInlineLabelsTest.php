@@ -12,7 +12,7 @@ describe('inlineLabel', function (): void {
         $render = $this->renderSchemaComponent(Group::make([
             Group::make(Schema::make()->components([TextInput::make('inherited')])),
             Group::make(Schema::make()->inlineLabel(static fn(): bool => false)->components([TextInput::make('narrowed')])),
-            Group::make(Schema::make()->inlineLabel()->inlineLabel(null)->components([TextInput::make('again')])),
+            Group::make(Schema::make()->inlineLabel(false)->inlineLabel(null)->components([TextInput::make('again')])),
         ])->inlineLabel());
 
         expect($render->filter(Selectors::INLINE_LABEL . ' input')->extract(['name']))->toBe(['inherited', 'again']);

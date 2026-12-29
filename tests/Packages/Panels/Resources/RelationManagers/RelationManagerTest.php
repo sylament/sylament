@@ -42,6 +42,7 @@ use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditAllotment;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditGarden;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditObservatory;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditTerrace;
+use Sylament\Tests\Fixtures\Panels\Resources\Probed\ProbedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\HiddenRowsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\LinkedSeedlingsRelationManager;
 use Sylament\Tests\Fixtures\Panels\Resources\RelationManagers\OwnerRecordLastSealableNotesRelationManager;
@@ -737,7 +738,7 @@ describe('its actions', function (): void {
             ->and($this->entityManager()->getRepository(Folio::class)->findBy(['title' => 'Margin']))->toBe([]);
     });
 
-    it('joins what a create action outside its table makes to the owner, tests its form by default after it, and answers no relationship for another action', function (): void {
+    it('joins what a create action outside its table makes to the owner, passes a bare form helper after it, and answers no relationship for another action', function (): void {
         $tester = ($this->seedlings)()->callAction('sow', data: ['name' => 'Chard']);
 
         expect($tester->assertHasNoFormErrors())->toBe($tester)
@@ -801,4 +802,30 @@ it('keeps the resource registry accessor internal', function (): void {
     $doc = new ReflectionMethod(RelationManager::class, 'getResourceRegistry')->getDocComment();
 
     expect($doc)->toBeString()->toContain('@internal');
+});
+
+describe('the schemas a client can name', function (): void {
+    it('runs no action of a form or infolist only its modals show, and mounts nothing', function (string $schemaComponent, string $action): void {
+        $tester = $this->createLiveComponent(ProbedSeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->call('mountAction', ['name' => $action, 'context' => ['schemaComponent' => $schemaComponent]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([]);
+    })->with('unshown schema actions');
+
+    it('runs no exposed method of a form or infolist only its modals show', function (string $componentKey): void {
+        $this->createLiveComponent(ProbedSeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->call('callSchemaComponentMethod', ['componentKey' => $componentKey, 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with('unshown schema fields');
+
+    it('runs the same action and exposed method inside its open create modal', function (): void {
+        $tester = $this->createLiveComponent(ProbedSeedlingsRelationManager::class, ['ownerRecord' => (string) $this->garden->id, 'pageClass' => EditGarden::class, 'panelId' => 'relations'])->call('mountAction', ['name' => 'create', 'context' => ['table' => true]]);
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'mountedActionSchema0.probe', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada']);
+
+        $tester->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'mountedActionSchema0.buttons']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['publish']);
+    });
 });

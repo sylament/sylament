@@ -24,7 +24,7 @@ The extraction is Filament's own factoring, under Filament's own name.
 | [`$relationshipTitle` / `getRelationshipTitle()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same static and getter | done | — | [diverges](#the-title-is-an-instance-method-and-the-static-title-chain-never-reaches-the-related-resource) |
 | [`getHumanizedRelationshipName()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the inline `str()->kebab()->replace()->ucwords()` chain in `getRelationshipTitle()` | done | — | [semantics](#the-humanized-name-is-named-because-three-callers-read-it) · [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`$relatedResource` / `getRelatedResource()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php) | the same static and getter | done | — | — |
-| [`form()` / `infolist()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the related arms | the same two | done | — | [semantics](#the-related-arms-delegate-and-the-no-related-arm-is-the-identity) |
+| [`form()` / `infolist()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the related arms | the same two | done | — | [semantics](#the-related-arms-delegate-and-the-no-related-arm-is-the-identity) · [diverges](#a-client-cannot-name-a-hosts-form-or-infolist) |
 | [`makeTable()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the relationship seed | `makeTable()`'s `->relationship(...)` | done | — | [semantics](relation-manager.md#the-relationship-is-seeded-in-maketable-and-table-is-never-redeclared) |
 | [`makeTable()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the active-tab query stamp | `->modifyQueryUsing($this->modifyQueryWithActiveTab(...))` | done | — | — |
 | [`makeTable()`](../../../packages/panels/src/Resources/Concerns/InteractsWithRelationshipTable.php), the related-resource stamp | `makeTable()`'s `$relatedResource` block and `Resource::configureTable()` | done | — | [diverges](#the-related-stamp-is-configuretables-four-labels-not-filaments-double-set) |
@@ -85,6 +85,12 @@ The table asks the condition only once it names a reorder column, so a table tha
 A host with no related resource therefore mounts an action modal on the host's own `form()` override, or on an empty schema when it declares none: it does not error, and the empty-schema arm is pinned because no shipped page reaches it.
 
 ## Divergences
+
+### A client cannot name a host's form or infolist
+
+Both hosts of the tier declare `form()` and `infolist()` for their modals, so the trait answers `isSchemaReachable()` with `false` for the two names ([the gate](../schemas/interacts-with-schemas.md#a-client-can-name-only-the-schemas-a-host-shows)).
+`RelationManager` composes the answer beside `HasSchemas`' own and names the winner with `insteadof`, so a new host of both traits cannot leave it out: PHP refuses to compile it.
+A host that draws either schema itself lists it in `schemas()`.
 
 ### A host's `can*()` override denies as a resource's does
 

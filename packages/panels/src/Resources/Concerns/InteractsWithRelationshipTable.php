@@ -192,6 +192,13 @@ trait InteractsWithRelationshipTable
         return $this->getResourceRegistry()->get($relatedResource)->infolist($schema);
     }
 
+    // Security: the host's `form()` and `infolist()` only feed its modals, so a client naming either would run its
+    // actions with no record on a page that never shows it.
+    protected function isSchemaReachable(string $name): bool
+    {
+        return ! in_array($name, ['form', 'infolist'], true);
+    }
+
     /**
      * A related page of the records this table lists, carrying the owner record
      * where that page hangs under it. Null for a tier listing records no

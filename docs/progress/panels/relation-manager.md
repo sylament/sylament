@@ -37,7 +37,7 @@ A manager is never routed to: the page that owns the record embeds it through sc
 | [`getDefaultActionSchemaResolver()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | the same | done | — | [diverges](#the-defaultform-two-column-wrapper-does-not-port) · [manage-related-records.md](manage-related-records.md#the-schema-resolver-is-the-hosts-not-the-tiers) |
 | [`getDefaultActionRelationship()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`Concerns/InteractsWithActions::getDefaultActionRelationship()`](../../../vendor/filament/actions/src/Concerns/InteractsWithActions.php), inherited as `null` | done | — | [diverges](#the-manager-answers-the-hosts-relationship-hook-where-filaments-leaves-it-null) |
 | [`schemas()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | no counterpart — Livewire has no schema-discovery list | done | — | — |
-| [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-managers-testing-helpers-default-to-its-form-where-filaments-default-to-its-table-filters-form) |
+| [`getDefaultTestingSchemaName()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) | [`schemas/Concerns/InteractsWithSchemas::getDefaultTestingSchemaName()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php), inherited | done | — | [diverges](#the-manager-builds-its-table-filters-form-for-the-testing-helpers) |
 | `mount()` — `loadDefaultActiveTab()` | `mount()` | done | — | [diverges](#the-default-active-tab-loads-at-post-mount-and-the-manager-keeps-no-mount-of-its-own) |
 | [`getTableUrlMapping()`](../../../packages/panels/src/Resources/RelationManagers/RelationManager.php) and `seedTablePageFromLiveUrl()` — the page in the URL | `use WithPagination` in [`InteractsWithTable`](../../../vendor/filament/tables/src/Concerns/InteractsWithTable.php), bound by [`HandlesPagination::queryStringHandlesPagination()`](../../../vendor/livewire/livewire/src/Features/SupportPagination/HandlesPagination.php) | done | — | [semantics](#a-managers-page-is-in-the-url-and-a-manager-a-live-request-mounts-reads-it-from-the-live-url-header) |
 | [`$panelId`](../../../packages/panels/src/Concerns/BelongsToPanel.php), the panel a manager's own live request answers for | `SetUpPanel` as Livewire persistent middleware, bound by [`Livewire/ValidatePanelOrigin.php`](../../../vendor/filament/filament/src/Livewire/ValidatePanelOrigin.php) | done | — | [semantics](page.md#the-panel-prop-names-and-boots-the-panel-while-it-hydrates) |
@@ -263,11 +263,11 @@ The heading needs no chrome of the manager's: `makeTable()` seeds `Table::headin
 The `Modals` outlet is not optional decoration: without it every action a manager mounts renders **nothing at all**, with no error anywhere.
 It is pinned inside the root for that reason.
 
-### The manager's testing helpers default to its form, where Filament's default to its table filters form
+### The manager builds its table filters form for the testing helpers
 
-Filament's manager inherits the schemas trait's default, the first schema its cache holds, which is `tableFiltersForm`: its table caches that schema as every request boots, before the view caches `content`.
-The port's manager answers `form` from `getDefaultTestingSchemaName()`, the schema its create, edit and view actions build on.
-So a bare form helper after a completed action, such as `assertHasNoFormErrors()`, passes here as it does in Filament, testing another schema under another name.
+`getDefaultTestingSchemaName()` answers `tableFiltersForm`, which is what Filament's manager inherits from the schemas trait as the first schema its cache holds.
+Our table caches no filters form when it has no filters, and every testing helper reads a freshly hydrated manager, so the manager's `resolveSchemaByName()` answers that name with `getTableFiltersForm()`, which builds it, empty for such a table.
+A bare form helper after a completed action, such as `assertHasNoFormErrors()`, then passes on any manager.
 
 ### A manager must carry `#[AsLiveComponent]`, and the pass enforces it
 

@@ -18,7 +18,10 @@ use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListModalArticles;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ListRestampedArticles;
+use Sylament\Tests\Fixtures\Panels\Resources\Probed\ListProbedArticles;
+use Sylament\Tests\Fixtures\Panels\Resources\Probed\ListShownFormArticles;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -264,5 +267,46 @@ describe('the modals', function (): void {
             ->filter(SupportSelectors::OPEN_MODAL);
 
         expect($modal->filter(SchemasSelectors::schemaKeyed('mountedActionSchema0') . SupportSelectors::ONE_COLUMN))->toHaveCount(1);
+    });
+});
+
+describe('the schemas a client can name', function (): void {
+    it('runs no action of a form or infolist only its modals show, and mounts nothing', function (string $schemaComponent, string $action): void {
+        $tester = $this->createLiveComponent(ListProbedArticles::class, ['panelId' => 'list-pages'])->call('mountAction', ['name' => $action, 'context' => ['schemaComponent' => $schemaComponent]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([]);
+    })->with('unshown schema actions');
+
+    it('runs no exposed method of a form or infolist only its modals show', function (string $componentKey): void {
+        $this->createLiveComponent(ListProbedArticles::class, ['panelId' => 'list-pages'])->call('callSchemaComponentMethod', ['componentKey' => $componentKey, 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with('unshown schema fields');
+
+    it('runs the same action and exposed method inside its open create modal', function (): void {
+        $tester = $this->createLiveComponent(ListProbedArticles::class, ['panelId' => 'list-pages'])->call('mountAction', ['name' => 'create']);
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'mountedActionSchema0.probe', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada']);
+
+        $tester->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'mountedActionSchema0.buttons']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['publish']);
+    });
+
+    it('runs the actions of a form the page shows itself, one that asks for confirmation included', function (): void {
+        $tester = $this->createLiveComponent(ListShownFormArticles::class, ['panelId' => 'list-pages'])->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'form.buttons']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['publish']);
+
+        $tester->call('mountAction', ['name' => 'purge', 'context' => ['schemaComponent' => 'form.buttons']]);
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['purge']);
+
+        $tester->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'FORM.buttons']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 });

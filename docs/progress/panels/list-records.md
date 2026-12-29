@@ -24,7 +24,7 @@ owns:
 | [`getTableUrlMapping()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | the page's `#[Url]` properties | done | — | [diverges](#the-query-string-binding-is-one-hook-and-reordering-stays-unbound) |
 | [`getTitle()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getTitle()` | done | — | [semantics](#gettitle-runs-before-the-page-mounts) |
 | [`getBreadcrumb()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getBreadcrumb()` | done | — | [diverges](#getbreadcrumb-narrows-to-string-because-its-fallback-is-never-null) |
-| [`form()` / `infolist()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | the same two | done | — | [semantics](#a-page-with-only-an-index-still-gets-every-record-action-as-a-modal) |
+| [`form()` / `infolist()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | the same two | done | — | [semantics](#a-page-with-only-an-index-still-gets-every-record-action-as-a-modal) · [diverges](#a-client-cannot-name-the-pages-form-or-infolist) |
 | [`getDefaultActionSchemaResolver()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getDefaultActionSchemaResolver()` | done | — | [diverges](#a-modals-schema-keeps-the-resource-forms-own-column-count) |
 | [`getMountedActionSchemaRecord()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `ListRecords::getMountedActionSchemaModel()` | done | — | [renames.md](../renames.md#renames) |
 | [`getDefaultActionRecordTitle()`](../../../packages/panels/src/Resources/Pages/ListRecords.php) | `InteractsWithActions::getDefaultActionRecordTitle()`, which `ListRecords` leaves at `null` | done | — | [diverges](#a-header-actions-record-title-comes-from-the-resource) |
@@ -163,6 +163,12 @@ The record pages' overrides are the sibling shape: they read their own record.
 ### The deprecated seeding hooks are not ported
 
 Filament deprecates `getTableQuery()` and `getPluralModelLabel()` on this page, pointing to an override of `table()` instead, which is the seam the port's stamp already runs through.
+
+### A client cannot name the page's form or infolist
+
+`form()` and `infolist()` exist here for the modals, so the page answers `isSchemaReachable()` with `false` for both ([the gate](../schemas/interacts-with-schemas.md#a-client-can-name-only-the-schemas-a-host-shows)).
+A subclass that draws the form itself lists `form` in `schemas()`, and its actions run again.
+The testing helpers follow: [a page tests its `form` schema when it resolves one](page.md#a-page-tests-its-form-schema-by-default-else-its-content-whatever-it-declares), so a list page tests its `content`, where Filament's tests `form`.
 
 ### A modal's schema keeps the resource form's own column count
 

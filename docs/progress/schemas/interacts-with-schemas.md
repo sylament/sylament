@@ -29,7 +29,7 @@ Every method it declares is supplied by that trait.
 | [`getErrorsForSchemaStatePath(?string $path): list<string>`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#the-contract-declares-a-schema-scoped-validation-surface-livewire-owns-in-filament) |
 | [`getErrorConstraintsForSchemaStatePath(?string $path): list<class-string<Constraint>>`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#the-contract-declares-a-schema-scoped-validation-surface-livewire-owns-in-filament) · [diverges](can-be-validated.md#the-bag-keeps-each-errors-constraint-class-beside-its-message) |
 | [`clearSchemaValidation(?string $schemaKey = null): void`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#clearschemavalidation-is-scoped-where-filament-resets-the-whole-livewire-error-bag) |
-| [`resolveSchemaByName(string $name): ?Schema`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) |
+| [`resolveSchemaByName(string $name): ?Schema`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) · [diverges](#a-client-can-name-only-the-schemas-a-host-shows) |
 | [`getSchemaComponent(string $key, bool $withHidden = false): Component\|Action\|ActionGroup\|null`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | [`Contracts\HasSchemas::getSchemaComponent()`](../../../vendor/filament/schemas/src/Contracts/HasSchemas.php) | done | — | [diverges](#getschemacomponent-drops-the-child-container-skip-list) |
 | [`dispatchBrowserEvent(string $eventName, array $payload = []): void`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | — | done | — | [diverges](#dispatchbrowserevent-is-a-sylament-only-contract-member) |
 | [`callSchemaComponentMethod(string $componentKey, string $method, array $arguments = []): void`](../../../packages/schemas/src/Contracts/InteractsWithSchemas.php) | [`Concerns\InteractsWithSchemas::callSchemaComponentMethod()`](../../../vendor/filament/schemas/src/Concerns/InteractsWithSchemas.php) | done | — | [diverges](#callschemacomponentmethod-answers-through-a-browser-event-with-no-partial-render) |
@@ -106,6 +106,18 @@ What the gate still admits, exactly as Filament's does: a host's **own** paramet
 Nothing is written beyond that request-scoped key, and narrowing it further would mean refusing a shape Filament accepts, so it stays.
 It is also the only copy of the gate: [`HasActions::resolveSchemaComponentAction()`](../../../packages/actions/src/Concerns/HasActions.php) calls this method rather than carrying its own.
 The name is recorded in [translations.md](../translations.md#names-with-no-filament-source).
+
+### A client can name only the schemas a host shows
+
+A list page, a related-records page and a relation manager declare `form(Schema)` and `infolist(Schema)` only to feed their create, edit and view modals.
+The signature gate alone would build either for any client that names it, so an action or an `#[Exposed]` method of the resource's form would run, with no record, from a page that never draws that form.
+Before it builds an uncached schema, `resolveSchemaByName()` therefore asks the host's `@internal` `isSchemaReachable()`, which answers `true` unless the host overrides it, as those three hosts do for `form` and `infolist`.
+A name in `getHydratedSchemaNames()` passes all the same, because the host builds that schema on every request.
+A page that shows such a schema itself lists it in `schemas()`, as `EditRecord` does with `form`, and embedding it in `content()` alone does not make it reachable, since [`EmbeddedSchema`](embedded-schema.md) names a schema the host declares or has cached.
+The list matters on the request after an action mounts: the mounted stack is resolved again before any hydrated schema is cached.
+Inside an open modal the same components are reached under the modal's own cached schema, `mountedActionSchema{N}`.
+
+The gate also refuses a name spelled in another letter case than the method it finds, on every host, because PHP finds a method whatever the case of its name, and `FORM` would otherwise walk around a check of `form`.
 
 ### `getSchemaComponent()` drops the child-container skip list
 

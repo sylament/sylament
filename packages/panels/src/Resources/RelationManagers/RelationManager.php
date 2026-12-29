@@ -61,7 +61,9 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
     use CanAuthorizeAccess;
     use DefaultActionTrait;
     use HasActions;
-    use HasSchemas;
+    use HasSchemas {
+        HasSchemas::resolveSchemaByName as private resolveHostSchemaByName;
+    }
     use HasTable;
     use HasTranslator;
     /*
@@ -74,6 +76,7 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
         InteractsWithRelationshipTable::makeTable as makeBaseRelationshipTable;
         InteractsWithRelationshipTable::getTableQueryStringIdentifier insteadof HasTable;
         InteractsWithRelationshipTable::getDefaultActionUrl insteadof HasActions;
+        InteractsWithRelationshipTable::isSchemaReachable insteadof HasSchemas;
     }
 
     /**
@@ -405,7 +408,17 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
 
     public function getDefaultTestingSchemaName(): ?string
     {
-        return 'form';
+        return 'tableFiltersForm';
+    }
+
+    public function resolveSchemaByName(string $name): ?Schema
+    {
+        // A table without filters caches no filters form, and the testing default must resolve on any table.
+        if ($name === 'tableFiltersForm') {
+            return $this->getTableFiltersForm();
+        }
+
+        return $this->resolveHostSchemaByName($name);
     }
 
     /**

@@ -48,7 +48,7 @@ It asserts that the table counts three posts.
 
 A create page needs no mount data on the default panel.
 `fillForm()` fills the resource's form, as the forms package's [Testing](../forms/testing.md#filling-a-form) page explains.
-A resource page tests its `form` schema by default, as the schemas package's [Testing](../schemas/testing.md#choosing-the-schema-a-helper-tests) page explains.
+A create page and an edit page test their `form` schema by default, as the schemas package's [Testing](../schemas/testing.md#choosing-the-schema-a-helper-tests) page explains.
 
 `call('create')` sends the page's `create` live action, as its button does.
 The page then redirects to the edit page of the new record, and `assertRedirect()` takes that path, as the actions package's [Testing](../actions/testing.md#asserting-a-redirect) page explains.
@@ -108,7 +108,7 @@ The tester fills it from the owner record, so leave it out of the data.
 Without `ownerRecord`, the first call on the tester fails with a `NotFoundHttpException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no owner record key to resolve.`
 Without `pageClass`, the first call on the tester fails with a `LogicException`: `The relation manager [App\Sylament\Resources\Posts\RelationManagers\TagsRelationManager] carries no page class — mount it with the class of the page that embeds it.`
 
-The manager lists and writes the owner's related records alone, and its `getDefaultTestingSchemaName()` returns `form`.
+The manager lists and writes the owner's related records alone, and its `getDefaultTestingSchemaName()` returns `tableFiltersForm`, the form of its table's filters.
 `PostResource` registers no relation manager, and the test mounts `TagsRelationManager` all the same.
 
 The example tests the `TagsRelationManager` of [Relation managers](relation-managers.md).

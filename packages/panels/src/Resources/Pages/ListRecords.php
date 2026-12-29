@@ -194,6 +194,13 @@ abstract class ListRecords extends Page implements InteractsWithTable
         return $this->getResourceInstance()->infolist($schema);
     }
 
+    // Security: the page's `form()` and `infolist()` only feed its modals, so a client naming either would run its
+    // actions with no record on a page that never shows it.
+    protected function isSchemaReachable(string $name): bool
+    {
+        return ! in_array($name, ['form', 'infolist'], true);
+    }
+
     public function getDefaultActionSchemaResolver(Action $action): ?Closure
     {
         return match (true) {

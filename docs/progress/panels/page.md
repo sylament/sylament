@@ -81,6 +81,7 @@ Every auth page extends one of the two and is routed by its panel, so none needs
 ### A page tests its form schema by default, else its content, whatever it declares
 
 `getDefaultTestingSchemaName()` answers `form` when the page resolves a `form` schema, and `content` otherwise, as Filament's `Page` does, without reading the page's `schemas()`.
+A list page and a related-records page resolve no `form` unless they list it there ([the gate](../schemas/interacts-with-schemas.md#a-client-can-name-only-the-schemas-a-host-shows)).
 So a list, create, edit or manage page tests its form, and a plain page its content.
 A page that declares another schema before `form` still tests `form`, as Filament's does.
 

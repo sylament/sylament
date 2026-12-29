@@ -176,11 +176,17 @@ trait HasSchemas
             default => null,
         };
 
-        if ($methodName === null || method_exists(InteractsWithSchemas::class, $methodName)) {
+        if ($methodName === null || method_exists(InteractsWithSchemas::class, $methodName) || (! $this->isSchemaReachable($name) && ! in_array($name, $this->getHydratedSchemaNames(), true))) {
             return null;
         }
 
         $methodReflection = new ReflectionMethod($this, $methodName);
+
+        // Security: PHP finds a method whatever the case of its name, so another spelling would pass a check of the name.
+        if ($methodReflection->getName() !== $methodName) {
+            return null;
+        }
+
         $firstParameter = $methodReflection->getParameters()[0] ?? null;
 
         if ($firstParameter === null) {
@@ -208,6 +214,17 @@ trait HasSchemas
         }
 
         return $this->getSchema($name);
+    }
+
+    /**
+     * Whether a client may name this schema before the host has built it; a host whose method only feeds its modals
+     * answers false for it. A name the host builds on every request is reachable all the same.
+     *
+     * @internal
+     */
+    protected function isSchemaReachable(string $name): bool
+    {
+        return true;
     }
 
     public function getSchemaComponent(string $key, bool $withHidden = false): Component|Action|ActionGroup|null

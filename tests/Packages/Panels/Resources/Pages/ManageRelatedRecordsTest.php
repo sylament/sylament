@@ -21,7 +21,9 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Resources\SealingFolioResource;
 use Sylament\Tests\Fixtures\Panels\RenderHooksPanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJars;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\ManageLarderJarShelf;
+use Sylament\Tests\Fixtures\Panels\Resources\Probed\ManageProbedJars;
 use Sylament\Tests\Fixtures\Panels\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
@@ -326,5 +328,31 @@ describe('its default action authorization', function (): void {
 
         expect($refused)->toHaveCount(1)
             ->and($shreddables())->toBe([]);
+    });
+});
+
+describe('the schemas a client can name', function (): void {
+    it('runs no action of a form or infolist only its modals show, and mounts nothing', function (string $schemaComponent, string $action): void {
+        $tester = ($this->page)(ManageProbedJars::class)->call('mountAction', ['name' => $action, 'context' => ['schemaComponent' => $schemaComponent]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([]);
+    })->with('unshown schema actions');
+
+    it('runs no exposed method of a form or infolist only its modals show', function (string $componentKey): void {
+        ($this->page)(ManageProbedJars::class)->call('callSchemaComponentMethod', ['componentKey' => $componentKey, 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
+    })->with('unshown schema fields');
+
+    it('runs the same action and exposed method inside its open create modal', function (): void {
+        $tester = ($this->page)(ManageProbedJars::class)->call('mountAction', ['name' => 'create']);
+        $tester->call('callSchemaComponentMethod', ['componentKey' => 'mountedActionSchema0.probe', 'method' => 'greet', 'arguments' => ['name' => 'Ada']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['greet: Ada']);
+
+        $tester->call('mountAction', ['name' => 'publish', 'context' => ['schemaComponent' => 'mountedActionSchema0.buttons']]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['publish']);
     });
 });

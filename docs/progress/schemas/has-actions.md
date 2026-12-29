@@ -35,8 +35,8 @@ Composed onto the base [`Component`](component.md), so every schemas component g
 ### Each component holds actions of its own
 
 An action stamps one component, and a mounted action reads its state, record and `$get` through that stamp, so two components sharing one object would answer for whichever was asked last.
-`getClone()` therefore copies the main action and every action and group in the component's own action properties, one copy per object, leaves closures to make theirs, and drops the cached maps, so the items of a repeater never share an action.
-`prepareAction()` and `prepareActionGroup()` copy one another component already holds, such as the object a closure returns to every item.
+`getClone()` therefore copies the main action and every action and group in the component's own action properties, one copy per object, leaves closures as they are, and drops the cached maps, so the items of a repeater do not share what the component holds.
+What a closure returns to every item may still be one object: `prepareAction()` and `prepareActionGroup()` copy one another component already holds, and a schema copies the same among its children ([schema.md](schema.md#a-schema-copies-an-action-only-another-components-schema-holds)), which is how a hint action reaches its item.
 `getAction()` without a name answers from the prepared map, since the object `action()` was handed may belong to another component.
 `controlActions` is not among the copied properties, because no component here holds one.
 

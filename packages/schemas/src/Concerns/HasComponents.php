@@ -10,6 +10,7 @@ use Sylament\Actions\ActionGroup;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Html;
 use Sylament\Schemas\Components\Text;
+use Sylament\Schemas\Schema;
 use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -178,6 +179,13 @@ trait HasComponents
                 }
 
                 if (($component instanceof Action) || ($component instanceof ActionGroup)) {
+                    $boundSchema = $component->getSchemaContainer();
+
+                    // A component rebuilds some of its child schemas on every read, so only another component's counts.
+                    if ($boundSchema instanceof Schema && $boundSchema !== $this && ($this->getParentComponent() === null || $boundSchema->getParentComponent() !== $this->getParentComponent())) {
+                        $component = $component->getClone();
+                    }
+
                     $components[$componentIndex] = $component->schemaContainer($this);
 
                     continue;

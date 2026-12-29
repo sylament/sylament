@@ -176,18 +176,21 @@ trait HasActions
 
     protected function cloneActions(): void
     {
-        /** @var WeakMap<Action, Action> $clones */
+        /** @var WeakMap<Action|ActionGroup, Action|ActionGroup> $clones */
         $clones = new WeakMap();
 
-        $cloneAction = static fn(Action|Closure $action): Action|Closure => $action instanceof Action ? $clones[$action] ??= $action->getClone() : $action;
-        $cloneEntry = static fn(mixed $entry): mixed => match (true) {
-            $entry instanceof Action => $cloneAction($entry),
-            $entry instanceof ActionGroup => $entry->getClone(),
-            default => $entry,
+        $cloneEntry = static fn(mixed $entry): mixed => $entry instanceof Action || $entry instanceof ActionGroup
+            ? $clones[$entry] ??= $entry->getClone()
+            : $entry;
+        $cloneAction = static function (Action|Closure $action) use ($cloneEntry): Action|Closure {
+            $clone = $cloneEntry($action);
+
+            return $clone instanceof Action || $clone instanceof Closure ? $clone : $action;
         };
 
         $this->actions = array_map($cloneAction, $this->actions);
-        $this->action = $this->action instanceof Action ? $clones[$this->action] ??= $this->action->getClone() : null;
+        $mainAction = $cloneEntry($this->action);
+        $this->action = $mainAction instanceof Action ? $mainAction : null;
         $this->cachedActions = null;
 
         foreach (['prefixActions', 'suffixActions', 'hintActions', 'extraItemActions', 'headerActions', 'footerActions'] as $property) {

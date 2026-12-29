@@ -136,7 +136,8 @@ A custom layout that renders `Topbar` or `UserMenu` itself passes both props fro
 
 Filament's host caches the very `Action` instances the panel holds; ours caches a copy of each, made once per request so the flat list and the groups after the theme switcher share it.
 A panel outlives its request in a long-running worker (FrankenPHP, RoadRunner, Swoole), and mounting merges a request's arguments into the action and binds its record, data and status, so the panel's own instance would carry them into the next request, another user's included.
-The copy is as shallow as `getClone()`: an action the item holds as an object, such as a modal action registered as an instance rather than built by a closure, is still the panel's, and a mount of it keeps its state on that shared object.
+The copy is as shallow as `getClone()`, yet a modal [reads copies](../actions/can-open-modal.md#a-modal-reads-copies-of-the-actions-it-was-given) of the modal and footer actions registered as instances.
+An instance handed to `modalSubmitAction()` or `modalCancelAction()` is answered as it is, so it is still the panel's, and a mount of it keeps its state on that shared object.
 
 ### The sidebar trigger has no chevron
 

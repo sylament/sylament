@@ -6,7 +6,9 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Tests\Fixtures\Forms\HintActionForm;
+use Sylament\Tests\Fixtures\Forms\RepeatedHintActionForm;
 use Sylament\Tests\Fixtures\Forms\Selectors;
+use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
@@ -55,4 +57,14 @@ it('translates a hint and its icon tooltip given as messages', function (): void
     expect($this->renderSchemaComponent(TextInput::make('password')->hint(t('field.hint', [], 'fixtures-forms'))->hintIcon('support:star', tooltip: t('field.hint_tooltip', [], 'fixtures-forms'))))
         ->toContainElement(Selectors::LABEL_ROW . ' ' . SchemasSelectors::TEXT, 'Forgotten? (translated)')
         ->toContainElement(Selectors::LABEL_ROW . ' svg' . SchemasSelectors::ICON . '[title="Kept private (translated)"]', 'Star');
+});
+
+describe('a hint action the items of a repeater share', function (): void {
+    it('runs on the item it was opened on', function (bool $fromClosure): void {
+        $this->createLiveComponent(RepeatedHintActionForm::class, ['data' => ['rows' => ['a' => ['label' => 'Ada'], 'b' => ['label' => 'Grace']]], 'fromClosure' => $fromClosure])
+            ->mountAction(TestAction::make('record')->schemaComponent('rows.a.label'))
+            ->callMountedAction();
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Ada']);
+    })->with(['held by the field' => [false], 'returned by a closure' => [true]]);
 });

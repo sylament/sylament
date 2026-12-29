@@ -55,7 +55,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`CanBeEmbeddedInParentComponent`](../../../packages/schemas/src/Concerns/CanBeEmbeddedInParentComponent.php) | [`Concerns/CanBeEmbeddedInParentComponent.php`](../../../vendor/filament/schemas/src/Concerns/CanBeEmbeddedInParentComponent.php) | done | — | [detail](component.md#the-render-wrappers-client-half-waits-on-the-live-component-state-runtime) |
 | [`CanBeInline`](../../../packages/schemas/src/Concerns/CanBeInline.php) | [`Concerns/CanBeInline.php`](../../../vendor/filament/schemas/src/Concerns/CanBeInline.php) | done | — | — |
 | [`Cloneable`](../../../packages/schemas/src/Concerns/Cloneable.php) (`getClone()`, `afterCloned()`, `cloneComponents()`) | [`Concerns/Cloneable.php`](../../../vendor/filament/schemas/src/Concerns/Cloneable.php) | done | — | [semantics](#a-clone-copies-each-action-and-action-group-through-its-own-getclone) · [diverges](#clonecomponents-never-stamps-the-original-and-always-resets-the-cache) |
-| [`components()` / `getComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [semantics](#child-coercion-and-action-children-follow-filaments-unions) · [diverges](#getcomponents-preserves-the-callers-array-keys-instead-of-reindexing) · [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) · [semantics](#a-message-child-is-an-escaped-text) |
+| [`components()` / `getComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [semantics](#child-coercion-and-action-children-follow-filaments-unions) · [diverges](#a-schema-copies-an-action-only-another-components-schema-holds) · [diverges](#getcomponents-preserves-the-callers-array-keys-instead-of-reindexing) · [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) · [semantics](#a-message-child-is-an-escaped-text) |
 | [`getAction(string $actionName, ?string $nestedContainerKey = null)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [semantics](#getaction-searches-visible-components-depth-first-by-nested-key) |
 | [`getComponent(string\|Closure $findComponentUsing, bool $withActions = true, bool $withHidden = false, bool $isAbsoluteKey = false)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
 | `getComponent()`'s `$skipComponentsChildContainersWhileSearching` arm | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#getcomponent-lacks-the-skip-child-containers-arm) |
@@ -146,6 +146,14 @@ A bare `clone` copies the group alone and leaves its members on the original gro
 Pinned through a group in a cloned schema, in a cloned `Actions` component and in a repeater's items.
 
 ## Divergences
+
+### A schema copies an action only another component's schema holds
+
+`getComponents()` copies an action or group child through its `getClone()` before placing it, where another schema already holds it and the two schemas do not share a parent component, or this one has none.
+So an object a closure returns to every item, as `hintAction()`, `belowContent()` or `Actions::make()` may, is one per item.
+Filament copies wherever another schema holds it.
+A component here rebuilds its slot schemas on every read, so that condition would answer a new copy of a plain `hintAction(Action::make('go'))` on each read after the first.
+The binding is read through `getSchemaContainer()`, which also answers a group's schema, so `getBoundSchemaContainer()` is not ported.
 
 ### The schema() alias is not ported
 

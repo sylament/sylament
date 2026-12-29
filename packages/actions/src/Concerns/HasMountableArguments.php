@@ -16,7 +16,7 @@ trait HasMountableArguments
      */
     public function __invoke(array $arguments): static
     {
-        $action = clone $this;
+        $action = $this->getClone();
 
         $action->arguments($arguments);
         $action->invokedArguments = $arguments;

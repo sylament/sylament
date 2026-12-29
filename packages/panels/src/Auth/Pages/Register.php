@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Panels\Auth\Pages;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\ORMInvalidArgumentException;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use SensitiveParameter;
@@ -231,9 +233,35 @@ class Register extends SimplePage
         );
     }
 
+    /**
+     * Stores the user. A user whose assigned key still holds a blank string once `persist()` has run every prePersist
+     * listener is refused before the flush, as a record of a create page is.
+     *
+     * @throws LogicException when the persisted user's assigned key is still blank
+     */
     protected function handleRegistration(object $user): object
     {
-        $this->getAccountUsers()->save($user);
+        $entityManager = $this->getUserManager($user::class);
+        $entityManager->persist($user);
+
+        $form = $this->getSchema('form');
+
+        if ($form->getAssociationReader()->withEntityManager($entityManager)->hasBlankAssignedIdentifier($user)) {
+            try {
+                $entityManager->detach($user);
+            } catch (ORMInvalidArgumentException) {
+                // Doctrine can neither detach nor remove a persisted entity whose identity hash is '': it stays scheduled, and nothing flushes after the refusal.
+            }
+
+            throw new LogicException(sprintf(
+                'The registration page [%s] built a [%s] whose identifier is still blank after persist(), so it was not stored. Fill every identifier field in makeUser(), in handleRegistration() before calling the parent, or in a prePersist listener, or give it a field for a value the visitor may choose.%s',
+                static::class,
+                $user::class,
+                $form->isRecordKeyValidated() ? '' : ' The schema switches the key rules off with validateRecordKey(false), so a key field it maps is not refused while blank; switch them back on to have the blank field refused under it.',
+            ));
+        }
+
+        $entityManager->flush();
 
         return $user;
     }
@@ -399,9 +427,17 @@ class Register extends SimplePage
 
     private function getUserConnection(): Connection
     {
+        return $this->getUserManager($this->getUserClass())->getConnection();
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function getUserManager(string $class): EntityManagerInterface
+    {
         $managerRegistry = $this->managerRegistry
             ?? throw new LogicException('The registration page stores its users through Doctrine: install doctrine/doctrine-bundle and register it.');
 
-        return RecordManager::of($managerRegistry, $this->getUserClass())->getConnection();
+        return RecordManager::of($managerRegistry, $class);
     }
 }

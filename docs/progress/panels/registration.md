@@ -18,7 +18,7 @@ How it is mounted, what it works on and who reaches it is the [account pages'](a
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Auth\Pages\Register`](../../../packages/panels/src/Auth/Pages/Register.php): `form()`, `getNameFormComponent()`, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getPasswordConfirmationFormComponent()`, the title and the heading | [`Register`](../../../vendor/filament/filament/src/Auth/Pages/Register.php), `defaultForm()` included | done | — | [semantics](#the-form-is-bound-to-the-user-class-from-the-page-load-on) · [semantics](#no-seam-of-the-page-is-handed-the-plain-password) · [diverges](#a-password-has-8-characters-to-4096-bytes) |
-| `register()`, `mutateFormDataBeforeRegister()`, `handleRegistration()` and the hooks `beforeFill`, `afterFill`, `beforeValidate`, `afterValidate`, `beforeRegister`, `afterRegister` | the same | done | — | [semantics](#the-hooks-and-the-write-share-one-transaction) · [diverges](#a-registration-always-runs-in-a-transaction-and-a-hook-that-halts-it-rolls-it-back) · [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
+| `register()`, `mutateFormDataBeforeRegister()`, `handleRegistration()` and the hooks `beforeFill`, `afterFill`, `beforeValidate`, `afterValidate`, `beforeRegister`, `afterRegister` | the same | done | — | [semantics](#the-hooks-and-the-write-share-one-transaction) · [semantics](#a-user-whose-assigned-key-is-still-blank-after-persist-is-refused-before-the-flush) · [diverges](#a-registration-always-runs-in-a-transaction-and-a-hook-that-halts-it-rolls-it-back) · [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
 | `makeUser()` | no Filament counterpart: `handleRegistration()` creates the model from the data | done | — | [diverges](#the-form-is-mapped-onto-a-user-that-makeuser-builds) |
 | `getRateLimitedNotification()`, `isRegisterRateLimited()` | the same, over `WithRateLimiting` | done | — | [semantics](#two-attempts-a-minute-by-address-and-by-email) · [diverges](account-pages.md#an-attempt-counts-by-address-and-by-whom-it-is-about) |
 | The verification email and the `Registered` event | `sendEmailVerificationNotification()` and `event(new Registered($user))` | done | — | [account-emails.md](account-emails.md#one-method-sends-every-verification-email) |
@@ -61,6 +61,13 @@ A refused registration hands it back to the browser that sent it, in the page's 
 The transaction is the connection's own and not Doctrine's `wrapInTransaction()`, which would close the entity manager on every form the validation refuses.
 Two registrations of one email that arrive together both pass the validation, and the database's unique key refuses the second with an exception, as in Filament.
 The `Registered` event, the verification email and the sign-in follow the commit.
+
+### A user whose assigned key is still blank after `persist()` is refused before the flush
+
+The default `handleRegistration()` asks [`AssociationReader::hasBlankAssignedIdentifier()`](../schemas/association-reader.md#a-blank-assigned-identifier-is-read-after-persist-where-a-record-is-created) between `persist()` and `flush()`, as [the create page does](create-record.md#a-record-whose-assigned-key-is-still-blank-after-persist-is-refused-before-the-flush), then detaches the user and throws a `LogicException` naming the page and the class.
+A half of a composite key that no field maps would otherwise be stored blank, a row no page can mint a key for.
+The advice names `makeUser()`, `handleRegistration()` and a prePersist listener before a field, because a visitor writes every field the form has.
+A generated key and a single scalar one are not asked about, as on the create page.
 
 ### Two attempts a minute, by address and by email
 

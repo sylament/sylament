@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Delegate;
 use Sylament\Tests\Fixtures\Infrastructure\UserProvider;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\PendingAccountChecker;
 use Sylament\Tests\Fixtures\Panels\SignInDesk\FreshSignInVoter;
@@ -14,6 +15,7 @@ return static function (ContainerConfigurator $container): void {
         'password_hashers' => [
             InMemoryUser::class => 'plaintext',
             Account::class => ['algorithm' => 'bcrypt', 'cost' => 4],
+            Delegate::class => ['algorithm' => 'bcrypt', 'cost' => 4],
         ],
         'providers' => [
             'users' => ['id' => UserProvider::class],

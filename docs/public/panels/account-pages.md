@@ -191,7 +191,7 @@ Do work that must wait for the stored user in a listener of `Registered`, as [Li
 | --- | --- |
 | `mutateFormDataBeforeRegister()` | Receives the validated data, its password hashed, and returns the data to map onto the user; a key that no field maps is refused with a `LogicException` |
 | `makeUser()` | Receives that data and returns the new user, which the form is then mapped onto; override it for a user class whose constructor takes arguments, and know that a field's value replaces what it sets |
-| `handleRegistration()` | Receives the mapped user, stores it and returns it; an override calls the parent, which alone writes, after it sets what no visitor may choose |
+| `handleRegistration()` | Receives the mapped user, stores it and returns it; an override calls the parent, which alone writes, after it sets what no visitor may choose. The parent refuses a user whose composite key you assign, and which still has a blank part, with a `LogicException` |
 | `signIn()` | Signs the new user in through the firewall's `form_login`, else through its only authenticator, and returns the response to answer; a firewall with several others needs an override that names one. An override that returns `null` without a sign-in leaves the user signed out and redirects to the panel |
 | `getNameFormComponent()`, `getEmailFormComponent()`, `getPasswordFormComponent()`, `getPasswordConfirmationFormComponent()` | Return the four fields; the password field compares itself with the confirmation, so keep both |
 | `register()` | Runs a submit, as [Registering users](#registering-users) lists its steps; an override carries `#[LiveAction]` and calls the parent, which holds the limits too |

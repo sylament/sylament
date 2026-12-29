@@ -8,7 +8,9 @@ use Sylament\Panels\Twig\PanelsRenderHook;
 use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Account;
+use Sylament\Tests\Fixtures\Entity\Delegate;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
+use Sylament\Tests\Fixtures\Panels\AccountDesk\Guests\DelegateRegister;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Guests\InvitedRegister;
 use Sylament\Tests\Fixtures\Panels\AccountDesk\Guests\RecordingRegister;
 use Sylament\Tests\Fixtures\Panels\Selectors;
@@ -204,6 +206,19 @@ it('builds the user its makeUser() override answers', function (): void {
     ($this->mountRegister)(InvitedRegister::class, 'guests-desk-invited')->set('data', $this->ada)->call('register');
 
     expect(($this->accounts)())->sequence(static fn($account) => $account->toBeRecord(name: 'Ada', email: 'ada@example.com', isVerified: true));
+});
+
+it('refuses by name a user whose assigned key is still blank after persist(), storing nothing, and stores one whose key makeUser() fills', function (): void {
+    $register = fn(string $name): Testable => ($this->mountRegister)(DelegateRegister::class, 'guests-desk-delegates')->set('data', [...$this->ada, 'name' => $name]);
+    $delegates = fn(): array => array_map(static fn(Delegate $delegate): array => [$delegate->chapter, $delegate->name], $this->entityManager()->getRepository(Delegate::class)->findAll());
+    $unplaced = $register(DelegateRegister::UNPLACED);
+
+    expect(fn(): Testable => $unplaced->call('register'))->toThrow(LogicException::class, 'The registration page [' . DelegateRegister::class . '] built a [' . Delegate::class . '] whose identifier is still blank after persist(), so it was not stored. Fill every identifier field in makeUser(), in handleRegistration() before calling the parent, or in a prePersist listener, or give it a field for a value the visitor may choose.')
+        ->and($delegates())->toBe([]);
+
+    $register('Ada')->call('register')->assertRedirect('http://localhost/guests-desk-delegates');
+
+    expect($delegates())->toBe([['north', 'Ada']]);
 });
 
 it('shows what the user refuses under no field above the form, and stores nothing', function (): void {

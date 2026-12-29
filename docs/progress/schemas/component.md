@@ -310,9 +310,10 @@ A component's path does two jobs: it names what the component shows, and it says
 Filament needs the split in three places, where its state walks skip `instanceof Entry` ([`HasState`](../../../vendor/filament/schemas/src/Concerns/HasState.php) of the schema and [of the component](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php)); schemas may not name a class of infolists, and a custom read-only component gets the same seam.
 Sylament needs it in every state walk, because its [record path map](belongs-to-record.md#a-component-that-only-displays-maps-nothing) and its [snapshot of old state](has-schemas.md#livewires-updatingupdated-state-hooks-become-a-predehydrateposthydrate-snapshot-and-diff) have no counterpart there: without it a record value the form never offered reaches the browser, and a page that has no property of the path's name throws.
 
-A component with a path is state-bound by default, with one exception: a component that implements no `HasValidationConstraints`, and holds components with a path of which none is state-bound, only displays as well.
+A component with a path is state-bound by default, with one exception: a component that implements no `HasValidationConstraints` and declares children, none of which is state-bound at any depth, only displays as well.
 That covers a `Group::statePath()` or a `Section::relationship()` around displays, whose save would otherwise build an empty related record.
-A layout that holds no component with a path at all keeps the answer of its own path.
+It covers one that holds a text, or nothing a closure of it answers, too: `Section::relationship('maker')->components(fn ($record) => $record->maker ? [/* entries */] : [Text::make('No maker yet')])` leaves a missing maker missing, and a `Group::statePath('meta')` around a text neither sends the column to the browser nor writes it.
+A component that declares no children holds a value of its own, and keeps the answer of its path.
 A custom component that holds a value, implements no `HasValidationConstraints` and takes a display among its children overrides the method to answer true.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it, runs no update hook and ignores a write to its raw state, so `$set()` on a path only a display names writes nothing.
@@ -338,6 +339,7 @@ It touches nothing else, because a closure of the layout may have set another va
 That works below an array the host holds.
 A property of the host itself may refuse a null, run a setter or answer another object on every read, so there the children are built first, and once more when writing the property changed the state they were built from.
 A closure that throws without that state decides the second time, and the property gets its old value back when it answers displays.
+A layout whose closure answers no field gets its own `default()` all the same, because the closure may be waiting for it, and loses it again when the closure still answers none.
 
 ### getRawState returns null (not []) for a pathless component and skips blank-to-null coercion
 

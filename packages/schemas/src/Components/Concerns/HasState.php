@@ -118,9 +118,8 @@ trait HasState
 
     /**
      * Whether this component's value lives in its host's state: filled, sent to the browser and saved. A component
-     * with a path that declares no validation constraints is a layout as soon as components with a path sit inside
-     * it, and is state-bound only when one of those is. Until a closure has built its children, a layout counts as
-     * state-bound.
+     * with a path that declares children and no validation constraints is a layout, and is state-bound only when a
+     * component inside it is. Until a closure has built its children, a layout counts as state-bound.
      */
     public function isStateBound(): bool
     {
@@ -133,11 +132,12 @@ trait HasState
     }
 
     /**
-     * The answer of a layout, or of a component of one's own, around no component with a path.
+     * The answer of a component around no component with a path: a layout holds nothing then, while one that declares
+     * no children holds a value of its own.
      */
     private function isStateBoundWithoutDescendants(): bool
     {
-        return true;
+        return ($this->childComponents['default'] ?? []) === [];
     }
 
     /**
@@ -494,11 +494,14 @@ trait HasState
      */
     public function hydrateState(bool $applyDefaults = true, array &$appliedStateCastPaths = [], array &$hydratedDefaultState = []): void
     {
-        if (! $this->isStateBound()) {
+        // A closure that answers nothing with a path may be waiting for the default written below.
+        $mayAwaitDefault = $applyDefaults && $this->hasDefaultState && ($this->childComponents['default'] ?? null) instanceof Closure;
+
+        if (! $this->isStateBound() && ! $mayAwaitDefault) {
             return;
         }
 
-        if ($this instanceof HasValidationConstraints || $this->isStateBelowArrayOfHost()) {
+        if ($this instanceof HasValidationConstraints || ($this->isStateBound() && $this->isStateBelowArrayOfHost())) {
             $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
 
             return;
@@ -508,7 +511,7 @@ trait HasState
         $throwable = null;
 
         try {
-            if (! $this->isStateBoundOnceBuilt($builders)) {
+            if (! $this->isStateBoundOnceBuilt($builders) && (! $mayAwaitDefault || $this->hasStateBoundDescendants() !== null)) {
                 return;
             }
         } catch (Throwable $throwable) {
@@ -523,7 +526,9 @@ trait HasState
         }
 
         try {
-            $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            $this->assumeStateBound(true, function () use ($applyDefaults, &$appliedStateCastPaths, &$hydratedDefaultState): void {
+                $this->hydrateOwnState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            });
         } catch (ExceptionInterface $exception) {
             throw $throwable ?? $exception;
         }
@@ -532,11 +537,11 @@ trait HasState
             return;
         }
 
-        foreach ($builders as $component) {
+        foreach ([$this, ...$builders] as $component) {
             $component->clearCachedChildSchemas();
         }
 
-        if ($throwable instanceof Throwable && $rawState !== [] && ! $this->isStateBoundOnceBuilt()) {
+        if (($mayAwaitDefault || $throwable instanceof Throwable) && $rawState !== [] && ! $this->isStateBoundOnceBuilt()) {
             $this->getPropertyAccessor()->set($this->getLiveComponent(), (string) $this->getStatePath(), $rawState[0]);
         }
     }

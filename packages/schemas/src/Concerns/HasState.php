@@ -251,12 +251,12 @@ trait HasState
      */
     private function hydrateComponentState(Component $component, bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): ?Closure
     {
-        $before = $component instanceof HasValidationConstraints || ! $component->isStateBound() ? null : $this->getArrayOfHost($component);
+        $before = $component instanceof HasValidationConstraints || ! $component->hasStatePath() ? null : $this->getArrayOfHost($component);
         $recordsBefore = [$appliedStateCastPaths, $hydratedDefaultState];
 
         $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
 
-        if ($before === null) {
+        if ($before === null || ($before === $this->getArrayOfHost($component) && $recordsBefore === [$appliedStateCastPaths, $hydratedDefaultState])) {
             return null;
         }
 

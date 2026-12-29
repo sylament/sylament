@@ -232,6 +232,18 @@ describe('a component that only displays', function (): void {
         'hidden' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('title')->hidden()],
     ]);
 
+    it('is a layout that holds no field, once its closure has answered none, but no component that declares no children', function (Component $component, bool $isStateBound): void {
+        $this->host->mapping($component->statePath('meta'))->getFlatComponents();
+
+        expect($component->isStateBound())->toBe($isStateBound);
+    })->with([
+        'a text' => [fn(): Group => Group::make([Text::make('None')]), false],
+        'nothing a closure answers' => [fn(): Group => Group::make(static fn(): array => []), false],
+        'a layout around a text' => [fn(): Group => Group::make([Section::make()->components([Text::make('None')])]), false],
+        'a field' => [fn(): Group => Group::make([Section::make()->components([TextInput::make('title')])]), true],
+        'no children' => [fn(): Group => Group::make(), true],
+    ]);
+
     it('fills and saves a field it holds, in a layout that holds nothing else', function (): void {
         $card = new CatalogueCard();
         $card->meta = ['cover' => ['color' => 'red', 'size' => 'L']];
@@ -328,6 +340,14 @@ describe('a layout whose children come from a closure', function (): void {
         'from a closure that builds others without the state' => [static fn(?array $state): array => ($state['kind'] ?? null) === 'person' ? [TextInput::make('name')] : []],
         'from a closure that cannot run without the state' => [static fn(array $state): array => $state['kind'] === 'person' ? [TextInput::make('name')] : []],
     ]);
+
+    it('builds them from the default of their layout, though they were built without it before the fill', function (): void {
+        $schema = $this->host->mapping(Group::make(static fn(?array $state): array => ($state['kind'] ?? null) === 'person' ? [TextInput::make('name')] : [])->statePath('author')->default(['kind' => 'person']));
+        $schema->getFlatComponents();
+        $schema->fill();
+
+        expect($this->host->data)->toBe(['author' => ['kind' => 'person', 'name' => null]]);
+    });
 
     it('saves no value for what they show in place of a field, though the browser sends one', function (): void {
         $this->seed($cabinet = new Cabinet(['access' => 'locked', 'code' => '4711']));

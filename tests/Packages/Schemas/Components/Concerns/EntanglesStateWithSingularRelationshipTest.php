@@ -172,6 +172,22 @@ it('fills a date and an enum with help beside them, and saves them as they are w
         ->and($log)->openedOn->toEqual(new DateTimeImmutable('2026-03-14'))->beam->toBe(LighthouseBeam::Fixed);
 });
 
+it('builds no related record from a section that shows there is none', function (Closure $section): void {
+    $this->seed($cabinet = new Cabinet(['kind' => 'steel']));
+    CabinetLayoutForm::layOut(static fn(): array => [TextInput::make('details.kind'), $section()]);
+    $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
+
+    expect($tester->component()->data)->toBe(['details' => ['kind' => 'steel']]);
+
+    $tester->call('save');
+
+    expect($this->reload($cabinet)->lock)->toBeNull();
+})->with([
+    'a text a closure answers without one' => [static fn(): Section => Section::make()->relationship('lock')->components(static fn(mixed $record): array => $record instanceof Cabinet && $record->lock ? [DisplayOnlyComponent::make('kind')] : [Text::make('No lock')])],
+    'nothing' => [static fn(): Section => Section::make()->relationship('lock')->components(static fn(): array => [])],
+    'a text' => [static fn(): Section => Section::make()->relationship('lock')->components([Text::make('No lock')])],
+]);
+
 it('adds no item to a repeater over an array column when the saved record is read again', function (): void {
     $cabinet = new Cabinet();
     $cabinet->lock = new CabinetLock('disc', ['notes' => [['text' => 'Sticks']]]);

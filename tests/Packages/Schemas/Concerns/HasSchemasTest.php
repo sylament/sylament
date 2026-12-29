@@ -1061,6 +1061,7 @@ describe('a schema that only displays', function (): void {
         expect($page->address)->toBe(['country' => 'NO', 'city' => null]);
     })->with([
         'by a closure that needs it' => [static fn(array $state): array => $state['country'] === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : []],
+        'by one that answers nothing without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : []],
         'by one that builds others without it' => [static fn(?array $state): array => ($state['country'] ?? null) === 'NO' ? [TextInput::make('country'), TextInput::make('city')] : [TextInput::make('country')]],
     ]);
 

@@ -1005,5 +1005,25 @@ describe('a record fill whose closures choose the fields', function (): void {
             TextInput::make('details.kind'),
             Section::make()->components(static fn(Get $get): array => $get('details.kind') === 'steel' ? [TextInput::make('details.code')] : [TextInput::make('details.bolts')]),
         ], ['details' => ['kind' => 'steel', 'code' => '4711']]],
+        'none that a closure chose before another field had its value' => [static fn(): array => [
+            Group::make(static fn(Get $get): array => $get('details.bolts') === 'four' ? [] : [TextInput::make('code')])->statePath('details'),
+            Section::make()->components(static fn(Get $get): array => [Hidden::make('details.bolts')]),
+        ], ['details' => ['bolts' => 'four']]],
     ]);
 });
+
+it('neither sends, takes nor writes the column of a layout that holds no field', function (Closure $layout): void {
+    $this->seed($cabinet = new Cabinet(['kind' => 'steel']));
+    CabinetLayoutForm::layOut(static fn(): array => [$layout()]);
+    $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
+
+    expect($tester->component())->data->toBe([])->oldState->toBe([]);
+
+    $tester->set('data.details', ['kind' => 'Forged'])->call('save');
+
+    expect($this->reload($cabinet)->details)->toBe(['kind' => 'steel']);
+})->with([
+    'a text' => [static fn(): Group => Group::make([Text::make('No details')])->statePath('details')],
+    'a text a closure answers' => [static fn(): Group => Group::make(static fn(): array => [Text::make('No details')])->statePath('details')],
+    'nothing a closure answers' => [static fn(): Group => Group::make(static fn(): array => [])->statePath('details')],
+]);

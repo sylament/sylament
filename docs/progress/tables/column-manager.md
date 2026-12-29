@@ -90,7 +90,7 @@ Vendor's group arm carries two class names, `fi-ta-col-manager-group` and `fi-ta
 
 Beside the `aria-hidden` drag handle, vendor's `content.blade.php` renders a `fi-ta-col-manager-reorder-controls` block that `column-manager.css` hides visually (`sr-only`) and that is the keyboard and screen-reader way to reorder.
 It holds each row's position text, a Move up and a Move down button named by the column's label, and a status region the `reordered*` messages fill once a move lands.
-Here a row's only reorder control is the pointer drag, so a keyboard user cannot reorder the columns, and the row is [announced](table.md#a-move-is-announced-once-its-own-request-lands-from-a-token-message) by nothing.
+Here a row's only reorder control is the pointer drag, so a keyboard user cannot reorder the columns, and the row is [announced](table-controller.md#a-move-is-announced-once-its-own-request-lands-from-a-token-message) by nothing.
 
 ### The width is a CSS length or a `Width` value, and the columns-to-width match is not ported
 

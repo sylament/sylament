@@ -237,7 +237,7 @@ Both emitting templates, [`Checkbox`](../../../packages/forms/templates/partials
 Two things differ from the radio and the base input skins.
 The selector keeps vendor's element qualifier (`input[type='checkbox'].sy-checkbox`, **(0,2,1)**), as support's `select.sy-select-input` does, so the skin applies only to an `<input type="checkbox">` that carries the class; the radio drops vendor's qualifier for [its own reason](#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too).
 And the whole `&:indeterminate` block is ported: the dash glyph, `bg-primary-600`, the focus arm, the disabled arm and its `[aria-invalid='true']` nesting.
-`HTMLInputElement.indeterminate` is a DOM property no server-rendered attribute can set and no forms control sets; tables' tri-state page checkbox is driven by [the selection controller](../tables/table.md#the-selection-controller-diverges-from-tablejs-in-four-places), which sets exactly that property.
+`HTMLInputElement.indeterminate` is a DOM property no server-rendered attribute can set and no forms control sets; tables' tri-state page checkbox is driven by [the selection controller](../tables/table-controller.md#the-selection-controller-diverges-from-tablejs-in-four-places), which sets exactly that property.
 
 ### The checkbox and radio pin their checked glyph's size and placement
 

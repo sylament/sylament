@@ -1971,6 +1971,112 @@ describe('components that only display inside an item', function (): void {
         'without a supplier' => [static fn(): ?Product => null],
         'with one' => [static fn(): Product => new Product('Acme')],
     ]);
+
+    it('show what the browser sent in an item it named itself, never the record its key leads to, and the record of a stored item', function (): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711']));
+        $this->seed($cabinet);
+        $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'drawers']);
+        $shown = static fn(Crawler $crawler): array => $crawler->filter('[data-display="code"]')->each(static fn(Crawler $display): string => $display->text());
+
+        expect($shown($tester->render()->crawler()))->toBe(['4711']);
+
+        $tester->set('data.drawers', [
+            'record-1' => ['label' => 'Top', 'details' => ['color' => 'red', 'code' => 'Forged']],
+            'cabinet' => ['label' => 'Typed', 'details' => ['color' => 'blue', 'code' => 'Typed code']],
+            'record-9' => ['label' => 'Gone', 'details' => ['code' => 'Gone code']],
+        ]);
+
+        expect($shown($tester->render()->crawler()))->toBe(['4711', 'Typed code', 'Gone code']);
+    });
+
+    it('say that the browser may have written what they show, but for the record of a stored item', function (string $key, ?string $shown, bool $isFromRawState): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '4711']));
+        $this->seed($cabinet);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([DisplayOnlyComponent::make('details.code')]))->record($cabinet);
+        $host->data = ['drawers' => [$key => $key === 'scalar' ? 'Typed' : ['details' => ['code' => 'Typed']]]];
+        $display = $schema->getComponentByStatePath("data.drawers.{$key}.details.code");
+
+        expect($display->getState())->toBe($shown)
+            ->and($display->isConstantStateFromRawState())->toBe($isFromRawState);
+    })->with([
+        'a stored item' => ['record-1', '4711', false],
+        'a key that names no record of the list' => ['record-9', 'Typed', true],
+        'a key that names an association' => ['cabinet', 'Typed', true],
+        'an item that is no array' => ['scalar', null, true],
+    ]);
+
+    it('call no method of a record that the key of an item names', function (): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer($drawer = new class ('Top') extends CabinetDrawer {
+            public bool $isArchived = false;
+
+            public function archive(): ?Cabinet
+            {
+                $this->isArchived = true;
+
+                return $this->cabinet;
+            }
+        });
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([DisplayOnlyComponent::make('details.code')]))->record($cabinet);
+        $host->data = ['drawers' => ['archive' => ['details' => ['code' => 'Typed']]]];
+
+        expect($schema->getComponentByStatePath('data.drawers.archive.details.code')->getState())->toBe('Typed')
+            ->and($drawer->isArchived)->toBeFalse();
+    });
+
+    it('show the value a closure of their item sets in the same request, over the one the record holds at their path', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['total' => 1]]);
+        $host = new RecordMappingHost();
+        $host->mapping(Repeater::make('meta')->generateUuidUsing(false)->components([
+            TextInput::make('quantity'),
+            TextInput::make('total'),
+            DisplayOnlyComponent::make('total'),
+        ]))->record($manuscript);
+        $host->data = ['meta' => [['quantity' => 2, 'total' => 2]]];
+        [$quantity, , $display] = $host->getSchema()->getComponent('meta')->getItems()[0]->getComponents(withActions: false);
+
+        expect($display->getState())->toBe(2);
+
+        $quantity->makeSetUtility()('total', 3);
+
+        expect($display->getState())->toBe(3);
+    });
+
+    it('show each item of a repeater inside an item, stored or named by the browser', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addBin($bin = new LarderBin('dry'));
+        $bin->addNote(new LarderBinNote('Beans'));
+        $this->seed($larder);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('bins')->relationship()->components([
+            DisplayOnlyComponent::make('code'),
+            Repeater::make('notes')->relationship()->components([DisplayOnlyComponent::make('text'), DisplayOnlyComponent::make('code')]),
+        ]))->record($larder);
+        $host->data = ['bins' => [
+            'record-dry' => ['code' => 'typed', 'notes' => ['record-1' => ['text' => 'typed'], 'bin' => ['text' => 'New', 'code' => 'typed']]],
+            'larder' => ['code' => 'typed', 'notes' => ['record-1' => ['text' => 'typed too']]],
+        ]];
+
+        expect(array_map(static fn(DisplayOnlyComponent $display): mixed => $display->getState(), array_reduce(
+            array_filter($schema->getFlatComponents(withActions: false), static fn(object $component): bool => $component instanceof DisplayOnlyComponent),
+            static fn(array $displays, DisplayOnlyComponent $display): array => [...$displays, (string) $display->getStatePath() => $display],
+            [],
+        )))->toBe([
+            'data.bins.record-dry.code' => 'dry',
+            'data.bins.record-dry.notes.record-1.text' => 'Beans',
+            'data.bins.record-dry.notes.record-1.code' => null,
+            'data.bins.record-dry.notes.bin.text' => 'New',
+            'data.bins.record-dry.notes.bin.code' => 'typed',
+            'data.bins.larder.code' => 'typed',
+            'data.bins.larder.notes.record-1.text' => 'typed too',
+            'data.bins.larder.notes.record-1.code' => null,
+        ]);
+    });
 });
 
 it('leaves the closures of its item template alone while it holds no item', function (): void {

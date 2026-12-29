@@ -1968,6 +1968,9 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      * One item's schema, re-pathed onto its key and — under relationship(), for
      * an item naming a child — stamped with the child it maps, falling back to
      * the target class the template already carries.
+     *
+     * Security: the browser chooses the key of any item that names no child, so what only displays in one reads the
+     * item's own live state, marked as the browser's, and never the owner's record at a path the key is part of.
      */
     private function makeItemSchema(string $itemKey): ?Schema
     {
@@ -1977,11 +1980,15 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             return null;
         }
 
-        if ($this->hasRelationship() && $this->isRecordItemKey($itemKey)) {
+        $isRecordItemKey = $this->hasRelationship() && $this->isRecordItemKey($itemKey);
+
+        if ($isRecordItemKey) {
             $itemSchema->record(fn(): object|string|null => $this->findItemRecordByKey($itemKey) ?? $this->getSoftRelationshipTargetClass());
         }
 
-        return $itemSchema;
+        return $itemSchema
+            ->constantState(static fn(Schema $schema): ?array => $isRecordItemKey && is_object($schema->getRecord(withParentComponentRecord: false)) ? null : $schema->getRawState())
+            ->constantStateFromRawState();
     }
 
     /**

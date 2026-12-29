@@ -38,7 +38,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `hydrateItems()` / `dehydrateItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) · [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) · [semantics](#unmanaged-item-keys-round-trip-through-the-client) |
 | `callAfterStateHydrated()` / `mutateDehydratedState()` / `mutatesDehydratedState()` | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
 | `generateUuidUsing()` / `generateUuid()` / `fake()` | [`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) · [diverges](#fake-lasts-until-the-test-client-next-reboots-the-kernel) |
-| `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [diverges](#an-item-schema-carries-no-constant-state-stamp) |
+| `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [semantics](#a-component-that-only-displays-shows-an-items-own-state-unless-its-key-names-a-stored-record) |
 | `defaultItems()` / `default()` and the hydrated-default merge | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-defaults-fill-gives-each-item-its-fields-own-defaults-under-the-declared-one) |
 | `simple()` / `isSimple()` / `getSimpleField()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) |
 | `getAddAction()` / `addAction()` / `getAddActionName()` / `addActionLabel()` / `getAddActionLabel()` / `addActionAlignment()` / `getAddActionAlignment()` / Sylament-only `getAddActionAlignmentClass()` / `addable()` / `isAddable()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-structural-action-fires-the-repeaters-afterstateupdated-hooks-itself) · [semantics](#the-default-add-label-is-a-message-over-the-lower-cased-field-label) · [translations.md](../translations.md#the-getclass-family-is-one-pattern-and-filaments-getclass-means-a-class-string) |
@@ -287,6 +287,17 @@ A component that [only displays](../schemas/component.md#a-component-that-only-d
 Because the item fill asks each item field whether its casts flatten an object leaf and so keys the fields by their path, a path two item leaves share is listed once.
 The translator reads the list as a set, so nothing depends on the multiplicity.
 
+### A component that only displays shows an item's own state, unless its key names a stored record
+
+An item schema takes the item's raw state as its [constant state](../schemas/schema.md#a-schemas-constant-state-is-what-its-components-show-not-what-its-form-holds), marked with `constantStateFromRawState()`, and one whose key names a record of the relationship takes none and shows that record, through the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps); both arms are Filament's.
+A key in the form of a record's that no record of the list has counts as an item of its own, since the browser may have made it up or the record may be gone.
+
+The stamp is what keeps an item key out of the read.
+Without it the component would read the owner's record at `<repeater>.<item key>.<name>`, and the browser chooses the key: across a collection, `cabinet` would lead from every drawer to its cabinet, and `archive` would call a method of that name, since the property accessor reads a property through such a method too.
+
+Filament stamps the array it holds while it builds the item schemas.
+Here a closure reads the host on every call, because item schemas are rebuilt only when the state changes its structure, and a value a `$set()` wrote in the same request would otherwise not show.
+
 ## Divergences
 
 ### Every item schema is keyed as well as re-pathed
@@ -296,11 +307,6 @@ Filament's `Schema::getKey()` falls back to `getStatePath(isAbsolute: false)`, s
 The port's root-tier [`HasKey`](../schemas/schema.md#haskey-ports-the-schema-key-chain-minus-the-state-path-fallback) drops that fallback, so an unkeyed item schema returns `null` and its `getInheritanceKey()` walks up to the repeater's own key: every item's fields would then resolve the same absolute key — and the same DOM id, since `getId()` is `getCustomId() ?? getKey()` — collapsing onto `<repeaterKey>.<fieldName>` across all items, with the `<li>` ids and each field wrapper's `for` / `aria-labelledby` targets duplicated with them.
 It is pinned by the render test asserting each item's input id (`<repeaterKey>.0.name` against `<repeaterKey>.1.name`), which collapses to one value the moment the stamp goes.
 The stamp comes back out if the schema-tier fallback is restored.
-
-### An item schema carries no constant-state stamp
-
-Filament builds each item schema with `->constantState()`, the item's own array for an item that is not an existing relationship record and `null` otherwise; ours does not, and the stamp is waiting rather than rejected.
-Constant state [waits on the entries that would read it](../schemas/component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records), and the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps) that would be its natural companion resolves the child directly rather than through a constant.
 
 ### An application's hook runs beside the field's own hydration and dehydration rather than replacing it
 

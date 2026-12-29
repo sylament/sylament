@@ -115,7 +115,8 @@ trait InteractsWithRelationshipTable
 
     public static function skipAuthorization(bool $condition = true): void
     {
-        // Security: skipping authorization allows every ability of this table to every user who reaches its host.
+        // Security: skipping authorization allows every ability of this table to every user who reaches its host, save what
+        // the host's own `can*()` overrides refuse.
 
         static::assertDeclaresStatic('shouldSkipAuthorization', __FUNCTION__);
 
@@ -418,7 +419,7 @@ trait InteractsWithRelationshipTable
 
         $reorderAuthorization = $table->getReorderAuthorization();
 
-        return $table->authorizeReorder(fn(Table $table): bool => $this->canReorder() && (bool) $table->evaluate($reorderAuthorization));
+        return $table->authorizeReorder(fn(Table $table): bool => $this->getReorderAuthorizationResponse()->isGranted && (bool) $table->evaluate($reorderAuthorization));
     }
 
     /**

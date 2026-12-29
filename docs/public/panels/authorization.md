@@ -61,15 +61,18 @@ The example adds an Unpublish action to the posts table, which the user sees and
 
 ## Narrowing an ability in code
 
-Every `can*()` method of a resource can be overridden to refuse what the voters allow.
+`canCreate()`, `canEdit()`, `canDelete()` and each other `can*()` method that answers one ability can be overridden to refuse what the voters allow.
 The resource's pages and prebuilt actions follow the refusal, so a `canDelete()` that refuses a record hides its delete action.
 The relation managers that use the resource follow it too.
+A bulk delete asks `canDeleteAny()`, and `canDelete()` about each record only with `authorizeIndividualRecords()`.
+
 The methods about one record receive it, and a resource that needs a service takes it in its constructor.
+An action of the resource's pages that acts on a record of another class passes that record too, so check its class first.
 
 Call the parent in the override, which keeps the voters' answer, so the override can only deny more.
 An override that skips the parent answers alone wherever a panel calls the method itself, and there it can also allow what the voters deny.
 A panel calls `canEdit()` and `canView()` for search results, breadcrumbs, row links and redirects.
-It calls `canViewAny()` to open the resource, and `canReorder()` to reorder its list.
+It calls `canViewAny()` to open the resource.
 
 The example refuses an edit of a published post besides the voters' answer.
 
@@ -88,7 +91,7 @@ The example denies every ability of the posts resource that no voter answers.
 <Example name="panels/authorization/switches" no-preview />
 
 > [!WARNING]
-> `skipAuthorization()` allows every ability of the resource to every user who reaches its panel, and no voter is asked.
+> `skipAuthorization()` asks no voter, so every user who reaches the panel has every ability of the resource that its own `can*()` overrides leave open.
 
 `strictAuthorization()` on the panel makes a resource that asks an ability no voter answers throw a `LogicException` that names the ability and the record class.
 Strict mode asks every question separately, so a voter that supports only the post, never the class string, makes `viewAny` and `create` throw.

@@ -83,7 +83,8 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
     /**
      * Whether the signed-in user may manage the related records of the owner under `record`: never without an owner
      * object; else the related resource's `canAccess()`, or, with no related resource, `viewAny` on the related class
-     * under this page's switches; and then the owner resource's record ladder on the owner. The band asks an unmounted
+     * under this page's switches; then this page's own `canViewAny()` override; and then the owner resource's record
+     * ladder on the owner. The band asks an unmounted
      * instance, so an override reads the owner from the parameters, never `getRecord()`.
      *
      * @param array<string, mixed> $parameters
@@ -102,11 +103,11 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
 
         $relatedResource = static::getRelatedResource();
 
-        $canAccessRelatedRecords = ($relatedResource !== null)
-            ? $this->getResourceRegistry()->get($relatedResource)->canAccess()
-            : $this->getRelationshipTableSubjectAuthorizationResponse('viewAny', $this->getRelatedRecordClass($ownerRecord))->isGranted;
+        $response = ($relatedResource !== null)
+            ? AccessDecisions::make(isGranted: $this->getResourceRegistry()->get($relatedResource)->canAccess())
+            : $this->getRelationshipTableSubjectAuthorizationResponse('viewAny', $this->getRelatedRecordClass($ownerRecord));
 
-        return $canAccessRelatedRecords && parent::canAccess($parameters);
+        return $this->applyAuthorizationMethodOverride('canViewAny', $response, null)->isGranted && parent::canAccess($parameters);
     }
 
     /**
@@ -225,15 +226,18 @@ abstract class ManageRelatedRecords extends Page implements InteractsWithTable
     }
 
     /**
-     * A create and a table action ask the relationship table about the listed records; any other action is about the
-     * owner, which its own resource answers for.
+     * A create, a table action and an action on any record but the owner, such as one in the schema of a row's modal, ask
+     * the relationship table about the listed records; any other action is about the owner, which its own resource
+     * answers for.
      *
      * @throws LogicException when no voter answers under the panel's `strictAuthorization()`, or a kernel without
      *                        SecurityBundle cannot answer `strictAuthorization()` or `checkPolicyExistence(false)`
      */
     public function getDefaultActionAuthorizationResponse(Action $action): ?AccessDecision
     {
-        if ($action instanceof CreateAction || $action->getTable() instanceof Table) {
+        $record = $action->getRecord();
+
+        if ($action instanceof CreateAction || $action->getTable() instanceof Table || (is_object($record) && $record !== $this->getRecord())) {
             return $this->getRelationshipTableActionAuthorizationResponse($action);
         }
 

@@ -213,7 +213,8 @@ It is an instance method, it receives `$ownerRecord` and `$pageClass` as paramet
 It allows a manager that calls `skipAuthorization()`.
 For a manager with `$relatedResource` it answers that resource's `canAccess()`.
 Otherwise it asks the voters for `viewAny` on the class the owner's association holds.
-The tabs ask it on an instance that nothing mounts, so an override reads the owner from `$ownerRecord` and never from `getOwnerRecord()`.
+In each case an override of the manager's `canViewAny()` can refuse.
+The tabs ask both on an instance that nothing mounts, so an override of `canViewForRecord()` reads the owner from `$ownerRecord` and never from `getOwnerRecord()`.
 An override replaces that default, so call `parent::canViewForRecord($ownerRecord, $pageClass)` to keep it.
 A manager that returns false is left out of that record's page, and out of a group that holds it.
 
@@ -243,10 +244,13 @@ Reordering asks `reorder`.
 
 Override `canCreate()`, `canView()`, `canEdit()`, `canDelete()`, `canDeleteAny()` or `canReplicate()` of the manager to refuse what the voters allow.
 The action of that ability is then hidden, and an override that returns `true` allows nothing the voters deny.
+An override of `canReorder()` refuses reordering, and one of `canViewAny()` hides the whole manager.
 
 The Attach, Associate, Detach and Dissociate actions ask nothing until the manager overrides the method of their name.
 An override of `canAttach()` can refuse the action, which then also asks the voters `attach`.
-An override of `getAttachAuthorizationResponse()` answers in their place.
+When no voter answers `attach`, the action is refused under `$shouldCheckPolicyExistence = false`, and throws under the panel's `strictAuthorization()`.
+An override of `getAttachAuthorizationResponse()` answers in place of the voters.
+The bulk forms ask the methods of their own, `canDetachAny()` and `canDissociateAny()`, and never `canDetach()` or `canDissociate()` about each record.
 The example lets only a user who may update the post attach a tag.
 
 <Example name="panels/relation-managers/authorize-attach" no-preview />

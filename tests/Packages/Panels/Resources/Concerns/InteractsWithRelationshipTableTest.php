@@ -381,9 +381,39 @@ describe('authorization', function (): void {
             ->crawler();
         $offered = static fn(Folio $folio): array => $page->filter(TablesSelectors::row((string) $folio->id) . ' ' . TablesSelectors::RECORD_ACTIONS . ' [data-live-name-param]')->each(static fn(Crawler $trigger): ?string => $trigger->attr('data-live-name-param'));
 
-        expect($offered($this->folio))->toBe(['edit', 'delete', 'dissociate'])
+        expect($offered($this->folio))->toBe(['view', 'edit', 'delete', 'dissociate'])
             ->and($page->filter(TablesSelectors::row((string) $this->sealed->id)))->toHaveCount(1)
             ->and($offered($this->sealed))->toBe([]);
+    });
+
+    it("asks its host's can*() override about the row of a prebuilt action inside a row modal's schema", function (): void {
+        $this->seed($kept = new Folio(ManageNarrowedFolios::KEPT, owner: 'ada'));
+        $this->entityManager()->find(Folio::class, $kept->id)->dossier = $this->entityManager()->find(Dossier::class, $this->dossier->id);
+        $this->entityManager()->flush();
+        ($this->signIn)($this->owner);
+        $offered = fn(Folio $folio): int => $this->createLiveComponent(ManageNarrowedFolios::class, ['record' => $this->dossier->id, 'panelId' => 'relationship-desk'])
+            ->actingAs($this->owner)
+            ->call('mountAction', ['name' => 'view', 'context' => ['table' => true, 'recordKey' => (string) $folio->id]])
+            ->render()
+            ->crawler()
+            ->filter(SupportSelectors::OPEN_MODAL . ' [data-live-name-param="discard"]')
+            ->count();
+
+        expect($offered($this->folio))->toBe(1)
+            ->and($offered($kept))->toBe(0);
+    });
+
+    it("closes the page of a host whose canViewAny() override refuses", function (): void {
+        $client = $this::getContainer()->get('test.client');
+        $client->loginUser($this->owner);
+        $status = function (string $page) use ($client): int {
+            $client->request('GET', "/relationship-desk/managed-dossiers/{$this->dossier->id}/{$page}");
+
+            return $client->getResponse()->getStatusCode();
+        };
+
+        expect($status('loose-folios'))->toBe(200)
+            ->and($status('closed-folios'))->toBe(403);
     });
 
     it('refuses reordering without reorder', function (): void {
@@ -398,10 +428,10 @@ describe('authorization', function (): void {
 
         expect([
             'no voter answers, by default' => $triggers(ManageLooseFolios::class),
-            "no voter answers, where the page demands a voter's answer" => $triggers(ManageGuardedFolios::class),
+            "no voter answers, where the page demands a voter's answer, though its canReorder() allows it" => $triggers(ManageGuardedFolios::class),
         ])->toBe([
             'no voter answers, by default' => 1,
-            "no voter answers, where the page demands a voter's answer" => 0,
+            "no voter answers, where the page demands a voter's answer, though its canReorder() allows it" => 0,
         ]);
     });
 

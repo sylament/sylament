@@ -171,7 +171,7 @@ abstract class ListRecords extends Page implements InteractsWithTable
             ->pluralRecordLabel($resource->getPluralRecordLabel(...))
             ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
             ->recordTitle($resource->getRecordTitle(...))
-            ->authorizeReorder($resource->canReorder(...)));
+            ->authorizeReorder(static fn(): bool => $resource->getReorderAuthorizationResponse()->isGranted));
     }
 
     public function getTitle(): string|Markup

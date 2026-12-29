@@ -22,6 +22,7 @@ use Sylament\Tests\Fixtures\Entity\Seedling;
 use Sylament\Tests\Fixtures\Entity\Terrace;
 use Sylament\Tests\Fixtures\Infrastructure\User;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\Atlases\EditAtlas;
+use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ClosedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\FoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\ForwardedFoliosRelationManager;
 use Sylament\Tests\Fixtures\Panels\Authorization\Managers\GuardedFoliosRelationManager;
@@ -356,6 +357,11 @@ describe('its gate on its related records and its owner', function (): void {
         'on the related class' => [FoliosRelationManager::class, 'folios'],
         'through its related resource' => [SealingFoliosRelationManager::class, 'sealing'],
     ]);
+
+    it('hides a manager whose own canViewAny() override refuses, though the voters allow its related class', function (): void {
+        expect(($this->manager)("logbooks/{$this->logbook->id}/edit?relation=folios", FoliosRelationManager::class, $this->editor))->toHaveCount(1)
+            ->and(($this->manager)("logbooks/{$this->logbook->id}/edit?relation=closed", ClosedFoliosRelationManager::class, $this->editor))->toHaveCount(0);
+    });
 
     it('shows a manager whose related resource admits a user the voters refuse its related class', function (): void {
         $clerk = new User('ada');

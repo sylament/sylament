@@ -117,7 +117,7 @@ return $resource->table($table
     ->pluralRecordLabel($resource->getPluralRecordLabel(...))
     ->recordTitleAttribute($resource->getRecordTitleAttribute(...))
     ->recordTitle($resource->getRecordTitle(...))
-    ->authorizeReorder($resource->canReorder(...)));
+    ->authorizeReorder(static fn(): bool => $resource->getReorderAuthorizationResponse()->isGranted));
 ```
 
 The **ordering** is what carries over: the query and the labels are stamped before the resource sees the table, so `Resource::table()` can override any of them (`->query()` again, `->modifyQueryUsing()`, `->recordLabel()`), and the resource's configuration is applied last so it wins.
@@ -125,7 +125,7 @@ A list page hanging under a parent record is seeded with [the resource's own rec
 The four label setters are Filament's `configureTable()` stamp, arriving here rather than on `Resource` because ours is an instance seam and Filament's is a static one; they are passed as first-class callables, so the table evaluates each only if it reads it.
 `recordTitle()` is the one that looks redundant beside the attribute already stamped and is not: `Resource::getRecordTitle()` is overridable, and without the stamp the table would read the raw attribute through its own accessor and the override would never reach a row action.
 What they buy is the whole [record-title chain](../actions/action.md#a-table-bound-action-titles-and-labels-through-its-table) for row actions — a `ViewAction`'s heading reads the record, and the empty state reads *"No articles"* rather than *"No records"*.
-The rest of `configureTable()`'s stamp, `authorizeReorder()`, takes the resource's `canReorder()` as a callable too, so the table asks `reorder` only when it is reorderable, and a resource whose `table()` calls `authorizeReorder()` replaces it, as Filament's does.
+The rest of `configureTable()`'s stamp, `authorizeReorder()`, takes a closure over the resource's reorder response, [where Filament's calls `canReorder()`](resource.md#every-can-override-denies-on-the-response-methods-path), so the table asks `reorder` only when it is reorderable, and a resource whose `table()` calls `authorizeReorder()` replaces it, as Filament's does.
 
 The query is a `Closure` rather than the builder, so `getRecordQuery()` runs at the table's first `getBaseQuery()` — after configuration, memoized for the request — instead of at page construction.
 

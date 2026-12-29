@@ -12,7 +12,8 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 
 /**
  * A dossier's folios with no resource speaking for them, laid out by position, under a page that demands a voter's
- * answer, so an ability no voter answers on a folio takes Symfony's denial.
+ * answer, so an ability no voter answers on a folio takes Symfony's denial, `reorder` too, though its `canReorder()`
+ * allows it.
  */
 #[AsLiveComponent]
 final class ManageGuardedFolios extends ManageRelatedRecords
@@ -28,5 +29,10 @@ final class ManageGuardedFolios extends ManageRelatedRecords
         return $table
             ->columns([TextColumn::make('title')])
             ->reorderable('position');
+    }
+
+    protected function canReorder(): bool
+    {
+        return true;
     }
 }

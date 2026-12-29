@@ -75,7 +75,7 @@ A detach or dissociate action holding no record cannot reach an override that ta
 
 ### The reorder gate joins the condition the table already holds
 
-`makeTable()` closes on `authorizeReorder()`, wrapping the condition the table held, from a `Table::configureUsing()` or the related resource's `table()`, so reordering needs both that condition and `canReorder()`, the `reorder` ability.
+`makeTable()` closes on `authorizeReorder()`, wrapping the condition the table held, from a `Table::configureUsing()` or the related resource's `table()`, so reordering needs both that condition and the `reorder` ability, which a `canReorder()` override may refuse.
 A host's own `table()` runs after `makeTable()` and may replace the condition, as in Filament.
 The table asks the condition only once it names a reorder column, so a table that never reorders asks no voter for it.
 
@@ -92,7 +92,8 @@ Filament's host asks its own `can*()` methods for reordering alone, so a manager
 Here each of the eighteen response methods asks the override after a granted answer, through [the path a resource takes](resource.md#every-can-override-denies-on-the-response-methods-path), so one rule holds for both classes an application overrides `can*()` on.
 An overridden `canAttach()`, `canAssociate()`, `canDetach()` or `canDissociate()`, or one of their `*Any()` forms, makes its action ask as an overridden response method does: the ability of the voters first, under the table's switches and default, then the override.
 An action holding no record asks the ability of the record class, and an override that takes the record is asked once the action holds one.
-No action asks `canViewAny()`: whether a manager shows is its [`canViewForRecord()`](relation-manager.md), asked of an instance nothing mounted, which has no table to read a record class off.
+Reordering asks the response too, where Filament's `makeTable()` calls `canReorder()`, so an override that answers `true` reorders nothing the voters deny.
+`canViewAny()` is asked by the host's own gate, [`canViewForRecord()`](relation-manager.md#canviewforrecord-asks-filaments-three-arms-reading-the-related-class-off-the-owners-association) or [`canAccess()`](manage-related-records.md#the-pages-gate-adds-the-owners-record-ladder-to-filaments-arms-and-refuses-without-an-owner), after the answer of its arms, on an instance nothing mounted, so an override of it reads no owner and no table.
 
 ### The forward names the twelve abilities a resource answers by method
 

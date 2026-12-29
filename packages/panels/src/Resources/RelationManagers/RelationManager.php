@@ -27,6 +27,7 @@ use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\Relationship;
+use Sylament\Support\Authorization\AccessDecisions;
 use Sylament\Support\Concerns\HasTranslator;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Tables\Concerns\HasTable;
@@ -194,7 +195,8 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
 
     /**
      * Whether the signed-in user may list this manager's records under the owner: always under `skipAuthorization()`,
-     * else the related resource's `canAccess()`, else `viewAny` on the class the owner's association holds. The tabs and
+     * else the related resource's `canAccess()`, else `viewAny` on the class the owner's association holds; a
+     * `canViewAny()` override of the manager may then refuse. The tabs and
      * a relation group ask an unmounted instance, so an override reads the owner from its argument, never
      * `getOwnerRecord()`.
      *
@@ -203,19 +205,15 @@ abstract class RelationManager implements HasRenderHookScopes, InteractsWithActi
      */
     public function canViewForRecord(object $ownerRecord, string $pageClass): bool
     {
-        if (static::shouldSkipAuthorization()) {
-            return true;
-        }
-
         $relatedResource = static::getRelatedResource();
 
-        if ($relatedResource !== null) {
-            return $this->getResourceRegistry()->get($relatedResource)->canAccess();
-        }
+        $response = match (true) {
+            static::shouldSkipAuthorization() => AccessDecisions::make(isGranted: true),
+            $relatedResource !== null => AccessDecisions::make(isGranted: $this->getResourceRegistry()->get($relatedResource)->canAccess()),
+            default => $this->getRelationshipTableSubjectAuthorizationResponse('viewAny', $this->getAssociationReader()->describeRelationship(new Relationship($ownerRecord, static::getRelationshipName()))->targetClass),
+        };
 
-        $relatedClass = $this->getAssociationReader()->describeRelationship(new Relationship($ownerRecord, static::getRelationshipName()))->targetClass;
-
-        return $this->getRelationshipTableSubjectAuthorizationResponse('viewAny', $relatedClass)->isGranted;
+        return $this->applyAuthorizationMethodOverride('canViewAny', $response, null)->isGranted;
     }
 
     /**

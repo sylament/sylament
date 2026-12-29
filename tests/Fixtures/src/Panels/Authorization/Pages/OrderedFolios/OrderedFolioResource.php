@@ -12,7 +12,8 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Resources\TitledResource;
 
 /**
  * Folios laid out by position on a list page, with a create of a logbook, under a resource that demands a voter's
- * answer, so what no voter answers, `reorder` on a folio or `create` on a logbook, takes Symfony's denial.
+ * answer, so what no voter answers, `reorder` on a folio or `create` on a logbook, takes Symfony's denial, though its
+ * `canReorder()` allows it.
  */
 final class OrderedFolioResource extends TitledResource
 {
@@ -21,6 +22,11 @@ final class OrderedFolioResource extends TitledResource
     protected static ?string $slug = 'ordered-folios';
 
     protected static bool $shouldCheckPolicyExistence = false;
+
+    public function canReorder(): bool
+    {
+        return true;
+    }
 
     public function getPages(): array
     {

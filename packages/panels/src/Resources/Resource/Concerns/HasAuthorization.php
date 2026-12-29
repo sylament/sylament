@@ -109,7 +109,8 @@ trait HasAuthorization
 
     public static function skipAuthorization(bool $condition = true): void
     {
-        // Security: skipping authorization allows every ability of this resource to every user of its panel.
+        // Security: skipping authorization allows every ability of this resource to every user of its panel, save what the
+        // resource's own `can*()` overrides refuse.
 
         static::assertDeclaresStatic('shouldSkipAuthorization', __FUNCTION__);
 

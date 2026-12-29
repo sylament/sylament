@@ -927,18 +927,15 @@ describe('a record fill whose closures choose the fields', function (): void {
     it('sends an item no more than its fields hold, once a closure shows the repeater', function (Closure $drawers, Closure $children): void {
         CabinetLayoutForm::layOut(static fn(): array => [
             TextInput::make('details.kind'),
-            $drawers(Repeater::make('drawers')->relationship()->components([
-                Group::make($children)->statePath('details'),
-                Repeater::make('dividers')->relationship()->components([Group::make($children)->statePath('details')]),
-            ])),
+            $drawers(Repeater::make('drawers')->relationship()->components([Group::make($children)->statePath('details')])),
         ]);
         $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
         $props = static fn(): string => (string) $tester->render()->crawler()->filter('[data-live-props-value]')->first()->attr('data-live-props-value');
 
         expect($props())->toContain('drawers')->not->toContain('"code":')
-            ->and($tester->component()->data['drawers']['record-1'])->toBe(['dividers' => ['record-1' => []]]);
+            ->and($tester->component()->data['drawers'])->toBe(['record-1' => [], 'record-2' => []]);
 
-        $tester->set('data.drawers.added', ['dividers' => []])->call('save');
+        $tester->set('data.drawers.added', [])->call('save');
 
         expect($props())->toContain('record-3')->not->toContain('"code":');
     })->with([

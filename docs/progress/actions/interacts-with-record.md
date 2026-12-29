@@ -80,7 +80,7 @@ The port's `getPluralRecordLabel()` always pluralizes through [`Sylament\Support
 
 Filament's `getRecord()` detects a scalar "record key" (anything that is not a `Model` or an array) and resolves it through a `resolveRecordUsing` closure stored *on the action itself*, memoizing the resolved record back onto `$this->record`.
 The port drops that branch and its setter, so a filled scalar stops the walk and is returned as it is.
-An action outside a table or a schema takes its record from its host's default or from `record(fn (array $arguments) => …)`, which resolves what its arguments name through the host's own scoped query, so a key-to-record hop on the action has no caller, and a client's key reaches none ([has-actions.md](has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
+An action outside a table or a schema takes its record from its host's default or from `record(fn (array $arguments) => …)`, which resolves what its arguments name through the host's own scoped query, so a key-to-record hop on the action has no caller, and a client's key reaches none ([has-actions.md](has-actions.md#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
 Reversible if an action needs to accept a bare record key directly: `InteractsWithRecord::getRecord()` would then need its own key-detection branch and Filament's setter.
 
 ### `resolveRecordKey()` reads `id` and answers null for a record with no usable key

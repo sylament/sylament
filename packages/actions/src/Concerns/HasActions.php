@@ -220,8 +220,8 @@ trait HasActions
         $action->mergeArguments($arguments);
 
         try {
-            if ($action->getNestingIndex() === 0) {
-                $this->refuseForeignRecordKey($this->mountedActions[0], $action);
+            foreach (array_values($mountedActions) as $actionNestingIndex => $mountedAction) {
+                $this->refuseForeignRecordKey($actionNestingIndex, $this->mountedActions[$actionNestingIndex], $mountedAction);
             }
         } catch (ActionNotResolvableException) {
             $action->arguments($originalArguments);
@@ -764,9 +764,7 @@ trait HasActions
                 $resolvedAction->mergeArguments($descriptor['arguments']);
             }
 
-            if ($actionNestingIndex === 0) {
-                $this->refuseForeignRecordKey($descriptor, $resolvedAction);
-            }
+            $this->refuseForeignRecordKey($actionNestingIndex, $descriptor, $resolvedAction);
 
             $resolvedAction->nestingIndex($actionNestingIndex);
 
@@ -1007,23 +1005,26 @@ trait HasActions
     }
 
     /**
-     * Refuses the record key a client sent for the stack's root frame when `resolveAction()` resolves it: a key that is
-     * no string or int, or that differs from the key the action mints, a key sent where it mints none included. A frame
-     * that sends no key passes, and a table's or a schema component's frame is its own resolver's.
+     * Refuses the record key a client sent for a schema component's frame, at any depth, or for the stack's root frame
+     * when `resolveAction()` resolves it: a key that is no string or int, or that differs from the key the action mints,
+     * a key sent where it mints none included. A frame that sends no key passes, a table's frame is its own resolver's,
+     * and a deeper frame of a parent's modal action inherits its record.
      *
      * @param array{name: string, arguments: array<string, mixed>, context: array<string, mixed>} $descriptor
      *
      * @throws ActionNotResolvableException
      */
-    private function refuseForeignRecordKey(array $descriptor, Action $action): void
+    private function refuseForeignRecordKey(int $actionNestingIndex, array $descriptor, Action $action): void
     {
         $recordKey = $descriptor['context']['recordKey'] ?? null;
+        // The order resolveActions() asks in: a frame naming a schema component is resolved as one, whatever else it carries.
+        $isSchemaComponentFrame = filled($descriptor['context']['schemaComponent'] ?? null);
 
-        if ($recordKey === null || filled($descriptor['context']['schemaComponent'] ?? null) || $this->isTableActionDescriptor($descriptor)) {
+        if ($recordKey === null || (! $isSchemaComponentFrame && ($actionNestingIndex > 0 || $this->isTableActionDescriptor($descriptor)))) {
             return;
         }
 
-        // Security: an action outside a table or a schema takes no record from the client, whose key carries no checksum, so the key is only compared with the one the action mints from the record its host or its arguments gave it.
+        // Security: the key carries no checksum, so it binds no record and is only compared with the one the action mints from the record its component, its host or its arguments gave it, which refuses a frame whose component now holds another record.
         if (! is_string($recordKey) && ! is_int($recordKey)) {
             throw new ActionNotResolvableException('The record key must be a string or an integer.');
         }

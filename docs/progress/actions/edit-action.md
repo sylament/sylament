@@ -42,7 +42,7 @@ The fill and the write are a pair:
 
 **The record is on the action before the fill runs.**
 `fillForm()` fires inside `mountAction()`, so the record has to be on the action by then ([`HasActions`](has-actions.md#the-per-mount-schema-is-seeded-with-the-actions-record-and-the-dotted-operation)).
-A table row binds it as its frame resolves, a record page answers its own through `getDefaultActionRecord()`, and an edit outside both takes `record(fn (array $arguments) => …)`, which resolves the record its arguments name while the mount resolves the frame ([why no client key binds one](has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
+A table row binds it as its frame resolves, a record page answers its own through `getDefaultActionRecord()`, and an edit outside both takes `record(fn (array $arguments) => …)`, which resolves the record its arguments name while the mount resolves the frame ([why no client key binds one](has-actions.md#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing)).
 
 **The two record guards are deliberately different widths.**
 `getRecordForFill()` accepts an object **or an array** record, because filling a form from a `records()`-lane row is ordinary, while `getRecordOrFail()` accepts an object only, because the default persistence body needs an entity.

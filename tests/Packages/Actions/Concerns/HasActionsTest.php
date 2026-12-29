@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Actions\ActionStackHost;
 use Sylament\Tests\Fixtures\Actions\AtelierResolvingHost;
 use Sylament\Tests\Fixtures\Actions\Authorization\GuardedStackHost;
 use Sylament\Tests\Fixtures\Actions\MemoDefaultsHost;
+use Sylament\Tests\Fixtures\Actions\PositionalItemsHost;
 use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Actions\SchemaModalHost;
@@ -333,12 +334,12 @@ describe('a schema context', function (): void {
         'no method at all' => ['nowhere', []],
     ]);
 
-    it('leaves the record key of a schema-component frame to the component', function (): void {
+    it("refuses a schema component's record key where its action mints none", function (): void {
         $this->createLiveComponent(SchemaModalHost::class)
             ->call('mountAction', ['name' => 'probe', 'context' => ['schemaComponent' => 'form', 'recordKey' => '7']])
             ->assertActionNotMounted();
 
-        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['probe: form']);
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([]);
     });
 
     it('lets an exception out of a schema builder it calls', function (): void {
@@ -743,6 +744,79 @@ describe('records', function (): void {
 
         expect($draft->getRecord(withDefault: false))->toBeNull()
             ->and($host->getMountedAction()->getName())->toBe('inspect');
+    });
+});
+
+describe("a schema component's record", function (): void {
+    it('runs on the record its frame was mounted with', function (): void {
+        $this->seed(new Product('Lamp'), $vase = new Product('Vase'), new Product('Desk'));
+        $context = ['recordKey' => (string) $vase->id, 'schemaComponent' => 'form.items.1'];
+
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)->call('mountAction', ['name' => 'remove', 'context' => $context]);
+
+        expect($tester->component()->getMountedAction()?->getContext())->toBe($context);
+
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe(['Vase removed']);
+    });
+
+    it('refuses an item action whose position another record took, running nothing', function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'), $desk = new Product('Desk'));
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->call('mountAction', ['name' => 'remove', 'context' => ['schemaComponent' => 'form.items.1', 'recordKey' => (string) $vase->id]]);
+
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['remove']);
+
+        $this->entityManager()->remove($this->entityManager()->find(Product::class, $lamp->id));
+        $this->entityManager()->flush();
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([])
+            ->and($this->reload($vase))->toBeRecord(name: 'Vase')
+            ->and($this->reload($desk))->toBeRecord(name: 'Desk');
+    });
+
+    it("refuses a modal's item action whose section record was replaced, running nothing", function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->mountAction('review')
+            ->call('mountAction', ['name' => 'remove', 'context' => ['schemaComponent' => 'mountedActionSchema0.featured', 'recordKey' => (string) $lamp->id]]);
+
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['review', 'remove']);
+
+        $this->entityManager()->remove($this->entityManager()->find(Product::class, $lamp->id));
+        $this->entityManager()->flush();
+        $tester->call('callMountedAction');
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([])
+            ->and($this->reload($vase))->toBeRecord(name: 'Vase');
+    });
+
+    it("refuses a call whose arguments move a modal's item action to another record", function (): void {
+        $this->seed($lamp = new Product('Lamp'), $vase = new Product('Vase'));
+
+        $tester = $this->createLiveComponent(PositionalItemsHost::class)
+            ->mountAction('review')
+            ->call('mountAction', ['name' => 'pick', 'context' => ['schemaComponent' => 'mountedActionSchema0.featured', 'recordKey' => (string) $lamp->id]]);
+
+        expect(array_column($tester->component()->mountedActions, 'name'))->toBe(['review', 'pick']);
+
+        $tester->call('callMountedAction', ['arguments' => ['product' => $vase->id]]);
+
+        expect($this::getContainer()->get(HookLog::class)->hooks)->toBe([])
+            ->and($tester->component()->mountedActions)->toBe([])
+            ->and($this->reload($vase))->toBeRecord(name: 'Vase');
+    });
+
+    it('compares the key of a frame that carries a table flag besides its schema component', function (): void {
+        $this->seed($lamp = new Product('Lamp'), new Product('Vase'));
+
+        $this->createLiveComponent(PositionalItemsHost::class)
+            ->call('mountAction', ['name' => 'remove', 'context' => ['table' => true, 'schemaComponent' => 'form.items.1', 'recordKey' => (string) $lamp->id]])
+            ->assertActionNotMounted();
     });
 });
 

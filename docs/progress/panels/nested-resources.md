@@ -105,7 +105,7 @@ The walk is memoized for the request and re-run on the next one, so a live reque
 ### One scope serves the route key
 
 `getParentRecordScope()` is the one closure [`InteractsWithRecord::getRecord()`](interacts-with-record.md) resolves the checksummed `record` prop through, as Filament scopes the route key.
-The `context.recordKey` a mounted action's descriptor carries, **which is client-supplied and carries no checksum**, needs no scope, because no page resolves it: a record page's header action keeps the page's record, and a key sent with it is only [compared with the key the action mints](../actions/has-actions.md#a-root-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing), so a key naming a foreign record or a sibling under the same parent refuses the frame.
+The `context.recordKey` a mounted action's descriptor carries, **which is client-supplied and carries no checksum**, needs no scope, because no page resolves it: a record page's header action keeps the page's record, and a key sent with it is only [compared with the key the action mints](../actions/has-actions.md#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing), so a key naming a foreign record or a sibling under the same parent refuses the frame.
 
 ### A nested resource's own list page is scoped to its parent
 

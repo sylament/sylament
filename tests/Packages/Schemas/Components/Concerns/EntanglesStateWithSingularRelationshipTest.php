@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
@@ -12,6 +13,8 @@ use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Tests\Fixtures\Entity\Berth;
 use Sylament\Tests\Fixtures\Entity\BerthCleat;
 use Sylament\Tests\Fixtures\Entity\BerthMooring;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetLock;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
 use Sylament\Tests\Fixtures\Entity\LighthouseBeam;
@@ -19,6 +22,7 @@ use Sylament\Tests\Fixtures\Entity\LighthouseLog;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Entity\Wharf;
 use Sylament\Tests\Fixtures\Entity\WharfCrane;
+use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 
@@ -166,6 +170,18 @@ it('fills a date and an enum with help beside them, and saves them as they are w
     expect($this->host->data)->toBe(['log' => ['openedOn' => '2026-03-14', 'beam' => 'fixed']])
         ->and($schema->getData()->getLog())->toBe($log)
         ->and($log)->openedOn->toEqual(new DateTimeImmutable('2026-03-14'))->beam->toBe(LighthouseBeam::Fixed);
+});
+
+it('adds no item to a repeater over an array column when the saved record is read again', function (): void {
+    $cabinet = new Cabinet();
+    $cabinet->lock = new CabinetLock('disc', ['notes' => [['text' => 'Sticks']]]);
+    $this->seed($cabinet);
+    CabinetLayoutForm::layOut(static fn(): array => [
+        Section::make()->relationship('lock')->components([Repeater::make('details.notes')->components([TextInput::make('text')])]),
+    ]);
+    $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh()->call('save');
+
+    expect(array_values($tester->component()->data['lock']['details']['notes']))->toBe([['text' => 'Sticks']]);
 });
 
 it('writes a field of a group nested in the relationship when a text sits beside it', function (): void {

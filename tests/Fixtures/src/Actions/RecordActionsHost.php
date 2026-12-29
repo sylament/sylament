@@ -16,9 +16,11 @@ use Sylament\Actions\ViewAction;
 use Sylament\Forms\Components\Hidden;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Tests\Fixtures\Entity\Allotment;
 use Sylament\Tests\Fixtures\Entity\Article;
@@ -291,6 +293,17 @@ class RecordActionsHost implements InteractsWithActions, InteractsWithSchemas
     public function linkedEditAction(): EditAction
     {
         return EditAction::make('linkedEdit')->recordClass(CappedHeadline::class);
+    }
+
+    public function editChosenAction(): EditAction
+    {
+        return EditAction::make('editChosen')
+            ->recordClass(CappedHeadline::class)
+            ->record(fn(): ?object => $this->entityManager->getRepository(CappedHeadline::class)->findOneBy([]))
+            ->schema([
+                TextInput::make('title'),
+                Section::make()->components(static fn(Get $get): array => $get('title') === 'Sun' ? [TextInput::make('slug')] : []),
+            ]);
     }
 
     public function editProductAction(): EditAction

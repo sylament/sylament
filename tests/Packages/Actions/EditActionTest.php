@@ -49,6 +49,18 @@ describe('the modal', function (): void {
             ->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Save changes', 'Cancel']);
     });
 
+    it('fills a field its form chooses by the record, and saves it as it was when nobody touches it', function (): void {
+        $this->seed($sun = new CappedHeadline('SUN', 'Sun', slug: 'sun'));
+
+        $tester = $this->createLiveComponent(RecordActionsHost::class)->mountAction('editChosen');
+
+        expect($tester->component()->mountedActionsData)->toBe([['title' => 'Sun', 'slug' => 'sun']]);
+
+        $tester->callMountedAction()->assertActionNotMounted();
+
+        expect($this->reload($sun))->toBeRecord(title: 'Sun', slug: 'sun');
+    });
+
     it('is headed by the bare verb when nothing names its record', function (): void {
         expect($this->createLiveComponent(RecordActionsHost::class)->mountAction('editUntitled')->render()->crawler())
             ->toContainElement(SupportSelectors::MODAL_HEADING, 'Edit');

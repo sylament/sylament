@@ -38,9 +38,7 @@ class Actions extends Component
      */
     public function actions(array|Closure $actions): static
     {
-        $this->components($actions);
-
-        return $this;
+        return $actions instanceof Closure ? $this->fixedChildComponents($actions) : $this->components($actions);
     }
 
     public function isHidden(): bool

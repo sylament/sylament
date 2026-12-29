@@ -6,6 +6,8 @@ namespace Sylament\Schemas\Components\Concerns;
 
 use Closure;
 use LogicException;
+use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\AssociationTarget;
 
 use function Sylament\Support\filled;
@@ -100,6 +102,43 @@ trait BelongsToRelationship
             },
             $this->getRelationshipFallbackAdvice(),
         ));
+    }
+
+    /**
+     * The components of a schema bound to a related record that each hold one of its values, keyed by the path of that
+     * value there: the fields, and a component that owns all that lies beneath its path. A layout stands for the
+     * fields inside it. The last one declared keeps a path two of them share, as in the record path map.
+     *
+     * With `$shouldBuild` false no closure runs: the components are those built last, or declared. A layout whose
+     * closure has yet to choose its children stands for its whole value then, which that closure may choose by.
+     *
+     * @internal
+     *
+     * @return array<string, Component>
+     */
+    protected function getRelatedStateComponents(Schema $schema, string $prefix, bool $shouldBuild = true): array
+    {
+        $components = [];
+
+        foreach ($schema->getComponents(withActions: false) as $component) {
+            $nestedComponents = [];
+
+            if (! $component->ownsRecordSubtree()) {
+                foreach ($component->getChildSchemas($shouldBuild) as $childSchema) {
+                    $nestedComponents = array_replace($nestedComponents, $this->getRelatedStateComponents($childSchema, $prefix, $shouldBuild));
+                }
+            }
+
+            $statePath = $component->getStatePath();
+
+            if ($nestedComponents === [] && $component->isStateBound() && $statePath !== null && str_starts_with($statePath, $prefix)) {
+                $components[mb_substr($statePath, mb_strlen($prefix))] = $component;
+            }
+
+            $components = array_replace($components, $nestedComponents);
+        }
+
+        return $components;
     }
 
     /**

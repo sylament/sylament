@@ -143,15 +143,18 @@ trait BelongsToRecord
      * owner — which a violation raised inside that owner's related record is
      * still spoken in.
      *
+     * With `$shouldBuild` false no closure runs, a layout whose closure has yet to choose its children maps the whole
+     * value at its path, and nothing is refused, since the walk that builds them asks again.
+     *
      * @return array{array<string, Component>, array<string, Component>}
      */
-    private function collectRecordPaths(): array
+    private function collectRecordPaths(bool $shouldBuild = true): array
     {
         $map = [];
         $owners = [];
         $hooked = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($shouldBuild ? $this->getFlatComponents(withActions: false) : $this->getBuiltFlatComponents() as $component) {
             $isStateBound = $component->isStateBound();
 
             if (! $isStateBound && $component->hasStatePath()) {
@@ -168,7 +171,7 @@ trait BelongsToRecord
 
             $ownsSubtree = $component->ownsRecordSubtree();
 
-            if (! $ownsSubtree && $component->hasPathBearingDescendants()) {
+            if (! $ownsSubtree && ($shouldBuild ? $component->hasPathBearingDescendants() : ! $this->isBuiltLeaf($component))) {
                 continue;
             }
 
@@ -180,7 +183,7 @@ trait BelongsToRecord
 
             $claimant = $map[$recordPath] ?? null;
 
-            if (($claimant instanceof Component) && ($ownsSubtree || $claimant->ownsRecordSubtree())) {
+            if ($shouldBuild && ($claimant instanceof Component) && ($ownsSubtree || $claimant->ownsRecordSubtree())) {
                 throw new LogicException(sprintf(
                     '%s and %s both map record path "%s", which one of them maps wholesale — the walks route a path through a single component, so the other would neither fill nor save. Give one of them a different state path; two components entangling the same relationship() are not merged, so declare it on one of them and nest every field it maps inside that one.',
                     $claimant::class,
@@ -210,7 +213,7 @@ trait BelongsToRecord
                     continue;
                 }
 
-                if (! $this->isInsideOwnerTree($component, $owner)) {
+                if ($shouldBuild && ! $this->isInsideOwnerTree($component, $owner)) {
                     throw new LogicException(sprintf(
                         '%s declares state path "%s", which nests under "%s" — a path %s maps wholesale, so this component would neither fill nor save. Move it inside that component\'s schema, or move its state path out from under "%s".',
                         $component::class,
@@ -227,7 +230,7 @@ trait BelongsToRecord
             }
         }
 
-        foreach ($hooked as $component) {
+        foreach ($shouldBuild ? $hooked : [] as $component) {
             if (in_array($component, $map, true)) {
                 continue;
             }
@@ -490,11 +493,109 @@ trait BelongsToRecord
      */
     protected function readStateFromRecord(object $record): array
     {
+        if (! $this->isRoot() || ! $this->choosesComponents()) {
+            return $this->readMappedState($record, $this->getRecordPathMap());
+        }
+
+        $previewedState = $this->previewedState;
+        $this->previewedState = [];
+        $this->forgetChildSchemas();
+
+        try {
+            return $this->readStateOfChosenComponents($record);
+        } finally {
+            $this->previewedState = $previewedState;
+            $this->forgetChildSchemas();
+        }
+    }
+
+    /**
+     * Reads the components no closure chooses, shows the closures their state, and reads again as long as the components
+     * they answer to it are others than those just read.
+     *
+     * Closures that never settle, such as two that each ask for the field the other one chooses, are left after ten
+     * rounds. Whatever they show then without its value has no key in the state, and a save leaves its path alone.
+     *
+     * @return array<string, mixed>
+     */
+    private function readStateOfChosenComponents(object $record): array
+    {
+        [$map] = $this->collectRecordPaths(shouldBuild: false);
+        $state = $this->readMappedState($record, $map);
+        $components = null;
+
+        for ($round = 0; $round < 10; $round++) {
+            $this->previewState($state);
+
+            [$map, $dropped] = $this->collectRecordPaths(shouldBuild: false);
+            $components ??= array_map(get_class(...), [...$dropped, ...$map]);
+
+            [$map, $dropped] = $this->collectRecordPaths();
+            $chosenComponents = array_map(get_class(...), [...$dropped, ...$map]);
+
+            if ($chosenComponents === $components) {
+                break;
+            }
+
+            $unchangedPaths = array_filter(
+                array_map(strval(...), array_keys($map)),
+                static fn(string $path): bool => self::describePath($path, $components) === self::describePath($path, $chosenComponents),
+            );
+            $state = $this->readMappedState($record, $map, $state, $unchangedPaths);
+            $components = $chosenComponents;
+        }
+
+        return $state;
+    }
+
+    /**
+     * Shows the closures of this schema a state as a fill would leave it, whose components are those built last.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function previewState(array $state): void
+    {
+        $appliedStateCastPaths = [];
+        $hydratedDefaultState = [];
+        $hydratedComponents = [];
+
+        $this->previewedState = $state;
+        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, shouldBuild: false);
+        $this->forgetChildSchemas();
+    }
+
+    /**
+     * @param array<string, class-string<Component>> $components
+     *
+     * @return array<string, class-string<Component>> those at a path and beneath it
+     */
+    private static function describePath(string $path, array $components): array
+    {
+        return array_filter($components, static fn(string $componentPath): bool => $componentPath === $path || str_starts_with($componentPath, $path . '.'), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * @param array<string, Component> $map
+     * @param array<string, mixed>     $readState what an earlier read answered
+     * @param array<string>            $readPaths the paths it still answers for
+     *
+     * @return array<string, mixed>
+     */
+    private function readMappedState(object $record, array $map, array $readState = [], array $readPaths = []): array
+    {
         $accessor = $this->getPropertyAccessor();
         $state = [];
 
-        foreach ($this->getRecordPathMap() as $recordPath => $component) {
+        foreach ($map as $recordPath => $component) {
             $recordPath = (string) $recordPath;
+
+            if (in_array($recordPath, $readPaths, true)) {
+                if ($accessor->hasInArray($readState, $recordPath)) {
+                    $accessor->setInArray($state, $recordPath, $accessor->getFromArray($readState, $recordPath));
+                }
+
+                continue;
+            }
 
             if ($component->hasLoadStateFromRelationships()) {
                 $accessor->setInArray($state, $recordPath, $component->loadStateFromRelationships($record));
@@ -542,18 +643,70 @@ trait BelongsToRecord
                 continue;
             }
 
-            $component->rawState($component->loadStateFromRelationships($record));
-            $component->hydrateState(applyDefaults: false);
+            $hasChosenComponents = $this->isRoot() && self::leavesChildrenToClosure($component);
+
+            if ($hasChosenComponents) {
+                $this->loadStateOfChosenComponents($component, $record);
+            } else {
+                $component->rawState($component->loadStateFromRelationships($record));
+                $component->hydrateState(applyDefaults: false);
+            }
 
             foreach ($component->getChildSchemas() as $childSchema) {
                 $childSchema->hydrateState(applyDefaults: false);
                 $childSchema->callAfterStateHydrated();
-                $childSchema->fillStateWithNull();
+
+                if ($hasChosenComponents) {
+                    $this->fillHeldStateWithNull($childSchema->getFlatComponents(withActions: false));
+                } else {
+                    $childSchema->fillStateWithNull();
+                }
             }
 
             $component->callAfterStateHydrated();
             $component->fillStateWithNull();
         }
+    }
+
+    /**
+     * Loads the state of a component whose closures choose what it holds, again as long as they answer other components
+     * to what the last load gave them: an item the save has just stored has its key only now.
+     */
+    private function loadStateOfChosenComponents(Component $component, object $record): void
+    {
+        $components = $this->describeComponentsWithin($component, shouldBuild: false);
+
+        for ($round = 0; $round < 10; $round++) {
+            $component->rawState($component->loadStateFromRelationships($record));
+            $component->hydrateState(applyDefaults: false);
+            $this->forgetChildSchemas();
+
+            $chosenComponents = $this->describeComponentsWithin($component);
+
+            if ($chosenComponents === $components) {
+                break;
+            }
+
+            $components = $chosenComponents;
+        }
+    }
+
+    /**
+     * @return array<string, class-string<Component>> the state-bound components beneath one, by record path
+     */
+    private function describeComponentsWithin(Component $component, bool $shouldBuild = true): array
+    {
+        $components = [];
+
+        foreach ($component->getChildSchemas($shouldBuild) as $childSchema) {
+            foreach ($shouldBuild ? $childSchema->getFlatComponents(withActions: false) : $childSchema->getBuiltFlatComponents() as $child) {
+                if ($child->isStateBound()) {
+                    $components[(string) $child->getRecordStatePath()] = $child::class;
+                }
+            }
+        }
+
+        return $components;
     }
 
     /**
@@ -761,7 +914,7 @@ trait BelongsToRecord
         foreach ($components as $recordPath => $component) {
             $recordPath = (string) $recordPath;
 
-            if ($this->wasStateSubmittedAt($recordPath) || ! $accessor->hasInArray($state, $recordPath)) {
+            if ($this->submittedState === null || $this->holdsStateAt($recordPath, $this->submittedState) || ! $accessor->hasInArray($state, $recordPath)) {
                 continue;
             }
 

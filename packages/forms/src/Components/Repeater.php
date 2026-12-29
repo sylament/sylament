@@ -507,7 +507,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         $this->defaultTemplate(($field === null) ? static::TEMPLATE : static::SIMPLE_TEMPLATE);
 
-        $this->components(static function (Repeater $component): array {
+        $this->fixedChildComponents(static function (Repeater $component): array {
             $simpleField = $component->getSimpleField();
 
             return $simpleField instanceof Field ? [$simpleField] : [];

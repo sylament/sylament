@@ -7,6 +7,7 @@ namespace Sylament\Tests\Fixtures\Panels;
 use Sylament\Panels\Panel;
 use Sylament\Panels\PanelProvider;
 use Sylament\Tests\Fixtures\Panels\Resources\BandedOrderLineResource;
+use Sylament\Tests\Fixtures\Panels\Resources\CabinetResource;
 use Sylament\Tests\Fixtures\Panels\Resources\SheetedBinderResource;
 use Sylament\Tests\Fixtures\Panels\Resources\VariantHerbResource;
 
@@ -23,6 +24,7 @@ final class EditShapesPanelProvider extends PanelProvider
             ->resources([
                 VariantHerbResource::class,
                 BandedOrderLineResource::class,
+                CabinetResource::class,
                 SheetedBinderResource::class,
             ]);
     }

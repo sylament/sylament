@@ -35,7 +35,7 @@ trait HasHint
 
     protected function setUpHint(): void
     {
-        $this->afterLabel(static function (self $component): array {
+        $this->fixedChildComponents(static function (self $component): array {
             $components = [];
 
             if ($component->hasHint()) {
@@ -90,7 +90,7 @@ trait HasHint
                 ...$components,
                 ...$component->getHintActions(),
             ];
-        });
+        }, static::AFTER_LABEL_SCHEMA_KEY);
     }
 
     public function hint(string|Markup|Template|TranslatableInterface|Closure|null $hint): static

@@ -16,8 +16,6 @@ class Set
 
     public function __invoke(string|Component $path, mixed $state, bool $isAbsolute = false, bool $shouldCallUpdatedHooks = false): mixed
     {
-        $liveComponent = $this->component->getLiveComponent();
-
         $path = $this->component->resolveRelativeStatePath($path, $isAbsolute);
 
         $component = ($this->component->getStatePath() === $path)
@@ -36,10 +34,31 @@ class Set
                 $component->callAfterStateUpdatedHooks();
             }
         } else {
-            $this->component->getPropertyAccessor()->set($liveComponent, $path, $state);
+            $this->setOnHost($path, $state);
         }
 
         return $state;
+    }
+
+    /**
+     * Writes a path no component names, through the root schema where it lies beneath its state path: while the schema
+     * is read off a record, what a closure sets is not for the host.
+     */
+    private function setOnHost(string $path, mixed $state): void
+    {
+        $accessor = $this->component->getPropertyAccessor();
+        $root = $this->component->getRootContainer();
+        $rootStatePath = (string) $root->getStatePath();
+
+        if ($rootStatePath !== '' && str_starts_with($path, "{$rootStatePath}.")) {
+            $rootState = $root->getRawState();
+            $accessor->setInArray($rootState, mb_substr($path, mb_strlen($rootStatePath) + 1), $state);
+            $root->rawState($rootState);
+
+            return;
+        }
+
+        $accessor->set($this->component->getLiveComponent(), $path, $state);
     }
 
     public function skipComponentsChildSchemasWhileSearching(bool $condition = true): static

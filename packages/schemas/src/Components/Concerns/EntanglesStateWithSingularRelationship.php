@@ -144,20 +144,19 @@ trait EntanglesStateWithSingularRelationship
             return [];
         }
 
-        $hooks = array_filter(
-            $this->getMergedNestedRelationshipHooks(),
-            static fn(Component $component): bool => $component->hasLoadStateFromRelationships(),
-        );
+        // No closure runs here: the schema shows each one the state first, and asks again for what they choose by it.
+        $components = $this->collectRelatedStateComponents(shouldBuild: false);
+        $hooks = array_filter($components, static fn(Component $component): bool => $component->hasLoadStateFromRelationships());
 
         $state = [];
 
         foreach ($hooks as $statePath => $component) {
-            $accessor->setInArray($state, $statePath, $component->loadStateFromRelationships($related));
+            $accessor->setInArray($state, (string) $statePath, $component->loadStateFromRelationships($related));
         }
 
-        $claimedStatePaths = array_keys($hooks);
+        $claimedStatePaths = array_map(strval(...), array_keys($hooks));
 
-        foreach ($this->getRelatedStateComponents() as $statePath => $component) {
+        foreach ($components as $statePath => $component) {
             $statePath = (string) $statePath;
 
             if ($this->isClaimedByNestedHook($statePath, $claimedStatePaths) || ! $component->isFilledFromRecord()) {
@@ -288,37 +287,21 @@ trait EntanglesStateWithSingularRelationship
      */
     private function getRelatedStatePaths(): array
     {
-        return array_map(strval(...), array_keys($this->getRelatedStateComponents()));
+        return array_map(strval(...), array_keys($this->collectRelatedStateComponents()));
     }
 
     /**
-     * The components behind {@see getRelatedStatePaths()}, keyed by that path —
-     * the last declared keeping a path two share, as the record path map's own
-     * overwrite does — so a fill can ask the one reading a leaf about its casts.
+     * The components behind {@see getRelatedStatePaths()}, keyed by that path, so a fill can ask the one reading a leaf
+     * about its casts.
      *
      * @return array<string, Component>
      */
-    private function getRelatedStateComponents(): array
+    private function collectRelatedStateComponents(bool $shouldBuild = true): array
     {
-        $prefix = $this->getStatePath() . '.';
         $components = [];
 
-        foreach ($this->getChildSchemas() as $childSchema) {
-            foreach ($childSchema->getFlatComponents(withActions: false) as $component) {
-                if (! $component->isStateBound()) {
-                    continue;
-                }
-
-                if (! $component->ownsRecordSubtree() && $component->hasPathBearingDescendants()) {
-                    continue;
-                }
-
-                $statePath = $component->getStatePath();
-
-                if (($statePath !== null) && str_starts_with($statePath, $prefix)) {
-                    $components[mb_substr($statePath, mb_strlen($prefix))] = $component;
-                }
-            }
+        foreach ($this->getChildSchemas($shouldBuild) as $childSchema) {
+            $components = array_replace($components, $this->getRelatedStateComponents($childSchema, $this->getStatePath() . '.', $shouldBuild));
         }
 
         return $components;

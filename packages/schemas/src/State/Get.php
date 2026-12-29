@@ -54,6 +54,19 @@ class Get
             return null;
         }
 
+        $root = $this->component->getRootContainer();
+        $rootStatePath = (string) $root->getStatePath();
+        $rootState = $root->getRawState();
+
+        // While a schema is read off a record, the state its closures ask for is not in the host yet.
+        if ($rootStatePath !== '' && str_starts_with($path, "{$rootStatePath}.")) {
+            return $this->component->getPropertyAccessor()->getFromArray($rootState, mb_substr($path, mb_strlen($rootStatePath) + 1));
+        }
+
+        if ($rootStatePath === '' && array_key_exists(explode('.', $path, 2)[0], $rootState)) {
+            return $this->component->getPropertyAccessor()->getFromArray($rootState, $path);
+        }
+
         try {
             return $this->component->getPropertyAccessor()->get($this->component->getLiveComponent(), $path);
         } catch (NoSuchPropertyException $exception) {

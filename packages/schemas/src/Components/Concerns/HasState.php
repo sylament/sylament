@@ -220,7 +220,7 @@ trait HasState
         }
 
         try {
-            return $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath);
+            return $this->getStateOfHost($statePath);
         } catch (NoSuchPropertyException $exception) {
             return $this instanceof HasValidationConstraints ? throw $exception : null;
         }
@@ -234,9 +234,58 @@ trait HasState
             return $this;
         }
 
-        $this->getPropertyAccessor()->set($this->getLiveComponent(), $statePath, $this->evaluate($state));
+        $state = $this->evaluate($state);
+        $root = $this->getRootContainer();
+        $rootStatePath = (string) $root->getStatePath();
+        $accessor = $this->getPropertyAccessor();
+
+        if ($rootStatePath === '') {
+            $segments = explode('.', $statePath, 2);
+
+            if (isset($segments[1])) {
+                $value = $this->getStateOfHost($segments[0]);
+                /** @var array<string, mixed> $value */
+                $value = is_array($value) ? $value : [];
+                $accessor->setInArray($value, $segments[1], $state);
+                $state = $value;
+            }
+
+            $root->rawState([$segments[0] => $state]);
+
+            return $this;
+        }
+
+        if (! str_starts_with($statePath, "{$rootStatePath}.")) {
+            $accessor->set($this->getLiveComponent(), $statePath, $state);
+
+            return $this;
+        }
+
+        $rootState = $root->getRawState();
+        $accessor->setInArray($rootState, mb_substr($statePath, mb_strlen($rootStatePath) + 1), $state);
+        $root->rawState($rootState);
 
         return $this;
+    }
+
+    /**
+     * What the root schema holds at an absolute state path, else the host: while a schema is read off a record, the
+     * state its closures ask for is not in the host yet.
+     */
+    private function getStateOfHost(string $statePath): mixed
+    {
+        $root = $this->getRootContainer();
+        $rootStatePath = (string) $root->getStatePath();
+        $rootState = $root->getRawState();
+        $accessor = $this->getPropertyAccessor();
+
+        if ($rootStatePath !== '' && str_starts_with($statePath, "{$rootStatePath}.")) {
+            return $accessor->getFromArray($rootState, mb_substr($statePath, mb_strlen($rootStatePath) + 1));
+        }
+
+        return $rootStatePath === '' && array_key_exists(explode('.', $statePath, 2)[0], $rootState)
+            ? $accessor->getFromArray($rootState, $statePath)
+            : $accessor->get($this->getLiveComponent(), $statePath);
     }
 
     public function stateCast(StateCast|Closure $cast): static
@@ -502,7 +551,7 @@ trait HasState
         $segments = explode('.', (string) $this->getStatePath(), 2);
 
         try {
-            return isset($segments[1]) && is_array($this->getPropertyAccessor()->get($this->getLiveComponent(), $segments[0]));
+            return isset($segments[1]) && is_array($this->getStateOfHost($segments[0]));
         } catch (AccessException) {
             return false;
         }

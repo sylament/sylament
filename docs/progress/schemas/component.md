@@ -329,6 +329,7 @@ The question is [`isStateBound()`](#a-component-that-only-displays-is-not-state-
 A layout answers from the children it has: those a walk has built, else those it declares as components, its slots last.
 Where a closure has yet to build them, the layout counts as state-bound.
 So a closure runs as often as it would if nobody asked, and never before a fill has written the state it builds from.
+Which components a record fill has to wait for is another question, and [its entry](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose) answers it.
 Three places need a certain answer before a walk has given one, and they have the children built first: pruning a component that is not saved, naming the paths a saved component owns, and writing to a property of the host.
 The answer is not memoized, because a change of a nested component's children would have to reach the memo of every layout around it.
 

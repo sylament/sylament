@@ -36,6 +36,14 @@ trait HasState
      */
     private ?array $submittedState = null;
 
+    /**
+     * The state this schema answers in place of its host's while it is read off a record, null otherwise. The host is
+     * not written meanwhile, so nothing is left in it whatever a closure does.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $previewedState = null;
+
     public function statePath(?string $path): static
     {
         $this->statePath = $path;
@@ -87,13 +95,21 @@ trait HasState
      */
     public function getRawState(): array
     {
+        if ($this->previewedState !== null) {
+            return $this->previewedState;
+        }
+
         $statePath = $this->getStatePath();
 
         if ($statePath === null || $statePath === '') {
             return [];
         }
 
-        $state = $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath);
+        $root = $this->getParentComponent()?->getRootContainer();
+
+        $state = $root?->previewedState === null
+            ? $this->getPropertyAccessor()->get($this->getLiveComponent(), $statePath)
+            : $this->getPropertyAccessor()->getFromArray($root->previewedState, filled($root->getStatePath()) ? mb_substr($statePath, mb_strlen((string) $root->getStatePath()) + 1) : $statePath);
 
         if (! is_array($state)) {
             return [];
@@ -109,6 +125,13 @@ trait HasState
     public function rawState(array $state): static
     {
         $statePath = $this->getStatePath();
+
+        if ($this->previewedState !== null) {
+            // Without a state path each key is a property of its own.
+            $this->previewedState = filled($statePath) ? $state : [...$this->previewedState, ...$state];
+
+            return $this;
+        }
 
         if (filled($statePath)) {
             $this->getPropertyAccessor()->set($this->getLiveComponent(), $statePath, $state);
@@ -134,15 +157,27 @@ trait HasState
             $state = $this->readStateFromRecord($state);
         }
 
+        $hasChosenComponents = $isRecordFill && $state !== null && $this->isRoot() && $this->choosesComponents();
+
         if ($state === null) {
             $this->hydrateState(applyDefaults: true);
         } else {
             $this->rawState($state);
-            $this->hydrateState(applyDefaults: false);
+
+            if ($hasChosenComponents) {
+                $this->hydrateChosenComponentsState();
+            } else {
+                $this->hydrateState(applyDefaults: false);
+            }
         }
 
         $this->callAfterStateHydrated();
-        $this->fillStateWithNull();
+
+        if ($hasChosenComponents) {
+            $this->fillHeldStateWithNull($this->getFlatComponents(withActions: false));
+        } else {
+            $this->fillStateWithNull();
+        }
 
         if ($isRecordFill) {
             $this->refuseUnmappedRelationshipHooksAfterFill();
@@ -160,20 +195,44 @@ trait HasState
     }
 
     /**
+     * Hydrates a fill whose closures choose components: first those they do not choose, so each closure finds the
+     * state of every other field as its casts leave it, then what the closures answer to it.
+     */
+    private function hydrateChosenComponentsState(): void
+    {
+        $appliedStateCastPaths = [];
+        $hydratedDefaultState = [];
+        $hydratedComponents = [];
+
+        $this->forgetChildSchemas();
+        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, shouldBuild: false);
+        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents);
+    }
+
+    /**
      * Each component is hydrated before its child schemas are read, so a container
      * whose child schemas derive from its state (a repeater's items) is descended
      * into through the schemas the state it has just written produces.
      *
+     * With `$shouldBuild` false no closure runs, and a layout that leaves its
+     * children to one waits for the walk that builds them.
+     *
      * @param array<string, true> $appliedStateCastPaths
      * @param array<string, mixed> $hydratedDefaultState
+     * @param array<int, Component> $hydratedComponents those an earlier walk has hydrated, by object id
      */
-    private function hydrateComponentsState(bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): void
+    private function hydrateComponentsState(bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState, array &$hydratedComponents = [], bool $shouldBuild = true): void
     {
         foreach ($this->getComponents(withActions: false) as $component) {
-            $takeBack = $this->hydrateComponentState($component, $applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            $takeBack = null;
 
-            foreach ($component->getChildSchemas() as $childSchema) {
-                $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            if (! isset($hydratedComponents[spl_object_id($component)]) && ($shouldBuild || $component instanceof HasValidationConstraints || ! self::leavesChildrenToClosure($component))) {
+                $takeBack = $this->hydrateComponentState($component, $applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+                $hydratedComponents[spl_object_id($component)] = $component;
+            }
+
+            foreach ($component->getChildSchemas($shouldBuild) as $childSchema) {
+                $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, $shouldBuild);
             }
 
             if ($takeBack instanceof Closure && ! $component->isStateBound()) {
@@ -258,17 +317,15 @@ trait HasState
     }
 
     /**
-     * Whether the host held a key at a path of the record when {@see getState()} read its state last. A property of the
-     * host itself always counts as one.
+     * Whether this root schema's state has a key at a path of the record, or did when `$state` was read. Without a state
+     * path the host's own properties hold it, and a property itself always counts as a key.
+     *
+     * @param array<string, mixed> $state
      */
-    private function wasStateSubmittedAt(string $recordPath): bool
+    private function holdsStateAt(string $recordPath, array $state): bool
     {
-        if ($this->submittedState === null) {
-            return true;
-        }
-
         if (filled($this->getStatePath())) {
-            return $this->getPropertyAccessor()->hasInArray($this->submittedState, $recordPath);
+            return $this->getPropertyAccessor()->hasInArray($state, $recordPath);
         }
 
         $segments = explode('.', $recordPath, 2);
@@ -291,6 +348,21 @@ trait HasState
     {
         foreach ($this->getFlatComponents(withActions: false) as $component) {
             $component->fillStateWithNull();
+        }
+    }
+
+    /**
+     * The null-fill of a fill whose closures choose components: a field neither the record nor the host's fill gave a
+     * value is left without a key, so a save knows that it was never shown one.
+     *
+     * @param array<Component> $components of this root schema
+     */
+    private function fillHeldStateWithNull(array $components): void
+    {
+        foreach ($components as $component) {
+            if ($this->holdsStateAt($component->getRecordStatePath() ?? '', $this->getRawState())) {
+                $component->fillStateWithNull();
+            }
         }
     }
 

@@ -26,8 +26,8 @@ The operation half lives in [`has-operation.md`](has-operation.md), the optional
 | [`findUnmappedAdditions(array $before, array $after)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) — the paths a write seam's hook added that no component maps (`@internal`: the default write seams refuse what it answers) | — | done | — | [semantics](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse) · [diverges](#a-hook-added-key-no-component-maps-is-refused-where-eloquent-writes-or-drops-it) |
 | [`getNullableBranches()` + the branch pass in `getData()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) · [diverges](#a-component-can-own-its-whole-record-subtree) · [semantics](has-nullable-branch.md#a-branch-the-bag-no-longer-carries-is-skipped-not-nulled) · [semantics](has-nullable-branch.md#a-branch-the-record-cannot-null-is-refused-loudly) · [semantics](has-nullable-branch.md#a-nullable-branch-with-no-state-path-is-refused-not-ignored) · [semantics](has-nullable-branch.md#branches-are-ordered-by-path-depth-because-tree-order-is-not-path-order) |
 | [`getNestedRelationshipHooks()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) · [semantics](#a-component-that-only-displays-maps-nothing) |
-| [`fill(object …)` object arm](../../../packages/schemas/src/Concerns/HasState.php) + [`readStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#fillobject-does-not-bind-the-record) |
-| [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) |
+| [`fill(object …)` object arm](../../../packages/schemas/src/Concerns/HasState.php) + [`readStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#a-record-fill-shows-its-closures-the-record-before-they-choose) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#fillobject-does-not-bind-the-record) |
+| [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#a-record-fill-shows-its-closures-the-record-before-they-choose) |
 | [`$record` property](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`public $model`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#the-root-record-property-is-protected) |
 | `saveRelationships()` | [`saveRelationships()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | skipped | — | [diverges](#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) |
 | [`loadStateFromRelationships()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`loadStateFromRelationships()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) · [diverges](#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) |
@@ -187,6 +187,50 @@ The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belon
 [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) is the same read handed back as an array instead of written into the bag, so a fill-side mutator reads the record without filling twice; Eloquent's `attributesToArray()` has no port target, so it is a gap fill rather than a rename, scoped to the declared paths like the rest.
 A declared path is skipped too where its component must never show the stored value: `Component::isFilledFromRecord()` (`@internal`, `true` by default) answers `false` for a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores), and the relationship fills ask it as the root read does, so the path is filled with `null`.
 
+### A record fill shows its closures the record before they choose
+
+`Section::make()->components(fn (Get $get): array => $get('type') === 'x' ? [TextInput::make('code')] : [])` leaves it to a closure which fields the form has, and the closure decides by a value the fill is still to read.
+Filament writes every attribute of the record into the state before a schema builds its children, so its closures find them.
+Here the fields say [what is read](#fillobject-reads-only-the-paths-the-schema-declares), so the closures would have to run first, find an empty state, and leave the field they meant out of the fill.
+The page that opens would lack it, the next request would show it empty, and a save would write `null` over what the record holds.
+
+So where a closure chooses fields, `readStateFromRecord()` reads in rounds:
+
+1. The components no closure chooses are read first, and no closure runs.
+   A layout whose own closure is still to choose, such as a `Group::statePath('meta')` that builds a field per key, shows it the whole value at its path.
+2. The closures run on that state, each value as its field's casts leave it.
+3. When the fields they answer, at any depth, are others than those just read, those are read and the closures run again.
+
+The state it answers holds what the fields of the last round name and nothing else, so a value a closure asked for on the way does not reach the browser.
+A fill then hands the closures the state it was given, whether that is this one or an array a page's `mutateFormDataBeforeFill()` made of it, so the first page shows the fields that array chooses.
+It reads nothing more off the record, because the hook may have withheld a value: a field chosen only now, and one the record cannot supply, is left without a key and [keeps what the record holds](#a-field-the-host-never-held-keeps-what-the-record-holds).
+
+While the record is read, the state the closures see is kept in the root schema, which answers it wherever a component would read or write the host.
+The host is not written, so its setter does not run, a property without one can be read for, and nothing stays behind when a closure throws.
+The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but empty, and the save leaves it alone.
+
+**Closures that never settle** are left after ten rounds.
+Two that each show their field while the other's is empty keep trading places, and so would the form between two requests.
+What is left without a value has no key, so no save loses it, which is why nothing throws.
+**A closure that throws** on a state it cannot take throws out of the fill, as it does on any other request.
+It is spared an empty state: every field no closure chooses has its value by then, and only one that needs a value of a field another closure chooses has to do without it once.
+
+**What it costs**, for one fill:
+
+| The form | A closure runs | `StateCast::set()` of a field no closure chooses | A relationship repeater's fill callback, per item |
+| --- | --- | --- | --- |
+| leaves nothing to a closure | — | once | once |
+| closures that add no field | twice | twice | once |
+| closures that add fields | three times | three times | once, twice where they choose inside its items |
+
+`afterStateHydrated()` runs once in each, and no query is repeated, because the record's associations are loaded once.
+`set()` is [side-effect-free by contract](#reads-are-lenient-writes-are-strict).
+A form that leaves nothing to a closure takes none of this path.
+The closures components declare for themselves do not count, since they choose no field: a hint, a helper text, the actions of a section or of `Actions`, the field of a simple repeater.
+They say so with `fixedChildComponents()`.
+
+A defaults fill (`fill()` without an argument) is untouched: it writes each default before the children beneath it are built.
+
 ### Reads are lenient, writes are strict
 
 The fill read-walk wraps each accessor read in one `catch (AccessException)` and skips the path.
@@ -252,7 +296,7 @@ A schema without a state path keeps its fields in the host's own properties, and
 A repeater a closure chooses after the fill shows no item, and adding one makes that one the whole collection.
 
 The field does not carry its stored value when it shows up, although that would be better to look at.
-`fill()` read the record once, and the host may have masked or removed a value from what it read (`mutateFormDataBeforeFill()`), which the schema cannot know about a field that was not there: a late read off the record could show the user what the host withholds.
+The host may have masked or removed a value from what [the fill read](#a-record-fill-shows-its-closures-the-record-before-they-choose) (`mutateFormDataBeforeFill()`), which the schema cannot know about a field that was not there: a late read off the record could show the user what the host withholds.
 
 ### A hook-added key no component maps is refused, where Eloquent writes or drops it
 
@@ -356,6 +400,7 @@ The field case is pinned.
 
 Filament re-reads relationship-backed state inside `Schema::getState()`: after `saveRelationships()` it calls `loadStateFromRelationships(shouldHydrate: true)`, before dehydration, or after the `afterValidate` callback when the host hands one, as its `EditRecord::save()` does.
 Here there is no save walk to hang it on — the hooks run inside `getData()`, against an in-memory graph nothing has flushed yet — so the reload is the **host's** to call once its flush has run.
+Where a closure inside the component chooses its fields, the reload repeats until they settle, as [a fill does](#a-record-fill-shows-its-closures-the-record-before-they-choose): an item the save has just stored has its key only now, and its closures build its fields from what the first load gives it.
 [`EditRecord::save()`](../panels/edit-record.md) and [`EditProfile::save()`](../panels/edit-profile.md) call `$schema->loadStateFromRelationships()` after `handleRecordUpdate()` and before `afterSave`.
 The name is Filament's; the `$shouldHydrate` parameter is dropped, because the one caller that matters passes `true` — it always hydrates.
 

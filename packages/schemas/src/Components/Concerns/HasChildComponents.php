@@ -29,6 +29,13 @@ trait HasChildComponents
     protected ?array $cachedDefaultChildSchemas = null;
 
     /**
+     * The closures of {@see fixedChildComponents()}.
+     *
+     * @var array<string, Closure>
+     */
+    private array $fixedChildComponents = [];
+
+    /**
      * What each key but `default` was last built into, null where it held nothing.
      *
      * @var array<string, Schema|null>
@@ -55,6 +62,19 @@ trait HasChildComponents
         unset($this->builtSlotSchemas[$key]);
 
         return $this;
+    }
+
+    /**
+     * {@see childComponents()} for a closure of the component's own that chooses no field by the state: a hint, a helper
+     * text, the actions of a header. A form of such components alone fills as one without closures does.
+     *
+     * @internal
+     */
+    protected function fixedChildComponents(Closure $components, string $key = 'default'): static
+    {
+        $this->fixedChildComponents[$key] = $components;
+
+        return $this->childComponents($components, $key);
     }
 
     /**
@@ -104,10 +124,54 @@ trait HasChildComponents
     }
 
     /**
+     * Whether it is left to a closure which fields this component holds, or one it declares: its own, or that of a
+     * display, which builds its children from the value it shows.
+     */
+    private function choosesChildComponents(): bool
+    {
+        foreach (array_keys($this->childComponents) as $key) {
+            $key = (string) $key;
+
+            if ($this->areChildComponentsFixed($key)) {
+                continue;
+            }
+
+            if ($this->isBuiltOnDemand($key)) {
+                return true;
+            }
+
+            $components = $this->getDeclaredChildComponents($key);
+
+            if ($components !== [] && $this->isDisplay()) {
+                return true;
+            }
+
+            if (array_any($components, static fn(Component $component): bool => $component->choosesChildComponents())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function areChildComponentsFixed(string $key): bool
+    {
+        return isset($this->fixedChildComponents[$key]) && $this->fixedChildComponents[$key] === ($this->childComponents[$key] ?? null);
+    }
+
+    /**
+     * @return list<Component>
+     */
+    private function getDeclaredChildComponents(string $key): array
+    {
+        return array_values(array_filter(wrap($this->childComponents[$key] ?? []), static fn(mixed $component): bool => $component instanceof Component));
+    }
+
+    /**
      * Whether what is declared under a child-schema key names its components only once it is run: a closure, or a
      * schema, which may hold one.
      */
-    private function isBuiltOnDemand(string $key): bool
+    protected function isBuiltOnDemand(string $key): bool
     {
         $declared = $this->childComponents[$key] ?? [];
 
@@ -216,7 +280,6 @@ trait HasChildComponents
     {
         $isBuilt = $key === 'default' ? $this->cachedDefaultChildSchemas !== null : array_key_exists($key, $this->builtSlotSchemas);
         $schemas = $key === 'default' ? $this->cachedDefaultChildSchemas ?? [] : array_filter([$this->builtSlotSchemas[$key] ?? null]);
-        $declared = $this->childComponents[$key] ?? [];
 
         if ($schemas !== []) {
             return array_merge(...array_map(static fn(Schema $schema): array => array_values($schema->getComponents(withActions: false)), array_values($schemas)));
@@ -226,7 +289,7 @@ trait HasChildComponents
             return $isBuilt ? [] : null;
         }
 
-        return array_values(array_filter(wrap($declared), static fn(mixed $component): bool => $component instanceof Component));
+        return $this->getDeclaredChildComponents($key);
     }
 
     /**
@@ -294,6 +357,7 @@ trait HasChildComponents
     public function clearCachedChildSchemas(): void
     {
         $this->cachedDefaultChildSchemas = null;
+        $this->builtSlotSchemas = [];
     }
 
     /**

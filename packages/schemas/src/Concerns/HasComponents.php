@@ -251,6 +251,61 @@ trait HasComponents
     }
 
     /**
+     * {@see getFlatComponents()} as the child schemas stand, without the children a closure has yet to build.
+     *
+     * @return list<Component>
+     */
+    private function getBuiltFlatComponents(): array
+    {
+        $components = [];
+
+        foreach ($this->getComponents(withActions: false) as $component) {
+            $components[] = $component;
+
+            foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
+                array_push($components, ...$childSchema->getBuiltFlatComponents());
+            }
+        }
+
+        return $components;
+    }
+
+    /**
+     * Whether a state-bound component maps its own path as far as the child schemas that are built can tell. A layout
+     * whose closure has yet to choose its children does: that closure may choose by the whole value there.
+     */
+    private function isBuiltLeaf(Component $component): bool
+    {
+        return array_all($component->getChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => !array_any($childSchema->getBuiltFlatComponents(), static fn(Component $child): bool => $child->isStateBound()));
+    }
+
+    /**
+     * Whether a closure chooses any of the fields of this schema.
+     */
+    private function choosesComponents(): bool
+    {
+        return array_any($this->getComponents(withActions: false), self::leavesChildrenToClosure(...));
+    }
+
+    /**
+     * Asks the component in its own scope, so that the question is no method an application could call.
+     */
+    private static function leavesChildrenToClosure(Component $component): bool
+    {
+        return Closure::bind(static fn(Component $component): bool => $component->choosesChildComponents(), null, Component::class)($component);
+    }
+
+    /**
+     * Has every closure that builds child schemas build them again from the state it finds then.
+     */
+    private function forgetChildSchemas(): void
+    {
+        foreach ($this->getBuiltFlatComponents() as $component) {
+            $component->clearCachedChildSchemas();
+        }
+    }
+
+    /**
      * Resolve a single component, action or action group anywhere in this
      * container by key. A string key is relative to this container's own key
      * unless `$isAbsoluteKey` is true — a filled container key is prefixed onto

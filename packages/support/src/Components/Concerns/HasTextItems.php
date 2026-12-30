@@ -136,8 +136,10 @@ trait HasTextItems
      * markup — and what survives collapses to one comma-joined entry unless the values
      * are badges or the list breaks onto its own lines, so a color closure on a
      * collapsed cell sees the joined string rather than an item, and no record behind it.
+     * Only the links stay with the values: the joined entry has no `url` of its own and
+     * carries each value's content and URL in `parts`, which is empty on every other entry.
      *
-     * @return list<array{state: mixed, relatedRecord: object|null, content: string|Markup|null}>
+     * @return list<array{state: mixed, relatedRecord: object|null, content: string|Markup|null, url: ?string, parts: list<array{content: string, url: ?string}>}>
      */
     public function getStateItems(): array
     {
@@ -157,17 +159,27 @@ trait HasTextItems
         }
 
         if (count($values) > 1 && ! $isListWithLineBreaks && ! $this->isBadge()) {
-            $joined = implode(', ', array_map(
-                fn(mixed $value, ?object $relatedRecord): string => (string) $this->formatStateForItem($value, $relatedRecord),
+            $parts = array_map(
+                fn(mixed $value, ?object $relatedRecord): array => [
+                    'content' => (string) $this->formatStateForItem($value, $relatedRecord),
+                    'url' => $this->getUrl($value, $relatedRecord),
+                ],
                 $values,
                 $relatedRecords,
-            ));
+            );
+            $joined = implode(', ', array_column($parts, 'content'));
 
-            return [['state' => $joined, 'relatedRecord' => null, 'content' => $joined]];
+            return [['state' => $joined, 'relatedRecord' => null, 'content' => $joined, 'url' => null, 'parts' => $parts]];
         }
 
         return array_map(
-            fn(mixed $value, ?object $relatedRecord): array => ['state' => $value, 'relatedRecord' => $relatedRecord, 'content' => $this->formatStateForItem($value, $relatedRecord)],
+            fn(mixed $value, ?object $relatedRecord): array => [
+                'state' => $value,
+                'relatedRecord' => $relatedRecord,
+                'content' => $this->formatStateForItem($value, $relatedRecord),
+                'url' => $this->getUrl($value, $relatedRecord),
+                'parts' => [],
+            ],
             $values,
             $relatedRecords,
         );
@@ -214,6 +226,8 @@ trait HasTextItems
     }
 
     abstract public function formatState(mixed $state, ?object $relatedRecord = null): mixed;
+
+    abstract public function getUrl(mixed $state = null, ?object $relatedRecord = null): ?string;
 
     /**
      * @internal

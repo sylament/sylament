@@ -32,7 +32,7 @@ The settings of a whole cell stay outside this: `badge()`, `bulleted()`, the lis
 
 ### An item with no record of its own has `null`
 
-`$relatedRecord` is `null` for a value read off the record itself, for one [`state()` or `default()` gives](../tables/has-cell-state.md#the-related-records-are-cached-beside-the-state-they-belong-to), and for the joined text of [a collapsed list](has-state-items.md#getstateitems-is-the-cells-value-list), which several records stand behind.
+`$relatedRecord` is `null` for a value read off the record itself, for one [`state()` or `default()` gives](../tables/has-cell-state.md#the-related-records-are-cached-beside-the-state-they-belong-to), and for the joined text of [a collapsed list](has-state-items.md#getstateitems-is-the-cells-value-list), which several records stand behind; the formatting and `url()` of such a list are asked per value, each with its own record.
 It is never resolved on its own: a closure evaluated for no item, such as `hidden()`'s, gets `null` where its parameter accepts that and fails as unresolvable where it does not.
 A closure typed `Tag $relatedRecord` therefore throws on such an item, as it does in Filament, and `?Tag $relatedRecord` does not.
 

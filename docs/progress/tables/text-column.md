@@ -96,6 +96,8 @@ A caller wanting a conditional position writes the condition around two calls in
 `copyable()` is [support's `CanBeCopied`](../support/can-be-copied.md) and the markup is [support's `clipboard` controller](../support/copyable.md); what this column decides is *which* element carries them.
 On a plain item it is a `span.sy-copyable` wrapped around the content alone, not the whole item, so the focus ring hugs the text, and not a `<button>`, because the cell may render inside a record `<a>` where interactive content is invalid.
 On a badged item the attributes are spread onto the `Badge` component instead, so the pill *is* the control, which is what Filament does too.
+[A link per value](../schemas/can-open-url.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom) sits inside the control in every layout, around the text alone, so an icon stays outside it.
+A click or Enter on such a link copies and does not follow it, because the control's handler prevents the default and stops the event, as Filament's `x-on:click.prevent.stop` does.
 
 The copied text is `getCopyableState($item)` falling back to the item's **formatted** content, so a `money()` column copies `$1,234.50` rather than `1234.5` unless `copyableState()` says otherwise.
 The tooltip rides the same element when both are set, as one `title`.

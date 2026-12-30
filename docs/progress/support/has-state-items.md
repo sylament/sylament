@@ -16,14 +16,14 @@ owns:
 
 [`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasIconItems`](../../../packages/support/src/Components/Concerns/HasIconItems.php) those of icons, with the color and icon maps of [state-decorations.md](state-decorations.md) under them, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
 They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones, [`IconColumn`](../tables/icon-column.md) the icon ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
-A composing class answers `getState()`, and for text also `formatState()` and `describeForFormatting()`, what a failure message calls it; for icons `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
+A composing class answers `getState()`, and for text also `formatState()`, `getUrl()` and `describeForFormatting()`, what a failure message calls it; for icons `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
 The partial that loops the items stays with its column.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#a-collapsed-list-is-linked-once-where-filament-links-each-value) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
+| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
 | [`badge()` / `bulleted()` / `listWithLineBreaks()` / `limitList()` / `expandableLimitedList()`, their getters and `getStateOverListLimitCount()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](#the-collapsed-join-is-filaments-default-not-a-simplification) · [text-column.md](../tables/text-column.md#the-expand-toggles-render-only-where-there-is-something-to-expand) |
 | [`size()` / `getSize()` / `getSizeClass()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn::size()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [diverges](#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice) |
 | [`disk()` / `getDiskName()` / `getDisk()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::disk()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [diverges](#the-disk-comes-from-the-registry-and-a-new-built-column-throws-for-one) |
@@ -84,6 +84,10 @@ Each entry also carries `relatedRecord`, [the record its value was read off](has
 The collapse is why each entry carries `state` and `content` separately rather than one value doing both jobs.
 In the per-item branches, `state` is the **raw** value, what `getColor()` / `getIcon()` / `getSize()` would receive if a caller passed it directly, and `content` is `formatState($value)`'s result.
 In the collapsed branch there is no raw per-item value left, because collapsing is itself a formatting step, so `state` and `content` are both the same already-joined, already-formatted string and `relatedRecord` is `null`; each value was formatted with its own record before the join.
+Links are the exception, as in Filament, whose collapse wraps each value in its own `<a>` before it joins them: `getStateItems()` asks [`getUrl()`](../schemas/can-open-url.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom) about each value and its record, never about the joined text.
+Every entry carries the answer as `url`, save the collapsed one, whose `url` is `null` and whose `parts` list a `{content, url}` pair per value; `parts` is empty on every other entry.
+The partial draws the pairs, so Twig escapes each value inside its own link, and a value whose URL is refused stays in the text unlinked.
+Color, icon, icon color, size, weight, font family, tooltip and the copy control belong to the collapsed item and are asked once.
 The consequence: a `colors()` / `icons()` map keyed on the column's original per-value identifiers (`colors(['success' => 'symfony'])`) matches those identifiers only while the column is badged or single-valued; once a multi-value cell collapses, its one item's `state` is the joined string (`"symfony, forms"`), which cannot match any per-value key in the map.
 Badging a multi-value column is what turns per-value coloring back on.
 
@@ -201,14 +205,6 @@ Filament joins through its `$formatState` closure, whose `e()` call [passes an `
 The direction is the safe one, and that is why it is not treated as a bug: the port over-escapes rather than emitting unreviewed HTML, and the per-item branch is unaffected, since a badged or single-valued cell keeps `Markup` as `Markup` in `content` and renders it raw.
 What is inconsistent is that the *same* format callback returns raw markup on a badged column and escaped text on the collapsed one beside it.
 Closing it means deciding escaping per item inside the join and wrapping the result in `Markup`, precisely what [`affixState()`](can-format-state.md#a-markup-state-skips-truncation-and-affixing-escapes-whichever-side-is-not-already-markup) does for one value.
-
-### A collapsed list is linked once, where Filament links each value
-
-The collapse branch asks `url()` nothing, and the partial then asks it once about the joined text, with no related record.
-Filament's collapse maps each value through the closure that wraps it in its own `<a>`, so `url(fn ($state) => …)` over an unbadged `tags.name` links every tag there, inside one line.
-Here the closure receives `"symfony, forms"`, and a URL built from that is one link around the whole line, or none once it holds a space and [the sanitizer](../schemas/can-open-url.md#a-column-url-is-sanitized-where-filament-only-warns) refuses it.
-`listWithLineBreaks()` and `bulleted()` link each value.
-Closing it means building the joined content as `Markup`, each value escaped and linked on its own, which is the same work as [keeping a `Markup` item raw](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw).
 
 ### `getSizeClass()` is Sylament-only, and the partial resolves the size twice
 

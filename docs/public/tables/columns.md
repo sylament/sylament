@@ -169,9 +169,9 @@ The preview binds the table to the posts.
 `url()` takes the same choice as its `shouldOpenInNewTab` argument.
 A closure that takes `$state` or `$relatedRecord` links each value on its own on `TextColumn`, `IconColumn`, `ImageColumn` and `ColorColumn`.
 `$relatedRecord` is the object the value was read off, as [Reading the record behind a value](#reading-the-record-behind-a-value) explains.
-A text cell that lists its values inline passes them joined as one text.
+A text cell links each value in every layout: as a badge, on a line of its own, or inline between commas.
 A URL that starts with `http:`, `https:`, `mailto:` or `tel:` links.
-A URL with any other scheme, such as `javascript:`, leaves the cell without a link.
+A URL with any other scheme, such as `javascript:`, leaves the cell or the value without a link.
 The example links each author's name to a page about the author, and the link opens in a new tab.
 
 <Example name="tables/columns/url" record="Post" />
@@ -282,9 +282,9 @@ The example draws the tags of each post as badges, each in the color its tag sto
 The preview binds the table to the posts.
 
 `$relatedRecord` is `null` for a value read from the row's own record, such as `title`, and for a value that `state()` or `default()` gives.
-A text cell that lists its values inline formats each value with its object.
-It then colors and links the joined text once, with `$relatedRecord` as `null`.
-A closure whose parameter does not accept `null`, such as `Tag $relatedRecord`, throws a `TypeError` there.
+A text cell that lists its values inline formats and links each value with its object.
+Its color, its icon, its tooltip and its other decorations are set once for the joined text, with `$relatedRecord` as `null`.
+A `color()` closure whose parameter does not accept `null`, such as `Tag $relatedRecord`, throws a `TypeError` there.
 `badge()` and `listWithLineBreaks()` draw each value on its own, as [Text column](text-column.md#listing-several-values) explains.
 
 ### Making a column visible from a screen width

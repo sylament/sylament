@@ -94,19 +94,26 @@ it('keeps each value with its record through a distinct and a limited list', fun
         ->and(($this->items)(TextColumn::make('jars.label')->limitList(1)->formatStateUsing($this->name)))->toBe(['plum of jar 0']);
 });
 
-it('formats each value of a joined list with its record, and decorates the joined text once with none', function (): void {
+it('formats and links each value of a joined list with its record, and decorates the joined text once with none', function (): void {
     $seen = [];
+    $linked = [];
     $spy = function (mixed $state, ?object $relatedRecord) use (&$seen): null {
         $seen[] = ($this->name)($state, $relatedRecord);
+
+        return null;
+    };
+    $link = function (mixed $state, ?object $relatedRecord) use (&$linked): null {
+        $linked[] = ($this->name)($state, $relatedRecord);
 
         return null;
     };
 
     expect(($this->items)(TextColumn::make('jars.label')
         ->prefix(static fn(string $state, LarderJar $relatedRecord): string => "{$relatedRecord->position} {$state}/")
-        ->color($spy)->icon($spy)->iconColor($spy)->size($spy)->weight($spy)->tooltip($spy)->url($spy)->copyable(static fn(): bool => false)))
+        ->color($spy)->icon($spy)->iconColor($spy)->size($spy)->weight($spy)->tooltip($spy)->url($link)->copyable(static fn(): bool => false)))
         ->toBe(['0 plum/plum, 1 fig/fig, 2 plum/plum'])
-        ->and(array_unique($seen))->toBe(['0 plum/plum, 1 fig/fig, 2 plum/plum of null']);
+        ->and(array_unique($seen))->toBe(['0 plum/plum, 1 fig/fig, 2 plum/plum of null'])
+        ->and($linked)->toBe(['plum of jar 0', 'fig of jar 1', 'plum of jar 2']);
 });
 
 it('hands the default image of a blank value the record the value is missing from', function (): void {

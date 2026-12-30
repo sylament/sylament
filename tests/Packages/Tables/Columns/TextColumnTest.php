@@ -8,6 +8,8 @@ use Sylament\Support\Enums\FontFamily;
 use Sylament\Support\Enums\FontWeight;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Forms\TranslatedStatus;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -146,6 +148,91 @@ describe('its markup', function (): void {
             ->and($plain->filter(Selectors::TEXT_ITEM . ' > svg')->text())->toBe('Star')
             ->and($plain->filter(SupportSelectors::COPYABLE . ' svg, button'))->toHaveCount(0)
             ->and($badged->filter(SupportSelectors::BADGE . SupportSelectors::COPYABLE . '[role="button"][title="Tag"]')->each(static fn(Crawler $badge): ?string => $badge->attr('data-sylament--support--clipboard-text-value')))->toBe(['oak', 'ash']);
+    });
+});
+
+describe('its links', function (): void {
+    beforeEach(function (): void {
+        $this->links = static fn(Crawler $cell): array => $cell->filter(Selectors::TEXT_ITEM . ' a')->each(static fn(Crawler $link): array => [$link->text(), $link->attr('href')]);
+    });
+
+    it('links each value by the record it was read off, joined into one text, on a badge and on a line of its own', function (Closure $layout): void {
+        $larder = new Larder('Pantry');
+        $larder->addJar(new LarderJar('plum'));
+        $larder->addJar(new LarderJar('fig', position: 1));
+        $cell = $this->renderViewComponent($layout(TextColumn::make('jars.label'))->record($larder)->url(fn(LarderJar $relatedRecord): string => "/jars/{$relatedRecord->position}"));
+
+        expect(($this->links)($cell))->toBe([['plum', '/jars/0'], ['fig', '/jars/1']]);
+    })->with([
+        'joined' => [static fn(TextColumn $column): TextColumn => $column],
+        'badged' => [static fn(TextColumn $column): TextColumn => $column->badge()],
+        'on lines' => [static fn(TextColumn $column): TextColumn => $column->listWithLineBreaks()],
+    ]);
+
+    it('links a joined value where the same value alone is linked, and leaves the text of a refused one in its place', function (): void {
+        $column = static fn(array|string $tags): TextColumn => TextColumn::make('tags')->record(['tags' => $tags]);
+        $raw = fn(string $state): string => "/tags/{$state}";
+        $encoded = fn(string $state): string => '/tags/' . rawurlencode($state);
+        $unsafe = fn(string $state): string => $state === 'oak' ? 'javascript:alert(1)' : "/tags/{$state}";
+        $spaced = $this->renderViewComponent($column(['oak', 'red ash'])->url($raw));
+        $refused = $this->renderViewComponent($column(['oak', 'ash'])->url($unsafe));
+
+        expect(($this->links)($spaced))->toBe([['oak', '/tags/oak']])
+            ->and($spaced->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, red ash')
+            ->and(($this->links)($this->renderViewComponent($column('red ash')->url($raw))))->toBe([])
+            ->and(($this->links)($this->renderViewComponent($column(['oak', 'red ash'])->url($encoded))))->toBe([['oak', '/tags/oak'], ['red ash', '/tags/red%20ash']])
+            ->and(($this->links)($refused))->toBe([['ash', '/tags/ash']])
+            ->and($refused->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, ash');
+    });
+
+    it('shows a joined value that looks like markup as text inside its link', function (): void {
+        $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['<b>oak</b>', 'ash']])->url(fn(string $state): string => '/tags/' . mb_strlen($state)));
+
+        expect(($this->links)($cell))->toBe([['<b>oak</b>', '/tags/10'], ['ash', '/tags/3']])
+            ->and($cell->filter(Selectors::TEXT_ITEM . ' b'))->toHaveCount(0);
+    });
+
+    it('links only the values a limit keeps, and asks for no url of the rest', function (int $limit, array $kept): void {
+        $asked = [];
+        $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash', 'elm']])->limitList($limit)
+            ->url(function (string $state) use (&$asked): string {
+                $asked[] = $state;
+
+                return "/tags/{$state}";
+            }));
+
+        expect(($this->links)($cell))->toBe(array_map(static fn(string $tag): array => [$tag, "/tags/{$tag}"], $kept))
+            ->and($asked)->toBe($kept);
+    })->with([
+        'one value' => [1, ['oak']],
+        'a joined list' => [2, ['oak', 'ash']],
+    ]);
+
+    it('opens each link of a joined list and of its badges in a new tab when asked', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->url(fn(string $state): string => "/tags/{$state}")->openUrlInNewTab();
+
+        expect($this->renderViewComponent($column())->filter(Selectors::TEXT_ITEM . ' a[target="_blank"]'))->toHaveCount(2)
+            ->and($this->renderViewComponent($column()->badge())->filter(Selectors::TEXT_ITEM . ' a[target="_blank"]'))->toHaveCount(2);
+    });
+
+    it('draws no link in a joined list or a badge whose url is one for the whole cell', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->url('/tags');
+        $joined = $this->renderViewComponent($column());
+
+        expect($joined->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, ash')
+            ->and($joined->filter('a'))->toHaveCount(0)
+            ->and($this->renderViewComponent($column()->badge())->filter('a'))->toHaveCount(0);
+    });
+
+    it('keeps one copy control around the links of a joined list, copying the whole text, and one on each badge around its link', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->copyable()->tooltip('Tag')->url(fn(string $state): string => "/tags/{$state}");
+        $joined = $this->renderViewComponent($column());
+        $badged = $this->renderViewComponent($column()->badge());
+
+        expect($joined)->toContainElement(SupportSelectors::COPYABLE . '[title="Tag"]' . SupportSelectors::clipboardValue('text', 'oak, ash'), 'oak, ash')
+            ->and($joined->filter(SupportSelectors::COPYABLE))->toHaveCount(1)
+            ->and($joined->filter(SupportSelectors::COPYABLE . ' a'))->toHaveCount(2)
+            ->and($badged->filter(SupportSelectors::BADGE . SupportSelectors::COPYABLE . '[title="Tag"] ' . SupportSelectors::BADGE_LABEL . ' a')->each(static fn(Crawler $link): string => $link->text()))->toBe(['oak', 'ash']);
     });
 });
 

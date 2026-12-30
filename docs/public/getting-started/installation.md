@@ -221,7 +221,8 @@ The `make:sylament-*` commands are commands of [MakerBundle](https://symfony.com
 Flex registers MakerBundle for `dev` in `config/bundles.php`, as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]`, and the webapp pack brings it.
 Without Flex, add that line yourself.
 
-`php bin/console list make` lists Sylament's commands among MakerBundle's own: the nine of the table with a panel, and `make:sylament-field`, `make:sylament-column`, `make:sylament-entry` and `make:sylament-component` without one.
+`php bin/console list make` lists Sylament's commands among MakerBundle's own: the nine of the table with a panel, and `make:sylament-field`, `make:sylament-column` and `make:sylament-component` without one.
+`make:sylament-entry` belongs to `sylament/infolists`, which a panel brings and an application without one requires itself.
 Install MakerBundle in an application that lacks it with:
 
 ```console

@@ -26,7 +26,7 @@ It is `@internal`, as the other makers are, and is a subclass of [support's `Mak
 The class lands in `<root namespace>\Sylament\Infolists\Components`, mirroring Filament's `App\Filament\Infolists\Components`, at the path Composer's PSR-4 map gives, and extends [`Entry`](entry.md).
 Its `protected string $template` names the Twig template `sylament/infolists/components/<kebab>.html.twig`, written under `twig.default_path` and never under `templates/components/`, which ux-twig-component autodiscovers; a sub-namespace (`Admin\Shout`) puts both below it.
 The template is Filament's `EntryView.stub` in Twig: the [entry wrapper](entry.md#the-label-column-is-drawn-only-when-it-holds-something) around a `<div>` carrying the entry's extra attributes and its state.
-An array prints as JSON, a backed enum its value, a pure enum its name and a date its date and time; a collection at the entry's path reaches the template as the list of its items, and any other object with no string form is the first thing to edit.
+An array prints as JSON, or a line that says JSON cannot hold it, a backed enum its value, a pure enum its name and a date its date and time; a collection at the entry's path reaches the template as the list of its items, and any other object with no string form is the first thing to edit.
 The command prints what to do next: add `ShoutEntry::make('<property>')` to an infolist's components, then shape what it shows in the template.
 The class is a service only when the application's own `App\` glob registers it, which a Symfony application's `services.yaml` does for `src/`; the maker edits no configuration.
 

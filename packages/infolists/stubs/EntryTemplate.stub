@@ -4,7 +4,7 @@
     <div {{ sy_attrs(component.getExtraAttributes) }}>
         {# A list or a map prints as JSON, a backed enum its value, a pure enum its name and a date its date and time; any other state prints as it is. #}
         {% if state is iterable %}
-            {{ state|json_encode }}
+            {{ state|json_encode(constant('JSON_INVALID_UTF8_SUBSTITUTE')) ?: 'This list holds a value JSON cannot print.' }}
         {% elseif state.cases is defined %}
             {{ state.value ?? state.name }}
         {% elseif state.getTimestamp is defined %}

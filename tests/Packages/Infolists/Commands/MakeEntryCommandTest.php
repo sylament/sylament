@@ -75,4 +75,6 @@ it("generates an entry that renders unedited inside its wrapper, showing the rec
     'a date' => [new DateTimeImmutable('2024-03-05 12:00:00'), 'March 5, 2024 12:00'],
     'an array' => [['oak', ['ash']], '["oak",["ash"]]'],
     'a collection' => [new ArrayCollection(['oak']), '["oak"]'],
+    'a list with bytes that are no UTF-8' => [["a\xB1"], '["a\ufffd"]'],
+    'a list JSON cannot hold' => [[PlainSuit::Hearts], 'This list holds a value JSON cannot print.'],
 ]);

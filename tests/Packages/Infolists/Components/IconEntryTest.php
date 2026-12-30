@@ -14,6 +14,7 @@ use Sylament\Tests\Fixtures\Infolists\UnlabeledShade;
 use Sylament\Tests\Fixtures\SecondaryEntity\Dome;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
 
 const ICON_ENTRY = '.sy-in-icon';
 
@@ -171,10 +172,10 @@ describe('a tooltip', function (): void {
             ->and($render->filter('span:not(' . SupportSelectors::SCREEN_READER_ONLY . ')'))->toHaveCount($title === null ? 0 : 1);
     })->with([
         'a string' => ['Ash', 'Ash'],
-        'markup, stripped of tags' => [new Twig\Markup('<b>Ash</b>', 'UTF-8'), 'Ash'],
+        'markup, stripped of tags' => [new Markup('<b>Ash</b>', 'UTF-8'), 'Ash'],
         'zero' => ['0', '0'],
         'a blank one' => [' ', null],
-        'markup of tags alone' => [new Twig\Markup('<br>', 'UTF-8'), null],
+        'markup of tags alone' => [new Markup('<br>', 'UTF-8'), null],
     ]);
 });
 
@@ -184,7 +185,7 @@ describe('over a blank state', function (): void {
 
         expect($render)->toContainElement(ICON_ENTRY . '[data-kind="flag"][title="<b>Never</b> said"] ' . Selectors::PLACEHOLDER, 'Unknown')
             ->and($render->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(0)
-            ->and($this->renderEntry(IconEntry::make('flagged')->emptyTooltip(new Twig\Markup('<b>Never</b>', 'UTF-8')), ['flagged' => null])->filter(ICON_ENTRY)->attr('title'))->toBe('Never');
+            ->and($this->renderEntry(IconEntry::make('flagged')->emptyTooltip(new Markup('<b>Never</b>', 'UTF-8')), ['flagged' => null])->filter(ICON_ENTRY)->attr('title'))->toBe('Never');
     });
 });
 

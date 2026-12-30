@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Infolists\Components;
 
-use Doctrine\Persistence\ManagerRegistry;
 use BackedEnum;
+use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Infolists\Twig\InfolistsIconAlias;
 use Sylament\Schemas\State\RecordManager;
 use Sylament\Support\Components\Concerns\CanWrap;

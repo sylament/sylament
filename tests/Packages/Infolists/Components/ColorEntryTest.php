@@ -21,7 +21,7 @@ describe('a swatch', function (): void {
     })->with([
         'zero' => ['0', '0', '0'],
         'a blank one' => [' ', '#ff0000', null],
-        'markup of tags alone' => [new Twig\Markup('<br>', 'UTF-8'), '#ff0000', null],
+        'markup of tags alone' => [new Markup('<br>', 'UTF-8'), '#ff0000', null],
     ]);
 
     it('is painted with each color and named by it, in a root that wraps', function (): void {
@@ -107,7 +107,7 @@ describe('a linked swatch with nothing to name it', function (): void {
         expect($links->each(static fn(Crawler $link): ?string => $link->attr('aria-label')))->toBe([$name, null]);
     })->with([
         'its own' => [null, 'Shades'],
-        'markup, read as text' => [new Twig\Markup('<b>Wood</b> &amp; stone', 'UTF-8'), 'Wood & stone'],
+        'markup, read as text' => [new Markup('<b>Wood</b> &amp; stone', 'UTF-8'), 'Wood & stone'],
     ]);
 });
 
@@ -125,7 +125,7 @@ describe('over a blank state', function (): void {
 
         expect($render)->toContainElement(COLOR_ENTRY . '[data-kind="brand"][title="<b>Never</b> picked"] ' . Selectors::PLACEHOLDER, 'No color')
             ->and($render->filter(SWATCH))->toHaveCount(0)
-            ->and($this->renderEntry(ColorEntry::make('accent')->emptyTooltip(new Twig\Markup('<b>Never</b>', 'UTF-8')), ['accent' => null])->filter(COLOR_ENTRY)->attr('title'))->toBe('Never');
+            ->and($this->renderEntry(ColorEntry::make('accent')->emptyTooltip(new Markup('<b>Never</b>', 'UTF-8')), ['accent' => null])->filter(COLOR_ENTRY)->attr('title'))->toBe('Never');
     });
 });
 

@@ -4,7 +4,7 @@ ports:
   - vendor/filament/infolists/src/Components/KeyValueEntry.php
   - vendor/filament/infolists/resources/css/components/key-value.css
 owns:
-  - packages/infolists/assets/src/styles/components/key-value.css
+  - packages/infolists/assets/src/styles/components/key-value-entry.css
   - packages/infolists/src/Components/KeyValueEntry.php
   - packages/infolists/templates/partials/KeyValueEntry/
 ---
@@ -23,7 +23,7 @@ The state is an array, a `Traversable` or the `stdClass` a JSON column read as a
 | `emptyTooltip()` on the table while there is no pair | [`KeyValueEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | [diverges](#the-empty-tooltip-is-drawn) · [semantics](#a-tooltip-draws-nothing) |
 | [`url()` over `$state` or `$relatedRecord`](../../../packages/infolists/src/Components/KeyValueEntry.php) | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [diverges](#a-url-over-the-state-links-the-whole-table) |
 | `emptyMessage()`, deprecated for `placeholder()` | [`KeyValueEntry::emptyMessage()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
-| [`key-value.css`](../../../packages/infolists/assets/src/styles/components/key-value.css) | [`components/key-value.css`](../../../vendor/filament/infolists/resources/css/components/key-value.css) | done | — | — |
+| [`key-value-entry.css`](../../../packages/infolists/assets/src/styles/components/key-value-entry.css) | [`components/key-value.css`](../../../vendor/filament/infolists/resources/css/components/key-value.css) | done | — | — |
 
 ## Blocks
 

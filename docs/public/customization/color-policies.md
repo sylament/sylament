@@ -202,11 +202,13 @@ It keeps the badge's two text slots.
 
 <Example name="customization/color-policies/high-contrast-badge" no-preview />
 
-Every shipped policy lives in the `Colors\Components` namespace of its package and is a public service, and every one but `Sylament\Tables\Colors\Components\TextColumnComponent\ItemComponent` implements `HasDefaultGrayColor`.
+Every shipped policy lives in the `Colors\Components` namespace of its package and is a public service, and every one but `Sylament\Infolists\Colors\Components\TextEntryComponent\ItemComponent` and `Sylament\Tables\Colors\Components\TextColumnComponent\ItemComponent` implements `HasDefaultGrayColor`.
 
 | Policy | What it colors |
 | --- | --- |
 | `Sylament\Infolists\Colors\Components\IconEntryComponent\IconComponent` | The icons of an icon entry |
+| `Sylament\Infolists\Colors\Components\TextEntryComponent\ItemComponent` | The values of a text entry not drawn as badges |
+| `Sylament\Infolists\Colors\Components\TextEntryComponent\ItemComponent\IconComponent` | The icons beside the values of a text entry |
 | `Sylament\Notifications\Colors\Components\NotificationComponent` | A [Notification](../notifications/notification.md#coloring-the-notification), by its color |
 | `Sylament\Notifications\Colors\Components\NotificationComponent\IconComponent` | The icon of a notification, by its icon color, or its status without one |
 | `Sylament\Schemas\Colors\Components\IconComponent` | A schema [Icon](../schemas/icon.md) |

@@ -17,7 +17,7 @@ The state is an array, a `Traversable` or the `stdClass` a JSON column read as a
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| Construction and the table of pairs | [`KeyValueEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | [semantics](#a-traversable-is-read-as-its-pairs) · [diverges](#a-state-without-pairs-is-refused) · [diverges](#a-value-is-printed-as-what-it-is) |
+| Construction and the table of pairs | [`KeyValueEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | [semantics](#a-traversable-is-read-as-its-pairs) · [semantics](#a-keyvalue-fields-own-path-shows-the-fields-rows) · [diverges](#a-value-that-holds-no-pairs-is-one-pair) · [diverges](#a-value-is-printed-as-what-it-is) · [diverges](#an-object-prints-no-property) |
 | [`keyLabel()` / `valueLabel()`](../../../packages/infolists/src/Components/KeyValueEntry.php) | [`KeyValueEntry::keyLabel()` …](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | — |
 | The *No entries* placeholder, replaced by `placeholder()` | [`KeyValueEntry::setUp()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | — |
 | `emptyTooltip()` on the table while there is no pair | [`KeyValueEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | [diverges](#the-empty-tooltip-is-drawn) · [semantics](#a-tooltip-draws-nothing) |
@@ -45,19 +45,31 @@ An `Iterator`, such as a generator, reaches the entry as the array [the state is
 
 The table has no value a `tooltip()` could belong to, and Filament's draws none either.
 
+### A `KeyValue` field's own path shows the field's rows
+
+In an item of a `Repeater` over a JSON column, an entry at the path of a `KeyValue` field reads what the item holds live, which is the field's rows, so each pair reads `0` beside `{"key":…,"value":…}`.
+Give the entry a path of its own with `state()` to show pairs there.
+
 ## Divergences
 
-### A state without pairs is refused
+### A value that holds no pairs is one pair
 
-A string, a number or any other object that holds no pairs throws a `LogicException` naming the entry, the type and the fix, where Filament's `foreach` fails on it with a warning.
-A blank one draws the placeholder.
+A string, a number, a boolean or an object that holds no pairs is one pair under the key `0`, as PHP's array cast makes it, where Filament's `foreach` fails on it.
+The entry throws over no state: a developer who names the wrong field sees its value, and what a browser writes into a repeater item cannot fail the request.
+A blank string and `null` draw the placeholder, while `false` and `0` are values.
 
 ### A value is printed as what it is
 
-`null` is an empty cell, and a string, a number, a `Stringable` and a `Markup` print as they are, a `Markup` unescaped.
-`true` and `false` read as those words, where Filament prints `1` and nothing, and an empty cell there would say that there is no value.
+`null` is an empty cell, and `true` and `false` read as those words, where Filament prints `1` and nothing, and an empty cell there would say that there is no value.
 A message is translated, an enum reads by its label, else its backing value, else the name of its case, and a date in the schema's default date-time format and the application's time zone, as a [text entry](text-entry.md) prints one.
-Anything else is JSON with slashes and non-ASCII characters as they are and invalid UTF-8 replaced, a `Traversable` as its pairs, and a value JSON cannot hold, such as `NAN`, shows as its type, so no record breaks the page.
+`NAN` and `INF` print as those words, and a `Markup` in a cell of its own prints unescaped.
+An array, a `stdClass` or a `Traversable` is JSON of its entries, each printed by the same rules, under its keys where each names one entry and as a list otherwise.
+A structure nested past sixteen levels, one that holds itself among them, shows the type it stops at.
+
+### An object prints no property
+
+A `JsonSerializable` object prints what it answers and a `Stringable` one its text; any other object prints its class name, where Filament encodes its public properties.
+An entity's fields therefore reach the page only through what it declares, and printing it loads no relation, since Doctrine has no list of hidden attributes as Eloquent does.
 
 ### The empty tooltip is drawn
 

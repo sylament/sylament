@@ -29,7 +29,8 @@
     }
 
     & > .sy-icon,
-    & > a > .sy-icon {
+    & > a > .sy-icon,
+    & > span > .sy-icon {
         @apply text-gray-400 dark:text-gray-500;
 
         &.sy-color {

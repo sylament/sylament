@@ -26,6 +26,7 @@ Its icon list, its boolean arms and its size come from support's `HasIconItems`,
 | `icon()`, `icons()`, `color()`, `colors()`, `tooltip()` and `url()` per value | [`Concerns\HasIcon`](../../../vendor/filament/infolists/src/Components/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/infolists/src/Components/Concerns/HasColor.php) | done | — | [state-decorations.md](../support/state-decorations.md) |
 | [`isBooleanState()`: what an unset `boolean()` answers](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::isBoolean()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-entrys-record) |
 | The screen-reader text beside each icon | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md#the-icon-is-hidden-and-the-span-beside-it-is-the-only-name) |
+| `tooltip()` shown on hover | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#an-elements-title-carries-an-icons-tooltip) |
 | [`canWrapByDefault()`](../../../packages/infolists/src/Components/IconEntry.php) and `wrap()` | [`IconEntry::canWrapByDefault()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | — |
 | [`InfolistsIconAlias`](../../../packages/infolists/src/Twig/InfolistsIconAlias.php): the two boolean icons | [`View/InfolistsIconAlias.php`](../../../vendor/filament/infolists/src/View/InfolistsIconAlias.php) | done | — | — |
 | [`IconComponent`](../../../packages/infolists/src/Colors/Components/IconEntryComponent/IconComponent.php): the color policy of an icon | [`View/Components/IconEntryComponent`](../../../vendor/filament/infolists/src/View/Components/IconEntryComponent) | done | — | [diverges](#the-icon-policy-measures-the-dark-surface-against-gray-900) |
@@ -39,7 +40,7 @@ An application overrides one in `templates/bundles/SylamentInfolistsBundle/parti
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
 | `icon_entry_placeholder` | [`partials/IconEntry/index.html.twig`](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | The placeholder, while the state is blank and a placeholder is set | `<p class="sy-in-placeholder">` | yes |
-| `icon_entry_item` | [`partials/IconEntry/index.html.twig`](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | One value's icon with its screen-reader text and link | the icon's `<svg>` and its text, or the `<a>` around them | yes |
+| `icon_entry_item` | [`partials/IconEntry/index.html.twig`](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | One value's icon with its screen-reader text, tooltip and link | the icon's `<svg>` and its text, or the `<a>` or `<span>` around them | yes |
 
 ## Divergences
 
@@ -49,6 +50,13 @@ Filament asks `$record->hasCast($this->getName(), ['bool', 'boolean'])` of the r
 The port asks the mapping of that record's class for the type of the field of that name, through the manager that maps the class.
 An array, an object no manager maps and an application without Doctrine answer `false`, so a DTO's `bool` draws nothing until `boolean()`.
 The answer is kept by record class, so an entry drawn for records of two classes answers each by its own mapping.
+
+### An element's `title` carries an icon's tooltip
+
+Filament binds a tooltip script to the `<svg>`; here a tooltip is a `title` attribute, which a browser shows on no SVG element.
+So the item's `<a>` carries it, or a `<span>` drawn around the icon for the tooltip alone, and the stylesheet paints an icon inside either.
+The screen-reader text beside the icon stays the item's one name.
+[`IconColumn`](../tables/icon-column.md) puts its `title` on the `<svg>`, so the markup of the two differs here.
 
 ### The icon policy measures the dark surface against `gray-900`
 

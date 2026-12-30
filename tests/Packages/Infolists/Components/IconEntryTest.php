@@ -67,7 +67,8 @@ describe('each value of a list', function (): void {
             ->and($links->each(static fn(Crawler $link): string => $link->text()))->toBe(['checkoak true', 'x-markash false']);
 
         foreach ([['oak true', 'success'], ['ash false', 'danger']] as $index => [$title, $color]) {
-            expect($links->eq($index)->filter(SupportSelectors::ICON . SupportSelectors::color($color) . "[title=\"{$title}\"]"))->toHaveCount(1);
+            expect($links->eq($index)->filter(SupportSelectors::ICON . SupportSelectors::color($color)))->toHaveCount(1)
+                ->and($links->eq($index)->attr('title'))->toBe($title);
         }
 
         expect($links->eq(0)->filter(SupportSelectors::ICON . '.sy-size-xs'))->toHaveCount(1)
@@ -86,6 +87,22 @@ describe('each value of a list', function (): void {
             ->and($this->renderEntry($entry()->listWithLineBreaks()->wrap(false)->alignEnd(), ['tags' => ['oak']])
                 ->filter(ICON_ENTRY . '.sy-in-icon-has-line-breaks' . SupportSelectors::align('end') . ':not(' . SupportSelectors::WRAPPED . ')'))->toHaveCount(1);
     });
+});
+
+describe('a tooltip', function (): void {
+    it('stands on an element a browser shows it on, never on the icon, and only where there is one', function (mixed $tooltip, ?string $title): void {
+        $render = $this->renderEntry(IconEntry::make('tag')->icon('heroicons:check')->tooltip($tooltip), ['tag' => 'oak'])->filter(ICON_ENTRY);
+
+        expect($render->filter('svg[title]'))->toHaveCount(0)
+            ->and($render->filter('[title]')->extract(['_name', 'title']))->toBe($title === null ? [] : [['span', $title]])
+            ->and($render->filter('[title] > ' . SupportSelectors::ICON))->toHaveCount($title === null ? 0 : 1);
+    })->with([
+        'a string' => ['Ash', 'Ash'],
+        'markup, stripped of tags' => [new Twig\Markup('<b>Ash</b>', 'UTF-8'), 'Ash'],
+        'zero' => ['0', '0'],
+        'a blank one' => [' ', null],
+        'markup of tags alone' => [new Twig\Markup('<br>', 'UTF-8'), null],
+    ]);
 });
 
 describe('over a blank state', function (): void {

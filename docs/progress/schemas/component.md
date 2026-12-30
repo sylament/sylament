@@ -318,11 +318,10 @@ A fill alone treats one kind of these as state-bound, a layout [its closures hav
 A component of an application's own that extends `Component` and carries a path is no field either, with children or without.
 Its value could never be saved, because `getState()` keeps the paths of fields alone, so sending it to the browser would only have the save write `null` in its place.
 One that holds a value extends [`Field`](../../../packages/forms/src/Components/Field.php).
-On one that does not, `state()` and `$set()` put a value into the bag and still not into what is saved.
+`state()` and `$set()` write nothing on one that does not, unless it overrides `isStateBound()`, which puts the value into the bag and still not into what is saved.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it and runs no update hook.
-`$set()` on the path of a display writes nothing, and neither does one on the path of a layout of displays, even where a field elsewhere has a path beneath it.
-On the path of a layout of a text, or of nothing, it writes, because such fields are all it can mean: `$set('meta', [])` empties `TextInput::make('meta.code')` beside a `Group::statePath('meta')` around a text.
+It ignores a write to its raw state as well, so `$set()` on its path writes nothing, unless [a field lies beneath the path](set.md#a-write-at-the-path-of-a-component-that-only-displays-reaches-the-fields-beneath-it).
 A layout that leaves its children to a closure takes the value even while it shows no field, since the closure may choose one by it (`$set('address', [...])` before a group that shows the fields of an address it has); where it then shows none, the value stays in the bag and `getState()` leaves it out.
 
 What it reads there depends on who answers.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\State;
 
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Schema;
 
 class Set
 {
@@ -27,6 +28,11 @@ class Set
 
         $state = $this->component->evaluate($state);
 
+        // What only displays at the path takes nothing, but a field beneath it does.
+        if ($component?->isStateBound() === false && $this->hasStateBoundComponentBeneath($path, $this->component->getRootContainer())) {
+            $component = null;
+        }
+
         if ($component instanceof Component) {
             $component->state($state);
 
@@ -41,7 +47,19 @@ class Set
     }
 
     /**
-     * Writes a path no component names, through the root schema where it lies beneath its state path: while the schema
+     * Looks among the components that are built, since a closure may be building others from what the display shows.
+     */
+    private function hasStateBoundComponentBeneath(string $path, Schema $schema): bool
+    {
+        return array_any(
+            $schema->getComponents(withActions: false),
+            fn(Component $component): bool => (str_starts_with((string) $component->getStatePath(), "{$path}.") && $component->isStateBound())
+                || array_any($component->getChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => $this->hasStateBoundComponentBeneath($path, $childSchema)),
+        );
+    }
+
+    /**
+     * Writes a path no field names, through the root schema where it lies beneath its state path: while the schema
      * is read off a record, what a closure sets is not for the host.
      */
     private function setOnHost(string $path, mixed $state): void

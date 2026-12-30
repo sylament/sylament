@@ -413,6 +413,7 @@ The field case is pinned.
 Filament re-reads relationship-backed state inside `Schema::getState()`: after `saveRelationships()` it calls `loadStateFromRelationships(shouldHydrate: true)`, before dehydration, or after the `afterValidate` callback when the host hands one, as its `EditRecord::save()` does.
 Here there is no save walk to hang it on — the hooks run inside `getData()`, against an in-memory graph nothing has flushed yet — so the reload is the **host's** to call once its flush has run.
 Where a closure inside the component chooses its fields, the reload repeats until they settle, as [a fill does](#a-record-fill-shows-its-closures-the-record-before-they-choose): an item the save has just stored has its key only now, and its closures build its fields from what the first load gives it.
+A save that stores nothing new runs them once more for it, because they may choose by the record the save has written, and no further.
 [`EditRecord::save()`](../panels/edit-record.md) and [`EditProfile::save()`](../panels/edit-profile.md) call `$schema->loadStateFromRelationships()` after `handleRecordUpdate()` and before `afterSave`.
 The name is Filament's; the `$shouldHydrate` parameter is dropped, because the one caller that matters passes `true` — it always hydrates.
 

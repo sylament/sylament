@@ -258,33 +258,24 @@ trait HasComponents
     }
 
     /**
-     * {@see getFlatComponents()} as the child schemas stand, without the children a closure has yet to build.
+     * {@see getFlatComponents()} as the child schemas stand, without the children a closure has yet to build; with a
+     * component, that one and what it holds.
      *
      * @return list<Component>
      */
-    private function getBuiltFlatComponents(): array
+    private function getBuiltFlatComponents(?Component $within = null): array
     {
-        $components = [];
+        $flatComponents = [];
 
-        foreach ($this->getComponents(withActions: false) as $component) {
-            array_push($components, $component, ...$this->getBuiltFlatComponentsWithin($component));
+        foreach ($within instanceof Component ? [$within] : $this->getComponents(withActions: false) as $component) {
+            $flatComponents[] = $component;
+
+            foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
+                array_push($flatComponents, ...$childSchema->getBuiltFlatComponents());
+            }
         }
 
-        return $components;
-    }
-
-    /**
-     * @return list<Component>
-     */
-    private function getBuiltFlatComponentsWithin(Component $component): array
-    {
-        $components = [];
-
-        foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
-            array_push($components, ...$childSchema->getBuiltFlatComponents());
-        }
-
-        return $components;
+        return $flatComponents;
     }
 
     /**
@@ -307,12 +298,32 @@ trait HasComponents
     }
 
     /**
-     * Whether a state-bound component maps its own path as far as the child schemas that are built can tell. A layout
-     * whose closure has yet to choose its children does: that closure may choose by the whole value there.
+     * The record path map of the components that are built, refusing nothing. A layout whose closure has yet to choose its
+     * children maps the whole value at its path, which that closure may choose by.
+     *
+     * @return array<string, Component>
      */
-    private function isBuiltLeaf(Component $component): bool
+    private function getBuiltRecordPathMap(): array
     {
-        return array_all($component->getChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => !array_any($childSchema->getBuiltFlatComponents(), static fn(Component $child): bool => $child->isStateBound()));
+        $map = [];
+
+        foreach ($this->getComponents(withActions: false) as $component) {
+            $nestedMap = [];
+
+            foreach ($component->ownsRecordSubtree() ? [] : $component->getChildSchemas(shouldBuild: false) as $childSchema) {
+                $nestedMap = array_replace($nestedMap, $childSchema->getBuiltRecordPathMap());
+            }
+
+            $recordPath = $component->getRecordStatePath();
+
+            if ($nestedMap === [] && $recordPath !== null && $component->isStateBound()) {
+                $map[$recordPath] = $component;
+            }
+
+            $map = array_replace($map, $nestedMap);
+        }
+
+        return $map;
     }
 
     /**
@@ -324,11 +335,12 @@ trait HasComponents
     }
 
     /**
-     * Has every closure that builds child schemas build them again from the state it finds then.
+     * Has every closure that builds child schemas, or every one in a component, build them again from the state it finds
+     * then.
      */
-    private function forgetChildSchemas(): void
+    private function forgetChildSchemas(?Component $within = null): void
     {
-        foreach ($this->getBuiltFlatComponents() as $component) {
+        foreach ($this->getBuiltFlatComponents($within) as $component) {
             $component->clearCachedChildSchemas();
         }
     }

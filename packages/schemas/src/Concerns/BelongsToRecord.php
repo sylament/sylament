@@ -148,18 +148,15 @@ trait BelongsToRecord
      * owner — which a violation raised inside that owner's related record is
      * still spoken in.
      *
-     * With `$shouldBuild` false no closure runs, a layout whose closure has yet to choose its children maps the whole
-     * value at its path, and nothing is refused, since the walk that builds them asks again.
-     *
      * @return array{array<string, Component>, array<string, Component>}
      */
-    private function collectRecordPaths(bool $shouldBuild = true): array
+    private function collectRecordPaths(): array
     {
         $map = [];
         $owners = [];
         $hooked = [];
 
-        foreach ($shouldBuild ? $this->getFlatComponents(withActions: false) : $this->getBuiltFlatComponents() as $component) {
+        foreach ($this->getFlatComponents(withActions: false) as $component) {
             $isStateBound = $component->isStateBound();
 
             if (! $isStateBound && $component->hasStatePath()) {
@@ -176,7 +173,7 @@ trait BelongsToRecord
 
             $ownsSubtree = $component->ownsRecordSubtree();
 
-            if (! $ownsSubtree && ($shouldBuild ? $component->hasPathBearingDescendants() : ! $this->isBuiltLeaf($component))) {
+            if (! $ownsSubtree && $component->hasPathBearingDescendants()) {
                 continue;
             }
 
@@ -188,7 +185,7 @@ trait BelongsToRecord
 
             $claimant = $map[$recordPath] ?? null;
 
-            if ($shouldBuild && ($claimant instanceof Component) && ($ownsSubtree || $claimant->ownsRecordSubtree())) {
+            if (($claimant instanceof Component) && ($ownsSubtree || $claimant->ownsRecordSubtree())) {
                 throw new LogicException(sprintf(
                     '%s and %s both map record path "%s", which one of them maps wholesale — the walks route a path through a single component, so the other would neither fill nor save. Give one of them a different state path; two components entangling the same relationship() are not merged, so declare it on one of them and nest every field it maps inside that one.',
                     $claimant::class,
@@ -218,7 +215,7 @@ trait BelongsToRecord
                     continue;
                 }
 
-                if ($shouldBuild && ! $this->isInsideOwnerTree($component, $owner)) {
+                if (! $this->isInsideOwnerTree($component, $owner)) {
                     throw new LogicException(sprintf(
                         '%s declares state path "%s", which nests under "%s" — a path %s maps wholesale, so this component would neither fill nor save. Move it inside that component\'s schema, or move its state path out from under "%s".',
                         $component::class,
@@ -235,7 +232,7 @@ trait BelongsToRecord
             }
         }
 
-        foreach ($shouldBuild ? $hooked : [] as $component) {
+        foreach ($hooked as $component) {
             if (in_array($component, $map, true)) {
                 continue;
             }
@@ -507,7 +504,10 @@ trait BelongsToRecord
         $this->forgetChildSchemas();
 
         try {
-            return $this->readStateOfChosenComponents($record);
+            return $this->readWhileClosuresChoose(
+                fn(): array => $this->readMappedState($record, $this->getBuiltRecordPathMap()),
+                $this->previewState(...),
+            );
         } finally {
             [$this->previewedState, $this->shownComponents] = [$previewedState, $shownComponents];
             $this->forgetChildSchemas();
@@ -515,69 +515,65 @@ trait BelongsToRecord
     }
 
     /**
-     * Reads the components no closure chooses, lets the closures choose by what was read, and reads again until a read
-     * repeats an earlier one. A closure inside a component that holds state runs only once that state has been read and
-     * shown: until then a layout is read as the whole value at its path, which its closure may choose by.
+     * Reads the components as they are built, shows the closures what was read, lets them choose again, and so on until
+     * a read finds what an earlier one found, for closures shown the state of the same components. A closure inside a
+     * component that holds state runs only once that state was read and shown: until then a layout is read as the whole
+     * value at its path, which its closure may choose by.
      *
-     * The read that repeats is then the last one, unless the closures keep trading places, such as two that each ask for
-     * the field the other one chooses. The state holds what each of them chose in turn then, so that none finds its
-     * field empty.
+     * The answer is the read that repeats, unless the closures trade places, such as two that each ask for the field the
+     * other one chooses. It holds what every read since the repeated one found then, so that none finds its field empty.
+     *
+     * @param Closure(): array<string, mixed>     $read
+     * @param Closure(array<string, mixed>): void $show
+     * @param Component|null                      $within the component whose closures choose, null for all of the schema
      *
      * @return array<string, mixed>
      */
-    private function readStateOfChosenComponents(object $record): array
+    private function readWhileClosuresChoose(Closure $read, Closure $show, ?Component $within = null): array
     {
+        $shownComponents = $this->shownComponents;
         $states = [];
         $reads = [];
         $shownPaths = [];
 
-        do {
-            $states[] = $this->readMappedState($record, $this->collectRecordPaths(shouldBuild: false)[0]);
-            $repeated = $this->repeatsRead(array_last($states), $this->getBuiltFlatComponents(), $shownPaths, $reads);
+        try {
+            do {
+                $states[] = $found = $read();
 
-            if ($repeated === null) {
-                $this->previewState(array_last($states));
-                $this->forgetChildSchemas();
-                $this->buildChildSchemas($shownPaths);
-            }
-        } while ($repeated === null && count($reads) < self::MAX_READS);
+                foreach ($this->getBuiltFlatComponents($within) as $component) {
+                    if ($component->hasStatePath() && $component->choosesChildComponents()) {
+                        $shownPaths[(string) $component->getRecordStatePath()] = true;
+                    }
+                }
 
-        // The walks above refuse nothing.
-        $this->getRecordPathMap();
+                // A record may answer another instance to each read.
+                array_walk_recursive($found, static function (mixed &$value): void {
+                    $value = is_object($value) ? $value::class : $value;
+                });
 
-        /** @var array<string, mixed> $state */
-        $state = array_replace_recursive(...array_slice($states, $repeated ?? -1));
+                $repeated = array_search([$found, $shownPaths], $reads, true);
+                $reads[] = [$found, $shownPaths];
 
-        return $state;
-    }
+                if ($repeated === count($reads) - 2) {
+                    return array_last($states);
+                }
 
-    /**
-     * Which earlier read this one repeats, null when it is a new one: two that found the same, for closures that have
-     * been shown the state of the same components, leave them nothing new to choose by. An object counts by its class,
-     * since a record may answer another instance to each read.
-     *
-     * @param array<string, mixed>                                   $state
-     * @param list<Component>                                        $components those it was made for
-     * @param array<string, true>                                    $shownPaths of the components whose closures are shown their state from this read on
-     * @param list<array{array<string, mixed>, array<string, true>}> $reads
-     */
-    private function repeatsRead(array $state, array $components, array &$shownPaths, array &$reads): ?int
-    {
-        foreach ($components as $component) {
-            if ($component->hasStatePath() && $component->choosesChildComponents()) {
-                $shownPaths[(string) $component->getRecordStatePath()] = true;
-            }
+                /** @var array<string, mixed> $state */
+                $state = $repeated === false ? array_last($states) : array_replace_recursive(...array_slice($states, $repeated));
+
+                $show($state);
+                $this->shownComponents = $this->getBuiltFlatComponents();
+                $this->forgetChildSchemas($within);
+
+                foreach ($within instanceof Component ? $within->getChildSchemas() : [$this] as $schema) {
+                    $schema->buildChildSchemas($shownPaths);
+                }
+            } while ($repeated === false && count($reads) < self::MAX_READS);
+
+            return $state;
+        } finally {
+            $this->shownComponents = $shownComponents;
         }
-
-        array_walk_recursive($state, static function (mixed &$value): void {
-            $value = is_object($value) ? $value::class : $value;
-        });
-
-        $read = [$state, $shownPaths];
-        $repeated = array_search($read, $reads, true);
-        $reads[] = $read;
-
-        return $repeated === false ? null : $repeated;
     }
 
     /**
@@ -593,7 +589,6 @@ trait BelongsToRecord
 
         $this->previewedState = $state;
         $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, shouldBuild: false);
-        $this->shownComponents = $this->getBuiltFlatComponents();
     }
 
     /**
@@ -655,59 +650,28 @@ trait BelongsToRecord
                 continue;
             }
 
-            $hasChosenComponents = $this->isRoot() && $component->choosesChildComponents();
-
-            if ($hasChosenComponents) {
-                $this->loadStateOfChosenComponents($component, $record);
-            } else {
-                $component->rawState($component->loadStateFromRelationships($record));
+            $read = static fn(): array => ['state' => $component->loadStateFromRelationships($record)];
+            $show = static function (array $read) use ($component): void {
+                $component->rawState($read['state']);
                 $component->hydrateState(applyDefaults: false);
+            };
+
+            // An item the save has just stored has its key only now, so its closures choose by what the first load gives it.
+            if ($this->isRoot() && $component->choosesChildComponents()) {
+                $this->readWhileClosuresChoose($read, $show, $component);
+            } else {
+                $show($read());
             }
 
             foreach ($component->getChildSchemas() as $childSchema) {
                 $childSchema->hydrateState(applyDefaults: false);
                 $childSchema->callAfterStateHydrated();
-
                 $childSchema->fillStateWithNull();
             }
 
             $component->callAfterStateHydrated();
             $component->fillStateWithNull();
         }
-    }
-
-    /**
-     * Loads the state of a component whose closures choose what it holds, until a load repeats an earlier one, as
-     * {@see readStateOfChosenComponents()} does: an item the save has just stored has its key only now.
-     */
-    private function loadStateOfChosenComponents(Component $component, object $record): void
-    {
-        $loads = [];
-        $shownPaths = [];
-
-        do {
-            $state = $component->loadStateFromRelationships($record);
-            $component->rawState($state);
-            $component->hydrateState(applyDefaults: false);
-
-            $components = [$component, ...$this->getBuiltFlatComponentsWithin($component)];
-            $repeated = $this->repeatsRead(['state' => $state], $components, $shownPaths, $loads);
-            $this->shownComponents = [...$components, ...$this->getBuiltFlatComponents()];
-
-            try {
-                foreach ($components as $builtComponent) {
-                    $builtComponent->clearCachedChildSchemas();
-                }
-
-                foreach ($component->getChildSchemas() as $childSchema) {
-                    $childSchema->buildChildSchemas($shownPaths);
-                }
-            } finally {
-                $this->shownComponents = null;
-            }
-        } while ($repeated === null && count($loads) < self::MAX_READS);
-
-        $this->forgetChildSchemas();
     }
 
     /**

@@ -651,6 +651,37 @@ describe('loadStateFromRelationships()', function (): void {
             ->and($this->statementsRun())->toHaveCount($statements);
     });
 
+    it('lets the closures of an item choose by what the save has written, running each once for the save, the reload and the page', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '12']));
+        $cabinet->addDrawer(new CabinetDrawer('Bottom', ['code' => '13']));
+        $this->seed($cabinet);
+        $runs = 0;
+        CabinetLayoutForm::layOut(static function () use (&$runs): array {
+            return [Repeater::make('drawers')->relationship()->components([
+                TextInput::make('label'),
+                Section::make()->components(static function (mixed $record) use (&$runs): array {
+                    $runs++;
+
+                    return $record instanceof CabinetDrawer && $record->label === 'New' ? [TextInput::make('details.code')] : [];
+                }),
+            ])];
+        });
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
+        $runs = 0;
+        $tester->call('save');
+
+        expect($runs)->toBe(2 * 3);
+
+        $tester->set('data.drawers.record-1.label', 'New')->call('save');
+
+        expect($tester->component()->data['drawers']['record-1'])->toBe(['label' => 'New', 'details' => ['code' => '12']]);
+
+        $tester->call('save');
+
+        expect($this->reload($cabinet)->drawers->first()->details)->toBe(['code' => '12']);
+    });
+
     it('hands a relationship back as the flushed record gives it, so a field the save never wrote reads what the record holds', function (): void {
         $this->seed(new InvoiceLine(new Invoice(7), line: 1, note: 'Stored'));
         $line = $this->entityManager()->find(InvoiceLine::class, ['invoice' => 7, 'line' => 1]);

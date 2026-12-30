@@ -744,6 +744,15 @@ Its blocks read `component`, the `TextEntry`.
 | `text_entry_item` | One value with its badge, icon, link and copy control |
 | `text_entry_list_limited_message` | The message that counts, shows or hides the values past the list limit |
 
+`@SylamentInfolists/partials/IconEntry/index.html.twig` draws what an icon entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/IconEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/IconEntry/index.html.twig`.
+Its blocks read `component`, the `IconEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `icon_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `icon_entry_item` | The icon of one value with its screen-reader text and link |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

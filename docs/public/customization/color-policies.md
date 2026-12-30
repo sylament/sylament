@@ -206,6 +206,7 @@ Every shipped policy lives in the `Colors\Components` namespace of its package a
 
 | Policy | What it colors |
 | --- | --- |
+| `Sylament\Infolists\Colors\Components\IconEntryComponent\IconComponent` | The icons of an icon entry |
 | `Sylament\Notifications\Colors\Components\NotificationComponent` | A [Notification](../notifications/notification.md#coloring-the-notification), by its color |
 | `Sylament\Notifications\Colors\Components\NotificationComponent\IconComponent` | The icon of a notification, by its icon color, or its status without one |
 | `Sylament\Schemas\Colors\Components\IconComponent` | A schema [Icon](../schemas/icon.md) |

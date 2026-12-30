@@ -8,6 +8,7 @@ Ports [`filament/infolists`](../../../vendor/filament/infolists) into [`packages
 | File | Status | Open | Ports | Description |
 | --- | --- | --- | --- | --- |
 | [entry.md](entry.md) | in progress | 1 todo | `Components/Entry.php`, `Components/Concerns/HasExtraEntryWrapperAttributes.php`, `Components/Concerns/HasHelperText.php`, `resources/css/components/entry.css`, `resources/views/components/entry-wrapper.blade.php` | The base class every infolist entry extends, with the wrapper that draws its label, slots and content and the entry concerns it composes. |
+| [icon-entry.md](icon-entry.md) | done | — | `Components/IconEntry.php`, `View/InfolistsIconAlias.php`, `View/Components/IconEntryComponent/`, `resources/css/components/icon.css` | The icon entry, a value or a list of values drawn as colored icons with a screen-reader name, and a boolean mode that draws a check or a cross. |
 | [infolists-bundle.md](infolists-bundle.md) | in progress | 1 in progress · 1 todo | `InfolistsServiceProvider.php`, `Commands/MakeEntryCommand.php`, `resources/css/index.css` | The infolists bundle class and the package's stylesheet entry point. |
 | [text-entry.md](text-entry.md) | in progress | 1 blocked · 3 todo | `Components/TextEntry.php`, `Components/Concerns/HasAffixes.php`, `View/Components/TextEntryComponent/`, `resources/css/components/text.css` | The text entry, a value or a list of values formatted and drawn with badges, links, copy controls and affix actions. |
 | [view-entry.md](view-entry.md) | done | — | `Components/ViewEntry.php` | The `ViewEntry` escape hatch, an entry whose entire body is a Twig template the user writes. |
@@ -19,7 +20,6 @@ Ports [`filament/infolists`](../../../vendor/filament/infolists) into [`packages
 | --- | --- | --- | --- |
 | [`Components/CodeEntry.php`](../../../vendor/filament/infolists/src/Components/CodeEntry.php) | blocked | a syntax-highlighting vendor sign-off | [diverges](infolists-bundle.md#codeentry-waits-on-a-syntax-highlighting-vendor) |
 | [`Components/ColorEntry.php`](../../../vendor/filament/infolists/src/Components/ColorEntry.php) | todo | — | — |
-| [`Components/IconEntry.php`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | todo | — | — |
 | [`Components/ImageEntry.php`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | todo | — | — |
 | [`Components/KeyValueEntry.php`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | todo | — | — |
 | [`Components/RepeatableEntry.php`](../../../vendor/filament/infolists/src/Components/RepeatableEntry.php) | todo | — | — |
@@ -29,11 +29,8 @@ Ports [`filament/infolists`](../../../vendor/filament/infolists) into [`packages
 | [`Concerns/InteractsWithInfolists.php`](../../../vendor/filament/infolists/src/Concerns/InteractsWithInfolists.php) | skipped | — | [diverges](infolists-bundle.md#filaments-infolist-host-and-its-testing-mixin-only-forward-so-neither-is-ported) |
 | [`Contracts/HasInfolists.php`](../../../vendor/filament/infolists/src/Contracts/HasInfolists.php) | skipped | — | [diverges](infolists-bundle.md#filaments-infolist-host-and-its-testing-mixin-only-forward-so-neither-is-ported) |
 | [`Testing/TestsInfolistActions.php`](../../../vendor/filament/infolists/src/Testing/TestsInfolistActions.php) | skipped | — | [diverges](infolists-bundle.md#filaments-infolist-host-and-its-testing-mixin-only-forward-so-neither-is-ported) |
-| [`View/InfolistsIconAlias.php`](../../../vendor/filament/infolists/src/View/InfolistsIconAlias.php) | todo | — | — |
-| [`View/Components/IconEntryComponent`](../../../vendor/filament/infolists/src/View/Components/IconEntryComponent) | todo | — | — |
 | [`resources/css/components/code.css`](../../../vendor/filament/infolists/resources/css/components/code.css) | blocked | a syntax-highlighting vendor sign-off | [diverges](infolists-bundle.md#codeentry-waits-on-a-syntax-highlighting-vendor) |
 | [`resources/css/components/color.css`](../../../vendor/filament/infolists/resources/css/components/color.css) | todo | — | — |
-| [`resources/css/components/icon.css`](../../../vendor/filament/infolists/resources/css/components/icon.css) | todo | — | — |
 | [`resources/css/components/image.css`](../../../vendor/filament/infolists/resources/css/components/image.css) | todo | — | — |
 | [`resources/css/components/key-value.css`](../../../vendor/filament/infolists/resources/css/components/key-value.css) | todo | — | — |
 | [`resources/css/components/repeatable.css`](../../../vendor/filament/infolists/resources/css/components/repeatable.css) | todo | — | — |

@@ -539,6 +539,8 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-text-has-badges`, `sy-in-text-has-line-breaks` | The root of a list of badges, or of one value per line |
 | `sy-in-text-list-limited` | The root of a list cut at its limit |
 | `sy-in-text-list-limited-message` | The `<div>` that counts, shows or hides the rest of the list |
+| `sy-in-icon` | Root `<div>` of what an icon entry shows |
+| `sy-in-icon-has-line-breaks` | The same `<div>`, with one icon per line |
 
 ## Classes of the actions package
 

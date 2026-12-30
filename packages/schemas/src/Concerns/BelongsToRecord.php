@@ -15,12 +15,6 @@ use function Sylament\Support\filled;
 
 trait BelongsToRecord
 {
-    /**
-     * How often a record is read at most while closures choose fields by what was read, for closures that find a new one
-     * every time.
-     */
-    private const int MAX_READS = 50;
-
     /** @var object|array<string, mixed>|class-string|null */
     protected object|array|string|null $record = null;
 
@@ -495,101 +489,12 @@ trait BelongsToRecord
      */
     protected function readStateFromRecord(object $record): array
     {
-        if (! $this->isRoot() || ! $this->choosesComponents()) {
-            return $this->readMappedState($record, $this->getRecordPathMap());
-        }
-
-        [$previewedState, $shownComponents] = [$this->previewedState, $this->shownComponents];
-        [$this->previewedState, $this->shownComponents] = [[], []];
-        $this->forgetChildSchemas();
-
-        try {
-            return $this->readWhileClosuresChoose(
-                fn(): array => $this->readMappedState($record, $this->getBuiltRecordPathMap()),
-                $this->previewState(...),
-            );
-        } finally {
-            [$this->previewedState, $this->shownComponents] = [$previewedState, $shownComponents];
-            $this->forgetChildSchemas();
-        }
+        return $this->isRoot() && $this->choosesComponents()
+            ? $this->readStateOfChosenComponents($record)
+            : $this->readMappedState($record, $this->getRecordPathMap());
     }
 
-    /**
-     * Reads the components as they are built, shows the closures what was read, lets them choose again, and so on until
-     * a read finds what an earlier one found, for closures shown the state of the same components. A closure inside a
-     * component that holds state runs only once that state was read and shown: until then a layout is read as the whole
-     * value at its path, which its closure may choose by.
-     *
-     * The answer is the read that repeats, unless the closures trade places, such as two that each ask for the field the
-     * other one chooses. It holds what every read since the repeated one found then, so that none finds its field empty.
-     *
-     * @param Closure(): array<string, mixed>     $read
-     * @param Closure(array<string, mixed>): void $show
-     * @param Component|null                      $within the component whose closures choose, null for all of the schema
-     *
-     * @return array<string, mixed>
-     */
-    private function readWhileClosuresChoose(Closure $read, Closure $show, ?Component $within = null): array
-    {
-        $shownComponents = $this->shownComponents;
-        $states = [];
-        $reads = [];
-        $shownPaths = [];
 
-        try {
-            do {
-                $states[] = $found = $read();
-
-                foreach ($this->getBuiltFlatComponents($within) as $component) {
-                    if ($component->hasStatePath() && $component->choosesChildComponents()) {
-                        $shownPaths[(string) $component->getRecordStatePath()] = true;
-                    }
-                }
-
-                // A record may answer another instance to each read.
-                array_walk_recursive($found, static function (mixed &$value): void {
-                    $value = is_object($value) ? $value::class : $value;
-                });
-
-                $repeated = array_search([$found, $shownPaths], $reads, true);
-                $reads[] = [$found, $shownPaths];
-
-                if ($repeated === count($reads) - 2) {
-                    return array_last($states);
-                }
-
-                /** @var array<string, mixed> $state */
-                $state = $repeated === false ? array_last($states) : array_replace_recursive(...array_slice($states, $repeated));
-
-                $show($state);
-                $this->shownComponents = $this->getBuiltFlatComponents();
-                $this->forgetChildSchemas($within);
-
-                foreach ($within instanceof Component ? $within->getChildSchemas() : [$this] as $schema) {
-                    $schema->buildChildSchemas($shownPaths);
-                }
-            } while ($repeated === false && count($reads) < self::MAX_READS);
-
-            return $state;
-        } finally {
-            $this->shownComponents = $shownComponents;
-        }
-    }
-
-    /**
-     * Shows the closures of this schema a state as a fill would leave it, without running one.
-     *
-     * @param array<string, mixed> $state
-     */
-    private function previewState(array $state): void
-    {
-        $appliedStateCastPaths = [];
-        $hydratedDefaultState = [];
-        $hydratedComponents = [];
-
-        $this->previewedState = $state;
-        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, shouldBuild: false);
-    }
 
     /**
      * @param array<string, Component> $map

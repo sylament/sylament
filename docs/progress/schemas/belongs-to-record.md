@@ -4,6 +4,7 @@ ports:
   - vendor/filament/schemas/src/Concerns/BelongsToModel.php
 owns:
   - packages/schemas/src/Concerns/BelongsToRecord.php
+  - packages/schemas/src/Concerns/HasChosenComponents.php
 ---
 # BelongsToRecord (schemas)
 
@@ -194,7 +195,7 @@ Filament writes every attribute of the record into the state before a schema bui
 Here the fields say [what is read](#fillobject-reads-only-the-paths-the-schema-declares), so the closures would have to run first, find an empty state, and leave the field they meant out of the fill.
 The page that opens would lack it, the next request would show it empty, and a save would write `null` over what the record holds.
 
-So where a closure chooses fields, `readStateFromRecord()` reads in rounds:
+So where a closure chooses fields, `readStateFromRecord()` reads in rounds, which [`HasChosenComponents`](../../../packages/schemas/src/Concerns/HasChosenComponents.php) holds with the state the closures see meanwhile:
 
 1. The components no closure chooses are read first, and no closure runs.
 2. The closures run on that state, each value as its field's casts leave it, and `$get()` finds the fields that were read.

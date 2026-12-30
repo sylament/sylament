@@ -22,6 +22,7 @@ use Sylament\Schemas\Concerns\CanBeInline;
 use Sylament\Schemas\Concerns\CanBeValidated;
 use Sylament\Schemas\Concerns\CanModifyActions;
 use Sylament\Schemas\Concerns\Cloneable;
+use Sylament\Schemas\Concerns\HasChosenComponents;
 use Sylament\Schemas\Concerns\HasComponents;
 use Sylament\Schemas\Concerns\HasEntryWrapper;
 use Sylament\Schemas\Concerns\HasFieldWrapper;
@@ -56,6 +57,7 @@ class Schema extends ViewComponent
     use CanModifyActions;
     use Cloneable;
     use HasAlignment;
+    use HasChosenComponents;
     use HasColumns {
         getAllColumns as private getOwnAllColumns;
     }

@@ -29,14 +29,6 @@ trait HasState
      */
     protected ?array $dehydratedComponentsCache = null;
 
-    /**
-     * The state this schema answers in place of its host's while it is read off a record, null otherwise. The host is
-     * not written meanwhile, so nothing is left in it whatever a closure does.
-     *
-     * @var array<string, mixed>|null
-     */
-    private ?array $previewedState = null;
-
     public function statePath(?string $path): static
     {
         $this->statePath = $path;
@@ -179,20 +171,6 @@ trait HasState
         $this->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
     }
 
-    /**
-     * Hydrates a fill whose closures choose components: first those they do not choose, so each closure finds the
-     * state of every other field as its casts leave it, then what the closures answer to it.
-     */
-    private function hydrateChosenComponentsState(): void
-    {
-        $appliedStateCastPaths = [];
-        $hydratedDefaultState = [];
-        $hydratedComponents = [];
-
-        $this->forgetChildSchemas();
-        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, shouldBuild: false);
-        $this->hydrateComponentsState(false, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents);
-    }
 
     /**
      * Each component is hydrated before its child schemas are read, so a container

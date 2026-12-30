@@ -9,12 +9,13 @@ use Closure;
 use LogicException;
 use stdClass;
 use Sylament\Support\Components\Concerns\CanBeCopied;
+use Sylament\Support\Components\Concerns\CanFormatState;
 use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasFontFamily;
 use Sylament\Support\Components\Concerns\HasLineClamp;
 use Sylament\Support\Components\Concerns\HasWeight;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Enums\TextSize;
-use Sylament\Tables\Columns\Concerns\CanFormatState;
 use Sylament\Tables\Columns\Concerns\HasColor;
 use Sylament\Tables\Columns\Concerns\HasDescription;
 use Sylament\Tables\Columns\Concerns\HasIcon;
@@ -277,5 +278,13 @@ class TextColumn extends Column
         }
 
         throw new LogicException(sprintf('formatState() for column [%s] must return a string, Markup, or null; %s given.', $this->getName(), get_debug_type($formatted)));
+    }
+
+    /**
+     * @internal
+     */
+    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
+    {
+        return $this->getTable();
     }
 }

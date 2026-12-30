@@ -10,6 +10,7 @@ use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Concerns\HasDefaultDataFormattingSettings;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings as HasDefaultDataFormattingSettingsContract;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table\Concerns\BelongsToLiveComponent;
@@ -44,7 +45,7 @@ use Sylament\Tables\Table\Concerns\HasRecordUrl;
 use Sylament\Tables\Table\Concerns\HasToolbarActions;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class Table extends ViewComponent
+class Table extends ViewComponent implements HasDefaultDataFormattingSettingsContract
 {
     use BelongsToLiveComponent;
     use CanAccessAssociations;

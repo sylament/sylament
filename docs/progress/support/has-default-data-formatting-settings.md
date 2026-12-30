@@ -8,8 +8,8 @@ owns:
 # HasDefaultDataFormattingSettings (support)
 
 `Sylament\Support\Concerns\HasDefaultDataFormattingSettings` ports Filament's trait method for method: four `string|Closure` display formats, three `iso*` twins and a nullable `defaultNumberLocale`, each with a fluent setter and an `evaluate()`ing getter.
-It sits in support's root `Concerns/`, not under `Components/Concerns/`, because what composes it is a root object rather than a nested component: Filament puts it on `Table` and `Schema`, and the port composes it on [`Tables\Table`](../tables/table.md).
-`TextColumn`'s date, money and numeric families, the summarizers' money and numeric formatting, a [`date()` group's title](../tables/grouping.md#a-date-group-is-a-half-open-day-range-bound-with-the-fields-own-type) and [`Range::minimalDateTimeDifference()`](../tables/summarizer.md) read the five settings that are not `iso*` off the table.
+It sits in support's root `Concerns/`, not under `Components/Concerns/`, because what composes it is a root object rather than a nested component: Filament puts it on `Table` and `Schema`, and the port composes it on [`Tables\Table`](../tables/table.md), which implements [`Contracts\HasDefaultDataFormattingSettings`](contracts.md) for the [formatting traits](can-format-state.md).
+The date, money and numeric families of [`CanFormatState`](can-format-state.md), which `TextColumn` composes, the summarizers' money and numeric formatting, a [`date()` group's title](../tables/grouping.md#a-date-group-is-a-half-open-day-range-bound-with-the-fields-own-type) and [`Range::minimalDateTimeDifference()`](../tables/summarizer.md) read the five settings that are not `iso*` off the table.
 
 ## Surface
 
@@ -43,10 +43,10 @@ The port reads them through `DateTimeImmutable::format()`, so English output mat
 ### A null number locale means "ask the process", not "no locale"
 
 `getDefaultNumberLocale()` is the only nullable setting, and `null` is the shipped default.
-Its readers, `TextColumn`'s `money()` and `numeric()` and the summarizers' formatting, chain `$locale ?? $table->getDefaultNumberLocale() ?? \Locale::getDefault()`, and Symfony's `Request::setLocale()` keeps `\Locale::getDefault()` in step with the request locale, so an unset default follows the request rather than pinning `en`.
+Its readers, `money()` and `numeric()` on a column and on a summarizer, chain `$locale ?? $settings->getDefaultNumberLocale() ?? \Locale::getDefault()`, and Symfony's `Request::setLocale()` keeps `\Locale::getDefault()` in step with the request locale, so an unset default follows the request rather than pinning `en`.
 Filament's tail is `config('app.locale')`, which is the same intent one framework over.
 
 ### The three `iso*` defaults ship with no reader
 
 `'L'`, `'LLL'` and `'LT'` are moment.js locale presets, not PHP format strings: handed to `DateTimeImmutable::format()`, `L` is the leap-year flag and `T` the timezone abbreviation, so `'LT'` renders `1UTC` for a date in 2024.
-They are carried because the setters are part of Filament's public surface and a migrating consumer's `defaultIsoDateDisplayFormat()` call must not fatal; the `isoDate()` family that reads them is [blocked on locale-aware formatting](../tables/text-column.md#the-iso-family-waits-on-locale-aware-formatting-and-only-on-that).
+They are carried because the setters are part of Filament's public surface and a migrating consumer's `defaultIsoDateDisplayFormat()` call must not fatal; the `isoDate()` family that reads them is [blocked on locale-aware formatting](can-format-state.md#the-iso-family-waits-on-locale-aware-formatting-and-only-on-that).

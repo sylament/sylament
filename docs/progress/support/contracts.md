@@ -1,5 +1,5 @@
 ---
-description: The state contracts a user's enum implements to give its cases a color, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
+description: The state contracts a user's enum implements to give its cases a color, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, the formatting defaults a formatter reads off its host, and the ConfiguresDefaults hook an application's app-wide defaults run from.
 ports:
   - vendor/filament/support/src/Contracts/Collapsible.php
   - vendor/filament/support/src/Contracts/HasColor.php
@@ -22,6 +22,7 @@ Each contract ported from Filament declares the methods Filament's does, with `T
 | [`ConfiguresDefaults::configureDefaults()`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) | — (an application service provider's `boot()`) | done | — | [diverges](#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | [`HasColor::getColor()`](../../../packages/support/src/Contracts/HasColor.php) | [`Contracts/HasColor.php`](../../../vendor/filament/support/src/Contracts/HasColor.php) | done | — | [semantics](#three-support-symbols-are-named-hascolor-and-this-one-is-the-state-contract) |
 | [`HasDescription::getDescription()`](../../../packages/support/src/Contracts/HasDescription.php) | [`Contracts/HasDescription.php`](../../../vendor/filament/support/src/Contracts/HasDescription.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |
+| [`HasDefaultDataFormattingSettings` — the five defaults a formatter reads](../../../packages/support/src/Contracts/HasDefaultDataFormattingSettings.php) | — (Filament reads them off its `Table` or `Schema`) | done | — | [has-default-data-formatting-settings.md](has-default-data-formatting-settings.md) |
 | [`HasIcon::getIcon()`](../../../packages/support/src/Contracts/HasIcon.php) | [`Contracts/HasIcon.php`](../../../vendor/filament/support/src/Contracts/HasIcon.php) | done | — | — |
 | [`HasLabel::getLabel()`](../../../packages/support/src/Contracts/HasLabel.php) | [`Contracts/HasLabel.php`](../../../vendor/filament/support/src/Contracts/HasLabel.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |
 | [`ScalableIcon::getIconForSize()`](../../../packages/support/src/Contracts/ScalableIcon.php) | [`Contracts/ScalableIcon.php`](../../../vendor/filament/support/src/Contracts/ScalableIcon.php) | done | — | — |

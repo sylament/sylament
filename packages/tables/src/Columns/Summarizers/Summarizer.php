@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Tables\Columns\Summarizers\Concerns\BelongsToColumn;
 use Sylament\Tables\Columns\Summarizers\Concerns\CanBeHidden;
@@ -222,5 +223,21 @@ class Summarizer extends ViewComponent
             'table' => ClosureParameter::make($this->getTable()),
             default => parent::resolveDefaultClosureDependencyForEvaluationByName($parameterName),
         };
+    }
+
+    /**
+     * @internal
+     */
+    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
+    {
+        return $this->getTable();
+    }
+
+    /**
+     * @internal
+     */
+    protected function describeForFormatting(): string
+    {
+        return sprintf('summarizer [%s]', static::class);
     }
 }

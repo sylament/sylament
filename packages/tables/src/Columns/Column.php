@@ -174,4 +174,12 @@ class Column extends ViewComponent
             explode('.', $this->getName()),
         ));
     }
+
+    /**
+     * @internal
+     */
+    protected function describeForFormatting(): string
+    {
+        return sprintf('column [%s]', $this->getName());
+    }
 }

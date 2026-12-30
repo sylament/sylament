@@ -60,6 +60,24 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
         ->not->toHaveKey('league/commonmark');
 });
 
+it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
+    $manifest = PackageManifest::of('support');
+
+    expect($manifest['suggest'])
+        ->toHaveKey('league/commonmark')
+        ->and($manifest['require'])
+        ->not->toHaveKey('league/commonmark');
+});
+
+it("keeps support's HTML sanitizer a suggestion, since support builds no component that formats a state", function (): void {
+    $manifest = PackageManifest::of('support');
+
+    expect($manifest['suggest'])
+        ->toHaveKey('symfony/html-sanitizer')
+        ->and($manifest['require'])
+        ->not->toHaveKey('symfony/html-sanitizer');
+});
+
 it('keeps the CSS selector component a suggestion of each package whose tester filters a render by CSS, and not a requirement', function (string $package): void {
     $manifest = PackageManifest::of($package);
 

@@ -6,6 +6,7 @@ ports:
   - vendor/filament/support/src/Facades/FilamentColor.php
   - vendor/filament/support/resources/css/utilities.css
 owns:
+  - packages/support/assets/src/styles/prose.css
   - packages/support/assets/src/styles/utilities.css
   - packages/support/src/Colors/ColorManager.php
   - packages/support/src/Twig/Extension/ColorExtension.php
@@ -44,7 +45,7 @@ The asset classes a sheet is named with and the `sylament.stylesheets` configura
 | [`sylament_styles(nonce: …)`](../../../packages/support/src/Twig/Extension/ColorExtension.php) | the `nonce` Filament's `renderStyles()` reads from `Vite::cspNonce()` for its `<script>` only | done | — | [diverges](#sylament_styles-carries-a-nonce-it-is-handed) |
 | `overrideShades()` / `getOverridingShades()` / `addShades()` / `getAddedShades()` / `removeShades()` / `getRemovedShades()` | [same names](../../../vendor/filament/support/src/Colors/ColorManager.php) | todo | — | [detail](#the-six-shade-mutation-methods-are-not-ported) |
 | [`utilities.css`](../../../packages/support/assets/src/styles/utilities.css): the `.sy-color-<palette>` swap classes, the per-shade utilities and `.sy-sr-only` | [`utilities.css`](../../../vendor/filament/support/resources/css/utilities.css) | done | — | — |
-| The `.fi-prose` typography rules of `utilities.css`, which no Sylament stylesheet carries | [`utilities.css`](../../../vendor/filament/support/resources/css/utilities.css) | blocked | `MarkdownEditor`, `RichEditor` and infolists' `TextEntry`, the components that render `.fi-prose` | — |
+| [`prose.css`](../../../packages/support/assets/src/styles/prose.css): `.sy-prose` for long rich text, and `.sy-not-prose` | [`.fi-prose` in `utilities.css`](../../../vendor/filament/support/resources/css/utilities.css) | done | — | [diverges](#a-link-in-sy-prose-is-underlined-in-the-primary-palette-in-dark-mode-too) · [diverges](#the-variables-of-sy-prose-are-private-knobs-over-the---sy--tokens) · [semantics](#a-sy-not-prose-part-still-takes-the-unguarded-rules-of-sy-prose) · [semantics](#sy-prose-scrolls-nothing-that-is-wider-than-its-box) |
 
 ## Details
 
@@ -56,6 +57,15 @@ Sylament ports neither: the helper is a todo row in [helpers.md](helpers.md#surf
 The shade set the port emits is `ColorManager::SHADES`, pinned against the stylesheet by [`CssPaletteFloorTest`](../../../tests/Architecture/CssPaletteFloorTest.php).
 
 ## Semantics
+
+### A `sy-not-prose` part still takes the unguarded rules of `sy-prose`
+
+Filament guards most selectors of `.fi-prose` against its `fi-not-prose`, not all of them, and Sylament ports the block as it is.
+Inside a `sy-not-prose` part a `blockquote` keeps its bar, padding, italics and quotation marks, `img + img` and `p br` lose their margins, and the text inherits the color, the size and the line height of `.sy-prose`.
+
+### `sy-prose` scrolls nothing that is wider than its box
+
+No rule of Filament's `.fi-prose` sets `overflow` or breaks a word, so a long line in a `pre`, an unbroken word and a table of unbreakable cells run past a narrow box, and Sylament ports that as it is.
 
 ### Registration is lazy and last-write-wins per name
 
@@ -141,6 +151,17 @@ A `Css` with no path throws `The stylesheet "<id>" of package "<package>" has no
 A remote URL is no such mistake, and Filament admits it for every asset, so a remote theme prints too; it needs its host in the page's `style-src`.
 
 ## Divergences
+
+### A link in `sy-prose` is underlined in the primary palette in dark mode too
+
+Filament underlines a link with `primary-400` in light mode and with Tailwind's fixed `sky-400` in dark mode.
+Sylament takes `--sy-primary-400` in both, because a panel chooses its palette at runtime and the stylesheet declares no `sky`.
+
+### The variables of `sy-prose` are private knobs over the `--sy-` tokens
+
+Filament's `--prose-*` variables are `--_sy-prose-*`, so they are no token an application sets, and each reads a `--sy-` token or a literal where Filament reads one of Tailwind's variables, which the Sylament build does not declare ([styling.md](../../internals/styling.md#why-do-the-scales-read-tokens-instead-of-tailwinds-variables)).
+The heading's scroll margin reads `--sy-topbar-height`, which `core.css` declares, so it needs no fallback.
+The variables that the content itself sets, `--color`, `--dark-color`, `--cols` and `--col-span`, keep Filament's names, because stored rich text carries them.
 
 ### `primary` defaults to Plum where Filament uses Amber
 

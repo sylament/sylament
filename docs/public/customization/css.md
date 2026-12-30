@@ -449,6 +449,17 @@ The tab strip, the breadcrumbs, the pagination and the grid write these classes,
 | `sy-sortable-ghost` | The placeholder of the item the user is dragging in a sortable list; the sortable controller sets it |
 | `sy-copyable-live-region` | A visually hidden `<div>` the clipboard controller adds at the first copy, to announce each copy to screen readers |
 
+### Long rich text
+
+You write these two classes on elements of your own.
+`sy-prose` styles the headings, lists, links, code, quotes, tables, rules and images of the HTML inside it, in light and in dark mode.
+Write it inside a Sylament component, or beside `sy` outside one.
+
+| Class | What it marks |
+| --- | --- |
+| `sy-prose` | The element around long rich text |
+| `sy-not-prose` | A part inside it that the heading, list, link, code and table styles leave alone; its text still takes the color and size around it, and a `<blockquote>` its quote style |
+
 ## Classes of the forms package
 
 The templates of `sylament/forms` carry these classes, each written `sy-fo-<field>-<part>` unless the row says otherwise, and the inspector shows the rest of a field's parts.

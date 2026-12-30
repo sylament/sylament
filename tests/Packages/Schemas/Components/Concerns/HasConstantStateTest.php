@@ -180,6 +180,34 @@ describe('lists and blanks', function (): void {
     ]);
 });
 
+describe('a state that can be walked once', function (): void {
+    it('is an array, under its own keys while each names one item', function (Closure $walk, array $shown): void {
+        Schema::make()->components([$display = DisplayOnlyComponent::make('labels')->constantState($walk)])->getComponents();
+
+        expect($display->getState())->toBe($shown)
+            ->and($display->getConstantStateRelatedRecords())->toBe(array_fill(0, count($shown), null));
+    })->with([
+        'keys that differ' => [static function (): Generator {
+            yield 'top' => 'a';
+            yield 'bottom' => 'b';
+        }, ['top' => 'a', 'bottom' => 'b']],
+        'keys that repeat' => [static function (): Generator {
+            yield from ['a', 'b'];
+            yield from ['c'];
+        }, ['a', 'b', 'c']],
+        'keys no array takes' => [static function (): Generator {
+            yield new stdClass() => 'a';
+            yield 1.5 => 'b';
+        }, ['a', 'b']],
+    ]);
+
+    it('gives way to the default when it holds nothing', function (): void {
+        Schema::make()->components([$display = DisplayOnlyComponent::make('labels')->constantState(static fn(): Generator => yield from [])->default('None')])->getComponents();
+
+        expect($display->getState())->toBe('None');
+    });
+});
+
 describe('the related records of its items', function (): void {
     it('are one per item, the record each was read off', function (Closure $give): void {
         $ada = new ManuscriptWriter('Ada', 'a,d,a');

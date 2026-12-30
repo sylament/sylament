@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Components\Concerns;
 
 use Closure;
+use Iterator;
 use LogicException;
 
 use function Sylament\Support\blank;
@@ -74,7 +75,7 @@ trait HasConstantState
      */
     public function getConstantState(): mixed
     {
-        return $this->readConstantStateOnce()[0];
+        return $this->getConstantStateWithRelatedRecords()[0];
     }
 
     /**
@@ -89,14 +90,27 @@ trait HasConstantState
      */
     public function getConstantStateRelatedRecords(): array
     {
+        return $this->getConstantStateWithRelatedRecords()[1];
+    }
+
+    /**
+     * {@see getConstantState()} and {@see getConstantStateRelatedRecords()} from one read, for a caller that pairs them: a
+     * second read may answer other objects, or another list.
+     *
+     * @internal
+     *
+     * @return array{mixed, list<object|null>}
+     */
+    protected function getConstantStateWithRelatedRecords(): array
+    {
         [$state, $relatedRecords] = $this->readConstantStateOnce();
 
-        return match (true) {
+        return [$state, match (true) {
             is_array($relatedRecords) => $relatedRecords,
             $state === null => $relatedRecords === null ? [] : [$relatedRecords],
             is_iterable($state) => array_fill(0, iterator_count($state), $relatedRecords),
             default => [$relatedRecords],
-        };
+        }];
     }
 
     /**
@@ -185,11 +199,13 @@ trait HasConstantState
             $state = count($parts) === 1 && mb_trim($parts[0]) === '' ? [] : $parts;
         }
 
+        $state = $this->toRepeatableState($state);
+
         if (! blank($state)) {
             return [$state, $relatedRecords];
         }
 
-        $defaultState = $this->getDefaultState();
+        $defaultState = $this->toRepeatableState($this->getDefaultState());
 
         return [$defaultState, $defaultState === null ? $relatedRecords : null];
     }
@@ -215,5 +231,29 @@ trait HasConstantState
         $walk = $walk->withoutBlanks($this->isDistinctList());
 
         return [$walk->toState(), $walk->relatedRecords];
+    }
+
+    /**
+     * An iterator, such as the generator a closure answers, as an array, since many can be walked once and the items are
+     * counted before they are drawn. The array keeps the keys where each names one item, and is a list otherwise. Any
+     * other Traversable, a Doctrine collection above all, stays the object a closure may be typed for.
+     */
+    private function toRepeatableState(mixed $state): mixed
+    {
+        if (! $state instanceof Iterator) {
+            return $state;
+        }
+        $keyed = [];
+        $items = [];
+
+        foreach ($state as $key => $item) {
+            $items[] = $item;
+
+            if (is_int($key) || is_string($key)) {
+                $keyed[$key] = $item;
+            }
+        }
+
+        return count($keyed) === count($items) ? $keyed : $items;
     }
 }

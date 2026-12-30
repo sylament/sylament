@@ -176,7 +176,13 @@ An array or a `Traversable` has its elements as items, whatever their keys, and 
 Items read across a collection each have [the record they were read off](property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value); the parts of a separated string and the elements of an array on a related record all have that one record, as Filament's `getRelatedRecordsForState()` fills it.
 An item of a state the component was given, or of a default, has none.
 A blank `author.name` keeps its author, as Filament does, though the state is null and has no item.
-The state and its related records are two reads, so a `Generator` object given as state, which can be walked only once, fails on the second; a closure that returns a new one each time does not.
+Both come from one read, `getConstantStateWithRelatedRecords()`, which a component that pairs them asks instead: a getter that builds its objects anew answers others to a second read, and one that queries runs its statement again.
+
+An `Iterator`, such as the generator a closure answers, becomes an array in that read, because many can be walked once and the items are counted before they are drawn.
+The array keeps the iterator's keys where each names one item, and is a list where they repeat, as `yield from` repeats them, or are no array keys.
+An iterator that yields nothing is a blank, so it gives way to `default()`.
+Any other `Traversable`, a Doctrine collection above all, stays the object a closure may be typed for.
+A `Generator` object given as state itself, rather than by a closure, is still used up by the first read.
 
 A path runs through every component around it, a field and its slots included: a display `createdBy` in the `belowContent()` of a field `name` reads `name.createdBy`, as in Filament, and shows nothing off a record whose name is a string.
 

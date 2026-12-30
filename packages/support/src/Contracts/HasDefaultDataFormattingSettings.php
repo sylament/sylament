@@ -7,8 +7,6 @@ namespace Sylament\Support\Contracts;
 /**
  * The settings a date, money or number formatter reads from whatever holds the
  * component it formats for.
- *
- * @internal
  */
 interface HasDefaultDataFormattingSettings
 {

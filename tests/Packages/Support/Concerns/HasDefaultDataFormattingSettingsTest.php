@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Schema;
 use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
@@ -55,4 +58,49 @@ it("formats numbers in the table's number locale, and in the process locale unti
     } finally {
         Locale::setDefault($processLocale);
     }
+});
+
+describe('a nested schema', function (): void {
+    it("answers what the schema around it was told, the root's own call beating a configureUsing() default", function (string $setter, string $getter, string $configured, string $told): void {
+        Schema::configureUsing(static fn(Schema $schema): Schema => $schema->{$setter}($configured));
+        $schema = Schema::make()->{$setter}($told)->components([Section::make()->components([Group::make([])])]);
+        $section = $schema->getComponents()[0]->getChildSchema();
+
+        expect($section->{$getter}())->toBe($told)
+            ->and($section->getComponents()[0]->getChildSchema()->{$getter}())->toBe($told);
+    })->with([
+        'currency' => ['defaultCurrency', 'getDefaultCurrency', 'eur', 'gbp'],
+        'date format' => ['defaultDateDisplayFormat', 'getDefaultDateDisplayFormat', 'd.m.Y', 'Y/m/d'],
+        'date-time format' => ['defaultDateTimeDisplayFormat', 'getDefaultDateTimeDisplayFormat', 'd.m.Y H:i', 'Y/m/d H:i'],
+        'time format' => ['defaultTimeDisplayFormat', 'getDefaultTimeDisplayFormat', 'G:i', 'g:i A'],
+        'number locale' => ['defaultNumberLocale', 'getDefaultNumberLocale', 'de_DE', 'sk_SK'],
+    ]);
+
+    it('answers a configureUsing() default that no schema overrode', function (): void {
+        Schema::configureUsing(static fn(Schema $schema): Schema => $schema->defaultCurrency('eur'));
+        $schema = Schema::make()->components([Section::make()->components([])]);
+
+        expect($schema->getComponents()[0]->getChildSchema()->getDefaultCurrency())->toBe('eur');
+    });
+
+    it('answers for itself and below it what a schema handed to a component was told', function (): void {
+        $inner = Schema::make()->defaultCurrency('chf')->components([Group::make([])]);
+        $schema = Schema::make()->defaultCurrency('gbp')->components([Section::make()->components($inner)]);
+        $section = $schema->getComponents()[0]->getChildSchema();
+
+        expect($section->getDefaultCurrency())->toBe('chf')
+            ->and($section->getComponents()[0]->getChildSchema()->getDefaultCurrency())->toBe('chf');
+    });
+
+    it('answers the shipped defaults when nothing sets any', function (): void {
+        $nested = Schema::make()->components([Section::make()->components([])])->getComponents()[0]->getChildSchema();
+
+        expect([
+            $nested->getDefaultCurrency(),
+            $nested->getDefaultDateDisplayFormat(),
+            $nested->getDefaultDateTimeDisplayFormat(),
+            $nested->getDefaultTimeDisplayFormat(),
+            $nested->getDefaultNumberLocale(),
+        ])->toBe(['usd', 'M j, Y', 'M j, Y H:i:s', 'H:i:s', null]);
+    });
 });

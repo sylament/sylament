@@ -413,8 +413,10 @@ trait HasChildComponents
 
     protected function makeChildSchema(string $key): Schema
     {
+        // A configureUsing() default runs on every schema, so on this one it would beat what the root was told.
         return Schema::make($this->getLiveComponentOrNull())
-            ->parentComponent($this);
+            ->parentComponent($this)
+            ->forgetDataFormattingSettings();
     }
 
     protected function configureChildSchema(Schema $schema, string $key): Schema

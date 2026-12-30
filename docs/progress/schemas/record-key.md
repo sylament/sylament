@@ -40,6 +40,7 @@ Panels' custom `$recordRouteKeyName` arm needs a typed bind with a print-back co
 | [`IdentifierConstraint::chunk()`](../../../packages/schemas/src/Identity/IdentifierConstraint.php) | — | done | — | [contract](record-key-contract.md#the-chunk-rule) |
 | [`IdentifierConstraint::batch()`](../../../packages/schemas/src/Identity/IdentifierConstraint.php) | — | done | — | [contract](record-key-contract.md#the-chunk-rule) |
 | Owner scoping — `scopeToOwner()` / the owner tuple | — | skipped | — | [diverges](#there-is-no-owner-scoping-operation-because-one-equals-on-the-owners-own-collection-scopes-an-owner-of-any-width) |
+| [`RecordItemKey`](../../../packages/schemas/src/Identity/RecordItemKey.php) (`@internal`) — a record key to the key of the item that shows or edits the record | — | done | — | [diverges](../forms/repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape) |
 | [`IdentifierFields`](../../../packages/schemas/src/Identity/IdentifierFields.php) (`@internal`) | — | done | — | [diverges](#identifier-order-is-declaration-order-so-reordering-two-id-properties-invalidates-every-minted-key) · [diverges](#an-identifier-association-always-resolves-to-exactly-one-join-column) · [diverges](#doctrines-single-identifier-api-refuses-a-composite-identifier-so-nothing-here-calls-it-on-one) |
 
 ## Semantics

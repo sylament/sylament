@@ -20,7 +20,7 @@ use Sylament\Schemas\Components\Concerns\CanBeCompact;
 use Sylament\Schemas\Components\Concerns\HasContainerGridLayout;
 use Sylament\Schemas\Components\Contracts\HasExtraItemActions as HasExtraItemActionsContract;
 use Sylament\Schemas\Components\Contracts\HasKeyedItems;
-use Sylament\Schemas\Identity\IdentifierFields;
+use Sylament\Schemas\Identity\RecordItemKey;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\AssociationTarget;
 use Sylament\Schemas\State\Casts\ObjectStateCast;
@@ -62,21 +62,6 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     public const string SIMPLE_TEMPLATE = '@SylamentForms/partials/Repeater/Simple.html.twig';
 
     public const string TABLE_TEMPLATE = '@SylamentForms/partials/Repeater/Table.html.twig';
-
-    /**
-     * The item-key prefix that carries a loaded child's record key, so a save
-     * can tell an item that was filled off the collection from one the client
-     * added.
-     */
-    private const string RECORD_ITEM_KEY_PREFIX = 'record-';
-
-    /**
-     * The item-key prefix of a record key holding a dot, which follows it in the
-     * record-key grammar's escape: every state path splits on dots, and a record
-     * key without one may spell any escaped form, so only a prefix of its own
-     * keeps the two apart.
-     */
-    private const string ESCAPED_RECORD_ITEM_KEY_PREFIX = 'record=';
 
     /**
      * The keys, their order, and whether each item holds an array — everything an
@@ -1726,7 +1711,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 continue;
             }
 
-            $itemKey = $this->getRecordItemKey($reader->getRecordKey($child));
+            $itemKey = RecordItemKey::of($reader->getRecordKey($child));
             $itemSchema = $this->cachedDefaultChildSchemas[$itemKey] ?? null;
 
             // No closure runs here: the schema shows each one its item first, and asks again for what they choose by it.
@@ -1794,7 +1779,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
         foreach (is_iterable($related) ? $related : [] as $child) {
             if (is_object($child)) {
-                $existingRecords[$this->getRecordItemKey($reader->getRecordKey($child))] = $child;
+                $existingRecords[RecordItemKey::of($reader->getRecordKey($child))] = $child;
             }
         }
 
@@ -1988,7 +1973,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
             return null;
         }
 
-        $isRecordItemKey = $this->hasRelationship() && $this->isRecordItemKey($itemKey);
+        $isRecordItemKey = $this->hasRelationship() && RecordItemKey::is($itemKey);
 
         if ($isRecordItemKey) {
             $itemSchema->record(fn(): object|string|null => $this->findItemRecordByKey($itemKey) ?? $this->getSoftRelationshipTargetClass());
@@ -2028,7 +2013,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     private function findItemRecordByKey(string $itemKey): ?object
     {
-        if (! $this->isRecordItemKey($itemKey)) {
+        if (! RecordItemKey::is($itemKey)) {
             return null;
         }
 
@@ -2050,7 +2035,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
         foreach (is_iterable($related) ? $related : [] as $child) {
             $recordKey = is_object($child) ? $reader->findRecordKey($child) : null;
 
-            if (($recordKey !== null) && ($this->getRecordItemKey($recordKey) === $itemKey)) {
+            if (($recordKey !== null) && (RecordItemKey::of($recordKey) === $itemKey)) {
                 return $child;
             }
         }
@@ -2156,7 +2141,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     private function findRelationshipItemRecord(string $itemKey, array $existingRecords): ?object
     {
-        if (! $this->isRecordItemKey($itemKey)) {
+        if (! RecordItemKey::is($itemKey)) {
             return null;
         }
 
@@ -2169,18 +2154,6 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     }
 
     /**
-     * The key of the item a loaded child fills. Every site that resolves an item
-     * compares this against the item's key rather than decoding the key, so a
-     * spelling no child mints names no child.
-     */
-    private function getRecordItemKey(string $recordKey): string
-    {
-        return str_contains($recordKey, '.')
-            ? self::ESCAPED_RECORD_ITEM_KEY_PREFIX . IdentifierFields::escape($recordKey)
-            : self::RECORD_ITEM_KEY_PREFIX . $recordKey;
-    }
-
-    /**
      * Whether the key an item renders under is the same on the next page load: in a
      * relationship repeater only a record's identity, otherwise a positional key or one
      * a generateUuidUsing() closure mints.
@@ -2188,13 +2161,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     private function hasStableItemKey(string $itemKey): bool
     {
         return $this->hasRelationship()
-            ? $this->isRecordItemKey($itemKey)
+            ? RecordItemKey::is($itemKey)
             : (! $this->generatesUuids || $this->generateUuidUsing !== null);
-    }
-
-    private function isRecordItemKey(string $itemKey): bool
-    {
-        return str_starts_with($itemKey, self::RECORD_ITEM_KEY_PREFIX) || str_starts_with($itemKey, self::ESCAPED_RECORD_ITEM_KEY_PREFIX);
     }
 
     /**

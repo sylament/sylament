@@ -113,7 +113,7 @@
                     <div class="sy-in-entry-content-slot">{{ sy_render_component(beforeContentSchema) }}</div>
                 {% endif %}
 
-                {# The slots stand beside the element, which may be a link or a button and so can hold neither. #}
+                {# Beside the element, which may be a link or a button and then can hold no other. #}
                 {% if contentPrefix is not empty %}<div class="sy-in-entry-affix">{{ contentPrefix }}</div>{% endif %}
 
                 <{{ contentTag }} {{ sy_attrs({

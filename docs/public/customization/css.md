@@ -451,9 +451,9 @@ The tab strip, the breadcrumbs, the pagination and the grid write these classes,
 
 ### Long rich text
 
-You write these two classes on elements of your own.
 `sy-prose` styles the headings, lists, links, code, quotes, tables, rules and images of the HTML inside it, in light and in dark mode.
-Write it inside a Sylament component, or beside `sy` outside one.
+A text entry carries it under `prose()` and `markdown()`, and you can write both classes on elements of your own.
+Write them inside a Sylament component, or beside `sy` outside one.
 
 | Class | What it marks |
 | --- | --- |

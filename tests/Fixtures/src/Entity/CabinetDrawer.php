@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 
 /**
  * An item of {@see Cabinet::$drawers}: a label, an array column and an orphan-removing collection of
@@ -28,6 +29,7 @@ class CabinetDrawer
      * @var Collection<int, CabinetDivider>
      */
     #[ORM\OneToMany(targetEntity: CabinetDivider::class, mappedBy: 'drawer', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => SortDirection::Ascending])]
     public Collection $dividers;
 
     /**

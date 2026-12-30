@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SortDirection;
 
 /**
  * An owner with an array column of its own, a to-one {@see CabinetLock} and an orphan-removing collection of
@@ -26,6 +27,7 @@ class Cabinet
      * @var Collection<int, CabinetDrawer>
      */
     #[ORM\OneToMany(targetEntity: CabinetDrawer::class, mappedBy: 'cabinet', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => SortDirection::Ascending])]
     public Collection $drawers;
 
     #[ORM\OneToOne(cascade: ['persist'])]

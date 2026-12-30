@@ -60,6 +60,10 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
         ->not->toHaveKey('league/commonmark');
 });
 
+it("keeps the HTML sanitizer a requirement of tables, whose columns and summarizers the container cannot build without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('tables')['require'])->toHaveKey('symfony/html-sanitizer');
+});
+
 it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
     $manifest = PackageManifest::of('support');
 

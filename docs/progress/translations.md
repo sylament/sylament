@@ -216,6 +216,16 @@ Forms' `Field` composes it and infolists' entries are its intended second consum
 Infolists may not require forms, so the trait sits below both.
 See [schemas/has-hint.md](schemas/has-hint.md#one-trait-in-schemas-serves-what-filament-writes-twice).
 
+### `CanFormatState` moves down into support
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Tables\Columns\Concerns\` | `Sylament\Support\Components\Concerns\` | `CanFormatState`, which infolists' copy folds into |
+
+Filament writes it once for a column, once for an entry and once more for a summarizer.
+Nothing in it needs a table or a schema, so the lowest package that reaches every symbol it needs is support, and the summarizer composes its `CanFormatValue` half.
+See [support/can-format-state.md](support/can-format-state.md).
+
 ### `FusedGroup` moves up into forms
 
 One **component** moves the other way for the same reason, an upward import from schemas into forms:

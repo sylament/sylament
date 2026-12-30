@@ -14,7 +14,6 @@ use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasFontFamily;
 use Sylament\Support\Components\Concerns\HasLineClamp;
 use Sylament\Support\Components\Concerns\HasWeight;
-use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Tables\Columns\Concerns\HasColor;
 use Sylament\Tables\Columns\Concerns\HasDescription;
@@ -278,13 +277,5 @@ class TextColumn extends Column
         }
 
         throw new LogicException(sprintf('formatState() for column [%s] must return a string, Markup, or null; %s given.', $this->getName(), get_debug_type($formatted)));
-    }
-
-    /**
-     * @internal
-     */
-    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
-    {
-        return $this->getTable();
     }
 }

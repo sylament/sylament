@@ -16,6 +16,7 @@ use Sylament\Support\Components\Concerns\HasPlaceholder;
 use Sylament\Support\Components\Concerns\HasVerticalAlignment;
 use Sylament\Support\Components\Concerns\HasWidth;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Tables\Columns\Concerns\BelongsToTable;
 use Sylament\Tables\Columns\Concerns\CanAggregateRelatedRecords;
@@ -173,6 +174,14 @@ class Column extends ViewComponent
             static fn(string $segment): string => (string) u($segment)->camel()->kebab(),
             explode('.', $this->getName()),
         ));
+    }
+
+    /**
+     * @internal
+     */
+    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
+    {
+        return $this->getTable();
     }
 
     /**

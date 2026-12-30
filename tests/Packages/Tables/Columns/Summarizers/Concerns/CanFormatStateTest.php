@@ -106,8 +106,8 @@ it('hands a range its pair whole, through its closure and past its affixes', fun
 });
 
 it('refuses a figure it cannot print, naming its class', function (): void {
-    expect(fn(): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn(): stdClass => new stdClass())))
-        ->toThrow(LogicException::class, 'State of summarizer [' . Summarizer::class . '] must be stringable; stdClass given.');
+    expect(fn(): Crawler => $this->renderSummarizer(Sum::make()->using(static fn(): stdClass => new stdClass())))
+        ->toThrow(LogicException::class, 'State of summarizer [' . Sum::class . '] must be stringable; stdClass given.');
 });
 
 describe('messages', function (): void {

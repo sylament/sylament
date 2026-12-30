@@ -220,15 +220,15 @@ The example draws a button and a badge twice, the second time inside an element 
 | `--sy-text-xs--line-height` | `calc(1 / 0.75)` |
 | `--sy-text-sm` | `0.875rem`; a button, a dropdown item, a link, a label and most text of tables and forms |
 | `--sy-text-sm--line-height` | `calc(1.25 / 0.875)` |
-| `--sy-text-base` | `1rem`; the headings of a section and a modal, a table's header, and a text of size `md` |
+| `--sy-text-base` | `1rem`; the headings of a section and a modal, a table's header, a text of size `md`, and an `<h5>` in `sy-prose` |
 | `--sy-text-base--line-height` | `calc(1.5 / 1)` |
-| `--sy-text-lg` | `1.125rem`; the subheading of a panel's page, and a text of size `lg` |
+| `--sy-text-lg` | `1.125rem`; the subheading of a panel's page, a text of size `lg`, and an `<h4>` in `sy-prose` |
 | `--sy-text-lg--line-height` | `calc(1.75 / 1.125)` |
-| `--sy-text-xl` | `1.25rem`; the brand name of a panel |
+| `--sy-text-xl` | `1.25rem`; the brand name of a panel, and an `<h3>` in `sy-prose` |
 | `--sy-text-xl--line-height` | `calc(1.75 / 1.25)` |
-| `--sy-text-2xl` | `1.5rem`; the heading of a panel's page below a 40rem wide screen, and of a simple page |
+| `--sy-text-2xl` | `1.5rem`; the heading of a panel's page below a 40rem wide screen and of a simple page, and an `<h2>` in `sy-prose` |
 | `--sy-text-2xl--line-height` | `calc(2 / 1.5)` |
-| `--sy-text-3xl` | `1.875rem`; the heading of a panel's page from a 40rem wide screen |
+| `--sy-text-3xl` | `1.875rem`; the heading of a panel's page from a 40rem wide screen, and an `<h1>` in `sy-prose` |
 | `--sy-text-3xl--line-height` | `calc(2.25 / 1.875)` |
 
 ## Changing the font families
@@ -458,7 +458,7 @@ Write it inside a Sylament component, or beside `sy` outside one.
 | Class | What it marks |
 | --- | --- |
 | `sy-prose` | The element around long rich text |
-| `sy-not-prose` | A part inside it that the heading, list, link, code and table styles leave alone; its text still takes the color and size around it, and a `<blockquote>` its quote style |
+| `sy-not-prose` | A part inside it that the heading, list, link, code and table styles leave alone; its text still takes the color and size around it, a `<blockquote>` its quote style, and no space separates the part from what stands before and after it |
 
 ## Classes of the forms package
 

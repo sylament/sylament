@@ -61,7 +61,8 @@ The shade set the port emits is `ColorManager::SHADES`, pinned against the style
 ### A `sy-not-prose` part still takes the unguarded rules of `sy-prose`
 
 Filament guards most selectors of `.fi-prose` against its `fi-not-prose`, not all of them, and Sylament ports the block as it is.
-Inside a `sy-not-prose` part a `blockquote` keeps its bar, padding, italics and quotation marks, `img + img` and `p br` lose their margins, and the text inherits the color, the size and the line height of `.sy-prose`.
+Inside a `sy-not-prose` part a `blockquote` keeps its bar, padding, italics and quotation marks, `img + img` and `p br` lose their margins, an `h2` right after an `hr` keeps its top margin, and the text inherits the color, the size and the line height of `.sy-prose`.
+The rule that spaces siblings guards both of its sides, so neither the part nor the element after it has a top margin.
 
 ### `sy-prose` scrolls nothing that is wider than its box
 

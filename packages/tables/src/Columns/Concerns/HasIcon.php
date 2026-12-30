@@ -34,7 +34,7 @@ trait HasIcon
      */
     public function icons(array|Closure $icons): static
     {
-        $this->icon(function (Column $column, mixed $state) use ($icons) {
+        $this->icon(static function (Column $column, mixed $state) use ($icons) {
             $icons = $column->evaluate($icons);
 
             $icon = null;
@@ -42,7 +42,7 @@ trait HasIcon
             foreach ($icons as $conditionalIcon => $condition) {
                 if (is_numeric($conditionalIcon)) {
                     $icon = $condition;
-                } elseif ($condition instanceof Closure && $this->evaluateIconCondition($condition, $state)) {
+                } elseif ($condition instanceof Closure && $column->evaluate($condition, ['state' => $state])) {
                     $icon = $conditionalIcon;
                 } elseif ($condition === $state) {
                     $icon = $conditionalIcon;
@@ -105,15 +105,5 @@ trait HasIcon
     public function hasIcon(): bool
     {
         return $this->icon !== null && $this->icon !== false;
-    }
-
-    /**
-     * @internal
-     */
-    protected function evaluateIconCondition(Closure $condition, mixed $state): mixed
-    {
-        return $this->evaluate($condition, [
-            'state' => $state,
-        ]);
     }
 }

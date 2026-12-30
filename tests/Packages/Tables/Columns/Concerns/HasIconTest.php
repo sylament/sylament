@@ -58,3 +58,9 @@ it('refuses an icon position string that names no position', function (): void {
     expect(fn(): mixed => TextColumn::make('name')->icon('support:star')->iconPosition('sideways')->getIconPosition())
         ->toThrow(ValueError::class, '"sideways" is not a valid backing value');
 });
+
+it("judges the icons of a cloned column on the clone's record", function (): void {
+    $column = TextColumn::make('status')->icons(['support:star' => fn(array $record): bool => $record['status'] === 'ok'])->record(['status' => 'bad']);
+
+    expect($column->getCloneForRecord(['status' => 'ok'])->getIcon('ok'))->toBe('support:star');
+});

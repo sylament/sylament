@@ -33,7 +33,7 @@ trait HasColor
      */
     public function colors(array|Closure $colors): static
     {
-        $this->color(function (Column $column, mixed $state) use ($colors) {
+        $this->color(static function (Column $column, mixed $state) use ($colors) {
             $colors = $column->evaluate($colors);
 
             $color = null;
@@ -41,7 +41,7 @@ trait HasColor
             foreach ($colors as $conditionalColor => $condition) {
                 if (is_numeric($conditionalColor)) {
                     $color = $condition;
-                } elseif ($condition instanceof Closure && $this->evaluateColorCondition($condition, $state)) {
+                } elseif ($condition instanceof Closure && $column->evaluate($condition, ['state' => $state])) {
                     $color = $conditionalColor;
                 } elseif ($condition === $state) {
                     $color = $conditionalColor;
@@ -80,15 +80,5 @@ trait HasColor
         }
 
         return $state->getColor();
-    }
-
-    /**
-     * @internal
-     */
-    protected function evaluateColorCondition(Closure $condition, mixed $state): mixed
-    {
-        return $this->evaluate($condition, [
-            'state' => $state,
-        ]);
     }
 }

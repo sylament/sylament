@@ -38,3 +38,9 @@ it('refuses a true color, naming the column', function (): void {
     expect(fn(): mixed => TextColumn::make('status')->color(true)->getColor('live'))
         ->toThrow(LogicException::class, 'Color of column [status] must be a palette name, a shade map, or false; true given.');
 });
+
+it("judges the colors of a cloned column on the clone's record", function (): void {
+    $column = TextColumn::make('status')->colors(['success' => fn(array $record): bool => $record['status'] === 'ok'])->record(['status' => 'bad']);
+
+    expect($column->getCloneForRecord(['status' => 'ok'])->getColor('ok'))->toBe('success');
+});

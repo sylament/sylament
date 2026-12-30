@@ -316,7 +316,7 @@ class RepeatableEntry extends Entry
         $items = $this->getItems();
         $tableColumns = $this->getTableColumns() ?? [];
 
-        $this->refuseDeclaredFields($items);
+        $this->refuseDeclaredFields();
 
         return [
             ...parent::getExtraTemplateData(),
@@ -378,22 +378,26 @@ class RepeatableEntry extends Entry
     }
 
     /**
-     * A field its item declares is refused before anything is drawn, a hidden one included, and one a closure chooses as
-     * it is drawn ({@see refuseFieldInChildSchema()}). A modal's fields are none of an item's, and a repeatable entry
-     * inside an item refuses those in its own.
-     *
-     * @param array<array-key, Schema> $items
+     * A field the schema of the items declares is refused before anything is drawn, for an empty list too and a hidden
+     * one included, and one a closure chooses as it is drawn ({@see refuseFieldInChildSchema()}). A modal's fields are
+     * none of an item's, and a repeatable entry inside an item refuses those in its own.
      */
-    private function refuseDeclaredFields(array $items): void
+    private function refuseDeclaredFields(): void
     {
-        foreach ($items as $item) {
-            $components = array_values($item->getComponents(withActions: false));
+        $components = $this->getBuiltChildComponents(['default']);
 
-            for ($index = 0; isset($components[$index]); $index++) {
-                $this->refuseFieldInChildSchema($components[$index], $item);
+        for ($index = 0; isset($components[$index]); $index++) {
+            $component = $components[$index];
 
-                array_push($components, ...$components[$index]->getBuiltChildComponents());
+            if ($component instanceof HasValidationConstraints) {
+                $this->refuseField($component);
             }
+
+            if ($component instanceof self) {
+                $component->refuseDeclaredFields();
+            }
+
+            array_push($components, ...$component->getBuiltChildComponents($component->getStateChildSchemaKeys()));
         }
     }
 
@@ -402,14 +406,17 @@ class RepeatableEntry extends Entry
      *
      * @internal
      *
-     * @throws LogicException when the component is a field and the schema an item's
+     * @throws LogicException when the schema is an item's
      */
     protected function refuseFieldInChildSchema(Component $field, Schema $childSchema): void
     {
-        if (! $field instanceof HasValidationConstraints || ! in_array($childSchema, $this->cachedDefaultChildSchemas ?? [], strict: true)) {
-            return;
+        if (in_array($childSchema, $this->cachedDefaultChildSchemas ?? [], strict: true)) {
+            $this->refuseField($field);
         }
+    }
 
+    private function refuseField(Component $field): never
+    {
         throw new LogicException(sprintf(
             'The [%s] repeatable entry only shows its items, and one of them holds the field %s [%s], which would neither be filled nor saved. Show the value with an entry, such as TextEntry, or edit the items with a Repeater.',
             $this->getName(),

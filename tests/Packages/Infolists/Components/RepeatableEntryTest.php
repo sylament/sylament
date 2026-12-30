@@ -250,12 +250,28 @@ describe('what it refuses', function (): void {
         'in a slot whose closure chooses it' => [static fn(): array => [TextEntry::make('label')->belowContent(static fn(): array => [TextInput::make('note')])]],
     ]);
 
-    it('names the entry whose item holds the field, inside another', function (): void {
+    it('holds no field its schema declares while the list is empty either, and finds one a closure chooses with the first item', function (): void {
+        $render = fn(Closure $item, array $drawers = []): Crawler => $this->renderEntry(RepeatableEntry::make('drawers')->placeholder('No drawers')->components($item()), ['drawers' => $drawers]);
+        $refusal = 'The [drawers] repeatable entry only shows its items, and one of them holds the field ' . TextInput::class . ' [note]';
+        $chosen = static fn(): array => [Section::make('More')->components(static fn(): array => [TextInput::make('note')])];
+
+        expect(fn(): Crawler => $render(static fn(): array => [TextInput::make('note')->hidden()]))->toThrow(Exception::class, $refusal)
+            ->and(fn(): Crawler => $render(static fn(): array => [Section::make('More')->components([Group::make([TextInput::make('note')])])]))->toThrow(Exception::class, $refusal)
+            ->and(fn(): Crawler => $render(static fn(): array => [Section::make('More')->footer([TextEntry::make('label')->belowContent(TextInput::make('note'))])]))->toThrow(Exception::class, $refusal)
+            ->and($render($chosen))->toContainElement(Selectors::PLACEHOLDER, 'No drawers')
+            ->and(fn(): Crawler => $render($chosen, [['label' => 'Top']]))->toThrow(Exception::class, $refusal);
+    });
+
+    it('names the entry whose item holds the field, inside another, an empty list around it included', function (array $drawers): void {
         expect(fn(): Crawler => $this->renderEntry(
             RepeatableEntry::make('drawers')->components([RepeatableEntry::make('dividers')->components([TextInput::make('note')])]),
-            ['drawers' => [['dividers' => [['label' => 'Left']]]]],
+            ['drawers' => $drawers],
         ))->toThrow(Exception::class, 'The [dividers] repeatable entry only shows its items');
-    });
+    })->with([
+        'an item with a divider' => [[['dividers' => [['label' => 'Left']]]]],
+        'an item without one' => [[['dividers' => []]]],
+        'no item' => [[]],
+    ]);
 });
 
 describe('on a live page', function (): void {

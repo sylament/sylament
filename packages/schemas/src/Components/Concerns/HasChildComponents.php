@@ -335,16 +335,18 @@ trait HasChildComponents
     }
 
     /**
-     * The components directly beneath this one, in any of its child schemas that may hold state, as they were last built,
-     * else as they are declared. Nothing is built for it, so those a closure has yet to choose are missing.
+     * The components directly beneath this one in the child schemas of these keys, as they were last built, else as they
+     * are declared. Nothing is built for it, so those a closure has yet to choose are missing.
      *
      * @internal
      *
+     * @param list<string> $keys
+     *
      * @return list<Component>
      */
-    protected function getBuiltChildComponents(): array
+    protected function getBuiltChildComponents(array $keys): array
     {
-        return array_merge(...array_map(fn(string $key): array => $this->getKnownChildComponents($key) ?? [], $this->getStateChildSchemaKeys()));
+        return array_merge(...array_map(fn(string $key): array => $this->getKnownChildComponents($key) ?? [], $keys));
     }
 
     /**

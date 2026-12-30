@@ -137,7 +137,8 @@ A `configureUsing()` that gives every `Entry` a url reaches this one too, and `u
 Nothing fills or saves a field there: the items are read off the record, and [no walk over live state enters them](../schemas/component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows).
 Filament refuses none.
 Here the entry throws when it is drawn, at any depth of the item's schema and in the slots of its entries, and names the field, itself and the fix.
-A field the item declares is found before anything is drawn, a hidden one included, and one a closure chooses as it is drawn itself: [`Component::render()`](../../../packages/schemas/src/Components/Component.php) has a field ask each component around it.
+A field the item's schema declares is found before anything is drawn, a hidden one and an empty list included.
+One a closure chooses is found as it is drawn itself, so not before the list has an item that shows it: [`Component::render()`](../../../packages/schemas/src/Components/Component.php) has a field ask each component around it.
 The fields of an action's modal are none of an item's, and a field in one of the entry's own slots is [any entry's](entry.md#an-entry-holds-nothing-of-a-form-and-neither-does-a-field-in-its-slots).
 
 ### No limit on the items is ported

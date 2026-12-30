@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Infolists\Components;
 
+use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use Sylament\Infolists\Components\Concerns\HasExtraEntryWrapperAttributes;
 use Sylament\Infolists\Components\Concerns\HasHelperText;
@@ -17,6 +18,7 @@ use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasPlaceholder;
 use Sylament\Support\Components\Concerns\HasRelatedRecord;
 use Sylament\Support\Components\Concerns\HasStateTooltip;
+use Symfony\Contracts\Service\Attribute\Required;
 use Twig\Environment;
 use Twig\Markup;
 
@@ -40,6 +42,11 @@ class Entry extends Component
     use HasSlotSchemas;
     use HasStateTooltip;
 
+    /**
+     * @internal the service `setManagerRegistry()` injects, null where the application maps no record with Doctrine
+     */
+    protected ?ManagerRegistry $managerRegistry = null;
+
     private bool $isRendering = false;
 
     /**
@@ -54,6 +61,15 @@ class Entry extends Component
         parent::setUp();
 
         $this->setUpHint();
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setManagerRegistry(?ManagerRegistry $managerRegistry = null): void
+    {
+        $this->managerRegistry = $managerRegistry;
     }
 
     public static function make(?string $name = null): static

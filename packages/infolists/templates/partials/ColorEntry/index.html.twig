@@ -61,7 +61,11 @@
 
                 {%- block color_entry_item -%}
                     {%- if item.url -%}
-                        <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ swatch }}</a>
+                        <a {{ sy_attrs({
+                            href: item.url,
+                            target: shouldOpenUrlInNewTab ? '_blank' : null,
+                            'aria-label': accessibleName is null ? (component.getLabel ?? component.getName)|sy_plain_text : null,
+                        }) }}>{{ swatch }}</a>
                     {%- else -%}
                         {{- swatch -}}
                     {%- endif -%}

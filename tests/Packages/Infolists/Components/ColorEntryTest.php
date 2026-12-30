@@ -92,6 +92,18 @@ describe('each value of a list', function (): void {
     });
 });
 
+describe('a linked swatch with nothing to name it', function (): void {
+    it("gives its link the entry's label as a name, and leaves every other link named by its swatch", function (mixed $label, string $name): void {
+        $links = $this->renderEntry(ColorEntry::make('shades')->label($label)->url(static fn(string $state): string => "/shades/{$state}"), ['shades' => ['oak;', '#ff0000']])
+            ->filter(COLOR_ENTRY . ' a');
+
+        expect($links->each(static fn(Crawler $link): ?string => $link->attr('aria-label')))->toBe([$name, null]);
+    })->with([
+        'its own' => [null, 'Shades'],
+        'markup, read as text' => [new Twig\Markup('<b>Wood</b> &amp; stone', 'UTF-8'), 'Wood & stone'],
+    ]);
+});
+
 describe('over a blank state', function (): void {
     it('shows its placeholder with its empty tooltip and no swatch', function (): void {
         $render = $this->renderEntry(ColorEntry::make('accent')->placeholder('No color')->emptyTooltip('<b>Never</b> picked')->extraAttributes(['data-kind' => 'brand']), ['accent' => null]);

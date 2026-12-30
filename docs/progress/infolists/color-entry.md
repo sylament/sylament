@@ -42,6 +42,8 @@ An application overrides one in `templates/bundles/SylamentInfolistsBundle/parti
 
 A swatch says its color by its paint alone, so it is a `role="img"` named by its tooltip's text, else by the sanitized color, as in Filament, where [a column's swatch](../tables/color-column.md) is named by its color alone.
 A value that is no color paints nothing and, without a tooltip, announces nothing.
+The link a `url()` over the state draws around such a swatch takes the entry's label as its name.
+The one link or button a `url()` or an `action()` draws around the whole entry has only what it holds for a name, so over values that show nothing it has none, as in Filament.
 A copyable swatch is a button named *Copy* and the color, or the entry's name where the value is no color.
 
 ## Divergences

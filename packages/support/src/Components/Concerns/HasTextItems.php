@@ -14,6 +14,7 @@ use function Sylament\Support\blank;
 
 trait HasTextItems
 {
+    use EvaluatesItemState;
     use HasStateItems;
 
     protected bool|Closure $isBadge = false;
@@ -95,11 +96,9 @@ trait HasTextItems
         return $this;
     }
 
-    public function getSize(mixed $state): TextSize|string
+    public function getSize(mixed $state = null, ?object $relatedRecord = null): TextSize|string
     {
-        $size = $this->evaluate($this->size, [
-            'state' => $state,
-        ]);
+        $size = $this->evaluate($this->size, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
 
         if (blank($size)) {
             return TextSize::Small;
@@ -120,9 +119,9 @@ trait HasTextItems
      * The class fragment templates emit for the size: `sy-size-<value>` for a `TextSize`
      * case, a custom string as-is — so templates never type-sniff the enum-vs-string union.
      */
-    public function getSizeClass(mixed $state): string
+    public function getSizeClass(mixed $state = null, ?object $relatedRecord = null): string
     {
-        $size = $this->getSize($state);
+        $size = func_num_args() > 0 ? $this->getSize($state, $relatedRecord) : $this->getSize();
 
         if ($size instanceof BackedEnum) {
             return 'sy-size-' . $size->value;
@@ -136,9 +135,9 @@ trait HasTextItems
      * first — unless the client can expand it in place, which needs every value in the
      * markup — and what survives collapses to one comma-joined entry unless the values
      * are badges or the list breaks onto its own lines, so a color closure on a
-     * collapsed cell sees the joined string rather than an item.
+     * collapsed cell sees the joined string rather than an item, and no record behind it.
      *
-     * @return array<int, array{state: mixed, content: string|Markup|null}>
+     * @return list<array{state: mixed, relatedRecord: object|null, content: string|Markup|null}>
      */
     public function getStateItems(): array
     {
@@ -148,25 +147,29 @@ trait HasTextItems
             return [];
         }
 
+        $relatedRecords = $this->getRelatedRecordsForState($values);
         $isListWithLineBreaks = $this->isListWithLineBreaks();
         $limit = $this->getListLimit();
 
         if ($this->countOverListLimit($values) > 0 && (!$isListWithLineBreaks || !$this->isLimitedListExpandable())) {
             $values = array_slice($values, 0, $limit);
+            $relatedRecords = array_slice($relatedRecords, 0, $limit);
         }
 
         if (count($values) > 1 && ! $isListWithLineBreaks && ! $this->isBadge()) {
             $joined = implode(', ', array_map(
-                fn(mixed $value): string => (string) $this->formatStateForItem($value),
+                fn(mixed $value, ?object $relatedRecord): string => (string) $this->formatStateForItem($value, $relatedRecord),
                 $values,
+                $relatedRecords,
             ));
 
-            return [['state' => $joined, 'content' => $joined]];
+            return [['state' => $joined, 'relatedRecord' => null, 'content' => $joined]];
         }
 
         return array_map(
-            fn(mixed $value): array => ['state' => $value, 'content' => $this->formatStateForItem($value)],
+            fn(mixed $value, ?object $relatedRecord): array => ['state' => $value, 'relatedRecord' => $relatedRecord, 'content' => $this->formatStateForItem($value, $relatedRecord)],
             $values,
+            $relatedRecords,
         );
     }
 
@@ -199,9 +202,9 @@ trait HasTextItems
      * Narrows `formatState()`'s `mixed` return to the `string|Markup|null` its pipeline
      * actually produces.
      */
-    private function formatStateForItem(mixed $value): string|Markup|null
+    private function formatStateForItem(mixed $value, ?object $relatedRecord): string|Markup|null
     {
-        $formatted = $this->formatState($value);
+        $formatted = $this->formatState($value, $relatedRecord);
 
         if ($formatted === null || is_string($formatted) || $formatted instanceof Markup) {
             return $formatted;
@@ -210,7 +213,7 @@ trait HasTextItems
         throw new LogicException(sprintf('formatState() for %s must return a string, Markup, or null; %s given.', $this->describeForFormatting(), get_debug_type($formatted)));
     }
 
-    abstract public function formatState(mixed $state): mixed;
+    abstract public function formatState(mixed $state, ?object $relatedRecord = null): mixed;
 
     /**
      * @internal

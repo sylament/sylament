@@ -47,7 +47,7 @@ The record is an object, such as an entity, or an array row.
 The template has no `state` variable of its own, so the generated template sets one from `component.getState`.
 
 The table draws the cell around the template, with the column's vertical alignment ([Column features](columns.md#aligning-a-column)) and its `extraCellAttributes()` ([Column features](columns.md#adding-attributes-to-a-column)).
-The cell links to a `url()` that reads no `$state` ([Column features](columns.md#linking-a-cell-to-a-url)), or runs the column's `action()` ([Column features](columns.md#running-an-action-from-a-cell)).
+The cell links to a `url()` that reads neither `$state` nor `$relatedRecord` ([Column features](columns.md#linking-a-cell-to-a-url)), or runs the column's `action()` ([Column features](columns.md#running-an-action-from-a-cell)).
 
 The placeholder and the tooltips are the template's to draw.
 `component.getPlaceholder` gives the placeholder, which [Column features](columns.md#showing-a-placeholder-in-an-empty-cell) explains.

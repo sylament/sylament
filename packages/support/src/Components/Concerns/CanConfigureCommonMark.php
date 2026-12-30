@@ -9,6 +9,8 @@ use League\CommonMark\Extension\ExtensionInterface;
 
 trait CanConfigureCommonMark
 {
+    use EvaluatesItemState;
+
     /**
      * @var array<string, mixed>|Closure|null
      */
@@ -32,9 +34,9 @@ trait CanConfigureCommonMark
     /**
      * @return array<string, mixed>
      */
-    public function getCommonMarkOptions(): array
+    public function getCommonMarkOptions(mixed $state = null, ?object $relatedRecord = null): array
     {
-        return $this->evaluate($this->commonMarkOptions) ?? [];
+        return $this->evaluate($this->commonMarkOptions, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? [];
     }
 
     /**
@@ -50,8 +52,8 @@ trait CanConfigureCommonMark
     /**
      * @return array<array-key, ExtensionInterface>
      */
-    public function getCommonMarkExtensions(): array
+    public function getCommonMarkExtensions(mixed $state = null, ?object $relatedRecord = null): array
     {
-        return $this->evaluate($this->commonMarkExtensions) ?? [];
+        return $this->evaluate($this->commonMarkExtensions, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? [];
     }
 }

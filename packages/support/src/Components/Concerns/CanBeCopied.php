@@ -10,6 +10,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 trait CanBeCopied
 {
+    use EvaluatesItemState;
+
     protected bool|Closure $isCopyable = false;
 
     protected string|Closure|null $copyableState = null;
@@ -46,34 +48,26 @@ trait CanBeCopied
         return $this;
     }
 
-    public function isCopyable(mixed $state): bool
+    public function isCopyable(mixed $state = null, ?object $relatedRecord = null): bool
     {
-        return $this->evaluate($this->isCopyable, [
-            'state' => $state,
-        ]);
+        return $this->evaluate($this->isCopyable, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getCopyableState(mixed $state): ?string
+    public function getCopyableState(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        return $this->evaluate($this->copyableState, [
-            'state' => $state,
-        ]);
+        return $this->evaluate($this->copyableState, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getCopyMessage(mixed $state): string
+    public function getCopyMessage(mixed $state = null, ?object $relatedRecord = null): string
     {
-        $message = $this->evaluate($this->copyMessage, [
-            'state' => $state,
-        ]) ?? new TranslatableMessage('components.copyable.messages.copied', domain: 'sylament');
+        $message = $this->evaluate($this->copyMessage, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? new TranslatableMessage('components.copyable.messages.copied', domain: 'sylament');
 
         return (string) $this->translateText($message);
     }
 
-    public function getCopyMessageDuration(mixed $state): int
+    public function getCopyMessageDuration(mixed $state = null, ?object $relatedRecord = null): int
     {
-        return $this->evaluate($this->copyMessageDuration, [
-            'state' => $state,
-        ]) ?? 2000;
+        return $this->evaluate($this->copyMessageDuration, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? 2000;
     }
 
     public function hasCopyable(): bool

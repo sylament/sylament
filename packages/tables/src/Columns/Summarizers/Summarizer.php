@@ -215,6 +215,16 @@ class Summarizer extends ViewComponent
         return preg_match('/^[+-]?\d++$/', $value) === 1 ? (int) $value : (float) $value;
     }
 
+    /**
+     * Nothing: a summarizer draws one figure, and only `formatStateUsing()` is handed it.
+     *
+     * @return array{state?: mixed, relatedRecord?: object|null}
+     */
+    protected function getStateEvaluationParameters(mixed $state, ?object $relatedRecord, bool $hasState): array
+    {
+        return [];
+    }
+
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter
     {
         return match ($parameterName) {

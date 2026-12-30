@@ -20,3 +20,9 @@ it('reads a known weight name as that weight, and any other name as a class of i
         ->and($this->renderSchemaComponent(Text::make('Total')->weight('heavy')))
         ->toContainElement(SchemasSelectors::TEXT . '.heavy' . SupportSelectors::NO_FONT, 'Total');
 });
+
+it('asks a closure about the state of a component that draws no list of values', function (): void {
+    $text = Text::make('Total')->statePath('total')->weight(static fn(mixed $state): string => $state === 'due' ? 'bold' : 'light');
+
+    expect($this->renderSchemaComponent($text, ['total' => 'due']))->toContainElement(SchemasSelectors::TEXT . SupportSelectors::font('bold'), 'Total');
+});

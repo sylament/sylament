@@ -8,6 +8,8 @@ use Closure;
 
 trait HasStateIconColor
 {
+    use EvaluatesItemState;
+
     /**
      * @var string|array<int|string, string|int>|Closure|null
      */
@@ -26,10 +28,8 @@ trait HasStateIconColor
     /**
      * @return string|array<int|string, string|int>|null
      */
-    public function getIconColor(mixed $state): string|array|null
+    public function getIconColor(mixed $state = null, ?object $relatedRecord = null): string|array|null
     {
-        return $this->evaluate($this->iconColor, [
-            'state' => $state,
-        ]);
+        return $this->evaluate($this->iconColor, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 }

@@ -14,6 +14,7 @@ use Sylament\Support\Components\Concerns\CanWrapHeader;
 use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\Concerns\HasPlaceholder;
+use Sylament\Support\Components\Concerns\HasRelatedRecord;
 use Sylament\Support\Components\Concerns\HasVerticalAlignment;
 use Sylament\Support\Components\Concerns\HasWidth;
 use Sylament\Support\Components\ViewComponent;
@@ -71,6 +72,7 @@ class Column extends ViewComponent
     use HasName;
     use HasPlaceholder;
     use HasRecord;
+    use HasRelatedRecord;
     use HasRowLoop;
     use HasTooltip;
     use HasVerticalAlignment;

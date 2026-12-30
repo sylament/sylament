@@ -15,7 +15,7 @@ Schemas' [`Text`](../schemas/text.md) and tables' [`TextColumn`](../tables/text-
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`weight()` setter + property](../../../packages/support/src/Components/Concerns/HasWeight.php) | [`HasWeight::weight()`](../../../vendor/filament/support/src/Concerns/HasWeight.php) | done | — | — |
-| [`getWeight()` normalization](../../../packages/support/src/Components/Concerns/HasWeight.php) | [`HasWeight::getWeight()`](../../../vendor/filament/support/src/Concerns/HasWeight.php) | done | — | [diverges](#getweight-drops-the-state-argument) |
+| [`getWeight()` normalization](../../../packages/support/src/Components/Concerns/HasWeight.php) | [`HasWeight::getWeight()`](../../../vendor/filament/support/src/Concerns/HasWeight.php) | done | — | [diverges](#getweight-with-no-argument-reads-the-components-state) |
 | [`hasWeight()`](../../../packages/support/src/Components/Concerns/HasWeight.php) | [`HasWeight::hasWeight()`](../../../vendor/filament/support/src/Concerns/HasWeight.php) | done | — | — |
 | [`getWeightClass()`](../../../packages/support/src/Components/Concerns/HasWeight.php) | — (no Filament equivalent) | done | — | [diverges](#getweightclass-centralizes-the-weight-to-class-mapping) |
 
@@ -27,9 +27,8 @@ Filament's `HasWeight` stops at `getWeight()`; each consumer maps the `FontWeigh
 Sylament folds that mapping into the trait: `getWeightClass()` returns `sy-font-<value>` for an enum case, a custom string as-is, and `null` when unset, so a Twig template emits `component.getWeightClass` without type-sniffing the enum-or-string union `getWeight()` returns.
 It is additive, and it is one member of the [`get*Class()` family](../translations.md#the-getclass-family-is-one-pattern-and-filaments-getclass-means-a-class-string).
 
-### `getWeight()` drops the `$state` argument
+### `getWeight()` with no argument reads the component's state
 
-Filament types the reader `getWeight(mixed $state = null)` and injects `['state' => $state]` into `evaluate()`, so a weight closure can key off one item of a text column's or entry's state.
-Sylament's `getWeight()` takes no argument and evaluates the closure with no extra injection.
-On `Text` nothing carries state; on `TextColumn` a `$state` closure parameter falls through to the column's ambient resolver and receives the whole column state, never one item ([text-column.md](../tables/text-column.md#weight-and-fontfamily-are-column-level-where-filaments-are-per-item)).
-Reversing it means adding the parameter and the injection here and in [`HasFontFamily`](has-font-family.md#getfontfamily-drops-the-state-parameter), and passing each item's state from the text column's partial.
+Filament's `getWeight(mixed $state = null, ?Model $relatedRecord = null)` injects both whether they were passed or not, so a bare `getWeight()` hands a `weight(fn ($state) => …)` closure `null`.
+Here a bare call [injects nothing](has-related-record.md#a-getter-asked-about-an-item-injects-it-and-one-asked-about-none-reads-the-whole-state), so the closure of a `Text` receives the component's own state, and a case pins it.
+Passed a state, both answer for that item, which is how [`TextColumn`](../tables/text-column.md) weighs each value of a list on its own.

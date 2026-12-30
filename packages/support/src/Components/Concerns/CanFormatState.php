@@ -46,14 +46,14 @@ trait CanFormatState
     {
         $this->isDate = true;
 
-        $this->formatStateUsing(static function (self $formattable, mixed $state) use ($format, $timezone): ?string {
+        $this->formatStateUsing(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($format, $timezone): ?string {
             if (blank($state)) {
                 return null;
             }
 
             return $formattable->toDateTimeImmutable($state)
-                ->setTimezone($formattable->resolveTimeZone($timezone))
-                ->format($formattable->evaluate($format) ?? $formattable->getDataFormattingSettings()->getDefaultDateDisplayFormat());
+                ->setTimezone($formattable->resolveTimeZone($timezone, $state, $relatedRecord))
+                ->format($formattable->evaluate($format, $formattable->getStateEvaluationParameters($state, $relatedRecord, hasState: true)) ?? $formattable->getDataFormattingSettings()->getDefaultDateDisplayFormat());
         });
 
         return $this;
@@ -85,12 +85,12 @@ trait CanFormatState
     {
         $this->isDateTime = true;
 
-        $this->formatStateUsing(static function (self $formattable, mixed $state) use ($timezone): ?string {
+        $this->formatStateUsing(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($timezone): ?string {
             if (blank($state)) {
                 return null;
             }
 
-            $timeZone = $formattable->resolveTimeZone($timezone);
+            $timeZone = $formattable->resolveTimeZone($timezone, $state, $relatedRecord);
 
             return diff_for_humans(
                 $formattable->toDateTimeImmutable($state)->setTimezone($timeZone),
@@ -103,14 +103,14 @@ trait CanFormatState
 
     public function dateTooltip(string|Closure|null $format = null, string|Closure|null $timezone = null): static
     {
-        $this->tooltip(static function (self $formattable, mixed $state) use ($format, $timezone): ?string {
+        $this->tooltip(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($format, $timezone): ?string {
             if (blank($state)) {
                 return null;
             }
 
             return $formattable->toDateTimeImmutable($state)
-                ->setTimezone($formattable->resolveTimeZone($timezone))
-                ->format($formattable->evaluate($format) ?? $formattable->getDataFormattingSettings()->getDefaultDateDisplayFormat());
+                ->setTimezone($formattable->resolveTimeZone($timezone, $state, $relatedRecord))
+                ->format($formattable->evaluate($format, $formattable->getStateEvaluationParameters($state, $relatedRecord, hasState: true)) ?? $formattable->getDataFormattingSettings()->getDefaultDateDisplayFormat());
         });
 
         return $this;
@@ -136,12 +136,12 @@ trait CanFormatState
 
     public function sinceTooltip(string|Closure|null $timezone = null): static
     {
-        $this->tooltip(static function (self $formattable, mixed $state) use ($timezone): ?string {
+        $this->tooltip(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($timezone): ?string {
             if (blank($state)) {
                 return null;
             }
 
-            $timeZone = $formattable->resolveTimeZone($timezone);
+            $timeZone = $formattable->resolveTimeZone($timezone, $state, $relatedRecord);
 
             return diff_for_humans(
                 $formattable->toDateTimeImmutable($state)->setTimezone($timeZone),
@@ -159,19 +159,19 @@ trait CanFormatState
         return $this;
     }
 
-    public function getWordLimit(): ?int
+    public function getWordLimit(mixed $state = null, ?object $relatedRecord = null): ?int
     {
-        return $this->evaluate($this->wordLimit);
+        return $this->evaluate($this->wordLimit, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getWordLimitEnd(): ?string
+    public function getWordLimitEnd(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        return $this->evaluate($this->wordLimitEnd);
+        return $this->evaluate($this->wordLimitEnd, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getTimezone(): string
+    public function getTimezone(mixed $state = null, ?object $relatedRecord = null): string
     {
-        return $this->evaluate($this->timezone) ?? date_default_timezone_get();
+        return $this->evaluate($this->timezone, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? date_default_timezone_get();
     }
 
     public function isDate(): bool
@@ -201,15 +201,15 @@ trait CanFormatState
 
     public function getFormattedState(): mixed
     {
-        return $this->formatState($this->getState());
+        return $this->formatState($this->getState(), $this->getRelatedRecord());
     }
 
-    public function formatState(mixed $state): mixed
+    public function formatState(mixed $state, ?object $relatedRecord = null): mixed
     {
+        $item = $state;
+
         if ($this->formatStateUsing !== null) {
-            $state = $this->evaluate($this->formatStateUsing, [
-                'state' => $state,
-            ]);
+            $state = $this->evaluate($this->formatStateUsing, $this->getStateEvaluationParameters($item, $relatedRecord, hasState: true));
         }
 
         if (is_array($state)) {
@@ -232,7 +232,7 @@ trait CanFormatState
 
         if ($state instanceof DateTimeInterface && ! $state instanceof Stringable) {
             $state = $this->toDateTimeImmutable($state)
-                ->setTimezone($this->resolveTimeZone(null))
+                ->setTimezone($this->resolveTimeZone(null, $item, $relatedRecord))
                 ->format($this->getDataFormattingSettings()->getDefaultDateTimeDisplayFormat());
         }
 
@@ -246,16 +246,16 @@ trait CanFormatState
 
         $state = (string) $state;
 
-        if (! $isMarkup && $this->isHtml()) {
-            $state = $this->sanitizeState($state);
+        if (! $isMarkup && $this->isHtml($item, $relatedRecord)) {
+            $state = $this->sanitizeState($state, $item, $relatedRecord);
             $isMarkup = true;
         }
 
         if (! $isMarkup) {
-            $state = $this->truncateState($state);
+            $state = $this->truncateState($state, $item, $relatedRecord);
         }
 
-        return $this->affixState($state, $isMarkup);
+        return $this->affixState($state, $isMarkup, $item, $relatedRecord);
     }
 
     /**
@@ -263,9 +263,9 @@ trait CanFormatState
      * process default — Filament's `FilamentTimezone` / `config('app.timezone')` fork
      * has no counterpart here, so one chain answers for `date()`, `time()` and `since()`.
      */
-    private function resolveTimeZone(string|Closure|null $timezone): DateTimeZone
+    private function resolveTimeZone(string|Closure|null $timezone, mixed $item, ?object $relatedRecord): DateTimeZone
     {
-        return new DateTimeZone($this->evaluate($timezone) ?? $this->getTimezone());
+        return new DateTimeZone($this->evaluate($timezone, $this->getStateEvaluationParameters($item, $relatedRecord, hasState: true)) ?? $this->getTimezone($item, $relatedRecord));
     }
 
     private function toDateTimeImmutable(mixed $state): DateTimeImmutable
@@ -278,16 +278,18 @@ trait CanFormatState
         };
     }
 
-    private function truncateState(string $state): string
+    private function truncateState(string $state, mixed $item, ?object $relatedRecord): string
     {
-        $state = $this->truncateCharacters($state);
+        $state = $this->truncateCharacters($state, $item, $relatedRecord);
 
-        if (($wordLimit = $this->getWordLimit()) && preg_match('/^\s*+(?:\S++\s*+){1,' . $wordLimit . '}/u', $state, $matches) === 1) {
+        if (($wordLimit = $this->getWordLimit($item, $relatedRecord)) && preg_match('/^\s*+(?:\S++\s*+){1,' . $wordLimit . '}/u', $state, $matches) === 1) {
             if (mb_strlen($matches[0]) < mb_strlen($state)) {
-                $state = mb_rtrim($matches[0]) . ($this->getWordLimitEnd() ?? '');
+                $state = mb_rtrim($matches[0]) . ($this->getWordLimitEnd($item, $relatedRecord) ?? '');
             }
         }
 
         return $state;
     }
+
+    abstract protected function getRelatedRecord(): ?object;
 }

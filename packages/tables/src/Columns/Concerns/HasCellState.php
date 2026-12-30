@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns\Concerns;
 
 use Closure;
+use Doctrine\Common\Collections\Collection;
 use LogicException;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 
@@ -24,6 +25,20 @@ trait HasCellState
      * @var array<string, mixed>
      */
     protected array $cachedState = [];
+
+    /**
+     * @internal the related records of each cached state
+     *
+     * @var array<string, list<object|null>|Closure(): list<object|null>>
+     */
+    protected array $cachedRelatedRecords = [];
+
+    /**
+     * @internal the related records of the state resolved last
+     *
+     * @var list<object|null>|Closure(): list<object|null>
+     */
+    protected array|Closure $resolvedRelatedRecords = [];
 
     /**
      * @internal machinery state
@@ -90,7 +105,33 @@ trait HasCellState
             return $this->cachedState[$recordKey];
         }
 
-        return $this->cachedState[$recordKey] = $this->resolveStateOnce();
+        $state = $this->resolveStateOnce();
+        $this->cachedRelatedRecords[$recordKey] = $this->resolvedRelatedRecords;
+
+        return $this->cachedState[$recordKey] = $state;
+    }
+
+    /**
+     * None for a state the column was given or defaulted to. One for a to-one path, whose value has several items when
+     * it is an array or a string `separator()` splits, and one per item for a path across a collection.
+     *
+     * @internal
+     *
+     * @return list<object|null>
+     */
+    protected function getRelatedRecords(): array
+    {
+        if ($this->getStateUsing !== null) {
+            return [];
+        }
+
+        $this->resolvedRelatedRecords = [];
+        $this->getState();
+
+        $recordKey = $this->getRecordKey();
+        $relatedRecords = $recordKey === null ? $this->resolvedRelatedRecords : ($this->cachedRelatedRecords[$recordKey] ?? []);
+
+        return $relatedRecords instanceof Closure ? $relatedRecords() : $relatedRecords;
     }
 
     private function resolveStateOnce(): mixed
@@ -113,6 +154,8 @@ trait HasCellState
      */
     protected function resolveState(): mixed
     {
+        $this->resolvedRelatedRecords = [];
+
         $state = ($this->getStateUsing !== null)
             ? $this->evaluate($this->getStateUsing)
             : $this->getStateFromRecord();
@@ -122,11 +165,17 @@ trait HasCellState
             $state = count($parts) === 1 && mb_trim($parts[0]) === '' ? [] : $parts;
         }
 
-        if (blank($state)) {
-            return $this->getDefaultState();
+        if (! blank($state)) {
+            return $state;
         }
 
-        return $state;
+        $defaultState = $this->getDefaultState();
+
+        if ($defaultState !== null) {
+            $this->resolvedRelatedRecords = [];
+        }
+
+        return $defaultState;
     }
 
     /**
@@ -154,29 +203,37 @@ trait HasCellState
 
         $name = $this->getName();
 
-        if (is_array($record)) {
-            return $this->getPropertyAccessor()->getFromArray($record, $name);
-        }
+        $propertyAccessor = $this->getPropertyAccessor();
 
-        if (! str_contains($name, '.')) {
-            try {
-                return $this->getPropertyAccessor()->getFromRecord($record, $name);
-            } catch (AccessException) {
-                return null;
+        if (is_object($record) && str_contains($name, '.')) {
+            $walk = $propertyAccessor->walkRecord($record, $name);
+
+            if ($walk->isList) {
+                $walk = $walk->withoutBlanks($this->isDistinctList());
             }
+
+            $this->resolvedRelatedRecords = $walk->relatedRecords;
+
+            return $walk->toState();
         }
 
-        $walk = $this->getPropertyAccessor()->walkRecord($record, $name);
-
-        if ($walk->isList) {
-            $walk = $walk->withoutBlanks($this->isDistinctList());
+        try {
+            $state = is_array($record) ? $propertyAccessor->getFromArray($record, $name) : $propertyAccessor->getFromRecord($record, $name);
+        } catch (AccessException) {
+            return null;
         }
 
-        return $walk->toState();
+        if ($state instanceof Collection) {
+            // Walked only when an item asks for its record, so a collection a template merely counts is not loaded.
+            $this->resolvedRelatedRecords = static fn(): array => $propertyAccessor->walkRecord($record, $name)->relatedRecords;
+        }
+
+        return $state;
     }
 
     public function clearCachedState(): void
     {
         $this->cachedState = [];
+        $this->cachedRelatedRecords = [];
     }
 }

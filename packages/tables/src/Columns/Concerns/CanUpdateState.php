@@ -191,6 +191,17 @@ trait CanUpdateState
     }
 
     /**
+     * @return array<array-key, mixed>
+     */
+    public function getExtraTemplateData(): array
+    {
+        return [
+            ...parent::getExtraTemplateData(),
+            'relatedRecord' => $this->getRelatedRecord(),
+        ];
+    }
+
+    /**
      * Whether the cell's control speaks `checked` rather than `value`, which the
      * two boolean columns answer true.
      *

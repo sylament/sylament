@@ -18,8 +18,6 @@
 
 {% set lineClamp = component.getLineClamp %}
 {% set iconPositionValue = component.getIconPosition.value %}
-{% set fontFamilyClass = component.getFontFamilyClass %}
-{% set weightClass = component.getWeightClass %}
 {% set alignmentClass = component.getAlignmentClass %}
 {% set shouldOpenUrlInNewTab = component.shouldOpenUrlInNewTab %}
 
@@ -67,15 +65,17 @@
 
         {%- for item in items -%}
             {%- set isOverLimit = isExpandable and loop.index > listLimit -%}
-            {%- set itemColor = component.getColor(item.state) -%}
-            {%- set itemSize = component.getSize(item.state) -%}
+            {%- set itemColor = component.getColor(item.state, item.relatedRecord) -%}
+            {%- set itemSize = component.getSize(item.state, item.relatedRecord) -%}
             {%- set itemSizeValue = itemSize.value ?? itemSize -%}
-            {%- set itemIcon = component.getIcon(item.state) -%}
+            {%- set fontFamilyClass = component.getFontFamilyClass(item.state, item.relatedRecord) -%}
+            {%- set weightClass = isBadge ? null : component.getWeightClass(item.state, item.relatedRecord) -%}
+            {%- set itemIcon = component.getIcon(item.state, item.relatedRecord) -%}
             {%- set itemIconSize = itemSizeValue in ['md', 'lg'] ? itemSizeValue : 'sm' -%}
-            {%- set itemTooltip = component.getTooltip(item.state) -%}
-            {%- set itemUrl = component.getUrl(item.state) -%}
-            {%- set isCopyable = component.isCopyable(item.state) -%}
-            {%- set iconColorAttrs = sy_color_attributes('Sylament\\Tables\\Colors\\Components\\TextColumnComponent\\ItemComponent\\IconComponent', component.getIconColor(item.state)) -%}
+            {%- set itemTooltip = component.getTooltip(item.state, item.relatedRecord) -%}
+            {%- set itemUrl = component.getUrl(item.state, item.relatedRecord) -%}
+            {%- set isCopyable = component.isCopyable(item.state, item.relatedRecord) -%}
+            {%- set iconColorAttrs = sy_color_attributes('Sylament\\Tables\\Colors\\Components\\TextColumnComponent\\ItemComponent\\IconComponent', component.getIconColor(item.state, item.relatedRecord)) -%}
             {%- set iconHtml = isBadge ? null : sy_generate_icon_html(
                 itemIcon,
                 attributes: {
@@ -89,10 +89,10 @@
                 ? {class: [], style: []}
                 : sy_color_attributes('Sylament\\Tables\\Colors\\Components\\TextColumnComponent\\ItemComponent', itemColor) -%}
             {%- set copyStimulus = isCopyable ? stimulus_controller(clipboardController, {
-                text: component.getCopyableState(item.state) ?? item.content,
-                message: component.getCopyMessage(item.state),
+                text: component.getCopyableState(item.state, item.relatedRecord) ?? item.content,
+                message: component.getCopyMessage(item.state, item.relatedRecord),
                 failureMessage: 'components.copyable.messages.failed'|trans(domain: 'sylament'),
-                duration: component.getCopyMessageDuration(item.state),
+                duration: component.getCopyMessageDuration(item.state, item.relatedRecord),
             })|stimulus_action(clipboardController, 'copy', 'click')
                 |stimulus_action(clipboardController, 'copy', 'keydown.enter')
                 |stimulus_action(clipboardController, 'copy', 'keydown.space') : null -%}
@@ -111,8 +111,8 @@
                     class: [
                         'sy-ta-text-item',
                         fontFamilyClass,
-                        isBadge ? null : component.getSizeClass(item.state),
-                        isBadge ? null : weightClass,
+                        isBadge ? null : component.getSizeClass(item.state, item.relatedRecord),
+                        weightClass,
                         itemColorAttrs.class,
                     ],
                     style: [

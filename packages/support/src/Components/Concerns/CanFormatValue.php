@@ -74,7 +74,7 @@ trait CanFormatValue
     {
         $this->isMoney = true;
 
-        $this->formatStateUsing(static function (self $formattable, mixed $state) use ($currency, $divideBy, $locale, $decimalPlaces): mixed {
+        $this->formatStateUsing(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($currency, $divideBy, $locale, $decimalPlaces): mixed {
             if (blank($state)) {
                 return null;
             }
@@ -83,21 +83,22 @@ trait CanFormatValue
                 return $state;
             }
 
+            $parameters = $formattable->getStateEvaluationParameters($state, $relatedRecord, hasState: true);
             $amount = (float) $state;
-            $divisor = $formattable->evaluate($divideBy);
+            $divisor = $formattable->evaluate($divideBy, $parameters);
 
             if ($divisor) {
                 $amount /= $divisor;
             }
 
-            $formatter = new NumberFormatter($formattable->resolveNumberLocale($locale), NumberFormatter::CURRENCY);
-            $precision = $formattable->evaluate($decimalPlaces);
+            $formatter = new NumberFormatter($formattable->resolveNumberLocale($locale, $parameters), NumberFormatter::CURRENCY);
+            $precision = $formattable->evaluate($decimalPlaces, $parameters);
 
             if ($precision !== null) {
                 $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $precision);
             }
 
-            $code = $formattable->evaluate($currency) ?? $formattable->getDataFormattingSettings()->getDefaultCurrency();
+            $code = $formattable->evaluate($currency, $parameters) ?? $formattable->getDataFormattingSettings()->getDefaultCurrency();
 
             return $formattable->formatterResult($formatter->formatCurrency($amount, $code instanceof BackedEnum ? (string) $code->value : $code));
         });
@@ -109,7 +110,7 @@ trait CanFormatValue
     {
         $this->isNumeric = true;
 
-        $this->formatStateUsing(static function (self $formattable, mixed $state) use ($decimalPlaces, $decimalSeparator, $locale, $maxDecimalPlaces, $thousandsSeparator): mixed {
+        $this->formatStateUsing(static function (self $formattable, mixed $state, ?object $relatedRecord) use ($decimalPlaces, $decimalSeparator, $locale, $maxDecimalPlaces, $thousandsSeparator): mixed {
             if (blank($state)) {
                 return null;
             }
@@ -118,9 +119,10 @@ trait CanFormatValue
                 return $state;
             }
 
-            $precision = $formattable->evaluate($decimalPlaces);
-            $decimalSeparator = $formattable->evaluate($decimalSeparator);
-            $thousandsSeparator = $formattable->evaluate($thousandsSeparator);
+            $parameters = $formattable->getStateEvaluationParameters($state, $relatedRecord, hasState: true);
+            $precision = $formattable->evaluate($decimalPlaces, $parameters);
+            $decimalSeparator = $formattable->evaluate($decimalSeparator, $parameters);
+            $thousandsSeparator = $formattable->evaluate($thousandsSeparator, $parameters);
 
             if ($decimalSeparator !== ArgumentValue::Default || $thousandsSeparator !== ArgumentValue::Default) {
                 $decimalSeparator = $decimalSeparator === ArgumentValue::Default ? '.' : $decimalSeparator;
@@ -131,7 +133,7 @@ trait CanFormatValue
                 }
 
                 $formatter = new NumberFormatter('en', NumberFormatter::DECIMAL);
-                $maxPrecision = $formattable->evaluate($maxDecimalPlaces);
+                $maxPrecision = $formattable->evaluate($maxDecimalPlaces, $parameters);
 
                 if ($maxPrecision !== null) {
                     $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
@@ -140,8 +142,8 @@ trait CanFormatValue
                 return strtr($formattable->formatterResult($formatter->format((float) $state)), [',' => $thousandsSeparator ?? ',', '.' => $decimalSeparator ?? '.']);
             }
 
-            $formatter = new NumberFormatter($formattable->resolveNumberLocale($locale), NumberFormatter::DECIMAL);
-            $maxPrecision = $formattable->evaluate($maxDecimalPlaces);
+            $formatter = new NumberFormatter($formattable->resolveNumberLocale($locale, $parameters), NumberFormatter::DECIMAL);
+            $maxPrecision = $formattable->evaluate($maxDecimalPlaces, $parameters);
 
             if ($maxPrecision !== null) {
                 $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
@@ -183,44 +185,47 @@ trait CanFormatValue
         return $this;
     }
 
-    public function getCharacterLimit(): ?int
+    public function getCharacterLimit(mixed $state = null, ?object $relatedRecord = null): ?int
     {
-        return $this->evaluate($this->characterLimit);
+        return $this->evaluate($this->characterLimit, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getCharacterLimitEnd(): ?string
+    public function getCharacterLimitEnd(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        return $this->evaluate($this->characterLimitEnd);
+        return $this->evaluate($this->characterLimitEnd, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
-    public function getPrefix(): string|Markup|null
+    public function getPrefix(mixed $state = null, ?object $relatedRecord = null): string|Markup|null
     {
-        return $this->translateText($this->renderTemplate($this->evaluate($this->prefix)));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->prefix, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0))));
     }
 
-    public function getSuffix(): string|Markup|null
+    public function getSuffix(mixed $state = null, ?object $relatedRecord = null): string|Markup|null
     {
-        return $this->translateText($this->renderTemplate($this->evaluate($this->suffix)));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->suffix, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0))));
     }
 
-    public function isHtml(): bool
+    public function isHtml(mixed $state = null, ?object $relatedRecord = null): bool
     {
-        return (bool) $this->evaluate($this->isHtml) || $this->isMarkdown();
+        return (bool) $this->evaluate($this->isHtml, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0))
+            || (func_num_args() > 0 ? $this->isMarkdown($state, $relatedRecord) : $this->isMarkdown());
     }
 
-    public function isMarkdown(): bool
+    public function isMarkdown(mixed $state = null, ?object $relatedRecord = null): bool
     {
-        return (bool) $this->evaluate($this->isMarkdown);
+        return (bool) $this->evaluate($this->isMarkdown, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
     /**
      * The locale the intl formatters run under: the per-call one, else the host's setting,
      * else the process default, which Symfony's `Request::setLocale()` keeps in step
      * with the request locale.
+     *
+     * @param array<string, mixed> $parameters
      */
-    private function resolveNumberLocale(string|BackedEnum|Closure|null $locale): string
+    private function resolveNumberLocale(string|BackedEnum|Closure|null $locale, array $parameters): string
     {
-        $locale = $this->evaluate($locale) ?? $this->getDataFormattingSettings()->getDefaultNumberLocale() ?? Locale::getDefault();
+        $locale = $this->evaluate($locale, $parameters) ?? $this->getDataFormattingSettings()->getDefaultNumberLocale() ?? Locale::getDefault();
 
         return $locale instanceof BackedEnum ? (string) $locale->value : $locale;
     }
@@ -238,16 +243,16 @@ trait CanFormatValue
      * Markdown first, the sanitizer always last: the converter passes raw HTML through
      * by design, so the sanitizer is the only guard in front of the emitted `Markup`.
      */
-    private function sanitizeState(string $state): string
+    private function sanitizeState(string $state, mixed $item, ?object $relatedRecord): string
     {
-        if ($this->isMarkdown()) {
+        if ($this->isMarkdown($item, $relatedRecord)) {
             if (! class_exists(GithubFlavoredMarkdownConverter::class)) {
                 throw new LogicException(sprintf('%s sets markdown(), which needs the suggested league/commonmark package: run `composer require league/commonmark`.', ucfirst($this->describeForFormatting())));
             }
 
-            $converter = new GithubFlavoredMarkdownConverter($this->getCommonMarkOptions());
+            $converter = new GithubFlavoredMarkdownConverter($this->getCommonMarkOptions($item, $relatedRecord));
 
-            foreach ($this->getCommonMarkExtensions() as $extension) {
+            foreach ($this->getCommonMarkExtensions($item, $relatedRecord) as $extension) {
                 $converter->getEnvironment()->addExtension($extension);
             }
 
@@ -262,23 +267,23 @@ trait CanFormatValue
         return $this->htmlSanitizer ?? throw new LogicException(sprintf('%s has no HTML sanitizer, which html() and markdown() need: build the %s through the container rather than with new.', ucfirst($this->describeForFormatting()), $this->evaluationIdentifier));
     }
 
-    private function truncateCharacters(string $state): string
+    private function truncateCharacters(string $state, mixed $item, ?object $relatedRecord): string
     {
-        if ($characterLimit = $this->getCharacterLimit()) {
+        if ($characterLimit = $this->getCharacterLimit($item, $relatedRecord)) {
             $string = u($state);
 
             if ($string->length() > $characterLimit) {
-                $state = (string) $string->slice(0, $characterLimit)->trimEnd()->append($this->getCharacterLimitEnd() ?? '');
+                $state = (string) $string->slice(0, $characterLimit)->trimEnd()->append($this->getCharacterLimitEnd($item, $relatedRecord) ?? '');
             }
         }
 
         return $state;
     }
 
-    private function affixState(string $state, bool $isMarkup): string|Markup
+    private function affixState(string $state, bool $isMarkup, mixed $item, ?object $relatedRecord): string|Markup
     {
-        $prefix = $this->getPrefix();
-        $suffix = $this->getSuffix();
+        $prefix = $this->getPrefix($item, $relatedRecord);
+        $suffix = $this->getSuffix($item, $relatedRecord);
 
         if (! $isMarkup && (($prefix instanceof Markup) || ($suffix instanceof Markup))) {
             $isMarkup = true;

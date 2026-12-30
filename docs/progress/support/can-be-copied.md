@@ -8,17 +8,17 @@ owns:
 # CanBeCopied (support)
 
 `Sylament\Support\Components\Concerns\CanBeCopied` lets a component offer its state to the clipboard: `copyable()` turns the control on, `copyableState()` overrides what is written, and `copyMessage()` / `copyMessageDuration()` set the confirmation and how long it stays.
-It ports Filament's support-tier `CanBeCopied` method for method, including its four state-injected getters, which [inject no related record](#the-getters-inject-the-state-and-no-related-record).
+It ports Filament's support-tier `CanBeCopied` method for method, including its four getters, which inject [the item and its related record](has-related-record.md#a-getter-asked-about-an-item-injects-it-and-one-asked-about-none-reads-the-whole-state).
 The client half, the `sylament--support--clipboard` Stimulus controller a template hands these values to, is [copyable.md](copyable.md).
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`copyable()` + `isCopyable()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyable()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [diverges](#the-getters-inject-the-state-and-no-related-record) |
-| [`copyableState()` + `getCopyableState()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyableState()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [semantics](#a-null-copyable-state-means-copy-what-the-cell-rendered) · [diverges](#the-getters-inject-the-state-and-no-related-record) |
-| [`copyMessage()` + `getCopyMessage()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyMessage()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [semantics](#the-confirmation-is-translated-before-the-template-reads-it) · [diverges](#the-getters-inject-the-state-and-no-related-record) |
-| [`copyMessageDuration()` + `getCopyMessageDuration()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyMessageDuration()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [diverges](#the-getters-inject-the-state-and-no-related-record) |
+| [`copyable()` + `isCopyable()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyable()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [has-related-record.md](has-related-record.md) |
+| [`copyableState()` + `getCopyableState()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyableState()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [semantics](#a-null-copyable-state-means-copy-what-the-cell-rendered) |
+| [`copyMessage()` + `getCopyMessage()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyMessage()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [semantics](#the-confirmation-is-translated-before-the-template-reads-it) |
+| [`copyMessageDuration()` + `getCopyMessageDuration()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::copyMessageDuration()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [has-related-record.md](has-related-record.md) |
 | [`hasCopyable()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`CanBeCopied::hasCopyable()`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [semantics](#hascopyable-answers-configured-not-currently-on) |
 
 ## Semantics
@@ -41,11 +41,3 @@ The fallback lives with the caller of the getter rather than here, exactly as Fi
 `getCopyMessage()` always answers the translated string, because the clipboard controller takes it as a Stimulus value and holds no default of its own.
 The fallback is a message, so a column built with `new` and asked for its confirmation throws the [`LogicException`](component.md#a-message-is-translated-through-an-injected-translator-which-a-new-built-component-lacks) a message always throws there; a rendered column is container-built and never does.
 `copyableState()` is clipboard data rather than interface text, so a string there is never a key and a message is not accepted.
-
-## Divergences
-
-### The getters inject the state and no related record
-
-Filament's `isCopyable()`, `getCopyableState()`, `getCopyMessage()` and `getCopyMessageDuration()` each take a `?Model $relatedRecord` beside the state and inject it into their closures as `$relatedRecord`.
-The port's four take the state alone, because no column of the port resolves a related record per item for them to hand over.
-The parameter is dropped rather than renamed, so `renames.md` carries no entry for it.

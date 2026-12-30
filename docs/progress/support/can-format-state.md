@@ -12,6 +12,7 @@ owns:
 
 [`CanFormatState`](../../../packages/support/src/Components/Concerns/CanFormatState.php) is what [`TextColumn`](../tables/text-column.md) formats its state with.
 It composes [`CanFormatValue`](../../../packages/support/src/Components/Concerns/CanFormatValue.php), the members a figure needs as much as a value does, which [the summarizer's formatting trait](../tables/summarizer.md) composes too, and which composes [`CanConfigureCommonMark`](../../../packages/support/src/Components/Concerns/CanConfigureCommonMark.php).
+Every closure they evaluate for a value, a format's arguments and `timezone()` included, receives [the value and the record it was read off](has-related-record.md#a-getter-asked-about-an-item-injects-it-and-one-asked-about-none-reads-the-whole-state), the raw value even after `formatStateUsing()` replaced it.
 The traits sit in support because nothing in them needs a table: a composing class answers `getDataFormattingSettings()`, the object whose [defaults](has-default-data-formatting-settings.md) apply, and `describeForFormatting()`, what a failure message calls it (`column [price]`, `summarizer [App\Sum]`).
 
 ## Surface
@@ -19,7 +20,7 @@ The traits sit in support because nothing in them needs a table: a composing cla
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`formatStateUsing()`](../../../packages/support/src/Components/Concerns/CanFormatValue.php) | [`CanFormatState::formatStateUsing()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#formatstateusing-accepts-a-literal-where-filament-accepts-only-a-closure) |
-| [`formatState(mixed $state)` — the `state` injection](../../../packages/support/src/Components/Concerns/CanFormatState.php) | [`CanFormatState::formatState()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#formatstate-throws-for-a-state-it-cannot-stringify) · [diverges](#a-date-with-no-format-prints-as-datetime-does) · [diverges](#formatstate-always-returns-a-string-where-filament-passes-a-scalar-through) |
+| [`formatState()` — a value and the record it was read off](../../../packages/support/src/Components/Concerns/CanFormatState.php) | [`CanFormatState::formatState()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [has-related-record.md](has-related-record.md) · [diverges](#formatstate-throws-for-a-state-it-cannot-stringify) · [diverges](#a-date-with-no-format-prints-as-datetime-does) · [diverges](#formatstate-always-returns-a-string-where-filament-passes-a-scalar-through) |
 | [`getFormattedState()`](../../../packages/support/src/Components/Concerns/CanFormatState.php) | — (Sylament-only) | done | — | [diverges](#getformattedstate-replaces-the-embedded-views-local-preamble) |
 | `hasStateFormatting()` — the raw-state fast path | [`CanFormatState::hasStateFormatting()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | skipped | — | [diverges](#hasstateformatting-has-nothing-to-guard) |
 | [`limit()`](../../../packages/support/src/Components/Concerns/CanFormatValue.php) / [`words()`](../../../packages/support/src/Components/Concerns/CanFormatState.php) — character and word truncation | [`CanFormatState`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#limit-composes-slice-rather-than-calling-symfonys-truncate) |
@@ -142,7 +143,7 @@ Here both `numeric()` and `money()` run their result through one private check t
 
 ### `getFormattedState()` replaces the embedded view's local preamble
 
-`getFormattedState()` has no Filament counterpart: it is `formatState(getState())` under a name, the translation [named above](../tables/text-column.md#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) for the one value `toEmbeddedHtml()`'s preamble computed in two steps, and one of the [names with no Filament source](../translations.md#names-with-no-filament-source).
+`getFormattedState()` has no Filament counterpart: it is `formatState(getState())`, with the one related record the state has, under a name, the translation [named above](../tables/text-column.md#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) for the one value `toEmbeddedHtml()`'s preamble computed in two steps, and one of the [names with no Filament source](../translations.md#names-with-no-filament-source).
 
 It formats the *whole* column state in one call, which is why it is not what [`getStateItems()`](has-state-items.md#getstateitems-is-the-cells-value-list) calls: a cell can hold more than one value, so the item list reads `getState()` and `formatState()` directly, per item.
 On a multi-value state it is therefore not the value the cell paints.

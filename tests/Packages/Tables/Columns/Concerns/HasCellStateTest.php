@@ -77,6 +77,23 @@ describe('its cache', function (): void {
             ->and(TextColumn::make('note')->state('—')->getState())->toBe('—');
     });
 
+    it('keeps the record behind a value for as long as the value, once per key', function (): void {
+        $larder = static function (string $supplier): Larder {
+            $larder = new Larder('Pantry');
+            $larder->supplier = new Product($supplier);
+
+            return $larder;
+        };
+        $column = TextColumn::make('supplier.name')->formatStateUsing(static fn(string $state, Product $relatedRecord): string => "{$state} of {$relatedRecord->name}");
+        $text = fn(string $key, Larder $record): string => $this->renderViewComponent($column->recordKey($key)->record($record))->filter(Selectors::TEXT_COLUMN)->text();
+
+        expect([$text('a', $larder('Acme')), $text('b', $larder('Bolt')), $text('a', $larder('Crane'))])->toBe(['Acme of Acme', 'Bolt of Bolt', 'Acme of Acme']);
+
+        $column->clearCachedState();
+
+        expect($text('a', $larder('Crane')))->toBe('Crane of Crane');
+    });
+
     it('reads its record afresh once its cached state is cleared', function (): void {
         $column = TextColumn::make('name')->record(['name' => 'Lamp'])->recordKey('a');
         $column->getState();

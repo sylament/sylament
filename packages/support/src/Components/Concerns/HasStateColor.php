@@ -12,6 +12,8 @@ use function Sylament\Support\filled;
 
 trait HasStateColor
 {
+    use EvaluatesItemState;
+
     /**
      * @var string|array<int|string, string|int>|bool|Closure|null
      */
@@ -32,15 +34,16 @@ trait HasStateColor
      */
     public function colors(array|Closure $colors): static
     {
-        $this->color(static function (self $colorable, mixed $state) use ($colors) {
-            $colors = $colorable->evaluate($colors);
+        $this->color(static function (self $colorable, mixed $state, ?object $relatedRecord) use ($colors) {
+            $parameters = $colorable->getStateEvaluationParameters($state, $relatedRecord, hasState: true);
+            $colors = $colorable->evaluate($colors, $parameters);
 
             $color = null;
 
             foreach ($colors as $conditionalColor => $condition) {
                 if (is_numeric($conditionalColor)) {
                     $color = $condition;
-                } elseif ($condition instanceof Closure && $colorable->evaluate($condition, ['state' => $state])) {
+                } elseif ($condition instanceof Closure && $colorable->evaluate($condition, $parameters)) {
                     $color = $conditionalColor;
                 } elseif ($condition === $state) {
                     $color = $conditionalColor;
@@ -56,11 +59,9 @@ trait HasStateColor
     /**
      * @return string|array<int|string, string|int>|null
      */
-    public function getColor(mixed $state): string|array|null
+    public function getColor(mixed $state = null, ?object $relatedRecord = null): string|array|null
     {
-        $color = $this->evaluate($this->color, [
-            'state' => $state,
-        ]);
+        $color = $this->evaluate($this->color, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
 
         if ($color === true) {
             throw new LogicException(sprintf('Color of %s must be a palette name, a shade map, or false; true given.', $this->describeForFormatting()));

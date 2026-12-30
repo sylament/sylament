@@ -18,6 +18,7 @@ The relationship members of Filament's trait are [column.md](column.md#relations
 | [`default()` / `getDefaultState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) · [diverges](#a-closure-that-takes-state-throws-instead-of-recursing) |
 | [`separator()` / `getSeparator()` — split a string into a list](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#the-default-and-the-split-run-inside-the-per-record-cache-in-that-order) · [diverges](#a-closure-that-takes-state-throws-instead-of-recursing) |
 | [`distinctList()` / `isDistinctList()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#distinctlist-dedupes-entity-values-by-value-not-by-identity) |
+| [`getRelatedRecords()` — the record behind each item](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`HasCellState::getRelatedRecords()`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#the-related-records-are-cached-beside-the-state-they-belong-to) · [has-related-record.md](../support/has-related-record.md) |
 | [`clearCachedState()`](../../../packages/tables/src/Columns/Concerns/HasCellState.php) | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [diverges](#the-state-cache-keys-off-the-bound-record-key) |
 | `getGetStateUsingCallback()` | [`Support\Concerns\HasCellState`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | skipped | — | [diverges](#the-raw-state-callback-has-no-getter-because-validation-reads-the-input-directly) |
 
@@ -99,6 +100,19 @@ And the key test is `=== null` where Filament's is `blank()`, so an empty-string
 Only a column bound by hand with `recordKey('')`, or a row keyed by a host's override of `getTableRecordKey()` that answers `''`, can carry one: [`HasTable::getTableRecordKey()`](../../../packages/tables/src/Concerns/HasTable.php) itself refuses a blank key on an object record, and the keying of a `records()` closure's rows refuses a blank `__key` on an array record.
 
 A closure that takes `$state` throws here too, outside a row as inside one.
+
+### The related records are cached beside the state they belong to
+
+`getStateFromRecord()` leaves behind the related records of [the walk it made](../schemas/property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value), blanks and repeats dropped with their values, and `getState()` caches them under the same record key, so a row's cell walks its path once and a cleared state takes its records along.
+A subclass that overrides `getStateFromRecord()` without its parent has none.
+On a column nobody keyed the two are two reads, as [its state](#the-state-cache-keys-off-the-bound-record-key) is.
+
+Two answers differ from Filament's:
+
+- a value `default()` gives has no related record, where Filament keeps the one a blank to-one value was read off: the default is the column's own, as [on a display component](../schemas/component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records);
+- a name with no dot whose value is a Doctrine collection, `tags`, has each item as its own related record, as `author.tags` has, where Filament has none for a name with no dot. That walk waits until an item asks, so a template that only counts the collection does not load it.
+
+A blank value with no default keeps its record in both, which is what hands an `ImageColumn`'s `defaultImageUrl()` the author who has no avatar.
 
 ### A closure that takes $state throws instead of recursing
 

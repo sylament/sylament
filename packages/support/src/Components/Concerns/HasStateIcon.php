@@ -17,6 +17,8 @@ use function Sylament\Support\filled;
 
 trait HasStateIcon
 {
+    use EvaluatesItemState;
+
     protected string|BackedEnum|Markup|Template|bool|Closure|null $icon = null;
 
     protected IconPosition|string|Closure|null $iconPosition = null;
@@ -33,15 +35,16 @@ trait HasStateIcon
      */
     public function icons(array|Closure $icons): static
     {
-        $this->icon(static function (self $iconable, mixed $state) use ($icons) {
-            $icons = $iconable->evaluate($icons);
+        $this->icon(static function (self $iconable, mixed $state, ?object $relatedRecord) use ($icons) {
+            $parameters = $iconable->getStateEvaluationParameters($state, $relatedRecord, hasState: true);
+            $icons = $iconable->evaluate($icons, $parameters);
 
             $icon = null;
 
             foreach ($icons as $conditionalIcon => $condition) {
                 if (is_numeric($conditionalIcon)) {
                     $icon = $condition;
-                } elseif ($condition instanceof Closure && $iconable->evaluate($condition, ['state' => $state])) {
+                } elseif ($condition instanceof Closure && $iconable->evaluate($condition, $parameters)) {
                     $icon = $conditionalIcon;
                 } elseif ($condition === $state) {
                     $icon = $conditionalIcon;
@@ -61,11 +64,9 @@ trait HasStateIcon
         return $this;
     }
 
-    public function getIcon(mixed $state): string|BackedEnum|Markup|null
+    public function getIcon(mixed $state = null, ?object $relatedRecord = null): string|BackedEnum|Markup|null
     {
-        $icon = $this->renderTemplate($this->evaluate($this->icon, [
-            'state' => $state,
-        ]));
+        $icon = $this->renderTemplate($this->evaluate($this->icon, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)));
 
         if ($icon === true) {
             throw new LogicException(sprintf('Icon of %s must be an icon name, an enum, markup, or false; true given.', $this->describeForFormatting()));

@@ -34,4 +34,10 @@ trait HasStateItems
 
         return array_values(wrap($state));
     }
+
+    /**
+     * @param list<mixed> $state
+     * @return list<object|null>
+     */
+    abstract protected function getRelatedRecordsForState(array $state): array;
 }

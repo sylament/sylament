@@ -35,6 +35,8 @@ trait CanFormatState
      */
     public function formatState(mixed $state): mixed
     {
+        $entry = $state;
+
         if ($this->formatStateUsing !== null) {
             $state = $this->evaluate($this->formatStateUsing, [
                 'state' => $state,
@@ -66,18 +68,18 @@ trait CanFormatState
         $state = (string) $state;
 
         if (!$isMarkup && $this->isHtml()) {
-            $state = $this->sanitizeState($state);
+            $state = $this->sanitizeState($state, $entry, relatedRecord: null);
             $isMarkup = true;
         }
 
         if (!$isMarkup) {
-            $state = $this->truncateCharacters($state);
+            $state = $this->truncateCharacters($state, $entry, relatedRecord: null);
         }
 
         if (mb_trim($state) === '') {
             return $this->translateText($this->evaluate($this->placeholder));
         }
 
-        return $this->affixState($state, $isMarkup);
+        return $this->affixState($state, $isMarkup, $entry, relatedRecord: null);
     }
 }

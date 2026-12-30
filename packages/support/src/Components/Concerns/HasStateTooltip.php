@@ -11,6 +11,8 @@ use Twig\Markup;
 
 trait HasStateTooltip
 {
+    use EvaluatesItemState;
+
     protected string|Markup|Template|TranslatableInterface|Closure|null $tooltip = null;
 
     protected string|Markup|Template|TranslatableInterface|Closure|null $emptyTooltip = null;
@@ -22,9 +24,9 @@ trait HasStateTooltip
         return $this;
     }
 
-    public function getTooltip(mixed $state = null): string|Markup|null
+    public function getTooltip(mixed $state = null, ?object $relatedRecord = null): string|Markup|null
     {
-        return $this->translateText($this->renderTemplate($this->evaluate($this->tooltip, ['state' => $state])));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->tooltip, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: true))));
     }
 
     public function emptyTooltip(string|Markup|Template|TranslatableInterface|Closure|null $tooltip): static

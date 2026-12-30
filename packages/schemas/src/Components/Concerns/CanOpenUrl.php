@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Components\Concerns;
 
 use Closure;
+use Sylament\Support\Components\Concerns\EvaluatesItemState;
 
 use function Sylament\Support\sanitize_url;
 
 trait CanOpenUrl
 {
+    use EvaluatesItemState;
+
     private const array URL_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 
     protected bool|Closure $shouldOpenUrlInNewTab = false;
@@ -35,15 +38,16 @@ trait CanOpenUrl
     }
 
     /**
-     * Arity-switched: called with no argument it answers only a URL that does
-     * not read the state, and called with one only a URL that does — so a cell
-     * whose links are per state item renders none on its wrapper.
+     * Arity-switched: called with no argument it answers only a URL that reads
+     * neither the state nor its related record, and called with one only a URL
+     * that does — so a cell whose links are per state item renders none on its
+     * wrapper.
      */
-    public function getUrl(mixed $state = null): ?string
+    public function getUrl(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        if (func_num_args() === 1) {
+        if (func_num_args() > 0) {
             return $this->hasStateBasedUrls()
-                ? sanitize_url($this->evaluate($this->url, ['state' => $state]), self::URL_SCHEMES)
+                ? sanitize_url($this->evaluate($this->url, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: true)), self::URL_SCHEMES)
                 : null;
         }
 
@@ -56,7 +60,8 @@ trait CanOpenUrl
 
     public function hasStateBasedUrls(): bool
     {
-        return $this->evaluationValueIsFunctionAndHasParameter($this->url, parameterName: 'state');
+        return $this->evaluationValueIsFunctionAndHasParameter($this->url, parameterName: 'state')
+            || $this->evaluationValueIsFunctionAndHasParameter($this->url, parameterName: 'relatedRecord');
     }
 
     public function shouldOpenUrlInNewTab(): bool

@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Tables\ColumnChromeTable;
+use Sylament\Tests\Fixtures\Tables\RelatedLarderTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -25,6 +28,17 @@ it('moves the links inside the cell when the url closure declares `$state`, and 
         ->and($hrefs($crawler->filter(Selectors::cell('lamp', 'tags') . ' ' . Selectors::TEXT_COLUMN . ' a')))->toBe(['/tags/oak', '/tags/ash'])
         ->and($crawler->filter(Selectors::cell('lamp', 'renamed') . ' ' . Selectors::CELL_WRAPPER)->matches('a[href="/tags/"]'))->toBeTrue()
         ->and($crawler->filter(Selectors::cell('lamp', 'renamed') . ' ' . Selectors::TEXT_COLUMN . ' a'))->toHaveCount(0);
+});
+
+it('moves the link inside the cell when the url closure declares `$relatedRecord`', function (): void {
+    $pantry = new Larder('Pantry');
+    $pantry->supplier = new Product('Acme');
+    $this->seed($pantry->supplier, $pantry);
+
+    $cell = $this->createLiveComponent(RelatedLarderTable::class)->render()->crawler()->filter(Selectors::cell((string) $pantry->id, 'supplier.name'));
+
+    expect($cell->filter(Selectors::CELL_WRAPPER)->nodeName())->toBe('div')
+        ->and($cell->filter(Selectors::TEXT_COLUMN . ' a')->attr('href'))->toBe("/suppliers/{$pantry->supplier->id}");
 });
 
 it('leaves a `javascript:` url unlinked, on the wrapper and on an item', function (): void {

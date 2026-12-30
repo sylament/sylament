@@ -21,11 +21,11 @@ Filament ships one trait for its schema components and a second for its columns,
 
 ### `getUrl()` answers by argument count, so a closure's parameter name changes the DOM
 
-`getUrl()` switches on `func_num_args()`: called with no argument it answers only a URL that does *not* read the state, and called with one, even `null`, only a URL that does.
+`getUrl()` switches on `func_num_args()`: called with no argument it answers only a URL that reads neither the state nor its related record, and called with one, even `null`, only a URL that does.
 The two callers are different places in the markup.
-The cell wrapper calls it bare, so a state-based URL leaves the wrapper a plain `div`; the `TextColumn` and `ImageColumn` partials call it with one item's state, so the links are drawn per item inside the cell instead.
+The cell wrapper calls it bare, so a state-based URL leaves the wrapper a plain `div`; the `TextColumn` and `ImageColumn` partials call it with one item's state and [related record](../support/has-related-record.md), so the links are drawn per item inside the cell instead.
 
-Which arm a column is on is decided by **reflection**, not by configuration: `hasStateBasedUrls()` asks whether the closure declares a parameter named `$state`.
+Which arm a column is on is decided by **reflection**, not by configuration: `hasStateBasedUrls()` asks whether the closure declares a parameter named `$state` or `$relatedRecord`.
 So renaming that parameter, `fn ($state) => …` to `fn ($value) => …`, which any refactoring tool will offer, moves the whole cell from per-item anchors to one wrapping anchor, with no error anywhere.
 Filament behaves identically; the trap is inherited, not introduced.
 

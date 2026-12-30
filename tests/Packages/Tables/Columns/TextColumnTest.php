@@ -110,24 +110,16 @@ describe('its markup', function (): void {
             ->and($item(TextColumn::make('name')->size('my-size'))->matches('.my-size' . SupportSelectors::UNSIZED))->toBeTrue();
     });
 
-    it('gives a weight or font family closure the whole column state, once, rather than each value', function (): void {
-        $seen = [];
-        $weighted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->listWithLineBreaks()->weight(function (mixed $state) use (&$seen): FontWeight {
-            $seen[] = $state;
+    it('gives a weight or font family closure each value it draws, a badge taking the family alone', function (): void {
+        $weighted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->listWithLineBreaks()
+            ->weight(fn(string $state): FontWeight => $state === 'oak' ? FontWeight::Bold : FontWeight::Light);
+        $typed = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()
+            ->weight(FontWeight::Bold)
+            ->fontFamily(fn(string $state): FontFamily => $state === 'oak' ? FontFamily::Mono : FontFamily::Serif);
+        $items = fn(TextColumn $column, string $font): array => $this->renderViewComponent($column)->filter(Selectors::TEXT_ITEM . SupportSelectors::font($font))->each(static fn(Crawler $item): string => $item->text());
 
-            return FontWeight::Bold;
-        });
-        $families = [];
-        $typed = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()->fontFamily(function (mixed $state) use (&$families): FontFamily {
-            $families[] = $state;
-
-            return FontFamily::Mono;
-        });
-
-        expect($this->renderViewComponent($weighted)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('bold'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
-            ->and($seen)->toBe([['oak', 'ash']])
-            ->and($this->renderViewComponent($typed)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('mono'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
-            ->and($families)->toBe([['oak', 'ash']]);
+        expect([$items($weighted, 'bold'), $items($weighted, 'light')])->toBe([['oak'], ['ash']])
+            ->and([$items($typed, 'mono'), $items($typed, 'serif'), $items($typed, 'bold')])->toBe([['oak'], ['ash'], []]);
     });
 
     it('paints a gray item as a color of its own, unlike an uncolored one, and leaves a gray icon uncolored', function (): void {

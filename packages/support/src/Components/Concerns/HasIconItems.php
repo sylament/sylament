@@ -128,11 +128,9 @@ trait HasIconItems
         return $this;
     }
 
-    public function getSize(mixed $state): IconSize|string|null
+    public function getSize(mixed $state = null, ?object $relatedRecord = null): IconSize|string|null
     {
-        $size = $this->evaluate($this->size, [
-            'state' => $state,
-        ]);
+        $size = $this->evaluate($this->size, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
 
         if (blank($size) || $size === 'base') {
             return null;
@@ -145,46 +143,46 @@ trait HasIconItems
         return $size;
     }
 
-    public function getIcon(mixed $state): string|BackedEnum|Markup|null
+    public function getIcon(mixed $state = null, ?object $relatedRecord = null): string|BackedEnum|Markup|null
     {
-        if (filled($icon = $this->getBaseIcon($state))) {
+        if (filled($icon = func_num_args() > 0 ? $this->getBaseIcon($state, $relatedRecord) : $this->getBaseIcon())) {
             return $icon;
         }
 
-        if (!$this->isBoolean() || $state === null) {
+        if ($state === null || !$this->isBoolean($state, $relatedRecord)) {
             return null;
         }
 
-        return $state ? $this->getTrueIcon() : $this->getFalseIcon();
+        return $state ? $this->getTrueIcon($state, $relatedRecord) : $this->getFalseIcon($state, $relatedRecord);
     }
 
     /**
      * @return string|array<int|string, string|int>|null
      */
-    public function getColor(mixed $state): string|array|null
+    public function getColor(mixed $state = null, ?object $relatedRecord = null): string|array|null
     {
-        if (filled($color = $this->getBaseColor($state))) {
+        if (filled($color = func_num_args() > 0 ? $this->getBaseColor($state, $relatedRecord) : $this->getBaseColor())) {
             return $color;
         }
 
-        if (!$this->isBoolean() || $state === null) {
+        if ($state === null || !$this->isBoolean($state, $relatedRecord)) {
             return null;
         }
 
-        return $state ? $this->getTrueColor() : $this->getFalseColor();
+        return $state ? $this->getTrueColor($state, $relatedRecord) : $this->getFalseColor($state, $relatedRecord);
     }
 
     /**
      * @return string|array<int|string, string|int>
      */
-    public function getFalseColor(): string|array
+    public function getFalseColor(mixed $state = null, ?object $relatedRecord = null): string|array
     {
-        return $this->evaluate($this->falseColor) ?? 'danger';
+        return $this->evaluate($this->falseColor, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? 'danger';
     }
 
-    public function getFalseIcon(): string|BackedEnum|Markup|null
+    public function getFalseIcon(mixed $state = null, ?object $relatedRecord = null): string|BackedEnum|Markup|null
     {
-        $icon = $this->renderTemplate($this->evaluate($this->falseIcon));
+        $icon = $this->renderTemplate($this->evaluate($this->falseIcon, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)));
 
         if ($icon === false) {
             return null;
@@ -196,14 +194,14 @@ trait HasIconItems
     /**
      * @return string|array<int|string, string|int>
      */
-    public function getTrueColor(): string|array
+    public function getTrueColor(mixed $state = null, ?object $relatedRecord = null): string|array
     {
-        return $this->evaluate($this->trueColor) ?? 'success';
+        return $this->evaluate($this->trueColor, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)) ?? 'success';
     }
 
-    public function getTrueIcon(): string|BackedEnum|Markup|null
+    public function getTrueIcon(mixed $state = null, ?object $relatedRecord = null): string|BackedEnum|Markup|null
     {
-        $icon = $this->renderTemplate($this->evaluate($this->trueIcon));
+        $icon = $this->renderTemplate($this->evaluate($this->trueIcon, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)));
 
         if ($icon === false) {
             return null;
@@ -212,13 +210,13 @@ trait HasIconItems
         return $icon ?? $this->resolveIcon($this->getDefaultBooleanIcon(true), 'heroicons:check-circle');
     }
 
-    public function isBoolean(): bool
+    public function isBoolean(mixed $state = null, ?object $relatedRecord = null): bool
     {
         if (blank($this->isBoolean)) {
             return $this->isBooleanState();
         }
 
-        return (bool) $this->evaluate($this->isBoolean);
+        return (bool) $this->evaluate($this->isBoolean, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
     public function isListWithLineBreaks(): bool
@@ -229,34 +227,39 @@ trait HasIconItems
     /**
      * The state's icons, one entry per state value: the icon, its color and size,
      * the screen-reader text alternative that names it, and the raw value the
-     * per-item url and tooltip closures were handed. An entry whose icon resolves
-     * blank carries nothing but its state — the template skips it whole.
+     * per-item url and tooltip closures were handed, beside the record it was read
+     * off. An entry whose icon resolves blank carries nothing but those two — the
+     * template skips it whole.
      *
-     * @return list<array{state: mixed, icon: string|BackedEnum|Markup|null, color: string|array<int|string, string|int>|null, size: IconSize|string|null, alternative: ?string, url: ?string, tooltip: string|Markup|null}>
+     * @return list<array{state: mixed, relatedRecord: object|null, icon: string|BackedEnum|Markup|null, color: string|array<int|string, string|int>|null, size: IconSize|string|null, alternative: ?string, url: ?string, tooltip: string|Markup|null}>
      */
     public function getStateItems(): array
     {
+        $values = $this->getWrappedState();
+
         return array_map(
-            function (mixed $value): array {
-                $icon = $this->getIcon($value);
+            function (mixed $value, ?object $relatedRecord): array {
+                $icon = $this->getIcon($value, $relatedRecord);
 
                 if (blank($icon)) {
-                    return ['state' => $value, 'icon' => null, 'color' => null, 'size' => null, 'alternative' => null, 'url' => null, 'tooltip' => null];
+                    return ['state' => $value, 'relatedRecord' => $relatedRecord, 'icon' => null, 'color' => null, 'size' => null, 'alternative' => null, 'url' => null, 'tooltip' => null];
                 }
 
-                $tooltip = $this->getTooltip($value);
+                $tooltip = $this->getTooltip($value, $relatedRecord);
 
                 return [
                     'state' => $value,
+                    'relatedRecord' => $relatedRecord,
                     'icon' => $icon,
-                    'color' => $this->getColor($value),
-                    'size' => $this->getSize($value),
-                    'alternative' => $this->getTextAlternative($value, $tooltip),
-                    'url' => $this->getUrl($value),
+                    'color' => $this->getColor($value, $relatedRecord),
+                    'size' => $this->getSize($value, $relatedRecord),
+                    'alternative' => $this->getTextAlternative($value, $relatedRecord, $tooltip),
+                    'url' => $this->getUrl($value, $relatedRecord),
                     'tooltip' => $tooltip,
                 ];
             },
-            $this->getWrappedState(),
+            $values,
+            $this->getRelatedRecordsForState($values),
         );
     }
 
@@ -264,11 +267,11 @@ trait HasIconItems
      * The icon is `aria-hidden`, so this is the only name the item has — and the
      * only accessible name an `<a>` wrapping it gets.
      */
-    private function getTextAlternative(mixed $state, string|Markup|null $tooltip): ?string
+    private function getTextAlternative(mixed $state, ?object $relatedRecord, string|Markup|null $tooltip): ?string
     {
         $alternative = match (true) {
             filled($tooltip) => $tooltip,
-            $this->isBoolean() => $this->translateText($this->getBooleanIconText((bool) $state)),
+            $this->isBoolean($state, $relatedRecord) => $this->translateText($this->getBooleanIconText((bool) $state)),
             $state instanceof HasLabel => $this->translateText($state->getLabel()),
             $state instanceof TranslatableInterface => $this->translateText($state),
             $state instanceof BackedEnum => $state->value,
@@ -299,7 +302,7 @@ trait HasIconItems
      */
     abstract protected function isBooleanState(): bool;
 
-    abstract public function getTooltip(mixed $state = null): string|Markup|null;
+    abstract public function getTooltip(mixed $state = null, ?object $relatedRecord = null): string|Markup|null;
 
-    abstract public function getUrl(mixed $state = null): ?string;
+    abstract public function getUrl(mixed $state = null, ?object $relatedRecord = null): ?string;
 }

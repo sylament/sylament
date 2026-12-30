@@ -21,9 +21,8 @@ use function Sylament\Support\sanitize_url;
 
 trait HasImageItems
 {
-    use HasStateItems {
-        getWrappedState as private getBaseWrappedState;
-    }
+    use EvaluatesItemState;
+    use HasStateItems;
 
     /**
      * @internal the service `setFilesystemRegistry()` injects
@@ -97,9 +96,9 @@ trait HasImageItems
         return $this;
     }
 
-    public function getDiskName(): string
+    public function getDiskName(mixed $state = null, ?object $relatedRecord = null): string
     {
-        $name = $this->evaluate($this->diskName);
+        $name = $this->evaluate($this->diskName, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
 
         if (filled($name)) {
             return $name;
@@ -112,9 +111,9 @@ trait HasImageItems
      * Memoized per resolved name, not per instance: `disk()` may name a closure, so the same
      * component can answer for two storages over its lifetime.
      */
-    public function getDisk(): FilesystemOperator
+    public function getDisk(mixed $state = null, ?object $relatedRecord = null): FilesystemOperator
     {
-        $name = $this->getDiskName();
+        $name = func_num_args() > 0 ? $this->getDiskName($state, $relatedRecord) : $this->getDiskName();
 
         if ($this->cachedDisk instanceof FilesystemOperator && $this->cachedDiskName === $name) {
             return $this->cachedDisk;
@@ -136,9 +135,9 @@ trait HasImageItems
      * The explicitly configured visibility only — unset, each file's own visibility is read from
      * the storage when its URL is minted, not inferred from a disk name as Filament does.
      */
-    public function getVisibility(): ?string
+    public function getVisibility(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        return $this->evaluate($this->visibility);
+        return $this->evaluate($this->visibility, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
     public function imageHeight(int|string|Closure|null $height): static
@@ -319,9 +318,9 @@ trait HasImageItems
         return $this;
     }
 
-    public function shouldCheckFileExistence(): bool
+    public function shouldCheckFileExistence(mixed $state = null, ?object $relatedRecord = null): bool
     {
-        return (bool) $this->evaluate($this->shouldCheckFileExistence);
+        return (bool) $this->evaluate($this->shouldCheckFileExistence, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0));
     }
 
     public function alt(string|TranslatableInterface|Closure|null $alt): static
@@ -331,9 +330,9 @@ trait HasImageItems
         return $this;
     }
 
-    public function getAlt(mixed $state = null): ?string
+    public function getAlt(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        $alt = $this->translateText($this->evaluate($this->alt, ['state' => $state]));
+        $alt = $this->translateText($this->evaluate($this->alt, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: true)));
 
         return $alt === null ? null : (string) $alt;
     }
@@ -345,9 +344,9 @@ trait HasImageItems
         return $this;
     }
 
-    public function getDefaultImageUrl(): ?string
+    public function getDefaultImageUrl(mixed $state = null, ?object $relatedRecord = null): ?string
     {
-        return sanitize_url($this->evaluate($this->defaultImageUrl), ['http', 'https', 'data']);
+        return sanitize_url($this->evaluate($this->defaultImageUrl, $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0)), ['http', 'https', 'data']);
     }
 
     /**
@@ -367,20 +366,21 @@ trait HasImageItems
     /**
      * @return array<string, mixed>
      */
-    public function getExtraImgAttributes(): array
+    public function getExtraImgAttributes(mixed $state = null, ?object $relatedRecord = null): array
     {
+        $parameters = $this->getStateEvaluationParameters($state, $relatedRecord, hasState: func_num_args() > 0);
         $attributeBag = new ComponentAttributeBag();
 
         foreach ($this->extraImgAttributes as $extraImgAttributes) {
-            $attributeBag = $attributeBag->merge($this->evaluate($extraImgAttributes) ?: []);
+            $attributeBag = $attributeBag->merge($this->evaluate($extraImgAttributes, $parameters) ?: []);
         }
 
         return $attributeBag->getAttributes();
     }
 
-    public function getExtraImgAttributeBag(): ComponentAttributeBag
+    public function getExtraImgAttributeBag(mixed $state = null, ?object $relatedRecord = null): ComponentAttributeBag
     {
-        return new ComponentAttributeBag($this->getExtraImgAttributes());
+        return new ComponentAttributeBag(func_num_args() > 0 ? $this->getExtraImgAttributes($state, $relatedRecord) : $this->getExtraImgAttributes());
     }
 
     /**
@@ -388,7 +388,7 @@ trait HasImageItems
      * disk, existence-checked and minted through the filesystem registry. Every emitted URL
      * passes `sanitize_url()`.
      */
-    public function getImageUrl(?string $state = null): ?string
+    public function getImageUrl(?string $state = null, ?object $relatedRecord = null): ?string
     {
         if ($state === null) {
             return null;
@@ -403,9 +403,9 @@ trait HasImageItems
             return null;
         }
 
-        $storage = $this->getDisk();
+        $storage = $this->getDisk($state, $relatedRecord);
 
-        if ($this->shouldCheckFileExistence()) {
+        if ($this->shouldCheckFileExistence($state, $relatedRecord)) {
             try {
                 if (!$storage->fileExists($state)) {
                     return null;
@@ -415,7 +415,7 @@ trait HasImageItems
             }
         }
 
-        return $this->getFilesystemRegistry()->getFileUrl($storage, $state, $this->getVisibility());
+        return $this->getFilesystemRegistry()->getFileUrl($storage, $state, $this->getVisibility($state, $relatedRecord));
     }
 
     /**
@@ -429,31 +429,45 @@ trait HasImageItems
     /**
      * The state's images, one entry per state value, sliced to the limit: each value resolved to
      * a URL (a non-string or unresolvable value falls back to the default image), paired with
-     * its alt text and the raw value the per-item tooltip and link closures are handed. A blank
-     * state renders the default image alone when one is set.
+     * its alt text, the raw value the per-item tooltip and link closures are handed and the
+     * record it was read off. A blank state renders the default image alone when one is set.
      *
-     * @return list<array{url: ?string, alt: ?string, state: mixed}>
+     * @return list<array{url: ?string, alt: ?string, state: mixed, relatedRecord: object|null}>
      */
     public function getStateItems(): array
     {
         $values = $this->getWrappedState();
-        $limit = $this->getLimit();
 
-        if ($this->getStateOverLimitCount() > 0) {
-            $values = array_slice($values, 0, $limit);
+        if ($values === []) {
+            $relatedRecord = $this->getRelatedRecord();
+            $defaultImageUrl = $this->getDefaultImageUrl($this->getState(), $relatedRecord);
+
+            return blank($defaultImageUrl) ? [] : [[
+                'url' => $defaultImageUrl,
+                'alt' => $this->getAlt(null, $relatedRecord),
+                'state' => null,
+                'relatedRecord' => $relatedRecord,
+            ]];
         }
 
-        $defaultImageUrl = $this->getDefaultImageUrl();
+        $relatedRecords = $this->getRelatedRecordsForState($values);
+
+        if ($this->getStateOverLimitCount() > 0) {
+            $limit = $this->getLimit();
+            $values = array_slice($values, 0, $limit);
+            $relatedRecords = array_slice($relatedRecords, 0, $limit);
+        }
 
         return array_map(
-            fn(mixed $value): array => [
-                'url' => filled($value) && is_string($value)
-                    ? ($this->getImageUrl($value) ?? $defaultImageUrl)
-                    : $defaultImageUrl,
-                'alt' => $this->getAlt($value),
+            fn(mixed $value, ?object $relatedRecord): array => [
+                'url' => (filled($value) && is_string($value) ? $this->getImageUrl($value, $relatedRecord) : null)
+                    ?? $this->getDefaultImageUrl($value, $relatedRecord),
+                'alt' => $this->getAlt($value, $relatedRecord),
                 'state' => $value,
+                'relatedRecord' => $relatedRecord,
             ],
             $values,
+            $relatedRecords,
         );
     }
 
@@ -484,25 +498,9 @@ trait HasImageItems
         ];
     }
 
-    /**
-     * A blank state is one item when a default image is there to draw.
-     *
-     * @internal
-     *
-     * @return list<mixed>
-     */
-    protected function getWrappedState(): array
-    {
-        $values = $this->getBaseWrappedState();
-
-        if ($values === [] && filled($this->getDefaultImageUrl())) {
-            return [null];
-        }
-
-        return $values;
-    }
-
     abstract protected function getDefaultImageHeight(bool $isStacked): string;
+
+    abstract protected function getRelatedRecord(): ?object;
 
     abstract public function getName(): ?string;
 }

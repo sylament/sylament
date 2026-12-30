@@ -19,28 +19,32 @@ trait HasColorItems
      * swatch paints and names itself with — null for a value no CSS color syntax
      * admits — the copy control's three values when the item is copyable, the
      * per-item link where the component's `url()` reads the state, and the raw value
-     * the per-item tooltip closure was handed.
+     * the per-item tooltip closure was handed, beside the record it was read off.
      *
-     * @return list<array{state: mixed, color: ?string, copyable: bool, copyableState: ?string, copyMessage: ?string, copyMessageDuration: ?int, url: ?string, tooltip: string|Markup|null}>
+     * @return list<array{state: mixed, relatedRecord: object|null, color: ?string, copyable: bool, copyableState: ?string, copyMessage: ?string, copyMessageDuration: ?int, url: ?string, tooltip: string|Markup|null}>
      */
     public function getStateItems(): array
     {
+        $values = $this->getWrappedState();
+
         return array_map(
-            function (mixed $value): array {
-                $isCopyable = $this->isCopyable($value);
+            function (mixed $value, ?object $relatedRecord): array {
+                $isCopyable = $this->isCopyable($value, $relatedRecord);
 
                 return [
                     'state' => $value,
+                    'relatedRecord' => $relatedRecord,
                     'color' => $this->getSanitizedColor($value),
                     'copyable' => $isCopyable,
-                    'copyableState' => $isCopyable ? ($this->getCopyableState($value) ?? $this->stringify($value)) : null,
-                    'copyMessage' => $isCopyable ? $this->getCopyMessage($value) : null,
-                    'copyMessageDuration' => $isCopyable ? $this->getCopyMessageDuration($value) : null,
-                    'url' => $this->getUrl($value),
-                    'tooltip' => $this->getTooltip($value),
+                    'copyableState' => $isCopyable ? ($this->getCopyableState($value, $relatedRecord) ?? $this->stringify($value)) : null,
+                    'copyMessage' => $isCopyable ? $this->getCopyMessage($value, $relatedRecord) : null,
+                    'copyMessageDuration' => $isCopyable ? $this->getCopyMessageDuration($value, $relatedRecord) : null,
+                    'url' => $this->getUrl($value, $relatedRecord),
+                    'tooltip' => $this->getTooltip($value, $relatedRecord),
                 ];
             },
-            $this->getWrappedState(),
+            $values,
+            $this->getRelatedRecordsForState($values),
         );
     }
 
@@ -58,15 +62,15 @@ trait HasColorItems
         return is_scalar($value) || $value instanceof Stringable ? (string) $value : null;
     }
 
-    abstract public function isCopyable(mixed $state): bool;
+    abstract public function isCopyable(mixed $state = null, ?object $relatedRecord = null): bool;
 
-    abstract public function getCopyableState(mixed $state): ?string;
+    abstract public function getCopyableState(mixed $state = null, ?object $relatedRecord = null): ?string;
 
-    abstract public function getCopyMessage(mixed $state): string;
+    abstract public function getCopyMessage(mixed $state = null, ?object $relatedRecord = null): string;
 
-    abstract public function getCopyMessageDuration(mixed $state): int;
+    abstract public function getCopyMessageDuration(mixed $state = null, ?object $relatedRecord = null): int;
 
-    abstract public function getUrl(mixed $state = null): ?string;
+    abstract public function getUrl(mixed $state = null, ?object $relatedRecord = null): ?string;
 
-    abstract public function getTooltip(mixed $state = null): string|Markup|null;
+    abstract public function getTooltip(mixed $state = null, ?object $relatedRecord = null): string|Markup|null;
 }

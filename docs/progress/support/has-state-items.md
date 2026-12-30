@@ -23,7 +23,7 @@ The partial that loops the items stays with its column.
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
+| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#a-collapsed-list-is-linked-once-where-filament-links-each-value) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
 | [`badge()` / `bulleted()` / `listWithLineBreaks()` / `limitList()` / `expandableLimitedList()`, their getters and `getStateOverListLimitCount()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](#the-collapsed-join-is-filaments-default-not-a-simplification) · [text-column.md](../tables/text-column.md#the-expand-toggles-render-only-where-there-is-something-to-expand) |
 | [`size()` / `getSize()` / `getSizeClass()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn::size()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [diverges](#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice) |
 | [`disk()` / `getDiskName()` / `getDisk()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::disk()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [diverges](#the-disk-comes-from-the-registry-and-a-new-built-column-throws-for-one) |
@@ -79,9 +79,11 @@ Each surviving value is finally paired with its formatted content.
 One subtlety in that gate: it counts the values **after** the slice, where Filament counts before it.
 The two differ only when a limit cuts a multi-value list down to one, and there the port emits that value formatted on its own while Filament emits it through an identity join: the same text either way, but the port's `state` stays the raw value, so a `colors()` map still matches it.
 
+Each entry also carries `relatedRecord`, [the record its value was read off](has-related-record.md), which the partials hand to every getter beside `state`; a template that passes `item.state` alone keeps working, its closures receiving `null`.
+
 The collapse is why each entry carries `state` and `content` separately rather than one value doing both jobs.
 In the per-item branches, `state` is the **raw** value, what `getColor()` / `getIcon()` / `getSize()` would receive if a caller passed it directly, and `content` is `formatState($value)`'s result.
-In the collapsed branch there is no raw per-item value left, because collapsing is itself a formatting step, so `state` and `content` are both the same already-joined, already-formatted string.
+In the collapsed branch there is no raw per-item value left, because collapsing is itself a formatting step, so `state` and `content` are both the same already-joined, already-formatted string and `relatedRecord` is `null`; each value was formatted with its own record before the join.
 The consequence: a `colors()` / `icons()` map keyed on the column's original per-value identifiers (`colors(['success' => 'symfony'])`) matches those identifiers only while the column is badged or single-valued; once a multi-value cell collapses, its one item's `state` is the joined string (`"symfony, forms"`), which cannot match any per-value key in the map.
 Badging a multi-value column is what turns per-value coloring back on.
 
@@ -101,13 +103,13 @@ The two read as interchangeable escape hatches and are not: the item list calls 
 ### A default image beats the placeholder
 
 The blank branch renders `<p class="sy-ta-placeholder">` and nothing else, but only when there is genuinely nothing to draw.
-`defaultImageUrl()` is applied *before* the emptiness test, in [`getStateItems()`](../../../packages/support/src/Components/Concerns/HasImageItems.php): a blank state with a default image resolves to one item carrying that URL, so the cell renders that image and the placeholder never appears.
+`defaultImageUrl()` is applied *before* the emptiness test, in [`getStateItems()`](../../../packages/support/src/Components/Concerns/HasImageItems.php), asked once about the blank state and [the record it was read off](has-related-record.md): a blank state with a default image resolves to one item carrying that URL, so the cell renders that image and the placeholder never appears.
 Filament's order is the same (`$state = [null]` before the `blank($state)` check), so the two settings are alternatives rather than a fallback chain, and setting both makes the placeholder dead configuration.
 
 ### `getStateItems()` resolves URLs in PHP, not in the template
 
 Filament's `toEmbeddedHtml()` wraps, default-substitutes and slices the state inline, then resolves each item's `src` inside a `$formatState` closure the markup calls.
-The port puts all of that behind two getters so the partial stays a loop: `getStateItems()` answers one `{url, alt, state}` entry per value, the blank-state-with-default `[null]` substitution, the limit slice, the `getImageUrl() ?? defaultImageUrl` fallback and the per-item `alt` evaluation included, and `getStateOverLimitCount()` answers the `+N` count.
+The port puts all of that behind two getters so the partial stays a loop: `getStateItems()` answers one `{url, alt, state, relatedRecord}` entry per value, the one entry a blank state with a default image gets, the limit slice, the `getImageUrl() ?? getDefaultImageUrl()` fallback and the per-item `alt` evaluation included, and `getStateOverLimitCount()` answers the `+N` count.
 Both are Sylament-only members with rows in [translations.md's no-Filament-source table](../translations.md#names-with-no-filament-source); the rendered-dimension fallback chain (`imageHeight ?? getDefaultImageHeight()`, width defaulting to the height for a circular or square column) lives in `getExtraTemplateData()`, the house home for exactly that kind of chain; `ImageColumn` answers `2rem` stacked and `2.5rem` otherwise.
 
 ### Turning the existence check off does not stop the visibility read
@@ -200,12 +202,20 @@ The direction is the safe one, and that is why it is not treated as a bug: the p
 What is inconsistent is that the *same* format callback returns raw markup on a badged column and escaped text on the collapsed one beside it.
 Closing it means deciding escaping per item inside the join and wrapping the result in `Markup`, precisely what [`affixState()`](can-format-state.md#a-markup-state-skips-truncation-and-affixing-escapes-whichever-side-is-not-already-markup) does for one value.
 
+### A collapsed list is linked once, where Filament links each value
+
+The collapse branch asks `url()` nothing, and the partial then asks it once about the joined text, with no related record.
+Filament's collapse maps each value through the closure that wraps it in its own `<a>`, so `url(fn ($state) => …)` over an unbadged `tags.name` links every tag there, inside one line.
+Here the closure receives `"symfony, forms"`, and a URL built from that is one link around the whole line, or none once it holds a space and [the sanitizer](../schemas/can-open-url.md#a-column-url-is-sanitized-where-filament-only-warns) refuses it.
+`listWithLineBreaks()` and `bulleted()` link each value.
+Closing it means building the joined content as `Markup`, each value escaped and linked on its own, which is the same work as [keeping a `Markup` item raw](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw).
+
 ### `getSizeClass()` is Sylament-only, and the partial resolves the size twice
 
 Filament reads `$size = $this->getSize($stateItem)` into a local at the top of its per-item closure and builds the class from that one value.
 The port has no local to read from, so `getSize()` answers the enum-or-string union and `getSizeClass()` turns it into `sy-size-<value>` or passes a custom string through, one of the Sylament-only [`*Class()` getters](../translations.md#names-with-no-filament-source) and the only one among the text items.
 
-The cost is that the partial calls **both**: `getSize(item.state)` for the value the `Badge` prop and the icon-size choice need, and `getSizeClass(item.state)` for the class, which resolves the size a second time.
+The cost is that the partial calls **both**: `getSize()` for the value the `Badge` prop and the icon-size choice need, and `getSizeClass()` for the class, which resolves the size a second time.
 So `size(fn ($state) => …)` runs twice per non-badge item where Filament's runs once, invisible for a pure closure and observable for one that counts calls or reads something that moves.
 
 That second call is also what makes `getSizeClass()`'s docblock read as though the template contradicts it.

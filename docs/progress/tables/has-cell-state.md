@@ -110,7 +110,7 @@ On a column nobody keyed the two are two reads, as [its state](#the-state-cache-
 Two answers differ from Filament's:
 
 - a value `default()` gives has no related record, where Filament keeps the one a blank to-one value was read off: the default is the column's own, as [on a display component](../schemas/component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records);
-- a name with no dot whose value is a Doctrine collection, `tags`, has each item as its own related record, as `author.tags` has, where Filament has none for a name with no dot. That walk waits until an item asks, so a template that only counts the collection does not load it.
+- a name with no dot whose value is a Doctrine collection, `tags`, has each item as its own related record, as `author.tags` has, where Filament has none for a name with no dot. That walk waits until an item asks, so a template that only counts the collection does not load it, and it goes over the collection the state holds, never over the record again: a getter that builds its collection on every read (`filter()`, `matching()`) would answer other items once an action has changed the record, and run its query twice.
 
 A blank value with no default keeps its record in both, which is what hands an `ImageColumn`'s `defaultImageUrl()` the author who has no avatar.
 

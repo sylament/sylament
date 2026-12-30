@@ -224,8 +224,9 @@ trait HasCellState
         }
 
         if ($state instanceof Collection) {
-            // Walked only when an item asks for its record, so a collection a template merely counts is not loaded.
-            $this->resolvedRelatedRecords = static fn(): array => $propertyAccessor->walkRecord($record, $name)->relatedRecords;
+            // Walked only when an item asks for its record, so a collection a template merely counts is not loaded. The
+            // state itself is walked, never the record again, whose getter may build another collection on every read.
+            $this->resolvedRelatedRecords = static fn(): array => $propertyAccessor->walkRecord(['items' => $state], 'items')->relatedRecords;
         }
 
         return $state;

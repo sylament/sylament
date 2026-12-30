@@ -97,7 +97,7 @@ Filament's wrapper turns the content into a `<button>` for any `action()`, a hid
 Here a hidden, unauthorized or disabled action leaves the plain element, because a control that does nothing misleads whoever reaches it.
 
 An action with a `url()` of its own has no click handler in Filament, so its entry is a button that does nothing.
-Here the content is the link the action's own trigger would be, in a new tab where the action says so, its address taken as [any action's trigger](../actions/can-open-url.md) takes it.
+Here the content is the link the action's own trigger would be, in a new tab where the action says so, its address [checked as any action's is](../actions/can-open-url.md#an-actions-url-is-sanitized-where-filament-only-warns).
 
 The button carries the click of [the action's triggers](../actions/has-action.md), arm for arm: a method of the host, a browser event, a call of the parent action, a close, a submit, else the mount, whose parameters all of them read from `Action::getMountParameters()`.
 

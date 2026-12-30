@@ -103,10 +103,13 @@ describe('content', function (): void {
             ->not->toContainElement('button');
     });
 
-    it('is a link where its action has a url of its own', function (): void {
+    it('is a link where its action has a url of its own, and the button where that url is unsafe', function (): void {
         expect($this->renderSchemaComponent(($this->entry)()->action(Action::make('open')->url('/books/dune', shouldOpenInNewTab: true))))
             ->toContainElement('a' . Selectors::content('[href="/books/dune"][target="_blank"]:not([data-action])'), 'Dune')
-            ->not->toContainElement('button');
+            ->not->toContainElement('button')
+            ->and($this->renderSchemaComponent(($this->entry)()->action(Action::make('open')->url('javascript:alert(1)'))))
+            ->toContainElement(ActionsSelectors::trigger('open') . Selectors::content(), 'Dune')
+            ->not->toContainElement('a');
     });
 
     it('carries the click its action has in place of a mount', function (Closure $configure, string $wiring): void {

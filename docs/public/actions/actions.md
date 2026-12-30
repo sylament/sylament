@@ -311,6 +311,7 @@ The example adds a body to the failure notification.
 ### Opening a URL
 
 `url()` makes the action's trigger an `<a>` element that leads to the URL, in the look it has, and a click follows the link.
+A URL with a scheme other than `http`, `https`, `mailto` or `tel`, such as `javascript:`, leaves the action as one without a `url()`.
 The action's own `action()` closure, notification and redirect never run, because a link mounts nothing.
 `modal()` makes the action open its modal in place of the link, as [Modals](modals.md#choosing-whether-the-modal-opens) explains.
 An action with `url()` and `requiresConfirmation()` throws a `LogicException` when it renders or a notification sends it.

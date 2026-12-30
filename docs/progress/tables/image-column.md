@@ -30,6 +30,7 @@ It ports Filament's [`Filament\Tables\Columns\ImageColumn`](../../../vendor/fila
 | [The blank-state placeholder (`getPlaceholder()`)](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | [`ImageColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [semantics](../support/has-state-items.md#a-default-image-beats-the-placeholder) |
 | [`sy-inline` on the root, and the padding behind `:not(.sy-inline)`](../../../packages/tables/assets/src/styles/components/image-column.css) | [`ImageColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php), [`columns/image.css`](../../../vendor/filament/tables/resources/css/columns/image.css) | done | — | [color-column.md](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
 | [The wrapper `extraAttributes()` on the root div](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | [`Column::getExtraAttributeBag()`](../../../vendor/filament/tables/src/Columns/Column.php) | done | — | — |
+| [Which paths get a URL once a form has written](../../../packages/tables/src/Columns/ImageColumn.php) | — (Sylament-only) | done | — | [diverges](#a-column-signs-only-stored-paths-once-a-form-has-written) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Blocks
@@ -41,3 +42,12 @@ Each block wraps its region inside the region's condition.
 | `image_column_placeholder` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | The placeholder, while the state is empty and a placeholder is set | `<p class="sy-ta-placeholder">` | no |
 | `image_column_item` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | One image with its link | `<img>`, or the `<a>` around it | no |
 | `image_column_limited_remaining_text` | [`partials/ImageColumn/index.html.twig`](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | The count of images past the limit, while the limit hides some and the remaining text is shown | `<div class="sy-ta-image-limited-remaining-text">` | no |
+
+## Divergences
+
+### A column signs only stored paths once a form has written
+
+A column reads the server's records, so it takes every path, until a form has written onto a record in this request: an edit modal whose save the record's own validation refuses leaves the row's record holding what the user typed.
+From then on, while a managed record differs from the database, a path gets a URL only when the row's record [stores it](../schemas/stored-values.md) at the column's own path, `separator()` splitting it.
+A `state()` closure of the column may build a path from anything on the record, so its images show the default image in that response, as do those of a row held by `records()` without a query to say what is stored.
+The column searches no live state: it reads none, and another row may show the very path typed.

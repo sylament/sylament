@@ -6,12 +6,17 @@ use League\Flysystem\Config;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Visibility;
+use Sylament\Actions\Testing\TestAction;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\ImageColumn;
+use Sylament\Tables\Testing\Testable;
+use Sylament\Tests\Fixtures\Entity\Poster;
+use Sylament\Tests\Fixtures\Infolists\RecordingStorage;
 use Sylament\Tests\Fixtures\Schemas\Record\Memo;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Sylament\Tests\Fixtures\Tables\ExistenceBlindAdapter;
+use Sylament\Tests\Fixtures\Tables\PosterTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\DomCrawler\Crawler;
@@ -164,6 +169,91 @@ describe('its images', function (): void {
             ->toBe([['/photos/oak', 'Photo oak'], ['/photos/ash', 'Photo ash']])
             ->and($unlinked->filter('img'))->toHaveCount(2)
             ->and($unlinked->filter('a'))->toHaveCount(0);
+    });
+});
+
+/*
+ * `secret.png` lies in the same private storage as the posters' files and no record names it.
+ */
+describe('what a form wrote onto a record', function (): void {
+    beforeEach(function (): void {
+        $vault = RecordingStorage::registry($this::getContainer()->getParameter('sylament_tests.worker_dir') . '/vault', ['mine.png', 'new.png', 'secret.png']);
+        RecordingStorage::$asked = [];
+        $column = static function (ImageColumn $column) use ($vault): ImageColumn {
+            $column->setFilesystemRegistry($vault);
+
+            return $column;
+        };
+        $this->columns = static fn(): array => [
+            $column(ImageColumn::make('cover')),
+            $column(ImageColumn::make('coverPath')->checkFileExistence(false)),
+            $column(ImageColumn::make('preview')->state(static fn(Poster $record): ?string => $record->cover)),
+        ];
+        $this->column = $column;
+        PosterTable::layOut($this->columns);
+        $this->seed($this->poster = new Poster('One', cover: 'mine.png'));
+        $this->sources = static fn(Testable $table): array => array_map(
+            static fn(mixed $url): string => $url === '' ? '-' : (string) preg_replace('#^https://files\.example\.com/(.*)\?expires=\d+$#', '$1', (string) $url),
+            array_values($table->render()->crawler()->filter(Selectors::IMAGE_COLUMN . ' img')->extract(['src'])),
+        );
+    });
+
+    it('signs no path a refused edit modal left on the record, open or closed', function (): void {
+        $table = $this->createLiveComponent(PosterTable::class);
+        $load = ($this->sources)($table);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['title' => 'refuse', 'cover' => 'secret.png']);
+        $typed = ($this->sources)($table);
+        $table->callMountedAction()->assertHasFormErrors(['title']);
+        $refused = ($this->sources)($table);
+        $table->unmountAction();
+
+        expect($load)->toBe(['mine.png', 'mine.png', 'mine.png'])
+            ->and($typed)->toBe($load)
+            ->and($refused)->toBe(['-', '-', '-'])
+            ->and(($this->sources)($table))->toBe($load)
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png')
+            ->not->toContain('posters/../secret.png');
+    });
+
+    it('signs what code of its own wrote where no form has', function (): void {
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('preview')->state(static function (Poster $record): string {
+            $record->title = 'Written';
+
+            return 'new.png';
+        }))]);
+
+        expect(($this->sources)($this->createLiveComponent(PosterTable::class)))->toBe(['new.png']);
+    });
+
+    it("signs none of a state() closure's once a form has written, the stored path it answers included", function (): void {
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover')->state(static fn(): string => 'mine.png'))]);
+
+        $table = $this->createLiveComponent(PosterTable::class);
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['title' => 'refuse'])->callMountedAction();
+
+        expect(($this->sources)($table))->toBe(['-']);
+    });
+
+    it('signs no path of a row it holds as records() once a form has written', function (): void {
+        PosterTable::layOut($this->columns, holdsItsRecords: true);
+        $table = $this->createLiveComponent(PosterTable::class);
+        $load = ($this->sources)($table);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['title' => 'refuse', 'cover' => 'secret.png'])->callMountedAction();
+
+        expect($load)->toBe(['mine.png', 'mine.png', 'mine.png'])
+            ->and(($this->sources)($table))->toBe(['-', '-', '-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
+    it('signs what a saved edit modal stored, a computed path included, in the response of the save', function (): void {
+        $table = $this->createLiveComponent(PosterTable::class);
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['cover' => 'new.png'])->callMountedAction();
+
+        expect(($this->sources)($table))->toBe(['new.png', 'new.png', 'new.png']);
     });
 });
 

@@ -20,7 +20,7 @@ Only the part of MakerBundle that is not `@internal` is used: `MakerBundle` as t
 | `getClassPath()` and `getNamespaceDirectory()`, the PSR-4 path of a class and of a namespace, with `normalizePath()` and `getRelativePath()` | no counterpart: Filament builds `app_path()` strings; its [`normalizePath()` and `getRelativePath()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) serve its Vite generators | done | — | [semantics](#a-class-goes-where-composers-psr-4-map-loads-it) |
 | `renderStub()` and `renderUses()` | [`copyStubToApp()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) | done | — | [diverges](#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 | `getTemplateName()`, the Twig path of a class | no counterpart: Filament names a Blade view the same way | done | — | [semantics](#a-template-is-named-after-its-class-and-never-sits-under-components) |
-| [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php) | no counterpart: Filament's component makers repeat their flow | done | — | [semantics](#a-view-component-maker-names-six-things-and-the-base-does-the-rest) |
+| [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php) | no counterpart: Filament's component makers repeat their flow | done | — | [semantics](#a-view-component-maker-names-six-things-and-the-base-does-the-rest) · [semantics](#a-name-php-cannot-declare-is-refused-before-anything-is-written) |
 | `copyStubToApp()`'s application override under `stubs/filament/`, `reportSkippedColumns()` and `escapeCssString()` | the same file | skipped | — | [diverges](#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 
 ## Semantics
@@ -49,8 +49,14 @@ The template never sits under `templates/components/`, which ux-twig-component a
 
 A subclass of `MakeViewComponentCommand` names `getComponentNamespace()`, `getComponentKind()`, `getNameExample()`, `getClassStubPath()`, `getTemplateStubPath()` and `getNextSteps()`, and the base owns the argument, `--force`, the name check, the class and template paths, the collision check, the writes and the success message.
 The `name` may hold a sub-namespace written with either slash (`Admin/Rating`, `Admin\Rating`), each segment a class name, a name ending at the end of the string so that a trailing newline is refused, and the class lands in `<root namespace>\<component namespace>\<segments>`.
+A name PHP cannot declare beside the stub [is refused](#a-name-php-cannot-declare-is-refused-before-anything-is-written).
 The stub placeholders are `{{ namespace }}`, `{{ class }}` and `{{ template }}`; the template stub takes none.
 The constructor takes the templates directory, so a subclass is registered with `twig.default_path` and a test with a directory of its own.
+
+### A name PHP cannot declare is refused before anything is written
+
+A class named as one the stub imports, the base it extends among them, or by a reserved word is a fatal error in the application that loads it, its console included, so the run could not even be repeated with `--force`.
+`MakeViewComponentCommand` refuses such a name, whatever its case and sub-namespace, reading the imports from the stub and the reserved words from MakerBundle's `Validator::validateClassName()`, `mixed` and `never` added, and suggests another name.
 
 ## Divergences
 

@@ -11,6 +11,7 @@ use Symfony\Bundle\MakerBundle\Exception\RuntimeCommandException;
 use Symfony\Bundle\MakerBundle\Generator;
 use Symfony\Bundle\MakerBundle\InputConfiguration;
 use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
+use Symfony\Bundle\MakerBundle\Validator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -78,6 +79,8 @@ abstract class MakeViewComponentCommand extends AbstractMaker
         $templatePath = mb_rtrim($this->templatesDirectory, '/') . '/' . $template;
         $shortName = u($class)->afterLast('\\')->toString();
 
+        $this->refuseUndeclarableName($shortName);
+
         $this->writeFiles($generator, [
             $this->getClassPath($class) => $this->renderStub($this->getClassStubPath(), [
                 '{{ namespace }}' => u($class)->beforeLast('\\')->toString(),
@@ -89,5 +92,33 @@ abstract class MakeViewComponentCommand extends AbstractMaker
 
         $this->writeSuccessMessage($io);
         $io->text($this->getNextSteps($shortName, $this->relativizePath($generator, $templatePath)));
+    }
+
+    /**
+     * A class PHP cannot declare would stop the application that loads it from booting, its console included.
+     */
+    private function refuseUndeclarableName(string $shortName): void
+    {
+        // Every class the stub imports, the one it extends among them.
+        preg_match_all('/^use\s+(?:\w+\\\\)*(\w+);/m', (string) file_get_contents($this->getClassStubPath()), $imports);
+
+        $reason = in_array(mb_strtolower($shortName), array_map(mb_strtolower(...), $imports[1]), true)
+            ? 'the class it extends has that name'
+            : null;
+
+        try {
+            Validator::validateClassName($shortName);
+        } catch (RuntimeCommandException) {
+            $reason = 'PHP reserves that word';
+        }
+
+        // Words MakerBundle's list lacks.
+        if (in_array(mb_strtolower($shortName), ['mixed', 'never'], true)) {
+            $reason = 'PHP reserves that word';
+        }
+
+        if ($reason !== null) {
+            throw new RuntimeCommandException(sprintf('The %s cannot be named "%s": %s. Choose another, such as "%s".', $this->getComponentKind(), $shortName, $reason, $this->getNameExample()));
+        }
     }
 }

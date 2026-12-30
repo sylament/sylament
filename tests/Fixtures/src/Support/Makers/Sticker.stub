@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-final class {{ class }}
+use Sylament\Support\Components\ViewComponent;
+
+final class {{ class }} extends ViewComponent
 {
     public string $template = '{{ template }}';
 }

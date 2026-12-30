@@ -19,7 +19,7 @@ owns:
 
 [`HasStateColor`](../../../packages/support/src/Components/Concerns/HasStateColor.php), [`HasStateIcon`](../../../packages/support/src/Components/Concerns/HasStateIcon.php), [`HasStateIconColor`](../../../packages/support/src/Components/Concerns/HasStateIconColor.php) and [`HasStateTooltip`](../../../packages/support/src/Components/Concerns/HasStateTooltip.php) decorate a state: each getter takes the value it answers for and [the record it was read off](has-related-record.md).
 [`TextColumn`](../tables/text-column.md) composes the first three, [`IconColumn`](../tables/icon-column.md) the first two through [`HasIconItems`](has-state-items.md), and every [`Column`](../tables/column.md) the fourth, through its own `HasTooltip`, which adds the header cell's tooltip.
-Infolists' [`Entry`](../infolists/entry.md) composes the fourth as it is.
+Infolists' [`Entry`](../infolists/entry.md) composes the fourth as it is, and [`TextEntry`](../infolists/text-entry.md) the first three.
 Filament writes the four once for columns and again for entries, and these fold both.
 A composing class of the color or icon trait answers `describeForFormatting()`, what a failure message calls it.
 

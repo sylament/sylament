@@ -43,11 +43,6 @@ $config->ignoreErrorsOnPackages([
     'symfony/yaml',
 ], [ErrorType::UNUSED_DEPENDENCY]);
 
-// An entry's `action()` is read by the wrapper's template alone.
-if ($package === 'infolists') {
-    $config->ignoreErrorsOnPackage('sylament/actions', [ErrorType::UNUSED_DEPENDENCY]);
-}
-
 // service(), param() and their kin live in a file the container's loader includes, never one Composer autoloads.
 $config->ignoreUnknownFunctionsRegex('~^Symfony\\\\Component\\\\DependencyInjection\\\\Loader\\\\Configurator\\\\~');
 

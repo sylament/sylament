@@ -15,9 +15,23 @@ class SylamentInfolistsBundle extends SylamentBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
-        $configurator->services()
+        $services = $configurator->services();
+
+        $services
             ->load(__NAMESPACE__ . '\\Components\\', __DIR__ . '/Components/*.php')
             ->autowire()
             ->autoconfigure();
+
+        // The `ColorManager` resolves a policy by class-string through `Container::get()`, which cannot reach a
+        // private service, so both globs stay public.
+        $services
+            ->load(__NAMESPACE__ . '\\Colors\\Components\\', __DIR__ . '/Colors/Components/*/*.php')
+            ->autowire()
+            ->public();
+
+        $services
+            ->load(__NAMESPACE__ . '\\Colors\\Components\\', __DIR__ . '/Colors/Components/*/*/*.php')
+            ->autowire()
+            ->public();
     }
 }

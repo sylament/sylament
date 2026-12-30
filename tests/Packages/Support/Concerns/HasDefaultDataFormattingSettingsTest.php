@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Sylament\Infolists\Components\TextEntry;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Schema;
@@ -9,6 +10,7 @@ use Sylament\Tables\Columns\TextColumn;
 use Sylament\Tables\Concerns\HasTable;
 use Sylament\Tables\Contracts\InteractsWithTable;
 use Sylament\Tables\Table;
+use Sylament\Tests\Fixtures\Infolists\Selectors as InfolistsSelectors;
 use Sylament\Tests\Fixtures\Tables\Selectors as TablesSelectors;
 
 it("formats a money cell in the table's default currency, US dollars until one is set", function (): void {
@@ -75,6 +77,16 @@ describe('a nested schema', function (): void {
         'time format' => ['defaultTimeDisplayFormat', 'getDefaultTimeDisplayFormat', 'G:i', 'g:i A'],
         'number locale' => ['defaultNumberLocale', 'getDefaultNumberLocale', 'de_DE', 'sk_SK'],
     ]);
+
+    it("formats an entry inside a section in the root's currency, or in the configureUsing() one where the root sets none", function (): void {
+        Schema::configureUsing(static fn(Schema $schema): Schema => $schema->defaultCurrency('eur')->defaultNumberLocale('en_US'));
+        $section = static fn(): array => [Section::make()->components([TextEntry::make('price')->money()])];
+
+        expect($this->renderViewComponent(Schema::make()->record(['price' => 12])->defaultCurrency('gbp')->components($section())))
+            ->toContainElement(InfolistsSelectors::TEXT_ITEM, '£12.00')
+            ->and($this->renderViewComponent(Schema::make()->record(['price' => 12])->components($section())))
+            ->toContainElement(InfolistsSelectors::TEXT_ITEM, '€12.00');
+    });
 
     it('answers a configureUsing() default that no schema overrode', function (): void {
         Schema::configureUsing(static fn(Schema $schema): Schema => $schema->defaultCurrency('eur'));

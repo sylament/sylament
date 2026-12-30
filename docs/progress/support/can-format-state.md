@@ -11,7 +11,7 @@ owns:
 ---
 # CanFormatState (support)
 
-[`CanFormatState`](../../../packages/support/src/Components/Concerns/CanFormatState.php) is what [`TextColumn`](../tables/text-column.md) formats its state with.
+[`CanFormatState`](../../../packages/support/src/Components/Concerns/CanFormatState.php) is what [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) format their state with.
 It composes [`CanFormatValue`](../../../packages/support/src/Components/Concerns/CanFormatValue.php), the members a figure needs as much as a value does, which [the summarizer's formatting trait](../tables/summarizer.md) composes too, and which composes [`CanConfigureCommonMark`](../../../packages/support/src/Components/Concerns/CanConfigureCommonMark.php).
 Every closure they evaluate for a value, a format's arguments and `timezone()` included, receives [the value and the record it was read off](has-related-record.md#a-getter-asked-about-an-item-injects-it-and-one-asked-about-none-reads-the-whole-state), the raw value even after `formatStateUsing()` replaced it.
 The traits sit in support because nothing in them needs a table: a composing class answers `getDataFormattingSettings()`, the object whose [defaults](has-default-data-formatting-settings.md) apply, and `describeForFormatting()`, what a failure message calls it (`column [price]`, `summarizer [App\Sum]`).

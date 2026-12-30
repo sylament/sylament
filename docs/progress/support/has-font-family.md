@@ -8,7 +8,7 @@ owns:
 # HasFontFamily (support)
 
 `Sylament\Support\Components\Concerns\HasFontFamily` ports Filament's trait of the same name; `getFontFamily()` normalizes a known string to its [`FontFamily`](../../../packages/support/src/Enums/FontFamily.php) case and passes any other string through.
-Schemas' [`Text`](../schemas/text.md) and tables' [`TextColumn`](../tables/text-column.md) compose it.
+Schemas' [`Text`](../schemas/text.md), tables' [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) compose it.
 
 ## Surface
 

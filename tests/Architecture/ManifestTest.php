@@ -64,6 +64,10 @@ it("keeps the HTML sanitizer a requirement of tables, whose columns and summariz
     expect(PackageManifest::of('tables')['require'])->toHaveKey('symfony/html-sanitizer');
 });
 
+it("keeps the HTML sanitizer a requirement of infolists, whose entries the container cannot build without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('infolists')['require'])->toHaveKey('symfony/html-sanitizer');
+});
+
 it("keeps flysystem a requirement of tables, whose image columns read their disk through support's registry and whose src names it nowhere", function (): void {
     expect(PackageManifest::of('tables')['require'])->toHaveKey('league/flysystem');
 });

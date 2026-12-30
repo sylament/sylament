@@ -8,7 +8,7 @@ owns:
 # HasWeight (support)
 
 `Sylament\Support\Components\Concerns\HasWeight` ports Filament's trait of the same name; `getWeight()` normalizes a known string to its [`FontWeight`](../../../packages/support/src/Enums/FontWeight.php) case and passes any other string through.
-Schemas' [`Text`](../schemas/text.md) and tables' [`TextColumn`](../tables/text-column.md) compose it.
+Schemas' [`Text`](../schemas/text.md), tables' [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) compose it.
 
 ## Surface
 

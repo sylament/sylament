@@ -734,6 +734,16 @@ Its blocks read `entry`, the entry it draws.
 | `entry_wrapper_label` | The label column with the visible label, the hint and the label schemas, drawn when the entry has one of them, and empty when an inline label has none to draw |
 | `entry_wrapper_content` | What the entry shows, as a link, a button or a plain element, with the content schemas and the helper text |
 
+`@SylamentInfolists/partials/TextEntry/index.html.twig` draws what a text entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/TextEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/TextEntry/index.html.twig`.
+Its blocks read `component`, the `TextEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `text_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `text_entry_item` | One value with its badge, icon, link and copy control |
+| `text_entry_list_limited_message` | The message that counts, shows or hides the values past the list limit |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

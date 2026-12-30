@@ -11,7 +11,7 @@ owns:
 # SylamentInfolistsBundle (infolists)
 
 [`Sylament\Infolists\SylamentInfolistsBundle`](../../../packages/infolists/src/SylamentInfolistsBundle.php) ports Filament's [`InfolistsServiceProvider`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) as a subclass of support's [`SylamentBundle`](../support/support-bundle.md).
-`loadExtension()` loads the `Components/` classes as services, so `make()` builds each entry [through the container](../../internals/php.md#the-component-model).
+`loadExtension()` loads the `Components/` classes as services, so `make()` builds each entry [through the container](../../internals/php.md#the-component-model), and the `Colors/Components/` policies as public services, so `ColorManager` reaches them.
 The package has no `assets/package.json`, because an entry needs no JavaScript of its own.
 
 ## Surface
@@ -22,7 +22,7 @@ The package has no `assets/package.json`, because an entry needs no JavaScript o
 | [Stylesheet entry point](../../../packages/infolists/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/infolists/resources/css/index.css) | in progress | — | [detail](#the-stylesheet-entry-point-imports-the-sheets-of-the-entries-that-exist) |
 | [`@SylamentInfolists` template namespace](../../../packages/infolists/templates) | [`->hasViews()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | [diverges](../schemas/schemas-bundle.md#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | `MakeEntryCommand` + stub publishing (`packageBooted()`) | [`Commands/MakeEntryCommand.php`](../../../vendor/filament/infolists/src/Commands/MakeEntryCommand.php) | todo | — | — |
-| Translations (`->hasTranslations()`) | [`configurePackage()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | todo | — | [detail](#the-catalogue-arrives-with-the-first-component-that-renders-text) |
+| [Translations (`->hasTranslations()`)](../../../packages/infolists/translations) | [`configurePackage()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | — |
 | `Testable::mixin(new TestsInfolistActions)` | [`packageBooted()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | skipped | — | [diverges](../actions/actions-bundle.md#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 
 ## Details
@@ -30,20 +30,15 @@ The package has no `assets/package.json`, because an entry needs no JavaScript o
 ### The stylesheet entry point imports the sheets of the entries that exist
 
 Filament's `index.css` imports `entry.css` and one sheet per entry type under `layer(components)`.
-The port's imports [`entry.css`](entry.md) alone, the sheet of the wrapper every entry shares; a ported entry type adds its own.
+The port's imports [`entry.css`](entry.md), the sheet of the wrapper every entry shares, and the sheet of each ported entry type, such as [`text-entry.css`](text-entry.md).
 Support's `index.css` imports the file, so a sheet imported here reaches the built stylesheet with no further wiring.
-
-### The catalogue arrives with the first component that renders text
-
-Filament's `resources/lang` for the package is unported, because `Entry` and `ViewEntry` render no text of their own, and a catalogue [holds only the keys its package's code uses](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring).
-The first component that renders one brings `translations/sylament-infolists+intl-icu.en.yaml` under Filament's key paths, with the four requires [a catalogue brings](../../../.claude/rules/repository/manifests.md).
 
 ## Divergences
 
 ### `TextEntry` shares the column's formatting trait instead of porting the infolists copy
 
 Filament's `TextEntry` composes `Infolists\Components\Concerns\CanFormatState`, a parallel copy of the formatting catalogue tables' `Columns\Concerns\CanFormatState` carries.
-A ported `TextEntry` composes the [`CanFormatState`](../support/can-format-state.md) that `TextColumn` composes (date, money and numeric formatting, `html()` and `markdown()`, limits and affixes) rather than a third copy beside the column's and the summarizer's.
+The port's [`TextEntry`](text-entry.md) composes the [`CanFormatState`](../support/can-format-state.md) that `TextColumn` composes (date, money and numeric formatting, `html()` and `markdown()`, limits and affixes) rather than a third copy beside the column's and the summarizer's.
 
 ### `CodeEntry` waits on a syntax-highlighting vendor
 

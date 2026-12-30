@@ -520,6 +520,16 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-entry-label-col` | The column that holds the visible label, the hint and the label schemas |
 | `sy-in-entry-content-col` | The column that holds what the entry shows, the content schemas and the helper text |
 | `sy-in-entry-content` | What the entry shows: an `<a>` under `url()`, a `<button>` under `action()`, else a `<div>`, with `sy-align-<alignment>` when it is aligned |
+| `sy-in-placeholder` | The `<p>` with the placeholder of an entry whose value is blank |
+| `sy-in-text` | Root `<div>` of what a text entry shows, with `sy-numeric` under `money()` and `numeric()` |
+| `sy-in-text-item` | Each value of a text entry: a `<span>`, or an `<li>` in a list, with `sy-prose` when the value is prose or Markdown |
+| `sy-in-text-icon-before`, `sy-in-text-icon-after` | The icon of a value, by its side |
+| `sy-in-text-has-badges`, `sy-in-text-has-line-breaks` | The root of a list of badges, or of one value per line |
+| `sy-in-text-affixed` | The root of a text entry that draws actions beside its value |
+| `sy-in-text-affix` | The `<div>` of the actions before or after the value |
+| `sy-in-text-affixed-content` | The `<div>` between them, which holds the value |
+| `sy-in-text-list-limited` | The root of a list cut at its limit |
+| `sy-in-text-list-limited-message` | The `<div>` that counts, shows or hides the rest of the list |
 
 ## Classes of the actions package
 

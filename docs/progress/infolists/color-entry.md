@@ -20,7 +20,7 @@ Its swatch list comes from support's `HasColorItems` ([has-state-items.md](../su
 | [`$template`](../../../packages/infolists/src/Components/ColorEntry.php) + [the partial it names](../../../packages/infolists/templates/partials/ColorEntry/index.html.twig) | [`ColorEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/ColorEntry.php) | done | — | [diverges](text-entry.md#the-partial-draws-the-columns-shape) |
 | The sanitized `background-color` | [`ColorEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/ColorEntry.php) | done | — | [diverges](../support/has-state-items.md#only-a-string-or-a-backed-enums-value-reaches-the-sanitizer) |
 | The swatch's accessible name, its tooltip else its color | [`ColorEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/ColorEntry.php) | done | — | [semantics](#a-swatch-is-named-by-its-tooltip-else-its-color) |
-| `copyable()`, `copyableState()`, `copyMessage()`, `copyMessageDuration()` | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [copyable.md](../support/copyable.md) · [diverges](../tables/color-column.md#the-copyable-swatch-is-named-and-operable-server-side-where-filament-binds-both-client-side) |
+| `copyable()`, `copyableState()`, `copyMessage()`, `copyMessageDuration()` | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [copyable.md](../support/copyable.md) · [diverges](../tables/color-column.md#the-copyable-swatch-is-named-and-operable-server-side-where-filament-binds-both-client-side) · [semantics](#a-copyable-swatch-in-a-link-copies-on-a-click) |
 | `tooltip()` per swatch | [`Concerns\HasTooltip`](../../../vendor/filament/infolists/src/Components/Concerns/HasTooltip.php) | done | — | [state-decorations.md](../support/state-decorations.md) |
 | `url()` per swatch | — (Sylament-only) | done | — | [diverges](#a-url-over-the-state-links-each-swatch) |
 | [`canWrapByDefault()`](../../../packages/infolists/src/Components/ColorEntry.php) and `wrap()` | [`ColorEntry::canWrapByDefault()`](../../../vendor/filament/infolists/src/Components/ColorEntry.php) | done | — | — |
@@ -45,6 +45,11 @@ A value that is no color paints nothing and, without a tooltip, announces nothin
 The link a `url()` over the state draws around such a swatch takes the entry's label as its name.
 The one link or button a `url()` or an `action()` draws around the whole entry has only what it holds for a name, so over values that show nothing it has none, as in Filament.
 A copyable swatch is a button named *Copy* and the color, or the entry's name where the value is no color.
+
+### A copyable swatch in a link copies on a click
+
+With `copyable()` and a `url()` over the state, the swatch fills its link.
+So a click always copies, and the keyboard follows the link or copies, whichever of the two has the focus.
 
 ## Divergences
 

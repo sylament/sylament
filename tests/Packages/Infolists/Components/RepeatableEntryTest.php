@@ -40,6 +40,7 @@ use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
 use Sylament\Tests\Fixtures\SecondaryEntity\Telescope;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Twig\Markup;
 
 describe('what it shows', function (): void {
     it('repeats its schema for each record of a list, each showing its own values and those of what it is related to', function (): void {
@@ -214,11 +215,21 @@ describe('table()', function (): void {
             ->and($render->filter(Selectors::TABLE_REPEATABLE_ROW . ' td.sy-hidden'))->toHaveCount(1);
     });
 
-    it('refuses an item that holds an action in place of a component', function (): void {
+    it('refuses an item that holds an action in place of a component, under a column or past the last', function (Closure $components): void {
         expect(fn(): Crawler => $this->renderEntry(
-            RepeatableEntry::make('drawers')->table([TableColumn::make('Name')])->components([Action::make('open')]),
+            RepeatableEntry::make('drawers')->table([TableColumn::make('Name')])->components($components()),
             ['drawers' => [['label' => 'Top']]],
         ))->toThrow(Exception::class, 'A column of the [drawers] repeatable entry shows a component of the item, and [' . Action::class . '] is none.');
+    })->with([
+        'under a column' => [static fn(): array => [Action::make('open')]],
+        'past the last column' => [static fn(): array => [TextEntry::make('label'), Action::make('open')]],
+    ]);
+
+    it('prints the tags of a label that is no markup, and none of a tooltip that is', function (): void {
+        $entry = static fn(): RepeatableEntry => RepeatableEntry::make('drawers')->emptyTooltip(new Markup('<b>None</b> yet', 'UTF-8'))->components([TextEntry::make('label')]);
+
+        expect($this->renderEntry($entry()->table([TableColumn::make('<i>Name</i>')]), ['drawers' => [['label' => 'Top']]]))->toContainElement(Selectors::TABLE_REPEATABLE_HEADER_CELL, '<i>Name</i>')
+            ->and($this->renderEntry($entry(), ['drawers' => []])->filter(Selectors::REPEATABLE)->attr('title'))->toBe('None yet');
     });
 });
 
@@ -389,7 +400,8 @@ describe('on a live page', function (): void {
     ])->with(['in an open modal' => [true], 'by a click' => [false]]);
 
     it('runs nothing for a default item that is gone where its key is spelled as that of a record stored since', function (): void {
-        $this->seed($this->cabinet = new Cabinet());
+        // The page's record and the stored one share their number, so nothing but the item's key tells them apart.
+        $this->seed(new Cabinet(), new Cabinet(), $this->cabinet = new Cabinet());
         $ran = new ArrayObject();
         $tester = ($this->page)(static fn(): array => [
             RepeatableEntry::make('drawers')->default(['record-4' => ['label' => 'Default']])->components([
@@ -404,7 +416,7 @@ describe('on a live page', function (): void {
         $this->entityManager()->flush();
         $tester->call('mountAction', ['name' => 'mark', 'context' => $context]);
 
-        expect($drawer->id)->toBe(4)
+        expect([$this->cabinet->id, $drawer->id])->toBe([4, 4])
             ->and($tester->render()->crawler())->toContainElement(Selectors::TEXT_ITEM, 'Stored')
             ->and($ran)->toHaveCount(0);
     });
@@ -666,10 +678,11 @@ describe('in a form', function (): void {
             TextInput::make('details.code')->live()->afterStateUpdated(static fn(Set $set): mixed => $set('details.shelf', 'C3')),
             Group::make(static fn(Get $get): array => [TextInput::make('details.shelf'), Group::make([$list('a chosen group')])]),
             Group::make([$list('a path')])->statePath('details'),
+            Group::make([TextInput::make('size'), $list('a nullable branch')])->statePath('details.latch')->nullWhenBlank(),
             Section::make('Lock')->relationship('lock')->components([TextInput::make('kind'), $list('a relationship')]),
             Repeater::make('drawers')->relationship()->components([TextInput::make('label'), $list('a repeater item')]),
         ]);
-        $readsOnce = ['the form' => 1, 'a chosen group' => 1, 'a path' => 1, 'a relationship' => 1, 'a repeater item' => 2];
+        $readsOnce = ['the form' => 1, 'a chosen group' => 1, 'a path' => 1, 'a nullable branch' => 1, 'a relationship' => 1, 'a repeater item' => 2];
         $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id]);
 
         foreach (['render', 'change', 'save'] as $request) {

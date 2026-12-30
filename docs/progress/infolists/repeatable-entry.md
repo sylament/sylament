@@ -79,6 +79,7 @@ In a hidden section it is never read.
 The `<li>` or `<tr>` of an item has an `id` made of the live host, the entry and the item's key.
 So where an earlier item is gone, what the browser keeps on a later one, a section a user opened or the focus, stays with it.
 Filament gives the components inside an item a `wire:key` instead.
+Two entries of one name on a page share their keys, as any two components of one name do, and so the ids of their items: the browser then builds the items of the first anew, and what it kept on them is lost.
 
 ### A table pairs an item's components with its columns by position
 
@@ -99,7 +100,7 @@ A test types the key between the entry and what the item holds, `TestAction::mak
 
 | The list | The item of a record |
 | --- | --- |
-| the to-many association at the entry's path, `RepeatableEntry::make('orders')` or `RepeatableEntry::make('customer.orders')` | `record-1` |
+| what the associations along the entry's path lead to, `RepeatableEntry::make('orders')` or `RepeatableEntry::make('customer.orders')` | `record-1` |
 | any other: one `state()` gives, or one read off an array or an object nothing maps | `App~Entity~Order~record-1` |
 | a record of another class among an association's, which a `default()` or a getter may answer | `App~Entity~Draft~record-1` |
 
@@ -143,5 +144,7 @@ The fields of an action's modal are none of an item's, and a field in one of the
 
 ### No limit on the items is ported
 
-`maxItemsForProcessing()` answers 413 for a list longer than a client should send.
-An entry reads the record, whose length the application decides, and inside a repeater's item [the form's own bounds](../forms/can-limit-items-count.md) hold.
+`maxItemsForProcessing()` answers 413 for a list longer than the number it is given, and bounds none without a call.
+An entry over a record reads a list whose length the application decides.
+In the item of a repeater over a JSON column the browser writes the list, and nothing bounds what it may send there.
+The same is true of a repeater's own items, whose [`maxItems()`](../forms/can-limit-items-count.md) is checked only when the form is validated.

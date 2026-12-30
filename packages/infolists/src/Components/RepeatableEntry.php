@@ -209,8 +209,8 @@ class RepeatableEntry extends Entry
     }
 
     /**
-     * The class at the root of what the to-many association at this entry's path holds, null where the list is no
-     * association's. A record of another class may stand in the list all the same: a default(), or what a getter answers.
+     * The class at the root of what the associations along this entry's path lead to, null where the list is none's. A
+     * record of another class may stand in the list all the same: a default(), or what a getter answers.
      */
     private function findAssociatedClass(): ?string
     {
@@ -220,7 +220,6 @@ class RepeatableEntry extends Entry
 
         [$class, $path] = $this->constantStateOrigin;
         $reader = $this->getContainer()->getAssociationReader();
-        $isToMany = false;
 
         foreach (explode('.', $path) as $property) {
             $target = $reader->describe($class, $property);
@@ -230,10 +229,9 @@ class RepeatableEntry extends Entry
             }
 
             $class = $target->targetClass;
-            $isToMany = $isToMany || $target->isToMany;
         }
 
-        return $isToMany ? $this->findRootClass($class) : null;
+        return $this->findRootClass($class);
     }
 
     /**

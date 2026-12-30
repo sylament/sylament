@@ -1,18 +1,20 @@
 ---
 description: The item logic of the column kinds, one state read as a list of values and each drawn with its own settings.
 ports:
+  - vendor/filament/tables/src/Columns/ColorColumn.php
   - vendor/filament/tables/src/Columns/ImageColumn.php
   - vendor/filament/tables/src/Columns/TextColumn.php
 owns:
+  - packages/support/src/Components/Concerns/HasColorItems.php
   - packages/support/src/Components/Concerns/HasImageItems.php
   - packages/support/src/Components/Concerns/HasStateItems.php
   - packages/support/src/Components/Concerns/HasTextItems.php
 ---
 # State items (support)
 
-[`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, and [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images.
-They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones and [`ImageColumn`](../tables/image-column.md) the image ones.
-A composing class answers `getState()`, and for text also `formatState()` and `describeForFormatting()`, what a failure message calls it; for images it also answers `getName()` and `getDefaultImageHeight()`.
+[`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
+They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
+A composing class answers `getState()`, and for text also `formatState()` and `describeForFormatting()`, what a failure message calls it; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
 The partial that loops the items stays with its column.
 
 ## Surface
@@ -38,6 +40,8 @@ The partial that loops the items stays with its column.
 | [`extraImgAttributes()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::extraImgAttributes()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | in progress | — | [detail](#merging-the-same-img-attribute-array-twice-registers-it-twice) · [semantics](#extra-img-attribute-registrations-merge-defaults-first) |
 | [`getStateItems()` / `getStateOverLimitCount()` — the cell's image list](../../../packages/support/src/Components/Concerns/HasImageItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-resolves-urls-in-php-not-in-the-template) · [diverges](#a-non-string-state-value-falls-to-the-default-image) |
 | [`getLimitedRemainingTextSizeClass()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | — (Sylament-only) | done | — | [diverges](#the-sy-size-base-css-arm-is-not-ported) |
+| [`getStateItems()` — the cell's swatch list](../../../packages/support/src/Components/Concerns/HasColorItems.php) | — (Sylament-only) | done | — | [semantics](#the-copy-values-are-resolved-only-for-a-copyable-swatch) |
+| [The sanitized color of a swatch](../../../packages/support/src/Components/Concerns/HasColorItems.php) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [diverges](#only-a-string-or-a-backed-enums-value-reaches-the-sanitizer) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Details
@@ -120,6 +124,14 @@ Filament's own loop ([`getExtraImgAttributes()`](../../../vendor/filament/tables
 `getImageUrl()` asks `canResolveStoredFile()` after the URL and `data:` arms and before it touches the storage, so a refused path is neither probed nor minted.
 `ImageColumn` accepts every path, because a column reads the server's records; a component whose state a client can write refuses a path it did not store.
 
+### The copy values are resolved only for a copyable swatch
+
+`getStateItems()` evaluates `copyableState`, `copyMessage` and `copyMessageDuration` behind `isCopyable($value)`, so a non-copyable column never runs those closures and the item's three copy keys are `null` rather than the `Copied` / `2000` defaults `CanBeCopied`'s getters would answer.
+The keys exist on every item because the partial reads them unconditionally; `copyable` is the flag that decides whether a swatch has a copy control.
+
+`copyableState` falls back to the raw state stringified, so `->copyable()` alone copies the color as written in the record, not the sanitized form.
+A value the sanitizer rejects is therefore still copyable, and copies what the record holds, which is what a user clicking a broken swatch wants to see.
+
 ## Divergences
 
 ### The collapsed join flattens a `Markup` item, where Filament keeps it raw
@@ -188,3 +200,10 @@ Filament's `$formatState` closure passes any filled value straight to `getImageU
 
 Filament's stylesheet answers `fi-size-base` beside `fi-size-md`, but its own class emitter turns a `TextSize` case into `fi-size-<value>` and passes any custom string through *bare*, and `TextSize` has no `base` case, so `'base'` renders as the class `base`, which `.fi-size-base` never matches.
 The port's `getLimitedRemainingTextSizeClass()` behaves identically (`sy-size-` prefix for enum cases, custom strings as-is), so the dead arm is dropped from [`image-column.css`](../../../packages/tables/assets/src/styles/components/image-column.css): `xs`, `md` and `lg` have rules, and `sm` is the element's base `text-sm`.
+
+### Only a string or a backed enum's value reaches the sanitizer
+
+Filament hands the raw state item to `Str::sanitizeCssColor`, whose closure takes `string|BackedEnum|null`, unwraps a backed enum itself, and is called without strict types, so an `int` or a `Stringable` item is coerced to a string first.
+[`sanitize_css_color()`](helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) is typed `?string`, so `getSanitizedColor()` reads `->value` off a `BackedEnum` and hands the sanitizer `null` for every other non-string.
+A color held as a backed enum case paints exactly as it does upstream: `Brand = '#4f46e5'` paints, `Brand = 'brand-blue'` is refused and paints nothing, and `Brand = 'brand'` passes as a bare keyword that the swatch is styled and named by and the browser then ignores.
+A `Stringable` value object holding `#4f46e5` paints upstream and renders an unpainted, unnamed swatch here; casting a `Stringable` before the sanitizer would close that.

@@ -33,7 +33,7 @@ No Sylament code calls `hasCopyable()`: the text and color column templates ask 
 ### A null copyable state means "copy what the cell rendered"
 
 `getCopyableState()` returns `null` until someone calls `copyableState()`, and that `null` is not "copy nothing": the consumer falls back to its own value.
-The fallback lives in the consuming column rather than here, exactly as Filament arranges it: [the text column's](../tables/text-column.md#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) and [the color column's](../tables/color-column.md#the-copy-values-are-resolved-only-for-a-copyable-swatch).
+The fallback lives with the caller of the getter rather than here, exactly as Filament arranges it: [the text column's](../tables/text-column.md#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) and [the color items'](has-state-items.md#the-copy-values-are-resolved-only-for-a-copyable-swatch).
 
 ### The confirmation is translated before the template reads it
 

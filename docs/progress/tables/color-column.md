@@ -11,6 +11,7 @@ owns:
 # ColorColumn (tables)
 
 [`Sylament\Tables\Columns\ColorColumn`](../../../packages/tables/src/Columns/ColorColumn.php) is a [`Column`](column.md) whose cell is swatches: one rounded square per state value, painted with the value itself as a `background-color` and named for assistive technology by the sanitized color.
+Its swatch list comes from support's `HasColorItems` ([has-state-items.md](../support/has-state-items.md)).
 Everything [`Column`](column.md) carries, from the name and the state read to the placeholder, the tooltips and the closure injections, is tracked there.
 
 ## Surface
@@ -19,8 +20,7 @@ Everything [`Column`](column.md) carries, from the name and the state read to th
 | --- | --- | --- | --- | --- |
 | [`copyable()` / `copyableState()` / `copyMessage()` / `copyMessageDuration()` and their getters](../../../packages/support/src/Components/Concerns/CanBeCopied.php) | [`Support\Concerns\CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [can-be-copied.md](../support/can-be-copied.md) |
 | [`wrap()` / `canWrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`Support\Concerns\CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | [can-wrap.md](../support/can-wrap.md) |
-| [`getStateItems()` — the cell's swatch list](../../../packages/tables/src/Columns/ColorColumn.php) | — (Sylament-only) | done | — | [semantics](#the-copy-values-are-resolved-only-for-a-copyable-swatch) |
-| [The sanitized `background-color`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [helpers.md](../support/helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) · [diverges](#only-a-string-or-a-backed-enums-value-reaches-the-sanitizer) |
+| [The sanitized `background-color`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [helpers.md](../support/helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) · [diverges](../support/has-state-items.md#only-a-string-or-a-backed-enums-value-reaches-the-sanitizer) |
 | [The `role="img"` swatch and its `aria-label`](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [semantics](#an-unsanitizable-value-paints-nothing-and-a-plain-swatch-names-nothing) |
 | [The copyable swatch — `role="button"`, `aria-label="Copy …"` and the clipboard controller](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [diverges](#the-copyable-swatch-is-named-and-operable-server-side-where-filament-binds-both-client-side) · [copyable.md](../support/copyable.md) |
 | [`$template`](../../../packages/tables/src/Columns/ColorColumn.php) + [the partial it names](../../../packages/tables/templates/partials/ColorColumn/index.html.twig) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [diverges](text-column.md#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) |
@@ -55,14 +55,6 @@ The swatch still renders.
 It is not dropped from the list, so a row of five values always shows five squares and a bad one reads as a gap in the row rather than as a shorter row.
 [`IconColumn`](icon-column.md#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included) makes the opposite choice for the opposite reason: an icon carries its own name, a swatch is a fixed-size box.
 
-### The copy values are resolved only for a copyable swatch
-
-`getStateItems()` evaluates `copyableState`, `copyMessage` and `copyMessageDuration` behind `isCopyable($value)`, so a non-copyable column never runs those closures and the item's three copy keys are `null` rather than the `Copied` / `2000` defaults `CanBeCopied`'s getters would answer.
-The keys exist on every item because the partial reads them unconditionally; `copyable` is the flag that decides whether a swatch has a copy control.
-
-`copyableState` falls back to the raw state stringified, so `->copyable()` alone copies the color as written in the record, not the sanitized form.
-A value the sanitizer rejects is therefore still copyable, and copies what the record holds, which is what a user clicking a broken swatch wants to see.
-
 ## Divergences
 
 ### The copyable swatch is named and operable server-side, where Filament binds both client-side
@@ -82,13 +74,6 @@ Where there is none the arms part: the plain swatch drops its `role` and its nam
 
 `url()` comes from `CanOpenUrl` on the `Column` base in both codebases, so it is a column-wide contract, and this partial honors it the way [`IconColumn`](icon-column.md)'s does: each swatch inside its own `<a>`, taking `target="_blank"` from `openUrlInNewTab()`.
 The two arms stay mutually exclusive: a URL that does not read the state answers on the wrapper alone, so a swatch is never nested inside two anchors.
-
-### Only a string or a backed enum's value reaches the sanitizer
-
-Filament hands the raw state item to `Str::sanitizeCssColor`, whose closure takes `string|BackedEnum|null`, unwraps a backed enum itself, and is called without strict types, so an `int` or a `Stringable` item is coerced to a string first.
-[`sanitize_css_color()`](../support/helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) is typed `?string`, so `getSanitizedColor()` reads `->value` off a `BackedEnum` and hands the sanitizer `null` for every other non-string.
-A color held as a backed enum case paints exactly as it does upstream: `Brand = '#4f46e5'` paints, `Brand = 'brand-blue'` is refused and paints nothing, and `Brand = 'brand'` passes as a bare keyword that the swatch is styled and named by and the browser then ignores.
-A `Stringable` value object holding `#4f46e5` paints upstream and renders an unpainted, unnamed swatch here; casting a `Stringable` before the sanitizer would close that.
 
 ### The copyable focus ring lives in support's sheet rather than this one
 

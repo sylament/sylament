@@ -281,7 +281,8 @@ The example draws the tags of each post as badges, each in the color its tag sto
 
 The preview binds the table to the posts.
 
-`$relatedRecord` is `null` for a value read from the row's own record, such as `title`, and for a value that `state()` or `default()` gives.
+A column named after the collection itself, such as `tags`, hands the closure each item as both `$state` and `$relatedRecord`.
+`$relatedRecord` is `null` for any other value read from the row's own record, such as `title`, and for a value that `state()` or `default()` gives.
 A text cell that lists its values inline formats and links each value with its object.
 Its color, its icon, its tooltip and its other decorations are set once for the joined text, with `$relatedRecord` as `null`.
 A `color()` closure whose parameter does not accept `null`, such as `Tag $relatedRecord`, throws a `TypeError` there.

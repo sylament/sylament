@@ -80,6 +80,7 @@ One subtlety in that gate: it counts the values **after** the slice, where Filam
 The two differ only when a limit cuts a multi-value list down to one, and there the port emits that value formatted on its own while Filament emits it through an identity join: the same text either way, but the port's `state` stays the raw value, so a `colors()` map still matches it.
 
 Each entry also carries `relatedRecord`, [the record its value was read off](has-related-record.md), which the partials hand to every getter beside `state`; a template that passes `item.state` alone keeps working, its closures receiving `null`.
+The other way round, a column whose own `getStateItems()` answers entries without `relatedRecord`, `url` or `parts` still draws: the text and image partials read a missing record as `null`, and the text partial reads missing `parts` as none and asks `getUrl()` itself about an entry without `url`.
 
 The collapse is why each entry carries `state` and `content` separately rather than one value doing both jobs.
 In the per-item branches, `state` is the **raw** value, what `getColor()` / `getIcon()` / `getSize()` would receive if a caller passed it directly, and `content` is `formatState($value)`'s result.

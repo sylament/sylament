@@ -14,6 +14,7 @@ use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Infolists\Components\ImageEntry;
+use Sylament\Infolists\Components\RepeatableEntry;
 use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
@@ -82,8 +83,26 @@ describe('what a client can make it show', function (): void {
         'over a relation' => [static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('image'), $vaulted(ImageEntry::make('image'))])], 'prints', 'image', 'mine.png'],
     ]);
 
-    it('signs none a client typed into a repeatable entry inside a repeater item')
-        ->todo(note: 'RepeatableEntry is not written yet; turned on once it is.');
+    it('signs the stored paths of a repeatable entry inside a repeater item, and none a client typed or added there', function (): void {
+        $poster = $this->entityManager()->getRepository(Poster::class)->findOneBy(['title' => 'One']);
+        $poster->gallery = [['shots' => [['path' => 'mine.png']]]];
+        $this->entityManager()->flush();
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [Repeater::make('gallery')->components([
+            TextInput::make('title'),
+            RepeatableEntry::make('shots')->components([$vaulted(ImageEntry::make('path'))]),
+        ])]);
+        $page = $this->createLiveComponent(PosterPage::class);
+        $loaded = ImageProbe::shown($page->render()->crawler());
+        $item = array_key_first($page->component()->data['gallery']);
+
+        $typed = ImageProbe::shown($page->set("data.gallery.{$item}.shots", [['path' => 'secret.png'], ['path' => 'theirs.png'], ['path' => 'mine.png']])->render()->crawler());
+
+        expect($loaded)->toBe(['mine.png'])
+            ->and($typed)->toBe(['-', '-', 'mine.png'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png', 'theirs.png');
+    });
 
     it('shows the default image for a path the record does not store, and the stored one again once it is read anew', function (Closure $layout, Closure $type): void {
         $vaulted = ImageProbe::vaulted($this->vault);

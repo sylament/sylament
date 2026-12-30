@@ -9,7 +9,6 @@ use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
 use Sylament\Forms\Components\BaseFileUpload;
-use Sylament\Infolists\Components\Entry;
 use Sylament\Panels\Resources\Resource;
 use Sylament\Panels\Resources\ResourceRegistry;
 use Sylament\Schemas\Components\Component;
@@ -61,8 +60,8 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
 
     /**
      * The fixture entity the form is bound to, by its short name (`Post`), or none: its class,
-     * as a form that creates one is, or its first record by key where the example holds an
-     * entry, which shows nothing without a record.
+     * as a form that creates one is, or its first record by key where the example's file names
+     * infolists' components, since an entry shows nothing without a record.
      */
     #[LiveProp]
     public string $record = '';
@@ -109,7 +108,8 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
 
     public function form(Schema $schema): Schema
     {
-        $value = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
+        $file = "{$this->sourceRoot}/{$this->example}.php";
+        $value = ExampleClassLoader::requireOnce($file, $this->sourceRoot);
 
         if (is_string($value)) {
             if (! is_subclass_of($value, Resource::class)) {
@@ -125,13 +125,26 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
             return $resource->form($schema->statePath('data')->record($resource->getRecordClass()));
         }
 
-        $components = is_array($value) ? array_values($value) : [$value];
-        $schema->statePath('data')->components($this->cloneComponents($components));
+        $components = [];
+
+        // The file's components are memoized for the whole compile, so each host binds clones:
+        // a component caches the key of the first schema it renders in.
+        foreach (is_array($value) ? $value : [$value] as $component) {
+            if (! $component instanceof Component) {
+                throw new LogicException(sprintf('The schema example %s returns no schema components.', $this->example));
+            }
+
+            $components[] = $component->getClone();
+        }
+
+        $schema->statePath('data')->components($components);
 
         if ($this->record !== '') {
             $class = ExampleClassLoader::fixtureEntityClass($this->record) ?? throw new BadRequestHttpException('The record names no fixture entity.');
 
-            $schema->record($this->holdsEntry($components, $class) ? FixtureRecord::first($this->managerRegistry, $class) : $class);
+            // Read off the file, not the components: finding an entry among them would run the example's closures
+            // before the form is filled, and miss one that only an action's modal holds.
+            $schema->record(str_contains((string) file_get_contents($file), 'Sylament\\Infolists\\Components\\') ? FixtureRecord::first($this->managerRegistry, $class) : $class);
         }
 
         return $schema;
@@ -160,39 +173,6 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
         }
 
         $this->receivedState = $this->statePrinter->format($schema->getState());
-    }
-
-    /**
-     * The file's components are memoized for the whole compile, so each host binds clones: a
-     * component caches the key of the first schema it renders in.
-     *
-     * @param list<mixed> $components
-     *
-     * @return list<Component>
-     */
-    private function cloneComponents(array $components): array
-    {
-        return array_map(function (mixed $component): Component {
-            if (! $component instanceof Component) {
-                throw new LogicException(sprintf('The schema example %s returns no schema components.', $this->example));
-            }
-
-            return $component->getClone();
-        }, $components);
-    }
-
-    /**
-     * Asked of a schema of its own, since walking the hosted one would build the child schemas
-     * a closure declares before the form is filled.
-     *
-     * @param list<mixed>  $components
-     * @param class-string $class
-     */
-    private function holdsEntry(array $components, string $class): bool
-    {
-        $schema = Schema::make($this)->statePath('data')->components($this->cloneComponents($components))->record($class);
-
-        return array_any($schema->getFlatComponents(withActions: false), static fn(mixed $component): bool => $component instanceof Entry);
     }
 
     private function getFormName(): string

@@ -6,6 +6,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Sylament\Infolists\Components\IconEntry;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Sylament\Tests\Fixtures\Infolists\Selectors;
+use Sylament\Tests\Fixtures\Infolists\UnlabeledShade;
 use Sylament\Tests\Fixtures\SecondaryEntity\Dome;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -86,6 +87,14 @@ describe('each value of a list', function (): void {
             ->and($render->filter('.sy-in-icon-has-line-breaks'))->toHaveCount(0)
             ->and($this->renderEntry($entry()->listWithLineBreaks()->wrap(false)->alignEnd(), ['tags' => ['oak']])
                 ->filter(ICON_ENTRY . '.sy-in-icon-has-line-breaks' . SupportSelectors::align('end') . ':not(' . SupportSelectors::WRAPPED . ')'))->toHaveCount(1);
+    });
+});
+
+describe('an enum whose label is null', function (): void {
+    it('names its icon by the backing value', function (): void {
+        $render = $this->renderEntry(IconEntry::make('shade')->icon('heroicons:check'), ['shade' => UnlabeledShade::Ochre]);
+
+        expect($render->filter(ICON_ENTRY . ' ' . SupportSelectors::SCREEN_READER_ONLY)->text())->toBe('ochre');
     });
 });
 

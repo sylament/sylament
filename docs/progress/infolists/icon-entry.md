@@ -25,7 +25,7 @@ Its icon list, its boolean arms and its size come from support's `HasIconItems`,
 | `boolean()`, `true()`, `false()`, `trueIcon()`, `trueColor()`, `falseIcon()`, `falseColor()`, `size()`, `listWithLineBreaks()` and their getters | [`IconEntry`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md) |
 | `icon()`, `icons()`, `color()`, `colors()`, `tooltip()` and `url()` per value | [`Concerns\HasIcon`](../../../vendor/filament/infolists/src/Components/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/infolists/src/Components/Concerns/HasColor.php) | done | — | [state-decorations.md](../support/state-decorations.md) |
 | [`isBooleanState()`: what an unset `boolean()` answers](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::isBoolean()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-entrys-record) |
-| The screen-reader text beside each icon | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md#the-icon-is-hidden-and-the-span-beside-it-is-the-only-name) |
+| [The screen-reader text beside each icon](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md#the-icon-is-hidden-and-the-span-beside-it-is-the-only-name) · [semantics](#an-enum-with-a-null-label-is-named-by-its-value) |
 | `tooltip()` shown on hover | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#an-elements-title-carries-an-icons-tooltip) |
 | [`canWrapByDefault()`](../../../packages/infolists/src/Components/IconEntry.php) and `wrap()` | [`IconEntry::canWrapByDefault()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | — |
 | [`InfolistsIconAlias`](../../../packages/infolists/src/Twig/InfolistsIconAlias.php): the two boolean icons | [`View/InfolistsIconAlias.php`](../../../vendor/filament/infolists/src/View/InfolistsIconAlias.php) | done | — | — |
@@ -41,6 +41,13 @@ An application overrides one in `templates/bundles/SylamentInfolistsBundle/parti
 | --- | --- | --- | --- | --- |
 | `icon_entry_placeholder` | [`partials/IconEntry/index.html.twig`](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | The placeholder, while the state is blank and a placeholder is set | `<p class="sy-in-placeholder">` | yes |
 | `icon_entry_item` | [`partials/IconEntry/index.html.twig`](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | One value's icon with its screen-reader text, tooltip and link | the icon's `<svg>` and its text, or the `<a>` or `<span>` around them | yes |
+
+## Semantics
+
+### An enum with a null label is named by its value
+
+A backed enum that implements `HasLabel` and answers `null` names its icon by the backing value, as in Filament's entry.
+Filament's column leaves such an icon without a name, and so does [`IconColumn`](../tables/icon-column.md).
 
 ## Divergences
 

@@ -5,17 +5,23 @@ declare(strict_types=1);
 namespace Sylament\Infolists\Components;
 
 use Doctrine\Persistence\ManagerRegistry;
+use BackedEnum;
 use Sylament\Infolists\Twig\InfolistsIconAlias;
 use Sylament\Schemas\State\RecordManager;
 use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasIconItems;
+use Sylament\Support\Contracts\HasLabel;
+use Sylament\Support\Enums\IconSize;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Markup;
 
 class IconEntry extends Entry
 {
     use CanWrap;
-    use HasIconItems;
+    use HasIconItems {
+        getStateItems as private getIconStateItems;
+    }
 
     protected string $template = '@SylamentInfolists/partials/IconEntry/index.html.twig';
 
@@ -25,6 +31,27 @@ class IconEntry extends Entry
      * @var array<class-string, bool>
      */
     private array $booleanStatesByClass = [];
+
+    /**
+     * The items of {@see HasIconItems::getStateItems()}, an enum whose label is null named by its backing value.
+     *
+     * @return list<array{state: mixed, relatedRecord: object|null, icon: string|BackedEnum|Markup|null, color: string|array<int|string, string|int>|null, size: IconSize|string|null, alternative: ?string, url: ?string, tooltip: string|Markup|null}>
+     */
+    public function getStateItems(): array
+    {
+        return array_map(
+            static function (array $item): array {
+                $state = $item['state'];
+
+                if ($item['alternative'] === null && $item['icon'] !== null && $state instanceof BackedEnum && $state instanceof HasLabel && $state->getLabel() === null) {
+                    $item['alternative'] = (string) $state->value;
+                }
+
+                return $item;
+            },
+            $this->getIconStateItems(),
+        );
+    }
 
     public function canWrapByDefault(): bool
     {

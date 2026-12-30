@@ -16,19 +16,19 @@
     }
 
     /* Inside, so a wrapped bullet line indents under its own text rather than the marker. */
-    &.sy-bulleted ul {
+    &.sy-bulleted > ul {
         @apply list-inside list-disc;
     }
 
-    &.sy-in-text-has-badges ul {
+    &.sy-in-text-has-badges > ul {
         @apply flex gap-x-1.5;
     }
 
-    &.sy-in-text-has-badges.sy-wrapped ul {
+    &.sy-in-text-has-badges.sy-wrapped > ul {
         @apply flex-wrap gap-y-1;
     }
 
-    &.sy-in-text-has-badges.sy-in-text-has-line-breaks ul {
+    &.sy-in-text-has-badges.sy-in-text-has-line-breaks > ul {
         @apply flex-col gap-y-1;
     }
 
@@ -39,7 +39,7 @@
 
         /* Badge content and the list-limit message do not wrap. */
         & .sy-badge,
-        & .sy-in-text-list-limited-message {
+        & > .sy-in-text-list-limited-message {
             @apply whitespace-nowrap;
         }
     }
@@ -47,7 +47,7 @@
     &.sy-align-center {
         @apply text-center;
 
-        & ul {
+        & > ul {
             @apply justify-center;
         }
     }
@@ -56,7 +56,7 @@
     &.sy-align-right {
         @apply text-end;
 
-        & ul {
+        & > ul {
             @apply justify-end;
         }
     }
@@ -65,12 +65,12 @@
     &.sy-align-between {
         @apply text-justify;
 
-        & ul {
+        & > ul {
             @apply justify-between;
         }
     }
 
-    & .sy-in-text-list-limited-message {
+    & > .sy-in-text-list-limited-message {
         @apply text-sm text-gray-500 dark:text-gray-400;
     }
 }
@@ -180,8 +180,7 @@
         @apply font-mono;
     }
 
-    & > .sy-icon,
-    & > span:not(.sy-badge) > .sy-icon {
+    & > .sy-icon {
         @apply inline-block shrink-0 text-gray-400 dark:text-gray-500;
 
         /* A margin, because the line clamp owns the item's `display`. */

@@ -220,7 +220,7 @@ trait HasState
                 $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, $shouldBuild);
             }
 
-            if ($takeBack instanceof Closure && ! $component->isStateBound() && ! $component->isFilledFromRecord()) {
+            if ($takeBack instanceof Closure && ! $component->isStateBound()) {
                 $takeBack();
             }
         }
@@ -237,6 +237,12 @@ trait HasState
     private function hydrateComponentState(Component $component, bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): ?Closure
     {
         $before = $component instanceof HasValidationConstraints || ! $component->hasStatePath() ? null : $this->getArrayOfHost($component);
+
+        // A defaults fill also empties what somebody typed while a closure showed a field here.
+        if ($before !== null && $applyDefaults && $component->choosesChildComponents() && ! $this->getPropertyAccessor()->hasInArray($hydratedDefaultState, (string) $component->getStatePath())) {
+            $this->getPropertyAccessor()->forgetFromArray($before, explode('.', (string) $component->getStatePath(), 2)[1]);
+        }
+
         $recordsBefore = [$appliedStateCastPaths, $hydratedDefaultState];
 
         $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);

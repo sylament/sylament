@@ -201,10 +201,9 @@ trait HasChildComponents
     }
 
     /**
-     * Whether a component nested under this one is state-bound, null when none has a state path but layouts of which
-     * the same is true and that leave their children to a closure. Children a closure has yet to build may hold
-     * anything, so they make the answer yes, unless `$shouldBuild` has them built for it. The answer found beneath a
-     * component is handed to it, so no level is walked twice.
+     * Whether a component nested under this one is state-bound, null when none has a state path. Children a closure
+     * has yet to build may hold anything, so they make the answer yes, unless `$shouldBuild` has them built for it.
+     * The answer found beneath a component is handed to it, so no level is walked twice.
      *
      * @param list<Component> $builders the components whose default children were built for the answer
      */
@@ -247,9 +246,7 @@ trait HasChildComponents
                     return true;
                 }
 
-                if ($isDescendantStateBound !== null || ! $component->isLeftToClosure()) {
-                    $isStateBound = false;
-                }
+                $isStateBound = false;
             }
         }
 

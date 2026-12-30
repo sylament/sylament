@@ -1745,18 +1745,10 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
                 $accessor->setInArray($itemData, (string) $hookPath, $component->loadStateFromRelationships($child));
             }
 
-            $withheldStatePaths = [];
-
             foreach ($itemStateComponents as $itemStatePath => $component) {
                 $itemStatePath = (string) $itemStatePath;
 
-                if ($this->isRoutedItemStatePath($itemStatePath, $loadHooks)) {
-                    continue;
-                }
-
-                if (! $component->isFilledFromRecord()) {
-                    $withheldStatePaths[] = $itemStatePath;
-
+                if ($this->isRoutedItemStatePath($itemStatePath, $loadHooks) || ! $component->isFilledFromRecord()) {
                     continue;
                 }
 
@@ -1772,9 +1764,6 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
 
                 $accessor->setInArray($itemData, $itemStatePath, $value);
             }
-
-            // Security: a layout read whole holds the value of a field elsewhere beneath its path too.
-            $accessor->forgetFromArray($itemData, $withheldStatePaths);
 
             $items[$itemKey] = $this->requireFilledItemData($itemData);
         }

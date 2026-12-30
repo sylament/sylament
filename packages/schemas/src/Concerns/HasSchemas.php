@@ -403,15 +403,17 @@ trait HasSchemas
         $oldState = [];
 
         foreach ($this->getCachedSchemas() as $schema) {
-            $holdsState = filled($schema->getStatePath());
+            $isBoundToArray = filled($schema->getStatePath());
 
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                // A layout a fill reads whole has not changed when it then shows a field.
-                if (!$component->isStateBound() && !($holdsState && $component->isFilledFromRecord())) {
-                    continue;
-                }
+                $statePath = (string) $component->getStatePath();
 
-                $oldState[(string) $component->getStatePath()] = $component->getRawState();
+                if ($component->isStateBound()) {
+                    $oldState[$statePath] = $component->getRawState();
+                } elseif ($isBoundToArray && $component->choosesChildComponents() && $component->getRawState() !== null) {
+                    // Its closures may show a field for this value next, which is no update of the layout.
+                    $oldState[$statePath] ??= $component->getRawState();
+                }
             }
         }
 

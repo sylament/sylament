@@ -21,12 +21,12 @@ The operation half lives in [`has-operation.md`](has-operation.md), the optional
 | [`getRecord(bool $withParentComponentRecord = true)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`getRecord()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | — |
 | [`getRecordInstance()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`getModelInstance()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#getrecordinstance-constructs-with-new-not-the-container) |
 | [`hasOwnRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](component-belongs-to-record.md#the-nearest-record-frame-is-the-first-node-above-a-component-that-binds-one) |
-| [`getData(?array $state = null)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#reads-are-lenient-writes-are-strict) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#a-field-a-closure-chooses-after-the-fill-shows-up-empty-and-is-saved-so) · [diverges](#a-missing-singular-intermediate-is-constructed-from-its-declared-type) · [semantics](#a-caller-that-has-already-validated-hands-the-state-in) · [semantics](#a-refused-submit-on-the-query-lane-shows-in-the-row-until-the-next-request) · [diverges](#a-serializer-based-mapper-is-rejected-for-collection-population) |
+| [`getData(?array $state = null)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#reads-are-lenient-writes-are-strict) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#a-form-fills-sends-and-saves-what-its-fields-name-so-a-field-a-closure-chooses-later-is-empty) · [diverges](#a-missing-singular-intermediate-is-constructed-from-its-declared-type) · [semantics](#a-caller-that-has-already-validated-hands-the-state-in) · [semantics](#a-refused-submit-on-the-query-lane-shows-in-the-row-until-the-next-request) · [diverges](#a-serializer-based-mapper-is-rejected-for-collection-population) |
 | [`getData()`'s record-validation tail](../../../packages/schemas/src/Concerns/BelongsToRecord.php) + [`getRecordViolationPathTranslator()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) · [diverges](can-be-validated.md#a-refused-submit-leaves-the-record-mutated) · [diverges](can-be-validated.md#a-taken-assigned-key-is-a-field-error-not-a-unique-violation) · [diverges](can-be-validated.md#a-changed-key-is-refused-and-put-back-not-handed-to-doctrine) · [violation-path-translator.md](violation-path-translator.md) |
 | [`findUnmappedAdditions(array $before, array $after)`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) — the paths a write seam's hook added that no component maps (`@internal`: the default write seams refuse what it answers) | — | done | — | [semantics](#a-hook-added-path-no-component-maps-is-answered-for-the-write-seams-to-refuse) · [diverges](#a-hook-added-key-no-component-maps-is-refused-where-eloquent-writes-or-drops-it) |
 | [`getNullableBranches()` + the branch pass in `getData()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) · [diverges](#a-component-can-own-its-whole-record-subtree) · [semantics](has-nullable-branch.md#a-branch-the-bag-no-longer-carries-is-skipped-not-nulled) · [semantics](has-nullable-branch.md#a-branch-the-record-cannot-null-is-refused-loudly) · [semantics](has-nullable-branch.md#a-nullable-branch-with-no-state-path-is-refused-not-ignored) · [semantics](has-nullable-branch.md#branches-are-ordered-by-path-depth-because-tree-order-is-not-path-order) |
 | [`getNestedRelationshipHooks()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [semantics](#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) · [semantics](#a-component-that-only-displays-maps-nothing) |
-| [`fill(object …)` object arm](../../../packages/schemas/src/Concerns/HasState.php) + [`readStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#a-record-fill-shows-its-closures-the-record-before-they-choose) · [diverges](#a-layout-a-closure-left-without-a-field-is-read-whole) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#fillobject-does-not-bind-the-record) |
+| [`fill(object …)` object arm](../../../packages/schemas/src/Concerns/HasState.php) + [`readStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#a-record-fill-shows-its-closures-the-record-before-they-choose) · [diverges](#mapping-walks-the-record-graph-by-declared-leaf-paths) · [diverges](#fillobject-does-not-bind-the-record) |
 | [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | — | done | — | [diverges](#fillobject-reads-only-the-paths-the-schema-declares) · [diverges](#a-record-fill-shows-its-closures-the-record-before-they-choose) |
 | [`$record` property](../../../packages/schemas/src/Concerns/BelongsToRecord.php) | [`public $model`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | done | — | [diverges](#the-root-record-property-is-protected) |
 | `saveRelationships()` | [`saveRelationships()`](../../../vendor/filament/schemas/src/Concerns/BelongsToModel.php) | skipped | — | [diverges](#the-relationship-hooks-are-consulted-by-the-two-mapping-edges-not-by-a-schema-level-walk) |
@@ -185,7 +185,7 @@ That is a privacy improvement, not just a scoping choice — the mutate hooks ex
 It also means the object arm is *precisely* "`attributesToArray()`, scoped to the schema's fields": having built the array it runs the existing array arm unchanged, so state casts, `afterStateHydrated`, and the null-fill pass behave identically to a hand-written `fill([...])`.
 The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belong to the resource, registration and profile pages, as page surface rather than schema surface.
 [`getStateFromRecord()`](../../../packages/schemas/src/Concerns/BelongsToRecord.php) is the same read handed back as an array instead of written into the bag, so a fill-side mutator reads the record without filling twice; Eloquent's `attributesToArray()` has no port target, so it is a gap fill rather than a rename, scoped to the declared paths like the rest.
-A declared path is skipped too where its component must never show the stored value: `Component::isFilledFromRecord()` (`@internal`) answers `false` for a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores), and the relationship fills ask it as the root read does, so the path is filled with `null`.
+A declared path is skipped too where its component must never show the stored value: `Component::isFilledFromRecord()` (`@internal`, `true` by default) answers `false` for a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores), and the relationship fills ask it as the root read does, so the path is filled with `null`.
 
 ### A record fill shows its closures the record before they choose
 
@@ -202,16 +202,14 @@ So where a closure chooses fields, `readStateFromRecord()` reads in rounds:
 
 A closure inside a component that holds state waits until that state was read and shown.
 Until then a layout is read as the whole value at its path, so a `Group::statePath('meta')` that builds a field per key finds the keys, wherever a closure placed it, and an item of a repeater finds its own values.
-The next read asks for the fields that closure chose, so the state holds what the fields name and nothing else, [a layout without one](#a-layout-a-closure-left-without-a-field-is-read-whole) apart, and no value a display shows, or a closure asked for on the way, reaches the browser.
+A whole value never stays: the next read asks for the fields that closure chose, so the state holds what the fields name and nothing else, and no value a display shows, or a closure asked for on the way, reaches the browser.
 
 While the record is read, the state the closures see is kept in the root schema, which answers it wherever a component would read or write the host.
 The host is not written, so its setter does not run, a property without one can be read for, and nothing stays behind when a closure throws.
-The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but [empty, and is saved so](#a-field-a-closure-chooses-after-the-fill-shows-up-empty-and-is-saved-so).
+The price is a closure that reads the host's property itself (`$this->data['type']`) instead of asking `$get()`: it finds the property as it was before the fill, its field is on the first page all the same, but [empty, and is saved so](#a-form-fills-sends-and-saves-what-its-fields-name-so-a-field-a-closure-chooses-later-is-empty).
 
 **Closures that never settle** trade places: two that each show their field while the other's is empty, in the form as well, from one request to the next.
 A read then repeats an earlier one that was not the last, and the state holds what the fields of every read since then name, so whichever field the form shows finds its value.
-A group whose closure chooses its field by a key no field names trades places with itself: it shows the field while it sees the whole value, and nothing once it sees that field's alone.
-The whole value stays then, unless what the closure shows for it is a display.
 A closure that finds a new field after every read, without end, is stopped after fifty.
 
 **A closure that throws** on a state it cannot take throws out of the fill, as it does on any other request.
@@ -283,38 +281,34 @@ The **second** throw is the other way round.
 After the leaf walk, the written record is validated in its own right — [record-sourced constraints](can-be-validated.md#record-sourced-constraints-are-validated-on-the-mapped-object) are answered against the object the mapping produced, which means by then the record already carries the rejected value ([the cost of that ordering](can-be-validated.md#a-refused-submit-leaves-the-record-mutated)).
 So the two failure modes of one call differ: a state failure leaves the record untouched, and a record failure leaves it mutated and unflushed.
 
-### A field a closure chooses after the fill shows up empty and is saved so
+### A form fills, sends and saves what its fields name, so a field a closure chooses later is empty
 
-A closure may choose a field once the form is filled: a toggle turns an *Edit the code* section on.
-Filament's state holds every attribute of the record by then, so the field finds its value there.
-Here the fill read [what the fields it had name](#fillobject-reads-only-the-paths-the-schema-declares), so the new field has no key, shows up empty, and an untouched save writes what it shows: `null`, or what the field's casts make of it, a toggle's `false`.
-A repeater on a relationship that shows up so holds no item, and the save **deletes the stored ones**; a `relationship()` section whose `condition:` finds nothing in the empty state removes its record.
+A fill reads the paths of the fields a form has for the record, the browser gets those and no other, and a save writes them.
+A layout with a path adds nothing of its own: while its closure shows a text, a display or nothing, no key of its column is read, sent or written.
+Filament puts every attribute of the record into the state, so a field that shows up later finds its value there.
 
-It is the same where one field takes the place of another, because only what the fields shown name is sent.
-A group whose closure answers `a` for one kind and `b` for the other sends `a` alone, so `b` is empty once somebody switches the kind, whatever its column held.
+Here such a field has no key, is empty, and an untouched save writes what it shows: `null`, or what its casts make of it, a toggle's `false`.
+That is so whenever a closure answers other fields than it did for the record:
 
-Declaring the field and switching it with `visible()` avoids all of it, a repeater and a `condition:` included: the fill reads a hidden field with the others, and a save leaves it out while it is hidden.
+- A toggle turns a section on, or a select puts one field in the place of another, in a layout with a path or without.
+- `mutateFormDataBeforeFill()` changes the value the closure decides by. The page then opens with the empty field, and **a save nobody typed before** stores it.
+
+A repeater on a relationship that shows up so has no item, and the save deletes the stored ones; a `relationship()` section whose `condition:` finds nothing in the empty state removes its record.
+
+Declaring the field and switching it with `visible()` avoids all of it, because the fill reads a hidden field with the others, and a save leaves it out while it is hidden:
 
 ```php
 TextInput::make('code')->visible(fn (Get $get): bool => (bool) $get('edit')),
 ```
 
-Two other answers were weighed.
-A save cannot leave a path alone because the state has no key for it: `$set('meta', [])`, a state an action assigns and a `fill()` without the key leave none either, and there the empty field is meant, while a wizard's *Next*, a native select and a cast that makes something of `null` add the key without anybody entering a value.
+A closure that decides by a stored key no field names finds it only while the record is read, so it needs a `Hidden` field for that key.
+Without `Hidden::make('meta.locked')`, `Group::make(fn (?array $state): array => ($state['locked'] ?? false) ? [/* a text */] : [/* fields */])->statePath('meta')` shows a locked record its fields.
+The browser can change what a `Hidden` field holds, so a closure that guards something asks `$record` instead, which needs no field.
+
+Three other answers were weighed.
+Reading the whole value of a layout without a field would keep what a later field needs, and send the browser what the closure's other answer names, the hash of a `password()` field among it, which the save would then hash again.
+A save cannot leave a path alone because the state has no key for it: `$set('meta', [])`, a state an action assigns and a `fill()` without the key leave none either, and there the empty field is meant, while a wizard's *Next* and a native select add the key without anybody entering a value.
 The field cannot be read off the record when it shows up either: the host may have masked or removed the value from what the fill read (`mutateFormDataBeforeFill()`), which the schema cannot know of a field that was not there, so a late read could show the user what the host withholds.
-
-### A layout a closure left without a field is read whole
-
-`Group::make(fn (Get $get): array => $get('edit') ? [TextInput::make('code')] : [])->statePath('meta')` has no field to name what a fill reads, but it names the value its field will come from.
-So while its closures leave a layout with neither a field nor a component that only displays, nothing or a text, a fill of a schema with a state path reads the whole value at its path, and the field finds what the record holds when it shows up.
-That holds in a relationship and in an item, in the [reload](#loadstatefromrelationships-is-the-hosts-reload-after-its-flush-and-takes-no-parameter) as in the fill, and the layout's own default and casts apply.
-A save writes nothing at that path, because the layout [is not state-bound](component.md#a-component-that-only-displays-is-not-state-bound) until it holds a field.
-
-The browser gets keys no field names then, which is the price, with these limits:
-
-- A layout that holds a component that only displays is not read, because the display may show the value masked or in part. A field that takes its place shows up [empty](#a-field-a-closure-chooses-after-the-fill-shows-up-empty-and-is-saved-so).
-- A value a [password field](../forms/text-input.md#a-password-field-never-shows-what-its-record-stores) elsewhere names is taken out. One that a display elsewhere names is not, since the field the closure chooses may be the one to edit it.
-- A layout whose children no closure chooses is not read, since it can hold no field.
 
 ### A hook-added key no component maps is refused, where Eloquent writes or drops it
 

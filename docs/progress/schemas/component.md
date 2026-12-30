@@ -313,8 +313,7 @@ Sylament needs it in every state walk, because its [record path map](belongs-to-
 A component with a path is state-bound when it is a field, which implements `HasValidationConstraints`, or when a component inside it is, at any depth.
 Any other only displays as well.
 That covers a `Group::statePath()` or a `Section::relationship()` around displays, whose save would otherwise build an empty related record.
-It covers one that holds a text, or nothing a closure of it answers, too: `Section::relationship('maker')->components(fn ($record) => $record->maker ? [/* entries */] : [Text::make('No maker yet')])` leaves a missing maker missing, and a `Group::statePath('meta')` around a text neither sends the column to the browser nor writes it.
-A fill alone treats one kind of these as state-bound, a layout [its closures have left without a field](belongs-to-record.md#a-layout-a-closure-left-without-a-field-is-read-whole) and may still choose one for: it is read whole, gets its default, `null` where it has none, and its casts, and the snapshot of old state holds it, so the field that shows up later counts as no update of the layout.
+It covers one that holds a text, or nothing a closure of it answers, too: `Section::relationship('maker')->components(fn ($record) => $record->maker ? [/* entries */] : [Text::make('No maker yet')])` leaves a missing maker missing, and a `Group::statePath('meta')` around a text neither sends the column to the browser nor writes it, [whatever its closure may show later](belongs-to-record.md#a-form-fills-sends-and-saves-what-its-fields-name-so-a-field-a-closure-chooses-later-is-empty).
 A component of an application's own that extends `Component` and carries a path is no field either, with children or without.
 Its value could never be saved, because `getState()` keeps the paths of fields alone, so sending it to the browser would only have the save write `null` in its place.
 One that holds a value extends [`Field`](../../../packages/forms/src/Components/Field.php).
@@ -344,7 +343,8 @@ It touches nothing else, because a closure of the layout may have set another va
 That works below an array the host holds.
 A property of the host itself may refuse a null, run a setter or answer another object on every read, so there the children are built first, and once more when writing the property changed the state they were built from.
 A closure that throws without that state decides the second time, and the property gets its old value back when it answers displays.
-A layout whose closure answers no field gets its own `default()` all the same, because the closure may be waiting for it, and loses it again only when the closure then answers a display.
+A layout whose closure answers no field gets its own `default()` all the same, because the closure may be waiting for it, and loses it again when the closure still answers none, so a field it shows later starts without it, where Filament keeps it.
+A defaults fill empties the path of such a layout, as it does that of a field, so what somebody typed while it showed one does not come back.
 
 ### getRawState returns null (not []) for a pathless component and skips blank-to-null coercion
 

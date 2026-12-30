@@ -9,7 +9,6 @@ use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
-use Sylament\Schemas\State\Casts\Contracts\StateCast;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
@@ -377,27 +376,6 @@ describe('a layout whose children come from a closure', function (): void {
         expect($this->host->data)->toBe(['author' => ['kind' => 'person', 'name' => null]]);
     });
 
-    it('fills its state from its default and its casts though they show no field yet', function (): void {
-        $schema = $this->host->mapping(Group::make(static fn(): array => [])->statePath('author')->default(['name' => 'Ada'])->stateCast(new class implements StateCast {
-            public function get(mixed $state): mixed
-            {
-                return $state;
-            }
-
-            public function set(mixed $state): mixed
-            {
-                return is_array($state) ? array_map(mb_strtoupper(...), $state) : $state;
-            }
-        }));
-        $schema->fill();
-
-        expect($this->host->data)->toBe(['author' => ['name' => 'ADA']]);
-
-        $schema->fill(['author' => ['name' => 'Grace']]);
-
-        expect($this->host->data)->toBe(['author' => ['name' => 'GRACE']]);
-    });
-
     it('saves no value for what they show in place of a field, though the browser sends one', function (): void {
         $this->seed($cabinet = new Cabinet(['access' => 'locked', 'code' => '4711']));
         $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'locked'])->refresh();
@@ -525,17 +503,17 @@ describe('a layout whose children come from a closure', function (): void {
         expect($this->host->data)->toBe(['author' => ['name' => 'Ada']]);
     });
 
-    it('leaves a key above its path as it was once they turn out to only display', function (array $data): void {
+    it('leaves a key above its path as it was once they turn out to only display, and empties the path itself', function (array $data, ?array $filled = null): void {
         $this->host->data = $data;
         $this->host->mapping(Group::make(static fn(): array => [DisplayOnlyComponent::make('name')])->statePath('author.address')->default(['name' => 'x']))->fill();
 
-        expect($this->host->data)->toBe($data);
+        expect($this->host->data)->toBe($filled ?? $data);
     })->with([
         'none' => [[]],
         'null' => [['author' => null]],
         'a scalar' => [['author' => 'Ada']],
         'an array without it' => [['author' => ['name' => 'Ada']]],
-        'an array with it' => [['author' => ['address' => ['city' => 'Oslo'], 'name' => 'Ada']]],
+        'an array with it' => [['author' => ['address' => ['city' => 'Oslo'], 'name' => 'Ada']], ['author' => ['name' => 'Ada']]],
     ]);
 
     it('takes a clone one of its closures makes for what the clone holds', function (Closure $layout): void {

@@ -155,18 +155,11 @@ trait EntanglesStateWithSingularRelationship
         }
 
         $claimedStatePaths = array_map(strval(...), array_keys($hooks));
-        $withheldStatePaths = [];
 
         foreach ($components as $statePath => $component) {
             $statePath = (string) $statePath;
 
-            if ($this->isClaimedByNestedHook($statePath, $claimedStatePaths)) {
-                continue;
-            }
-
-            if (! $component->isFilledFromRecord()) {
-                $withheldStatePaths[] = $statePath;
-
+            if ($this->isClaimedByNestedHook($statePath, $claimedStatePaths) || ! $component->isFilledFromRecord()) {
                 continue;
             }
 
@@ -182,9 +175,6 @@ trait EntanglesStateWithSingularRelationship
 
             $accessor->setInArray($state, $statePath, $value);
         }
-
-        // Security: a layout read whole holds the value of a field elsewhere beneath its path too.
-        $accessor->forgetFromArray($state, $withheldStatePaths);
 
         return $state;
     }

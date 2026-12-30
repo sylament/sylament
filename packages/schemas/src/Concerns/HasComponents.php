@@ -251,6 +251,29 @@ trait HasComponents
     }
 
     /**
+     * {@see getFlatComponents()} without actions, for a walk over live state: the items of a component that repeats a
+     * schema only to show them are left out ({@see Component::getStateChildSchemas()}).
+     *
+     * @internal
+     *
+     * @return list<Component>
+     */
+    public function getFlatStateComponents(): array
+    {
+        $flatComponents = [];
+
+        foreach ($this->getComponents(withActions: false) as $component) {
+            $flatComponents[] = $component;
+
+            foreach ($component->getStateChildSchemas() as $childSchema) {
+                array_push($flatComponents, ...$childSchema->getFlatStateComponents());
+            }
+        }
+
+        return $flatComponents;
+    }
+
+    /**
      * Resolve a single component, action or action group anywhere in this
      * container by key. A string key is relative to this container's own key
      * unless `$isAbsoluteKey` is true — a filled container key is prefixed onto

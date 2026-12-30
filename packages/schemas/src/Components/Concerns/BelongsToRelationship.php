@@ -124,7 +124,7 @@ trait BelongsToRelationship
             $nestedComponents = [];
 
             if (! $component->ownsRecordSubtree()) {
-                foreach ($component->getChildSchemas($shouldBuild) as $childSchema) {
+                foreach ($component->getStateChildSchemas($shouldBuild) as $childSchema) {
                     $nestedComponents = array_replace($nestedComponents, $this->getRelatedStateComponents($childSchema, $prefix, $shouldBuild));
                 }
             }

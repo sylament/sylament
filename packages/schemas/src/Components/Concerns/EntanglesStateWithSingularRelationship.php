@@ -300,7 +300,7 @@ trait EntanglesStateWithSingularRelationship
     {
         $components = [];
 
-        foreach ($this->getChildSchemas($shouldBuild) as $childSchema) {
+        foreach ($this->getStateChildSchemas($shouldBuild) as $childSchema) {
             $components = array_replace($components, $this->getRelatedStateComponents($childSchema, $this->getStatePath() . '.', $shouldBuild));
         }
 
@@ -312,7 +312,7 @@ trait EntanglesStateWithSingularRelationship
      * of its child-schema keys — decoration keys included, since
      * {@see getRelatedStatePaths()} walks them too — keyed relative to the
      * related record, the terms both leaf walks already speak. Merging in
-     * {@see HasChildComponents::getChildSchemas()} order is what makes the last
+     * {@see HasChildComponents::getStateChildSchemas()} order is what makes the last
      * assignment win the component the record path map keeps for a shared path:
      * the root's flat walk visits an owner's child schemas in that same order.
      *
@@ -322,7 +322,7 @@ trait EntanglesStateWithSingularRelationship
     {
         $hooks = [];
 
-        foreach ($this->getChildSchemas() as $childSchema) {
+        foreach ($this->getStateChildSchemas() as $childSchema) {
             foreach ($childSchema->getNestedRelationshipHooks() as $statePath => $component) {
                 $hooks[$statePath] = $component;
             }

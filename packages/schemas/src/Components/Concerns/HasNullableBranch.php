@@ -87,7 +87,7 @@ trait HasNullableBranch
         $accessor = $this->getPropertyAccessor();
         $leafPrefix = $prefix . '.';
 
-        $flatComponents = $this->getRootContainer()->getFlatComponents(withActions: false);
+        $flatComponents = $this->getRootContainer()->getFlatStateComponents();
         $ownerPrefixes = [];
 
         foreach ($flatComponents as $leaf) {

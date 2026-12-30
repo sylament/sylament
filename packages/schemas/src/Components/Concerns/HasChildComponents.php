@@ -92,15 +92,55 @@ trait HasChildComponents
      */
     public function getChildSchemas(bool $shouldBuild = true): array
     {
+        return $this->collectChildSchemas(array_keys($this->childComponents), $shouldBuild);
+    }
+
+    /**
+     * The child schemas that a walk over live state goes through, to fill, send, compare, validate, prune or save it:
+     * those of {@see getChildSchemas()}, save the items of a component that repeats a schema only to show them. No item
+     * holds state, and to build them reads the value they show.
+     *
+     * @internal a look-up of a component or an action asks {@see getChildSchemas()}
+     *
+     * @return array<Schema>
+     */
+    public function getStateChildSchemas(bool $shouldBuild = true): array
+    {
+        $keys = $this->getStateChildSchemaKeys();
+
+        return count($keys) === count($this->childComponents)
+            ? $this->getChildSchemas($shouldBuild)
+            : $this->collectChildSchemas($keys, $shouldBuild);
+    }
+
+    /**
+     * The keys of the child components that may hold state of the form around this component.
+     *
+     * @internal
+     *
+     * @return list<string>
+     */
+    protected function getStateChildSchemaKeys(): array
+    {
+        return array_keys($this->childComponents);
+    }
+
+    /**
+     * @param list<string> $keys
+     *
+     * @return array<Schema>
+     */
+    private function collectChildSchemas(array $keys, bool $shouldBuild): array
+    {
         $schemas = [];
 
-        foreach (array_keys($this->childComponents) as $key) {
+        foreach ($keys as $key) {
             if (! $shouldBuild && ! $this->canAnswerChildSchemaWithoutClosure((string) $key)) {
                 continue;
             }
 
             if ($key === 'default') {
-                $defaultSchemas = $shouldBuild || ! $this->isBuiltOnDemand('default')
+                $defaultSchemas = $shouldBuild || ! ($this->isBuiltOnDemand('default') || $this->isDisplay())
                     ? $this->getCachedDefaultChildSchemas()
                     : $this->cachedDefaultChildSchemas ?? [];
 
@@ -131,7 +171,7 @@ trait HasChildComponents
      */
     public function choosesChildComponents(): bool
     {
-        foreach (array_keys($this->childComponents) as $key) {
+        foreach ($this->getStateChildSchemaKeys() as $key) {
             $key = (string) $key;
 
             if ($this->areChildComponentsFixed($key)) {
@@ -210,7 +250,7 @@ trait HasChildComponents
     private function hasStateBoundDescendants(bool $shouldBuild = false, array &$builders = []): ?bool
     {
         $isStateBound = null;
-        $keys = array_keys($this->childComponents);
+        $keys = $this->getStateChildSchemaKeys();
 
         // The slots last, so a field among the children proper answers before a slot has to be built.
         foreach ([...array_intersect($keys, ['default']), ...array_diff($keys, ['default'])] as $key) {

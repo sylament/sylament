@@ -118,7 +118,7 @@ A reorder of positionally keyed items lasts only for the request that made it: a
 `hydrateItems()` runs from `callAfterStateHydrated()`, so *when* the schema fires the hydrated hooks decides whether it sees the record's shape or a wreck of it.
 Two orderings are load-bearing, and schemas' root [`HasState`](../schemas/schema.md#fill-fires-the-hydrated-hooks-children-first-and-before-the-null-fill-pass) keeps both.
 **Hooks run before `fillStateWithNull()`**: an item's raw value is a scalar in simple mode (`['x', 'y']`), and the null-fill pass writes null at every unset leaf path — `tags.0.value` — which clobbers the scalar the wrap step was about to read, so a record fill would land two empty items.
-**Hooks run children-first**, each descent re-reading `getChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
+**Hooks run children-first**, each descent re-reading `getStateChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
 Filament reaches both orderings for free — it hydrates recursively and fires each component's hooks at the end of its own descent — where the port fires the hooks in a pass of its own after the hydration walk, so it states the order explicitly.
 Dehydration runs inner-first (a component's `mutateDehydratedState` applies after its children's), which is why a nested repeater positionalizes inner-first and the shapes compose.
 

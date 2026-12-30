@@ -391,7 +391,7 @@ trait HasSchemas
     public function persistOldState(): void
     {
         foreach ($this->getCachedSchemas() as $schema) {
-            foreach ($schema->getFlatComponents(withActions: false) as $component) {
+            foreach ($schema->getFlatStateComponents() as $component) {
                 if (!$component->isStateBound()) {
                     continue;
                 }
@@ -405,7 +405,7 @@ trait HasSchemas
         foreach ($this->getCachedSchemas() as $schema) {
             $isBoundToArray = filled($schema->getStatePath());
 
-            foreach ($schema->getFlatComponents(withActions: false) as $component) {
+            foreach ($schema->getFlatStateComponents() as $component) {
                 // The closures of a layout may show a field for its value next, which is no update of the layout.
                 $mayHoldState = $isBoundToArray && $component->choosesChildComponents() && $component->getRawState() !== null;
 
@@ -478,7 +478,7 @@ trait HasSchemas
         $updatedComponents = [];
 
         foreach ($this->getCachedSchemas() as $schema) {
-            foreach ($schema->getFlatComponents(withActions: false) as $component) {
+            foreach ($schema->getFlatStateComponents() as $component) {
                 if (!$component->isStateBound()) {
                     continue;
                 }

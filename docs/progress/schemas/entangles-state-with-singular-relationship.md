@@ -64,7 +64,7 @@ A test pins that `Section`'s child-key configuration still applies underneath.
 
 The **routing** is what makes a relation-backed field inside the subtree work at all.
 This component [owns its record subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree), so the mapper drops every path beneath it and would [refuse](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) a nested relationship hook as unreachable.
-It vouches instead — `routesNestedRelationshipHookAt()` answers from the same walk the two hook bodies route from, `Schema::getNestedRelationshipHooks()` merged across `getChildSchemas()` — and then runs those hooks itself against the related record: the fill sets each **load**-hooked path from its hook, the save hands each **save**-hooked path to its hook, presence-gated exactly as the root edge gates its own, after the leaf writes and before the attach-if-new tail.
+It vouches instead — `routesNestedRelationshipHookAt()` answers from the same walk the two hook bodies route from, `Schema::getNestedRelationshipHooks()` merged across [`getStateChildSchemas()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) — and then runs those hooks itself against the related record: the fill sets each **load**-hooked path from its hook, the save hands each **save**-hooked path to its hook, presence-gated exactly as the root edge gates its own, after the leaf writes and before the attach-if-new tail.
 
 The fill asks the child schemas as they stand and runs no closure of its own: the root [shows the closures the state and asks again](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose) for the fields they choose by it.
 Neither edge looks beneath a component that owns its own subtree, such as a repeater over an array column, because that one answers for all of it.
@@ -73,7 +73,7 @@ Subtraction is **per edge**, mirroring the root: a load-hooked path leaves the l
 A claim covers the hook's own path and everything nested under it, so a field declared beside a hooked component at a path beneath its own is left to the hook.
 A `condition: false` component vouches and still fills, but its save nulls and removes the branch without running a nested hook: the branch is being deleted, not written.
 
-The merge walks `getChildSchemas()` in its natural order and lets the last assignment win, which is the order the root's flat walk visits an owner's child schemas in — so the component the discovery keeps for a shared path is the one the record path map kept, and [the mapper's last-claimant rule](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) and this walk cannot name different survivors.
+The merge walks `getStateChildSchemas()` in its natural order and lets the last assignment win, which is the order the root's flat walk visits an owner's child schemas in — so the component the discovery keeps for a shared path is the one the record path map kept, and [the mapper's last-claimant rule](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) and this walk cannot name different survivors.
 
 ### Every closure inside the subtree sees the related record
 

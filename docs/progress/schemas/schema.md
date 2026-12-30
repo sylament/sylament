@@ -61,6 +61,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`getComponent(string\|Closure $findComponentUsing, bool $withActions = true, bool $withHidden = false, bool $isAbsoluteKey = false)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
 | `getComponent()`'s `$skipComponentsChildContainersWhileSearching` arm | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#getcomponent-lacks-the-skip-child-containers-arm) |
 | [`getFlatComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
+| [`getFlatStateComponents()`](../../../packages/schemas/src/Concerns/HasComponents.php) (`@internal`) | — | done | — | [diverges](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) |
 | [`getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = [])`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](get.md#the-skip-child-schemas-search-state-is-per-call-with-no-static-re-entrancy-stack) · [semantics](#a-state-path-leads-to-the-component-that-holds-the-state) |
 | `getFlatFields()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | — |
 | `clearCachedChildSchemas()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#the-schema-level-clearcachedchildschemas-has-every-prerequisite) |
@@ -132,7 +133,7 @@ Depth-first, first match wins; hidden components are skipped.
 
 Filament hydrates recursively, firing each component's `afterStateHydrated` hooks at the end of its own descent, where this port runs three separate passes over the schema, so two orderings that Filament gets for free are explicit here.
 `fill()` fires the hooks **before** `fillStateWithNull()`, because the null-fill pass writes null at every unset leaf path, which would clobber a value a hook is about to read (a simple `Repeater`'s scalar item, `tags.0`, against the leaf `tags.0.value`).
-`callAfterStateHydrated()` descends **children-first**, re-reading `getChildSchemas()` at each step, so a component that re-keys its own child state (a nested `Repeater`) never writes at a path its parent has just renamed.
+`callAfterStateHydrated()` descends **children-first**, re-reading [`getStateChildSchemas()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) at each step, so a component that re-keys its own child state (a nested `Repeater`) never writes at a path its parent has just renamed.
 The [Repeater](../forms/repeater.md#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) makes both observable, and the forms repeater record round-trip pins them.
 
 ### A schema's field-wrapper view reaches one component up
@@ -289,7 +290,7 @@ Not provisional, and not identical: Sylament's `statePath()` also flushes the ca
 ### Schema-level afterStateUpdated dispatch moves to the host's PostHydrate pass
 
 Filament's `Schema::callAfterStateUpdated(string $path)` walks components matching the updated path inside a partial-render `finally` block.
-Sylament omits it from the trait and dispatches from the host trait's [`HasSchemas::callAfterSchemaStateUpdated()`](has-schemas.md) under UX LiveComponent's `#[PostHydrate]`: after re-hydration it iterates `getFlatComponents` and fires `callAfterStateUpdatedHooks()` on every component whose `getRawState` differs from the snapshot `getOldSchemaState`.
+Sylament omits it from the trait and dispatches from the host trait's [`HasSchemas::callAfterSchemaStateUpdated()`](has-schemas.md) under UX LiveComponent's `#[PostHydrate]`: after re-hydration it iterates [`getFlatStateComponents()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) and fires `callAfterStateUpdatedHooks()` on every component whose `getRawState` differs from the snapshot `getOldSchemaState`.
 This is the Symfony-idiom translation of Livewire's updated lifecycle; the path-matching-plus-bubbling shape and the `partiallyRender` `finally` block are not reproduced.
 Reverses only if per-path targeted dispatch is needed.
 

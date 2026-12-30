@@ -54,7 +54,7 @@ class Set
         return array_any(
             $schema->getComponents(withActions: false),
             fn(Component $component): bool => (str_starts_with((string) $component->getStatePath(), "{$path}.") && $component->isStateBound())
-                || array_any($component->getChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => $this->hasStateBoundComponentBeneath($path, $childSchema)),
+                || array_any($component->getStateChildSchemas(shouldBuild: false), fn(Schema $childSchema): bool => $this->hasStateBoundComponentBeneath($path, $childSchema)),
         );
     }
 

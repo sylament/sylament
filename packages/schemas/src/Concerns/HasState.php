@@ -193,7 +193,7 @@ trait HasState
                 $hydratedComponents[spl_object_id($component)] = $component;
             }
 
-            foreach ($component->getChildSchemas($shouldBuild) as $childSchema) {
+            foreach ($component->getStateChildSchemas($shouldBuild) as $childSchema) {
                 $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, $shouldBuild);
             }
 
@@ -286,7 +286,7 @@ trait HasState
 
     public function fillStateWithNull(): void
     {
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             $component->fillStateWithNull();
         }
     }
@@ -294,7 +294,7 @@ trait HasState
     public function callAfterStateHydrated(): void
     {
         foreach ($this->getComponents(withActions: false) as $component) {
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->callAfterStateHydrated();
             }
 
@@ -454,7 +454,7 @@ trait HasState
                 $accessor->setInArray($template, $statePath, null);
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->declareStatePaths($template);
             }
         }
@@ -505,7 +505,7 @@ trait HasState
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->mutateDehydratedState($state);
             }
 
@@ -550,7 +550,7 @@ trait HasState
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $state = $childSchema->mutateStateForValidation($state);
             }
 
@@ -582,7 +582,7 @@ trait HasState
 
             $component->callBeforeStateDehydrated($state);
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->callBeforeStateDehydrated($state);
             }
         }
@@ -613,7 +613,7 @@ trait HasState
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $cache = [...$cache, ...$childSchema->buildDehydratedComponentsCache()];
             }
 

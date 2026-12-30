@@ -150,7 +150,7 @@ trait BelongsToRecord
         $owners = [];
         $hooked = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             $isStateBound = $component->isStateBound();
 
             if (! $isStateBound && $component->hasStatePath()) {
@@ -276,7 +276,7 @@ trait BelongsToRecord
 
         $hooks = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             if (! $component->hasLoadStateFromRelationships() && ! $component->hasSaveRelationships()) {
                 continue;
             }
@@ -438,7 +438,7 @@ trait BelongsToRecord
     {
         $branches = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             if (! $component->isNullableBranch()) {
                 continue;
             }
@@ -566,7 +566,7 @@ trait BelongsToRecord
                 $show($read());
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->hydrateState(applyDefaults: false);
                 $childSchema->callAfterStateHydrated();
                 $childSchema->fillStateWithNull();

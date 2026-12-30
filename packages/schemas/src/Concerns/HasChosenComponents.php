@@ -117,7 +117,7 @@ trait HasChosenComponents
                 $this->shownComponents = $this->getBuiltFlatComponents();
                 $this->forgetChildSchemas($within);
 
-                foreach ($within instanceof Component ? $within->getChildSchemas() : [$this] as $schema) {
+                foreach ($within instanceof Component ? $within->getStateChildSchemas() : [$this] as $schema) {
                     $schema->buildChildSchemas($shownPaths);
                 }
             } while ($repeated === false && count($reads) < self::MAX_READS);
@@ -171,7 +171,7 @@ trait HasChosenComponents
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->buildChildSchemas($shownPaths);
             }
         }
@@ -189,7 +189,7 @@ trait HasChosenComponents
     }
 
     /**
-     * {@see getFlatComponents()} as the child schemas stand, without the children a closure has yet to build; with a
+     * {@see getFlatStateComponents()} as the child schemas stand, without the children a closure has yet to build; with a
      * component, that one and what it holds.
      *
      * @return list<Component>
@@ -201,7 +201,7 @@ trait HasChosenComponents
         foreach ($within instanceof Component ? [$within] : $this->getComponents(withActions: false) as $component) {
             $flatComponents[] = $component;
 
-            foreach ($component->getChildSchemas(shouldBuild: false) as $childSchema) {
+            foreach ($component->getStateChildSchemas(shouldBuild: false) as $childSchema) {
                 array_push($flatComponents, ...$childSchema->getBuiltFlatComponents());
             }
         }
@@ -222,7 +222,7 @@ trait HasChosenComponents
         foreach ($this->getComponents(withActions: false) as $component) {
             $nestedMap = [];
 
-            foreach ($component->ownsRecordSubtree() ? [] : $component->getChildSchemas(shouldBuild: false) as $childSchema) {
+            foreach ($component->ownsRecordSubtree() ? [] : $component->getStateChildSchemas(shouldBuild: false) as $childSchema) {
                 $nestedMap = array_replace($nestedMap, $childSchema->getBuiltRecordPathMap());
             }
 
@@ -253,6 +253,34 @@ trait HasChosenComponents
                 && ! array_any($skipComponentsChildContainersWhileSearching, fn(Component $skipped): bool => $this->isInsideOwnerTree($component, $skipped)),
         );
 
-        return array_find($components, static fn(Component $component): bool => $component->isStateBound()) ?? array_first($components);
+        return array_find($components, static fn(Component $component): bool => $component->isStateBound())
+            ?? array_first($components)
+            ?? $this->findComponentOfShownItem($statePath, $skipComponentsChildContainersWhileSearching);
+    }
+
+    /**
+     * A component inside an item that a display repeats. The reads build no item, because none holds state, so it is
+     * looked for only when a closure asks for what it shows.
+     *
+     * @param array<Component> $skipComponentsChildContainersWhileSearching
+     */
+    private function findComponentOfShownItem(string $statePath, array $skipComponentsChildContainersWhileSearching): ?Component
+    {
+        foreach ($this->shownComponents ?? [] as $component) {
+            $prefix = "{$component->getStatePath()}.";
+
+            if (! $component->hasStatePath() || $component->isStateBound() || ! str_starts_with($statePath, $prefix) || in_array($component, $skipComponentsChildContainersWhileSearching, strict: true)) {
+                continue;
+            }
+
+            $itemKey = explode('.', mb_substr($statePath, mb_strlen($prefix)), 2)[0];
+            $item = $component->getChildSchema($itemKey);
+
+            if ($item?->getStatePath(isAbsolute: false) === $itemKey) {
+                return $item->getComponentByStatePath($statePath, $skipComponentsChildContainersWhileSearching);
+            }
+        }
+
+        return null;
     }
 }

@@ -877,14 +877,14 @@ trait HasState
                 return;
             }
 
-            foreach ($this->getChildSchemas() as $childSchema) {
+            foreach ($this->getStateChildSchemas() as $childSchema) {
                 $childSchema->dehydrateState($state, isDehydrated: false);
             }
 
             return;
         }
 
-        foreach ($this->getChildSchemas() as $childSchema) {
+        foreach ($this->getStateChildSchemas() as $childSchema) {
             $childSchema->dehydrateState($state, $isDehydrated);
         }
 
@@ -924,7 +924,7 @@ trait HasState
             $container = $parentContainer;
         }
 
-        foreach ($container->getFlatComponents(withActions: false) as $component) {
+        foreach ($container->getFlatStateComponents() as $component) {
             if ($component === $this) {
                 continue;
             }
@@ -948,8 +948,8 @@ trait HasState
         $descendantStatePathPrefix = "{$statePath}.";
         $paths = [];
 
-        foreach ($this->getChildSchemas() as $childSchema) {
-            foreach ($childSchema->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getStateChildSchemas() as $childSchema) {
+            foreach ($childSchema->getFlatStateComponents() as $component) {
                 if (! $component->isStateBound()) {
                     continue;
                 }

@@ -181,7 +181,7 @@ The rename set is recorded in the [rename table](../renames.md).
 ### `fill($object)` reads only the paths the schema declares
 
 Filament's `EditRecord` fills from `$record->attributesToArray()` — every non-`$hidden` attribute of the row, pushed into the browser's state bag — and offers `mutateFormDataBeforeFill()` to strip what should not have gone.
-`readStateFromRecord()` inverts that: it walks the schema's own `getFlatComponents(withActions: false)` and reads only the paths those components declare, so an attribute no field names is never read and never reaches the client.
+`readStateFromRecord()` inverts that: it walks the schema's own [`getFlatStateComponents()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) and reads only the paths those components declare, so an attribute no field names is never read and never reaches the client.
 That is a privacy improvement, not just a scoping choice — the mutate hooks exist in Filament because the default is over-broad.
 It also means the object arm is *precisely* "`attributesToArray()`, scoped to the schema's fields": having built the array it runs the existing array arm unchanged, so state casts, `afterStateHydrated`, and the null-fill pass behave identically to a hand-written `fill([...])`.
 The page-level `mutateFormDataBeforeFill()`/`beforeFill`/`afterFill` hooks belong to the resource, registration and profile pages, as page surface rather than schema surface.

@@ -46,7 +46,7 @@ trait CanBeValidated
                 $component->dehydrateValidationConstraints($constraints);
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $constraints = [...$constraints, ...$childSchema->getValidationConstraints()];
             }
         }

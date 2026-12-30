@@ -651,14 +651,19 @@ describe('loadStateFromRelationships()', function (): void {
             ->and($this->statementsRun())->toHaveCount($statements);
     });
 
-    it('lets the closures of an item choose by what the save has written, running each once for the save, the reload and the page', function (): void {
+    it('lets the closures of an item choose by what the save has written, running each once for the save, the reload and the page, and no other for the reload', function (): void {
         $cabinet = new Cabinet();
         $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '12']));
         $cabinet->addDrawer(new CabinetDrawer('Bottom', ['code' => '13']));
         $this->seed($cabinet);
         $runs = 0;
-        CabinetLayoutForm::layOut(static function () use (&$runs): array {
-            return [Repeater::make('drawers')->relationship()->components([
+        $runsOutside = 0;
+        CabinetLayoutForm::layOut(static function () use (&$runs, &$runsOutside): array {
+            return [Section::make()->components(static function () use (&$runsOutside): array {
+                $runsOutside++;
+
+                return [];
+            }), Repeater::make('drawers')->relationship()->components([
                 TextInput::make('label'),
                 Section::make()->components(static function (mixed $record) use (&$runs): array {
                     $runs++;
@@ -669,9 +674,11 @@ describe('loadStateFromRelationships()', function (): void {
         });
         $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $cabinet->id])->refresh();
         $runs = 0;
+        $runsOutside = 0;
         $tester->call('save');
 
-        expect($runs)->toBe(2 * 3);
+        expect($runs)->toBe(2 * 3)
+            ->and($runsOutside)->toBe(2);
 
         $tester->set('data.drawers.record-1.label', 'New')->call('save');
 
@@ -699,6 +706,19 @@ describe('loadStateFromRelationships()', function (): void {
 
         expect($this->host->data)->toBe(['note' => 'Edited', 'invoice' => ['id' => 7, 'nickname' => null]])
             ->and($this->reload($line)->note)->toBe('Edited');
+    });
+
+    it('leaves an item somebody adds after it to be found', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top'));
+        $this->seed($cabinet);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([Section::make()->components(static fn(): array => [TextInput::make('label')])]))->record($cabinet);
+        $schema->fill($cabinet);
+        $schema->loadStateFromRelationships();
+        $host->data['drawers']['added'] = ['label' => 'Side'];
+
+        expect($schema->getComponentByStatePath('data.drawers.added.label'))->toBeInstanceOf(TextInput::class);
     });
 
     it('reads nothing for a schema bound to no record', function (?string $record): void {

@@ -503,6 +503,12 @@ describe('a layout whose children come from a closure', function (): void {
         expect($this->host->data)->toBe(['author' => ['name' => 'Ada']]);
     });
 
+    it('leaves the default of a field beneath its path that comes before it', function (): void {
+        $this->host->mapping(TextInput::make('author.name')->default('Ada'), Group::make(static fn(): array => [])->statePath('author'))->fill();
+
+        expect($this->host->data)->toBe(['author' => ['name' => 'Ada']]);
+    });
+
     it('leaves a key above its path as it was once they turn out to only display, and empties the path itself', function (array $data, ?array $filled = null): void {
         $this->host->data = $data;
         $this->host->mapping(Group::make(static fn(): array => [DisplayOnlyComponent::make('name')])->statePath('author.address')->default(['name' => 'x']))->fill();

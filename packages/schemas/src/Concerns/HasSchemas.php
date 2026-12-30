@@ -406,13 +406,11 @@ trait HasSchemas
             $isBoundToArray = filled($schema->getStatePath());
 
             foreach ($schema->getFlatComponents(withActions: false) as $component) {
-                $statePath = (string) $component->getStatePath();
+                // The closures of a layout may show a field for its value next, which is no update of the layout.
+                $mayHoldState = $isBoundToArray && $component->choosesChildComponents() && $component->getRawState() !== null;
 
-                if ($component->isStateBound()) {
-                    $oldState[$statePath] = $component->getRawState();
-                } elseif ($isBoundToArray && $component->choosesChildComponents() && $component->getRawState() !== null) {
-                    // Its closures may show a field for this value next, which is no update of the layout.
-                    $oldState[$statePath] ??= $component->getRawState();
+                if ($component->isStateBound() || $mayHoldState) {
+                    $oldState[(string) $component->getStatePath()] = $component->getRawState();
                 }
             }
         }

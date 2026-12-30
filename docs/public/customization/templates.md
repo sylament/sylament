@@ -753,6 +753,15 @@ Its blocks read `component`, the `IconEntry`.
 | `icon_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
 | `icon_entry_item` | The icon of one value with its screen-reader text and link |
 
+`@SylamentInfolists/partials/ColorEntry/index.html.twig` draws what a color entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/ColorEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/ColorEntry/index.html.twig`.
+Its blocks read `component`, the `ColorEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `color_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `color_entry_item` | The swatch of one value with its copy control and link |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

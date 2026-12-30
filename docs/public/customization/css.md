@@ -541,6 +541,8 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-text-list-limited-message` | The `<div>` that counts, shows or hides the rest of the list |
 | `sy-in-icon` | Root `<div>` of what an icon entry shows |
 | `sy-in-icon-has-line-breaks` | The same `<div>`, with one icon per line |
+| `sy-in-color` | Root `<div>` of what a color entry shows |
+| `sy-in-color-item` | The swatch of each value of a color entry |
 
 ## Classes of the actions package
 

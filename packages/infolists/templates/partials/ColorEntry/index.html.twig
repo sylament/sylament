@@ -1,0 +1,75 @@
+{% set items = component.getStateItems %}
+{% set placeholder = component.getPlaceholder %}
+{% set emptyTooltip = component.getEmptyTooltip %}
+{% set shouldOpenUrlInNewTab = component.shouldOpenUrlInNewTab %}
+{% set clipboardController = 'sylament--support--clipboard' %}
+{% set rootClasses = [
+    'sy',
+    'sy-in-color',
+    component.getAlignmentClass,
+] %}
+
+{# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
+{% set entryContent %}
+    {%- if items is empty -%}
+        <div {{ sy_attrs({
+            class: rootClasses,
+            title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
+        }, component.getExtraAttributes) }}>
+            {%- if placeholder is not empty -%}
+                {%- block color_entry_placeholder -%}
+                    <p class="sy-in-placeholder">{{ placeholder }}</p>
+                {%- endblock color_entry_placeholder -%}
+            {%- endif -%}
+        </div>
+    {%- else -%}
+        <div {{ sy_attrs({
+            class: [
+                ...rootClasses,
+                component.canWrap ? 'sy-wrapped' : null,
+            ],
+        }, component.getExtraAttributes) }}>
+            {%- for item in items -%}
+                {%- set tooltipText = (item.tooltip is sy_markup ? item.tooltip|striptags : item.tooltip) ?: null -%}
+                {%- set copyStimulus = item.copyable ? stimulus_controller(clipboardController, {
+                    text: item.copyableState,
+                    message: item.copyMessage,
+                    failureMessage: 'components.copyable.messages.failed'|trans(domain: 'sylament'),
+                    duration: item.copyMessageDuration,
+                })
+                    |stimulus_action(clipboardController, 'copy', 'click')
+                    |stimulus_action(clipboardController, 'copy', 'keydown.enter')
+                    |stimulus_action(clipboardController, 'copy', 'keydown.space') : null -%}
+                {# A copy control is named by what it does, a plain swatch by its tooltip, else its color. #}
+                {%- set accessibleName = item.copyable
+                    ? 'components.copyable.label'|trans({label: item.color ?? component.getName}, domain: 'sylament')
+                    : tooltipText ?? item.color -%}
+
+                {%- set swatch -%}
+                    <span {{ sy_attrs({
+                        class: [
+                            'sy-in-color-item',
+                            item.copyable ? 'sy-copyable' : null,
+                        ],
+                        role: item.copyable ? 'button' : (accessibleName is not null ? 'img' : null),
+                        'aria-label': accessibleName,
+                        title: tooltipText,
+                        style: item.color is not null ? 'background-color: ' ~ item.color : null,
+                    }, copyStimulus) }}></span>
+                {%- endset -%}
+
+                {%- block color_entry_item -%}
+                    {%- if item.url -%}
+                        <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{ swatch }}</a>
+                    {%- else -%}
+                        {{- swatch -}}
+                    {%- endif -%}
+                {%- endblock color_entry_item -%}
+            {%- endfor -%}
+        </div>
+    {%- endif -%}
+{% endset %}
+
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+</twig:component>

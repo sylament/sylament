@@ -45,7 +45,7 @@
                 {%- set itemState = item.state -%}
                 {%- set itemRelatedRecord = item.relatedRecord ?? null -%}
                 {%- set itemTooltip = component.getTooltip(itemState, itemRelatedRecord) -%}
-                {%- set itemUrl = component.getUrl(itemState, itemRelatedRecord) -%}
+                {%- set itemUrl = item.isRefused ?? false ? null : component.getUrl(itemState, itemRelatedRecord) -%}
                 {%- set image -%}
                     <img {{ sy_attrs({
                         alt: item.alt ?? '',

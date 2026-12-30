@@ -7,6 +7,9 @@ namespace Sylament\Tests\Fixtures\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\InheritanceType('SINGLE_TABLE')]
+#[ORM\DiscriminatorColumn(name: 'kind', type: 'string', length: 16)]
+#[ORM\DiscriminatorMap(['print' => PosterPrint::class, 'proof' => PosterProof::class])]
 class PosterPrint
 {
     #[ORM\Id]

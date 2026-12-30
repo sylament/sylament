@@ -1,12 +1,15 @@
 <?php
 
 declare(strict_types=1);
-
 use League\Flysystem\Config;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Visibility;
+use Sylament\Actions\Action;
+use Sylament\Actions\EditAction;
 use Sylament\Actions\Testing\TestAction;
+use Sylament\Schemas\Exceptions\ValidationException;
+use Sylament\Schemas\State\StoredValues;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\ImageColumn;
@@ -20,6 +23,8 @@ use Sylament\Tests\Fixtures\Tables\PosterTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Uid\Uuid;
 use Twig\Markup;
 
 describe('its sources', function (): void {
@@ -192,6 +197,7 @@ describe('what a form wrote onto a record', function (): void {
         $this->column = $column;
         PosterTable::layOut($this->columns);
         $this->seed($this->poster = new Poster('One', cover: 'mine.png'));
+        $this::getContainer()->get(StoredValues::class)->reset();
         $this->sources = static fn(Testable $table): array => array_map(
             static fn(mixed $url): string => $url === '' ? '-' : (string) preg_replace('#^https://files\.example\.com/(.*)\?expires=\d+$#', '$1', (string) $url),
             array_values($table->render()->crawler()->filter(Selectors::IMAGE_COLUMN . ' img')->extract(['src'])),
@@ -216,17 +222,6 @@ describe('what a form wrote onto a record', function (): void {
             ->not->toContain('posters/../secret.png');
     });
 
-    it('signs what code of its own wrote where no form has', function (): void {
-        $column = $this->column;
-        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('preview')->state(static function (Poster $record): string {
-            $record->title = 'Written';
-
-            return 'new.png';
-        }))]);
-
-        expect(($this->sources)($this->createLiveComponent(PosterTable::class)))->toBe(['new.png']);
-    });
-
     it("signs none of a state() closure's once a form has written, the stored path it answers included", function (): void {
         $column = $this->column;
         PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover')->state(static fn(): string => 'mine.png'))]);
@@ -249,12 +244,101 @@ describe('what a form wrote onto a record', function (): void {
             ->and(RecordingStorage::$asked)->not->toContain('secret.png');
     });
 
-    it('signs what a saved edit modal stored, a computed path included, in the response of the save', function (): void {
+    it('signs none after a transaction the save ran in was rolled back', function (Closure $finish): void {
+        PosterTable::layOut($this->columns, edit: static fn(EditAction $action): EditAction => $action->databaseTransaction()->after($finish));
         $table = $this->createLiveComponent(PosterTable::class);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['cover' => 'secret.png']);
+
+        try {
+            $table->callMountedAction();
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        expect(($this->sources)($table))->toBe(['-', '-', '-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png')
+            ->and($this->entityManager()->getConnection()->fetchOne('select cover from poster'))->toBe('mine.png');
+    })->with([
+        'halt()' => [static fn(Action $action) => $action->halt(shouldRollBackDatabaseTransaction: true)],
+        'cancel()' => [static fn(Action $action) => $action->cancel(shouldRollBackDatabaseTransaction: true)],
+        'a ValidationException' => [static fn(): never => throw new ValidationException(['mountedActions.0.data.cover' => ['No.']])],
+    ]);
+
+    it('signs each row its own stored paths, the parts of a separated one included, and links none it refused', function (): void {
+        $this->seed(new Poster('Two', cover: 'new.png,mine.png'));
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover')->separator()->url(static fn(string $state): string => "/files/{$state}"))]);
+        $table = $this->createLiveComponent(PosterTable::class);
+        $load = ($this->sources)($table);
+        $links = fn(): array => $table->render()->crawler()->filter(Selectors::IMAGE_COLUMN . ' a')->extract(['href']);
+
+        expect($load)->toBe(['mine.png', 'new.png', 'mine.png'])
+            ->and($links())->toBe(['/files/mine.png', '/files/new.png', '/files/mine.png']);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['title' => 'refuse', 'cover' => 'secret.png'])->callMountedAction();
+
+        expect(($this->sources)($table))->toBe(['-', 'new.png', 'mine.png'])
+            ->and($links())->toBe(['/files/new.png', '/files/mine.png']);
+    });
+
+    it('signs a default() path at a mapped place until a record differs', function (): void {
+        $this->seed(new Poster('Two'));
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover')->default('new.png'))]);
+        $table = $this->createLiveComponent(PosterTable::class);
+        $load = ($this->sources)($table);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['title' => 'refuse'])->callMountedAction();
+
+        expect($load)->toBe(['mine.png', 'new.png'])
+            ->and(($this->sources)($table))->toBe(['mine.png', '-']);
+    });
+
+    it("signs none after an action's own closure wrote onto the row and stopped", function (): void {
+        PosterTable::layOut($this->columns, edit: static fn(EditAction $action): EditAction => $action->using(static function (EditAction $action, Poster $record, array $data): void {
+            $record->cover = $data['cover'];
+            $action->halt();
+        }));
+        $table = $this->createLiveComponent(PosterTable::class);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['cover' => 'secret.png'])->callMountedAction();
+
+        expect(($this->sources)($table))->toBe(['-', '-', '-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
+    it('signs none of the rows records() makes of the records, arrays or objects of its own, once one holds a refused write', function (Closure $row): void {
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover'))], holdsItsRecords: true, row: $row);
+        $table = $this->createLiveComponent(PosterTable::class);
+        $load = ($this->sources)($table);
+
+        $table->mountAction(TestAction::make('editFirst')->table())->fillForm(['title' => 'refuse', 'cover' => 'secret.png'])->callMountedAction();
+
+        expect($load)->toBe(['mine.png'])
+            ->and(($this->sources)($table))->toBe(['-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    })->with([
+        'arrays' => [static fn(Poster $poster): array => ['id' => $poster->id, 'cover' => $poster->cover]],
+        'objects' => [static fn(Poster $poster): object => (object) ['id' => $poster->id, 'cover' => $poster->cover]],
+    ]);
+
+    it('signs what a saved edit modal stored, a computed path included, in the response of the save', function (bool $isTransaction, bool $holdsItsRecords): void {
+        $this->poster->reference = Uuid::v4();
+        $this->entityManager()->flush();
+        PosterTable::layOut($this->columns, holdsItsRecords: $holdsItsRecords, edit: static fn(EditAction $action): EditAction => $action->databaseTransaction($isTransaction));
+        $table = $this->createLiveComponent(PosterTable::class);
+
         $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['cover' => 'new.png'])->callMountedAction();
 
         expect(($this->sources)($table))->toBe(['new.png', 'new.png', 'new.png']);
-    });
+    })->with([
+        'a query' => [false, false],
+        'a query, in a transaction' => [true, false],
+        'records() of the entities' => [false, true],
+    ]);
 });
 
 describe('its cell', function (): void {

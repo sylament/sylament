@@ -22,9 +22,10 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A form over a stored {@see Poster}, with a field for its title and whatever a test gives it in {@see layOut()}, filled once and saved by
- * {@see save()}.
+ * {@see save()}, or by what a test gives it in {@see saveWith()}. A {@see PosterChild} is drawn beside it once
+ * `showsChild` is set.
  */
-#[AsLiveComponent(name: 'Infolists:PosterPage', template: '@Fixtures/infolists/CabinetPage.html.twig')]
+#[AsLiveComponent(name: 'Infolists:PosterPage', template: '@Fixtures/infolists/PosterPage.html.twig')]
 class PosterPage implements InteractsWithActions, InteractsWithSchemas
 {
     use DefaultActionTrait;
@@ -40,6 +41,14 @@ class PosterPage implements InteractsWithActions, InteractsWithSchemas
      * @var (Closure(): Poster)|null
      */
     private static ?Closure $newPoster = null;
+
+    /**
+     * @var (Closure(self, Schema): mixed)|null
+     */
+    private static ?Closure $save = null;
+
+    #[LiveProp]
+    public bool $showsChild = false;
 
     /**
      * @var array<string, mixed>
@@ -59,6 +68,9 @@ class PosterPage implements InteractsWithActions, InteractsWithSchemas
     #[LiveProp(writable: ['image'])]
     public PosterDraft $draft;
 
+    #[LiveProp(writable: ['cover'])]
+    public ?Poster $bound = null;
+
     private ?Poster $poster = null;
 
     public function __construct(private readonly EntityManagerInterface $entityManager)
@@ -74,6 +86,15 @@ class PosterPage implements InteractsWithActions, InteractsWithSchemas
     {
         self::$layout = $layout;
         self::$newPoster = $newPoster;
+        self::$save = null;
+    }
+
+    /**
+     * @param Closure(self, Schema): mixed $save
+     */
+    public static function saveWith(Closure $save): void
+    {
+        self::$save = $save;
     }
 
     public function mount(): void
@@ -100,9 +121,21 @@ class PosterPage implements InteractsWithActions, InteractsWithSchemas
     public function save(): void
     {
         $schema = $this->getSchema('card');
+
+        if (self::$save instanceof Closure) {
+            (self::$save)($this, $schema);
+
+            return;
+        }
+
         $schema->getData();
         $this->entityManager->flush();
         $schema->loadStateFromRelationships();
+    }
+
+    public function entityManager(): EntityManagerInterface
+    {
+        return $this->entityManager;
     }
 
     public function poster(): Poster

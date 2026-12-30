@@ -1,0 +1,9 @@
+<div {{ attributes }}>
+    {{ sy_render_schema('card') }}
+
+    {% if this.showsChild %}
+        <twig:Infolists:PosterChild />
+    {% endif %}
+
+    <twig:SylamentActions:Modals />
+</div>

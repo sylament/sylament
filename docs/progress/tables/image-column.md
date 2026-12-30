@@ -20,7 +20,8 @@ It ports Filament's [`Filament\Tables\Columns\ImageColumn`](../../../vendor/fila
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`limitedRemainingTextTooltip()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::limitedRemainingTextTooltip()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [column.md](column.md#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) |
-| [Which paths get a URL once a form has written](../../../packages/tables/src/Columns/ImageColumn.php) | — (Sylament-only) | done | — | [diverges](#a-column-signs-only-stored-paths-once-a-form-has-written) |
+| [Which paths get a URL: `canResolveStoredFile()`](../../../packages/tables/src/Columns/ImageColumn.php) | — (Sylament-only) | done | — | [diverges](#a-column-signs-what-the-database-stores) |
+| [`setStoredValues()`](../../../packages/tables/src/Columns/ImageColumn.php) | — (Sylament-only) | done | — | [diverges](#a-column-signs-what-the-database-stores) |
 | [`wrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | — |
 | [`$template`](../../../packages/tables/src/Columns/ImageColumn.php) + [the partial it names](../../../packages/tables/templates/partials/ImageColumn/index.html.twig) | [`ImageColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [text-column.md](text-column.md#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) |
 | `size()` — deprecated alias | [`ImageColumn::size()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | skipped | — | [deprecated: use `imageSize()`](../renames.md#a-deprecated-filament-member-is-not-ported) |
@@ -45,9 +46,10 @@ Each block wraps its region inside the region's condition.
 
 ## Divergences
 
-### A column signs only stored paths once a form has written
+### A column signs what the database stores
 
-A column reads the server's records, so it takes every path, until a form has written onto a record in this request: an edit modal whose save the record's own validation refuses leaves the row's record holding what the user typed.
-From then on, while a managed record differs from the database, a path gets a URL only when the row's record [stores it](../schemas/stored-values.md) at the column's own path, `separator()` splitting it.
-A `state()` closure of the column may build a path from anything on the record, so its images show the default image in that response, as do those of a row held by `records()` without a query to say what is stored.
-The column searches no live state: it reads none, and another row may show the very path typed.
+A row's record holds what a form wrote onto it, and an edit modal whose save the record's own validation refuses, or a transaction that rolls back, leaves it holding what the user typed.
+So a column whose name is a mapped place gets a URL only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and its `url()` closure is not asked about a path it refused.
+A column over a getter, a `state()` closure or an array row has no such place: it takes every path until a managed record [differs from the database](../schemas/stored-values.md#what-differs-from-the-database), as does a `default()` path at a mapped place.
+It needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why).
+A `state()` closure that reads a property of its host, or anything else the client writes, hands the client that path.

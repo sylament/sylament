@@ -10,6 +10,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use SortDirection;
+use Sylament\Tests\Fixtures\Infolists\Doctrine\PosterStampType;
+use Sylament\Tests\Fixtures\Infolists\Record\PosterStamp;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -46,6 +48,9 @@ class Poster
 
     #[ORM\Column(nullable: true)]
     public ?DateTimeImmutable $pinnedAt = null;
+
+    #[ORM\Column(type: PosterStampType::NAME, nullable: true)]
+    public ?PosterStamp $stamp = null;
 
     #[ORM\Column(type: UuidType::NAME, nullable: true)]
     public ?Uuid $reference = null;

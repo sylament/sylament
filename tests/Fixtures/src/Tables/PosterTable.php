@@ -22,7 +22,8 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
- * Stored {@see Poster}s in whatever columns a test gives it in {@see layOut()}, each row edited by its title and cover.
+ * Stored {@see Poster}s in whatever columns a test gives it in {@see layOut()}, each row edited by its title and cover,
+ * as is the first of them by a header action.
  */
 #[AsLiveComponent(name: 'Tables:PosterTable', template: '@Fixtures/tables/table-with-modals.html.twig')]
 class PosterTable implements InteractsWithActions, InteractsWithSchemas, InteractsWithTable
@@ -39,16 +40,30 @@ class PosterTable implements InteractsWithActions, InteractsWithSchemas, Interac
 
     private static bool $holdsItsRecords = false;
 
+    /**
+     * @var (Closure(EditAction): mixed)|null
+     */
+    private static ?Closure $edit = null;
+
+    /**
+     * @var (Closure(Poster): (array<string, mixed>|object))|null
+     */
+    private static ?Closure $row = null;
+
     public function __construct(private readonly EntityManagerInterface $entityManager) {}
 
     /**
      * @param Closure(): array<Column> $columns
      * @param bool                     $holdsItsRecords to give the rows as records() rather than as a query
+     * @param (Closure(EditAction): mixed)|null $edit configures the row's and the header's edit action
+     * @param (Closure(Poster): (array<string, mixed>|object))|null $row what records() holds of each poster
      */
-    public static function layOut(Closure $columns, bool $holdsItsRecords = false): void
+    public static function layOut(Closure $columns, bool $holdsItsRecords = false, ?Closure $edit = null, ?Closure $row = null): void
     {
         self::$columns = $columns;
         self::$holdsItsRecords = $holdsItsRecords;
+        self::$edit = $edit;
+        self::$row = $row;
     }
 
     public function schemas(): array
@@ -62,12 +77,24 @@ class PosterTable implements InteractsWithActions, InteractsWithSchemas, Interac
 
         $posters = $this->entityManager->getRepository(Poster::class);
 
+        $row = self::$row ?? static fn(Poster $poster): Poster => $poster;
+
         $table = self::$holdsItsRecords
-            ? $table->records(static fn(): array => array_column(array_map(static fn(Poster $poster): array => [$poster->id, $poster], $posters->findAll()), 1, 0))
+            ? $table->records(static fn(): array => array_column(array_map(static fn(Poster $poster): array => [$poster->id, $row($poster)], $posters->findAll()), 1, 0))
             : $table->query($posters->createQueryBuilder('poster'));
+
+        $actions = [
+            EditAction::make()->schema([TextInput::make('title'), TextInput::make('cover')]),
+            EditAction::make('editFirst')->record(static fn(): ?object => $posters->findOneBy([], ['id' => 'ASC']))->schema([TextInput::make('title'), TextInput::make('cover')]),
+        ];
+
+        if (self::$edit instanceof Closure) {
+            array_map(self::$edit, $actions);
+        }
 
         return $table
             ->columns($columns())
-            ->recordActions([EditAction::make()->schema([TextInput::make('title'), TextInput::make('cover')])]);
+            ->recordActions([$actions[0]])
+            ->headerActions([$actions[1]]);
     }
 }

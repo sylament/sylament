@@ -147,7 +147,8 @@ Filament's own loop ([`getExtraImgAttributes()`](../../../vendor/filament/tables
 ### A path can be refused before the disk is read
 
 `getImageUrl()` asks `canResolveStoredFile()` after the URL and `data:` arms and before it touches the storage, so a refused path is neither probed nor minted.
-[`ImageEntry`](../infolists/image-entry.md#a-path-gets-a-url-only-when-the-database-or-nothing-a-client-sent-vouches-for-it) and [`ImageColumn`](../tables/image-column.md#a-column-signs-only-stored-paths-once-a-form-has-written) each say which paths they refuse.
+[`ImageEntry`](../infolists/image-entry.md#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) and [`ImageColumn`](../tables/image-column.md#a-column-signs-what-the-database-stores) each say which paths they refuse.
+`getStateItems()` marks a refused item, and both partials draw no `url()` link around it; `defaultImageUrl()`, `alt()` and `tooltip()` still get its value, which may be what a client typed.
 
 ### The copy values are resolved only for a copyable swatch
 

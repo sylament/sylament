@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns;
 
 use Closure;
-use Doctrine\ORM\EntityManagerInterface;
-use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use LogicException;
 use Sylament\Schemas\State\StoredValues;
 use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasImageItems;
 use Sylament\Support\Enums\TextSize;
+use Symfony\Contracts\Service\Attribute\Required;
+
+use function Sylament\Support\wrap;
 
 class ImageColumn extends Column
 {
@@ -33,41 +35,52 @@ class ImageColumn extends Column
     }
 
     /**
-     * Security: a row's record is the server's until a form has written onto it, as a refused edit modal leaves it, and
-     * from then on only what the database holds at the column's own path is sure to be.
+     * @internal the service `setStoredValues()` injects
+     */
+    protected ?StoredValues $storedValues = null;
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setStoredValues(StoredValues $storedValues): void
+    {
+        $this->storedValues = $storedValues;
+    }
+
+    /**
+     * Security: a column over a mapped place shows only what the database stores there. Any other path, a getter's, a
+     * state() closure's or an array row's, gets no URL while a managed record holds something the database does not.
      */
     protected function canResolveStoredFile(string $path): bool
     {
-        $host = $this->table?->getLiveComponent();
+        $storedValues = $this->storedValues;
+
+        if (! $storedValues instanceof StoredValues) {
+            // One built with `new` lacks its storage too, and that is the error to name first.
+            $this->getFilesystemRegistry();
+
+            throw new LogicException(sprintf('The [%s] column cannot ask what its record stores; register it as a service.', $this->getName()));
+        }
+
         $record = $this->getRecord();
+        $record = is_object($record) ? $record : null;
+        $segments = explode('.', $this->getName());
 
-        if (! $host instanceof InteractsWithSchemas || ! $host->hasMappedRecord() || ! is_object($record)) {
-            return true;
-        }
-
-        $manager = $this->getTable()->getQueryEntityManager();
-
-        if (!$manager instanceof EntityManagerInterface) {
-            return false;
-        }
-
-        $stored = new StoredValues($manager);
-
-        if ($stored->isStored($record) && ! $stored->hasChanges()) {
-            return true;
-        }
-
-        // A state() closure of its own may build the path from anything on the record.
-        if ($this->getStateUsing !== null) {
-            return false;
+        if ($record === null || $this->getStateUsing !== null || ! $storedValues->isMapped($record, $segments)) {
+            return ! $storedValues->differ($record);
         }
 
         $separator = $this->getSeparator();
-
-        return array_any(
-            $stored->read($record, explode('.', $this->getName())),
+        $isStored = array_any(
+            $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)),
             static fn(mixed $value): bool => is_string($value)
                 && ($value === $path || ($separator !== null && $separator !== '' && in_array($path, explode($separator, $value), true))),
         );
+
+        // A default() path stands in for what the record does not hold, as a state() closure's does.
+        return $isStored || ($this->defaultState !== null
+            && in_array($path, wrap($this->getDefaultState()), true)
+            && ! $storedValues->differ($record));
     }
 }

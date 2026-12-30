@@ -81,7 +81,7 @@ final class ImageProbe
     /**
      * @return Closure(Testable): mixed
      */
-    public static function type(string $path, string $value = 'secret.png'): Closure
+    public static function type(string $path, mixed $value = 'secret.png'): Closure
     {
         return static fn(Testable $component): mixed => $component->set($path, $value);
     }

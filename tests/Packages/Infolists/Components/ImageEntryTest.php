@@ -1,24 +1,38 @@
 <?php
 
 declare(strict_types=1);
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Events;
+use Sylament\Actions\Action;
+use Sylament\Actions\EditAction;
+use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\FileUpload;
+use Sylament\Forms\Components\KeyValue;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Infolists\Components\ImageEntry;
+use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
+use Sylament\Schemas\State\StoredValues;
 use Sylament\Support\Enums\TextSize;
+use Sylament\Tables\Columns\ImageColumn;
+use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Entity\Poster;
 use Sylament\Tests\Fixtures\Entity\PosterArtist;
 use Sylament\Tests\Fixtures\Entity\PosterPrint;
 use Sylament\Tests\Fixtures\Infolists\ImageProbe;
+use Sylament\Tests\Fixtures\Infolists\PosterChild;
 use Sylament\Tests\Fixtures\Infolists\PosterPage;
 use Sylament\Tests\Fixtures\Infolists\RecordingStorage;
 use Sylament\Tests\Fixtures\Infolists\Selectors;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Uid\Uuid;
 use Twig\Markup;
 
 /*
@@ -34,6 +48,8 @@ beforeEach(function (): void {
     $poster->artist = new PosterArtist('Ada', 'own.png');
     $poster->addPrint(new PosterPrint('mine.png'));
     $this->seed($poster, new PosterArtist('Bob', 'theirs.png'));
+    // The mount of a test's component runs in the kernel that seeded, which a request of an application never does.
+    $this::getContainer()->get(StoredValues::class)->reset();
 });
 
 describe('what a client can make it show', function (): void {
@@ -61,14 +77,12 @@ describe('what a client can make it show', function (): void {
         'over an array column' => [static fn(Closure $vaulted): array => [Repeater::make('gallery')->components([TextInput::make('path'), $vaulted(ImageEntry::make('path'))])], 'gallery', 'path', '-'],
         // An item that is a stored record shows the record, whatever is typed, until a form writes onto it.
         'over a relation' => [static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('image'), $vaulted(ImageEntry::make('image'))])], 'prints', 'image', 'mine.png'],
-        'read by state($get)' => [static fn(Closure $vaulted): array => [Repeater::make('gallery')->components([TextInput::make('path'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('path')))])], 'gallery', 'path', '-'],
-        'read by default($get)' => [static fn(Closure $vaulted): array => [Repeater::make('gallery')->components([TextInput::make('path'), $vaulted(ImageEntry::make('preview')->default(static fn(Get $get): ?string => $get('path')))])], 'gallery', 'path', '-'],
     ]);
 
     it('signs none a client typed into a repeatable entry inside a repeater item')
         ->todo(note: 'RepeatableEntry is not written yet; turned on once it is.');
 
-    it('shows no typed path after a save the record refused', function (Closure $layout, Closure $type): void {
+    it('shows the default image for a path the record does not store, and the stored one again once it is read anew', function (Closure $layout, Closure $type): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         PosterPage::layOut(static fn(): array => $layout($vaulted));
 
@@ -82,98 +96,346 @@ describe('what a client can make it show', function (): void {
             ->not->toContain('posters/../secret.png');
     })->with([
         'beside the field' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))], ImageProbe::type('data.cover')],
-        'through a getter' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('coverPath')->checkFileExistence(false))], ImageProbe::type('data.cover')],
-        'a state() over $record' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Poster $record): ?string => $record->cover))], ImageProbe::type('data.cover')],
         "a related record's" => [static fn(Closure $vaulted): array => [Section::make('Artist')->relationship('artist')->components([TextInput::make('portrait'), $vaulted(ImageEntry::make('portrait'))])], ImageProbe::type('data.artist.portrait')],
         'a to-one switched to another record' => [static fn(Closure $vaulted): array => [Select::make('artist')->relationship('artist', 'name'), $vaulted(ImageEntry::make('artist.portrait'))], ImageProbe::type('data.artist', '2')],
+        'an allowed getter' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('coverPath')->checkFileExistence(false)->preventFilePathTampering(false))], ImageProbe::type('data.cover')],
+        'an allowed state() over $record' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Poster $record): ?string => $record->cover)->preventFilePathTampering(false))], ImageProbe::type('data.cover')],
     ]);
 
-    it('shows nothing a client typed that a closure hands it, before and after a refused save', function (Closure $layout, Closure $type): void {
+    it('throws once a closure hands it a path the record does not store, without asking the storage for what a client wrote', function (Closure $layout, Closure $type): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         PosterPage::layOut(static fn(PosterPage $page): array => $layout($vaulted, $page));
 
-        $seen = ImageProbe::moments($this->createLiveComponent(PosterPage::class), $this->entityManager(...), $type);
-
-        // One image with no URL, or two where `separator()` splits what was typed.
-        expect(array_values(array_unique([...$seen['typed'], ...$seen['refused'], ...$seen['after']])))->toBe(['-'])
-            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+        expect(function () use ($type): void {
+            $component = $this->createLiveComponent(PosterPage::class);
+            $component->render();
+            $type($component);
+            $component->call('refresh')->render();
+        })->toThrow('preventFilePathTampering')
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png')
+            ->not->toContain('nowhere.png,secret.png');
     })->with([
         'state($get)' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('cover')))], ImageProbe::type('data.cover')],
+        'state($get) under the name of a column' => [static fn(Closure $vaulted): array => [TextInput::make('title_copy'), $vaulted(ImageEntry::make('cover')->state(static fn(Get $get): ?string => $get('title_copy')))], ImageProbe::type('data.title_copy')],
         'default($get)' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->default(static fn(Get $get): ?string => $get('cover')))], ImageProbe::type('data.cover')],
+        'state($get) in a repeater item' => [static fn(Closure $vaulted): array => [Repeater::make('gallery')->components([TextInput::make('path'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('path')))])], ImageProbe::typeIntoFirstItem('gallery', 'path')],
         "a layout's record(\$get)" => [static fn(Closure $vaulted): array => [TextInput::make('cover'), Group::make([$vaulted(ImageEntry::make('cover'))])->record(static fn(Get $get): array => ['cover' => $get('cover')])], ImageProbe::type('data.cover')],
         "a schema's state() over the host" => [static fn(Closure $vaulted, PosterPage $page): array => [TextInput::make('cover'), Group::make(static fn(): Schema => Schema::make()->state(static fn(): array => $page->data)->components([$vaulted(ImageEntry::make('cover'))]))], ImageProbe::type('data.cover')],
-        'a path split off by separator()' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('cover'))->separator())], ImageProbe::type('data.cover', 'nowhere.png,secret.png')],
-        'a path a state cast makes of it' => [static fn(Closure $vaulted): array => [TextInput::make('cover')->stripCharacters(';'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('cover')))], ImageProbe::type('data.cover', 'sec;ret.png')],
-        'a property of the host no schema holds' => [static fn(Closure $vaulted): array => [$vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('/search')))], ImageProbe::type('search')],
-        "a writable path of an object the host holds" => [static fn(Closure $vaulted): array => [$vaulted(ImageEntry::make('preview')->state(static fn(PosterPage $liveComponent): string => $liveComponent->draft->getImage()))], ImageProbe::type('draft.image')],
-        'the raw state of a field the form hides' => [static fn(Closure $vaulted): array => [TextInput::make('cover')->hidden(), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): ?string => $get('cover')))], ImageProbe::type('data.cover')],
+        "a private property of an object the host holds" => [static fn(Closure $vaulted): array => [$vaulted(ImageEntry::make('preview')->state(static fn(PosterPage $liveComponent): string => $liveComponent->draft->getImage()))], ImageProbe::type('draft.image')],
+        'the keys of an array the client writes' => [static fn(Closure $vaulted): array => [KeyValue::make('meta'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): array => array_keys((array) $get('meta'))))], ImageProbe::type('data.meta', ['secret.png' => 'x'])],
     ]);
 
-    it('shows nothing a query string seeded, nor a path typed where the record stores none although it stores it elsewhere', function (): void {
-        $vaulted = ImageProbe::vaulted($this->vault);
-        PosterPage::layOut(static fn(): array => [$vaulted(ImageEntry::make('preview')->state(static fn(PosterPage $liveComponent): string => $liveComponent->seeded))]);
-
-        expect(ImageProbe::shown($this->createLiveComponent(PosterPage::class, ['seeded' => 'secret.png'])->render()->crawler()))->toBe(['-']);
-
-        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Poster $record): ?string => $record->cover))]);
-        $component = $this->createLiveComponent(PosterPage::class)->set('search', 'mine.png');
-
-        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['-']);
-    });
-
-    it('signs no path marked as written by a client that stands nowhere it could be checked', function (): void {
+    it('throws where no save could ever put the path at its place', function (Closure $schema): void {
         $vaulted = ImageProbe::vaulted($this->vault);
 
-        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->state(['cover' => 'secret.png'])->constantStateFromRawState()->components([
-            $vaulted(ImageEntry::make('cover')),
-        ]))))->toBe(['-']);
+        expect(fn() => $this->renderViewComponent($schema($vaulted)))->toThrow("ImageEntry::make('");
+    })->with([
+        'a state() of its own' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster(cover: 'mine.png'))->components([$vaulted(ImageEntry::make('logo')->state('theirs.png'))])],
+        'a default()' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster())->components([$vaulted(ImageEntry::make('cover')->default('theirs.png'))])],
+        'a getter' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster(cover: 'mine.png'))->components([$vaulted(ImageEntry::make('coverPath'))])],
+        'an array for a record' => [static fn(Closure $vaulted): Schema => Schema::make()->record(['cover' => 'mine.png'])->components([$vaulted(ImageEntry::make('cover'))])],
+        'an array for a state' => [static fn(Closure $vaulted): Schema => Schema::make()->state(['cover' => 'mine.png'])->components([$vaulted(ImageEntry::make('cover'))])],
+        'a class Doctrine does not map' => [static fn(Closure $vaulted): Schema => Schema::make()->record((object) ['cover' => 'mine.png'])->components([$vaulted(ImageEntry::make('cover'))])],
+    ]);
 
-        PosterPage::layOut(static fn(): array => [Group::make(Schema::make()->state(['cover' => 'secret.png'])->constantStateFromRawState()->components([
-            $vaulted(ImageEntry::make('cover')),
-        ]))]);
+    it("shows the default image, without throwing, at a mapped place or over a state marked as the client's", function (Closure $schema): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
 
-        expect(ImageProbe::shown($this->createLiveComponent(PosterPage::class)->render()->crawler()))->toBe(['-']);
+        expect(ImageProbe::shown($this->renderViewComponent($schema($vaulted, $this->entityManager()))))->toBe(['-'])
+            ->and(RecordingStorage::$asked)->toBe([]);
+    })->with([
+        'a new record' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster(cover: 'mine.png'))->components([$vaulted(ImageEntry::make('cover'))])],
+        'a detached record' => [static function (Closure $vaulted, EntityManagerInterface $entityManager): Schema {
+            $poster = $entityManager->getRepository(Poster::class)->findOneBy([], ['id' => 'ASC']);
+            $entityManager->detach($poster);
+
+            return Schema::make()->record($poster)->components([$vaulted(ImageEntry::make('cover'))]);
+        }],
+        'a state marked as raw' => [static fn(Closure $vaulted): Schema => Schema::make()->state(['cover' => 'secret.png'])->constantStateFromRawState()->components([$vaulted(ImageEntry::make('cover'))])],
+    ]);
+
+    it('shows what the developer allows, asking allowFilePathUsing about each path', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $cover = static fn(): ImageEntry => $vaulted(ImageEntry::make('cover')
+            ->preventFilePathTampering(allowFilePathUsing: static fn(string $file, Poster $record): bool => $file === 'theirs.png' && $record->title === 'New'));
+
+        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster('New', cover: 'theirs.png'))->components([$cover()]))))->toBe(['theirs.png'])
+            ->and(ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster('New', cover: 'secret.png'))->components([$cover()]))))->toBe(['-'])
+            ->and(ImageProbe::shown($this->renderViewComponent(Schema::make()->state(['cover' => 'mine.png'])->components([
+                $vaulted(ImageEntry::make('cover')->preventFilePathTampering(false)),
+            ]))))->toBe(['mine.png']);
     });
 
-    it('keeps the stored path of a FileUpload beside it, which holds it under a key of its own', function (): void {
+    it('signs each part of a stored path separator() splits', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $poster = new Poster('Two', cover: 'mine.png,own.png');
+        $this->seed($poster);
+
+        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record($this->reload($poster))->components([
+            $vaulted(ImageEntry::make('cover')->separator()),
+        ]))))->toBe(['mine.png', 'own.png']);
+    });
+
+    it('draws no url() link around an image it refused, and gives each shown one its own', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $registry = $this->vault;
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('cover')
+            ->url(static fn(string $state): string => $registry->getFileUrl($registry->get('vault'), $state)))]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+
+        expect($component->render()->crawler()->filter('.sy-in-image a'))->toHaveCount(1);
+
+        $component->set('data.cover', 'secret.png')->set('data.title', 'refuse');
+
+        try {
+            $component->call('save');
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        expect($component->render()->crawler()->filter('.sy-in-image img'))->toHaveCount(1)
+            ->and($component->render()->crawler()->filter('.sy-in-image a'))->toHaveCount(0)
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
+    it('keeps the stored path of a FileUpload beside it', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         $registry = $this->vault;
         PosterPage::layOut(static function () use ($vaulted, $registry): array {
             $upload = FileUpload::make('cover')->disk('vault');
             $upload->setFilesystemRegistry($registry);
 
-            return [$upload, $vaulted(ImageEntry::make('preview')->state(static fn(Poster $record): ?string => $record->cover))];
+            return [$upload, $vaulted(ImageEntry::make('cover'))];
         });
 
         expect(ImageProbe::shown($this->createLiveComponent(PosterPage::class)->render()->crawler()))->toBe(['mine.png']);
     });
+});
 
-    it('shows no path of a new record a form wrote onto, which no database holds', function (): void {
+/*
+ * Every one of these leaves the record holding a path the database does not, and the images beside it: `cover` reads its
+ * stored column, `coverPath` is a getter the developer allows.
+ */
+describe('after a write the database does not hold', function (): void {
+    beforeEach(function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);
-        PosterPage::layOut(
-            static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('coverPath')->checkFileExistence(false))],
-            static fn(): Poster => new Poster(),
-        );
-
-        $seen = ImageProbe::moments($this->createLiveComponent(PosterPage::class), $this->entityManager(...), ImageProbe::type('data.cover'));
-
-        expect($seen['refused'])->not->toContain('posters/../secret.png')
-            ->and(RecordingStorage::$asked)->not->toContain('posters/../secret.png');
+        $this->images = static fn(): array => [
+            $vaulted(ImageEntry::make('cover')),
+            $vaulted(ImageEntry::make('coverPath')->checkFileExistence(false)->preventFilePathTampering(false)),
+        ];
+        $this->refused = function (PosterPage|Testable $component): void {
+            expect(ImageProbe::shown($component->render()->crawler()))->toBe(['-', '-'])
+                ->and(RecordingStorage::$asked)->not->toContain('secret.png')
+                ->not->toContain('posters/../secret.png');
+        };
     });
 
-    it('signs a computed and a constant path on a page without a form', function (): void {
-        $vaulted = ImageProbe::vaulted($this->vault);
+    it('shows none after a transaction the save ran in was rolled back', function (Closure $finish): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(PosterPage $page): array => [...$images(), Actions::make([
+            EditAction::make('swap')->record(static fn(): Poster => $page->poster())->databaseTransaction()->schema([TextInput::make('cover')])->after($finish),
+        ])->key('acts')]);
 
-        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster(cover: 'mine.png'))->components([
-            $vaulted(ImageEntry::make('logo')->state('theirs.png')),
-            $vaulted(ImageEntry::make('computed')->state(static fn(Poster $record): string => "{$record->cover}")),
-        ]))))->toBe(['theirs.png', 'mine.png']);
+        $component = $this->createLiveComponent(PosterPage::class);
+        $component->mountAction(TestAction::make('swap')->schemaComponent('acts', 'card'))->fillForm(['cover' => 'secret.png']);
+
+        try {
+            $component->callMountedAction();
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        ($this->refused)($component);
+        expect($this->entityManager()->getConnection()->fetchOne('select cover from poster'))->toBe('mine.png');
+    })->with([
+        'halt()' => [static fn(Action $action) => $action->halt(shouldRollBackDatabaseTransaction: true)],
+        'cancel()' => [static fn(Action $action) => $action->cancel(shouldRollBackDatabaseTransaction: true)],
+        'a ValidationException' => [static fn(): never => throw new ValidationException(['data.cover' => ['No.']])],
+    ]);
+
+    it('shows none after an action wrote onto the record itself and stopped', function (Closure $stop): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(PosterPage $page): array => [...$images(), Actions::make([
+            Action::make('swap')->schema([TextInput::make('cover')])->action(static function (Action $action, array $data) use ($page, $stop): void {
+                $page->poster()->cover = $data['cover'];
+                $stop($action);
+            }),
+        ])->key('acts')]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+        $component->mountAction(TestAction::make('swap')->schemaComponent('acts', 'card'))->fillForm(['cover' => 'secret.png'])->callMountedAction();
+
+        ($this->refused)($component);
+    })->with([
+        'halt()' => [static fn(Action $action) => $action->halt()],
+        'cancel()' => [static fn(Action $action) => $action->cancel()],
+    ]);
+
+    it('shows none after a save stopped before the database had it', function (Closure $save): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), ...$images()]);
+        PosterPage::saveWith($save);
+
+        $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', 'secret.png');
+
+        try {
+            $component->call('save');
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        ($this->refused)($component);
+    })->with([
+        'a hook throwing once the record is written' => [static function (PosterPage $page, Schema $schema): never {
+            $schema->getData();
+
+            throw new ValidationException(['data.cover' => ['No.']]);
+        }],
+        'change sets computed to see what changed' => [static function (PosterPage $page, Schema $schema): void {
+            $schema->getData();
+            $page->entityManager()->getUnitOfWork()->computeChangeSets();
+        }],
+        'a flush a listener refused' => [static function (PosterPage $page, Schema $schema): void {
+            $schema->getData();
+            $page->entityManager()->getEventManager()->addEventListener([Events::onFlush], new class {
+                public function onFlush(): never
+                {
+                    throw new DomainException('Locked.');
+                }
+            });
+
+            try {
+                $page->entityManager()->flush();
+            } catch (DomainException) {
+            }
+        }],
+        'a flush rolled back' => [static function (PosterPage $page, Schema $schema): void {
+            $connection = $page->entityManager()->getConnection();
+            $connection->beginTransaction();
+            $schema->getData();
+            $page->entityManager()->flush();
+            $connection->rollBack();
+        }],
+        'a manager closed' => [static function (PosterPage $page, Schema $schema): void {
+            $schema->getData();
+            $page->entityManager()->close();
+        }],
+        'a manager cleared' => [static function (PosterPage $page, Schema $schema): void {
+            $schema->getData();
+            $page->entityManager()->clear();
+        }],
+    ]);
+
+    it('shows none of a record a writable prop of the host binds', function (): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(): array => $images());
+
+        $component = $this->createLiveComponent(PosterPage::class, ['bound' => $this->entityManager()->getRepository(Poster::class)->findOneBy([], ['id' => 'ASC'])])
+            ->set('bound.cover', 'secret.png');
+
+        ($this->refused)($component);
+    });
+
+    it('shows none in a live component first drawn in the response of the refused save', function (): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover')]);
+        PosterPage::saveWith(static function (PosterPage $page, Schema $schema): void {
+            $page->showsChild = true;
+            $schema->getData();
+        });
+        $registry = $this->vault;
+        PosterChild::layOut(static function () use ($images, $registry): array {
+            $column = ImageColumn::make('cover');
+            $column->setFilesystemRegistry($registry);
+
+            return [$images(), [$column]];
+        });
+
+        $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', 'secret.png')->set('data.title', 'refuse');
+
+        try {
+            $component->call('save');
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        expect($component->render()->crawler()->filter('.sy-ta-image img'))->toHaveCount(1);
+        ($this->refused)($component);
+    });
+});
+
+describe('after a good save', function (): void {
+    it('shows the new image in the response that saved it, inside a transaction and out', function (bool $isTransaction): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(PosterPage $page): array => [
+            $vaulted(ImageEntry::make('cover')),
+            $vaulted(ImageEntry::make('coverPath')->checkFileExistence(false)->preventFilePathTampering(false)),
+            $vaulted(ImageEntry::make('artist.portrait')),
+            Actions::make([
+                EditAction::make('swap')->record(static fn(): Poster => $page->poster())->databaseTransaction($isTransaction)->schema([TextInput::make('cover')]),
+            ])->key('acts'),
+        ]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+        $component->callAction(TestAction::make('swap')->schemaComponent('acts', 'card'), ['cover' => 'other.png']);
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['other.png', 'other.png', 'own.png']);
+    })->with([true, false]);
+
+    it('shows the images of the records it wrote and of those a related one was added to', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [
+            Repeater::make('prints')->relationship()->components([TextInput::make('image'), $vaulted(ImageEntry::make('image'))]),
+            $vaulted(ImageEntry::make('prints.image')),
+        ]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+        /** @var PosterPage $page */
+        $page = $component->component();
+        $component->set('data.prints', [...$page->data['prints'], 'new' => ['image' => 'other.png']])->call('save');
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['mine.png', 'other.png', 'mine.png', 'other.png']);
+    });
+
+    it('keeps allowed images, a value object on the record and a field-level refusal notwithstanding', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $poster = $this->entityManager()->getRepository(Poster::class)->findOneBy([], ['id' => 'ASC']);
+        $poster->reference = Uuid::v4();
+        $poster->pinnedAt = new DateTimeImmutable();
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+        PosterPage::layOut(static fn(): array => [
+            TextInput::make('need')->required()->dehydrated(false),
+            $vaulted(ImageEntry::make('logo')->state('theirs.png')->preventFilePathTampering(false)),
+        ]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+
+        try {
+            $component->call('save');
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['theirs.png']);
+
+        $component->set('data.need', 'x')->set('data.title', 'Two')->call('save');
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['theirs.png']);
+    });
+
+    it('shows an allowed path of a page whose record Doctrine does not manage, while a field holds the same one', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [Group::make([
+            TextInput::make('logo'),
+            $vaulted(ImageEntry::make('logo')->preventFilePathTampering(false)),
+        ])->record(['logo' => 'mine.png'])]);
+
+        $component = $this->createLiveComponent(PosterPage::class)->set('data.logo', 'mine.png');
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['mine.png']);
     });
 });
 
 describe('what it shows', function (): void {
     it('shows the default image for a file the storage lacks, and passes a url state as it is', function (): void {
-        $entry = ImageProbe::vaulted($this->vault)(ImageEntry::make('photos')->defaultImageUrl('https://img.example.com/default.png'));
+        $entry = ImageProbe::vaulted($this->vault)(ImageEntry::make('photos')->defaultImageUrl('https://img.example.com/default.png')->preventFilePathTampering(false));
 
         expect($this->renderEntry($entry, ['photos' => ['missing.png', 'https://img.example.com/lamp.png', 'javascript://a.example/x']])->filter('img')->extract(['src']))
             ->toBe(['https://img.example.com/default.png', 'https://img.example.com/lamp.png', 'https://img.example.com/default.png']);

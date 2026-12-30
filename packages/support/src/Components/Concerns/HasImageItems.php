@@ -41,6 +41,25 @@ trait HasImageItems
      */
     protected ?string $cachedDiskName = null;
 
+    /**
+     * @internal machinery state: whether the path last asked for a URL was refused one
+     */
+    protected bool $isFilePathRefused = false;
+
+    /**
+     * What the record stores at this component's path, read once for all the items being drawn.
+     *
+     * @internal machinery state
+     *
+     * @var list<mixed>|null
+     */
+    protected ?array $drawnStoredValues = null;
+
+    /**
+     * @internal machinery state
+     */
+    protected bool $isDrawingItems = false;
+
     protected string|Closure|null $diskName = null;
 
     protected string|Closure|null $visibility = null;
@@ -416,6 +435,8 @@ trait HasImageItems
 
         // Security: asked before the disk is read, so a path an entry refuses never reaches the storage.
         if (! $this->canResolveStoredFile($state)) {
+            $this->isFilePathRefused = true;
+
             return null;
         }
 
@@ -446,9 +467,10 @@ trait HasImageItems
      * The state's images, one entry per state value, sliced to the limit: each value resolved to
      * a URL (a non-string or unresolvable value falls back to the default image), paired with
      * its alt text, the raw value the per-item tooltip and link closures are handed and the
-     * record it was read off. A blank state renders the default image alone when one is set.
+     * record it was read off. A blank state renders the default image alone when one is set. A refused path is marked,
+     * so no url() closure is asked to link to it.
      *
-     * @return list<array{url: ?string, alt: ?string, state: mixed, relatedRecord: object|null}>
+     * @return list<array{url: ?string, alt: ?string, state: mixed, relatedRecord: object|null, isRefused?: bool}>
      */
     public function getStateItems(): array
     {
@@ -474,17 +496,50 @@ trait HasImageItems
             $relatedRecords = array_slice($relatedRecords, 0, $limit);
         }
 
+        $this->isDrawingItems = true;
+
+        try {
+            return $this->resolveImageItems($values, $relatedRecords);
+        } finally {
+            $this->isDrawingItems = false;
+            $this->drawnStoredValues = null;
+        }
+    }
+
+    /**
+     * @param list<mixed>       $values
+     * @param list<object|null> $relatedRecords
+     *
+     * @return list<array{url: ?string, alt: ?string, state: mixed, relatedRecord: object|null, isRefused: bool}>
+     */
+    private function resolveImageItems(array $values, array $relatedRecords): array
+    {
         return array_map(
-            fn(mixed $value, ?object $relatedRecord): array => [
-                'url' => (filled($value) && is_string($value) ? $this->getImageUrl($value, $relatedRecord) : null)
-                    ?? $this->getDefaultImageUrl($value, $relatedRecord),
-                'alt' => $this->getAlt($value, $relatedRecord),
-                'state' => $value,
-                'relatedRecord' => $relatedRecord,
-            ],
+            function (mixed $value, ?object $relatedRecord): array {
+                $this->isFilePathRefused = false;
+                $url = filled($value) && is_string($value) ? $this->getImageUrl($value, $relatedRecord) : null;
+
+                return [
+                    'url' => $url ?? $this->getDefaultImageUrl($value, $relatedRecord),
+                    'alt' => $this->getAlt($value, $relatedRecord),
+                    'state' => $value,
+                    'relatedRecord' => $relatedRecord,
+                    'isRefused' => $this->isFilePathRefused,
+                ];
+            },
             $values,
             $relatedRecords,
         );
+    }
+
+    /**
+     * @param Closure(): list<mixed> $read
+     *
+     * @return list<mixed>
+     */
+    private function readStoredValues(Closure $read): array
+    {
+        return $this->isDrawingItems ? $this->drawnStoredValues ??= $read() : $read();
     }
 
     public function getStateOverLimitCount(): int

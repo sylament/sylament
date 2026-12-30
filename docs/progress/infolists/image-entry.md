@@ -25,7 +25,9 @@ The entry adds the partial, the stylesheet, its default heights and `limitedRema
 | `limitedRemainingTextSeparate()` / `isLimitedRemainingTextSeparate()` | [`ImageEntry::limitedRemainingTextSeparate()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | skipped | — | [diverges](#a-separate-remaining-text-is-refused) |
 | `height()` / `width()` / `size()` / `getHeight()` / `getWidth()` | [`ImageEntry::height()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | skipped | — | [deprecated: use `imageHeight()` and its siblings](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | `getCustomVisibility()` | [`ImageEntry::getCustomVisibility()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | skipped | — | [diverges](../support/has-state-items.md#url-minting-is-the-registrys-and-visibility-defers-to-the-storage) |
-| [Which stored paths get a URL: `canResolveStoredFile()`](../../../packages/infolists/src/Components/ImageEntry.php) | [`ImageEntry::getStoredFilePaths()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | done | — | [diverges](#a-path-gets-a-url-only-when-the-database-or-nothing-a-client-sent-vouches-for-it) · [semantics](#a-preview-of-a-picked-path-shows-nothing-until-it-is-saved) · [semantics](#what-the-rule-cannot-see) |
+| [Which stored paths get a URL: `canResolveStoredFile()`](../../../packages/infolists/src/Components/ImageEntry.php) | [`ImageEntry::getStoredFilePaths()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | done | — | [diverges](#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) · [semantics](#what-a-developer-allows-and-why) · [semantics](#what-nothing-here-can-see) |
+| [`preventFilePathTampering()` / `shouldPreventFilePathTampering()`](../../../packages/infolists/src/Components/ImageEntry.php) | [`BaseFileUpload::preventFilePathTampering()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) |
+| [`setStoredValues()`](../../../packages/infolists/src/Components/ImageEntry.php) | — (Sylament-only) | done | — | [semantics](#what-nothing-here-can-see) |
 | [The partial: a link and a tooltip per image, the placeholder and the empty tooltip](../../../packages/infolists/templates/partials/ImageEntry/index.html.twig) | [`ImageEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | done | — | [column.md](../tables/column.md#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) |
 | [`image-entry.css`](../../../packages/infolists/assets/src/styles/components/image-entry.css) | [`components/image.css`](../../../vendor/filament/infolists/resources/css/components/image.css) | done | — | [diverges](../support/has-state-items.md#the-sy-size-base-css-arm-is-not-ported) |
 
@@ -41,21 +43,23 @@ Each block wraps its region inside the region's condition, and all are captured 
 
 ## Semantics
 
-### A preview of a picked path shows nothing until it is saved
+### What a developer allows and why
 
-`ImageEntry::make('preview')->state(fn (Get $get) => $get('logo'))` shows the path the record stores, and no image once the user picks another, because the new one stands only in what the browser sent.
-A preview of a picked file is a closure that answers the URL itself, after it has checked that this user may see the path: a URL state is no path and is drawn as it is.
+`preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => …)` answers for each path the record does not store at the entry's place, with `$file` beside the usual injections, and `preventFilePathTampering(false)` allows every path.
+A path from a getter, a `state()` or `default()` closure, an array row or a class Doctrine does not map needs it, because nothing here can tell whether a client wrote it.
+An allowed path still shows the default image while a managed record [holds something the database does not](../schemas/stored-values.md#what-differs-from-the-database), as after a save the record's own validation refused.
 
-After a save that the record's own validation refused, a path the database does not hold at the entry's own path, such as one a getter computes, shows the default image in that one response.
+A path nobody allowed throws a `LogicException` where no save could ever put it: the entry has a `state()` of its own or its value comes from a `default()`, or its record is an array or a class Doctrine does not map, or its path names a getter or an unmapped property.
+Where the place is mapped, a typed path or a new or detached record, and over a [state marked as the client's](../schemas/component.md), it shows the default image instead, because the client brought that about.
 
-### What the rule cannot see
+A refused path draws no `url()` of its own image, since that link would be the refused file's.
+`defaultImageUrl()`, `alt()`, `tooltip()` and `extraImgAttributes()` still get the value, which may be what a client typed, so a `defaultImageUrl()` closure must not build a file's link from it.
 
-The rule follows the values a client wrote, never what the application's code makes of them.
+### What nothing here can see
 
-- A closure that builds a path out of `$get()`, such as `'covers/' . $get('file')`, hands the client every file in that folder.
-- A closure that reads a path from `$arguments` or from the request lets the client choose it.
-- A closure that looks a record up by a key the client chose shows that record's file, as it shows any of its values; whether the user may see that record is the application's to decide.
-- A component's `saveRelationshipsUsing()` hook that throws after a form has written part of the record leaves the form's write unflagged, so only the search of what the client sent protects a computed path in that response.
+- An allowed path is the developer's to vouch for: a `state()` closure that reads `$get()`, a property of the host, `$arguments` or the request hands the client the choice of it.
+- A closure that looks a record up by a key the client chose shows that record's file, as it shows any of its values.
+- [What `StoredValues` cannot see](../schemas/stored-values.md#what-nothing-here-can-see).
 
 ## Divergences
 
@@ -63,16 +67,12 @@ The rule follows the values a client wrote, never what the application's code ma
 
 Filament stores `$isSeparate` and reads it nowhere, so `limitedRemainingText()` here keeps its parameter and throws a `LogicException` for anything but `false`.
 
-### A path gets a URL only when the database or nothing a client sent vouches for it
+### An image entry shows only what the database stores unless told otherwise
 
 Filament refuses a private path only when the state is marked as coming from the browser and the record does not store it, which closes a typed path in a repeater item.
 A browser-written path reaches an entry unmarked through a component's own `state()` or `default()` closure, a layout's `record()` closure, a schema's `state()` over the host's properties, and a record that a refused save left holding what was typed.
 Sylament also reads a file's visibility from its storage, so testing the configured visibility as Filament does would not be enough.
 
-So a path, never a URL or a `data:` state, gets a URL when one of these holds, and else the default image or none, before the storage is asked about it.
-
-1. The database stores it at the entry's own path: [Doctrine's original data](../schemas/stored-values.md) of the record that owns the state, an item's key matching any and `separator()` splitting a stored value.
-2. Nothing the client sent can have made it: it stands nowhere in what the host's writable props hold, or in what a field's state casts make of its value, except where the database holds the same path at that same place; a state [marked as the client's](../schemas/component.md) was found there; and no form has written onto a record in this request while a managed record still differs from what is stored, or while the entry's own record is one the database does not hold.
-
-A record Doctrine does not manage stores nothing, so after any save a computed path over one shows the default image in that response.
-The rule searches every writable `LiveProp` rather than the schemas' state alone, so a path `$get()` reads from a property of the host that no schema holds is covered.
+So a path, never a URL or a `data:` state, gets a URL when the database stores it at the entry's own place on the record that owns the state, an item's key matching any and `separator()` splitting a stored value, or when the developer [allows it](#what-a-developer-allows-and-why).
+Otherwise the image is the default one or none, before the storage is asked about the path.
+Nothing searches what the client sent.

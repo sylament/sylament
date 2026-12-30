@@ -6,27 +6,13 @@
         @apply tabular-nums;
     }
 
-    &.sy-in-text-affixed {
-        @apply flex gap-3;
-    }
-
-    & .sy-in-text-affixed-content {
-        @apply min-w-0 flex-1;
-    }
-
-    & .sy-in-text-affix {
-        @apply flex items-center gap-3 self-stretch;
-    }
-
     /* The list-limit message stacks under the values. */
-    &.sy-in-text-list-limited:not(.sy-in-text-affixed),
-    &.sy-in-text-list-limited .sy-in-text-affixed-content {
+    &.sy-in-text-list-limited {
         @apply flex flex-col gap-y-1;
-    }
 
-    &.sy-in-text-list-limited.sy-in-text-has-badges:not(.sy-in-text-affixed),
-    &.sy-in-text-list-limited.sy-in-text-has-badges .sy-in-text-affixed-content {
-        @apply gap-y-2;
+        &.sy-in-text-has-badges {
+            @apply gap-y-2;
+        }
     }
 
     /* Inside, so a wrapped bullet line indents under its own text rather than the marker. */

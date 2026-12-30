@@ -46,13 +46,12 @@ final class Selectors
      */
     public const string NUMERIC = '.sy-in-text.sy-numeric';
 
-    public const string AFFIX = '.sy-in-text-affix';
+    public const string TEXT = '.sy-in-text';
 
-    public const string PREFIX_AFFIX = self::AFFIX . ':first-child';
-
-    public const string SUFFIX_AFFIX = self::AFFIX . ':last-child';
-
-    public const string AFFIXED_CONTENT = '.sy-in-text-affixed-content';
+    /**
+     * The actions beside an entry's content, before it or after it.
+     */
+    public const string AFFIX = '.sy-in-entry-affix';
 
     /**
      * The end of a selector that names the element holding what the entry shows by its tag or its own attributes first.

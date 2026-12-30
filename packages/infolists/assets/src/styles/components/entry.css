@@ -42,8 +42,13 @@
     @apply flex w-full items-center gap-x-3;
 }
 
+.sy-in-entry-affix {
+    @apply flex items-center gap-3 self-stretch;
+}
+
 .sy-in-entry-content {
-    @apply block w-full text-start;
+    /* A long value shrinks beside an affix rather than pushing it out. */
+    @apply block w-full min-w-0 text-start;
 
     &.sy-align-center {
         @apply text-center;

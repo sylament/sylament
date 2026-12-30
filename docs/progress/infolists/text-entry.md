@@ -34,7 +34,7 @@ It adds `prose()` and the actions beside its value.
 | `copyable()`, `copyableState()`, `copyMessage()`, `copyMessageDuration()` | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php) | done | — | [copyable.md](../support/copyable.md) |
 | The standalone copy item's name, *Copy {label}* | [`TextEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/TextEntry.php) | todo | — | [text-column.md](../tables/text-column.md#a-standalone-copy-item-is-named-by-its-text-where-filament-names-it-copy-label) |
 | [`url()` on each value of a list](../../../packages/infolists/templates/partials/TextEntry/index.html.twig) | [`TextEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/TextEntry.php) | done | — | [semantics](#a-url-for-the-whole-entry-links-no-value) |
-| [`prefixAction()`, `prefixActions()`, `suffixAction()`, `suffixActions()`](../../../packages/infolists/src/Components/Concerns/HasAffixActions.php) | [`Concerns\HasAffixes`](../../../vendor/filament/infolists/src/Components/Concerns/HasAffixes.php) | done | — | [semantics](#an-affix-action-inside-an-entry-that-is-a-link-or-a-button-is-nested-in-it) · [diverges](#the-affix-actions-have-a-trait-of-their-own-name) |
+| [`prefixAction()`, `prefixActions()`, `suffixAction()`, `suffixActions()`](../../../packages/infolists/src/Components/Concerns/HasAffixActions.php) | [`Concerns\HasAffixes`](../../../vendor/filament/infolists/src/Components/Concerns/HasAffixes.php) | done | — | [diverges](#affix-actions-stand-beside-the-entrys-link-or-button) · [diverges](#the-affix-actions-have-a-trait-of-their-own-name) |
 | `avg()`, `counts()`, `max()`, `min()`, `sum()` | [`TextEntry`](../../../vendor/filament/infolists/src/Components/TextEntry.php) | todo | — | — |
 | `isoDate()`, `isoDateTime()`, `isoTime()` and their tooltips | [`Concerns\CanFormatState`](../../../vendor/filament/infolists/src/Components/Concerns/CanFormatState.php) | blocked | locale-aware formatting | [can-format-state.md](../support/can-format-state.md#the-iso-family-waits-on-locale-aware-formatting-and-only-on-that) |
 | [`text-entry.css`](../../../packages/infolists/assets/src/styles/components/text-entry.css) | [`components/text.css`](../../../vendor/filament/infolists/resources/css/components/text.css), [`index.css`](../../../vendor/filament/infolists/resources/css/index.css) | done | — | — |
@@ -66,12 +66,6 @@ A joined list is one element, so it takes the look when any of its values does, 
 A `url()` that reads neither `$state` nor `$relatedRecord` is [the wrapper's](entry.md#the-content-is-a-button-only-for-an-action-a-click-can-run), so no value inside is a link.
 One that reads them links each value, and the wrapper is then neither link nor button, whatever `action()` says.
 
-### An affix action inside an entry that is a link or a button is nested in it
-
-The wrapper draws its link or button around all an entry shows, affix actions included, as Filament's does.
-A `<button>` inside a `<button>` is not HTML: a browser closes the outer one where the inner one starts.
-An entry with `action()` beside an affix action therefore breaks apart in the page.
-
 ## Divergences
 
 ### The partial draws the columns shape
@@ -88,3 +82,15 @@ Filament draws an empty item for each, which shows as separators with nothing be
 
 Filament's entry trait is `HasAffixes`, and holds actions only.
 Forms' `HasAffixes` holds text and icon affixes beside the actions, whose `prefix()` and `suffix()` collide with the formatting's, so the entry's trait is `HasAffixActions`, after the [contract](../../../packages/schemas/src/Components/Contracts/HasAffixActions.php) it answers.
+
+### Affix actions stand beside the entry's link or button
+
+The partial hands its affix actions to the wrapper's [`contentPrefix` and `contentSuffix` slots](entry.md#the-wrapper-takes-what-stands-beside-its-link-or-button-apart), which draw them beside the content element.
+Filament's partial draws them inside what the wrapper puts in its `<a>` or `<button>`.
+A `<button>` inside a `<button>` is not HTML: a browser closes the outer one where the inner one starts, the page's root element ends early with it, and UX Live Component then refuses every response of the page.
+Inside an `<a>`, a click on the affix also follows the link.
+An application's own `entryWrapperView()` has to print both slots, or its text entries draw no affix actions.
+
+Two controls stay inside the element, where Filament has them.
+A link stored in an `html()`, `markdown()` or `prose()` value splits the entry's own `url()` link around it, since a link cannot hold a link.
+A `copyable()` value under a `url()` or `action()` takes a click on its text for copying, so the link or action answers beside the text and by keyboard.

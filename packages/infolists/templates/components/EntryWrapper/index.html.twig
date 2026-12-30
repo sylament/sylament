@@ -1,6 +1,8 @@
 {% props
     entry,
 
+    contentPrefix = sy_markup(block('contentPrefix') ?? ''),
+    contentSuffix = sy_markup(block('contentSuffix') ?? ''),
     content = sy_markup(block('content') ?? '')
 %}
 
@@ -111,9 +113,14 @@
                     <div class="sy-in-entry-content-slot">{{ sy_render_component(beforeContentSchema) }}</div>
                 {% endif %}
 
+                {# The slots stand beside the element, which may be a link or a button and so can hold neither. #}
+                {% if contentPrefix is not empty %}<div class="sy-in-entry-affix">{{ contentPrefix }}</div>{% endif %}
+
                 <{{ contentTag }} {{ sy_attrs({
                     class: ['sy-in-entry-content', entry.getAlignmentClass],
                 }, contentAttributes, closeAttributes) }}>{{ content }}</{{ contentTag }}>
+
+                {% if contentSuffix is not empty %}<div class="sy-in-entry-affix">{{ contentSuffix }}</div>{% endif %}
 
                 {{ sy_render_component(afterContentSchema) }}
             </div>

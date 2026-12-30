@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
+use Dom\HTMLDocument;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Infolists\Components\TextEntry;
+use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
 use Sylament\Support\Enums\TextSize;
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Forms\TranslatedStatus;
@@ -42,10 +45,15 @@ describe('what it shows', function (): void {
         'a path across an empty list' => ['author.name', new ArrayCollection()],
     ]);
 
-    it('shows a value that is zero or false, not the placeholder', function (): void {
-        expect($this->renderEntry(TextEntry::make('count')->placeholder('None'), ['count' => [0]]))
-            ->toContainElement(Selectors::TEXT_ITEM, '0');
-    });
+    it('shows an item, not the placeholder, for zero, and an empty one for false', function (mixed $value, string $shown): void {
+        $render = $this->renderEntry(TextEntry::make('count')->placeholder('None'), ['count' => [$value]]);
+
+        expect($render->filter(Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text()))->toBe([$shown])
+            ->and($render->filter(Selectors::PLACEHOLDER))->toHaveCount(0);
+    })->with([
+        'zero' => [0, '0'],
+        'false' => [false, ''],
+    ]);
 
     it('lists its values joined, as badges, on lines of their own or as bullets', function (): void {
         $items = fn(TextEntry $entry): array => $this->renderEntry($entry, ['tags' => ['oak', 'ash']])
@@ -139,12 +147,82 @@ describe('its affix actions', function (): void {
             ->suffixActions([Action::make('after')->icon('heroicons:check'), Action::make('never')->icon('heroicons:check')->visible(false)]), ['__key' => '1', 'title' => 'Dune']);
         $hidden = $this->renderEntry(TextEntry::make('title')
             ->prefixAction(Action::make('before')->icon('heroicons:check')->visible(static fn(string $state): bool => $state !== 'Dune')), ['__key' => '1', 'title' => 'Dune']);
+        $affixes = $render->filter(Selectors::AFFIX);
 
-        expect($render->filter(Selectors::PREFIX_AFFIX . ' ' . SupportSelectors::SMALL_ICON_BUTTON))->toHaveCount(1)
-            ->and($render->filter(Selectors::SUFFIX_AFFIX . ' ' . SupportSelectors::SMALL_ICON_BUTTON))->toHaveCount(1)
-            ->and($render)->toContainElement(Selectors::AFFIXED_CONTENT, 'Dune')
-            ->and($hidden->filter(Selectors::AFFIX))->toHaveCount(0)
-            ->and($hidden->filter(Selectors::AFFIXED_CONTENT))->toHaveCount(0);
+        expect($affixes)->toHaveCount(2)
+            ->and($affixes->first()->filter(ActionsSelectors::trigger('before') . SupportSelectors::SMALL_ICON_BUTTON))->toHaveCount(1)
+            ->and($affixes->last()->filter(ActionsSelectors::trigger('after') . SupportSelectors::SMALL_ICON_BUTTON))->toHaveCount(1)
+            ->and($render->filter(Selectors::AFFIX . ' button'))->toHaveCount(2)
+            ->and($hidden->filter(Selectors::AFFIX))->toHaveCount(0);
+    });
+
+    it('stands beside the link or button of an entry, so a browser keeps the page in one piece', function (Closure $give, string $content): void {
+        $entry = $give(TextEntry::make('title')->prefixAction(Action::make('before'))->suffixAction(Action::make('after')));
+        $html = (string) Schema::make()->record(['__key' => '1', 'title' => 'Dune'])->components([$entry])->render($this->getContainer()->get('twig'));
+        $page = HTMLDocument::createFromString("<!DOCTYPE html><body>{$html}</body>", LIBXML_NOERROR);
+        $element = $page->querySelector($content . Selectors::content());
+
+        expect($page->body?->childElementCount)->toBe(1)
+            ->and(mb_trim((string) $element?->textContent))->toBe('Dune')
+            ->and($element?->querySelector('a, button'))->toBeNull();
+
+        foreach (['before', 'after'] as $name) {
+            $button = $page->querySelector(ActionsSelectors::trigger($name));
+
+            expect($button)->not->toBeNull()
+                ->and($button?->closest(Selectors::content()))->toBeNull()
+                ->and($button?->closest(Selectors::ENTRY))->not->toBeNull();
+        }
+    })->with([
+        'action()' => [static fn(TextEntry $entry): TextEntry => $entry->action(Action::make('open')), 'button'],
+        'url()' => [static fn(TextEntry $entry): TextEntry => $entry->url('/books/dune'), 'a'],
+    ]);
+
+    it("is drawn inside a wrapper an application's override adds around the shipped one", function (): void {
+        $this::bootKernel(['environment' => 'template_overrides']);
+        $render = $this->renderEntry(TextEntry::make('title')->suffixAction(Action::make('after')), ['__key' => '1', 'title' => 'Dune']);
+
+        expect($render->filter(Selectors::AFFIX . ' ' . ActionsSelectors::trigger('after')))->toHaveCount(1);
+    });
+
+    it('is not drawn over a blank state, where the placeholder stands with its tooltip', function (): void {
+        $render = $this->renderEntry(TextEntry::make('title')->placeholder('None')->emptyTooltip('Never given')->suffixAction(Action::make('after')), ['__key' => '1', 'title' => null]);
+
+        expect($render)->toContainElement(Selectors::TEXT . '[title="Never given"]', 'None')
+            ->and($render->filter(Selectors::AFFIX))->toHaveCount(0);
+    });
+});
+
+describe('each value of a list over a relation', function (): void {
+    it('takes its color, title, link and copied text from its own record', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top'));
+        $cabinet->addDrawer(new CabinetDrawer('Bottom'));
+        $items = $this->renderEntry(TextEntry::make('drawers.label')
+            ->listWithLineBreaks()
+            ->color(static fn(CabinetDrawer $relatedRecord): string => $relatedRecord->label === 'Top' ? 'success' : 'danger')
+            ->tooltip(static fn(CabinetDrawer $relatedRecord): string => "Shelf of {$relatedRecord->label}")
+            ->url(static fn(CabinetDrawer $relatedRecord): string => "/drawers/{$relatedRecord->label}", shouldOpenInNewTab: true)
+            ->copyable()
+            ->copyableState(static fn(CabinetDrawer $relatedRecord): string => "Drawer {$relatedRecord->label}"), $cabinet)
+            ->filter(Selectors::TEXT_ITEM);
+
+        foreach (['Top' => 'success', 'Bottom' => 'danger'] as $label => $color) {
+            $item = $items->eq($label === 'Top' ? 0 : 1);
+
+            expect($item->matches(SupportSelectors::color($color)))->toBeTrue()
+                ->and($item->filter(SupportSelectors::COPYABLE . "[title=\"Shelf of {$label}\"]" . SupportSelectors::clipboardValue('text', "Drawer {$label}")))->toHaveCount(1)
+                ->and($item->filter("a[href=\"/drawers/{$label}\"][target=\"_blank\"]")->text())->toBe($label);
+        }
+    });
+
+    it('stands in a root that wraps, aligned and in figures of equal width where asked, each value clamped', function (): void {
+        $entry = static fn(): TextEntry => TextEntry::make('plays')->numeric()->alignEnd()->lineClamp(2);
+        $render = $this->renderEntry($entry(), ['plays' => 1234]);
+
+        expect($render->filter(Selectors::NUMERIC . SupportSelectors::WRAPPED . SupportSelectors::align('end')))->toHaveCount(1)
+            ->and($render->filter(Selectors::TEXT_ITEM . '[style*="--_sy-line-clamp: 2"]'))->toHaveCount(1)
+            ->and($this->renderEntry($entry()->wrap(false), ['plays' => 1234])->filter(Selectors::TEXT . SupportSelectors::WRAPPED))->toHaveCount(0);
     });
 });
 
@@ -202,6 +280,22 @@ describe('on a live page', function (): void {
             ->mountAction(TestAction::make('recode')->schemaComponent('details.code', schema: 'card'));
 
         expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, "Recode cabinet {$this->cabinet->id}, now 4711?");
+    });
+
+    it("answers an action of the entry after one of its suffix, the page's one root kept", function (): void {
+        $heading = static fn(string $name): Action => Action::make($name)->requiresConfirmation()->modalHeading(ucfirst($name) . ' the cabinet?');
+        CabinetPage::layOut(static fn(): array => [
+            TextEntry::make('details.code')->action($heading('open'))->suffixAction($heading('recode')),
+            TextEntry::make('details.code'),
+        ]);
+        $tester = $this->createLiveComponent(CabinetPage::class, ['cabinetId' => $this->cabinet->id])
+            ->mountAction(TestAction::make('recode')->schemaComponent('details.code', schema: 'card'));
+        $page = HTMLDocument::createFromString('<!DOCTYPE html><body>' . $tester->render()->toString() . '</body>', LIBXML_NOERROR);
+
+        expect($page->body?->childElementCount)->toBe(1)
+            ->and($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Recode the cabinet?')
+            ->and($tester->unmountAction()->mountAction(TestAction::make('open')->schemaComponent('details.code', schema: 'card'))->render()->crawler())
+            ->toContainElement(SupportSelectors::MODAL_HEADING, 'Open the cabinet?');
     });
 
     it('reads a state that queries once for all its values, badges, limit and colors', function (): void {

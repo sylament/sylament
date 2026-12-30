@@ -14,7 +14,6 @@
 
 {% set prefixActions = items is empty ? [] : component.getPrefixActions|filter(action => action.isVisible) %}
 {% set suffixActions = items is empty ? [] : component.getSuffixActions|filter(action => action.isVisible) %}
-{% set hasAffixActions = prefixActions is not empty or suffixActions is not empty %}
 
 {% set lineClamp = component.getLineClamp %}
 {% set iconPositionValue = component.getIconPosition.value %}
@@ -52,21 +51,9 @@
                 component.canWrap ? 'sy-wrapped' : null,
                 isBulleted ? 'sy-bulleted' : null,
                 isListWithLineBreaks ? 'sy-in-text-has-line-breaks' : null,
-                hasAffixActions ? 'sy-in-text-affixed' : null,
                 overLimitCount > 0 ? 'sy-in-text-list-limited' : null,
             ],
         }, component.getExtraAttributes, listStimulus) }}>
-            {%- if hasAffixActions -%}
-                {%- if prefixActions is not empty -%}
-                    <div class="sy-in-text-affix">
-                        {%- for action in prefixActions -%}
-                            {{- sy_render_component(action) -}}
-                        {%- endfor -%}
-                    </div>
-                {%- endif -%}
-                <div class="sy-in-text-affixed-content">
-            {%- endif -%}
-
             {%- if isList -%}<ul>{%- endif -%}
 
             {%- for item in items -%}
@@ -191,19 +178,12 @@
                     </div>
                 {%- endblock text_entry_list_limited_message -%}
             {%- endif -%}
-
-            {%- if hasAffixActions -%}
-                </div>
-                {%- if suffixActions is not empty -%}
-                    <div class="sy-in-text-affix">
-                        {%- for action in suffixActions -%}
-                            {{- sy_render_component(action) -}}
-                        {%- endfor -%}
-                    </div>
-                {%- endif -%}
-            {%- endif -%}
         </div>
     {%- endif -%}
 {% endset %}
 
-<twig:component :is="component.getEntryWrapperView" :entry="component">{{- entryContent -}}</twig:component>
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="contentPrefix">{%- for action in prefixActions -%}{{- sy_render_component(action) -}}{%- endfor -%}</twig:block>
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+    <twig:block name="contentSuffix">{%- for action in suffixActions -%}{{- sy_render_component(action) -}}{%- endfor -%}</twig:block>
+</twig:component>

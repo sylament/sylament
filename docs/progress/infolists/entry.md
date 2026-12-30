@@ -27,7 +27,7 @@ It adds the name with its state path, the humanized label, the state setters, an
 | [`getLabel()`](../../../packages/infolists/src/Components/Entry.php) humanization | [`Entry::getLabel()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [translations.md](../translations.md#symfonys-kebab-and-title-differ-from-laravels-on-acronyms-a-leading-separator-and-hyphens) |
 | [`state()` / `getStateUsing()` / `getState()`](../../../packages/infolists/src/Components/Entry.php) | [`Entry::state()` …](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [semantics](#a-render-draws-one-read-of-the-state) · [semantics](#a-closure-over-state-that-is-asked-outside-the-render-reads-the-state-again) · [semantics](#set-at-an-entrys-path-gives-it-a-state-for-that-response) |
 | [`isStateBound()` / `isDehydrated()` / `callAfterStateHydrated()`](../../../packages/infolists/src/Components/Entry.php) | [`Entry::isDehydrated()`](../../../vendor/filament/infolists/src/Components/Entry.php), [`HasState::hydrateState()`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [semantics](#an-entry-holds-nothing-of-a-form-and-neither-does-a-field-in-its-slots) · [component.md](../schemas/component.md#a-component-that-only-displays-is-not-state-bound) |
-| [`EntryWrapper`](../../../packages/infolists/templates/components/EntryWrapper/index.html.twig) | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [semantics](#the-label-column-is-drawn-only-when-it-holds-something) · [has-entry-wrapper.md](../schemas/has-entry-wrapper.md) |
+| [`EntryWrapper`](../../../packages/infolists/templates/components/EntryWrapper/index.html.twig), with the `contentPrefix` / `contentSuffix` slots | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [semantics](#the-label-column-is-drawn-only-when-it-holds-something) · [semantics](#the-wrapper-takes-what-stands-beside-its-link-or-button-apart) · [has-entry-wrapper.md](../schemas/has-entry-wrapper.md) |
 | `url()` and `action()` on the content | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [diverges](#the-content-is-a-button-only-for-an-action-a-click-can-run) · [diverges](../schemas/can-open-url.md#a-column-url-is-sanitized-where-filament-only-warns) |
 | [`HasSlotSchemas`](../../../packages/schemas/src/Components/Concerns/HasSlotSchemas.php) (schemas): the eight label and content slots | [`Entry::aboveLabel()` …](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [has-slot-schemas.md](../schemas/has-slot-schemas.md) |
 | [`HasHint`](../../../packages/schemas/src/Components/Concerns/HasHint.php) (schemas) | [`HasHint`](../../../vendor/filament/infolists/src/Components/Concerns/HasHint.php) | done | — | [has-hint.md](../schemas/has-hint.md) |
@@ -48,7 +48,7 @@ An application overrides a block in `templates/components/SylamentInfolists/Entr
 | Block | Template | Region | Wraps | Captured |
 | --- | --- | --- | --- | --- |
 | `entry_wrapper_label` | [`EntryWrapper`](../../../packages/infolists/templates/components/EntryWrapper/index.html.twig) | the visible label (`label()`) with the label schemas (`aboveLabel()`, `belowLabel()`, `beforeLabel()`, `afterLabel()`) and the hint, the column empty when an inline label has nothing to show | `<div class="sy-in-entry-label-col">`, inside its `{% if %}`; the screen-reader-only label of a hidden label stays outside | no |
-| `entry_wrapper_content` | [`EntryWrapper`](../../../packages/infolists/templates/components/EntryWrapper/index.html.twig) | what the entry shows, as the link, the button or the plain element its `url()` and `action()` ask for, with the content schemas (`aboveContent()`, `belowContent()`, `beforeContent()`, `afterContent()`) and the helper text | `<div class="sy-in-entry-content-col">` | no |
+| `entry_wrapper_content` | [`EntryWrapper`](../../../packages/infolists/templates/components/EntryWrapper/index.html.twig) | what the entry shows, as the link, the button or the plain element its `url()` and `action()` ask for, with the content schemas (`aboveContent()`, `belowContent()`, `beforeContent()`, `afterContent()`), the `contentPrefix` and `contentSuffix` slots and the helper text | `<div class="sy-in-entry-content-col">` | no |
 
 ## Semantics
 
@@ -100,6 +100,12 @@ The column is there for a visible label, for one of the four label slots that sh
 The four slots are drawn before the column is decided, as in Filament, because a slot whose components are all hidden draws nothing.
 So `hiddenLabel()` without a hint, or beside a hint action the user may not run, leaves the label to a screen reader alone and no gap above the content.
 The label is `role="term"` and the element around the content `role="definition"`, as in Filament.
+
+### The wrapper takes what stands beside its link or button apart
+
+The content element is a link or a button for an entry with a `url()` or an `action()`, so an entry's template hands a control of its own to the `contentPrefix` or `contentSuffix` slot rather than to `content`.
+Each filled slot is drawn in a `sy-in-entry-affix` element on its side of the content element.
+[`TextEntry`](text-entry.md#affix-actions-stand-beside-the-entrys-link-or-button) draws its affix actions there.
 
 ### The wrapper draws neither tooltip, placeholder nor extra attributes
 

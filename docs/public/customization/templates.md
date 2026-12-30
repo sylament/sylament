@@ -732,7 +732,7 @@ Its blocks read `entry`, the entry it draws.
 | Block | What it wraps |
 | --- | --- |
 | `entry_wrapper_label` | The label column with the visible label, the hint and the label schemas, drawn when the entry has one of them, and empty when an inline label has none to draw |
-| `entry_wrapper_content` | What the entry shows, as a link, a button or a plain element, with the content schemas and the helper text |
+| `entry_wrapper_content` | What the entry shows, as a link, a button or a plain element, with what stands before and after it, the content schemas and the helper text |
 
 `@SylamentInfolists/partials/TextEntry/index.html.twig` draws what a text entry shows, inside its wrapper.
 Override it at `templates/bundles/SylamentInfolistsBundle/partials/TextEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/TextEntry/index.html.twig`.

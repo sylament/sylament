@@ -2,19 +2,21 @@
 description: The item logic of the column kinds, one state read as a list of values and each drawn with its own settings.
 ports:
   - vendor/filament/tables/src/Columns/ColorColumn.php
+  - vendor/filament/tables/src/Columns/IconColumn.php
   - vendor/filament/tables/src/Columns/ImageColumn.php
   - vendor/filament/tables/src/Columns/TextColumn.php
 owns:
   - packages/support/src/Components/Concerns/HasColorItems.php
+  - packages/support/src/Components/Concerns/HasIconItems.php
   - packages/support/src/Components/Concerns/HasImageItems.php
   - packages/support/src/Components/Concerns/HasStateItems.php
   - packages/support/src/Components/Concerns/HasTextItems.php
 ---
 # State items (support)
 
-[`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
-They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
-A composing class answers `getState()`, and for text also `formatState()` and `describeForFormatting()`, what a failure message calls it; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
+[`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasIconItems`](../../../packages/support/src/Components/Concerns/HasIconItems.php) those of icons, with the color and icon maps of [state-decorations.md](state-decorations.md) under them, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
+They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones, [`IconColumn`](../tables/icon-column.md) the icon ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
+A composing class answers `getState()`, and for text also `formatState()` and `describeForFormatting()`, what a failure message calls it; for icons `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
 The partial that loops the items stays with its column.
 
 ## Surface
@@ -42,6 +44,15 @@ The partial that loops the items stays with its column.
 | [`getLimitedRemainingTextSizeClass()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | — (Sylament-only) | done | — | [diverges](#the-sy-size-base-css-arm-is-not-ported) |
 | [`getStateItems()` — the cell's swatch list](../../../packages/support/src/Components/Concerns/HasColorItems.php) | — (Sylament-only) | done | — | [semantics](#the-copy-values-are-resolved-only-for-a-copyable-swatch) |
 | [The sanitized color of a swatch](../../../packages/support/src/Components/Concerns/HasColorItems.php) | [`ColorColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/ColorColumn.php) | done | — | [diverges](#only-a-string-or-a-backed-enums-value-reaches-the-sanitizer) |
+| [`boolean()` / `isBoolean()`](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::boolean()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#boolean-reads-the-state-by-php-truthiness) |
+| [`true()` / `trueIcon()` / `trueColor()` and their getters](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::true()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
+| [`false()` / `falseIcon()` / `falseColor()` and their getters](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::false()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#every-true-and-false-setter-turns-the-column-boolean) |
+| [`getIcon()` / `getColor()` — the base getters with the boolean arm under them](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::getIcon()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#a-null-state-is-not-false) |
+| [`size()` / `getSize()`](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::size()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#base-is-a-size-that-means-no-size-and-the-default-is-large) · [diverges](#a-size-string-that-names-no-iconsize-case-draws-a-medium-icon) |
+| [`listWithLineBreaks()` / `isListWithLineBreaks()`](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::listWithLineBreaks()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | — |
+| [`getStateItems()` — the cell's icon list](../../../packages/support/src/Components/Concerns/HasIconItems.php) | — (Sylament-only) | done | — | [semantics](#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included) |
+| [The screen-reader text alternative beside each icon](../../../packages/support/src/Components/Concerns/HasIconItems.php) | [`IconColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/IconColumn.php) | done | — | [semantics](#the-icon-is-hidden-and-the-span-beside-it-is-the-only-name) |
+| [`getDefaultBooleanIcon()` / `getBooleanIconText()` / `isBooleanState()` — what a component says about its boolean arms](../../../packages/support/src/Components/Concerns/HasIconItems.php) | — (Sylament-only) | done | — | [semantics](#the-alias-is-resolved-in-php-and-only-the-icons-have-one) |
 | _rest not audited yet_ | — | — | — | — |
 
 ## Details
@@ -132,6 +143,52 @@ The keys exist on every item because the partial reads them unconditionally; `co
 `copyableState` falls back to the raw state stringified, so `->copyable()` alone copies the color as written in the record, not the sanitized form.
 A value the sanitizer rejects is therefore still copyable, and copies what the record holds, which is what a user clicking a broken swatch wants to see.
 
+### Every `true` and `false` setter turns the column boolean
+
+`trueIcon()`, `trueColor()`, `falseIcon()` and `falseColor()` each open with `$this->boolean()`, so `->trueIcon('heroicons:star')` alone is enough to put the column in boolean mode — and `true()` / `false()`, which are pairs of those two setters, turn it boolean even when both arguments are `null`.
+That is Filament's own shape; without it a column that configures a boolean icon renders nothing at all, because `getIcon()` falls through to `null` whenever `isBoolean()` is false.
+
+`boolean()` itself writes `$isBoolean`, a different property from `icon()`'s, so `->boolean(true)` and `->icon(true)` look alike and mean opposite things: the second [throws](state-decorations.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
+
+### A `null` state is not `false`
+
+`getIcon()` and `getColor()` return `null` for a `null` state item *before* the true/false branch, so a boolean column with a null cell renders no icon rather than the cross.
+That is separate from a **blank** state, which never reaches the item loop at all: it takes the placeholder path in the partial.
+A nullable boolean field therefore has three renderings, not two: the check, the cross, and nothing.
+
+### `boolean()` reads the state by PHP truthiness
+
+Any value PHP reads as true draws the true icon, so the string `'no'` does, and an item `'0'`, `''` or `0` draws the false one; a `null` item draws nothing, and a blank cell state takes the placeholder path ([a null state is not false](#a-null-state-is-not-false)).
+That is Filament's own reading, and it is sound for a boolean state: a Doctrine boolean hydrates to a PHP `bool`, and a driver's `'0'` and `'1'` read correctly.
+
+### `'base'` is a size that means no size, and the default is Large
+
+`getSize()` maps the literal string `'base'` to `null` alongside a blank value, the same dead-string arm [`ImageColumn`](has-state-items.md#the-sy-size-base-css-arm-is-not-ported) carries for its remaining-text size.
+The **default** is not applied there: the getter answers `null` for an unconfigured column and the partial resolves `item.size ?? 'lg'`, so an `IconColumn`'s icons are a step larger than a `TextColumn`'s, which fall back to `sm`.
+
+### The alias is resolved in PHP, and only the icons have one
+
+`getTrueIcon()` and `getFalseIcon()` ask [`IconManager`](icon-manager.md) for the alias `getDefaultBooleanIcon()` names, `TablesIconAlias::COLUMNS_ICON_COLUMN_TRUE` / `_FALSE` on `IconColumn`, before falling back to `heroicons:check-circle` / `heroicons:x-circle`, as Filament's getters ask `FilamentIcon::resolve()`, so a consumer's `sylament.icons` override is visible to a closure and to a test reading the getter, not only to the rendered markup that resolving the alias through `sy_generate_icon_html()`'s `alias` argument would reach.
+The **colors** have no alias arm at all: `getTrueColor()` and `getFalseColor()` are a literal `'success'` and `'danger'`, exactly as upstream.
+
+The hook names the alias, never the icon, so an override that is an enum case or `Markup` comes back as the manager holds it.
+The manager arrives through support's [`HasIconManager`](icon-manager.md#a-component-resolves-its-icons-through-one-trait-and-fails-loudly-without-the-manager) trait, which `HasIconItems` composes, the shape [`Repeater`](../forms/repeater.md) and [`Select`](../forms/select.md) use, so the current panel's `icons()` reach the getters too, and a column built with `new` outside the container throws a `LogicException` naming the setter rather than answering the shipped glyph.
+
+### An item whose icon resolves blank contributes nothing, its name included
+
+`getStateItems()` returns one entry per state value, and an entry whose icon resolves blank carries nothing but its `state`; the partial filters those out before rendering.
+So a list column whose `icons()` map covers three of five values renders three icons and, deliberately, three text alternatives: the name is built only for an item that has a glyph to name.
+A five-value cell can therefore announce fewer values than it holds, which is Filament's behavior and worth knowing before reading the markup as a bug.
+
+Keeping the dropped entries in the list rather than filtering them in PHP is what makes `items is empty` in the partial mean exactly *the state was blank*, so the placeholder branch and the empty-icon case stay distinguishable.
+
+### The icon is hidden, and the span beside it is the only name
+
+Every icon renders `aria-hidden="true"`, so the `<span class="sy-ta-sr-only">` that follows it is the cell's whole accessible content, and the accessible name of any `<a>` the per-item link arm wraps around it.
+The name is chosen by the first arm that answers: the item's tooltip, then on a boolean column the message `getBooleanIconText()` answers, `table.columns.icon.boolean.true` / `false` (*Yes* / *No*) on `IconColumn`, then the state's [`HasLabel`](../../../packages/support/src/Contracts/HasLabel.php) label, then a state that is itself a `TranslatableInterface` (an enum with both keeps its `HasLabel` label), then a backed enum's value, then a `Markup`'s stripped text, then the scalar itself.
+The boolean, `HasLabel` and `TranslatableInterface` arms translate through the column's translator, so the alternative is text, never an id ([contracts](contracts.md#text-a-contract-answers-may-be-a-message-which-its-reader-translates)).
+The result is stripped of tags and trimmed, so a `Markup` tooltip names the icon with its text rather than its markup, the same flattening the `title` attribute gets.
+
 ## Divergences
 
 ### The collapsed join flattens a `Markup` item, where Filament keeps it raw
@@ -207,3 +264,9 @@ Filament hands the raw state item to `Str::sanitizeCssColor`, whose closure take
 [`sanitize_css_color()`](helpers.md#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) is typed `?string`, so `getSanitizedColor()` reads `->value` off a `BackedEnum` and hands the sanitizer `null` for every other non-string.
 A color held as a backed enum case paints exactly as it does upstream: `Brand = '#4f46e5'` paints, `Brand = 'brand-blue'` is refused and paints nothing, and `Brand = 'brand'` passes as a bare keyword that the swatch is styled and named by and the browser then ignores.
 A `Stringable` value object holding `#4f46e5` paints upstream and renders an unpainted, unnamed swatch here; casting a `Stringable` before the sanitizer would close that.
+
+### A size string that names no `IconSize` case draws a medium icon
+
+`getSize()` answers a string `IconSize::tryFrom()` cannot read, such as `'huge'`, as the string itself, as Filament's does, and the partial hands it to support's `sy_generate_icon_html()`, which reads a size string it has no case for as `IconSize::Medium`.
+Filament's `generate_icon_html()` takes `?IconSize`, so the same string there is a `TypeError` that fails the cell.
+Support's renderer has no custom size class to emit, so it draws the icon at a size its stylesheet has a step for.

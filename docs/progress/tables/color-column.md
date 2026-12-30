@@ -53,7 +53,7 @@ The unsanitizable arm therefore falls back to the color-free `Copy color`, the v
 
 The swatch still renders.
 It is not dropped from the list, so a row of five values always shows five squares and a bad one reads as a gap in the row rather than as a shorter row.
-[`IconColumn`](icon-column.md#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included) makes the opposite choice for the opposite reason: an icon carries its own name, a swatch is a fixed-size box.
+[`IconColumn`](../support/has-state-items.md#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included) makes the opposite choice for the opposite reason: an icon carries its own name, a swatch is a fixed-size box.
 
 ## Divergences
 

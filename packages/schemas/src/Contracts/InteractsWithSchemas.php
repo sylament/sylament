@@ -161,6 +161,13 @@ interface InteractsWithSchemas
     public function validateSchemaRecord(Schema $schema, object $record): void;
 
     /**
+     * Security: whether a schema has mapped its state onto a record in this request.
+     *
+     * @internal
+     */
+    public function hasMappedRecord(): bool;
+
+    /**
      * All bag messages recorded for an absolute state path; null returns none.
      *
      * @return list<string>

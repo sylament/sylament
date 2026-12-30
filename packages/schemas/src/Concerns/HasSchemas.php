@@ -90,6 +90,11 @@ trait HasSchemas
      */
     protected ?ValidatorInterface $schemaStateValidator = null;
 
+    /**
+     * @internal machinery state, of this request alone
+     */
+    protected bool $hasMappedRecord = false;
+
     #[Required]
     public function setSchemaStateValidator(ValidatorInterface $validator): void
     {
@@ -643,8 +648,21 @@ trait HasSchemas
         }
     }
 
+    /**
+     * Security: whether a form wrote onto a record in this request, so that a record may hold what a client sent.
+     *
+     * @internal
+     */
+    public function hasMappedRecord(): bool
+    {
+        return $this->hasMappedRecord;
+    }
+
     public function validateSchemaRecord(Schema $schema, object $record): void
     {
+        // Before anything can return or throw: the record has been written already.
+        $this->hasMappedRecord = true;
+
         if (!$this->schemaStateValidator instanceof ValidatorInterface) {
             return;
         }

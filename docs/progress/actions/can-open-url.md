@@ -37,7 +37,8 @@ Pinned by a render on a host that answers the hook for one action name only.
 
 Filament's [`CanOpenUrl::url()`](../../../vendor/filament/actions/src/Concerns/CanOpenUrl.php) carries a comment telling the caller to validate a URL derived from user input against `javascript:` and `data:`, and validates nothing.
 [`getUrl()`](../../../packages/actions/src/Concerns/CanOpenUrl.php) runs the action's own URL and the host's default through [`sanitize_url()`](../../../packages/support/src/helpers.php) with `http`, `https`, `mailto` and `tel`, as [a column's and an entry's](../schemas/can-open-url.md#a-column-url-is-sanitized-where-filament-only-warns) is, because `Action::make('visit')->url(fn (Post $record) => $record->website)` over a stored `javascript:` address would otherwise be a live link.
-A relative address has no scheme and passes; every other scheme is refused, one that runs no script (`sms:`, `slack:`) included, and so is an address with a raw space or a control character in it, which a URL percent-encodes.
+A relative address has no scheme and passes; every other scheme is refused, one that runs no script (`sms:`, `slack:`) included, and so is an address with a raw space or a control character in it.
+A URL writes those percent-encoded, and an encoded control character passes [in a query or a fragment alone](../support/helpers.md#sanitize_url-reads-a-percent-escape-only-before-the-query-and-the-fragment).
 
 A refused address answers as a `url()` closure that returns `null` does: the host's default URL where it gives one, else none.
 The action then draws the button it is without a URL, in each look, in a dropdown and in a table row, and a click mounts it.

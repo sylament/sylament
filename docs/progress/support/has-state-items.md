@@ -243,7 +243,7 @@ What this column does *not* inherit from Filament: the `now()->endOfHour()` roun
 
 Filament returns a URL-shaped state as-is.
 Here the passthrough arm, a state `filter_var()` validates or a `data:` prefix, and `getDefaultImageUrl()` both run through [`sanitize_url()`](helpers.md) with `data` added to the allowed schemes (an `<img src>` sink renders a data URI inert, and Filament explicitly supports them), and the registry sanitizes what the storage mints.
-So a `javascript:` default image is `null`, and an absolute URL hiding a percent-encoded control character is refused where Filament would emit it escaped-but-live.
+So a `javascript:` default image is `null`, and an absolute URL hiding a percent-encoded control character before its query or fragment is refused where Filament would emit it escaped-but-live.
 A `javascript:` state takes the passthrough arm only in a form `filter_var()` accepts, such as `javascript://host/…`, which the sanitizer refuses; a bare `javascript:alert(1)` fails `filter_var()` and falls to the disk arm as a path, exactly as in Filament.
 
 ### A zero or negative limit is unlimited

@@ -10,7 +10,8 @@ use Sylament\Actions\Contracts\InteractsWithActions;
 
 /**
  * A host a test builds with `new` and binds an action to, which sends the action named
- * `orders` to `/orders` when it has no URL of its own, and any other action nowhere.
+ * `orders` to `/orders` when it has no URL of its own, the one named `script` to a URL that runs
+ * a script, and any other action nowhere.
  */
 class DefaultUrlHost implements InteractsWithActions
 {
@@ -18,6 +19,10 @@ class DefaultUrlHost implements InteractsWithActions
 
     public function getDefaultActionUrl(Action $action): ?string
     {
-        return $action->getName() === 'orders' ? '/orders' : null;
+        return match ($action->getName()) {
+            'orders' => '/orders',
+            'script' => 'javascript:alert(1)',
+            default => null,
+        };
     }
 }

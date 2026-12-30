@@ -26,7 +26,7 @@ The markup of Filament's `generate_loading_indicator_html()` is ported as the [l
 | [`blank()`](../../../packages/support/src/helpers.php) | [`Illuminate/Support/helpers.php`](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php) | done | — | [diverges](#blank-gives-markup-text-semantics-despite-its-countable-count) · [diverges](#blank-trims-with-mb_trim-so-unicode-whitespace-counts-as-blank) · [diverges](#no-model-to-filled-short-circuit) · [diverges](#the-phpstan-assert-tags-model-these-as-null-checks-only) |
 | [`filled()`](../../../packages/support/src/helpers.php) | [`Illuminate/Support/helpers.php`](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php) | done | — | [diverges](#the-phpstan-assert-tags-model-these-as-null-checks-only) |
 | [`wrap()`](../../../packages/support/src/helpers.php) | [`Illuminate/Collections/Arr.php`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#wrap-and-the-laravel-globals-are-reimplemented-not-forwarded) |
-| [`sanitize_url()`](../../../packages/support/src/helpers.php) | [`Str::sanitizeUrl` in `SupportServiceProvider.php`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [diverges](#sanitize_url-is-a-helper-because-the-macro-target-does-not-exist-here) |
+| [`sanitize_url()`](../../../packages/support/src/helpers.php) | [`Str::sanitizeUrl` in `SupportServiceProvider.php`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [diverges](#sanitize_url-is-a-helper-because-the-macro-target-does-not-exist-here) · [diverges](#sanitize_url-reads-a-percent-escape-only-before-the-query-and-the-fragment) |
 | [`sanitize_css_color()`](../../../packages/support/src/helpers.php) | [`Str::sanitizeCssColor` in `SupportServiceProvider.php`](../../../vendor/filament/support/src/SupportServiceProvider.php) | done | — | [diverges](#sanitize_css_color-is-the-second-macro-that-lands-as-a-helper) |
 | [`diff_for_humans()`](../../../packages/support/src/helpers.php) | [`CarbonInterval::forHumans()`](../../../vendor/nesbot/carbon/src/Carbon/CarbonInterval.php) at `$parts = 1` | done | — | [diverges](#diff_for_humans-is-a-carbon-port-not-a-carbon-dependency) |
 | [`get_record_label()`](../../../packages/support/src/helpers.php) | [`get_model_label()`](../../../vendor/filament/support/src/helpers.php) | done | — | [diverges](#get_record_label-is-a-rename-and-it-is-what-put-symfonystring-in-supports-manifest) |
@@ -164,6 +164,13 @@ The `Stringable` forwarder has no analog and is dropped.
 The body otherwise follows Filament's step for step, and keeps the comments Filament carries, lightly reworded: they state *why* each of the four refusals exists (which obfuscation each one catches), which the code cannot.
 Three mechanical adjustments: `preg_match()` results are compared `=== 1` rather than used as booleans, `strtolower()` becomes `mb_strtolower()` to match the rest of the codebase (schemes matched by the regex are ASCII, so the two agree), and the entity callback is a `static` closure that casts `hexdec()` before comparing.
 One behavioral addition: a `null` from `preg_replace_callback()`, a PCRE failure, is a **refusal** rather than a crash, because a sanitizer that cannot decode its input must not pass it through.
+
+### `sanitize_url()` reads a percent escape only before the query and the fragment
+
+Filament's [`Str::sanitizeUrl`](../../../vendor/filament/support/src/SupportServiceProvider.php) refuses an address whose percent-decoded form holds a control character anywhere.
+[`sanitize_url()`](../../../packages/support/src/helpers.php) percent-decodes only what comes before the first `?` or `#`, which keeps `mailto:team@example.test?body=Dear%20Ada%2C%0D%0AHi`, a share link with `%0A` in its query and a `UrlGenerator` parameter holding a line break.
+A browser does not percent-decode a scheme, and what follows `?` or `#` is data, such as the body of a `mailto:`, so the check guards the part that names where the link goes.
+A raw control character, one behind an entity and the scheme check are still read over the whole address.
 
 ### `get_record_label()` is a rename, and it is what put `symfony/string` in support's manifest
 

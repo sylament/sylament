@@ -65,3 +65,10 @@ it('links to the url its host gives it by name, unless it has one of its own tha
         ->and($modal)->toContainElement('button' . Selectors::TRIGGER, 'Orders')
         ->and($modal->filter('a[href]'))->toHaveCount(0);
 });
+
+it('draws the button of an action without a url when the url its host gives it would run a script', function (): void {
+    $refused = $this->renderViewComponent(Action::make('script')->liveComponent(new DefaultUrlHost()));
+
+    expect($refused)->toContainElement('button' . Selectors::TRIGGER . Selectors::LIVE_CLICK, 'Script')
+        ->and($refused->filter('a'))->toHaveCount(0);
+});

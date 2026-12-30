@@ -73,6 +73,19 @@ it('refuses a URL the browser could read as something other than it shows', func
     'a scheme outside the default list' => ['javascript:alert(1)'],
     'a scheme hidden behind an entity' => ['&#106;avascript:alert(1)'],
     "a default scheme outside the caller's list" => ['https://example.test', ['mailto']],
+    'a percent escape of a control character in the path, before a query' => ['java%0Ascript:alert(1)?x'],
+    'a percent escape of a control character in the path, before a fragment' => ['/files/%0A#top'],
+    'a percent-encoded colon, before a percent escape of a control character in the path' => ['javascript%3Aalert(1)//%0A'],
+    'a scheme outside the list, its query holding a percent escape' => ['javascript:alert(1)?%0A'],
+]);
+
+it('keeps a URL that percent-encodes a control character in its query or fragment', function (string $url): void {
+    expect(sanitize_url($url, ['https', 'mailto']))->toBe($url);
+})->with([
+    'a mail body of two lines' => ['mailto:team@example.test?body=Dear%20Ada%2C%0D%0AHi'],
+    'a share link' => ['https://example.test/share?text=line%201%0Aline%202'],
+    'a fragment' => ['https://example.test/page#first%0Asecond'],
+    'a relative URL with a percent-encoded colon, which is no scheme' => ['javascript%3Aalert(1)//?%0A'],
 ]);
 
 it('returns a relative URL, or an absolute one whose scheme is allowed in any case, unchanged', function (): void {

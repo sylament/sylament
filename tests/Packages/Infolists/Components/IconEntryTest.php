@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Persistence\ManagerRegistry;
+use Sylament\Infolists\Colors\Components\IconEntryComponent\IconComponent;
 use Sylament\Infolists\Components\IconEntry;
+use Sylament\Support\Colors\Color;
+use Sylament\Support\Colors\ColorManager;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
 use Sylament\Tests\Fixtures\Infolists\Selectors;
 use Sylament\Tests\Fixtures\Infolists\UnlabeledShade;
@@ -24,6 +28,34 @@ describe('a boolean', function (): void {
         "true of another manager's record" => [static fn(): object => new Dome(open: true), 'open', 'check-circleYes'],
         "false of another manager's record" => [static fn(): object => new Dome(open: false), 'open', 'x-circleNo'],
     ]);
+
+    it('is no boolean over a field mapped as something else, which names its icon by its value', function (): void {
+        $render = $this->renderEntry(IconEntry::make('body')->icon('heroicons:check'), new ColumnKindSample(body: 'Dune'));
+
+        expect($render->filter(ICON_ENTRY)->text())->toBe('checkDune');
+    });
+
+    it("is asked of the field of the entry's name, whatever path it reads", function (): void {
+        $render = $this->renderEntry(IconEntry::make('flagged')->statePath('body'), new ColumnKindSample(body: 'Dune'));
+
+        expect($render->filter(ICON_ENTRY)->text())->toBe('check-circleYes');
+    });
+
+    it('is none without a manager registry', function (): void {
+        $entry = IconEntry::make('flagged');
+        $entry->setManagerRegistry(null);
+
+        expect($this->renderEntry($entry, new ColumnKindSample(flagged: true))->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(0);
+    });
+
+    it('asks the registry once for a list of many values', function (): void {
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->expects($this->once())->method('getManagerForClass')->willReturn($this->entityManager());
+        $entry = IconEntry::make('flagged')->state(array_fill(0, 100, true));
+        $entry->setManagerRegistry($registry);
+
+        expect($this->renderEntry($entry, new ColumnKindSample())->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(100);
+    });
 
     it('paints the check as success and the cross as danger', function (): void {
         $icon = fn(bool $flagged): Crawler => $this->renderEntry(IconEntry::make('flagged'), new ColumnKindSample(flagged: $flagged))
@@ -90,11 +122,42 @@ describe('each value of a list', function (): void {
     });
 });
 
-describe('an enum whose label is null', function (): void {
-    it('names its icon by the backing value', function (): void {
-        $render = $this->renderEntry(IconEntry::make('shade')->icon('heroicons:check'), ['shade' => UnlabeledShade::Ochre]);
+describe('its look', function (): void {
+    it('is large, and painted by the icon policy of the entry', function (): void {
+        $icon = $this->renderEntry(IconEntry::make('tag')->icon('heroicons:check')->color('warning'), ['tag' => 'oak'])->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON);
+        $classes = $this::getContainer()->get(ColorManager::class)->getComponentClasses(IconComponent::class, 'warning');
 
-        expect($render->filter(ICON_ENTRY . ' ' . SupportSelectors::SCREEN_READER_ONLY)->text())->toBe('ochre');
+        expect($icon->filter('.sy-size-lg'))->toHaveCount(1)
+            ->and(array_diff($classes, explode(' ', (string) $icon->attr('class'))))->toBe([]);
+    });
+
+    it('takes the shades of a palette given inline', function (): void {
+        $render = $this->renderEntry(IconEntry::make('tag')->icon('heroicons:check')->color(Color::hex('#ff00aa')), ['tag' => 'oak']);
+
+        expect($render->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON . '[style*="--sy-text"]'))->toHaveCount(1);
+    });
+
+    it('keeps the text that names an icon off the screen and as the text it is', function (): void {
+        $text = $this->renderEntry(IconEntry::make('tag')->icon('heroicons:check'), ['tag' => 'oak &amp; ash'])->filter(ICON_ENTRY . ' ' . SupportSelectors::SCREEN_READER_ONLY);
+
+        expect($text->text())->toBe('oak &amp; ash');
+    });
+
+    it('opens a link in the same tab unless asked', function (): void {
+        $render = $this->renderEntry(IconEntry::make('tag')->icon('heroicons:check')->url(static fn(string $state): string => "/tags/{$state}"), ['tag' => 'oak']);
+
+        expect($render->filter(ICON_ENTRY . ' a')->attr('target'))->toBeNull();
+    });
+});
+
+describe('an enum whose label is null', function (): void {
+    it('names its icon by the backing value, a blank label and a tooltip left as they are', function (): void {
+        $names = fn(IconEntry $entry, UnlabeledShade $shade): array => $this->renderEntry($entry->icon('heroicons:check'), ['shade' => $shade])
+            ->filter(ICON_ENTRY . ' ' . SupportSelectors::SCREEN_READER_ONLY)->each(static fn(Crawler $text): string => $text->text());
+
+        expect($names(IconEntry::make('shade'), UnlabeledShade::Ochre))->toBe(['ochre'])
+            ->and($names(IconEntry::make('shade'), UnlabeledShade::Umber))->toBe([])
+            ->and($names(IconEntry::make('shade')->tooltip('Earth'), UnlabeledShade::Ochre))->toBe(['Earth']);
     });
 });
 
@@ -104,7 +167,8 @@ describe('a tooltip', function (): void {
 
         expect($render->filter('svg[title]'))->toHaveCount(0)
             ->and($render->filter('[title]')->extract(['_name', 'title']))->toBe($title === null ? [] : [['span', $title]])
-            ->and($render->filter('[title] > ' . SupportSelectors::ICON))->toHaveCount($title === null ? 0 : 1);
+            ->and($render->filter('[title] > ' . SupportSelectors::ICON))->toHaveCount($title === null ? 0 : 1)
+            ->and($render->filter('span:not(' . SupportSelectors::SCREEN_READER_ONLY . ')'))->toHaveCount($title === null ? 0 : 1);
     })->with([
         'a string' => ['Ash', 'Ash'],
         'markup, stripped of tags' => [new Twig\Markup('<b>Ash</b>', 'UTF-8'), 'Ash'],
@@ -119,7 +183,8 @@ describe('over a blank state', function (): void {
         $render = $this->renderEntry(IconEntry::make('flagged')->placeholder('Unknown')->emptyTooltip('<b>Never</b> said')->extraAttributes(['data-kind' => 'flag']), ['flagged' => null]);
 
         expect($render)->toContainElement(ICON_ENTRY . '[data-kind="flag"][title="<b>Never</b> said"] ' . Selectors::PLACEHOLDER, 'Unknown')
-            ->and($render->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(0);
+            ->and($render->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(0)
+            ->and($this->renderEntry(IconEntry::make('flagged')->emptyTooltip(new Twig\Markup('<b>Never</b>', 'UTF-8')), ['flagged' => null])->filter(ICON_ENTRY)->attr('title'))->toBe('Never');
     });
 });
 

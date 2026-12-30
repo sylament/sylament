@@ -59,11 +59,18 @@ describe('a copyable swatch', function (): void {
             . SupportSelectors::clipboardValue('failure-message', 'Could not copy'));
 
         expect($swatch->attr('aria-label'))->toBe($name)
-            ->and($swatch->attr('data-action'))->toContain('click->')->toContain('keydown.enter->')->toContain('keydown.space->');
+            ->and($swatch->filter('[data-action~="click->sylament--support--clipboard#copy"]'))->toHaveCount(1)
+            ->and($swatch->attr('data-action'))->toContain('keydown.enter->')->toContain('keydown.space->');
     })->with([
         'a color' => ['#ff0000', 'Copy #ff0000'],
         "no color, by the entry's name" => ['red;position:fixed', 'Copy accent'],
     ]);
+
+    it('keeps the name of what it does beside a tooltip', function (): void {
+        $swatch = $this->renderEntry(ColorEntry::make('accent')->copyable()->tooltip('Brand'), ['accent' => '#ff0000'])->filter(SWATCH);
+
+        expect([$swatch->attr('aria-label'), $swatch->attr('title')])->toBe(['Copy #ff0000', 'Brand']);
+    });
 });
 
 describe('each value of a list', function (): void {
@@ -104,12 +111,21 @@ describe('a linked swatch with nothing to name it', function (): void {
     ]);
 });
 
+describe('a link of one swatch', function (): void {
+    it('opens in the same tab unless asked', function (): void {
+        $render = $this->renderEntry(ColorEntry::make('accent')->url(static fn(string $state): string => '/colors'), ['accent' => '#ff0000']);
+
+        expect($render->filter(COLOR_ENTRY . ' a')->attr('target'))->toBeNull();
+    });
+});
+
 describe('over a blank state', function (): void {
     it('shows its placeholder with its empty tooltip and no swatch', function (): void {
         $render = $this->renderEntry(ColorEntry::make('accent')->placeholder('No color')->emptyTooltip('<b>Never</b> picked')->extraAttributes(['data-kind' => 'brand']), ['accent' => null]);
 
         expect($render)->toContainElement(COLOR_ENTRY . '[data-kind="brand"][title="<b>Never</b> picked"] ' . Selectors::PLACEHOLDER, 'No color')
-            ->and($render->filter(SWATCH))->toHaveCount(0);
+            ->and($render->filter(SWATCH))->toHaveCount(0)
+            ->and($this->renderEntry(ColorEntry::make('accent')->emptyTooltip(new Twig\Markup('<b>Never</b>', 'UTF-8')), ['accent' => null])->filter(COLOR_ENTRY)->attr('title'))->toBe('Never');
     });
 });
 

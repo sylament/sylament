@@ -47,8 +47,14 @@
 }
 
 .sy-in-entry-content {
-    /* A long value shrinks beside an affix rather than pushing it out. */
-    @apply block w-full min-w-0 text-start;
+    @apply block w-full text-start;
+
+    /* A long value shrinks beside an affix rather than pushing it out. Beside a slot it keeps the width of its longest
+       word, or two wide slots would leave it none. */
+    .sy-in-entry-affix + &,
+    &:has(+ .sy-in-entry-affix) {
+        @apply min-w-0;
+    }
 
     &.sy-align-center {
         @apply text-center;

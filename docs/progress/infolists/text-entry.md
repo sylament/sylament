@@ -60,6 +60,7 @@ Each block wraps its region inside the region's condition.
 `isHtml()` answers `true` under `prose()` as under `html()` and `markdown()`, so the value is sanitized and printed as markup.
 A value takes the `sy-prose` look when it is prose or markdown.
 A joined list is one element, so it takes the look when any of its values does, each asked with its own record.
+An item hides what is wider than itself, since the line clamp sets `overflow: hidden` whether or not `lineClamp()` is called, as in Filament, so a long line of code or a wide table is cut at the edge of a narrow entry, with no way to scroll to the rest.
 
 ### A url for the whole entry links no value
 

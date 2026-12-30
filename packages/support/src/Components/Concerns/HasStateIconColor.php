@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Tables\Columns\Concerns;
+namespace Sylament\Support\Components\Concerns;
 
 use Closure;
 
-trait HasIconColor
+trait HasStateIconColor
 {
     /**
      * @var string|array<int|string, string|int>|Closure|null

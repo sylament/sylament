@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sylament\Tables\Columns\Concerns;
+namespace Sylament\Support\Components\Concerns;
 
 use BackedEnum;
 use Closure;
@@ -10,13 +10,12 @@ use LogicException;
 use Sylament\Support\Contracts\HasIcon as IconContract;
 use Sylament\Support\Enums\IconPosition;
 use Sylament\Support\Twig\Template;
-use Sylament\Tables\Columns\Column;
 use Twig\Markup;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
 
-trait HasIcon
+trait HasStateIcon
 {
     protected string|BackedEnum|Markup|Template|bool|Closure|null $icon = null;
 
@@ -34,15 +33,15 @@ trait HasIcon
      */
     public function icons(array|Closure $icons): static
     {
-        $this->icon(static function (Column $column, mixed $state) use ($icons) {
-            $icons = $column->evaluate($icons);
+        $this->icon(static function (self $iconable, mixed $state) use ($icons) {
+            $icons = $iconable->evaluate($icons);
 
             $icon = null;
 
             foreach ($icons as $conditionalIcon => $condition) {
                 if (is_numeric($conditionalIcon)) {
                     $icon = $condition;
-                } elseif ($condition instanceof Closure && $column->evaluate($condition, ['state' => $state])) {
+                } elseif ($condition instanceof Closure && $iconable->evaluate($condition, ['state' => $state])) {
                     $icon = $conditionalIcon;
                 } elseif ($condition === $state) {
                     $icon = $conditionalIcon;
@@ -69,7 +68,7 @@ trait HasIcon
         ]));
 
         if ($icon === true) {
-            throw new LogicException(sprintf('Icon of column [%s] must be an icon name, an enum, markup, or false; true given.', $this->getName()));
+            throw new LogicException(sprintf('Icon of %s must be an icon name, an enum, markup, or false; true given.', $this->describeForFormatting()));
         }
 
         if ($icon === false) {
@@ -106,4 +105,9 @@ trait HasIcon
     {
         return $this->icon !== null && $this->icon !== false;
     }
+
+    /**
+     * @internal
+     */
+    abstract protected function describeForFormatting(): string;
 }

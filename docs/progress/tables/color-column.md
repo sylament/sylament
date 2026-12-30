@@ -78,7 +78,7 @@ Where there is none the arms part: the plain swatch drops its `role` and its nam
 
 ### The swatch honors the column-wide `url()` where Filament's ignores it
 
-`ColorColumn::toEmbeddedHtml()` renders no anchor at all, so upstream's `->url(fn ($state) => …)` on a color column silently links nothing: the cell wrapper is forced to a `div` by the state-based arm of [`getUrl()`'s arity switch](column.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom), and no per-item link takes its place.
+`ColorColumn::toEmbeddedHtml()` renders no anchor at all, so upstream's `->url(fn ($state) => …)` on a color column silently links nothing: the cell wrapper is forced to a `div` by the state-based arm of [`getUrl()`'s arity switch](../schemas/can-open-url.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom), and no per-item link takes its place.
 
 `url()` comes from `CanOpenUrl` on the `Column` base in both codebases, so it is a column-wide contract, and this partial honors it the way [`IconColumn`](icon-column.md)'s does: each swatch inside its own `<a>`, taking `target="_blank"` from `openUrlInNewTab()`.
 The two arms stay mutually exclusive: a URL that does not read the state answers on the wrapper alone, so a swatch is never nested inside two anchors.

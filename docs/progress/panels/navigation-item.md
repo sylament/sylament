@@ -88,7 +88,7 @@ The cost is that `badge()` cannot clear a color; `badgeColor(null)` does that, w
 ### A navigation URL outside http, https, mailto and tel is dropped
 
 Filament's `url()` carries a `// Security:` comment telling the caller to validate a URL derived from user input, or a `javascript:` URL becomes XSS when rendered into an `href`, and validates nothing.
-[`getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) runs the URL through [`sanitize_url()`](../../../packages/support/src/helpers.php) against `http`, `https`, `mailto` and `tel`, held in a private constant of the class; a [column's url](../tables/column.md#a-column-url-is-sanitized-where-filament-only-warns) is sanitized the same way.
+[`getUrl()`](../../../packages/panels/src/Navigation/NavigationItem.php) runs the URL through [`sanitize_url()`](../../../packages/support/src/helpers.php) against `http`, `https`, `mailto` and `tel`, held in a private constant of the class; a [column's url](../schemas/can-open-url.md#a-column-url-is-sanitized-where-filament-only-warns) is sanitized the same way.
 A relative URL has no scheme and passes, and a refused URL answers `null`, so the item renders as one without a URL: a link with no `href`, and no entry at all when it has no children either.
 The one check covers every template that prints `item.getUrl`: `SidebarItem`, `SidebarGroup`, `Topbar` (its entries and the dropdown of a labeled group), `SubNavigationTabs` and `SubNavigationMobileMenu`.
 

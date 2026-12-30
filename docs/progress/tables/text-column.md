@@ -2,9 +2,6 @@
 description: The text column and its cell, from badges, icons, colors and descriptions to lists, over a formatted state.
 ports:
   - vendor/filament/tables/src/Columns/TextColumn.php
-  - vendor/filament/tables/src/Columns/Concerns/HasColor.php
-  - vendor/filament/tables/src/Columns/Concerns/HasIcon.php
-  - vendor/filament/tables/src/Columns/Concerns/HasIconColor.php
   - vendor/filament/tables/src/Columns/Concerns/HasDescription.php
   - vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent.php
   - vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent/IconComponent.php
@@ -14,10 +11,7 @@ owns:
   - packages/support/src/Components/Concerns/HasLineClamp.php
   - packages/tables/assets/src/styles/components/text-column.css
   - packages/tables/src/Colors/Components/TextColumnComponent/
-  - packages/tables/src/Columns/Concerns/HasColor.php
   - packages/tables/src/Columns/Concerns/HasDescription.php
-  - packages/tables/src/Columns/Concerns/HasIcon.php
-  - packages/tables/src/Columns/Concerns/HasIconColor.php
   - packages/tables/src/Columns/TextColumn.php
   - packages/tables/templates/partials/TextColumn/
 ---
@@ -25,7 +19,8 @@ owns:
 
 [`Sylament\Tables\Columns\TextColumn`](../../../packages/tables/src/Columns/TextColumn.php) is a [`Column`](column.md) that renders its cell state as text.
 Between the raw state and the template sits the formatting pipeline of support's `CanFormatState` ([can-format-state.md](../support/can-format-state.md)), whose `getDataFormattingSettings()` the column answers with its table.
-The four `Columns\Concerns\` traits it composes, [`HasColor`](../../../packages/tables/src/Columns/Concerns/HasColor.php), [`HasDescription`](../../../packages/tables/src/Columns/Concerns/HasDescription.php), [`HasIcon`](../../../packages/tables/src/Columns/Concerns/HasIcon.php) and [`HasIconColor`](../../../packages/tables/src/Columns/Concerns/HasIconColor.php), have their rows here, per [one row per file](../../internals/trail.md#one-file-per-piece-of-code-one-row-per-feature).
+The `Columns\Concerns\` trait it composes, [`HasDescription`](../../../packages/tables/src/Columns/Concerns/HasDescription.php), has its rows here, per [one row per file](../../internals/trail.md#one-file-per-piece-of-code-one-row-per-feature).
+Its colors and icons come from support's `HasStateColor`, `HasStateIcon` and `HasStateIconColor`, which have theirs in [state-decorations.md](../support/state-decorations.md).
 Everything [`Column`](column.md) carries, from the name and the record binding to the state read and the closure injections, is tracked there.
 
 ## Surface
@@ -37,7 +32,6 @@ Everything [`Column`](column.md) carries, from the name and the record binding t
 | `hasBulleted()` / `hasListWithLineBreaks()` / `hasSize()` — the optimized render's predicates | [`TextColumn::canRenderOptimized()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | skipped | — | [diverges](#the-item-element-is-never-merged-into-the-outer-div) |
 | The numeric marker class and `tabular-nums` on a `money()` / `numeric()` cell | [`TextColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`columns/text.css`](../../../vendor/filament/tables/resources/css/columns/text.css) | todo | — | — |
 | [`badge()`](../../../packages/tables/src/Columns/TextColumn.php) — the badge shell | [`TextColumn::badge()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`BadgeComponent`](../../../vendor/filament/support/src/View/Components/BadgeComponent.php) | done | — | [diverges](#a-badged-icon-goes-through-the-badges-own-props-and-loses-iconcolor-doing-it) · [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#alignment-reaches-a-badge-row-through-the-list-not-through-text-align) |
-| [`color()`](../../../packages/tables/src/Columns/Concerns/HasColor.php) / [`icon()` / `iconPosition()`](../../../packages/tables/src/Columns/Concerns/HasIcon.php) / [`iconColor()`](../../../packages/tables/src/Columns/Concerns/HasIconColor.php) | [`HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php), [`HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php), [`HasIconColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasIconColor.php) | done | — | [semantics](#the-color-and-icon-maps-resolve-last-match-wins-and-false-suppresses-the-state-contract-fallback) · [semantics](#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon) · [diverges](#a-badged-icon-goes-through-the-badges-own-props-and-loses-iconcolor-doing-it) · [diverges](#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes) · [diverges](#a-colors-or-icons-closure-is-handed-the-item-state-and-no-relatedrecord) · [diverges](#an-unknown-icon-position-string-throws) |
 | [`Colors\Components\TextColumnComponent\ItemComponent`](../../../packages/tables/src/Colors/Components/TextColumnComponent/ItemComponent.php) — the item's color policy | [`TextColumnComponent/ItemComponent.php`](../../../vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent.php) | done | — | [diverges](#the-item-policy-measures-the-dark-surface-against-gray-900) · [semantics](#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon) |
 | [`Colors\Components\TextColumnComponent\ItemComponent\IconComponent`](../../../packages/tables/src/Colors/Components/TextColumnComponent/ItemComponent/IconComponent.php) — the item icon's color policy | [`TextColumnComponent/ItemComponent/IconComponent.php`](../../../vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent/IconComponent.php) | done | — | [semantics](#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon) |
 | [`description()` — the secondary line above or below](../../../packages/tables/src/Columns/Concerns/HasDescription.php) | [`HasDescription`](../../../vendor/filament/tables/src/Columns/Concerns/HasDescription.php) | done | — | [semantics](#a-description-position-is-compared-never-evaluated) · [semantics](../support/can-format-state.md#a-cells-text-may-be-a-message-and-formatstate-translates-it-before-anything-reads-it-as-a-string) |
@@ -70,17 +64,6 @@ The port's copy control takes `role="button"` and names itself from the item's t
 Next step: render the same `aria-label` on a standalone copy item, from the formatted state read through `sy_plain_text`, and pin it.
 
 ## Semantics
-
-### The color and icon maps resolve last match wins, and `false` suppresses the state-contract fallback
-
-`colors()` and `icons()` walk every entry of the given map on every call, with no `break`, so the last entry that matches wins, not the first.
-That includes the bare, numeric-keyed default: `['gray', 'success' => 'published']` does not read as *gray unless published*; the default applies unconditionally at its position in the iteration and is only left standing if nothing declared after it also matches the state.
-Reordering the array reorders the result.
-
-`getColor()` and `getIcon()` add a second rule at the state-contract fallback: an evaluated `false`, whether from a literal `->color(false)` / `->icon(false)`, a closure that returns `false`, or a `colors()` / `icons()` map that resolves to `false`, returns `null` immediately and never reaches the `$state instanceof ColorContract` / `IconContract` check below it.
-An unset color or icon, the property's `null` default, *does* reach that check.
-So `false` does not mean *no color*, it means *no color, and do not ask the state either*, where leaving the setter uncalled defers to the state's own `getColor()` / `getIcon()`.
-The other boolean, `true`, takes neither path: it [throws](#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
 
 ### `gray` is a color on the item and the absence of one on the icon
 
@@ -260,21 +243,6 @@ So a closure named `fn ($state) => …` still compiles against both, but with no
 On a badged multi-value column, `weight(fn ($state) => …)` receives the whole array `getState()` returns, once, never a single badge's value, and a case pins it.
 Reversing it means adding the `$state` parameter and the matching injection to both support traits, which touches every other consumer of `weight()` / `fontFamily()`, schemas' [`Text`](../schemas/text.md) included, and passing the item state from the partial.
 
-### An explicit `true` color or icon throws, where Filament lets it through and crashes
-
-`color()` / `icon()` accept `bool` in their union, mirroring [`Filament\Tables\Columns\Concerns\HasColor`](../../../vendor/filament/tables/src/Columns/Concerns/HasColor.php) and [`HasIcon`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php) exactly, but only `false` carries meaning, as the sentinel the getters test for.
-Filament's own getters declare `string | array | null` / `string | BackedEnum | Htmlable | null` and check only `$color === false`, so an evaluated `true`, which the type accepts, falls through to `filled($color)`, which is `true` for a bare `true`, and the getter returns it: a `TypeError` at the return statement, because `true` is not a member of the declared return type.
-
-Sylament's `getColor()` / `getIcon()` test `$color === true` / `$icon === true` ahead of the `false` check and throw a `LogicException` naming the column, `Color of column [%s] must be a palette name, a shade map, or false; true given.` and the icon equivalent, rather than reaching Filament's uncontrolled `TypeError` and rather than swallowing the mistake into `null`.
-This fails fast: a caller who sets `true` meant something else, so the toolkit says so at the point the mistake was made, in a message naming the column.
-Every `false` call site keeps its meaning; a `true` call site could never return successfully in Filament either.
-
-### A `colors()` or `icons()` closure is handed the item state and no `relatedRecord`
-
-Both maps admit a `Closure` as an entry's condition, and the port evaluates it with an explicit `['state' => $state]` injection carrying the value `getColor()` / `getIcon()` was called with.
-Filament injects the same item `state`, so a closure and a literal key of one map answer against the same value, which on a collapsed cell is [the joined string](#getstateitems-is-the-cells-value-list).
-Filament also injects `relatedRecord`, an Eloquent model; with no such model here, the port passes nothing under that name, and a closure asking for it gets the [resolver's](column.md) fallback.
-
 ### The collapsed join flattens a `Markup` item, where Filament keeps it raw
 
 `getStateItems()`' collapse branch maps `(string) $this->formatStateForItem($value)` over the values and joins the results, so an item that formatted to [`Markup`](../translations.md#idiom) contributes its raw HTML to a **plain** string, and the template escapes plain content, so that item's markup renders as visible tags.
@@ -302,7 +270,7 @@ Both go away together: a `getExtraTemplateData()` entry resolving the size once 
 The throwing arm is **unreachable** against this class as it stands, because the pipeline casts before it returns, so those three are the only shapes it produces.
 
 It exists because `formatState()`'s declared return is Filament's `mixed` and PHPStan cannot narrow through it, since `formatStateUsing` is itself `mixed` and `evaluate()`'s generic binds to nothing useful, while `getStateItems()` promises `content: string|Markup|null` in its own array shape.
-The choice at that point is a silent cast, an [inline suppression the codebase does not allow](../../../CLAUDE.md), or a runtime check; the check fails fast like the [stringify guard](../support/can-format-state.md#formatstate-throws-for-a-state-it-cannot-stringify) and the [`true` color arm](#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes), and unlike those two it is proof rather than a policy about user input.
+The choice at that point is a silent cast, an [inline suppression the codebase does not allow](../../../CLAUDE.md), or a runtime check; the check fails fast like the [stringify guard](../support/can-format-state.md#formatstate-throws-for-a-state-it-cannot-stringify) and the [`true` color arm](../support/state-decorations.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes), and unlike those two it is proof rather than a policy about user input.
 It becomes reachable when a subclass overrides `formatState()`, which is public API, and then it names the column instead of failing inside Twig.
 
 ### `alignment()` reaches a badge row through the list, not through `text-align`
@@ -312,10 +280,3 @@ That moves inline content and does nothing to flex items, so each `sy-align-*` a
 It is Filament's own pairing under `ul&, & ul` with one selector fewer, because this port's root is always the `div`.
 
 A single-value badge is governed by `text-align` alone, and correctly so: with one item there is no `<ul>` and no flex container, and the badge is inline content the alignment moves directly.
-
-### An unknown icon position string throws
-
-Filament's [`HasIcon::getIconPosition()`](../../../vendor/filament/tables/src/Columns/Concerns/HasIcon.php) reads a string through `IconPosition::tryFrom($position) ?? IconPosition::Before`, so `iconPosition('sideways')` draws the icon before the label as if nothing were wrong.
-[`getIconPosition()`](../../../packages/tables/src/Columns/Concerns/HasIcon.php) reads it through `IconPosition::from()` instead, so the enum's `ValueError` names the value (`"sideways" is not a valid backing value for enum …IconPosition`) the first time the column is drawn.
-An ignored setting reads as done, and a value no position answers to can never take effect.
-`'before'`, `'after'`, a blank value, `null` and an `IconPosition` case behave as in Filament.

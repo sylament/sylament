@@ -10,11 +10,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Stringable;
 use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasIconManager;
+use Sylament\Support\Components\Concerns\HasStateColor;
+use Sylament\Support\Components\Concerns\HasStateIcon;
 use Sylament\Support\Contracts\HasLabel;
 use Sylament\Support\Enums\IconSize;
 use Sylament\Support\Twig\Template;
-use Sylament\Tables\Columns\Concerns\HasColor;
-use Sylament\Tables\Columns\Concerns\HasIcon;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -28,13 +28,13 @@ use function Sylament\Support\wrap;
 class IconColumn extends Column
 {
     use CanWrap;
-    use HasColor {
+    use HasIconManager;
+    use HasStateColor {
         getColor as getBaseColor;
     }
-    use HasIcon {
+    use HasStateIcon {
         getIcon as getBaseIcon;
     }
-    use HasIconManager;
 
     protected string $template = '@SylamentTables/partials/IconColumn/index.html.twig';
 

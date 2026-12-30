@@ -8,7 +8,7 @@ owns:
 # HasTooltip (support)
 
 `Sylament\Support\Components\Concerns\HasTooltip` ports Filament's trait of the same name.
-Tables' column tier has its own [`Columns\Concerns\HasTooltip`](../../../packages/tables/src/Columns/Concerns/HasTooltip.php), which [column.md](../tables/column.md) tracks.
+A component that decorates a state takes [`HasStateTooltip`](../../../packages/support/src/Components/Concerns/HasStateTooltip.php) instead, which [state-decorations.md](state-decorations.md) tracks.
 
 ## Surface
 

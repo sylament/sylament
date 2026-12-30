@@ -172,7 +172,7 @@ The port is faithful to `Str::limit()`'s *ellipsis placement*, not its *width co
 
 Filament never explicitly casts state to a string: `formatState()` passes it untouched into `Str::limit()`, string concatenation, and eventually Blade's `{{ }}`, so an object with no `__toString()` reaching that far fails wherever PHP's implicit string coercion first runs, uncontrolled and with no component named in the error.
 Sylament's pipeline casts once, explicitly (`(string) $state`, ahead of truncation and affixing), and PHPStan level max will not let that cast stand for a `mixed`-typed value without proof it is safe.
-`formatState()` checks `is_scalar($state) || $state instanceof Stringable` immediately before the cast and throws a `LogicException` naming the component when neither holds, the same fail-fast check as the [`true` arm of `color()`/`icon()`](../tables/text-column.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
+`formatState()` checks `is_scalar($state) || $state instanceof Stringable` immediately before the cast and throws a `LogicException` naming the component when neither holds, the same fail-fast check as the [`true` arm of `color()`/`icon()`](state-decorations.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
 A scalar, a `Stringable` (including `Markup`), an array (already coerced to JSON above), a `HasLabel` (already unwrapped above), a `TranslatableInterface` (already translated above) and a `BackedEnum` (unwrapped to its backing value immediately after) never reach the check.
 
 That enum unwrap is Filament's, reached from the other end, and it is what keeps the throw narrow.

@@ -45,3 +45,4 @@ One record behind several items, a to-one path ending on an array or on a string
 Filament declares `getStateEvaluationParameters()` on `HasRelatedRecord`, beside the abstract `getRelatedRecords()`.
 Here `HasWeight`, `HasFontFamily` and `CanFormatValue` need the injection on components that have no related records, `Text` and the [summarizer](../tables/summarizer.md), so it is a trait without the abstract method, and each trait with an item getter composes it.
 PHP takes one trait reached by several paths as one method, so a column composing several of them has no collision, and a class overrides it once for all of them: the summarizer answers `[]`, which leaves its closures [as they were](../tables/summarizer.md#a-summarizers-closures-are-handed-no-entry).
+A subclass that composes one of those traits again takes the trait's method back, so it repeats the override.

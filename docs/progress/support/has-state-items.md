@@ -16,7 +16,7 @@ owns:
 
 [`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasIconItems`](../../../packages/support/src/Components/Concerns/HasIconItems.php) those of icons, with the color and icon maps of [state-decorations.md](state-decorations.md) under them, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
 They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) composes the text ones, [`IconColumn`](../tables/icon-column.md) the icon ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
-A composing class answers `getState()`, and for text also `formatState()`, `getUrl()` and `describeForFormatting()`, what a failure message calls it; for icons `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
+A composing class answers `getState()` and `getRelatedRecordsForState()`, which [`HasRelatedRecord`](has-related-record.md) answers for it, and for text also `formatState()`, `getUrl()` and `describeForFormatting()`, what a failure message calls it; for icons `describeForFormatting()`, `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getRelatedRecord()`, `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
 The partial that loops the items stays with its column.
 
 ## Surface
@@ -205,7 +205,7 @@ Filament joins through its `$formatState` closure, whose `e()` call [passes an `
 
 The direction is the safe one, and that is why it is not treated as a bug: the port over-escapes rather than emitting unreviewed HTML, and the per-item branch is unaffected, since a badged or single-valued cell keeps `Markup` as `Markup` in `content` and renders it raw.
 What is inconsistent is that the *same* format callback returns raw markup on a badged column and escaped text on the collapsed one beside it.
-Closing it means deciding escaping per item inside the join and wrapping the result in `Markup`, precisely what [`affixState()`](can-format-state.md#a-markup-state-skips-truncation-and-affixing-escapes-whichever-side-is-not-already-markup) does for one value.
+Closing it means keeping a `Markup` value as it is in the joined item's `parts`, which the template already draws one by one, escaping every other value.
 
 ### `getSizeClass()` is Sylament-only, and the partial resolves the size twice
 

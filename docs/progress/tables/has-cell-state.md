@@ -105,6 +105,8 @@ A closure that takes `$state` throws here too, outside a row as inside one.
 
 `getStateFromRecord()` leaves behind the related records of [the walk it made](../schemas/property-accessor.md#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value), blanks and repeats dropped with their values, and `getState()` caches them under the same record key, so a row's cell walks its path once and a cleared state takes its records along.
 A subclass that overrides `getStateFromRecord()` without its parent has none.
+Values and records pair by position, as in Filament, so a subclass that overrides `getState()` to reorder or drop values hands each the record of another; `state()` computes such a list, with no record behind it.
+`getRelatedRecords()` is protected here, where Filament's is public and `@internal`.
 On a column nobody keyed the two are two reads, as [its state](#the-state-cache-keys-off-the-bound-record-key) is.
 
 Two answers differ from Filament's:

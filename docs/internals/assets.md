@@ -4,7 +4,7 @@ How the JavaScript and CSS each bundle ships are built, why the build scripts lo
 
 ## How do the workspaces fit together?
 
-`pnpm-workspace.yaml` makes every `packages/*/assets` directory that has a `package.json` a workspace named `@sylament/<pkg>`. Bundles without JavaScript (infolists, widgets) keep only `assets/src/styles/` and are not workspaces.
+`pnpm-workspace.yaml` makes every `packages/*/assets` directory that has a `package.json` a workspace named `@sylament/<pkg>`. Bundles without JavaScript of their own (infolists, widgets) keep only `assets/src/styles/` and are not workspaces.
 
 The workspace runs with `hoistPattern: []`, `strictPeerDependencies: true` and `autoInstallPeers: false`. Nothing transitive is reachable by walking up to a parent `node_modules`, so each workspace sees only what its own `package.json` declares. "Module not found" in one workspace means the dependency is missing from that workspace's manifest, not from the root. A dependency several workspaces declare (Stimulus, UX Live Component, esbuild, TypeScript, SortableJS and its types, Floating UI) takes its range from the workspace's `catalog:`, which each `package.json` names as `catalog:`, so a bump is one line; the lockfile then resolves one version of each, which is all a shared range needs, where `overrides` would also rewrite the exact pins a package such as Tailwind's CLI sets on its own dependencies.
 Both workspace files, the root's and the website's, set `trustPolicy: no-downgrade` beside pnpm's own supply-chain defaults (a one-day `minimumReleaseAge`, `blockExoticSubdeps`, `strictDepBuilds`), so an install fails when a version arrives with weaker publishing evidence than the versions before it, the mark of a hijacked maintainer account.

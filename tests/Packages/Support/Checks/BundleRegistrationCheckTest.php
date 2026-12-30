@@ -49,13 +49,13 @@ it('reports a plugin bundle that requires Sylament and is not registered as a wa
 });
 
 it('reports a placeholder bundle, which adds nothing yet, as a note', function (): void {
-    ($this->writeBundle)('sylament/infolists', 'SylamentInfolistsBundle');
+    ($this->writeBundle)('sylament/widgets', 'SylamentWidgetsBundle');
 
-    $findings = ($this->check)(($this->bundle)('sylament/infolists', 'Sylament\\Infolists\\'), []);
+    $findings = ($this->check)(($this->bundle)('sylament/widgets', 'Sylament\\Widgets\\'), []);
 
     expect($findings)->toHaveCount(1)
         ->and($findings[0]->severity)->toBe(Severity::Note)
-        ->and($findings[0]->message)->toContain('sylament/infolists', 'nothing is missing today');
+        ->and($findings[0]->message)->toContain('sylament/widgets', 'nothing is missing today');
 });
 
 it('leaves out what is no bundle of Sylament or of a plugin of it', function (): void {

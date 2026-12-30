@@ -1,7 +1,7 @@
 # Sylament
 
 Sylament ports Filament's PHP packages to Symfony: nine bundles under `packages/`, one Composer project, two pnpm workspaces.
-`support` is the base. `schemas`, `actions` and `forms` form one dependency cycle (`actions` ⇄ `schemas`, `actions` ⇄ `forms`, `forms` → `schemas`), `tables` builds on all three, `notifications` on `actions`, and `panels` composes everything; `infolists` and `widgets` are placeholders.
+`support` is the base. `schemas`, `actions` and `forms` form one dependency cycle (`actions` ⇄ `schemas`, `actions` ⇄ `forms`, `forms` → `schemas`), `tables` builds on all three, `infolists` on `schemas` and `actions`, `notifications` on `actions`, and `panels` composes everything; `widgets` is a placeholder.
 A component's status is its row in the port trail; what to build next is decided outside the repository.
 
 ## Map

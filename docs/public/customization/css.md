@@ -50,6 +50,7 @@ A part appends its name to the component's class: `sy-<component>-<part>`.
 | `sylament/support` | `sy-` |
 | `sylament/actions` | `sy-ac-` |
 | `sylament/forms` | `sy-fo-` |
+| `sylament/infolists` | `sy-in-` |
 | `sylament/notifications` | `sy-no-` |
 | `sylament/panels` | `sy-pa-` |
 | `sylament/schemas` | `sy-sc-` |
@@ -506,6 +507,19 @@ The inspector shows the other parts of a component.
 | `sy-sc-wizard` | Root `<div>` of a wizard component, with `sy-contained` as set |
 | `sy-sc-wizard-header-step` | Each step of the wizard's header, an `<li>` |
 | `sy-completed` | On each header step before the current one; the wizard controller toggles it |
+
+## Classes of the infolists package
+
+The wrapper that `sylament/infolists` draws around an entry carries these classes, each written `sy-in-entry-<part>` unless the row says otherwise.
+
+| Class | What it marks |
+| --- | --- |
+| `sy-in-entry` | Root `<div>` of an entry's wrapper |
+| `sy-in-entry-has-inline-label` | The same root `<div>`, while the entry's label sits beside its content |
+| `sy-in-entry-label` | The `<div role="term">` with the label's text, which carries `sy-sr-only` under `hiddenLabel()` |
+| `sy-in-entry-label-col` | The column that holds the visible label, the hint and the label schemas |
+| `sy-in-entry-content-col` | The column that holds what the entry shows, the content schemas and the helper text |
+| `sy-in-entry-content` | What the entry shows: an `<a>` under `url()`, a `<button>` under `action()`, else a `<div>`, with `sy-align-<alignment>` when it is aligned |
 
 ## Classes of the actions package
 

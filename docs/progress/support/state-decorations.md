@@ -1,6 +1,10 @@
 ---
 description: The color, icon, icon color and tooltip of a state, as a text column decorates each item of its cell.
 ports:
+  - vendor/filament/infolists/src/Components/Concerns/HasColor.php
+  - vendor/filament/infolists/src/Components/Concerns/HasIcon.php
+  - vendor/filament/infolists/src/Components/Concerns/HasIconColor.php
+  - vendor/filament/infolists/src/Components/Concerns/HasTooltip.php
   - vendor/filament/tables/src/Columns/Concerns/HasColor.php
   - vendor/filament/tables/src/Columns/Concerns/HasIcon.php
   - vendor/filament/tables/src/Columns/Concerns/HasIconColor.php
@@ -15,6 +19,8 @@ owns:
 
 [`HasStateColor`](../../../packages/support/src/Components/Concerns/HasStateColor.php), [`HasStateIcon`](../../../packages/support/src/Components/Concerns/HasStateIcon.php), [`HasStateIconColor`](../../../packages/support/src/Components/Concerns/HasStateIconColor.php) and [`HasStateTooltip`](../../../packages/support/src/Components/Concerns/HasStateTooltip.php) decorate a state: each getter takes the value it answers for and [the record it was read off](has-related-record.md).
 [`TextColumn`](../tables/text-column.md) composes the first three, [`IconColumn`](../tables/icon-column.md) the first two through [`HasIconItems`](has-state-items.md), and every [`Column`](../tables/column.md) the fourth, through its own `HasTooltip`, which adds the header cell's tooltip.
+Infolists' [`Entry`](../infolists/entry.md) composes the fourth as it is.
+Filament writes the four once for columns and again for entries, and these fold both.
 A composing class of the color or icon trait answers `describeForFormatting()`, what a failure message calls it.
 
 ## Surface

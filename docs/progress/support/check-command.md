@@ -84,7 +84,7 @@ A test of each bundle pins that its tagged set equals its `*Check.php` files and
 `BundleRegistrationCheck` reads each installed `symfony-bundle` package of `vendor/composer/installed.json`, derives its candidate bundle classes as Flex's `SymfonyBundle::extractClassNames()` does from each PSR-4 namespace, keeps those whose file exists, and compares them with the kernel's `kernel.bundles`.
 A `sylament/*` package none of whose bundles is registered is an error, because Flex 2.11 registers none of Sylament's bundles and Flex 2.12 registers them all ([why](../../internals/bundles.md#why-does-an-application-register-the-bundles-by-hand)).
 A plugin is a `symfony-bundle` outside `sylament/*` whose `require` names a `sylament/*` package; an unregistered one is a warning, since leaving it out may be deliberate.
-A Sylament bundle that declares none of `build`, `boot`, `configure`, `loadExtension`, `prependExtension` or `getContainerExtension` itself (infolists' and widgets' placeholders) is a note: its absence changes nothing yet.
+A Sylament bundle that declares none of `build`, `boot`, `configure`, `loadExtension`, `prependExtension` or `getContainerExtension` itself (widgets' placeholder) is a note: its absence changes nothing yet.
 A dev package is skipped unless the kernel runs in debug, since its registration is dev-only.
 Support and schemas never reach this check when unregistered, because the container fails to compile first with Symfony's own message.
 

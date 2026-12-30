@@ -9,7 +9,7 @@ owns:
 # HasRelatedRecord (support)
 
 [`HasRelatedRecord`](../../../packages/support/src/Components/Concerns/HasRelatedRecord.php) pairs each value a component draws with the record the value was read off, so a closure over `tags.name` receives the name as `$state` and its tag as `$relatedRecord`.
-Every [`Column`](../tables/column.md) composes it and answers `getRelatedRecords()` from [its cell state](../tables/has-cell-state.md#the-related-records-are-cached-beside-the-state-they-belong-to); the [item traits](has-state-items.md) hand each pair to the getters.
+Every [`Column`](../tables/column.md) composes it and answers `getRelatedRecords()` from [its cell state](../tables/has-cell-state.md#the-related-records-are-cached-beside-the-state-they-belong-to); infolists' [`Entry`](../infolists/entry.md#a-render-draws-one-read-of-the-state) composes it and answers them from the read its values came from; the [item traits](has-state-items.md) hand each pair to the getters.
 [`EvaluatesItemState`](../../../packages/support/src/Components/Concerns/EvaluatesItemState.php) is what those getters inject the pair with.
 
 ## Surface

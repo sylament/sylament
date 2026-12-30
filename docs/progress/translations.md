@@ -212,7 +212,7 @@ See [schemas/can-be-marked-as-required.md](schemas/can-be-marked-as-required.md)
 | --- | --- | --- |
 | `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `HasHint`, which infolists' copy folds into |
 
-Forms' `Field` composes it and infolists' entries are its intended second consumer.
+Forms' `Field` and infolists' `Entry` compose it.
 Infolists may not require forms, so the trait sits below both.
 See [schemas/has-hint.md](schemas/has-hint.md#one-trait-in-schemas-serves-what-filament-writes-twice).
 

@@ -1,0 +1,11 @@
+{% extends '@!SylamentInfolists/components/EntryWrapper/index.html.twig' %}
+
+{% block entry_wrapper_label %}
+    {{ parent() }}
+    <a class="fixture-entry-help" href="#help">Help with {{ entry.getLabel }}</a>
+{% endblock entry_wrapper_label %}
+
+{% block entry_wrapper_content %}
+    {{ parent() }}
+    <span class="fixture-entry-note">{{ entry.getName }} is read-only</span>
+{% endblock entry_wrapper_content %}

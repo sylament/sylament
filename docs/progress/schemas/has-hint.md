@@ -2,13 +2,14 @@
 description: The concern behind hint(), hintColor(), hintIcon() and hintActions(), which a component prints after its label.
 ports:
   - vendor/filament/forms/src/Components/Concerns/HasHint.php
+  - vendor/filament/infolists/src/Components/Concerns/HasHint.php
 owns:
   - packages/schemas/src/Components/Concerns/HasHint.php
 ---
 # HasHint (schemas)
 
 [`Sylament\Schemas\Components\Concerns\HasHint`](../../../packages/schemas/src/Components/Concerns/HasHint.php) holds a component's hint, which `setUpHint()` registers in the [after-label slot](has-slot-schemas.md).
-Forms' [`Field`](../forms/field.md) composes it.
+Forms' [`Field`](../forms/field.md) and infolists' [`Entry`](../infolists/entry.md) compose it.
 `setUpHint()` fills the slot under `AFTER_LABEL_SCHEMA_KEY`, so a class composes the trait beside [`HasSlotSchemas`](has-slot-schemas.md) or declares that constant itself; it does so through `fixedChildComponents()`, because a hint [chooses no field](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose).
 
 ## Surface

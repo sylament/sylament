@@ -64,6 +64,7 @@ Sylament is split into packages, each one a Symfony bundle that Composer install
 - [Panels](panels/index.md) (`sylament/panels`): admin areas with navigation, pages of your own and resources over your entities.
 - [Forms](forms/index.md) (`sylament/forms`): fields that collect and validate what the user enters, from text inputs and selects to file uploads.
 - [Tables](tables/index.md) (`sylament/tables`): tables of records with columns, sorting, searching, filters and pagination, and columns of your own.
+- Infolists (`sylament/infolists`): entries that show the values of a record under their labels in any schema, with nothing to edit, and entries of your own.
 - [Schemas](schemas/index.md) (`sylament/schemas`): the components that arrange fields and content in sections, tabs, steps and grids, and schema components of your own.
 - [Actions](actions/index.md) (`sylament/actions`): buttons that run your code on your server, with a confirmation or a form in a modal, and prebuilt actions.
 - Notifications (`sylament/notifications`): short messages in a corner of the page, such as the one an action sends when it is done, starting with [Notification](notifications/notification.md).

@@ -22,12 +22,7 @@
             }
             : (component.shouldClose
                 ? null
-                : {
-                    action: 'mountAction',
-                    name: component.getName,
-                    ...(component.getInvokedArguments ? {arguments: component.getInvokedArguments} : {}),
-                    ...(component.getContext ? {context: component.getContext} : {}),
-                }))) %}
+                : component.getMountParameters))) %}
 {% set mountAttributes = clickWiringSuppressed or not component.isLiveComponentClickHandlerEnabled or clickParameters is null
     ? {}
     : stimulus_action('live', 'action', parameters: clickParameters).toArray %}

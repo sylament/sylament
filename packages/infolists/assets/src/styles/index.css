@@ -1,2 +1,1 @@
-/* Aggregator for this package's component styles, e.g.:
-   @import './components/entry.css' layer(components); */
+@import './components/entry.css' layer(components);

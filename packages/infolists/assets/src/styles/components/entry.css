@@ -1,0 +1,68 @@
+.sy-in-entry {
+    @apply grid gap-y-2;
+
+    &.sy-in-entry-has-inline-label {
+        @apply sm:grid-cols-3 sm:items-start sm:gap-x-4;
+
+        & > .sy-in-entry-content-col {
+            @apply sm:col-span-2;
+        }
+    }
+
+    & .sy-in-placeholder {
+        @apply text-sm text-gray-400 dark:text-gray-500;
+    }
+}
+
+.sy-in-entry-label-col {
+    @apply grid auto-cols-fr gap-y-2;
+}
+
+.sy-in-entry-label-ctn {
+    @apply flex items-start gap-x-3;
+
+    & > .sy-sc:first-child {
+        @apply grow-0;
+    }
+}
+
+.sy-in-entry-label {
+    @apply text-sm font-medium text-gray-950 dark:text-white;
+}
+
+.sy-in-entry-content-col {
+    @apply grid auto-cols-fr gap-y-2;
+}
+
+.sy-in-entry-content-slot {
+    @apply contents;
+}
+
+.sy-in-entry-content-ctn {
+    @apply flex w-full items-center gap-x-3;
+}
+
+.sy-in-entry-content {
+    @apply block w-full text-start;
+
+    &.sy-align-center {
+        @apply text-center;
+    }
+
+    &.sy-align-end {
+        @apply text-end;
+    }
+
+    &.sy-align-left {
+        @apply text-left;
+    }
+
+    &.sy-align-right {
+        @apply text-right;
+    }
+
+    &.sy-align-justify,
+    &.sy-align-between {
+        @apply text-justify;
+    }
+}

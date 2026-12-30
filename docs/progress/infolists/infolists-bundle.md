@@ -11,43 +11,34 @@ owns:
 # SylamentInfolistsBundle (infolists)
 
 [`Sylament\Infolists\SylamentInfolistsBundle`](../../../packages/infolists/src/SylamentInfolistsBundle.php) ports Filament's [`InfolistsServiceProvider`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) as a subclass of support's [`SylamentBundle`](../support/support-bundle.md).
+`loadExtension()` loads the `Components/` classes as services, so `make()` builds each entry [through the container](../../internals/php.md#the-component-model).
+The package has no `assets/package.json`, because an entry needs no JavaScript of its own.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [Bundle class](../../../packages/infolists/src/SylamentInfolistsBundle.php) | [`InfolistsServiceProvider.php`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | — |
-| [Stylesheet entry point](../../../packages/infolists/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/infolists/resources/css/index.css) | in progress | — | [detail](#the-stylesheet-entry-point-imports-no-component-sheet) |
-| `@SylamentInfolists` template namespace | [`->hasViews()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | todo | — | [detail](#there-is-no-template-namespace-because-the-package-has-no-templates-directory) |
+| [Bundle class, with `Components/*.php` loaded as container-built, non-shared services](../../../packages/infolists/src/SylamentInfolistsBundle.php) | [`InfolistsServiceProvider.php`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | — |
+| [Stylesheet entry point](../../../packages/infolists/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/infolists/resources/css/index.css) | in progress | — | [detail](#the-stylesheet-entry-point-imports-the-sheets-of-the-entries-that-exist) |
+| [`@SylamentInfolists` template namespace](../../../packages/infolists/templates) | [`->hasViews()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | [diverges](../schemas/schemas-bundle.md#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | `MakeEntryCommand` + stub publishing (`packageBooted()`) | [`Commands/MakeEntryCommand.php`](../../../vendor/filament/infolists/src/Commands/MakeEntryCommand.php) | todo | — | — |
 | Translations (`->hasTranslations()`) | [`configurePackage()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | todo | — | [detail](#the-catalogue-arrives-with-the-first-component-that-renders-text) |
 | `Testable::mixin(new TestsInfolistActions)` | [`packageBooted()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | skipped | — | [diverges](../actions/actions-bundle.md#livewire-specific-provider-responsibilities-are-dropped-not-ported) |
 
 ## Details
 
-### The stylesheet entry point imports no component sheet
+### The stylesheet entry point imports the sheets of the entries that exist
 
 Filament's `index.css` imports `entry.css` and one sheet per entry type under `layer(components)`.
-The port's file holds only a comment, because no infolist entry exists to style.
-Support's `index.css` imports it, so a sheet imported here reaches the built stylesheet with no further wiring.
-
-### There is no template namespace, because the package has no `templates/` directory
-
-Filament registers its view namespace with `->hasViews()`.
-The port relies on TwigBundle's convention instead ([schemas-bundle.md](../schemas/schemas-bundle.md#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call)), and that convention maps a bundle's `templates/` directory to its namespace only when the directory exists.
-`packages/infolists/` has no `templates/` directory, so `@SylamentInfolists` resolves nothing.
+The port's imports [`entry.css`](entry.md) alone, the sheet of the wrapper every entry shares; a ported entry type adds its own.
+Support's `index.css` imports the file, so a sheet imported here reaches the built stylesheet with no further wiring.
 
 ### The catalogue arrives with the first component that renders text
 
-Filament's `resources/lang` for the package is unported, because no infolist component renders a text yet, and a catalogue [holds only the keys its package's code uses](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring).
+Filament's `resources/lang` for the package is unported, because `Entry` and `ViewEntry` render no text of their own, and a catalogue [holds only the keys its package's code uses](../../internals/i18n.md#every-package-ships-its-catalogue-in-translations-which-loads-with-no-wiring).
 The first component that renders one brings `translations/sylament-infolists+intl-icu.en.yaml` under Filament's key paths, with the four requires [a catalogue brings](../../../.claude/rules/repository/manifests.md).
 
 ## Divergences
-
-### An entry is a schemas component, not a second tree beside the schema
-
-Filament's [`Entry`](../../../vendor/filament/infolists/src/Components/Entry.php) extends `Filament\Schemas\Components\Component`: an entry is a schema component reading schema state.
-A ported entry extends schemas' [`Component`](../schemas/component.md) the same way, so an infolist is a `Schema` and no parallel component tree exists.
 
 ### `TextEntry` shares the column's formatting trait instead of porting the infolists copy
 
@@ -58,3 +49,10 @@ A ported `TextEntry` composes the [`CanFormatState`](../support/can-format-state
 
 Filament's [`CodeEntry`](../../../vendor/filament/infolists/src/Components/CodeEntry.php) highlights through Phiki (`Phiki\Phiki`), a vendor outside the pre-approved `symfony/*` packages.
 It stays unported, and blocked in the package README, until a highlighting vendor is signed off.
+
+### Filament's infolist host and its testing mixin only forward, so neither is ported
+
+Every member of Filament's [`InteractsWithInfolists`](../../../vendor/filament/infolists/src/Concerns/InteractsWithInfolists.php) is deprecated for the schemas and actions packages' own, and [`HasInfolists`](../../../vendor/filament/infolists/src/Contracts/HasInfolists.php) declares nothing.
+A host shows an infolist through [`HasSchemas`](../schemas/has-schemas.md), as it shows any schema.
+[`TestsInfolistActions`](../../../vendor/filament/infolists/src/Testing/TestsInfolistActions.php) carries no deprecation, but each of its helpers hands an entry's and a schema's name to the actions package's helper for the same step.
+A test names both on the action instead, `TestAction::make('edit')->schemaComponent('title', schema: 'infolist')`, and [every action helper takes it](../actions/test-action.md).

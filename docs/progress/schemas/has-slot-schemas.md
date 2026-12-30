@@ -2,13 +2,14 @@
 description: The concern holding the eight label and content slots a component prints child schemas in, with their keys and setup.
 ports:
   - vendor/filament/forms/src/Components/Field.php
+  - vendor/filament/infolists/src/Components/Entry.php
 owns:
   - packages/schemas/src/Components/Concerns/HasSlotSchemas.php
 ---
 # HasSlotSchemas (schemas)
 
 [`Sylament\Schemas\Components\Concerns\HasSlotSchemas`](../../../packages/schemas/src/Components/Concerns/HasSlotSchemas.php) holds the label and content slots of a component that draws itself in a labelled wrapper.
-Forms' [`Field`](../forms/field.md) composes it and adds its two error-message slots.
+Infolists' [`Entry`](../infolists/entry.md) composes it, and forms' [`Field`](../forms/field.md) composes it and adds its two error-message slots.
 
 ## Surface
 
@@ -24,7 +25,7 @@ Forms' [`Field`](../forms/field.md) composes it and adds its two error-message s
 
 Filament writes the constants, setters and both child-schema hooks into forms' [`Field`](../../../vendor/filament/forms/src/Components/Field.php) and again into infolists' [`Entry`](../../../vendor/filament/infolists/src/Components/Entry.php).
 The port keeps one copy, under a name Filament has no trait for.
-It sits in schemas: forms' `Field` composes it, infolists' entries are its intended second consumer, and infolists may not require forms.
+It sits in schemas, because forms' `Field` and infolists' `Entry` both compose it, and infolists may not require forms.
 `Field::ABOVE_LABEL_SCHEMA_KEY` and its siblings stay readable on the composing class.
 The [`Section`](section.md) component keeps slots of its own, because its set of slots and its action sizes differ.
 Forms' [`FusedGroup`](../forms/fused-group.md) keeps its own too: it has the same ten slots at the same small size, but configures six of them, aligns only the after-label slot to the end and gives every child schema the plain field wrapper.

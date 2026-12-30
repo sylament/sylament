@@ -638,6 +638,28 @@ class Action extends ViewComponent
     }
 
     /**
+     * What a click on a trigger of this action sends the host, the arguments and the context only where there are any.
+     *
+     * @internal what the trigger templates and the entry wrapper write as the parameters of `live#action`
+     *
+     * @return array{action: string, name: string, arguments?: array<string, mixed>, context?: array<string, mixed>}
+     */
+    public function getMountParameters(): array
+    {
+        $parameters = ['action' => 'mountAction', 'name' => $this->getName()];
+
+        if (($arguments = $this->getInvokedArguments() ?? []) !== []) {
+            $parameters['arguments'] = $arguments;
+        }
+
+        if (($context = $this->getContext()) !== []) {
+            $parameters['context'] = $context;
+        }
+
+        return $parameters;
+    }
+
+    /**
      * The key a frame carries for the action's record. A table action with no
      * parent action carries one only as a record action of its table, not a
      * bulk one, or as a column's action, and then, for a record of the table's

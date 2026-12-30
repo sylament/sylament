@@ -8,6 +8,7 @@ use Sylament\Support\DependencyInjection\Contracts\StaticInstance;
 use Sylament\Tables\Testing\InteractsWithLiveComponents;
 use Sylament\Tests\Fixtures\Actions\ActionsHelpers;
 use Sylament\Tests\Fixtures\Forms\FormsHelpers;
+use Sylament\Tests\Fixtures\Infolists\InfolistsHelpers;
 use Sylament\Tests\Fixtures\Notifications\NotificationsHelpers;
 use Sylament\Tests\Fixtures\Panels\PanelsHelpers;
 use Sylament\Tests\Fixtures\Schemas\SchemasHelpers;
@@ -25,6 +26,7 @@ abstract class TestCase extends KernelTestCase
 {
     use ActionsHelpers;
     use FormsHelpers;
+    use InfolistsHelpers;
     use InteractsWithDatabase;
     use InteractsWithLiveComponents;
     use InteractsWithMakers;

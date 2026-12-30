@@ -1,6 +1,7 @@
 ---
 description: The formatting a state goes through before it is shown, from dates, numbers and money to HTML, markdown, truncation and affixes, shared by the text column and, for the part that reads no date or word, the summarizers.
 ports:
+  - vendor/filament/infolists/src/Components/Concerns/CanFormatState.php
   - vendor/filament/tables/src/Columns/Concerns/CanFormatState.php
   - vendor/filament/support/src/Concerns/CanConfigureCommonMark.php
 owns:

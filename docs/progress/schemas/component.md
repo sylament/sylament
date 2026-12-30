@@ -326,7 +326,7 @@ One that holds a value extends [`Field`](../../../packages/forms/src/Components/
 `state()` and `$set()` write nothing on one that does not, unless it overrides `isStateBound()`, which puts the value into the bag and still not into what is saved.
 
 A component that is not state-bound is neither filled, nulled, cast, pruned nor saved, claims no path from a field that shares it and runs no update hook.
-It ignores a write to its raw state as well, so `$set()` on its path writes nothing, unless [a field lies beneath the path](set.md#a-write-at-the-path-of-a-component-that-only-displays-reaches-the-fields-beneath-it).
+It ignores a write to its raw state as well, so `$set()` on its path writes nothing to the host ([an entry shows the value in that response](../infolists/entry.md#set-at-an-entrys-path-gives-it-a-state-for-that-response)), unless [a field lies beneath the path](set.md#a-write-at-the-path-of-a-component-that-only-displays-reaches-the-fields-beneath-it).
 A layout that leaves its children to a closure takes the value even while it shows no field, since the closure may choose one by it (`$set('address', [...])` before a group that shows the fields of an address it has); where it then shows none, the value stays in the bag and `getState()` leaves it out.
 
 What it reads there depends on who answers.

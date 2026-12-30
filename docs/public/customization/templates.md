@@ -723,6 +723,17 @@ A partial receives the variables that What a template receives lists.
 | `wizard_header` | The list of step headers, unless [`hiddenHeader()`](../schemas/wizard.md#hiding-the-step-header) hides it |
 | `wizard_footer` | The footer with the previous, cancel, next and submit slots |
 
+## Blocks of the infolists templates
+
+`<twig:SylamentInfolists:EntryWrapper>` is the wrapper of an entry, which an entry's own template opens through `component.getEntryWrapperView`.
+It is an anonymous Twig component, so Overriding a block of a Twig component explains where an override lives.
+Its blocks read `entry`, the entry it draws.
+
+| Block | What it wraps |
+| --- | --- |
+| `entry_wrapper_label` | The label column with the visible label, the hint and the label schemas, drawn when the entry has one of them, and empty when an inline label has none to draw |
+| `entry_wrapper_content` | What the entry shows, as a link, a button or a plain element, with the content schemas and the helper text |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

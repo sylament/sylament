@@ -23,7 +23,8 @@ The component tier's [`HasEntryWrapper`](../../../packages/schemas/src/Component
 
 ### An entry wrapper resolves as a field wrapper does
 
-`getEntryWrapperView()` is the component's own `entryWrapperView()`, else its container's `getCustomEntryWrapperView()`, else `SylamentInfolists:EntryWrapper`, which the infolists package is to provide.
+`getEntryWrapperView()` is the component's own `entryWrapperView()`, else its container's `getCustomEntryWrapperView()`, else infolists' [`SylamentInfolists:EntryWrapper`](../infolists/entry.md#the-label-column-is-drawn-only-when-it-holds-something), named by a string because schemas may not require infolists.
+An entry's template opens it as `<twig:component :is="component.getEntryWrapperView" :entry="component">`, so a wrapper an application names is any registered Twig component that takes an `entry` prop and a `content` slot.
 A schema that names none answers the view its parent component names on itself, one level up only, as [a schema's field-wrapper view does](schema.md#a-schemas-field-wrapper-view-reaches-one-component-up).
 
 ### A schema's entry wrapper does not reach inside a layout that sets none

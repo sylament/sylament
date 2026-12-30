@@ -247,6 +247,7 @@ it('serves every controller its manifest names and the shared module its importm
         'dropdown' => '@sylament/support/controllers/dropdown_controller.js',
         'clipboard' => '@sylament/support/controllers/clipboard_controller.js',
         'theme' => '@sylament/support/controllers/theme_controller.js',
+        'limited-list' => '@sylament/support/controllers/limited_list_controller.js',
     ])
         ->and($assets->getAssetFromSourcePath(str_replace('path:%PACKAGE%', $workspace, $manifest['symfony']['importmap']['@sylament/support']))?->logicalPath)->toBe('@sylament/support/utils/index.js');
 });

@@ -73,7 +73,6 @@ it('serves every controller its manifest names through AssetMapper as @sylament/
     ))->toBe([
         'column-manager' => '@sylament/tables/controllers/column_manager_controller.js',
         'editable-cell' => '@sylament/tables/controllers/editable_cell_controller.js',
-        'limited-list' => '@sylament/tables/controllers/limited_list_controller.js',
         'table' => '@sylament/tables/controllers/table_controller.js',
     ]);
 });

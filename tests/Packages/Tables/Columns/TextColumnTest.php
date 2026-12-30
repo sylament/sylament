@@ -178,7 +178,7 @@ describe('its lists', function (): void {
             ->limitList(1)
             ->expandableLimitedList()
             ->extraAttributes(['data-controller' => 'shelf']));
-        $controller = 'sylament--tables--limited-list';
+        $controller = 'sylament--support--limited-list';
 
         expect($cell->filter(Selectors::TEXT_ITEM . ':not([hidden])')->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak'])
             ->and($cell->filter(Selectors::TEXT_ITEM . '[hidden][data-over-limit]')->each(static fn(Crawler $item): string => $item->text()))->toBe(['ash', 'elm'])

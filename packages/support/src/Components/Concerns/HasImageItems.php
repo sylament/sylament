@@ -12,8 +12,10 @@ use LogicException;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Support\Twig\ComponentAttributeBag;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
+use Twig\Markup;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
@@ -62,6 +64,8 @@ trait HasImageItems
     protected bool|Closure $hasLimitedRemainingText = false;
 
     protected TextSize|string|Closure|null $limitedRemainingTextSize = null;
+
+    protected string|Markup|Template|TranslatableInterface|Closure|null $limitedRemainingTextTooltip = null;
 
     protected bool|Closure $shouldCheckFileExistence = true;
 
@@ -309,6 +313,18 @@ trait HasImageItems
         }
 
         return $size;
+    }
+
+    public function limitedRemainingTextTooltip(string|Markup|Template|TranslatableInterface|Closure|null $tooltip): static
+    {
+        $this->limitedRemainingTextTooltip = $tooltip;
+
+        return $this;
+    }
+
+    public function getLimitedRemainingTextTooltip(): string|Markup|null
+    {
+        return $this->translateText($this->renderTemplate($this->evaluate($this->limitedRemainingTextTooltip)));
     }
 
     public function checkFileExistence(bool|Closure $condition = true): static

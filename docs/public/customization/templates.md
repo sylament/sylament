@@ -783,6 +783,16 @@ Its blocks read `component`, the `RepeatableEntry`.
 | `repeatable_entry_table_header` | The column headers under `table()` |
 | `repeatable_entry_table_row` | One item under `table()`, with its cells |
 
+`@SylamentInfolists/partials/ImageEntry/index.html.twig` draws the images of an image entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/ImageEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/ImageEntry/index.html.twig`.
+Its blocks read `component`, the `ImageEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `image_entry_placeholder` | The placeholder, while there is no image and the entry has one |
+| `image_entry_item` | One image with its link |
+| `image_entry_limited_remaining_text` | The count of the images past the limit, while the limit hides some |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

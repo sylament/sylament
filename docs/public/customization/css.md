@@ -547,6 +547,9 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-repeatable` | The `<ul>` with the items of a repeatable entry, or a `<div>` while it has none, with `sy-contained` unless `contained(false)` is called |
 | `sy-in-repeatable-item` | The `<li>` of each item |
 | `sy-in-table-repeatable` | The `<div>` around the table of a repeatable entry under `table()` |
+| `sy-in-image` | Root `<div>` of what an image entry shows, with `sy-circular`, `sy-wrapped` and `sy-stacked` by what you set |
+| `sy-in-image-overlap-<steps>`, `sy-in-image-ring`, `sy-in-image-ring-<width>` | The same root `<div>` of a stacked image entry, by its overlap and ring |
+| `sy-in-image-limited-remaining-text` | The `<div>` that counts the images past the limit |
 
 ## Classes of the actions package
 

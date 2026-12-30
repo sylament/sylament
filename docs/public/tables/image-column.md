@@ -81,6 +81,10 @@ The example shows the count in large text.
 
 <Example name="tables/image-column/limit-size" />
 
+`limitedRemainingTextTooltip()` sets the tooltip of the count.
+
+<Example name="tables/image-column/limit-tooltip" />
+
 ## Reading images from a disk
 
 A value that is a path, such as `covers/forms.png`, is read from a storage, through the URL the storage gives it.

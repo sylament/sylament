@@ -7,6 +7,7 @@ owns:
 # StoredValues (schemas)
 
 [`Sylament\Schemas\State\StoredValues`](../../../packages/schemas/src/State/StoredValues.php) is the one place that reads Doctrine's original data.
+[`ImageEntry`](../infolists/image-entry.md#a-path-gets-a-url-only-when-the-database-or-nothing-a-client-sent-vouches-for-it) and [`ImageColumn`](../tables/image-column.md#a-column-signs-only-stored-paths-once-a-form-has-written) ask it which paths a record stores, beside the host's `hasMappedRecord()`.
 
 ## Surface
 

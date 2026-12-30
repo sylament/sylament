@@ -15,7 +15,7 @@ owns:
 # State items (support)
 
 [`HasStateItems`](../../../packages/support/src/Components/Concerns/HasStateItems.php) reads a state as the list its items are drawn from, [`HasTextItems`](../../../packages/support/src/Components/Concerns/HasTextItems.php) holds the settings and the item list of text, [`HasIconItems`](../../../packages/support/src/Components/Concerns/HasIconItems.php) those of icons, with the color and icon maps of [state-decorations.md](state-decorations.md) under them, [`HasImageItems`](../../../packages/support/src/Components/Concerns/HasImageItems.php) those of images and [`HasColorItems`](../../../packages/support/src/Components/Concerns/HasColorItems.php) the swatch list of colors.
-They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) compose the text ones, [`IconColumn`](../tables/icon-column.md) the icon ones, [`ImageColumn`](../tables/image-column.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
+They live in support so that a component of any package can draw the items a column draws; [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) compose the text ones, [`IconColumn`](../tables/icon-column.md) the icon ones, [`ImageColumn`](../tables/image-column.md) and infolists' [`ImageEntry`](../infolists/image-entry.md) the image ones and [`ColorColumn`](../tables/color-column.md) the color ones.
 A composing class answers `getState()` and `getRelatedRecordsForState()`, which [`HasRelatedRecord`](has-related-record.md) answers for it, and for text also `formatState()`, `getUrl()` and `describeForFormatting()`, what a failure message calls it; for icons `describeForFormatting()`, `getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`, `getUrl()` and `getTooltip()`; for images it also answers `getRelatedRecord()`, `getName()` and `getDefaultImageHeight()`, and for colors the copy getters, `getUrl()` and `getTooltip()`.
 The partial that loops the items stays with its column.
 
@@ -38,6 +38,7 @@ The partial that loops the items stays with its column.
 | [`alt()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::alt()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [semantics](#the-alt-text-may-be-a-message) |
 | [`defaultImageUrl()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::defaultImageUrl()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [diverges](#every-emitted-url-passes-sanitize_url-the-passthrough-included) |
 | [`stacked()` / `overlap()` / `ring()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | — |
+| [`limitedRemainingTextTooltip()` / `getLimitedRemainingTextTooltip()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::limitedRemainingTextTooltip()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | — |
 | [`limit()` / `limitedRemainingTextSize()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) + [`limitedRemainingText()` on the column](../../../packages/tables/src/Columns/ImageColumn.php) | [`ImageColumn`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [diverges](#a-zero-or-negative-limit-is-unlimited) |
 | [`extraImgAttributes()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::extraImgAttributes()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | in progress | — | [detail](#merging-the-same-img-attribute-array-twice-registers-it-twice) · [semantics](#extra-img-attribute-registrations-merge-defaults-first) |
 | [`getStateItems()` / `getStateOverLimitCount()` — the cell's image list](../../../packages/support/src/Components/Concerns/HasImageItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-resolves-urls-in-php-not-in-the-template) · [diverges](#a-non-string-state-value-falls-to-the-default-image) |
@@ -146,7 +147,7 @@ Filament's own loop ([`getExtraImgAttributes()`](../../../vendor/filament/tables
 ### A path can be refused before the disk is read
 
 `getImageUrl()` asks `canResolveStoredFile()` after the URL and `data:` arms and before it touches the storage, so a refused path is neither probed nor minted.
-`ImageColumn` accepts every path, because a column reads the server's records; a component whose state a client can write refuses a path it did not store.
+[`ImageEntry`](../infolists/image-entry.md#a-path-gets-a-url-only-when-the-database-or-nothing-a-client-sent-vouches-for-it) and [`ImageColumn`](../tables/image-column.md#a-column-signs-only-stored-paths-once-a-form-has-written) each say which paths they refuse.
 
 ### The copy values are resolved only for a copyable swatch
 

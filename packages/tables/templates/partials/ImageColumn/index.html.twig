@@ -65,12 +65,14 @@
 
         {%- if showRemainingText -%}
             {%- block image_column_limited_remaining_text -%}
+                {%- set remainingTooltip = component.getLimitedRemainingTextTooltip -%}
                 <div {{ sy_attrs({
                     class: [
                         'sy-ta-image-limited-remaining-text',
                         component.getLimitedRemainingTextSizeClass,
                     ],
                     style: dimensionStyles,
+                    title: (remainingTooltip is sy_markup ? remainingTooltip|striptags : remainingTooltip) ?: null,
                 }) }}>+{{ remainingCount }}</div>
             {%- endblock image_column_limited_remaining_text -%}
         {%- endif -%}

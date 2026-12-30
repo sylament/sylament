@@ -72,6 +72,10 @@ it("keeps flysystem a requirement of tables, whose image columns read their disk
     expect(PackageManifest::of('tables')['require'])->toHaveKey('league/flysystem');
 });
 
+it("keeps flysystem a requirement of infolists, whose image entries read their disk through support's registry and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('infolists')['require'])->toHaveKey('league/flysystem');
+});
+
 it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
     $manifest = PackageManifest::of('support');
 

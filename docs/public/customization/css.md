@@ -543,6 +543,7 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-icon-has-line-breaks` | The same `<div>`, with one icon per line |
 | `sy-in-color` | Root `<div>` of what a color entry shows |
 | `sy-in-color-item` | The swatch of each value of a color entry |
+| `sy-in-key-value` | The `<table>` of a key-value entry |
 
 ## Classes of the actions package
 

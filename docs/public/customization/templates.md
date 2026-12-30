@@ -762,6 +762,16 @@ Its blocks read `component`, the `ColorEntry`.
 | `color_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
 | `color_entry_item` | The swatch of one value with its copy control and link |
 
+`@SylamentInfolists/partials/KeyValueEntry/index.html.twig` draws the table of a key-value entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/KeyValueEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/KeyValueEntry/index.html.twig`.
+Its blocks read `component`, the `KeyValueEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `key_value_entry_header` | The header of the two columns |
+| `key_value_entry_row` | The row of one pair, which reads `pair.key` and `pair.value` |
+| `key_value_entry_placeholder` | The row with the placeholder, while there is no pair |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

@@ -1,0 +1,40 @@
+{% set placeholder = component.getPlaceholder %}
+{% set emptyTooltip = pairs is empty ? component.getEmptyTooltip : null %}
+
+{# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
+{% set entryContent %}
+    <table {{ sy_attrs({
+        class: ['sy', 'sy-in-key-value'],
+        title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
+    }, component.getExtraAttributes) }}>
+        {%- block key_value_entry_header -%}
+            <thead>
+                <tr>
+                    <th scope="col">{{ component.getKeyLabel }}</th>
+                    <th scope="col">{{ component.getValueLabel }}</th>
+                </tr>
+            </thead>
+        {%- endblock key_value_entry_header -%}
+
+        <tbody>
+            {%- for pair in pairs -%}
+                {%- block key_value_entry_row -%}
+                    <tr>
+                        <th scope="row">{{ pair.key }}</th>
+                        <td>{{ pair.value }}</td>
+                    </tr>
+                {%- endblock key_value_entry_row -%}
+            {%- else -%}
+                {%- block key_value_entry_placeholder -%}
+                    <tr>
+                        <td colspan="2" class="sy-in-placeholder">{{ placeholder }}</td>
+                    </tr>
+                {%- endblock key_value_entry_placeholder -%}
+            {%- endfor -%}
+        </tbody>
+    </table>
+{% endset %}
+
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+</twig:component>

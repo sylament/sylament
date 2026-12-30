@@ -2,6 +2,7 @@
 @import './components/text-entry.css' layer(components);
 @import './components/icon-entry.css' layer(components);
 @import './components/color-entry.css' layer(components);
+@import './components/key-value.css' layer(components);
 
 /* The prose look sets a text size of its own. Reverting it keeps the size the entry asks for. */
 @layer utilities {

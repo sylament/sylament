@@ -121,7 +121,11 @@ The repeater's `Simple.html.twig` and `Table.html.twig` variants receive those o
 | `@SylamentSchemas/partials/Tabs/index.html.twig` | `tabs`, `activeTab`, `activeTabKey`, `tabsKey`, `id`, `label`, `isContained`, `isScrollable`, `isVertical`, `isTabPersisted`, `tabQueryStringKey`, `hasLazyLoadedBadges`, `liveComponentProperty`, `activeLiveComponentTab`, `canGenerateTabLabel`, `schemaKey` |
 | `@SylamentSchemas/partials/Wizard/index.html.twig` | `steps`, `startStep`, `wizardKey`, `schemaKey`, `id`, `label`, `isContained`, `isHeaderHidden`, `isSkippable`, `stepQueryStringKey`, `previousAction`, `nextAction`, `cancelActionComponent`, `cancelActionHtml`, `submitActionComponent`, `submitActionHtml` |
 | `@SylamentSchemas/partials/Step/index.html.twig` | `stepKey`, `stepId`, `isActive`, `hasHeaderReference`, `labelText`, `contentSchema` |
+| `@SylamentTables/partials/CheckboxColumn/index.html.twig` | `relatedRecord` |
 | `@SylamentTables/partials/ImageColumn/index.html.twig` | `height`, `width` |
+| `@SylamentTables/partials/SelectColumn/index.html.twig` | `relatedRecord` |
+| `@SylamentTables/partials/TextInputColumn/index.html.twig` | `relatedRecord` |
+| `@SylamentTables/partials/ToggleColumn/index.html.twig` | `relatedRecord` |
 | `@SylamentTables/partials/Summarizer/index.html.twig` | `state` |
 
 Two more kinds of name are in scope in a block.
@@ -798,6 +802,7 @@ The pagination draws below the records.
 Each column kind draws its cell with a partial of `sylament/tables`, and the table draws the cell's own `<td>` around it.
 Override a partial at `templates/bundles/SylamentTablesBundle/` followed by the path after `@SylamentTables/`.
 A column's partial receives `component`, the column, and `record`, the row's record, and an `ImageColumn` adds `height` and `width`.
+A `CheckboxColumn`, a `SelectColumn`, a `TextInputColumn` and a `ToggleColumn` add `relatedRecord`, the object the value was read off, or `null`.
 
 | Template | What it draws |
 | --- | --- |

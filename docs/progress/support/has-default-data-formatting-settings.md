@@ -19,7 +19,7 @@ The date, money and numeric families of [`CanFormatState`](can-format-state.md),
 | [`defaultDateDisplayFormat()` / `defaultDateTimeDisplayFormat()` / `defaultTimeDisplayFormat()` and their getters](../../../packages/support/src/Concerns/HasDefaultDataFormattingSettings.php) | [`HasDefaultDataFormattingSettings`](../../../vendor/filament/support/src/Concerns/HasDefaultDataFormattingSettings.php) | done | — | [semantics](#the-three-display-formats-are-php-format-strings-because-the-reader-is-datetimeimmutableformat) |
 | [`defaultNumberLocale()` / `getDefaultNumberLocale()`](../../../packages/support/src/Concerns/HasDefaultDataFormattingSettings.php) | [`HasDefaultDataFormattingSettings`](../../../vendor/filament/support/src/Concerns/HasDefaultDataFormattingSettings.php) | done | — | [semantics](#a-null-number-locale-means-ask-the-process-not-no-locale) |
 | [`defaultIsoDateDisplayFormat()` / `defaultIsoDateTimeDisplayFormat()` / `defaultIsoTimeDisplayFormat()` and their getters](../../../packages/support/src/Concerns/HasDefaultDataFormattingSettings.php) | [`HasDefaultDataFormattingSettings`](../../../vendor/filament/support/src/Concerns/HasDefaultDataFormattingSettings.php) | done | — | [semantics](#the-three-iso-defaults-ship-with-no-reader) |
-| [Composition on `Schema`](../../../packages/schemas/src/Schema.php) | [`Schemas\Schema`](../../../vendor/filament/schemas/src/Schema.php) | done | — | [diverges](#a-nested-schema-asks-the-schema-around-it) |
+| [Composition on `Schema`](../../../packages/schemas/src/Schema.php) | [`Schemas\Schema`](../../../vendor/filament/schemas/src/Schema.php) | done | — | [semantics](#a-modal-takes-its-own-schemas-defaults) · [diverges](#a-nested-schema-asks-the-schema-around-it) |
 
 ## Semantics
 
@@ -43,6 +43,11 @@ Filament's tail is `config('app.locale')`, which is the same intent one framewor
 
 `'L'`, `'LLL'` and `'LT'` are moment.js locale presets, not PHP format strings: handed to `DateTimeImmutable::format()`, `L` is the leap-year flag and `T` the timezone abbreviation, so `'LT'` renders `1UTC` for a date in 2024.
 They are carried because the setters are part of Filament's public surface and a migrating consumer's `defaultIsoDateDisplayFormat()` call must not fatal; the `isoDate()` family that reads them is [blocked on locale-aware formatting](can-format-state.md#the-iso-family-waits-on-locale-aware-formatting-and-only-on-that).
+
+### A modal takes its own schema's defaults
+
+The schema of an action's modal is a root of its own, not nested in the schema the action was opened from, so a `defaultCurrency()` on an infolist reaches no entry in a modal opened from it, as in Filament.
+`Schema::configureUsing()` reaches both.
 
 ## Divergences
 

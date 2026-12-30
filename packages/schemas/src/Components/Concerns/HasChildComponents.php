@@ -335,6 +335,27 @@ trait HasChildComponents
     }
 
     /**
+     * The components directly beneath this one, in any of its child schemas that may hold state, as they were last built,
+     * else as they are declared. Nothing is built for it, so those a closure has yet to choose are missing.
+     *
+     * @internal
+     *
+     * @return list<Component>
+     */
+    protected function getBuiltChildComponents(): array
+    {
+        return array_merge(...array_map(fn(string $key): array => $this->getKnownChildComponents($key) ?? [], $this->getStateChildSchemaKeys()));
+    }
+
+    /**
+     * Asked of every component around a field as the field is drawn, nearest first: one that draws a child schema only
+     * to show it throws, since nothing there would be filled or saved.
+     *
+     * @internal
+     */
+    protected function refuseFieldInChildSchema(Component $field, Schema $childSchema): void {}
+
+    /**
      * Whether this component's own dehydrated value is the record value for every
      * path beneath its own — the record walks treat it as a leaf even though it
      * has path-bearing descendants, and refuse a foreign component whose path

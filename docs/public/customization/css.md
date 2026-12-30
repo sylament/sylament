@@ -544,6 +544,9 @@ The wrapper that `sylament/infolists` draws around an entry carries these classe
 | `sy-in-color` | Root `<div>` of what a color entry shows |
 | `sy-in-color-item` | The swatch of each value of a color entry |
 | `sy-in-key-value` | The `<table>` of a key-value entry |
+| `sy-in-repeatable` | The `<ul>` with the items of a repeatable entry, or a `<div>` while it has none, with `sy-contained` unless `contained(false)` is called |
+| `sy-in-repeatable-item` | The `<li>` of each item |
+| `sy-in-table-repeatable` | The `<div>` around the table of a repeatable entry under `table()` |
 
 ## Classes of the actions package
 

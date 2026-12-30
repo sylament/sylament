@@ -23,7 +23,7 @@ class SylamentInfolistsBundle extends SylamentBundle
         $services = $configurator->services();
 
         $services
-            ->load(__NAMESPACE__ . '\\Components\\', __DIR__ . '/Components/*.php')
+            ->load(__NAMESPACE__ . '\\Components\\', __DIR__ . '/Components/{*,RepeatableEntry/*}.php')
             ->autowire()
             ->autoconfigure();
 

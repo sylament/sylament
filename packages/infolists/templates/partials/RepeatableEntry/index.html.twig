@@ -1,0 +1,80 @@
+{% set items = component.getItems %}
+{% set placeholder = component.getPlaceholder %}
+{% set emptyTooltip = component.getEmptyTooltip %}
+{% set isTable = tableColumns is not empty %}
+{# An item is morphed by its id, so what it holds open in the browser stays with it when an earlier one is gone. #}
+{% set itemIdPrefix = (component.getLiveComponentKey ?? component.getKey) ~ '.' %}
+
+{% set rootClasses = [
+    'sy',
+    isTable ? 'sy-in-table-repeatable' : 'sy-in-repeatable',
+    not isTable and component.isContained ? 'sy-contained' : null,
+] %}
+
+{# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
+{% set entryContent %}
+    {%- if items is empty -%}
+        <div {{ sy_attrs({
+            class: rootClasses,
+            title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
+        }, component.getExtraAttributes) }}>
+            {%- if placeholder is not empty -%}
+                {%- block repeatable_entry_placeholder -%}
+                    <p class="sy-in-placeholder">{{ placeholder }}</p>
+                {%- endblock repeatable_entry_placeholder -%}
+            {%- endif -%}
+        </div>
+    {%- elseif isTable -%}
+        <div {{ sy_attrs({class: rootClasses}, component.getExtraAttributes) }}>
+            <table>
+                {%- block repeatable_entry_table_header -%}
+                    <thead>
+                        <tr>
+                            {%- for column in tableColumns -%}
+                                <th {{ sy_attrs({
+                                    scope: 'col',
+                                    class: [{'sy-wrapped': column.canHeaderWrap}, column.getAlignmentClass],
+                                    style: column.getWidth ? ['width: ' ~ column.getWidth] : null,
+                                }) }}>
+                                    {%- if column.isHeaderLabelHidden -%}
+                                        <span class="sy-sr-only">{{ column.getLabel }}</span>
+                                    {%- else -%}
+                                        {{ column.getLabel }}
+                                    {%- endif -%}
+                                </th>
+                            {%- endfor -%}
+                        </tr>
+                    </thead>
+                {%- endblock repeatable_entry_table_header -%}
+
+                <tbody>
+                    {%- for key, cells in tableRows -%}
+                        {%- block repeatable_entry_table_row -%}
+                            <tr {{ sy_attrs({id: itemIdPrefix ~ key}) }}>
+                                {%- for cell in cells -%}
+                                    {%- if cell -%}
+                                        <td>{{ sy_render_component(cell) }}</td>
+                                    {%- else -%}
+                                        <td class="sy-hidden"></td>
+                                    {%- endif -%}
+                                {%- endfor -%}
+                            </tr>
+                        {%- endblock repeatable_entry_table_row -%}
+                    {%- endfor -%}
+                </tbody>
+            </table>
+        </div>
+    {%- else -%}
+        <ul {{ sy_attrs({class: rootClasses}, sy_grid(component.getGridColumns), component.getExtraAttributes) }}>
+            {%- for key, item in items -%}
+                {%- block repeatable_entry_item -%}
+                    <li {{ sy_attrs({class: 'sy-in-repeatable-item', id: itemIdPrefix ~ key}) }}>{{ sy_render_component(item) }}</li>
+                {%- endblock repeatable_entry_item -%}
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{% endset %}
+
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+</twig:component>

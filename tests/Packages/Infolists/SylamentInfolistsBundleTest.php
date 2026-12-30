@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Sylament\Infolists\Commands\MakeEntryCommand;
 use Sylament\Infolists\Components\Entry;
+use Sylament\Infolists\Components\RepeatableEntry\TableColumn;
 use Sylament\Infolists\Components\ViewEntry;
 use Sylament\Infolists\SylamentInfolistsBundle;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
@@ -22,15 +23,15 @@ it('maps @SylamentInfolists to the package templates with no twig path configure
         ->toContainElement(Selectors::CONTENT, '7');
 });
 
-it('registers every entry, so make() builds each through the container', function (): void {
+it('registers every entry and what it is configured with, so make() builds each through the container', function (): void {
     $root = dirname(__DIR__, 3) . '/packages/infolists/src';
     $classes = [];
 
-    foreach (glob("{$root}/Components/*.php") ?: [] as $path) {
+    foreach ([...glob("{$root}/Components/*.php") ?: [], ...glob("{$root}/Components/RepeatableEntry/*.php") ?: []] as $path) {
         $classes[] = 'Sylament\Infolists\\' . str_replace('/', '\\', mb_substr($path, mb_strlen($root) + 1, -4));
     }
 
-    expect($classes)->toContain(Entry::class, ViewEntry::class)
+    expect($classes)->toContain(Entry::class, ViewEntry::class, TableColumn::class)
         ->and(array_values(array_filter($classes, fn(string $class): bool => !$this::getContainer()->has($class))))->toBe([]);
 });
 

@@ -25,6 +25,7 @@ use Sylament\Schemas\Components\Concerns\HasKey;
 use Sylament\Schemas\Components\Concerns\HasNullableBranch;
 use Sylament\Schemas\Components\Concerns\HasState;
 use Sylament\Schemas\Components\Concerns\HasStateBindingModifiers;
+use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Support\Components\Concerns\CanGrow;
@@ -33,6 +34,7 @@ use Sylament\Support\Components\Concerns\CanSpanColumns;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Twig\Environment;
 
 class Component extends ViewComponent
 {
@@ -63,6 +65,20 @@ class Component extends ViewComponent
     use HasStateBindingModifiers;
 
     protected string $evaluationIdentifier = 'component';
+
+    public function render(Environment $twig): ?string
+    {
+        if ($this instanceof HasValidationConstraints && isset($this->container)) {
+            $schema = $this->container;
+
+            while (($component = $schema->getParentComponent()) instanceof self) {
+                $component->refuseFieldInChildSchema($this, $schema);
+                $schema = $component->getContainer();
+            }
+        }
+
+        return parent::render($twig);
+    }
 
     /**
      * @return array<array-key, mixed>

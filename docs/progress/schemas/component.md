@@ -337,7 +337,7 @@ Its closures may ask for what a field beneath the same path holds, and the one t
 ### A walk over live state passes by the items a component only shows
 
 [`getStateChildSchemas()`](../../../packages/schemas/src/Components/Concerns/HasChildComponents.php), Sylament-only and `@internal`, answers the child schemas a walk over live state goes through: those of `getChildSchemas()`, save the items of a component that repeats a schema only to show them, whose slots alone it answers.
-Such a component leaves `default` out of the `@internal` `getStateChildSchemaKeys()`.
+Infolists' [`RepeatableEntry`](../infolists/repeatable-entry.md) is the one such component, and says so by leaving `default` out of the `@internal` `getStateChildSchemaKeys()`.
 None of its items holds state, and to build them reads the list: walks that enter them run the statement of a list that queries six times on a page load, where drawing it takes one.
 
 What fills, sends, compares, validates, prunes or saves state asks it, or [`Schema::getFlatStateComponents()`](../../../packages/schemas/src/Concerns/HasComponents.php), which is `getFlatComponents()` over it: the hydration, null fill, dehydration and validation walks, the [record path map](belongs-to-record.md#a-component-that-only-displays-maps-nothing) with its relationship hooks and nullable branches, the [reads of a record fill](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose), the [snapshot of old state](has-schemas.md#livewires-updatingupdated-state-hooks-become-a-predehydrateposthydrate-snapshot-and-diff), a repeater's item paths and the [key of a wizard](wizard.md#a-wizard-keyed-like-an-earlier-wizard-of-its-schema-takes-a-numbered-key).

@@ -7,6 +7,7 @@ namespace Sylament\Schemas\Components\Concerns;
 use Closure;
 use Iterator;
 use LogicException;
+use Traversable;
 
 use function Sylament\Support\blank;
 
@@ -235,14 +236,25 @@ trait HasConstantState
 
     /**
      * An iterator, such as the generator a closure answers, as an array, since many can be walked once and the items are
-     * counted before they are drawn. The array keeps the keys where each names one item, and is a list otherwise. Any
-     * other Traversable, a Doctrine collection above all, stays the object a closure may be typed for.
+     * counted before they are drawn. Any other Traversable, a Doctrine collection above all, stays the object a closure
+     * may be typed for.
      */
     private function toRepeatableState(mixed $state): mixed
     {
-        if (! $state instanceof Iterator) {
-            return $state;
-        }
+        return $state instanceof Iterator ? $this->toArrayOfItems($state) : $state;
+    }
+
+    /**
+     * Every item, under its key where each key names one item, else in a list.
+     *
+     * @internal
+     *
+     * @param Traversable<mixed, mixed> $state
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function toArrayOfItems(Traversable $state): array
+    {
         $keyed = [];
         $items = [];
 

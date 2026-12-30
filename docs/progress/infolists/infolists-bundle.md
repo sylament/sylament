@@ -18,7 +18,7 @@ The package has no `assets/package.json`, because an entry needs no JavaScript o
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [Bundle class, with `Components/*.php` loaded as container-built, non-shared services](../../../packages/infolists/src/SylamentInfolistsBundle.php) | [`InfolistsServiceProvider.php`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | — |
+| [Bundle class, with `Components/*.php` and the classes an entry is configured with, `Components/RepeatableEntry/*.php`, loaded as container-built, non-shared services](../../../packages/infolists/src/SylamentInfolistsBundle.php) | [`InfolistsServiceProvider.php`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | — |
 | [Stylesheet entry point](../../../packages/infolists/assets/src/styles/index.css) | [`resources/css/index.css`](../../../vendor/filament/infolists/resources/css/index.css) | in progress | — | [detail](#the-stylesheet-entry-point-imports-the-sheets-of-the-entries-that-exist) |
 | [`@SylamentInfolists` template namespace](../../../packages/infolists/templates) | [`->hasViews()`](../../../vendor/filament/infolists/src/InfolistsServiceProvider.php) | done | — | [diverges](../schemas/schemas-bundle.md#the-view-namespace-is-registered-by-symfony-convention-not-by-an-explicit-provider-call) |
 | [`MakeEntryCommand`, registered behind `hasKernelBundle()`](../../../packages/infolists/src/SylamentInfolistsBundle.php) | [`Commands/MakeEntryCommand.php`](../../../vendor/filament/infolists/src/Commands/MakeEntryCommand.php) | done | — | [makers.md](makers.md) |

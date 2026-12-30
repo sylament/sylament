@@ -10,7 +10,8 @@ use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
  * The markup infolists' entry wrapper gives a test to find: its root, and the root of one whose label stands beside its
  * content, its label column and its content column by the `sy-in-` class the stylesheet lays each out by; the label by
  * its role, in view and out of it; the element that holds what the entry shows, whatever its tag; and the parts of a
- * text entry: its values, placeholder, affixes, limit message and the looks its stylesheet gives them.
+ * text entry: its values, placeholder, affixes, limit message and the looks its stylesheet gives them; and the items of a
+ * repeatable entry, in a list or as the rows of a table.
  */
 final class Selectors
 {
@@ -52,6 +53,16 @@ final class Selectors
      * The actions beside an entry's content, before it or after it.
      */
     public const string AFFIX = '.sy-in-entry-affix';
+
+    public const string REPEATABLE = '.sy-in-repeatable';
+
+    public const string REPEATABLE_ITEM = 'ul' . self::REPEATABLE . ' > li';
+
+    public const string TABLE_REPEATABLE = '.sy-in-table-repeatable';
+
+    public const string TABLE_REPEATABLE_HEADER_CELL = self::TABLE_REPEATABLE . ' thead th[scope="col"]';
+
+    public const string TABLE_REPEATABLE_ROW = self::TABLE_REPEATABLE . ' tbody tr';
 
     /**
      * The end of a selector that names the element holding what the entry shows by its tag or its own attributes first.

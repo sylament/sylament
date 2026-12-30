@@ -772,6 +772,17 @@ Its blocks read `component`, the `KeyValueEntry`.
 | `key_value_entry_row` | The row of one pair, which reads `pair.key` and `pair.value` |
 | `key_value_entry_placeholder` | The row with the placeholder, while there is no pair |
 
+`@SylamentInfolists/partials/RepeatableEntry/index.html.twig` draws the items of a repeatable entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/RepeatableEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/RepeatableEntry/index.html.twig`.
+Its blocks read `component`, the `RepeatableEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `repeatable_entry_placeholder` | The placeholder, while the list is empty and the entry has one |
+| `repeatable_entry_item` | One item of the list |
+| `repeatable_entry_table_header` | The column headers under `table()` |
+| `repeatable_entry_table_row` | One item under `table()`, with its cells |
+
 ## Blocks of a table
 
 `@SylamentTables/partials/Table/index.html.twig` draws every table, and its blocks follow the order the table draws them in.

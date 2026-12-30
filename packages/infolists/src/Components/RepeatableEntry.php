@@ -10,6 +10,7 @@ use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Infolists\Components\RepeatableEntry\TableColumn;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Concerns\CanLimitItemsForProcessing;
 use Sylament\Schemas\Components\Concerns\HasContainerGridLayout;
 use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\Identity\RecordItemKey;
@@ -26,6 +27,7 @@ use function Sylament\Support\filled;
 class RepeatableEntry extends Entry
 {
     use CanBeContained;
+    use CanLimitItemsForProcessing;
     use HasContainerGridLayout;
 
     private const string UNSAFE_ITEM_KEY_PREFIX = 'item-';
@@ -100,6 +102,7 @@ class RepeatableEntry extends Entry
     {
         $items = $this->comparedItemsState ?? $this->getItemsState();
         $this->comparedItemsState = null;
+        $this->ensureItemsCanBeProcessed(count($items));
         $this->cachedItemsState = $items;
 
         $template = $this->getChildSchema();
@@ -130,13 +133,51 @@ class RepeatableEntry extends Entry
     }
 
     /**
+     * The walks over live state pass the items by, so what the browser wrote is counted as they pass the entry, before
+     * the action of the request stores it.
+     *
      * @internal
      *
      * @return list<string>
      */
     protected function getStateChildSchemaKeys(): array
     {
+        $this->ensureClientItemsCanBeProcessed();
+
         return array_values(array_diff(parent::getStateChildSchemaKeys(), ['default']));
+    }
+
+    /**
+     * Counts the list the browser may have written, without reading the state: its closures and the queries behind them
+     * belong to the draw, which counts every other list. A hidden entry draws none, so it is refused none.
+     */
+    private function ensureClientItemsCanBeProcessed(): void
+    {
+        $maxItems = $this->getMaxItemsForProcessing();
+
+        // The keys are also asked of a template's entry, which stands in no schema yet.
+        if (($maxItems === null) || ! isset($this->container) || ! $this->isConstantStateFromRawState()) {
+            return;
+        }
+
+        $list = $this->getContainer()->getConstantState();
+        $path = $this->getConstantStatePath();
+
+        if ($path !== null) {
+            $list = $this->getPropertyAccessor()->walkRecord($list, $path)->toState();
+        }
+
+        if (! is_array($list) || (count($list) <= $maxItems)) {
+            return;
+        }
+
+        for ($component = $this; $component instanceof Component; $component = $component->getContainer()->getParentComponent()) {
+            if ($component->isHidden()) {
+                return;
+            }
+        }
+
+        $this->ensureItemsCanBeProcessed(count($list));
     }
 
     /**

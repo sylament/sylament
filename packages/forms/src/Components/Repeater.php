@@ -17,6 +17,7 @@ use Sylament\Forms\Twig\FormsIconAlias;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Concerns\CanBeCollapsed;
 use Sylament\Schemas\Components\Concerns\CanBeCompact;
+use Sylament\Schemas\Components\Concerns\CanLimitItemsForProcessing;
 use Sylament\Schemas\Components\Concerns\HasContainerGridLayout;
 use Sylament\Schemas\Components\Contracts\HasExtraItemActions as HasExtraItemActionsContract;
 use Sylament\Schemas\Components\Contracts\HasKeyedItems;
@@ -52,6 +53,7 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
     use CanBeCompact;
     use CanGenerateUuids;
     use CanLimitItemsCount;
+    use CanLimitItemsForProcessing;
     use HasContainerGridLayout;
     use HasExtraItemActions;
     use HasIconManager;
@@ -366,6 +368,8 @@ class Repeater extends Field implements HasExtraItemActionsContract, HasKeyedIte
      */
     public function getDefaultChildSchemas(): array
     {
+        $this->ensureItemsCanBeProcessed($this->getItemsCount());
+
         $rawState = $this->getRawState();
         $rawState = is_array($rawState) ? $rawState : [];
 

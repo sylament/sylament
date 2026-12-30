@@ -47,6 +47,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `getMoveUpAction()` / `getMoveDownAction()` / `moveUpAction()` / `moveDownAction()` / `getMoveUpActionName()` / `getMoveDownActionName()` / `reorderable()` / `reorderableWithButtons()` / `isReorderable()` / `isReorderableWithButtons()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-structural-action-fires-the-repeaters-afterstateupdated-hooks-itself) · [semantics](#a-drag-only-list-renders-its-move-buttons-visually-hidden-and-hides-its-handle-behind-them) · [diverges](#the-move-helpers-correct-two-vendor-edge-defects) · [diverges](#the-reordering-layer-renders-only-where-a-move-surface-exists-and-a-move-that-opens-a-modal-is-not-taken-over) · [diverges](forms-bundle.md#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move) |
 | `getReorderAction()` / `reorderAction()` / `getReorderActionName()` / `reorderableWithDragAndDrop()` / `isReorderableWithDragAndDrop()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#the-drag-reorder-round-trip-accepts-the-clients-order) · [semantics](#a-drag-only-list-renders-its-move-buttons-visually-hidden-and-hides-its-handle-behind-them) · [diverges](#the-reorder-action-is-hardened-and-answers-only-real-moves) |
 | `reorderAnimationDuration()` / `getReorderAnimationDuration()` | [`HasReorderAnimationDuration.php`](../../../vendor/filament/support/src/Concerns/HasReorderAnimationDuration.php) | done | — | — |
+| `maxItemsForProcessing()` / `getMaxItemsForProcessing()` | [`CanLimitItemsForProcessing`](../../../vendor/filament/schemas/src/Components/Concerns/CanLimitItemsForProcessing.php) | done | — | [can-limit-items-for-processing.md](../schemas/can-limit-items-for-processing.md) · [semantics](#adding-past-the-processing-limit-is-refused) |
 | `itemLabel()` / `getItemLabel()` / `hasItemLabels()` / `itemNumbers()` / `hasItemNumbers()` / `itemHeaders()` / `hasItemHeaders()` / `truncateItemLabel()` / `isItemLabelTruncated()` / `getHeadingsCount()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | — |
 | `getItemState()` / `getItemStateSnapshot()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | — |
 | `getItemKeys()` / `getItemStatePaths()` (Sylament's [`HasKeyedItems`](../schemas/violation-path-translator.md)) | — | done | — | [semantics](#a-save-records-which-collection-key-each-item-was-written-to) |
@@ -102,6 +103,10 @@ The port's `getDefaultChildSchemas()` paths each item by its raw key through `ma
 **Next step:** ask schemas' [`StatePathSegment::isSafe()`](../schemas/property-accessor.md#surface), re-key an unsafe plain-repeater key in `getDefaultChildSchemas()` and fall back to a uuid in `generateUuid()`, leaving the `record=` keys the relationship arm already escapes untouched ([diverges](repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).
 
 ## Semantics
+
+### Adding past the processing limit is refused
+
+`maxItemsForProcessing()` is not `maxItems()`: the add, clone and add-between buttons do not ask it, so one of them pressed on a list at the limit answers 413, as in Filament.
 
 ### Items are uuid-keyed in the live bag and positional on the record
 

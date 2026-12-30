@@ -316,3 +316,19 @@ Submit, and your code receives a list of `Link` objects.
 | --- | --- |
 | `denormalizeUsing:` | Takes a closure that builds an item from the array of its values, in place of the constructor |
 | `normalizeUsing:` | Takes a closure that turns an item into the array of its values when the form fills |
+
+## Limiting item processing
+
+`maxItemsForProcessing()` limits how many items your server builds the fields of, and no limit is set by default.
+A live request that holds more items fails with the HTTP status 413 before the fields of one item are built, so nothing is saved.
+Every item takes time and memory to build, and a request made by hand can hold thousands of them.
+`maxItems()` does not stop that, since your server checks it only when it validates the form.
+
+The limit also counts the items a record already holds, so the user cannot edit a record with more of them until you raise it.
+The buttons that add or clone an item do not ask the limit, so set it well above `maxItems()`.
+Each repeater counts its own items, so a repeater inside another needs a limit of its own.
+`maxItemsForProcessing(null)` removes a limit set for every repeater in [Global settings](../support/global-settings.md).
+
+The example accepts 5 links and processes at most 100, so its preview looks like any repeater.
+
+<Example name="forms/repeater/max-items-for-processing" />

@@ -28,6 +28,15 @@ class ImageEntry extends Entry
 
     protected string $template = '@SylamentInfolists/partials/ImageEntry/index.html.twig';
 
+    /**
+     * @internal the service `setStoredValues()` injects
+     */
+    protected ?StoredValues $storedValues = null;
+
+    protected bool|Closure $shouldPreventFilePathTampering = true;
+
+    protected ?Closure $allowFilePathUsing = null;
+
     public function limitedRemainingText(bool|Closure $condition = true, bool|Closure $isSeparate = false, TextSize|string|Closure|null $size = null): static
     {
         if ($isSeparate !== false) {
@@ -49,15 +58,6 @@ class ImageEntry extends Entry
     {
         return $isStacked ? '2.5rem' : '8rem';
     }
-
-    /**
-     * @internal the service `setStoredValues()` injects
-     */
-    protected ?StoredValues $storedValues = null;
-
-    protected bool|Closure $shouldPreventFilePathTampering = true;
-
-    protected ?Closure $allowFilePathUsing = null;
 
     /**
      * @internal

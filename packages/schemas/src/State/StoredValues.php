@@ -8,10 +8,13 @@ use BackedEnum;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\ToOneOwningSideMapping;
 use Doctrine\ORM\PersistentCollection;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
@@ -28,9 +31,9 @@ use UnitEnum;
 use WeakMap;
 
 /**
- * What the database holds for a record, whatever has been written onto it since. Doctrine's original data answers for a
- * record nothing tried to save in this request. A flush or a computed change set moves that data to what was written,
- * which a rollback or a veto leaves behind, so such a record is read from the database again.
+ * What the database holds for a record, whatever has been written onto it since. Doctrine's original data answers while
+ * everything the flushes wrote is in the database, however it came there. A rollback or a veto leaves that data at what
+ * was to be written, so until then every record is read from the database, as is one with a computed change set.
  *
  * Security: this answers for what a client did not write, so what cannot be read counts as not stored, and what cannot
  * be compared counts as differing.
@@ -40,79 +43,94 @@ use WeakMap;
 class StoredValues implements ResetInterface
 {
     /**
-     * The records a flush writes, and those they point at, whose collections it changes: by class and identifier, so one
-     * read anew after the manager was cleared counts too.
+     * What flushes wrote that nobody has seen in the database yet: by record, the values of its changed fields and to-one
+     * associations. A removal moves no original data and leaves no record managed, so none is noted.
      *
-     * @var array<string, true>
+     * @var WeakMap<object, array<string, mixed>>
      */
-    private array $flushedKeys = [];
+    private WeakMap $unseenWrites;
 
     /**
-     * The records a flush inserts or updates, which some manager has to keep holding to say what differs.
-     *
-     * @var array<string, array{class-string, array<array-key, mixed>}>
+     * How many records were noted. Fewer left means PHP freed one, and what was written of it cannot be asked.
      */
-    private array $writtenKeys = [];
+    private int $notedRecords = 0;
 
-    private bool $hasDeletedUnsavedValues = false;
+    /**
+     * Whether a flush wrote what no row of its own shows: the rows of a join table.
+     */
+    private bool $hasUnseenCollections = false;
+
+    private bool $hadUnseenCollections = false;
+
+    /**
+     * The records the last flush to start noted first, to forget once it is committed. Each flush takes its own list, so
+     * one that runs inside another leaves the outer records noted.
+     *
+     * @var WeakMap<object, true>|null
+     */
+    private ?WeakMap $forgettable = null;
 
     /**
      * @var WeakMap<object, array<string, array<array-key, mixed>|null>>
      */
     private WeakMap $rows;
 
+    /**
+     * What {@see differ()} found while the response is drawn, once the request's own code has run.
+     */
+    private ?bool $drawnDifference = null;
+
+    private bool $isDrawing = false;
+
     public function __construct(
         private readonly ?ManagerRegistry $managers = null,
         private readonly ?RequestStack $requests = null,
     ) {
         $this->rows = new WeakMap();
+        $this->unseenWrites = new WeakMap();
     }
 
     public function reset(): void
     {
         $this->rows = new WeakMap();
-        $this->flushedKeys = [];
-        $this->writtenKeys = [];
-        $this->hasDeletedUnsavedValues = false;
+        $this->unseenWrites = new WeakMap();
+        $this->notedRecords = 0;
+        $this->hasUnseenCollections = false;
+        $this->forgettable = null;
+        $this->drawnDifference = null;
+        $this->isDrawing = false;
     }
 
     /**
-     * Runs before every other listener, so one that refuses the flush leaves it noted.
+     * A live request draws its component after its action, in answer to one of these two events, and writes nothing more.
+     */
+    public function onDraw(): void
+    {
+        $this->isDrawing = true;
+        $this->drawnDifference = null;
+    }
+
+    /**
+     * Runs before every other listener, so one that refuses the flush leaves its writes unseen. From here Doctrine's
+     * original data is what the flush means to write.
      */
     public function onFlush(OnFlushEventArgs $event): void
     {
         $manager = $event->getObjectManager();
         $unit = $manager->getUnitOfWork();
 
+        $this->forgettable = new WeakMap();
+        $this->hadUnseenCollections = $this->hasUnseenCollections;
+
         foreach ([...$unit->getScheduledEntityInsertions(), ...$unit->getScheduledEntityUpdates()] as $record) {
             $this->noteWritten($manager, $record);
         }
 
-        foreach ($unit->getScheduledEntityDeletions() as $record) {
-            // An orphan's change set is computed before it is scheduled for removal, which moves its original data.
-            $this->hasDeletedUnsavedValues = $this->hasDeletedUnsavedValues || $unit->getEntityChangeSet($record) !== [] || $this->holdsUnsavedValues($manager, $record);
-            $this->note($manager, $record);
-            $this->noteRelated($manager, $record);
-            unset($this->writtenKeys[$this->findKey($manager, $record) ?? '']);
-        }
-
-        foreach ([...$unit->getScheduledCollectionUpdates(), ...$unit->getScheduledCollectionDeletions()] as $collection) {
-            $owner = $collection->getOwner();
-
-            if ($owner !== null) {
-                $this->noteWritten($manager, $owner);
-            }
-
-            foreach ([...$collection->getSnapshot(), ...$collection->unwrap()->toArray()] as $item) {
-                if (is_object($item)) {
-                    $this->note($manager, $item);
-                }
-            }
-        }
+        $this->hasUnseenCollections = $this->hasUnseenCollections || $unit->getScheduledCollectionUpdates() !== [] || $unit->getScheduledCollectionDeletions() !== [];
     }
 
     /**
-     * A listener of {@see onFlush()} may write records of its own, which only the write itself names.
+     * A listener of {@see onFlush()} or of the write itself may write records, and more fields, than were scheduled.
      */
     public function postPersist(PostPersistEventArgs $event): void
     {
@@ -122,6 +140,177 @@ class StoredValues implements ResetInterface
     public function postUpdate(PostUpdateEventArgs $event): void
     {
         $this->noteWritten($event->getObjectManager(), $event->getObject());
+    }
+
+    /**
+     * Outside any other transaction Doctrine has just committed what it wrote.
+     */
+    public function postFlush(PostFlushEventArgs $event): void
+    {
+        $manager = $event->getObjectManager();
+        $unit = $manager->getUnitOfWork();
+        $forgettable = $this->forgettable;
+        $this->forgettable = null;
+
+        // Scheduled still, so never written, though Doctrine's original data already holds it.
+        foreach ([...$unit->getScheduledEntityInsertions(), ...$unit->getScheduledEntityUpdates()] as $record) {
+            $this->noteWritten($manager, $record);
+            unset($forgettable[$record]);
+        }
+
+        if (! $forgettable instanceof WeakMap || $manager->getConnection()->isTransactionActive()) {
+            return;
+        }
+
+        foreach ($forgettable as $record => $_) {
+            // Gone already where it was asked about during the flush.
+            if ($this->unseenWrites->offsetExists($record)) {
+                unset($this->unseenWrites[$record]);
+                $this->notedRecords--;
+            }
+        }
+
+        $this->hasUnseenCollections = $this->hadUnseenCollections;
+    }
+
+    private function noteWritten(EntityManagerInterface $manager, object $record): void
+    {
+        $written = array_map(
+            static fn(array|PersistentCollection $change): mixed => is_array($change) ? $change[1] : null,
+            $manager->getUnitOfWork()->getEntityChangeSet($record),
+        );
+
+        if (! $this->unseenWrites->offsetExists($record)) {
+            $this->notedRecords++;
+
+            if ($this->forgettable instanceof WeakMap) {
+                $this->forgettable[$record] = true;
+            }
+        }
+
+        $this->unseenWrites[$record] = [...$this->unseenWrites[$record] ?? [], ...$written];
+        $this->rows = new WeakMap();
+        $this->drawnDifference = null;
+    }
+
+    /**
+     * Whether Doctrine's original data is what the database holds: every value a flush wrote is asked for there, since
+     * nothing else says that a transaction around it was committed. How a value came there does not matter.
+     */
+    private function isOriginalDataTrue(): bool
+    {
+        if ($this->hasUnseenCollections || count($this->unseenWrites) < $this->notedRecords) {
+            return false;
+        }
+
+        foreach ($this->unseenWrites as $record => $written) {
+            if (! $this->isInDatabase($record, $written)) {
+                return false;
+            }
+        }
+
+        $this->unseenWrites = new WeakMap();
+        $this->notedRecords = 0;
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $written
+     */
+    private function isInDatabase(object $record, array $written): bool
+    {
+        $manager = $this->findManager($record);
+
+        if (! $manager instanceof EntityManagerInterface) {
+            // Removed, or cleared away: what was written of it cannot be asked.
+            return false;
+        }
+
+        // What a transaction still open reads there may be rolled back yet.
+        $row = $manager->isOpen() && ! $manager->getConnection()->isTransactionActive()
+            ? $this->queryRow($manager, $record, [])
+            : null;
+
+        if ($row === null) {
+            return false;
+        }
+
+        $metadata = $manager->getClassMetadata($record::class);
+
+        foreach ($written as $name => $value) {
+            if ($metadata->hasField($name)) {
+                if (! $metadata->isIdentifier($name) && ! $this->isSameValue($manager, $metadata, $name, $value, $row[$name] ?? null)) {
+                    return false;
+                }
+
+                continue;
+            }
+
+            $mapping = $metadata->hasAssociation($name) ? $metadata->getAssociationMapping($name) : null;
+
+            if (! $mapping instanceof ToOneOwningSideMapping) {
+                continue;
+            }
+
+            foreach ($mapping->joinColumns as $column) {
+                $target = $manager->getClassMetadata($metadata->getAssociationTargetClass($name));
+                $held = is_object($value) ? $target->getFieldValue($value, $target->getFieldForColumn($column->referencedColumnName)) : null;
+
+                // A key the row does not hold is not a null one.
+                if (! array_key_exists($column->name, $row)) {
+                    return false;
+                }
+
+                $stored = $row[$column->name];
+
+                if ($held === null ? $stored !== null : (IdentifierFields::printable($held) === null || IdentifierFields::printable($held) !== IdentifierFields::printable($stored))) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether a managed record, or the one given, holds something the database does not. Asked only where a client can
+     * have written: in a live request, and in one whose method is not safe.
+     */
+    public function differ(?object $record = null): bool
+    {
+        if (! $this->mayHoldClientValues()) {
+            return false;
+        }
+
+        if ($record !== null && $this->isNeverStored($record)) {
+            return true;
+        }
+
+        return $this->isDrawing ? $this->drawnDifference ??= $this->doesAnyRecordDiffer() : $this->doesAnyRecordDiffer();
+    }
+
+    private function doesAnyRecordDiffer(): bool
+    {
+        if (! $this->isOriginalDataTrue()) {
+            return true;
+        }
+
+        foreach ($this->getManagers() as $manager) {
+            if (! $manager->isOpen() || $manager->getUnitOfWork()->getScheduledEntityInsertions() !== []) {
+                return true;
+            }
+
+            foreach ($manager->getUnitOfWork()->getIdentityMap() as $records) {
+                foreach ($records as $managed) {
+                    if ($manager->getUnitOfWork()->getEntityChangeSet($managed) !== [] || $this->holdsUnsavedValues($manager, $managed)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -155,7 +344,7 @@ class StoredValues implements ResetInterface
             return [];
         }
 
-        if ($this->isFlushed($manager, $record)) {
+        if ($manager->getUnitOfWork()->getEntityChangeSet($record) !== [] || ! $this->isOriginalDataTrue()) {
             return $this->readFromDatabase($manager, $record, $segments);
         }
 
@@ -200,43 +389,6 @@ class StoredValues implements ResetInterface
         }
 
         return [];
-    }
-
-    /**
-     * Whether a managed record, or the one given, holds something the database does not. Asked only where a client can
-     * have written: in a live request, and in one whose method is not safe.
-     */
-    public function differ(?object $record = null): bool
-    {
-        if (! $this->mayHoldClientValues()) {
-            return false;
-        }
-
-        if ($this->hasDeletedUnsavedValues || ($record !== null && $this->isNeverStored($record))) {
-            return true;
-        }
-
-        $managers = $this->getManagers();
-
-        foreach ($managers as $manager) {
-            if (! $manager->isOpen() || $manager->getUnitOfWork()->getScheduledEntityInsertions() !== []) {
-                return true;
-            }
-
-            foreach ($manager->getUnitOfWork()->getIdentityMap() as $records) {
-                foreach ($records as $managed) {
-                    if ($this->isChanged($manager, $managed)) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        // What a record a flush wrote held is anybody's guess once no manager holds it.
-        return array_any($this->writtenKeys, static fn(array $written): bool => array_all(
-            $managers,
-            static fn(EntityManagerInterface $manager): bool => $manager->getUnitOfWork()->tryGetById($written[1], $written[0]) === false,
-        ));
     }
 
     private function mayHoldClientValues(): bool
@@ -285,80 +437,6 @@ class StoredValues implements ResetInterface
     private function findManager(object $record): ?EntityManagerInterface
     {
         return array_find($this->getManagers(), static fn(EntityManagerInterface $manager): bool => $manager->contains($record));
-    }
-
-    private function noteWritten(EntityManagerInterface $manager, object $record): void
-    {
-        $this->note($manager, $record);
-        $this->noteRelated($manager, $record);
-
-        $key = $this->findKey($manager, $record);
-
-        if ($key !== null) {
-            $this->writtenKeys[$key] = [
-                $manager->getClassMetadata($record::class)->rootEntityName,
-                $manager->getUnitOfWork()->getEntityIdentifier($record),
-            ];
-        }
-    }
-
-    private function note(EntityManagerInterface $manager, object $record): void
-    {
-        $this->rows = new WeakMap();
-
-        $key = $this->findKey($manager, $record);
-
-        if ($key !== null) {
-            $this->flushedKeys[$key] = true;
-        }
-    }
-
-    /**
-     * The records a written one points at, before and after: an inverse side is changed by writing the owning one.
-     */
-    private function noteRelated(EntityManagerInterface $manager, object $record): void
-    {
-        $unit = $manager->getUnitOfWork();
-        $metadata = $manager->getClassMetadata($record::class);
-        $original = $unit->getOriginalEntityData($record);
-        $changes = $unit->getEntityChangeSet($record);
-
-        foreach ($metadata->getAssociationNames() as $name) {
-            if (! $metadata->isSingleValuedAssociation($name)) {
-                continue;
-            }
-
-            foreach ([$metadata->getFieldValue($record, $name), $original[$name] ?? null, ...(is_array($changes[$name] ?? null) ? $changes[$name] : [])] as $related) {
-                if (is_object($related)) {
-                    $this->note($manager, $related);
-                }
-            }
-        }
-    }
-
-    private function findKey(EntityManagerInterface $manager, object $record): ?string
-    {
-        $identity = $this->findIdentity($manager, $record);
-
-        return $identity === null ? null : $manager->getClassMetadata($record::class)->rootEntityName . "\0" . $identity;
-    }
-
-    private function findIdentity(EntityManagerInterface $manager, object $record): ?string
-    {
-        if (! $manager->getUnitOfWork()->isInIdentityMap($record)) {
-            return null;
-        }
-
-        return implode("\0", array_map(
-            static fn(mixed $value): string => IdentifierFields::printable($value) ?? '',
-            array_values($manager->getUnitOfWork()->getEntityIdentifier($record)),
-        ));
-    }
-
-    private function isFlushed(EntityManagerInterface $manager, object $record): bool
-    {
-        return $manager->getUnitOfWork()->getEntityChangeSet($record) !== []
-            || ($this->flushedKeys !== [] && isset($this->flushedKeys[$this->findKey($manager, $record) ?? '']));
     }
 
     /**
@@ -462,7 +540,7 @@ class StoredValues implements ResetInterface
                 $query->leftJoin($path, $alias)->addSelect($alias);
             }
 
-            $row = $query->getQuery()->disableResultCache()->getArrayResult()[0] ?? null;
+            $row = $query->getQuery()->setHint(Query::HINT_INCLUDE_META_COLUMNS, true)->disableResultCache()->getArrayResult()[0] ?? null;
         } catch (Throwable) {
             // A row that cannot be read stores nothing, which fails closed.
             $row = null;
@@ -595,27 +673,6 @@ class StoredValues implements ResetInterface
             && ! new ReflectionClass($value)->isReadOnly();
     }
 
-    private function isChanged(EntityManagerInterface $manager, object $record): bool
-    {
-        if ($manager->getUnitOfWork()->isUninitializedObject($record)) {
-            return false;
-        }
-
-        $metadata = $manager->getClassMetadata($record::class);
-        $original = $manager->getUnitOfWork()->getOriginalEntityData($record);
-
-        if ($original === []) {
-            return true;
-        }
-
-        $mustBeRead = $this->isFlushed($manager, $record)
-            || array_any($metadata->getFieldNames(), fn(string $name): bool => ! $metadata->isIdentifier($name) && $this->isShared($original[$name] ?? null));
-
-        return $mustBeRead
-            ? $this->differsFromDatabase($manager, $record)
-            : $this->holdsUnsavedValues($manager, $record);
-    }
-
     /**
      * Whether the record differs from its original data.
      */
@@ -629,8 +686,14 @@ class StoredValues implements ResetInterface
         $original = $manager->getUnitOfWork()->getOriginalEntityData($record);
 
         foreach ($metadata->getFieldNames() as $name) {
-            if (! $metadata->isIdentifier($name) && array_key_exists($name, $original)
-                && ! $this->isSameValue($manager, $metadata, $name, $metadata->getFieldValue($record, $name), $original[$name])) {
+            if ($metadata->isIdentifier($name) || ! array_key_exists($name, $original)) {
+                continue;
+            }
+
+            // An object a column holds is the record's own, so the original would change with it.
+            $stored = $this->isShared($original[$name]) ? $this->queryRow($manager, $record, [])[$name] ?? null : $original[$name];
+
+            if (! $this->isSameValue($manager, $metadata, $name, $metadata->getFieldValue($record, $name), $stored)) {
                 return true;
             }
         }
@@ -648,124 +711,6 @@ class StoredValues implements ResetInterface
         }
 
         return false;
-    }
-
-    /**
-     * Its fields and the associations it owns, against the row the database holds now, and its other sides against what
-     * was last loaded or written.
-     */
-    private function differsFromDatabase(EntityManagerInterface $manager, object $record): bool
-    {
-        if (! $manager->getUnitOfWork()->isInIdentityMap($record)) {
-            return true;
-        }
-
-        $metadata = $manager->getClassMetadata($record::class);
-        $joins = [];
-        $owned = [];
-
-        foreach ($metadata->associationMappings as $name => $mapping) {
-            if (! $mapping->isOwningSide()) {
-                // Its items are records of their own, compared as such; what was added or removed shows here.
-                $value = $metadata->getFieldValue($record, $name);
-
-                if ($value !== ($manager->getUnitOfWork()->getOriginalEntityData($record)[$name] ?? null)
-                    || ($value instanceof PersistentCollection && $value->isDirty())) {
-                    return true;
-                }
-
-                continue;
-            }
-
-            $alias = $joins["record.{$name}"] = 'sy_stored' . count($joins);
-            $owned[$name] = $target = $manager->getClassMetadata($mapping->targetEntity);
-
-            foreach ($target->identifier as $field) {
-                if ($target->hasAssociation($field)) {
-                    $joins["{$alias}.{$field}"] = 'sy_stored' . count($joins);
-                }
-            }
-        }
-
-        $row = $this->queryRow($manager, $record, $joins);
-
-        if ($row === null) {
-            return true;
-        }
-
-        foreach ($metadata->getFieldNames() as $name) {
-            if (! $metadata->isIdentifier($name)
-                && ! $this->isSameValue($manager, $metadata, $name, $metadata->getFieldValue($record, $name), $row[$name] ?? null)) {
-                return true;
-            }
-        }
-
-        foreach ($owned as $name => $target) {
-            $value = $metadata->getFieldValue($record, $name);
-            $stored = is_array($row[$name] ?? null) ? $row[$name] : [];
-
-            if ($metadata->isSingleValuedAssociation($name)) {
-                if (! is_object($value)) {
-                    if ($stored !== []) {
-                        return true;
-                    }
-
-                    continue;
-                }
-
-                $current = $this->findIdentity($manager, $value);
-
-                if ($current === null || $stored === [] || $current !== $this->findRowIdentity($target, $stored)) {
-                    return true;
-                }
-
-                continue;
-            }
-
-            // A collection never loaded holds what the database does, unless something was added to it.
-            if ($value instanceof PersistentCollection && ! $value->isInitialized() && ! $value->isDirty()) {
-                continue;
-            }
-
-            $current = [];
-
-            foreach (is_iterable($value) ? $value : [] as $item) {
-                $current[] = is_object($item) ? $this->findIdentity($manager, $item) ?? '' : '';
-            }
-
-            $held = array_values(array_map(fn(mixed $item): string => is_array($item) ? $this->findRowIdentity($target, $item) : '', $stored));
-            sort($current);
-            sort($held);
-
-            if ($current !== $held) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * {@see findIdentity()} of a related record read as a row, an identifier that is an association joined under it.
-     *
-     * @param ClassMetadata<object>   $metadata
-     * @param array<array-key, mixed> $row
-     */
-    private function findRowIdentity(ClassMetadata $metadata, array $row): string
-    {
-        $values = [];
-
-        foreach ($metadata->identifier as $field) {
-            $value = $row[$field] ?? null;
-
-            if (is_array($value)) {
-                $value = array_first(array_filter($value, static fn(mixed $item): bool => $item !== null && ! is_array($item)));
-            }
-
-            $values[] = IdentifierFields::printable($value) ?? '';
-        }
-
-        return implode("\0", $values);
     }
 
     /**

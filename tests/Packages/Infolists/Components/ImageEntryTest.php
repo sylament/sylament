@@ -1,7 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use Sylament\Actions\Action;
 use Sylament\Actions\EditAction;
@@ -22,6 +24,7 @@ use Sylament\Schemas\State\StoredValues;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Tables\Columns\ImageColumn;
 use Sylament\Tables\Testing\Testable;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\Poster;
 use Sylament\Tests\Fixtures\Entity\PosterArtist;
 use Sylament\Tests\Fixtures\Entity\PosterPrint;
@@ -252,6 +255,68 @@ describe('after a write the database does not hold', function (): void {
         'a ValidationException' => [static fn(): never => throw new ValidationException(['data.cover' => ['No.']])],
     ]);
 
+    it('shows none after an action undid its own write by hand and committed', function (Closure $before, Closure $after): void {
+        $images = $this->images;
+        PosterPage::layOut(static fn(PosterPage $page): array => [...$images(), Actions::make([
+            EditAction::make('swap')->record(static fn(): Poster => $page->poster())->databaseTransaction()->schema([TextInput::make('cover')])
+                ->before(static fn() => $before($page->entityManager()->getConnection()))
+                ->after(static fn() => $after($page->entityManager()->getConnection())),
+        ])->key('acts')]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+        $component->mountAction(TestAction::make('swap')->schemaComponent('acts', 'card'))->fillForm(['cover' => 'secret.png'])->callMountedAction();
+
+        ($this->refused)($component);
+    })->with([
+        'rolled back and begun again' => [static fn(): null => null, static function (Connection $connection): void {
+            $connection->rollBack();
+            $connection->beginTransaction();
+        }],
+        'rolled back to a savepoint of its own' => [
+            static fn(Connection $connection) => $connection->createSavepoint('preview'),
+            static fn(Connection $connection) => $connection->rollbackSavepoint('preview'),
+        ],
+    ]);
+
+    it('shows none of what a listener wrote beside a flush that was rolled back, once the record is saved again', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('cover')), $vaulted(ImageEntry::make('artist.portrait'))]);
+        PosterPage::saveWith(static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $artist = $page->poster()->artist;
+            $artist->name;
+            // Files the artist's portrait after the poster's cover, as a listener of a flush does.
+            $listener = new readonly class ($artist) {
+                public function __construct(private PosterArtist $artist) {}
+
+                public function onFlush(OnFlushEventArgs $event): void
+                {
+                    $unit = $event->getObjectManager()->getUnitOfWork();
+
+                    foreach ($unit->getScheduledEntityUpdates() as $record) {
+                        if ($record instanceof Poster && isset($unit->getEntityChangeSet($record)['cover'])) {
+                            $this->artist->portrait = (string) $record->cover;
+                            $unit->computeChangeSet($event->getObjectManager()->getClassMetadata(PosterArtist::class), $this->artist);
+                        }
+                    }
+                }
+            };
+            $manager->getEventManager()->addEventListener([Events::onFlush], $listener);
+            $manager->getConnection()->beginTransaction();
+            $schema->getData();
+            $manager->flush();
+            $manager->getConnection()->rollBack();
+            $manager->getEventManager()->removeEventListener([Events::onFlush], $listener);
+            $page->poster()->cover = 'mine.png';
+            $manager->flush();
+        });
+
+        $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', 'secret.png')->call('save');
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['mine.png', '-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
     it('shows none after an action wrote onto the record itself and stopped', function (Closure $stop): void {
         $images = $this->images;
         PosterPage::layOut(static fn(PosterPage $page): array => [...$images(), Actions::make([
@@ -313,6 +378,65 @@ describe('after a write the database does not hold', function (): void {
             $schema->getData();
             $page->entityManager()->flush();
             $connection->rollBack();
+        }],
+        'a flush rolled back, another record of which only changed the order of its JSON keys' => [static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $cabinet = new Cabinet(['en' => 'oak', 'fr' => 'chene']);
+            $manager->persist($cabinet);
+            $manager->flush();
+            $manager->getConnection()->beginTransaction();
+            $schema->getData();
+            $cabinet->details = ['fr' => 'chene', 'en' => 'oak'];
+            $manager->flush();
+            $manager->getConnection()->rollBack();
+        }],
+        'a flush rolled back, whose other record later writes bring to the same value' => [static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $artist = $page->poster()->artist;
+            $manager->getConnection()->beginTransaction();
+            $schema->getData();
+            $artist->name = 'Grace';
+            $manager->flush();
+            $manager->getConnection()->rollBack();
+            $artist->name = 'Joan';
+            $manager->flush();
+            $artist->name = 'Grace';
+            $manager->flush();
+        }],
+        'a flush rolled back, whose other value a bulk update had written already' => [static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $artist = $page->poster()->artist;
+            $artist->name;
+            $manager->createQuery('UPDATE ' . PosterArtist::class . " a SET a.name = 'Grace'")->execute();
+            $manager->getConnection()->beginTransaction();
+            $schema->getData();
+            $artist->name = 'Grace';
+            $manager->flush();
+            $manager->getConnection()->rollBack();
+        }],
+        'a flush rolled back before a transaction that commits' => [static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $connection = $manager->getConnection();
+            $connection->beginTransaction();
+            $schema->getData();
+            $manager->flush();
+            $connection->rollBack();
+            $connection->beginTransaction();
+            $page->poster()->artist->name = 'Grace';
+            $manager->flush();
+            $connection->commit();
+        }],
+        'a flush rolled back to a savepoint inside a transaction that commits' => [static function (PosterPage $page, Schema $schema): void {
+            $manager = $page->entityManager();
+            $connection = $manager->getConnection();
+            $connection->beginTransaction();
+            $connection->beginTransaction();
+            $schema->getData();
+            $manager->flush();
+            $connection->rollBack();
+            $page->poster()->artist->name = 'Grace';
+            $manager->flush();
+            $connection->commit();
         }],
         'a manager closed' => [static function (PosterPage $page, Schema $schema): void {
             $schema->getData();

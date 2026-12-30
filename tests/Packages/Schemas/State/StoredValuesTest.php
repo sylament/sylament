@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Events;
 use Sylament\Schemas\State\StoredValues;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
@@ -16,10 +17,18 @@ use Sylament\Tests\Fixtures\Entity\Poster;
 use Sylament\Tests\Fixtures\Entity\PosterArtist;
 use Sylament\Tests\Fixtures\Entity\PosterPrint;
 use Sylament\Tests\Fixtures\Entity\PosterProof;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
+use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Sylament\Tests\Fixtures\Infolists\Record\PosterStamp;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Event\ViewEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Uid\Uuid;
 
 beforeEach(function (): void {
@@ -102,17 +111,17 @@ describe('what the database holds', function (): void {
             ->and($this->values->differ())->toBeTrue();
     })->with([false, true]);
 
-    it('reads what a committed flush wrote, a record added by its owning side alone included', function (): void {
+    it('reads what a committed flush wrote, and none its own collection does not hold', function (): void {
         $this->poster->prints->count();
+        $this->poster->cover = 'other.png';
         $print = new PosterPrint('three.png');
         $print->poster = $this->poster;
         $this->entityManager()->persist($print);
         $this->entityManager()->flush();
 
-        expect($this->values->read($this->poster, ['prints', 'image']))->toBe(['one.png', 'two.png', 'three.png'])
-            ->and($this->values->read($this->poster, ['prints', 'record-1', 'image']))->toBe(['one.png', 'two.png', 'three.png']);
+        expect($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
+            ->and($this->values->read($this->poster, ['prints', 'record-1', 'image']))->toBe(['one.png', 'two.png']);
     });
-
     it('reads anew after another flush, and again once a transaction it read in was rolled back', function (): void {
         $this->poster->cover = 'second.png';
         $this->entityManager()->flush();
@@ -183,20 +192,18 @@ describe('what the database holds', function (): void {
             ->and($this->values->read($this->poster, ['prints', 'scan']))->toContain('scan.png');
     });
 
-    it('reads the inverse side of a many-to-many a saved owner joined', function (): void {
+    it('reads the inverse side of a many-to-many as it was loaded, which fails closed', function (): void {
         $plant = new Plant('Fern');
         $this->seed($plant);
         $plant = $this->reload($plant);
         $plant->gardens->count();
-        $this->values->reset();
         $garden = new Garden('Back');
         $garden->plants->add($plant);
         $this->entityManager()->persist($garden);
         $this->entityManager()->flush();
 
-        expect($this->values->read($plant, ['gardens', 'name']))->toBe(['Back']);
+        expect($this->values->read($plant, ['gardens', 'name']))->toBe([]);
     });
-
     it('reads a record read anew after the manager was cleared inside a transaction that was rolled back', function (): void {
         $connection = $this->entityManager()->getConnection();
         $connection->beginTransaction();
@@ -225,6 +232,211 @@ describe('what the database holds', function (): void {
         'two fields' => [static fn(): OrderLine => new OrderLine(1, 2, 'first')],
         'an association and a field' => [static fn(): InvoiceLine => new InvoiceLine(new Invoice(1), 1, 'first')],
     ]);
+
+    it('reads nothing as written once a record it noted was freed and read anew before a rollback', function (): void {
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $id = $this->poster->id;
+        unset($this->poster);
+        $this->entityManager()->clear();
+        (function () use ($id): void {
+            $poster = $this->entityManager()->find(Poster::class, $id);
+            $poster->cover = 'typed.png';
+            $this->entityManager()->flush();
+        })();
+        $this->entityManager()->clear();
+        gc_collect_cycles();
+        $poster = $this->entityManager()->find(Poster::class, $id);
+        $connection->rollBack();
+
+        expect($this->values->read($poster, ['cover']))->toBe(['mine.png']);
+    });
+
+    it('reads what a listener wrote during a flush that had nothing to write', function (): void {
+        $artist = $this->poster->artist;
+        $artist->name;
+        $listener = new readonly class ($artist) {
+            public function __construct(private PosterArtist $artist) {}
+
+            public function onFlush(OnFlushEventArgs $event): void
+            {
+                $this->artist->portrait = 'typed.png';
+                $event->getObjectManager()->getUnitOfWork()->computeChangeSet($event->getObjectManager()->getClassMetadata(PosterArtist::class), $this->artist);
+            }
+        };
+        $this->entityManager()->getEventManager()->addEventListener([Events::onFlush], $listener);
+        $this->entityManager()->flush();
+
+        expect($this->values->read($artist, ['portrait']))->toBe(['ada.png']);
+    });
+
+    it('keeps what a nested flush rolled back apart from the flush around it', function (): void {
+        $artist = $this->poster->artist;
+        $artist->name;
+        $listener = new class ($artist) {
+            private bool $hasRun = false;
+
+            public function __construct(private readonly PosterArtist $artist) {}
+
+            public function postUpdate(PostUpdateEventArgs $event): void
+            {
+                if ($this->hasRun) {
+                    return;
+                }
+
+                $this->hasRun = true;
+                $manager = $event->getObjectManager();
+                $connection = $manager->getConnection();
+                $connection->beginTransaction();
+                $this->artist->portrait = 'typed.png';
+                $manager->flush();
+                $connection->rollBack();
+            }
+        };
+        $this->entityManager()->getEventManager()->addEventListener([Events::postUpdate], $listener);
+        $this->poster->cover = 'other.png';
+        $this->entityManager()->flush();
+
+        expect($this->values->read($artist, ['portrait']))->toBe(['ada.png'])
+            ->and($this->values->read($this->poster, ['cover']))->toBe(['other.png']);
+    });
+
+    it('keeps what was not seen written of a record, whatever is written of it later', function (): void {
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->cover = 'typed.png';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+        $this->poster->title = 'Two';
+        $this->entityManager()->flush();
+
+        expect($this->values->read($this->poster, ['cover']))->toBe(['mine.png']);
+    });
+
+    it('keeps what a refused flush was to write, once a later one is committed and the manager cleared', function (): void {
+        $listener = new class {
+            public function onFlush(): never
+            {
+                throw new DomainException('Locked.');
+            }
+        };
+        $this->entityManager()->getEventManager()->addEventListener([Events::onFlush], $listener);
+        $this->poster->cover = 'typed.png';
+
+        try {
+            $this->entityManager()->flush();
+        } catch (DomainException) {
+        }
+
+        $this->entityManager()->getEventManager()->removeEventListener([Events::onFlush], $listener);
+        $this->entityManager()->clear();
+        $this->entityManager()->persist(new Poster('Two'));
+        $this->entityManager()->flush();
+
+        expect($this->values->differ())->toBeTrue();
+    });
+
+    it('reads a record a listener of the flush added, once that is rolled back and the first one written back', function (): void {
+        $added = new PosterArtist('Cy', 'typed.png');
+        $listener = new readonly class ($added) {
+            public function __construct(private PosterArtist $added) {}
+
+            public function onFlush(OnFlushEventArgs $event): void
+            {
+                $event->getObjectManager()->persist($this->added);
+                $event->getObjectManager()->getUnitOfWork()->computeChangeSet($event->getObjectManager()->getClassMetadata(PosterArtist::class), $this->added);
+            }
+        };
+        $this->entityManager()->getEventManager()->addEventListener([Events::onFlush], $listener);
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->cover = 'other.png';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+        $this->entityManager()->getEventManager()->removeEventListener([Events::onFlush], $listener);
+        $this->poster->cover = 'mine.png';
+        $this->entityManager()->flush();
+
+        expect($this->values->read($added, ['portrait']))->toBe([]);
+    });
+
+    it('asks the database anew after every flush, not the row it read before', function (): void {
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->cover = 'first.png';
+        $this->entityManager()->flush();
+        $connection->commit();
+        expect($this->values->differ())->toBeFalse();
+
+        $connection->beginTransaction();
+        $this->poster->cover = 'second.png';
+        $this->entityManager()->flush();
+        $connection->commit();
+        expect($this->values->differ())->toBeFalse();
+
+        $connection->beginTransaction();
+        $this->poster->cover = 'first.png';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+
+        expect($this->values->read($this->poster, ['cover']))->toBe(['second.png']);
+    });
+
+    it('keeps what was not seen written of a record a refused removal then keeps', function (): void {
+        $print = $this->poster->prints->first();
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $print->image = 'typed.png';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+        $listener = new class {
+            public function onFlush(): never
+            {
+                throw new DomainException('Locked.');
+            }
+        };
+        $this->entityManager()->getEventManager()->addEventListener([Events::onFlush], $listener);
+        $this->entityManager()->remove($print);
+
+        try {
+            $this->entityManager()->flush();
+        } catch (DomainException) {
+        }
+
+        $this->entityManager()->persist($print);
+
+        expect($this->values->read($print, ['image']))->toBe(['one.png']);
+    });
+
+    it('reads a versioned record with a value the database generates, past a rolled back flush', function (): void {
+        $crate = new StowedCrate('Old');
+        $this->seed($crate);
+        $crate = $this->reload($crate);
+        $this->values->reset();
+        $connection = $this->entityManager()->getConnection();
+        $crate->contents = 'First';
+        $this->entityManager()->flush();
+
+        expect($this->values->differ($crate))->toBeFalse();
+
+        $connection->beginTransaction();
+        $crate->contents = 'Second';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+
+        expect($this->values->read($crate, ['contents']))->toBe(['First'])
+            ->and($this->values->differ($crate))->toBeTrue();
+    });
+
+    it('finds nothing changed after an ordinary save of a value its column may round', function (): void {
+        $resident = new Resident('ada@example.com', 'x', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'));
+        $this->entityManager()->persist($resident);
+        $this->entityManager()->flush();
+        $resident->rent = '1.005';
+        $this->entityManager()->flush();
+
+        expect($this->values->differ($resident))->toBeFalse();
+    });
 
     it('holds nothing of a new record, a persisted one not yet written, a detached one or an unmapped one', function (): void {
         $new = new Poster(cover: 'new.png');
@@ -371,8 +583,11 @@ describe('whether anything differs from it', function (): void {
 
         expect($this->values->differ())->toBeFalse();
 
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
         $this->poster->cover = 'other.png';
         $this->entityManager()->flush();
+        $connection->rollBack();
         $this->entityManager()->clear();
         expect($this->values->differ())->toBeTrue();
 
@@ -381,29 +596,87 @@ describe('whether anything differs from it', function (): void {
 
         expect($this->values->differ())->toBeFalse();
     });
-
-    it('finds nothing changed by a committed removal, and a change by one of a record written onto first', function (bool $isWrittenFirst): void {
-        $print = $this->poster->prints->first();
-
-        if ($isWrittenFirst) {
-            $print->image = 'other.png';
-        }
-
-        $this->poster->removePrint($print);
+    it('finds nothing changed by a committed removal', function (): void {
+        $this->poster->removePrint($this->poster->prints->first());
         $this->entityManager()->flush();
 
-        expect($this->values->differ())->toBe($isWrittenFirst);
-    })->with([false, true]);
+        expect($this->values->differ())->toBeFalse();
+    });
 
+    it('keeps its answer while a response is drawn, until the next flush', function (string $event): void {
+        $request = Request::create('/', 'POST');
+        $kernel = $this::getContainer()->get('kernel');
+        $values = $this::getContainer()->get(StoredValues::class);
+        $values->reset();
+        $this::getContainer()->get('event_dispatcher')->dispatch($event === KernelEvents::VIEW
+            ? new ViewEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, [])
+            : new ExceptionEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new RuntimeException()), $event);
+
+        expect($values->differ())->toBeFalse();
+
+        $this->poster->cover = 'other.png';
+
+        expect($values->differ())->toBeFalse();
+
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->entityManager()->flush();
+        $connection->rollBack();
+
+        expect($values->differ())->toBeTrue();
+    })->with([KernelEvents::VIEW, KernelEvents::EXCEPTION]);
+
+    it('asks the database nothing after an ordinary save, and once for each record written after one in a transaction', function (): void {
+        $this->poster->cover = 'other.png';
+        $this->entityManager()->flush();
+        $before = count($this->statementsRun());
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
+            ->and($this->statementsRun())->toHaveCount($before);
+
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->cover = 'mine.png';
+        $this->entityManager()->flush();
+        $connection->commit();
+        $before = count($this->statementsRun());
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->values->differ())->toBeFalse()
+            ->and($this->statementsRun())->toHaveCount($before + 1);
+
+        $this->poster->artist->name = 'Grace';
+        $this->entityManager()->flush();
+        $before = count($this->statementsRun());
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->statementsRun())->toHaveCount($before);
+    });
+
+    it('finds a to-one switched inside a committed transaction in the database', function (): void {
+        $other = new PosterArtist('Bob', 'bob.png');
+        $this->entityManager()->persist($other);
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->artist = $other;
+        $this->entityManager()->flush();
+        $connection->commit();
+
+        expect($this->values->differ())->toBeFalse();
+    });
     it('counts a manager closed, or cleared of a record it wrote, and a record the database never held', function (Closure $lose): void {
         $lose($this->poster, $this->entityManager());
 
         expect($this->values->differ())->toBeTrue();
     })->with([
         'closed' => [static fn(Poster $poster, $entityManager) => $entityManager->close()],
-        'cleared after a write' => [static function (Poster $poster, $entityManager): void {
+        'cleared after a write that was rolled back' => [static function (Poster $poster, $entityManager): void {
+            $connection = $entityManager->getConnection();
+            $connection->beginTransaction();
             $poster->cover = 'other.png';
             $entityManager->flush();
+            $connection->rollBack();
             $entityManager->clear();
         }],
         'a record waiting to be inserted' => [static fn(Poster $poster, $entityManager) => $entityManager->persist(new Poster())],

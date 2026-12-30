@@ -23,10 +23,11 @@ $config->ignoreErrorsOnPackages(array_keys($manifest['suggest'] ?? []), [ErrorTy
 $config->ignoreErrorsOnPackages(['laravel/framework', 'league/csv'], [ErrorType::SHADOW_DEPENDENCY]);
 
 // Requirements no PHP symbol shows: a catalogue's loader and formatter, a template's tags, filters and functions, the
-// service tags only a bundle collects, the JavaScript a dist file imports, a polyfill, and panels' requirement of every
-// package.
+// service tags only a bundle collects, the JavaScript a dist file imports, a polyfill, the disk an image column reads
+// through support's registry, and panels' requirement of every package.
 $config->ignoreErrorsOnExtension('ext-intl', [ErrorType::UNUSED_DEPENDENCY]);
 $config->ignoreErrorsOnPackages([
+    'league/flysystem',
     'sylament/infolists',
     'sylament/widgets',
     'symfony/asset',

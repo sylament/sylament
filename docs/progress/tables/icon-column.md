@@ -69,7 +69,7 @@ That is Filament's own reading, and it is sound for a boolean state: a Doctrine 
 
 ### `'base'` is a size that means no size, and the default is Large
 
-`getSize()` maps the literal string `'base'` to `null` alongside a blank value, the same dead-string arm [`ImageColumn`](image-column.md#the-sy-size-base-css-arm-is-not-ported) carries for its remaining-text size.
+`getSize()` maps the literal string `'base'` to `null` alongside a blank value, the same dead-string arm [`ImageColumn`](../support/has-state-items.md#the-sy-size-base-css-arm-is-not-ported) carries for its remaining-text size.
 The **default** is not applied there: the getter answers `null` for an unconfigured column and the partial resolves `item.size ?? 'lg'`, so an `IconColumn`'s icons are a step larger than a `TextColumn`'s, which fall back to `sm`.
 
 ### `iconPosition()` is composed with `HasIcon` and read only by `TextColumn`

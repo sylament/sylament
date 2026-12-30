@@ -64,6 +64,10 @@ it("keeps the HTML sanitizer a requirement of tables, whose columns and summariz
     expect(PackageManifest::of('tables')['require'])->toHaveKey('symfony/html-sanitizer');
 });
 
+it("keeps flysystem a requirement of tables, whose image columns read their disk through support's registry and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('tables')['require'])->toHaveKey('league/flysystem');
+});
+
 it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
     $manifest = PackageManifest::of('support');
 

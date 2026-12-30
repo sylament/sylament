@@ -65,6 +65,14 @@ class KeyValueEntry extends Entry
             ?? new TranslatableMessage('components.entries.key_value.columns.value.label', domain: 'sylament-infolists')->trans($this->getTranslator());
     }
 
+    /**
+     * The entry draws no link per value, so a `url()` over `$state` is the whole table's and reads the whole state.
+     */
+    public function hasStateBasedUrls(): bool
+    {
+        return false;
+    }
+
     public function getExtraTemplateData(): array
     {
         return [

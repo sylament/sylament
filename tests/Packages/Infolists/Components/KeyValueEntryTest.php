@@ -247,6 +247,17 @@ describe('the table', function (): void {
     });
 });
 
+describe('the link', function (): void {
+    it('is the whole table for a url() over the state, which reads the whole state, and leaves the action where it answers none', function (): void {
+        $entry = static fn(): KeyValueEntry => KeyValueEntry::make('meta')
+            ->url(static fn(array $state): ?string => $state === [] ? null : '/pairs/' . count($state))
+            ->action(Action::make('open')->action(static fn(): null => null));
+
+        expect($this->renderEntry($entry()->state(['oak' => 1, 'ash' => 2])))->toContainElement('a' . Selectors::content('[href="/pairs/2"]') . ' table')
+            ->and($this->renderEntry($entry()->state(null)->default([])))->toContainElement('button' . Selectors::content() . ' table');
+    });
+});
+
 describe('on a live page', function () use ($rows): void {
     it('draws what a browser writes into its state, whatever its shape, and never fails the request', function (Closure $layout, mixed $written, array $shown) use ($rows): void {
         $cabinet = new Cabinet(['items' => [['a' => 'a0', 'meta' => ['wood' => 'oak']]], 'details' => ['meta' => ['wood' => 'oak']]]);

@@ -21,6 +21,7 @@ The state is an array, a `Traversable` or the `stdClass` a JSON column read as a
 | [`keyLabel()` / `valueLabel()`](../../../packages/infolists/src/Components/KeyValueEntry.php) | [`KeyValueEntry::keyLabel()` …](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | — |
 | The *No entries* placeholder, replaced by `placeholder()` | [`KeyValueEntry::setUp()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | — |
 | `emptyTooltip()` on the table while there is no pair | [`KeyValueEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | done | — | [diverges](#the-empty-tooltip-is-drawn) · [semantics](#a-tooltip-draws-nothing) |
+| [`url()` over `$state` or `$relatedRecord`](../../../packages/infolists/src/Components/KeyValueEntry.php) | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | done | — | [diverges](#a-url-over-the-state-links-the-whole-table) |
 | `emptyMessage()`, deprecated for `placeholder()` | [`KeyValueEntry::emptyMessage()`](../../../vendor/filament/infolists/src/Components/KeyValueEntry.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`key-value.css`](../../../packages/infolists/assets/src/styles/components/key-value.css) | [`components/key-value.css`](../../../vendor/filament/infolists/resources/css/components/key-value.css) | done | — | — |
 
@@ -70,6 +71,11 @@ A structure nested past sixteen levels, one that holds itself among them, shows 
 
 A `JsonSerializable` object prints what it answers and a `Stringable` one its text; any other object prints its class name, where Filament encodes its public properties.
 An entity's fields therefore reach the page only through what it declares, and printing it loads no relation, since Doctrine has no list of hidden attributes as Eloquent does.
+
+### A `url()` over the state links the whole table
+
+The entry draws no link per value, so a `url()` closure that asks for `$state` or `$relatedRecord` reads the whole state and links the table, and an `action()` answers where it returns `null`.
+Filament's wrapper asks its `url()` with no value, which [answers `null` for such a closure](../../../vendor/filament/schemas/src/Components/Concerns/CanOpenUrl.php), so it draws no link there.
 
 ### The empty tooltip is drawn
 

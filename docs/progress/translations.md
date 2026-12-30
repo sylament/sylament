@@ -226,6 +226,15 @@ Filament writes it once for a column, once for an entry and once more for a summ
 Nothing in it needs a table or a schema, so the lowest package that reaches every symbol it needs is support, and the summarizer composes its `CanFormatValue` half.
 See [support/can-format-state.md](support/can-format-state.md).
 
+### The columns' `CanOpenUrl` folds into the one in schemas
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Tables\Columns\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanOpenUrl`, which Filament writes once for schema components and once for columns |
+
+Tables requires schemas, so a column composes the schemas trait, and one sanitizer guards every link.
+See [schemas/can-open-url.md](schemas/can-open-url.md).
+
 ### `FusedGroup` moves up into forms
 
 One **component** moves the other way for the same reason, an upward import from schemas into forms:

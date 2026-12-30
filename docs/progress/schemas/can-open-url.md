@@ -9,7 +9,7 @@ owns:
 # CanOpenUrl (schemas)
 
 [`CanOpenUrl`](../../../packages/schemas/src/Components/Concerns/CanOpenUrl.php) is what [`Column`](../tables/column.md) links with.
-Filament ships one trait for its schema components and a second, identical one for its columns; the port ships the schemas one, which `Column` composes too.
+Filament ships one trait for its schema components and a second for its columns, which differs only in remembering the answer of `hasStateBasedUrls()`; the port ships one, in schemas, which `Column` composes too, and asks the closure each time.
 
 ## Surface
 

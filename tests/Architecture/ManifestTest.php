@@ -76,6 +76,10 @@ it("keeps flysystem a requirement of infolists, whose image entries read their d
     expect(PackageManifest::of('infolists')['require'])->toHaveKey('league/flysystem');
 });
 
+it("keeps DoctrineBundle a requirement of schemas, whose listener nothing connects without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('schemas')['require'])->toHaveKey('doctrine/doctrine-bundle');
+});
+
 it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
     $manifest = PackageManifest::of('support');
 

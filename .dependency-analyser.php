@@ -27,6 +27,7 @@ $config->ignoreErrorsOnPackages(['laravel/framework', 'league/csv'], [ErrorType:
 // reads through support's registry, and panels' requirement of every package.
 $config->ignoreErrorsOnExtension('ext-intl', [ErrorType::UNUSED_DEPENDENCY]);
 $config->ignoreErrorsOnPackages([
+    'doctrine/doctrine-bundle',
     'league/flysystem',
     'sylament/infolists',
     'sylament/widgets',

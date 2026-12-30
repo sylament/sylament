@@ -48,4 +48,3 @@ A cell or an image that asks it walks every managed record, so a table of rows o
 - A property Doctrine does not map, so a getter over one is not compared.
 - A transaction that is still open while the page renders and is rolled back afterwards.
 - A second-level cache region left holding what a rolled back transaction wrote, which a later request loads as the record's original data.
-- An application that wires Doctrine without DoctrineBundle collects no listener, so a flush is not heard; the schemas manifest requires no Doctrine bundle.

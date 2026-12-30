@@ -4,11 +4,11 @@ const OVER_LIMIT_SELECTOR = "[data-over-limit]";
 const EXPANDED_ATTRIBUTE = "data-expanded";
 
 /**
- * The expandable half of `TextColumn::limitList()`: the server renders every value and hides the
- * ones past the limit, and this reveals them in place. The state lives in the `expanded` value
- * rather than in the DOM it paints, because a live morph replays the value attribute and Stimulus
- * re-reads it — so an expanded cell stays expanded across a re-render, the way the repeater's
- * collapse state does.
+ * The expandable half of `limitList()`: the server renders every value and hides the ones past
+ * the limit, and this reveals them in place. The state lives in the `expanded` value rather than
+ * in the DOM it paints, because a live morph replays the value attribute and Stimulus re-reads it
+ * — so an expanded list stays expanded across a re-render, the way the repeater's collapse state
+ * does.
  */
 export default class extends Controller<HTMLElement> {
   static targets = ["expandToggle", "collapseToggle"];
@@ -23,7 +23,7 @@ export default class extends Controller<HTMLElement> {
 
   connect(): void {
     for (const toggle of this.#toggles) {
-      // Stamped here rather than served: the cell may render inside a record `<a>`, where a
+      // Stamped here rather than served: the list may render inside a record `<a>`, where a
       // `tabindex` descendant is invalid markup.
       toggle.setAttribute("tabindex", "0");
     }
@@ -48,7 +48,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   #set(event: Event, expanded: boolean): void {
-    // The cell may sit inside a record link or button, whose navigation this must not trigger.
+    // The list may sit inside a record link or button, whose navigation this must not trigger.
     // Stimulus' `:prevent` / `:stop` action options need 3.2+; the peer range allows 3.0.
     event.preventDefault();
     event.stopPropagation();

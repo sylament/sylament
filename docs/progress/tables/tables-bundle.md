@@ -89,7 +89,7 @@ A pair renders wherever the element holding it renders, whatever the region it b
 A consuming app that leaves `@sylament/tables` out of its `assets/controllers.json` gets markup whose controllers never connect, and nothing reports it.
 Filament needs Alpine the same way, but the cost here is graded, and some of it is worse than inert:
 
-- **Selection** renders its checkboxes and does nothing, and a `limitList()` cell renders its Show-more and Show-less toggles inert ([text-column.md](text-column.md#the-expand-toggles-render-only-where-there-is-something-to-expand)).
+- **Selection** renders its checkboxes and does nothing.
 - **A `lazyLoaded()` table** renders its loading indicator and nothing else, forever: the second request that fetches the records is the table controller's `loadTable` call on `connect()`.
 - **An editable cell** lets the user change its control and writes nothing, with no request and no error, because the commit is the [editable-cell controller](has-columns.md#one-editable-cell-controller-stands-in-for-filaments-four-column-components)'s `change` action.
 - **A grouping selector** never fires, and on a table with `collapsedGroupsByDefault()` the rows the server painted collapsed can never expand ([grouping.md](grouping.md#the-server-paints-the-collapsed-state-where-vendors-alpine-flashes-it-open)).

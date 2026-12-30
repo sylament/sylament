@@ -244,6 +244,6 @@ Sylament's `Column` does not override it at all.
 The Filament version is gated on `is_a($parameterType, Model::class)`, which has no equivalent here for the reason above: there is no base class to gate on, and un-gating it would mean *any* class-typed parameter claims the record, ahead of the container and ahead of `$component`.
 The named `$record` injection covers the need; a typed one arrives, if at all, with the schemas-side `instanceof` treatment already reasoned out in [belongs-to-record.md](../schemas/belongs-to-record.md).
 
-`fn (Column $column) => …` and `fn (Table $table) => …` still resolve, but neither of them by type: the first matches `$evaluationIdentifier`, the disjunct `EvaluatesClosures` short-circuits on ahead of its `is_a($this, $parameterType)` arm, and the second is the `$table` name injection above.
+`fn (Column $column) => …` and `fn (Table $table) => …` still resolve, but neither of them by type: the first carries the name in `$evaluationIdentifier` and a class the column is, which `EvaluatesClosures` answers [before it asks a resolver by type](../support/component.md#a-closure-gets-its-own-component-before-the-resolver-by-type-is-asked), and the second is the `$table` name injection above.
 Reaching the `is_a()` arm takes a differently named parameter, `fn (Column $boundColumn) => …`.
 A `Table`-hinted parameter under any other name resolves nowhere and throws, because a column is not a table.

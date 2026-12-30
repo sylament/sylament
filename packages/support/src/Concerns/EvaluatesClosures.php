@@ -68,6 +68,14 @@ trait EvaluatesClosures
             return $resolvedByName;
         }
 
+        $isNamedAsInstance = isset($this->evaluationIdentifier) && $parameterName === $this->evaluationIdentifier;
+        $isTypedAsInstance = $parameterType !== null && is_a($this, $parameterType);
+
+        // Asked before the types, because a resolver by type may read the record, whose closure may query.
+        if ($isNamedAsInstance && $isTypedAsInstance) {
+            return ClosureParameter::make($this);
+        }
+
         if ($parameterType !== null) {
             $resolvedByType = $this->resolveDefaultClosureDependencyForEvaluationByType($parameterType);
 
@@ -76,14 +84,7 @@ trait EvaluatesClosures
             }
         }
 
-        if (
-            (isset($this->evaluationIdentifier) && $parameterName === $this->evaluationIdentifier)
-            || ($parameterType !== null && is_a($this, $parameterType))
-        ) {
-            return ClosureParameter::make($this);
-        }
-
-        return null;
+        return $isNamedAsInstance || $isTypedAsInstance ? ClosureParameter::make($this) : null;
     }
 
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter

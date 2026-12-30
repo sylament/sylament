@@ -6,6 +6,9 @@ use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Schema;
+use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Forms\HintActionForm;
 use Sylament\Tests\Fixtures\Forms\RepeatedHintActionForm;
 use Sylament\Tests\Fixtures\Forms\Selectors;
@@ -54,6 +57,22 @@ describe('hint', function (): void {
 
         expect($render->filter(Selectors::LABEL_ROW)->each(static fn($row): string => $row->text()))
             ->toBe(['First Original', 'Second Cloned Star']);
+    });
+
+    it('draws its text and its icon without reading the record around the field', function (): void {
+        $reads = 0;
+        $field = TextInput::make('password')->hint('Forgotten?')->hintColor('danger')->hintIcon('support:star', tooltip: 'Kept private');
+        Section::make()->components([$field])->record(function () use (&$reads): Product {
+            $reads++;
+
+            return new Product(name: 'Rake');
+        })->container(Schema::make())->getChildSchema()->getComponents();
+
+        [$text, $icon] = $field->getChildSchema(TextInput::AFTER_LABEL_SCHEMA_KEY)->getComponents();
+
+        expect([$text->getContent(), $text->getColor()])->toBe(['Forgotten?', 'danger'])
+            ->and([$icon->getIcon(), $icon->getTooltip(), $icon->getColor()])->toBe(['support:star', 'Kept private', 'danger'])
+            ->and($reads)->toBe(0);
     });
 
     it('runs a hint action when it is clicked', function (): void {

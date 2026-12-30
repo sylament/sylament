@@ -39,48 +39,48 @@ trait HasHint
             $components = [];
 
             if ($component->hasHint()) {
-                $components[] = Text::make(static function (Text $text): string|Markup|null {
+                $components[] = Text::make(static function (Text $component): string|Markup|null {
                     /** @var self $field */
-                    $field = $text->getContainer()->getParentComponent();
+                    $field = $component->getContainer()->getParentComponent();
 
                     return $field->getHint();
                 })
-                    ->color(static function (Text $text): string|array|null {
+                    ->color(static function (Text $component): string|array|null {
                         /** @var self $field */
-                        $field = $text->getContainer()->getParentComponent();
+                        $field = $component->getContainer()->getParentComponent();
 
                         return $field->getHintColor();
                     })
-                    ->visible(static function (Text $text): bool {
+                    ->visible(static function (Text $component): bool {
                         /** @var self $field */
-                        $field = $text->getContainer()->getParentComponent();
+                        $field = $component->getContainer()->getParentComponent();
 
                         return filled($field->getHint());
                     });
             }
 
             if ($component->hasHintIcon()) {
-                $components[] = Icon::make(static function (Icon $icon): string|BackedEnum|Markup|null {
+                $components[] = Icon::make(static function (Icon $component): string|BackedEnum|Markup|null {
                     /** @var self $field */
-                    $field = $icon->getContainer()->getParentComponent();
+                    $field = $component->getContainer()->getParentComponent();
 
                     return $field->getHintIcon();
                 })
-                    ->tooltip(static function (Icon $icon): ?string {
+                    ->tooltip(static function (Icon $component): ?string {
                         /** @var self $field */
-                        $field = $icon->getContainer()->getParentComponent();
+                        $field = $component->getContainer()->getParentComponent();
 
                         return $field->getHintIconTooltip();
                     })
-                    ->visible(static function (Icon $icon): bool {
+                    ->visible(static function (Icon $component): bool {
                         /** @var self $field */
-                        $field = $icon->getContainer()->getParentComponent();
+                        $field = $component->getContainer()->getParentComponent();
 
                         return filled($field->getHintIcon());
                     })
-                    ->color(static function (Icon $icon): string|array|null {
+                    ->color(static function (Icon $component): string|array|null {
                         /** @var self $field */
-                        $field = $icon->getContainer()->getParentComponent();
+                        $field = $component->getContainer()->getParentComponent();
 
                         return $field->getHintColor();
                     });

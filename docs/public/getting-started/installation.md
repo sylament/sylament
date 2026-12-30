@@ -221,7 +221,7 @@ The `make:sylament-*` commands are commands of [MakerBundle](https://symfony.com
 Flex registers MakerBundle for `dev` in `config/bundles.php`, as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]`, and the webapp pack brings it.
 Without Flex, add that line yourself.
 
-`php bin/console list make` lists Sylament's commands among MakerBundle's own: the eight of the table with a panel, and `make:sylament-field`, `make:sylament-column` and `make:sylament-component` without one.
+`php bin/console list make` lists Sylament's commands among MakerBundle's own: the nine of the table with a panel, and `make:sylament-field`, `make:sylament-column`, `make:sylament-entry` and `make:sylament-component` without one.
 Install MakerBundle in an application that lacks it with:
 
 ```console
@@ -235,6 +235,7 @@ composer require --dev symfony/maker-bundle
 | `make:sylament-relation-manager` | A relation manager for a to-many association of a resource, as [Relation managers](../panels/relation-managers.md) explains |
 | `make:sylament-field` | A custom field class and its template, as [Custom fields](../forms/custom-fields.md) explains |
 | `make:sylament-column` | A custom column class and its template, as [Custom columns](../tables/custom-columns.md) explains |
+| `make:sylament-entry` | A custom infolist entry class and its template |
 | `make:sylament-component` | A custom schema component class and its template, as [Custom schema components](../schemas/custom-components.md) explains |
 | `make:sylament-panel` | The provider of another panel in `src/Panels/`, as [Panel](../panels/panel.md#adding-another-panel) explains |
 | `make:sylament-theme` | The source stylesheet of a theme for a panel, as [Themes](../styling/themes.md#creating-a-theme) explains |

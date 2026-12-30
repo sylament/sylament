@@ -13,8 +13,9 @@ Every row is a name a migrating user could **not** derive from [the translations
 
 | Filament | Sylament | Kind | Home | Why |
 | --- | --- | --- | --- | --- |
-| `make:filament-form-field` | `make:sylament-field` | console command | `Sylament\Forms\Commands\MakeFieldCommand` | Filament's own alias `make:filament-field` under the `sylament` prefix, without the package segment the three component makers drop. |
+| `make:filament-form-field` | `make:sylament-field` | console command | `Sylament\Forms\Commands\MakeFieldCommand` | Filament's own alias `make:filament-field` under the `sylament` prefix, without the package segment the component makers drop. |
 | `make:filament-table-column` | `make:sylament-column` | console command | `Sylament\Tables\Commands\MakeColumnCommand` | Without the package segment, as Filament's alias `filament:column` and `make:sylament-field` have it. |
+| `make:filament-infolist-entry` | `make:sylament-entry` | console command | `Sylament\Infolists\Commands\MakeEntryCommand` | Filament's own alias `make:filament-entry` under the `sylament` prefix, without the package segment the other component makers drop. |
 | `make:filament-schema-component` | `make:sylament-component` | console command | `Sylament\Schemas\Commands\MakeComponentCommand` | Without the package segment, as Filament's alias `filament:component` and `make:sylament-field` have it. |
 | `Filament\Actions\Concerns\InteractsWithActions` | `HasActions` | trait | `Sylament\Actions\Concerns\HasActions` | [Swapped](#interface-and-trait-names-are-swapped): `Has*` is the house trait prefix. |
 | `Filament\Actions\Contracts\HasActions` | `InteractsWithActions` | interface | `Sylament\Actions\Contracts\InteractsWithActions` | [Swapped](#interface-and-trait-names-are-swapped): the interface names the behavior the host implements. |

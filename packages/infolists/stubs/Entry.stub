@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Sylament\Infolists\Components\Entry;
+
+class {{ class }} extends Entry
+{
+    protected string $template = '{{ template }}';
+}

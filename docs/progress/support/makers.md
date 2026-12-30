@@ -7,8 +7,8 @@ owns:
 ---
 # Makers' shared machinery (support)
 
-The `make:sylament-*` commands are [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) makers, one set per package that owns what they generate ([panels](../panels/makers.md); forms, tables and schemas for their component makers).
-Support holds what two or more of them share: [`Concerns\CanManipulateFiles`](../../../packages/support/src/Commands/Concerns/CanManipulateFiles.php), the writer, and [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php), the base of the three makers that generate a view component.
+The `make:sylament-*` commands are [MakerBundle](https://symfony.com/bundles/SymfonyMakerBundle/current/index.html) makers, one set per package that owns what they generate ([panels](../panels/makers.md); forms, tables, schemas and infolists for their component makers).
+Support holds what two or more of them share: [`Concerns\CanManipulateFiles`](../../../packages/support/src/Commands/Concerns/CanManipulateFiles.php), the writer, and [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php), the base of the four makers that generate a view component.
 Both are `@internal`, with the command classes themselves, while the commands' names, arguments and options are Stable by row C7 of [stability.md](../../internals/stability.md#configuration-and-routing).
 Only the part of MakerBundle that is not `@internal` is used: `MakerBundle` as the class a bundle looks for in the kernel, `AbstractMaker`, `InputConfiguration`, `ConsoleStyle`, `DependencyBuilder` as a signature type, `Generator::dumpFile()`, `writeChanges()`, `getRootDirectory()` and `getRootNamespace()`, and `RuntimeCommandException`.
 
@@ -20,7 +20,7 @@ Only the part of MakerBundle that is not `@internal` is used: `MakerBundle` as t
 | `getClassPath()` and `getNamespaceDirectory()`, the PSR-4 path of a class and of a namespace, with `normalizePath()` and `getRelativePath()` | no counterpart: Filament builds `app_path()` strings; its [`normalizePath()` and `getRelativePath()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) serve its Vite generators | done | — | [semantics](#a-class-goes-where-composers-psr-4-map-loads-it) |
 | `renderStub()` and `renderUses()` | [`copyStubToApp()`](../../../vendor/filament/support/src/Commands/Concerns/CanManipulateFiles.php) | done | — | [diverges](#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 | `getTemplateName()`, the Twig path of a class | no counterpart: Filament names a Blade view the same way | done | — | [semantics](#a-template-is-named-after-its-class-and-never-sits-under-components) |
-| [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php) | no counterpart: Filament's three component makers repeat their flow | done | — | [semantics](#a-view-component-maker-names-six-things-and-the-base-does-the-rest) |
+| [`MakeViewComponentCommand`](../../../packages/support/src/Commands/MakeViewComponentCommand.php) | no counterpart: Filament's component makers repeat their flow | done | — | [semantics](#a-view-component-maker-names-six-things-and-the-base-does-the-rest) |
 | `copyStubToApp()`'s application override under `stubs/filament/`, `reportSkippedColumns()` and `escapeCssString()` | the same file | skipped | — | [diverges](#a-skeleton-is-a-stub-in-the-packages-stubs-directory-and-an-application-cannot-replace-it) |
 
 ## Semantics

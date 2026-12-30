@@ -106,7 +106,7 @@ it('keeps MakerBundle a suggestion of each package whose makers it runs, since t
         ->toHaveKey('symfony/maker-bundle')
         ->and($manifest['require'])
         ->not->toHaveKey('symfony/maker-bundle');
-})->with(['support', 'panels', 'forms', 'tables', 'schemas']);
+})->with(['support', 'panels', 'forms', 'tables', 'schemas', 'infolists']);
 
 /**
  * Support's `index.css`, the source entry a custom theme compiles, imports every package's styles, so it resolves only

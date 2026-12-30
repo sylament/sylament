@@ -23,7 +23,7 @@ The partial that loops the items stays with its column.
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
+| [`getStateItems()` — the value list of text](../../../packages/support/src/Components/Concerns/HasTextItems.php), over [`getWrappedState()`](../../../packages/support/src/Components/Concerns/HasStateItems.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [semantics](#a-joined-item-keeps-the-markup-of-each-value-that-has-it) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
 | [`badge()` / `bulleted()` / `listWithLineBreaks()` / `limitList()` / `expandableLimitedList()`, their getters and `getStateOverListLimitCount()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](#the-collapsed-join-is-filaments-default-not-a-simplification) · [text-column.md](../tables/text-column.md#the-expand-toggles-render-only-where-there-is-something-to-expand) |
 | [`size()` / `getSize()` / `getSizeClass()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) | [`TextColumn::size()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [diverges](#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice) |
 | [`disk()` / `getDiskName()` / `getDisk()`](../../../packages/support/src/Components/Concerns/HasImageItems.php) | [`ImageColumn::disk()`](../../../vendor/filament/tables/src/Columns/ImageColumn.php) | done | — | [diverges](#the-disk-comes-from-the-registry-and-a-new-built-column-throws-for-one) |
@@ -87,10 +87,16 @@ In the per-item branches, `state` is the **raw** value, what `getColor()` / `get
 In the collapsed branch there is no raw per-item value left, because collapsing is itself a formatting step, so `state` and `content` are both the same already-joined, already-formatted string and `relatedRecord` is `null`; each value was formatted with its own record before the join.
 Links are the exception, as in Filament, whose collapse wraps each value in its own `<a>` before it joins them: `getStateItems()` asks [`getUrl()`](../schemas/can-open-url.md#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom) about each value and its record, never about the joined text.
 Every entry carries the answer as `url`, save the collapsed one, whose `url` is `null` and whose `parts` list a `{content, url}` pair per value; `parts` is empty on every other entry.
-The partial draws the pairs, so Twig escapes each value inside its own link, and a value whose URL is refused stays in the text unlinked.
+The partial draws the pairs, so each value stays inside its own link and is [escaped unless it is `Markup`](#a-joined-item-keeps-the-markup-of-each-value-that-has-it), and a value whose URL is refused stays in the text unlinked.
 Color, icon, icon color, size, weight, font family, tooltip and the copy control belong to the collapsed item and are asked once.
 The consequence: a `colors()` / `icons()` map keyed on the column's original per-value identifiers (`colors(['success' => 'symfony'])`) matches those identifiers only while the column is badged or single-valued; once a multi-value cell collapses, its one item's `state` is the joined string (`"symfony, forms"`), which cannot match any per-value key in the map.
 Badging a multi-value column is what turns per-value coloring back on.
+
+### A joined item keeps the markup of each value that has it
+
+A value that formatted to [`Markup`](../translations.md#idiom), from `html()`, `markdown()` or a formatter's own answer, stays `Markup` in its pair of `parts`, so the partial prints it as markup, and Twig escapes every other value of the same list.
+Filament joins through `e()`, which [passes an `Htmlable` through](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php) and escapes the rest.
+The joined `state` and `content` are plain strings that hold the markup as text: they are what a `color()` closure reads and a copy control copies, and nothing prints them raw.
 
 ### The collapsed join is Filament's default, not a simplification
 
@@ -197,15 +203,6 @@ The boolean, `HasLabel` and `TranslatableInterface` arms translate through the c
 The result is stripped of tags and trimmed, so a `Markup` tooltip names the icon with its text rather than its markup, the same flattening the `title` attribute gets.
 
 ## Divergences
-
-### The collapsed join flattens a `Markup` item, where Filament keeps it raw
-
-`getStateItems()`' collapse branch maps `(string) $this->formatStateForItem($value)` over the values and joins the results, so an item that formatted to [`Markup`](../translations.md#idiom) contributes its raw HTML to a **plain** string, and the template escapes plain content, so that item's markup renders as visible tags.
-Filament joins through its `$formatState` closure, whose `e()` call [passes an `Htmlable` through with `toHtml()`](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php) and escapes everything else, then echoes the joined result raw, so the markup survives the collapse there.
-
-The direction is the safe one, and that is why it is not treated as a bug: the port over-escapes rather than emitting unreviewed HTML, and the per-item branch is unaffected, since a badged or single-valued cell keeps `Markup` as `Markup` in `content` and renders it raw.
-What is inconsistent is that the *same* format callback returns raw markup on a badged column and escaped text on the collapsed one beside it.
-Closing it means keeping a `Markup` value as it is in the joined item's `parts`, which the template already draws one by one, escaping every other value.
 
 ### `getSizeClass()` is Sylament-only, and the partial resolves the size twice
 

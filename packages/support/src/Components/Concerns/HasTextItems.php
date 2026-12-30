@@ -138,8 +138,9 @@ trait HasTextItems
      * collapsed cell sees the joined string rather than an item, and no record behind it.
      * Only the links stay with the values: the joined entry has no `url` of its own and
      * carries each value's content and URL in `parts`, which is empty on every other entry.
+     * A part that formatted to `Markup` stays one, so it prints as markup; the joined strings are plain.
      *
-     * @return list<array{state: mixed, relatedRecord: object|null, content: string|Markup|null, url: ?string, parts: list<array{content: string, url: ?string}>}>
+     * @return list<array{state: mixed, relatedRecord: object|null, content: string|Markup|null, url: ?string, parts: list<array{content: string|Markup, url: ?string}>}>
      */
     public function getStateItems(): array
     {
@@ -161,12 +162,13 @@ trait HasTextItems
         if (count($values) > 1 && ! $isListWithLineBreaks && ! $this->isBadge()) {
             $parts = array_map(
                 fn(mixed $value, ?object $relatedRecord): array => [
-                    'content' => (string) $this->formatStateForItem($value, $relatedRecord),
+                    'content' => $this->formatStateForItem($value, $relatedRecord) ?? '',
                     'url' => $this->getUrl($value, $relatedRecord),
                 ],
                 $values,
                 $relatedRecords,
             );
+            // Security: the joined string is not safe to print raw, since it holds the plain values unescaped.
             $joined = implode(', ', array_column($parts, 'content'));
 
             return [['state' => $joined, 'relatedRecord' => null, 'content' => $joined, 'url' => null, 'parts' => $parts]];

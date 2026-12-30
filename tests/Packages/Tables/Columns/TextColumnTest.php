@@ -55,15 +55,29 @@ describe('its values', function (): void {
             ->toContainElement(Selectors::TEXT_ITEM, 'Draft (translated)');
     });
 
-    it('flattens a Markup value into plain text when it joins a collapsed cell, and keeps it raw on a badge', function (): void {
-        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])
-            ->formatStateUsing(fn(string $state): Markup => new Markup("<b>{$state}</b>", 'UTF-8'));
-        $collapsed = $this->renderViewComponent($column());
+    it('keeps the markup of a value that has it, joined or badged, and shows every other value as text', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', '<i>ash</i>']])
+            ->formatStateUsing(fn(string $state): string|Markup => $state === 'oak' ? new Markup("<b>{$state}</b>", 'UTF-8') : $state);
+        $collapsed = $this->renderViewComponent($column())->filter(Selectors::TEXT_ITEM);
+        $linked = $this->renderViewComponent($column()->url(fn(string $state): string => '/tags/' . mb_strlen($state)));
         $badged = $this->renderViewComponent($column()->badge());
 
-        expect($collapsed->filter(Selectors::TEXT_ITEM)->text())->toBe('<b>oak</b>, <b>ash</b>')
-            ->and($collapsed->filter(Selectors::TEXT_ITEM . ' b'))->toHaveCount(0)
-            ->and($badged->filter(SupportSelectors::BADGE . ' b')->each(static fn(Crawler $bold): string => $bold->text()))->toBe(['oak', 'ash']);
+        expect($collapsed->text())->toBe('oak, <i>ash</i>')
+            ->and($collapsed->filter('b')->text())->toBe('oak')
+            ->and($collapsed->filter('i'))->toHaveCount(0)
+            ->and($linked->filter(Selectors::TEXT_ITEM . ' a b')->text())->toBe('oak')
+            ->and($linked->filter(Selectors::TEXT_ITEM . ' i'))->toHaveCount(0)
+            ->and($badged->filter(SupportSelectors::BADGE . ' b')->text())->toBe('oak')
+            ->and($badged->filter(SupportSelectors::BADGE . ' i'))->toHaveCount(0);
+    });
+
+    it('sanitizes each value of a joined html() list and prints what is left as markup', function (): void {
+        $items = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['<b onclick="x()">oak</b>', '<script>x()</script>ash']])->html())
+            ->filter(Selectors::TEXT_ITEM);
+
+        expect($items->text())->toBe('oak, ash')
+            ->and($items->filter('b')->text())->toBe('oak')
+            ->and($items->filter('[onclick], script'))->toHaveCount(0);
     });
 });
 

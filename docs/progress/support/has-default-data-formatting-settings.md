@@ -54,3 +54,4 @@ Filament reads the nearest schema alone, so `defaultCurrency()` on the root miss
 `configureUsing()` runs on every schema, a nested one included, so a schema a component makes for its children forgets the five after it, through the `@internal` `forgetDataFormattingSettings()`: a default reaches it from the root, and what the root was told beats the default.
 A `Schema` the developer hands to a component (`components(Schema::make()->…)`) is not made by the component, so it keeps what its own calls and `configureUsing()` set, which cannot be told apart, and its children ask it.
 The `iso*` settings are read by nothing and are not inherited.
+A class that extends `Table` or `Schema` and redeclares one of the five properties types it nullable, `string|Closure|null`, or PHP refuses to load it.

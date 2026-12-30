@@ -144,7 +144,7 @@ Here both `numeric()` and `money()` run their result through one private check t
 
 `getFormattedState()` has no Filament counterpart: it is `formatState(getState())` under a name, the translation [named above](../tables/text-column.md#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) for the one value `toEmbeddedHtml()`'s preamble computed in two steps, and one of the [names with no Filament source](../translations.md#names-with-no-filament-source).
 
-It formats the *whole* column state in one call, which is why it is not what [`getStateItems()`](../tables/text-column.md#getstateitems-is-the-cells-value-list) calls: a cell can hold more than one value, so the item list reads `getState()` and `formatState()` directly, per item.
+It formats the *whole* column state in one call, which is why it is not what [`getStateItems()`](has-state-items.md#getstateitems-is-the-cells-value-list) calls: a cell can hold more than one value, so the item list reads `getState()` and `formatState()` directly, per item.
 On a multi-value state it is therefore not the value the cell paints.
 `formatState()` handed the column's array reaches the array-to-JSON arm, so a `['a', 'b']` state answers `'["a","b"]'` where the rendered cell reads `a, b`, because the join is `getStateItems()`'s, one pass per value.
 So this is the column's *state* run through the pipeline once, not a preview of the cell: a caller wanting what the cell shows reads the item list.
@@ -194,4 +194,4 @@ Filament's returns the scalar untouched: with no formatting configured its `hasS
 
 The cast is [the stringify guard's other half](#formatstate-throws-for-a-state-it-cannot-stringify) and the reason `getStateItems()` can type its `content` entries `string|Markup|null` at all.
 It costs nothing at the render, since Twig prints `42` and `'42'` identically, so the difference is only visible to a **caller** that reads `formatState()` or `getFormattedState()` back in PHP and compares with `===`.
-The declared return type stays Filament's `mixed` rather than being narrowed to match: `formatStateUsing` is `mixed`, so PHPStan cannot see through `evaluate()`'s generic, which is what [`formatStateForItem()`](../tables/text-column.md#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) exists to bridge.
+The declared return type stays Filament's `mixed` rather than being narrowed to match: `formatStateUsing` is `mixed`, so PHPStan cannot see through `evaluate()`'s generic, which is what [`formatStateForItem()`](has-state-items.md#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) exists to bridge.

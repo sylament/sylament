@@ -59,7 +59,7 @@ Every `false` call site keeps its meaning; a `true` call site could never return
 ### A `colors()` or `icons()` closure is handed the item state and no `relatedRecord`
 
 Both maps admit a `Closure` as an entry's condition, and the port evaluates it with an explicit `['state' => $state]` injection carrying the value `getColor()` / `getIcon()` was called with.
-Filament injects the same item `state`, so a closure and a literal key of one map answer against the same value, which on a collapsed cell is [the joined string](../tables/text-column.md#getstateitems-is-the-cells-value-list).
+Filament injects the same item `state`, so a closure and a literal key of one map answer against the same value, which on a collapsed cell is [the joined string](has-state-items.md#getstateitems-is-the-cells-value-list).
 Filament also injects `relatedRecord`, an Eloquent model; with no such model here, the port passes nothing under that name, and a closure asking for it gets the [resolver's](../tables/column.md) fallback.
 
 ### An unknown icon position string throws

@@ -20,6 +20,7 @@ owns:
 [`Sylament\Tables\Columns\TextColumn`](../../../packages/tables/src/Columns/TextColumn.php) is a [`Column`](column.md) that renders its cell state as text.
 Between the raw state and the template sits the formatting pipeline of support's `CanFormatState` ([can-format-state.md](../support/can-format-state.md)), whose `getDataFormattingSettings()` the column answers with its table.
 The `Columns\Concerns\` trait it composes, [`HasDescription`](../../../packages/tables/src/Columns/Concerns/HasDescription.php), has its rows here, per [one row per file](../../internals/trail.md#one-file-per-piece-of-code-one-row-per-feature).
+Its item list and the settings of an item, `badge()`, the list shapes and `size()` among them, come from support's `HasTextItems` ([has-state-items.md](../support/has-state-items.md)).
 Its colors and icons come from support's `HasStateColor`, `HasStateIcon` and `HasStateIconColor`, which have theirs in [state-decorations.md](../support/state-decorations.md).
 Everything [`Column`](column.md) carries, from the name and the record binding to the state read and the closure injections, is tracked there.
 
@@ -27,18 +28,17 @@ Everything [`Column`](column.md) carries, from the name and the record binding t
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`getStateItems()` — the cell's value list](../../../packages/tables/src/Columns/TextColumn.php) | — (Sylament-only) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-collapsed-join-flattens-a-markup-item-where-filament-keeps-it-raw) · [diverges](#formatstateforitem-throws-for-a-format-result-the-pipeline-cannot-produce) |
 | [`$template`](../../../packages/tables/src/Columns/TextColumn.php) + [the partial it names](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | [`TextColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [diverges](#the-cell-renders-a-twig-partial-where-filament-emits-an-embedded-view) · [diverges](#the-item-element-is-never-merged-into-the-outer-div) · [diverges](#the-icons-gap-is-a-margin-because-the-line-clamp-owns-the-items-display) |
 | `hasBulleted()` / `hasListWithLineBreaks()` / `hasSize()` — the optimized render's predicates | [`TextColumn::canRenderOptimized()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | skipped | — | [diverges](#the-item-element-is-never-merged-into-the-outer-div) |
 | The numeric marker class and `tabular-nums` on a `money()` / `numeric()` cell | [`TextColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`columns/text.css`](../../../vendor/filament/tables/resources/css/columns/text.css) | todo | — | — |
-| [`badge()`](../../../packages/tables/src/Columns/TextColumn.php) — the badge shell | [`TextColumn::badge()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`BadgeComponent`](../../../vendor/filament/support/src/View/Components/BadgeComponent.php) | done | — | [diverges](#a-badged-icon-goes-through-the-badges-own-props-and-loses-iconcolor-doing-it) · [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#alignment-reaches-a-badge-row-through-the-list-not-through-text-align) |
+| [`badge()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) — the badge shell | [`TextColumn::badge()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`BadgeComponent`](../../../vendor/filament/support/src/View/Components/BadgeComponent.php) | done | — | [diverges](#a-badged-icon-goes-through-the-badges-own-props-and-loses-iconcolor-doing-it) · [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#alignment-reaches-a-badge-row-through-the-list-not-through-text-align) |
 | [`Colors\Components\TextColumnComponent\ItemComponent`](../../../packages/tables/src/Colors/Components/TextColumnComponent/ItemComponent.php) — the item's color policy | [`TextColumnComponent/ItemComponent.php`](../../../vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent.php) | done | — | [diverges](#the-item-policy-measures-the-dark-surface-against-gray-900) · [semantics](#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon) |
 | [`Colors\Components\TextColumnComponent\ItemComponent\IconComponent`](../../../packages/tables/src/Colors/Components/TextColumnComponent/ItemComponent/IconComponent.php) — the item icon's color policy | [`TextColumnComponent/ItemComponent/IconComponent.php`](../../../vendor/filament/tables/src/View/Components/Columns/TextColumnComponent/ItemComponent/IconComponent.php) | done | — | [semantics](#gray-is-a-color-on-the-item-and-the-absence-of-one-on-the-icon) |
 | [`description()` — the secondary line above or below](../../../packages/tables/src/Columns/Concerns/HasDescription.php) | [`HasDescription`](../../../vendor/filament/tables/src/Columns/Concerns/HasDescription.php) | done | — | [semantics](#a-description-position-is-compared-never-evaluated) · [semantics](../support/can-format-state.md#a-cells-text-may-be-a-message-and-formatstate-translates-it-before-anything-reads-it-as-a-string) |
-| [`size()`](../../../packages/tables/src/Columns/TextColumn.php) / [`weight()`](../../../packages/support/src/Components/Concerns/HasWeight.php) / [`fontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) / [`lineClamp()`](../../../packages/support/src/Components/Concerns/HasLineClamp.php) | [`TextColumn::size()`](../../../vendor/filament/tables/src/Columns/TextColumn.php), [`HasWeight`](../../../vendor/filament/support/src/Concerns/HasWeight.php), [`HasFontFamily`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php), [`HasLineClamp`](../../../vendor/filament/support/src/Concerns/HasLineClamp.php) | done | — | [diverges](#weight-and-fontfamily-are-column-level-where-filaments-are-per-item) · [diverges](#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice) |
+| [`weight()`](../../../packages/support/src/Components/Concerns/HasWeight.php) / [`fontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) / [`lineClamp()`](../../../packages/support/src/Components/Concerns/HasLineClamp.php) | [`HasWeight`](../../../vendor/filament/support/src/Concerns/HasWeight.php), [`HasFontFamily`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php), [`HasLineClamp`](../../../vendor/filament/support/src/Concerns/HasLineClamp.php) | done | — | [diverges](#weight-and-fontfamily-are-column-level-where-filaments-are-per-item) |
 | [`wrap()`](../../../packages/support/src/Components/Concerns/CanWrap.php) | [`CanWrap`](../../../vendor/filament/support/src/Concerns/CanWrap.php) | done | — | [diverges](#a-lists-ul-always-sits-inside-the-outer-div) |
 | [`copyable()` / `copyableState()` / `copyMessage()` / `copyMessageDuration()`](../../../packages/support/src/Components/Concerns/CanBeCopied.php) + [the control the partial renders](../../../packages/tables/templates/partials/TextColumn/index.html.twig) | [`CanBeCopied`](../../../vendor/filament/support/src/Concerns/CanBeCopied.php), [`TextColumn::toEmbeddedHtml()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [copyable.md](../support/copyable.md) · [semantics](#the-copy-target-is-the-content-element-and-the-badge-pill-when-there-is-one) |
-| [Lists — `bulleted()`, `listWithLineBreaks()`, `limitList()`, `expandableLimitedList()`, `getStateOverListLimitCount()`](../../../packages/tables/src/Columns/TextColumn.php) + [`limited_list_controller.ts`](../../../packages/support/assets/src/controllers/limited_list_controller.ts) | [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](#getstateitems-is-the-cells-value-list) · [diverges](#the-expand-toggles-render-only-where-there-is-something-to-expand) · [semantics](#the-collapsed-join-is-filaments-default-not-a-simplification) |
+| [Lists — `bulleted()`, `listWithLineBreaks()`, `limitList()`, `expandableLimitedList()`, `getStateOverListLimitCount()`](../../../packages/support/src/Components/Concerns/HasTextItems.php) + [`limited_list_controller.ts`](../../../packages/support/assets/src/controllers/limited_list_controller.ts) | [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [semantics](../support/has-state-items.md#getstateitems-is-the-cells-value-list) · [diverges](#the-expand-toggles-render-only-where-there-is-something-to-expand) · [semantics](../support/has-state-items.md#the-collapsed-join-is-filaments-default-not-a-simplification) |
 | The standalone copy item's name, `components.copyable.label` (*Copy {label}*) over the item's text | [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php), in `toEmbeddedHtml()` | todo | — | [detail](#a-standalone-copy-item-is-named-by-its-text-where-filament-names-it-copy-label) |
 | [`rowIndex()`](../../../packages/tables/src/Columns/TextColumn.php) | [`TextColumn::rowIndex()`](../../../vendor/filament/tables/src/Columns/TextColumn.php) | done | — | [column.md](column.md) · [diverges](#rowindex-refuses-a-cell-with-no-row-loop-rather-than-numbering-it-null) |
 | [`text-column.css`](../../../packages/tables/assets/src/styles/components/text-column.css) | [`columns/text.css`](../../../vendor/filament/tables/resources/css/columns/text.css) | done | — | [diverges](#a-lists-ul-always-sits-inside-the-outer-div) · [diverges](#the-icons-gap-is-a-margin-because-the-line-clamp-owns-the-items-display) · [diverges](color-column.md#the-stacked-on-mobile-rule-has-nothing-to-select) |
@@ -99,40 +99,6 @@ On a badged item the attributes are spread onto the `Badge` component instead, s
 
 The copied text is `getCopyableState($item)` falling back to the item's **formatted** content, so a `money()` column copies `$1,234.50` rather than `1234.5` unless `copyableState()` says otherwise.
 The tooltip rides the same element when both are set, as one `title`.
-
-### `getStateItems()` is the cell's value list
-
-`getStateItems()` is `getFormattedState()`'s per-item successor.
-A non-array `Traversable` state, a Doctrine `Collection` or an `ArrayIterator`, is materialized with `iterator_to_array()` first, the same unwrap Filament's own `toEmbeddedHtml()` runs before its `Arr::wrap()` (`$state instanceof Collection`, [`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)).
-[`wrap()`](../support/helpers.md) itself only spreads arrays and leaves anything else, a `Traversable` included, as one item, so this unwrap has to run first; only then does `wrap($state)` turn a scalar into one item and leave an array, native or just materialized, as many.
-
-Three steps then run, in Filament's order.
-The **slice** drops everything past `limitList()`'s limit, unless the column both breaks its list onto lines and is `expandableLimitedList()`, the one shape whose extra values have to reach the DOM for the client to reveal ([divergence](#the-expand-toggles-render-only-where-there-is-something-to-expand)).
-`getStateOverListLimitCount()` counts what the limit excludes, off the *unsliced* list, and is what the partial's message reads; it is `ImageColumn`'s `getStateOverLimitCount()` under a name that says which limit it means.
-The **collapse** then joins what survives ([why that is the default](#the-collapsed-join-is-filaments-default-not-a-simplification)), every value formatted individually and joined with `', '` into a *single* item, unless the column is badged, breaks onto lines (`bulleted()` forces that, `listWithLineBreaks()` asks for it), or is already single-valued.
-Each surviving value is finally paired with its formatted content.
-
-One subtlety in that gate: it counts the values **after** the slice, where Filament counts before it.
-The two differ only when a limit cuts a multi-value list down to one, and there the port emits that value formatted on its own while Filament emits it through an identity join: the same text either way, but the port's `state` stays the raw value, so a `colors()` map still matches it.
-
-The collapse is why each entry carries `state` and `content` separately rather than one value doing both jobs.
-In the per-item branches, `state` is the **raw** value, what `getColor()` / `getIcon()` / `getSize()` would receive if a caller passed it directly, and `content` is `formatState($value)`'s result.
-In the collapsed branch there is no raw per-item value left, because collapsing is itself a formatting step, so `state` and `content` are both the same already-joined, already-formatted string.
-The consequence: a `colors()` / `icons()` map keyed on the column's original per-value identifiers (`colors(['success' => 'symfony'])`) matches those identifiers only while the column is badged or single-valued; once a multi-value cell collapses, its one item's `state` is the joined string (`"symfony, forms"`), which cannot match any per-value key in the map.
-Badging a multi-value column is what turns per-value coloring back on.
-
-### The collapsed join is Filament's default, not a simplification
-
-A multi-value state collapses to a single comma-joined item by default ([`TextColumn.php`](../../../vendor/filament/tables/src/Columns/TextColumn.php)); `listWithLineBreaks()` keeps the items as separate lines, `bulleted()` renders them as a `<ul>` with markers, and `limitList()` / `expandableLimitedList()` truncate the set with an expand trigger.
-The default is the one a reader mistakes for a missing feature.
-
-A `TextColumn` over `['symfony', 'forms']` renders `symfony, forms` in Filament because `toEmbeddedHtml()` reduces the column's state to one item per list entry *before* any item reaches `formatState()`, so the array `formatState()` itself coerces to JSON is always a single item's own value (a JSON column, say), never the column's whole list.
-[`getStateItems()`](#getstateitems-is-the-cells-value-list) makes that same split, so the two coercions never compete: it formats each value on its own and joins the results, and the JSON arm only ever sees a value that is itself an array.
-The partial loops the item list, which is why the badged case keeps one element per value while the plain case gets one.
-
-A consumer wanting a *different* join reaches for [`state()`](has-cell-state.md#state-is-getstateusing-under-another-name), and **not** `formatStateUsing()`.
-The two read as interchangeable escape hatches and are not: the item list calls `formatState()` **per value**, so `formatStateUsing(fn (array $state) => implode(' · ', $state))` is handed `'symfony'` and then `'forms'`, never the list, and its `array` hint fails on the first one.
-`state(fn ($record) => implode(' · ', $record['tags']))` displaces the column's state *ahead of* the split instead, so `getStateItems()` sees one scalar and emits one item carrying the join the consumer wrote.
 
 ## Divergences
 
@@ -242,36 +208,6 @@ Support's ports [drop the `$state` argument](../support/has-weight.md#getweight-
 So a closure named `fn ($state) => …` still compiles against both, but with no explicit injection to satisfy the name, `evaluate()` falls through to [`Column::resolveDefaultClosureDependencyForEvaluationByName()`](column.md)'s ambient `'state'` resolver, which binds `$this->getState()`, the **column's** own state, not an item `getStateItems()` is iterating.
 On a badged multi-value column, `weight(fn ($state) => …)` receives the whole array `getState()` returns, once, never a single badge's value, and a case pins it.
 Reversing it means adding the `$state` parameter and the matching injection to both support traits, which touches every other consumer of `weight()` / `fontFamily()`, schemas' [`Text`](../schemas/text.md) included, and passing the item state from the partial.
-
-### The collapsed join flattens a `Markup` item, where Filament keeps it raw
-
-`getStateItems()`' collapse branch maps `(string) $this->formatStateForItem($value)` over the values and joins the results, so an item that formatted to [`Markup`](../translations.md#idiom) contributes its raw HTML to a **plain** string, and the template escapes plain content, so that item's markup renders as visible tags.
-Filament joins through its `$formatState` closure, whose `e()` call [passes an `Htmlable` through with `toHtml()`](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php) and escapes everything else, then echoes the joined result raw, so the markup survives the collapse there.
-
-The direction is the safe one, and that is why it is not treated as a bug: the port over-escapes rather than emitting unreviewed HTML, and the per-item branch is unaffected, since a badged or single-valued cell keeps `Markup` as `Markup` in `content` and renders it raw.
-What is inconsistent is that the *same* format callback returns raw markup on a badged column and escaped text on the collapsed one beside it.
-Closing it means deciding escaping per item inside the join and wrapping the result in `Markup`, precisely what [`affixState()`](../support/can-format-state.md#a-markup-state-skips-truncation-and-affixing-escapes-whichever-side-is-not-already-markup) does for one value.
-
-### `getSizeClass()` is Sylament-only, and the partial resolves the size twice
-
-Filament reads `$size = $this->getSize($stateItem)` into a local at the top of its per-item closure and builds the class from that one value.
-The port has no local to read from, so `getSize()` answers the enum-or-string union and `getSizeClass()` turns it into `sy-size-<value>` or passes a custom string through, one of the Sylament-only [`*Class()` getters](../translations.md#names-with-no-filament-source) and the only one on this class.
-
-The cost is that the partial calls **both**: `getSize(item.state)` for the value the `Badge` prop and the icon-size choice need, and `getSizeClass(item.state)` for the class, which resolves the size a second time.
-So `size(fn ($state) => …)` runs twice per non-badge item where Filament's runs once, invisible for a pure closure and observable for one that counts calls or reads something that moves.
-
-That second call is also what makes `getSizeClass()`'s docblock read as though the template contradicts it.
-It says templates never have to type-sniff the enum-vs-string union, and the line above the call does exactly that (`itemSize.value ?? itemSize`), for a different consumer, the raw *value*, which no getter hands over.
-Both go away together: a `getExtraTemplateData()` entry resolving the size once per item and passing value and class down would close the double evaluation and leave the docblock true of every line near it, but the hook is per **component**, not per item, and the item loop is the template's.
-
-### `formatStateForItem()` throws for a format result the pipeline cannot produce
-
-`formatStateForItem()` is the private helper every value in `getStateItems()` goes through: it re-tests what `formatState()` returned and throws a `LogicException` naming the column when that is not `string`, `Markup` or `null`.
-The throwing arm is **unreachable** against this class as it stands, because the pipeline casts before it returns, so those three are the only shapes it produces.
-
-It exists because `formatState()`'s declared return is Filament's `mixed` and PHPStan cannot narrow through it, since `formatStateUsing` is itself `mixed` and `evaluate()`'s generic binds to nothing useful, while `getStateItems()` promises `content: string|Markup|null` in its own array shape.
-The choice at that point is a silent cast, an [inline suppression the codebase does not allow](../../../CLAUDE.md), or a runtime check; the check fails fast like the [stringify guard](../support/can-format-state.md#formatstate-throws-for-a-state-it-cannot-stringify) and the [`true` color arm](../support/state-decorations.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes), and unlike those two it is proof rather than a policy about user input.
-It becomes reachable when a subclass overrides `formatState()`, which is public API, and then it names the column instead of failing inside Twig.
 
 ### `alignment()` reaches a badge row through the list, not through `text-align`
 

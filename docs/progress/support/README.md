@@ -45,6 +45,7 @@ Ports [`filament/support`](../../../vendor/filament/support) into [`packages/sup
 | [has-icon-size.md](has-icon-size.md) | done | — | `Concerns/HasIconSize.php` | The shared concern that gives a component a configurable icon size. |
 | [has-icon.md](has-icon.md) | done | — | `Concerns/HasIcon.php` | The concern that gives a component an icon, a blank-value sentinel that suppresses the default, and the getter's fallback. |
 | [has-placeholder.md](has-placeholder.md) | done | — | `Concerns/HasPlaceholder.php` | The concern that gives a component the content it renders instead of its state when that state is blank. |
+| [has-state-items.md](has-state-items.md) | done | — | `vendor/filament/tables/src/Columns/TextColumn.php` | The item logic of the column kinds, one state read as a list of values and each drawn with its own settings. |
 | [has-tooltip.md](has-tooltip.md) | in progress | 1 todo | `Concerns/HasTooltip.php` | The shared concern that gives a component a tooltip, as a string or as `Twig\Markup`. |
 | [has-vertical-alignment.md](has-vertical-alignment.md) | done | — | `Concerns/HasVerticalAlignment.php` | The concern that gives a component a vertical alignment, its verticallyAlign*() shortcuts and the class a template emits for it. |
 | [has-weight.md](has-weight.md) | done | — | `Concerns/HasWeight.php` | The concern that gives a component a font weight and the class a template emits for it. |

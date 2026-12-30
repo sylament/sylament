@@ -21,6 +21,7 @@ A message made by `t()` is translated, and a cell that holds several values join
 `date()` shows the value as a date, `dateTime()` as a date and a time, and `time()` as a time.
 Each of the three takes a format as its first argument, as PHP's [DateTimeInterface::format](https://www.php.net/manual/en/datetime.format.php) writes it, and a time zone as its second.
 Without a format, each uses the table's default for its kind, which [Table](table.md#setting-the-default-formats) explains.
+A column that sets no format shows a date as `dateTime()` does without a format.
 The example shows the publication date of each post, such as Jan 5, 2026.
 
 <Example name="tables/text-column/date" record="Post" />

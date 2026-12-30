@@ -230,6 +230,12 @@ trait CanFormatState
             $state = $state->value;
         }
 
+        if ($state instanceof DateTimeInterface && ! $state instanceof Stringable) {
+            $state = $this->toDateTimeImmutable($state)
+                ->setTimezone($this->resolveTimeZone(null))
+                ->format($this->getDataFormattingSettings()->getDefaultDateTimeDisplayFormat());
+        }
+
         if ($state === null) {
             return null;
         }

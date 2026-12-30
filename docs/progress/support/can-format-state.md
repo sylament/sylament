@@ -19,7 +19,7 @@ The traits sit in support because nothing in them needs a table: a composing cla
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`formatStateUsing()`](../../../packages/support/src/Components/Concerns/CanFormatValue.php) | [`CanFormatState::formatStateUsing()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#formatstateusing-accepts-a-literal-where-filament-accepts-only-a-closure) |
-| [`formatState(mixed $state)` — the `state` injection](../../../packages/support/src/Components/Concerns/CanFormatState.php) | [`CanFormatState::formatState()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#formatstate-throws-for-a-state-it-cannot-stringify) · [diverges](#formatstate-always-returns-a-string-where-filament-passes-a-scalar-through) |
+| [`formatState(mixed $state)` — the `state` injection](../../../packages/support/src/Components/Concerns/CanFormatState.php) | [`CanFormatState::formatState()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#formatstate-throws-for-a-state-it-cannot-stringify) · [diverges](#a-date-with-no-format-prints-as-datetime-does) · [diverges](#formatstate-always-returns-a-string-where-filament-passes-a-scalar-through) |
 | [`getFormattedState()`](../../../packages/support/src/Components/Concerns/CanFormatState.php) | — (Sylament-only) | done | — | [diverges](#getformattedstate-replaces-the-embedded-views-local-preamble) |
 | `hasStateFormatting()` — the raw-state fast path | [`CanFormatState::hasStateFormatting()`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | skipped | — | [diverges](#hasstateformatting-has-nothing-to-guard) |
 | [`limit()`](../../../packages/support/src/Components/Concerns/CanFormatValue.php) / [`words()`](../../../packages/support/src/Components/Concerns/CanFormatState.php) — character and word truncation | [`CanFormatState`](../../../vendor/filament/tables/src/Columns/Concerns/CanFormatState.php) | done | — | [diverges](#limit-composes-slice-rather-than-calling-symfonys-truncate) |
@@ -173,12 +173,22 @@ The port is faithful to `Str::limit()`'s *ellipsis placement*, not its *width co
 Filament never explicitly casts state to a string: `formatState()` passes it untouched into `Str::limit()`, string concatenation, and eventually Blade's `{{ }}`, so an object with no `__toString()` reaching that far fails wherever PHP's implicit string coercion first runs, uncontrolled and with no component named in the error.
 Sylament's pipeline casts once, explicitly (`(string) $state`, ahead of truncation and affixing), and PHPStan level max will not let that cast stand for a `mixed`-typed value without proof it is safe.
 `formatState()` checks `is_scalar($state) || $state instanceof Stringable` immediately before the cast and throws a `LogicException` naming the component when neither holds, the same fail-fast check as the [`true` arm of `color()`/`icon()`](state-decorations.md#an-explicit-true-color-or-icon-throws-where-filament-lets-it-through-and-crashes).
-A scalar, a `Stringable` (including `Markup`), an array (already coerced to JSON above), a `HasLabel` (already unwrapped above), a `TranslatableInterface` (already translated above) and a `BackedEnum` (unwrapped to its backing value immediately after) never reach the check.
+A scalar, a `Stringable` (including `Markup`), an array (already coerced to JSON above), a `HasLabel` (already unwrapped above), a `TranslatableInterface` (already translated above), a `BackedEnum` (unwrapped to its backing value immediately after) and a date ([printed as `dateTime()` prints it](#a-date-with-no-format-prints-as-datetime-does)) never reach the check.
 
 That enum unwrap is Filament's, reached from the other end, and it is what keeps the throw narrow.
 Filament's pipeline ends in Blade's `{{ }}` → `e()`, which turns a `BackedEnum` into its `->value` before escaping ([`helpers.php`](../../../vendor/laravel/framework/src/Illuminate/Support/helpers.php)), so an enum that implements none of support's state contracts still prints there.
 Without the same unwrap here the guard would reach it first, and that is the ordinary shape of a Doctrine `enumType` column, because `HasLabel` is opt-in: a page rendering one would fatal.
 What is left for the throw is a genuinely unstringable object, an entity, a DTO or a closure, which has no print of its own in either framework.
+
+### A date with no format prints as `dateTime()` does
+
+Eloquent hands Filament a Carbon object, which prints itself as `2024-03-05 14:30:00`, so a date column with no `date()` call shows a date there.
+Doctrine hands the port a `DateTimeInterface` with no `__toString()`, so `formatState()` prints a date that reaches [the stringify guard](#formatstate-throws-for-a-state-it-cannot-stringify), read off the record or answered by `formatStateUsing()`, exactly as `dateTime()` with no arguments does: in the default date and time format of the component's settings and in its `timezone()`.
+The text differs from Carbon's, but it follows the table's `defaultDateTimeDisplayFormat()`, which a raw print would ignore.
+The limits and the affixes then apply as they do to any text.
+
+A date object that implements `Stringable`, such as Carbon's, keeps printing itself, and `isDateTime()` stays false, because no format was asked for.
+A [summarizer](../tables/summarizer.md) prints no date this way and still throws, because its figure is whatever the driver or a `using()` closure answers, and a date among them is a value to format on purpose.
 
 ### `hasStateFormatting()` has nothing to guard
 

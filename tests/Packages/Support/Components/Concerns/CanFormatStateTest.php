@@ -222,6 +222,26 @@ describe('dates', function (): void {
         }
     });
 
+    it("prints a date given no format as dateTime() does, in the table's format and the column's timezone, and one that prints itself as it does", function (): void {
+        $table = Table::make(new class implements InteractsWithTable {
+            use HasTable;
+        })->defaultDateTimeDisplayFormat('d/m/Y H:i');
+        $instant = new DateTimeImmutable('2024-03-05 14:30:00', new DateTimeZone('UTC'));
+        $text = fn(mixed $state, TextColumn $column): string => $this->renderViewComponent($column->table($table)->timezone('America/New_York')->record(['openedAt' => $state]))->filter(Selectors::TEXT_ITEM)->text();
+        $printing = new class ('2024-03-05') extends DateTimeImmutable implements Stringable {
+            public function __toString(): string
+            {
+                return 'the fifth of March';
+            }
+        };
+
+        expect($text($instant, TextColumn::make('openedAt')))->toBe('05/03/2024 09:30')
+            ->and($text($instant, TextColumn::make('openedAt')->dateTime()))->toBe('05/03/2024 09:30')
+            ->and($text([$instant, DateTime::createFromImmutable($instant)], TextColumn::make('openedAt')->prefix('at ')->limit(10, '')))->toBe('at 05/03/2024, at 05/03/2024')
+            ->and($text('opened', TextColumn::make('openedAt')->formatStateUsing(static fn(): DateTimeImmutable => $instant)))->toBe('05/03/2024 09:30')
+            ->and($text($printing, TextColumn::make('openedAt')))->toBe('the fifth of March');
+    });
+
     it('refuses a state that is no date, timestamp or string, naming the column', function (): void {
         expect(fn(): mixed => TextColumn::make('shippedOn')->date('Y')->formatState(1.5))
             ->toThrow(LogicException::class, 'State of column [shippedOn] must be a date, a timestamp or a parseable string; float given.');

@@ -14,6 +14,7 @@ use Sylament\Schemas\Components\Concerns\HasContainerGridLayout;
 use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
 use Sylament\Schemas\Identity\RecordItemKey;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\AssociationTarget;
 use Sylament\Schemas\State\RecordManager;
 use Sylament\Schemas\State\StatePathSegment;
 use Sylament\Support\Components\Concerns\CanBeContained;
@@ -180,9 +181,9 @@ class RepeatableEntry extends Entry
 
     /**
      * Security: an action finds its item by this key on the next request, so a key names one item and never the one that
-     * took its place. A record is keyed by its identity, with its class where the list mixes classes, and a record given
-     * again by how often it was given before. Any other item keeps its key in the list, hashed where it could be read
-     * for a record's, a slot's or a deeper path.
+     * took its place. A record is keyed by its identity and its class, which goes without saying where the mapping fixes
+     * it, and a record given again by how often it was given before. Any other item keeps its key in the list, hashed
+     * where it could be read for a record's, a slot's or a deeper path.
      *
      * @param array<array-key, mixed> $items
      *
@@ -190,15 +191,15 @@ class RepeatableEntry extends Entry
      */
     private function keyItems(array $items): array
     {
-        $identities = array_map($this->findIdentity(...), $items);
-        $isMixed = count(array_unique(array_column($identities, 0))) > 1;
+        $associatedClass = $this->findAssociatedClass();
         $keyedItems = [];
         $occurrences = [];
 
         foreach ($items as $key => $item) {
-            $key = $identities[$key] === null
+            $identity = $this->findIdentity($item);
+            $key = $identity === null
                 ? $this->toSafeItemKey($key)
-                : $this->toRecordItemKey(...$identities[$key], isMixed: $isMixed);
+                : $this->toRecordItemKey(...$identity, isClassNamed: $identity[0] !== $associatedClass);
             $occurrence = $occurrences[$key] = ($occurrences[$key] ?? 0) + 1;
 
             $keyedItems[$occurrence === 1 ? $key : self::REPEATED_ITEM_KEY_PREFIX . "{$occurrence}-{$key}"] = $item;
@@ -208,38 +209,78 @@ class RepeatableEntry extends Entry
     }
 
     /**
-     * The class at the root of a stored record's hierarchy and the record's key, null for anything Doctrine maps no
-     * identity of: an array, another object, an embeddable, an entity that has none yet.
-     *
-     * @return array{class-string, string}|null
+     * The class at the root of what the to-many association at this entry's path holds, null where the list is no
+     * association's. A record of another class may stand in the list all the same: a default(), or what a getter answers.
      */
-    private function findIdentity(mixed $item): ?array
+    private function findAssociatedClass(): ?string
     {
-        if (! is_object($item) || ! $this->managerRegistry instanceof ManagerRegistry) {
+        if ($this->constantStateOrigin === null) {
             return null;
         }
 
-        $metadata = RecordManager::find($this->managerRegistry, $item::class)?->getClassMetadata($item::class);
+        [$class, $path] = $this->constantStateOrigin;
+        $reader = $this->getContainer()->getAssociationReader();
+        $isToMany = false;
 
-        if (($metadata?->getIdentifier() ?? []) === []) {
+        foreach (explode('.', $path) as $property) {
+            $target = $reader->describe($class, $property);
+
+            if (!$target instanceof AssociationTarget) {
+                return null;
+            }
+
+            $class = $target->targetClass;
+            $isToMany = $isToMany || $target->isToMany;
+        }
+
+        return $isToMany ? $this->findRootClass($class) : null;
+    }
+
+    /**
+     * The class at the root of a stored record's hierarchy and the record's key, null for anything Doctrine maps no
+     * identity of: an array, another object, an embeddable, an entity that has none yet.
+     *
+     * @return array{string, string}|null
+     */
+    private function findIdentity(mixed $item): ?array
+    {
+        if (! is_object($item)) {
+            return null;
+        }
+
+        $rootClass = $this->findRootClass($item::class);
+
+        if ($rootClass === null) {
             return null;
         }
 
         $recordKey = $this->getContainer()->getAssociationReader()->findRecordKey($item);
 
-        return $recordKey === null ? null : [$metadata->rootEntityName, $recordKey];
+        return $recordKey === null ? null : [$rootClass, $recordKey];
     }
 
     /**
      * @param class-string $class
      */
-    private function toRecordItemKey(string $class, string $recordKey, bool $isMixed): string
+    private function findRootClass(string $class): ?string
     {
-        $key = RecordItemKey::of($recordKey);
+        $metadata = $this->managerRegistry instanceof ManagerRegistry
+            ? RecordManager::find($this->managerRegistry, $class)?->getClassMetadata($class)
+            : null;
 
-        return $isMixed || ! StatePathSegment::isSafe($key)
-            ? self::UNSAFE_ITEM_KEY_PREFIX . hash('sha256', "{$class}\0{$recordKey}")
-            : $key;
+        return ($metadata?->getIdentifier() ?? []) === [] ? null : $metadata->rootEntityName;
+    }
+
+    /**
+     * A class is named with `~` for each backslash, which a state path takes and nothing in a class name can hold.
+     */
+    private function toRecordItemKey(string $rootClass, string $recordKey, bool $isClassNamed): string
+    {
+        $key = ($isClassNamed ? str_replace('\\', '~', $rootClass) . '~' : '') . RecordItemKey::of($recordKey);
+
+        return StatePathSegment::isSafe($key)
+            ? $key
+            : self::UNSAFE_ITEM_KEY_PREFIX . hash('sha256', "{$rootClass}\0{$recordKey}");
     }
 
     private function toSafeItemKey(int|string $key): string
@@ -249,6 +290,7 @@ class RepeatableEntry extends Entry
         }
 
         $isTaken = RecordItemKey::is($key)
+            || preg_match('/~record[-=]/', $key) === 1
             || str_starts_with($key, self::UNSAFE_ITEM_KEY_PREFIX)
             || str_starts_with($key, self::REPEATED_ITEM_KEY_PREFIX)
             // A slot nobody filled is looked up among the items.

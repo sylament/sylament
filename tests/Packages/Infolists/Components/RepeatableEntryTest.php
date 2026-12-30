@@ -19,6 +19,7 @@ use Sylament\Schemas\Schema;
 use Sylament\Schemas\State\Get;
 use Sylament\Schemas\State\Set;
 use Sylament\Support\Enums\Alignment;
+use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CabinetDivider;
 use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
@@ -30,6 +31,9 @@ use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Product;
+use Sylament\Tests\Fixtures\Entity\TramAppliance;
+use Sylament\Tests\Fixtures\Entity\TramDepot;
+use Sylament\Tests\Fixtures\Entity\TramToaster;
 use Sylament\Tests\Fixtures\Infolists\CabinetPage;
 use Sylament\Tests\Fixtures\Infolists\Selectors;
 use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
@@ -70,11 +74,11 @@ describe('what it shows', function (): void {
 
     it('shows nothing of an item that holds no values, and never what the record holds at its path', function (): void {
         $render = $this->renderEntry(
-            RepeatableEntry::make('drawers')->state(['oak', null, ['label' => 'Bottom']])->components([TextEntry::make('label')->placeholder('None')]),
-            ['drawers' => [['label' => 'Stored'], ['label' => 'Stored'], ['label' => 'Stored']]],
+            RepeatableEntry::make('drawers')->state(['oak', null, static fn(): array => ['label' => 'Run'], ['label' => 'Bottom']])->components([TextEntry::make('label')->placeholder('None')]),
+            ['drawers' => array_fill(0, 4, ['label' => 'Stored'])],
         );
 
-        expect($render->filter(Selectors::REPEATABLE_ITEM . ' .sy-in-text')->each(static fn(Crawler $text): string => $text->text()))->toBe(['None', 'None', 'Bottom']);
+        expect($render->filter(Selectors::REPEATABLE_ITEM . ' .sy-in-text')->each(static fn(Crawler $text): string => $text->text()))->toBe(['None', 'None', 'None', 'Bottom']);
     });
 
     it('draws an item once, whatever its key, and never as one of its own slots', function (): void {
@@ -85,6 +89,20 @@ describe('what it shows', function (): void {
         );
 
         expect($render->filter(Selectors::TEXT_ITEM)->extract(['_text']))->toBe(array_map(static fn(int|string $key): string => "Under {$key}", $keys));
+    });
+
+    it('keys the records of an association by their number, and those of any other list by the class at the root of their hierarchy too', function (): void {
+        $this->seed($depot = new TramDepot('East'), $toaster = new TramToaster('Two slots'), $kettle = new TramAppliance('Kettle'));
+        $kettle->depot = $depot;
+        $depot->toasters->add($toaster);
+        $depot->toasters->add($kettle);
+        $keys = fn(RepeatableEntry $entry, object $record): array => $this->renderEntry($entry->components([TextEntry::make('name')]), $record)->filter(Selectors::REPEATABLE_ITEM)->extract(['id']);
+        $named = ['.Sylament~Tests~Fixtures~Entity~TramAppliance~record-1', '.Sylament~Tests~Fixtures~Entity~TramAppliance~record-2'];
+
+        expect($keys(RepeatableEntry::make('toasters'), $depot))->toBe(['toasters.record-1', 'toasters.record-2'])
+            ->and($keys(RepeatableEntry::make('depot.toasters'), $kettle))->toBe(['depot.toasters.record-1', 'depot.toasters.record-2'])
+            ->and($keys(RepeatableEntry::make('toasters')->state($depot->toasters), $depot))->toBe(["toasters{$named[0]}", "toasters{$named[1]}"])
+            ->and($keys(RepeatableEntry::make('depot.toasters'), (object) ['depot' => $depot]))->toBe(["depot.toasters{$named[0]}", "depot.toasters{$named[1]}"]);
     });
 
     it('shows its placeholder and tooltip in place of an empty list, and no list or table', function (mixed $state, ?array $columns): void {
@@ -258,7 +276,7 @@ describe('on a live page', function (): void {
         };
     });
 
-    it("runs an item's action on the record it was mounted on once an earlier one is gone, and nothing once that record is", function (Closure $records, array $keys): void {
+    it("runs an item's action on the record it was mounted on once an earlier one is gone, and nothing once that record is", function (Closure $records, string $secondKey): void {
         [$class, $records] = $records();
         $this->seed(...$records);
         $ran = new ArrayObject();
@@ -278,7 +296,7 @@ describe('on a live page', function (): void {
             $entityManager->remove($this->reload($record));
             $entityManager->flush();
         };
-        $second = TestAction::make('mark')->schemaComponent("items.{$keys[1]}.note", schema: 'card');
+        $second = TestAction::make('mark')->schemaComponent("items.{$secondKey}.note", schema: 'card');
 
         $tester = ($this->page)($layout)->mountAction($second);
         $remove($records[0]);
@@ -294,40 +312,85 @@ describe('on a live page', function (): void {
 
         expect($ran)->toHaveCount(1);
     })->with([
-        'a generated key' => [fn(): array => [Product::class, [new Product('First'), new Product('Second'), new Product('Third')]], ['record-1', 'record-2', 'record-3']],
-        'a key of two scalars' => [fn(): array => [OrderLine::class, [new OrderLine(7, 1), new OrderLine(7, 2), new OrderLine(8, 2)]], ['record-7~1', 'record-7~2', 'record-8~2']],
-        'a key of an association and a scalar' => [fn(): array => [InvoiceLine::class, [new InvoiceLine(new Invoice(7), 1), new InvoiceLine(new Invoice(8), 1), new InvoiceLine(new Invoice(9), 1)]], ['record-7~1', 'record-8~1', 'record-9~1']],
-        'a key holding a dot' => [fn(): array => [LarderBin::class, [new LarderBin('dry.beans'), new LarderBin('dry.goods'), new LarderBin('dry.rice')]], ['record=dry=2Ebeans', 'record=dry=2Egoods', 'record=dry=2Erice']],
-        'a key no state path takes' => [fn(): array => [LarderBin::class, [new LarderBin('dry beans'), new LarderBin('dry goods'), new LarderBin('dry rice')]], array_map(static fn(string $code): string => 'item-' . hash('sha256', LarderBin::class . "\0{$code}"), ['dry beans', 'dry goods', 'dry rice'])],
-        'a record of a second manager' => [fn(): array => [Telescope::class, [new Telescope('First'), new Telescope('Second'), new Telescope('Third')]], ['record-1', 'record-2', 'record-3']],
+        'a generated key' => [fn(): array => [Product::class, [new Product('First'), new Product('Second'), new Product('Third')]], 'Sylament~Tests~Fixtures~Entity~Product~record-2'],
+        'a key of two scalars' => [fn(): array => [OrderLine::class, [new OrderLine(7, 1), new OrderLine(7, 2), new OrderLine(8, 2)]], 'Sylament~Tests~Fixtures~Entity~OrderLine~record-7~2'],
+        'a key of an association and a scalar' => [fn(): array => [InvoiceLine::class, [new InvoiceLine(new Invoice(7), 1), new InvoiceLine(new Invoice(8), 1), new InvoiceLine(new Invoice(9), 1)]], 'Sylament~Tests~Fixtures~Entity~InvoiceLine~record-8~1'],
+        'a key holding a dot' => [fn(): array => [LarderBin::class, [new LarderBin('dry.beans'), new LarderBin('dry.goods'), new LarderBin('dry.rice')]], 'Sylament~Tests~Fixtures~Entity~LarderBin~record=dry=2Egoods'],
+        'a key no state path takes' => [fn(): array => [LarderBin::class, [new LarderBin('dry beans'), new LarderBin('dry goods'), new LarderBin('dry rice')]], 'item-' . hash('sha256', LarderBin::class . "\0dry goods")],
+        'a record of a second manager' => [fn(): array => [Telescope::class, [new Telescope('First'), new Telescope('Second'), new Telescope('Third')]], 'Sylament~Tests~Fixtures~SecondaryEntity~Telescope~record-2'],
     ]);
 
-    it('keeps two records of different classes apart that share a key', function (): void {
+    it('names the class of each record of a mixed list, so two of one number stay apart', function (): void {
         $this->seed(new Product('Shelf'));
         $ran = new ArrayObject();
         $tester = ($this->page)(fn(): array => [
             RepeatableEntry::make('items')
-                ->state(fn(Cabinet $record): array => [...$record->drawers->filter(static fn(CabinetDrawer $drawer): bool => $drawer->label === 'Top'), ...$this->entityManager()->getRepository(Product::class)->findAll()])
+                ->state(fn(Cabinet $record): array => [...$record->drawers, ...$this->entityManager()->getRepository(Product::class)->findAll()])
                 ->components([
-                    TextEntry::make('name')->state(static fn(object $record): string => $record::class)->suffixAction(
-                        Action::make('mark')->action(static function (object $record) use ($ran): void {
-                            $ran[] = $record::class;
-                        }),
-                    ),
+                    TextEntry::make('name')->state('Item')->suffixAction(Action::make('mark')->action(static function (object $record) use ($ran): void {
+                        $ran[] = $record::class;
+                    })),
                 ]),
         ]);
-        $triggers = $tester->render()->crawler()->filter('button[data-live-name-param="mark"]');
-        $contexts = array_map(static fn(string $context): array => json_decode($context, true, flags: JSON_THROW_ON_ERROR), $triggers->extract(['data-live-context-param']));
 
-        expect($contexts)->toHaveCount(2)
-            ->and($contexts[0]['schemaComponent'])->not->toBe($contexts[1]['schemaComponent']);
+        $tester->callAction(TestAction::make('mark')->schemaComponent('items.Sylament~Tests~Fixtures~Entity~CabinetDrawer~record-1.name', schema: 'card'))
+            ->callAction(TestAction::make('mark')->schemaComponent('items.Sylament~Tests~Fixtures~Entity~Product~record-1.name', schema: 'card'));
+
+        expect($ran->getArrayCopy())->toBe([CabinetDrawer::class, Product::class]);
+    });
+
+    it('deletes no record of the class a list falls back to once the last of the other class is gone', function (Closure $fallBack, bool $isOpened): void {
+        $this->seed(new Product('Lamp'));
+        $cabinet = $this->reload($this->cabinet);
+        $cabinet->removeDrawer($cabinet->drawers[2]);
+        $cabinet->removeDrawer($cabinet->drawers[1]);
+        $this->entityManager()->flush();
+        $products = fn(): array => $this->entityManager()->getRepository(Product::class)->findAll();
+        $tester = ($this->page)(fn(): array => [
+            $fallBack(RepeatableEntry::make('drawers'), $products)->components([
+                TextEntry::make('name')->state(static fn(object $record): string => $record::class)->suffixAction(Action::make('discard')->requiresConfirmation($isOpened)->action(function (object $record): void {
+                    $this->entityManager()->remove($record);
+                    $this->entityManager()->flush();
+                })),
+            ]),
+        ]);
+        $button = $tester->render()->crawler()->filter(ActionsSelectors::trigger('discard'));
+        $click = ['name' => 'discard', 'context' => json_decode((string) $button->attr('data-live-context-param'), true, flags: JSON_THROW_ON_ERROR)];
+
+        if ($isOpened) {
+            expect($tester->call('mountAction', $click)->render()->crawler()->filter(SupportSelectors::OPEN_MODAL))->toHaveCount(1);
+        }
 
         $this->entityManager()->remove($this->reload($this->cabinet->drawers[0]));
         $this->entityManager()->flush();
+        $isOpened ? $tester->call('callMountedAction') : $tester->call('mountAction', $click);
 
-        $tester->call('mountAction', ['name' => 'mark', 'context' => $contexts[0]]);
+        expect($tester->render()->crawler()->filter(Selectors::TEXT_ITEM)->extract(['_text']))->toBe([Product::class])
+            ->and($products())->toHaveCount(1);
+    })->with([
+        'state()' => [static fn(RepeatableEntry $entry, Closure $products): RepeatableEntry => $entry->state(static fn(Cabinet $record): iterable => $record->drawers->isEmpty() ? $products() : $record->drawers)],
+        'default()' => [static fn(RepeatableEntry $entry, Closure $products): RepeatableEntry => $entry->default(static fn(): array => $products())],
+    ])->with(['in an open modal' => [true], 'by a click' => [false]]);
 
-        expect($ran)->toHaveCount(0);
+    it('runs nothing for a default item that is gone where its key is spelled as that of a record stored since', function (): void {
+        $this->seed($this->cabinet = new Cabinet());
+        $ran = new ArrayObject();
+        $tester = ($this->page)(static fn(): array => [
+            RepeatableEntry::make('drawers')->default(['record-4' => ['label' => 'Default']])->components([
+                TextEntry::make('label')->suffixAction(Action::make('mark')->action(static function (TextEntry $component) use ($ran): void {
+                    $ran[] = $component->getState();
+                })),
+            ]),
+        ]);
+        $context = json_decode((string) $tester->render()->crawler()->filter(ActionsSelectors::trigger('mark'))->attr('data-live-context-param'), true, flags: JSON_THROW_ON_ERROR);
+        $cabinet = $this->reload($this->cabinet);
+        $cabinet->addDrawer($drawer = new CabinetDrawer('Stored'));
+        $this->entityManager()->flush();
+        $tester->call('mountAction', ['name' => 'mark', 'context' => $context]);
+
+        expect($drawer->id)->toBe(4)
+            ->and($tester->render()->crawler())->toContainElement(Selectors::TEXT_ITEM, 'Stored')
+            ->and($ran)->toHaveCount(0);
     });
 
     it('runs nothing for an item that is gone where the key it had in its list is spelled as the one of another', function (Closure $before, Closure $after): void {
@@ -354,8 +417,8 @@ describe('on a live page', function (): void {
 
         expect($ran->getArrayCopy())->toBe(['Gone']);
     })->with([
-        'a record' => [static fn(): array => ['record-1' => ['label' => 'Gone']], static fn(CabinetDrawer $top): array => [$top]],
-        'a record given twice' => [static fn(): array => ['repeat-2-record-1' => ['label' => 'Gone']], static fn(CabinetDrawer $top): array => [$top, $top]],
+        'a record' => [static fn(): array => ['Sylament~Tests~Fixtures~Entity~CabinetDrawer~record-1' => ['label' => 'Gone']], static fn(CabinetDrawer $top): array => [$top]],
+        'a record given twice' => [static fn(): array => ['repeat-2-Sylament~Tests~Fixtures~Entity~CabinetDrawer~record-1' => ['label' => 'Gone']], static fn(CabinetDrawer $top): array => [$top, $top]],
         'a key no state path takes' => [static fn(): array => ['item-' . hash('sha256', 'a.b') => ['label' => 'Gone']], static fn(): array => ['a.b' => ['label' => 'Another']]],
         'a key a state path is stripped of' => [static fn(): array => ['a"' => ['label' => 'Gone']], static fn(): array => ['a' => ['label' => 'Another']]],
     ]);
@@ -377,7 +440,9 @@ describe('on a live page', function (): void {
             'Bottom left', 'Bottom right', 'Bottom left',
         ]);
 
-        foreach (['record-3' => 'Middle left', 'record-4' => 'Middle right', 'repeat-2-record-3' => 'Middle left'] as $key => $label) {
+        $divider = 'Sylament~Tests~Fixtures~Entity~CabinetDivider~record';
+
+        foreach (["{$divider}-3" => 'Middle left', "{$divider}-4" => 'Middle right', "repeat-2-{$divider}-3" => 'Middle left'] as $key => $label) {
             $modal = $tester->mountAction(TestAction::make('inspect')->schemaComponent("drawers.record-2.pair.{$key}.label", schema: 'card'))->render()->crawler();
 
             expect($modal)->toContainElement(SupportSelectors::MODAL_HEADING, "{$label} at card.drawers.record-2.pair.{$key}.label")
@@ -462,7 +527,7 @@ describe('on a live page', function (): void {
             ->and($tester->refresh()->render()->crawler()->filter(Selectors::TEXT_ITEM))->toHaveCount(3)
             ->and($queries())->toHaveCount(1);
 
-        $tester->callAction(TestAction::make('mark')->schemaComponent('drawers.record-1.label', schema: 'card'));
+        $tester->callAction(TestAction::make('mark')->schemaComponent('drawers.Sylament~Tests~Fixtures~Entity~CabinetDrawer~record-1.label', schema: 'card'));
 
         expect($queries())->toHaveCount(2);
     });

@@ -94,17 +94,27 @@ Filament keys every item by its key in the list, so when the first comment is de
 An action mounted on the second comment before that is [refused](../actions/has-actions.md#a-root-or-schema-component-frames-record-key-is-compared-with-the-key-its-action-mints-and-binds-nothing), as in Filament, and where its record mints no key to compare, such as one keyed by two fields, it runs on the third.
 Here a record Doctrine maps is keyed by its identity, [as a repeater's item is](../forms/repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape): `comments.record-5.body` is the body of comment 5 wherever it stands, and an action whose record is gone finds no item and runs nothing.
 
+The key names the class of the record too, except where the mapping fixes it, because an order and a draft may both be number 1, and a list can hold the one where it held the other: `state(fn (Customer $record) => $record->orders->isEmpty() ? $record->drafts : $record->orders)`.
+A test types the key between the entry and what the item holds, `TestAction::make('delete')->schemaComponent('orders.record-1.total', schema: 'infolist')`:
+
+| The list | The item of a record |
+| --- | --- |
+| the to-many association at the entry's path, `RepeatableEntry::make('orders')` or `RepeatableEntry::make('customer.orders')` | `record-1` |
+| any other: one `state()` gives, or one read off an array or an object nothing maps | `App~Entity~Order~record-1` |
+| a record of another class among an association's, which a `default()` or a getter may answer | `App~Entity~Draft~record-1` |
+
+The class is the one at the root of the record's hierarchy, since that is where a number is given once, with `~` for each backslash.
+
 Two items never share a key:
 
 - a record given twice is `record-5` and then `repeat-2-record-5`, so both are drawn, and each action's modal shows its own item;
-- in a list that mixes records of several classes, where a post and a comment may both be number 5, each is `item-` and a hash of its class and its key;
-- so is a record whose key holds what no state path takes, such as a space.
+- a record whose key holds what no state path takes, such as a space, is `item-` and a hash of its class and its key.
+
+A record whose identifier has no printed form, such as one holding a NUL byte, has no key, and the entry that shows it throws, as [a table does](../schemas/record-key.md#find-answers-identity-not-persistence).
 
 An array, an object nothing maps and a record without an identity yet keep their key in the list, so an action on one runs on what stands there at the next request: such a list needs keys that stay with their items.
 A key that is [no safe segment of a state path](../schemas/property-accessor.md#surface), or that could be read as a record's or as one of the entry's slots, is `item-` and its hash.
 A slot nobody filled is looked up among the items, so an item keyed `below_content` would be drawn as that slot.
-
-A list that held records of one class alone, and at the next request holds those of another class alone, is the one case where a key can name another record of the same number.
 
 ### Any object is the record of its item
 

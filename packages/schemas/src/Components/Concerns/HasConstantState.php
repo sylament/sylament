@@ -30,6 +30,16 @@ trait HasConstantState
      */
     protected bool $isReadingConstantState = false;
 
+    /**
+     * The class of the object the state was last read off and the path below it, null where it was read off an array or
+     * given to this component.
+     *
+     * @internal machinery state
+     *
+     * @var array{class-string, string}|null
+     */
+    protected ?array $constantStateOrigin = null;
+
     public function getConstantStateUsing(mixed $callback): static
     {
         $this->getConstantStateUsing = $callback;
@@ -191,6 +201,8 @@ trait HasConstantState
      */
     private function readConstantState(): array
     {
+        $this->constantStateOrigin = null;
+
         [$state, $relatedRecords] = $this->hasConstantState
             ? [$this->evaluate($this->getConstantStateUsing), null]
             : $this->readConstantStateFromContainer();
@@ -221,6 +233,10 @@ trait HasConstantState
 
         if ($path === null) {
             return [$containerState, null];
+        }
+
+        if (is_object($containerState)) {
+            $this->constantStateOrigin = [$containerState::class, $path];
         }
 
         $walk = $this->getPropertyAccessor()->walkRecord($containerState, $path);

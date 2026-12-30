@@ -197,9 +197,10 @@ class Action extends ViewComponent
     }
 
     /**
-     * @internal the refusal both `render()` and `toArray()` run, because a notification renders an action rebuilt from its array
+     * @internal the refusal `render()`, `toArray()` and infolists' entry wrapper run, because a notification renders an
+     * action rebuilt from its array, and an entry draws the link of its action around its own content
      */
-    protected function refuseConfirmationOfLink(): void
+    public function refuseConfirmationOfLink(): void
     {
         if ($this->hasUrl() && $this->isConfirmationRequiredByCaller() && !$this->hasCustomModalPresence()) {
             throw new LogicException(sprintf(

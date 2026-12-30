@@ -37,8 +37,8 @@ On a resource page that resolver answers `$resource->infolist($resource->form($s
 The fill is the [`EditAction`](edit-action.md#the-modal-arm-maps-the-validated-state-onto-the-bound-record) closure verbatim, with the same two-width record guards behind it, and the record is bound at resolve time by the host exactly as it is for an edit.
 
 Filament shows an infolist there instead: a read-only tree of entries rather than a disabled tree of inputs, because a Filament resource declares `infolist()` beside `form()` and its infolists package supplies the entries.
-What exists is the hook: `infolist()` on the resource and the resolver that calls it.
-What is missing is anything to put in it, because `sylament/infolists` ships no entry components, and the panels `ViewRecord` page that renders the infolist on a page of its own.
+What exists is the hook, `infolist()` on the resource with the resolver that calls it, and the [entry](../infolists/entry.md) such an infolist is built from.
+What is missing is [the entries infolists has not ported](../infolists/README.md#unported) and the panels `ViewRecord` page that renders the infolist on a page of its own.
 Nothing in `ViewAction` names a form, so neither changes this class.
 
 ## Semantics

@@ -54,10 +54,11 @@ The record it reads is [`CanRequireConfirmation::isConfirmationRequiredByCaller(
 A confirmation that `setUp()` or a `configureUsing()` closure sets (inside `configure()`) is never refused, so `Action::configureUsing(fn (Action $action) => $action->requiresConfirmation())` keeps rendering links, and a later `requiresConfirmation(false)` clears the check.
 A closure `requiresConfirmation(fn () => …)` is not checked, because its answer may depend on the record.
 `modal()` makes the action a button that opens its modal, so the check does not apply; `modalHeading()` alone still renders a link, as [the explicit-modal entry](#an-explicit-modal-suppresses-the-url-modal-content-alone-does-not) says.
-The check is `Action::refuseConfirmationOfLink()`, which `Action::render()` runs, so every render of the action refuses it, whether a template draws it through `sy_render_action()` or `sy_render_component()` (a table row, a page header, a modal footer); an action hidden for the render never reaches it.
+The check is `Action::refuseConfirmationOfLink()`, Sylament-only and `@internal`, which `Action::render()` runs, so every render of the action refuses it, whether a template draws it through `sy_render_action()` or `sy_render_component()` (a table row, a page header, a modal footer); an action hidden for the render never reaches it.
+An entry never renders its action, because it draws the action's link around its own content, so [infolists' `EntryWrapper`](../infolists/entry.md#the-content-is-a-button-only-for-an-action-a-click-can-run) runs the check for the action it draws: not for a hidden or disabled one, nor for one the entry's own `url()` takes the place of.
 `Action::toArray()` runs it too, because a notification stores its actions as arrays and renders the actions it rebuilds with `fromArray()`, which carry no confirmation, so `Notification::send()` refuses the pair for every action it stores; a hidden action is not stored, and never reaches the check.
 It reads `hasUrl()`, which is true for a closure `url()` too, so a closure URL that answers `null` on a render, which renders a button whose click mounts, is refused all the same, because the configuration alone cannot tell.
-Pinned by renders of the action itself: the throw, the `modal()` button and the `configureUsing()` link, by `toArray()`'s throw, and by a table's record action and a sent notification, the throw through two shipped sites.
+Pinned by renders of the action itself: the throw, the `modal()` button and the `configureUsing()` link, by `toArray()`'s throw, and by a table's record action, a sent notification and an entry, the throw through three shipped sites.
 
 ### POST-to-url support is not ported
 

@@ -9,10 +9,11 @@
 {% set showVisibleLabel = label is not null and not isLabelHidden %}
 {% set hasInlineLabel = entry.hasInlineLabel %}
 
-{% set aboveLabelSchema = entry.getChildSchema('above_label') %}
-{% set belowLabelSchema = entry.getChildSchema('below_label') %}
-{% set beforeLabelSchema = entry.getChildSchema('before_label') %}
-{% set afterLabelSchema = entry.getChildSchema('after_label') %}
+{# Drawn first, because a slot whose components are all hidden draws nothing and then needs no column. #}
+{% set aboveLabel = sy_render_component(entry.getChildSchema('above_label')) %}
+{% set belowLabel = sy_render_component(entry.getChildSchema('below_label')) %}
+{% set beforeLabel = sy_render_component(entry.getChildSchema('before_label')) %}
+{% set afterLabel = sy_render_component(entry.getChildSchema('after_label')) %}
 {% set aboveContentSchema = entry.getChildSchema('above_content') %}
 {% set belowContentSchema = entry.getChildSchema('below_content') %}
 {% set beforeContentSchema = entry.getChildSchema('before_content') %}
@@ -22,6 +23,9 @@
 {% set url = entry.getUrl %}
 {% set action = url or entry.hasStateBasedUrls ? null : entry.getAction %}
 {% set action = action and not action.isDisabled ? action : null %}
+{% if action %}
+    {% do action.refuseConfirmationOfLink %}
+{% endif %}
 {% set actionUrl = action ? action.getUrl : null %}
 {% set contentTag = url or actionUrl ? 'a' : (action ? 'button' : 'div') %}
 
@@ -74,24 +78,24 @@
         <div class="sy-in-entry-label sy-sr-only" role="term">{{ label }}</div>
     {% endif %}
 
-    {% if showVisibleLabel or hasInlineLabel or aboveLabelSchema or belowLabelSchema or beforeLabelSchema or afterLabelSchema %}
+    {% if showVisibleLabel or hasInlineLabel or aboveLabel or belowLabel or beforeLabel or afterLabel %}
         {% block entry_wrapper_label %}
             <div class="sy-in-entry-label-col">
-                {{ sy_render_component(aboveLabelSchema) }}
+                {{ aboveLabel }}
 
-                {% if showVisibleLabel or beforeLabelSchema or afterLabelSchema %}
+                {% if showVisibleLabel or beforeLabel or afterLabel %}
                     <div class="sy-in-entry-label-ctn">
-                        {{ sy_render_component(beforeLabelSchema) }}
+                        {{ beforeLabel }}
 
                         {% if showVisibleLabel %}
                             <div class="sy-in-entry-label" role="term">{{ label }}</div>
                         {% endif %}
 
-                        {{ sy_render_component(afterLabelSchema) }}
+                        {{ afterLabel }}
                     </div>
                 {% endif %}
 
-                {{ sy_render_component(belowLabelSchema) }}
+                {{ belowLabel }}
             </div>
         {% endblock entry_wrapper_label %}
     {% endif %}

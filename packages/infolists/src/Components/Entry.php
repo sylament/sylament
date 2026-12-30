@@ -81,6 +81,8 @@ class Entry extends Component
 
     public function state(mixed $state): static
     {
+        $this->renderedState = null;
+
         return $this->constantState($state);
     }
 

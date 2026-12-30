@@ -10,6 +10,8 @@ use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Infolists\Selectors;
 use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
+use Symfony\Component\DomCrawler\Crawler;
+use Twig\Error\RuntimeError;
 
 beforeEach(function (): void {
     $this->entry = static fn(): ViewEntry => ViewEntry::make('title')->state('Dune')->template('@Fixtures/infolists/plain.html.twig');
@@ -54,13 +56,28 @@ describe('slots', function (): void {
             ->and($render)->toContainElement(Selectors::CONTENT, 'Dune');
     });
 
-    it('keep the label column for a hint beside a hidden label, and none for a hint and a helper text that are blank', function (): void {
+    it('keep the label column beside a hidden label for a hint or a hint action that is shown', function (): void {
         expect($this->renderEntry(($this->entry)()->hiddenLabel()->hint('First edition')))
             ->toContainElement(Selectors::LABEL_COLUMN, 'First edition')
-            ->and($this->renderEntry(($this->entry)()->hiddenLabel()->hint(static fn(): ?string => null)->helperText(static fn(): string => ' ')))
+            ->and($this->renderEntry(($this->entry)()->hiddenLabel()->hintAction(Action::make('compare'))))
+            ->toContainElement(Selectors::LABEL_COLUMN . ' ' . ActionsSelectors::trigger('compare'), 'Compare');
+    });
+
+    it('leave no label column beside a hidden label, and no text, when none of them shows anything', function (Closure $configure): void {
+        expect($this->renderEntry($configure(($this->entry)()->hiddenLabel())))
+            ->toContainElement(Selectors::CONTENT, 'Dune')
             ->not->toContainElement(Selectors::LABEL_COLUMN)
             ->not->toContainElement(SchemasSelectors::TEXT);
-    });
+    })->with([
+        'a hint and a helper text that are blank' => [static fn(ViewEntry $entry): ViewEntry => $entry->hint(static fn(): ?string => null)->helperText(static fn(): string => ' ')],
+        'a hint icon whose closure gives none' => [static fn(ViewEntry $entry): ViewEntry => $entry->hintIcon(static fn(): ?string => null)],
+        'a hidden hint action' => [static fn(ViewEntry $entry): ViewEntry => $entry->hintAction(Action::make('compare')->hidden())],
+        'a hidden text on each side of the label' => [static fn(ViewEntry $entry): ViewEntry => $entry
+            ->aboveLabel(Text::make('Above')->hidden())
+            ->beforeLabel(Text::make('Before')->hidden())
+            ->afterLabel(Text::make('After')->hidden())
+            ->belowLabel(Text::make('Below')->hidden())],
+    ]);
 });
 
 describe('content', function (): void {
@@ -110,6 +127,17 @@ describe('content', function (): void {
             ->and($this->renderSchemaComponent(($this->entry)()->action(Action::make('open')->url('javascript:alert(1)'))))
             ->toContainElement(ActionsSelectors::trigger('open') . Selectors::content(), 'Dune')
             ->not->toContainElement('a');
+    });
+
+    it('refuses an action that links and asks for a confirmation it can never show, but none it does not draw', function (): void {
+        $action = static fn(): Action => Action::make('orders')->url('/orders')->requiresConfirmation();
+
+        expect(fn(): Crawler => $this->renderSchemaComponent(($this->entry)()->action($action())))
+            ->toThrow(RuntimeError::class, 'The action [orders] has a url(), so its requiresConfirmation() never shows')
+            ->and($this->renderSchemaComponent(($this->entry)()->action($action())->url('/books/dune')))
+            ->toContainElement('a' . Selectors::content('[href="/books/dune"]'), 'Dune')
+            ->and($this->renderSchemaComponent(($this->entry)()->action($action()->hidden())))
+            ->toContainElement('div' . Selectors::content(), 'Dune');
     });
 
     it('carries the click its action has in place of a mount', function (Closure $configure, string $wiring): void {

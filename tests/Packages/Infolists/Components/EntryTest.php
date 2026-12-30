@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\Criteria;
 use Sylament\Actions\Action;
 use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\Repeater;
@@ -107,6 +108,19 @@ describe('state', function (): void {
             ->and($runs)->toBe(1);
     });
 
+    it('is what one of its closures gives it during a render for whatever the render asks after', function (): void {
+        $render = $this->renderEntry(ViewEntry::make('label')->template('@Fixtures/infolists/plain.html.twig')
+            ->state('Top')
+            ->label(static function (Entry $component, string $state): string {
+                $component->state('Bottom');
+
+                return "{$state}, then {$component->getState()}";
+            })
+            ->hint(static fn(string $state): string => "now {$state}"));
+
+        expect($render)->toContainElement(Selectors::LABEL_COLUMN, 'Top, then Bottom now Bottom');
+    });
+
     it('is read anew by the next render, one that follows a failed one included, and by a clone taken meanwhile', function (): void {
         $drawer = new CabinetDrawer('Top');
         $clone = null;
@@ -158,6 +172,22 @@ describe('on a live page', function (): void {
         expect($tester->render()->crawler())->toContainElement(Selectors::CONTENT, '4711')
             ->and(json_encode($this::liveProps($tester->render()->crawler()), JSON_THROW_ON_ERROR))->not->toContain('4711')
             ->and($markup)->not->toContain('Behind the clock');
+    });
+
+    it('runs the statement of a state that queries once on a page load and once on a live request, its label and tooltip over that state included', function (): void {
+        CabinetPage::layOut(static fn(): array => [
+            PairingEntry::make('drawers')
+                ->state(static fn(Cabinet $record): Collection => $record->drawers->matching(Criteria::create(true)->where(Criteria::expr()->neq('label', 'Hidden'))))
+                ->label(static fn(Collection $state): string => count($state) . ' drawers')
+                ->tooltip(static fn(CabinetDrawer $state): string => $state->label),
+        ]);
+        $queries = fn(): array => array_filter($this->statementsRun(), static fn(string $sql): bool => str_contains($sql, 'FROM CabinetDrawer'));
+        $tester = $this->createLiveComponent(CabinetPage::class, ['cabinetId' => $this->cabinet->id]);
+
+        expect($tester->render()->crawler())->toContainElement(Selectors::LABEL, '2 drawers')
+            ->and($queries())->toHaveCount(1)
+            ->and($tester->refresh()->render()->crawler()->filter('[data-pair]')->extract(['_text']))->toBe(['Top', 'Bottom'])
+            ->and($queries())->toHaveCount(1);
     });
 
     it('opens the modal of its action on the record when its content is clicked', function (): void {

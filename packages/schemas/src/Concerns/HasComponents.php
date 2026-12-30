@@ -250,11 +250,6 @@ trait HasComponents
         return $flatComponents;
     }
 
-
-
-
-
-
     /**
      * Resolve a single component, action or action group anywhere in this
      * container by key. A string key is relative to this container's own key
@@ -321,7 +316,6 @@ trait HasComponents
 
         return $this->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound) ?? $unbound;
     }
-
 
     /**
      * @param array<Component> $skipComponentsChildContainersWhileSearching

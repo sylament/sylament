@@ -494,8 +494,6 @@ trait BelongsToRecord
             : $this->readMappedState($record, $this->getRecordPathMap());
     }
 
-
-
     /**
      * @param array<string, Component> $map
      *

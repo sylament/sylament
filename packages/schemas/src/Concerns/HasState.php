@@ -171,7 +171,6 @@ trait HasState
         $this->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
     }
 
-
     /**
      * Each component is hydrated before its child schemas are read, so a container
      * whose child schemas derive from its state (a repeater's items) is descended

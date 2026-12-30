@@ -305,6 +305,7 @@ TextInput::make('code')->visible(fn (Get $get): bool => (bool) $get('edit')),
 A closure that decides by a stored key no field names finds it only while the record is read, so it needs a `Hidden` field for that key.
 Without `Hidden::make('meta.locked')`, `Group::make(fn (?array $state): array => ($state['locked'] ?? false) ? [/* a text */] : [/* fields */])->statePath('meta')` shows a locked record its fields.
 The browser can change what a `Hidden` field holds, so a closure that guards something asks `$record` instead, which needs no field.
+A closure that offers a field only while its value is missing, `filled($state['token'] ?? null) ? [/* a text */] : [TextInput::make('token')]`, keeps that value in the page's state while the text shows, because the field of its other answer names it; one that asks `$record` leaves it out.
 
 Three other answers were weighed.
 Reading the whole value of a layout without a field would keep what a later field needs, and send the browser what the closure's other answer names, the hash of a `password()` field among it, which the save would then hash again.

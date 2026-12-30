@@ -504,5 +504,5 @@ trait HasImageItems
 
     abstract protected function getDefaultImageHeight(bool $isStacked): string;
 
-    abstract public function getName(): string;
+    abstract public function getName(): ?string;
 }

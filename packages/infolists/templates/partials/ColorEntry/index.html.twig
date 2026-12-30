@@ -30,7 +30,8 @@
             ],
         }, component.getExtraAttributes) }}>
             {%- for item in items -%}
-                {%- set tooltipText = (item.tooltip is sy_markup ? item.tooltip|striptags : item.tooltip) ?: null -%}
+                {%- set tooltipText = item.tooltip is sy_markup ? item.tooltip|striptags : item.tooltip -%}
+                {%- set tooltipText = tooltipText is sy_filled ? tooltipText : null -%}
                 {%- set copyStimulus = item.copyable ? stimulus_controller(clipboardController, {
                     text: item.copyableState,
                     message: item.copyMessage,

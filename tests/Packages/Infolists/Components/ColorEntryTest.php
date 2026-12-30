@@ -14,6 +14,16 @@ const COLOR_ENTRY = '.sy-in-color';
 const SWATCH = '.sy-in-color-item';
 
 describe('a swatch', function (): void {
+    it('is named by its tooltip where one says something, zero included, else by its color', function (mixed $tooltip, string $name, ?string $title): void {
+        $swatch = $this->renderEntry(ColorEntry::make('accent')->tooltip($tooltip), ['accent' => '#ff0000'])->filter(SWATCH);
+
+        expect([$swatch->attr('aria-label'), $swatch->attr('title')])->toBe([$name, $title]);
+    })->with([
+        'zero' => ['0', '0', '0'],
+        'a blank one' => [' ', '#ff0000', null],
+        'markup of tags alone' => [new Twig\Markup('<br>', 'UTF-8'), '#ff0000', null],
+    ]);
+
     it('is painted with each color and named by it, in a root that wraps', function (): void {
         $render = $this->renderEntry(ColorEntry::make('colors'), ['colors' => ['#ff0000', 'rgb(0, 0, 255)']]);
 

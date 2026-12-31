@@ -31,6 +31,29 @@ final class ImageProbe
     }
 
     /**
+     * The messages `trigger_error()` raised as a user warning while the closure ran, which a kernel in debug throws.
+     *
+     * @return list<string>
+     */
+    public static function warnings(Closure $run): array
+    {
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        }, E_USER_WARNING);
+
+        try {
+            $run();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $warnings;
+    }
+
+    /**
      * The path of each image drawn, or `-` for one with no URL.
      *
      * @return list<string>

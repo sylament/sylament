@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
 use Sylament\Actions\Action;
 use Sylament\Actions\EditAction;
@@ -124,16 +125,20 @@ describe('what a client can make it show', function (): void {
         'an allowed state() over $record' => [static fn(Closure $vaulted): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('preview')->state(static fn(Poster $record): ?string => $record->cover)->preventFilePathTampering(false))], ImageProbe::type('data.cover')],
     ]);
 
-    it('throws once a closure hands it a path the record does not store, without asking the storage for what a client wrote', function (Closure $layout, Closure $type): void {
+    it('warns and shows the default image once a closure hands it a path the record does not store, without asking the storage for what a client wrote', function (Closure $layout, Closure $type): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         PosterPage::layOut(static fn(PosterPage $page): array => $layout($vaulted, $page));
+        $shown = [];
 
-        expect(function () use ($type): void {
+        $warnings = ImageProbe::warnings(function () use ($type, &$shown): void {
             $component = $this->createLiveComponent(PosterPage::class);
             $component->render();
             $type($component);
-            $component->call('refresh')->render();
-        })->toThrow('preventFilePathTampering')
+            $shown = ImageProbe::shown($component->call('refresh')->render()->crawler());
+        });
+
+        expect(implode("\n", $warnings))->toContain('preventFilePathTampering')
+            ->and($shown)->toContain('-')
             ->and(RecordingStorage::$asked)->not->toContain('secret.png')
             ->not->toContain('nowhere.png,secret.png');
     })->with([
@@ -147,10 +152,16 @@ describe('what a client can make it show', function (): void {
         'the keys of an array the client writes' => [static fn(Closure $vaulted): array => [KeyValue::make('meta'), $vaulted(ImageEntry::make('preview')->state(static fn(Get $get): array => array_keys((array) $get('meta'))))], ImageProbe::type('data.meta', ['secret.png' => 'x'])],
     ]);
 
-    it('throws where no save could ever put the path at its place', function (Closure $schema): void {
+    it('warns where no save could ever put the path at its place, and shows the default image', function (Closure $schema): void {
         $vaulted = ImageProbe::vaulted($this->vault);
+        $shown = [];
 
-        expect(fn() => $this->renderViewComponent($schema($vaulted)))->toThrow("ImageEntry::make('");
+        $warnings = ImageProbe::warnings(function () use ($schema, $vaulted, &$shown): void {
+            $shown = ImageProbe::shown($this->renderViewComponent($schema($vaulted)));
+        });
+
+        expect(implode("\n", $warnings))->toContain("ImageEntry::make('")
+            ->and($shown)->toBe(['-']);
     })->with([
         'a state() of its own' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster(cover: 'mine.png'))->components([$vaulted(ImageEntry::make('logo')->state('theirs.png'))])],
         'a default()' => [static fn(Closure $vaulted): Schema => Schema::make()->record(new Poster())->components([$vaulted(ImageEntry::make('cover')->default('theirs.png'))])],
@@ -174,6 +185,157 @@ describe('what a client can make it show', function (): void {
             return Schema::make()->record($poster)->components([$vaulted(ImageEntry::make('cover'))]);
         }],
         'a state marked as raw' => [static fn(Closure $vaulted): Schema => Schema::make()->state(['cover' => 'secret.png'])->constantStateFromRawState()->components([$vaulted(ImageEntry::make('cover'))])],
+    ]);
+
+    it('shows a path allowFilePathUsing allows only while no record holds what the database does not', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('logo')
+            ->state('theirs.png')
+            ->preventFilePathTampering(allowFilePathUsing: static fn(string $file): bool => true))]);
+
+        $component = $this->createLiveComponent(PosterPage::class);
+        $loaded = ImageProbe::shown($component->render()->crawler());
+        $component->set('data.cover', 'secret.png')->set('data.title', 'refuse');
+
+        try {
+            $component->call('save');
+        } catch (UnprocessableEntityHttpException) {
+        }
+
+        expect($loaded)->toBe(['theirs.png'])
+            ->and(ImageProbe::shown($component->render()->crawler()))->toBe(['-']);
+    });
+
+    it("reads an item that is a record off that record, where a state() of the entry's own answers them", function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [RepeatableEntry::make('others')
+            ->state(static fn(Poster $record): object => $record->prints)
+            ->components([$vaulted(ImageEntry::make('image'))])]);
+
+        expect(ImageProbe::shown($this->createLiveComponent(PosterPage::class)->render()->crawler()))->toBe(['mine.png']);
+    });
+
+    it('shows the default image, without a warning, once allowFilePathUsing answers false', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [TextInput::make('title_copy'), $vaulted(ImageEntry::make('preview')
+            ->state(static fn(Get $get): ?string => $get('title_copy'))
+            ->preventFilePathTampering(allowFilePathUsing: static fn(string $file): bool => false))]);
+        $shown = [];
+
+        $warnings = ImageProbe::warnings(function () use (&$shown): void {
+            $shown = ImageProbe::shown($this->createLiveComponent(PosterPage::class)->set('data.title_copy', 'foo.png')->render()->crawler());
+        });
+
+        expect($warnings)->toBe([])
+            ->and($shown)->toBe(['-']);
+    });
+
+    it('refuses a path with a .. segment before allowFilePathUsing is asked, unless every path is allowed', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $asked = [];
+        $images = static fn(Closure $allow): array => [$vaulted(ImageEntry::make('cover')->checkFileExistence(false)->preventFilePathTampering(...$allow()))];
+        $render = fn(Closure $allow): array => ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster(cover: 'shared/../secret.png'))->components($images($allow))));
+        $warnings = [];
+        $shown = [];
+
+        $warnings = ImageProbe::warnings(function () use ($render, &$asked, &$shown): void {
+            $shown[] = $render(static function () use (&$asked): array {
+                return ['allowFilePathUsing' => static function (string $file) use (&$asked): bool {
+                    $asked[] = $file;
+
+                    return str_starts_with($file, 'shared/');
+                }];
+            });
+            $shown[] = $render(static fn(): array => ['condition' => false]);
+        });
+
+        // The storage resolves the segment, which is what the check is for.
+        expect($shown)->toBe([['-'], ['secret.png']])
+            ->and($asked)->toBe([])
+            ->and($warnings)->toBe([]);
+    });
+
+    it('shows a stored path that has a .. segment, which the record holds', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $poster = new Poster('Two', cover: 'shared/../mine.png');
+        $this->seed($poster);
+
+        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record($this->reload($poster))->components([
+            $vaulted(ImageEntry::make('cover')->checkFileExistence(false)),
+        ]))))->toBe(['mine.png']);
+    });
+
+    it('warns once a default() stands in for an emptied column, and not for the same path a client typed', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('cover')->default('other.png'))]);
+        $shown = [];
+
+        $typed = ImageProbe::warnings(function () use (&$shown): void {
+            $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', 'other.png')->set('data.title', 'refuse');
+
+            try {
+                $component->call('save');
+            } catch (UnprocessableEntityHttpException) {
+            }
+
+            $shown[] = ImageProbe::shown($component->render()->crawler());
+        });
+        $this->entityManager()->clear();
+        $emptied = ImageProbe::warnings(function () use (&$shown): void {
+            $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', '')->call('save');
+            $shown[] = ImageProbe::shown($component->render()->crawler());
+        });
+
+        expect($typed)->toBe([])
+            ->and($emptied)->not->toBe([])
+            ->and($shown)->toBe([['-'], ['-']]);
+    });
+
+    it('warns for a default() of an entry in a repeater item, as everywhere', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [Repeater::make('gallery')->components([TextInput::make('path'), $vaulted(ImageEntry::make('preview')->default('theirs.png'))])]);
+        $shown = [];
+
+        $warnings = ImageProbe::warnings(function () use (&$shown): void {
+            $shown = ImageProbe::shown($this->createLiveComponent(PosterPage::class)->render()->crawler());
+        });
+
+        expect($warnings)->not->toBe([])
+            ->and($shown)->toBe(['-']);
+    });
+
+    it('shows the stored paths of a repeatable entry over a list column, and none a client typed there', function (Closure $wrap): void {
+        $poster = $this->entityManager()->getRepository(Poster::class)->findOneBy(['title' => 'One']);
+        $poster->gallery = [['path' => 'mine.png'], ['path' => 'own.png']];
+        $this->entityManager()->flush();
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [
+            Repeater::make('gallery')->components([TextInput::make('path')]),
+            RepeatableEntry::make('gallery')->components([$wrap($vaulted(ImageEntry::make('path')))]),
+        ]);
+        $shown = [];
+
+        $warnings = ImageProbe::warnings(function () use (&$shown): void {
+            $component = $this->createLiveComponent(PosterPage::class);
+            $shown[] = ImageProbe::shown($component->render()->crawler());
+            $item = array_key_first($component->component()->data['gallery']);
+            $shown[] = ImageProbe::shown($component->set("data.gallery.{$item}.path", 'secret.png')->set('data.title', 'refuse')->render()->crawler());
+
+            try {
+                $component->call('save');
+            } catch (UnprocessableEntityHttpException) {
+            }
+
+            $shown[] = ImageProbe::shown($component->render()->crawler());
+        });
+
+        expect($warnings)->toBe([])
+            ->and($shown)->toBe([['mine.png', 'own.png'], ['mine.png', 'own.png'], ['-', 'own.png']])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    })->with([
+        'as the item' => [static fn(ImageEntry $entry): ImageEntry => $entry],
+        'in a layout of the item' => [static fn(ImageEntry $entry): Group => Group::make([Section::make('Shot')->components([$entry])])],
     ]);
 
     it('shows what the developer allows, asking allowFilePathUsing about each path', function (): void {
@@ -252,6 +414,26 @@ describe('after a write the database does not hold', function (): void {
         };
     });
 
+    it('shows none after a good save whose listener keeps the old value, while the record still holds the typed one', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))]);
+        PosterPage::saveWith(static function (PosterPage $page, Schema $schema): void {
+            $page->entityManager()->getEventManager()->addEventListener([Events::preUpdate], new class {
+                public function preUpdate(PreUpdateEventArgs $event): void
+                {
+                    $event->setNewValue('cover', $event->getOldValue('cover'));
+                }
+            });
+            $schema->getData();
+            $page->entityManager()->flush();
+        });
+
+        $component = $this->createLiveComponent(PosterPage::class)->set('data.cover', 'secret.png')->call('save');
+
+        expect(ImageProbe::shown($component->render()->crawler()))->toBe(['-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
     it('shows none after a transaction the save ran in was rolled back', function (Closure $finish): void {
         $images = $this->images;
         PosterPage::layOut(static fn(PosterPage $page): array => [...$images(), Actions::make([
@@ -267,7 +449,7 @@ describe('after a write the database does not hold', function (): void {
         }
 
         ($this->refused)($component);
-        expect($this->entityManager()->getConnection()->fetchOne('select cover from poster'))->toBe('mine.png');
+        expect($this->entityManager()->getConnection()->fetchOne('select cover from Poster'))->toBe('mine.png');
     })->with([
         'halt()' => [static fn(Action $action) => $action->halt(shouldRollBackDatabaseTransaction: true)],
         'cancel()' => [static fn(Action $action) => $action->cancel(shouldRollBackDatabaseTransaction: true)],

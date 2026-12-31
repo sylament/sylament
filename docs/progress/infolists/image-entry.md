@@ -49,8 +49,14 @@ Each block wraps its region inside the region's condition, and all are captured 
 A path from a getter, a `state()` or `default()` closure, an array row or a class Doctrine does not map needs it, because nothing here can tell whether a client wrote it.
 An allowed path still shows the default image while a managed record [holds something the database does not](../schemas/stored-values.md#what-differs-from-the-database), as after a save the record's own validation refused.
 
-A path nobody allowed throws a `LogicException` where no save could ever put it: the entry has a `state()` of its own or its value comes from a `default()`, or its record is an array or a class Doctrine does not map, or its path names a getter or an unmapped property.
-Where the place is mapped, a typed path or a new or detached record, and over a [state marked as the client's](../schemas/component.md), it shows the default image instead, because the client brought that about.
+A closure that answers `false` has decided: the entry draws the default image and says nothing.
+A path with a `..` segment, by `/` or `\\`, is refused before the closure is asked, as [the upload does](../forms/file-upload.md#a-path-with-a-parent-directory-segment-reaches-no-callback); a path the record stores is not judged by it, and `preventFilePathTampering(false)` allows every path.
+
+Where nothing was allowed and no save could ever put the path at the entry's place, the entry draws the default image and raises an `E_USER_WARNING` naming the call, which a kernel in debug throws and any other logs: the entry has a `state()` of its own, its value comes from a `default()`, its record is an array or a class Doctrine does not map, or its path names a getter or an unmapped property.
+It is no exception because what the path is often depends on what a client types, and no value may break a page that works.
+Where the place is mapped, a typed path, a new or detached record and a [state marked as the client's](../schemas/component.md) draw the default image silently, because the client brought that about.
+
+An item of a `RepeatableEntry` that is no record holds a part of the record around the entry, so its paths are looked up there, from the repeatable's own path on.
 
 A refused path draws no `url()` of its own image, since that link would be the refused file's.
 `defaultImageUrl()`, `alt()`, `tooltip()` and `extraImgAttributes()` still get the value, which may be what a client typed, so a `defaultImageUrl()` closure must not build a file's link from it.
@@ -75,4 +81,5 @@ Sylament also reads a file's visibility from its storage, so testing the configu
 
 So a path, never a URL or a `data:` state, gets a URL when the database stores it at the entry's own place on the record that owns the state, an item's key matching any and `separator()` splitting a stored value, or when the developer [allows it](#what-a-developer-allows-and-why).
 Otherwise the image is the default one or none, before the storage is asked about the path.
+A path the record does not store and nobody allowed is not an error: it is [logged or thrown by the kernel](#what-a-developer-allows-and-why).
 Nothing searches what the client sent.

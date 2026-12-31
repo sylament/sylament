@@ -15,6 +15,7 @@ use Sylament\Support\Enums\TextSize;
 use Symfony\Contracts\Service\Attribute\Required;
 
 use function Sylament\Support\blank;
+use function Sylament\Support\has_parent_directory_segment;
 use function Sylament\Support\wrap;
 
 /**
@@ -88,8 +89,6 @@ class ImageEntry extends Entry
     /**
      * Security: a path gets a URL only when the database stores it at this entry's place on the record, or the developer
      * allows it and no managed record holds something the database does not.
-     *
-     * @throws LogicException when nothing allows a path at a place no save could ever fill
      */
     protected function canResolveStoredFile(string $path): bool
     {
@@ -109,33 +108,50 @@ class ImageEntry extends Entry
             return true;
         }
 
-        $isAllowed = ! $this->shouldPreventFilePathTampering()
-            || ($this->allowFilePathUsing instanceof Closure && $this->evaluate($this->allowFilePathUsing, ['file' => $path]));
-
-        if ($isAllowed) {
+        if (! $this->shouldPreventFilePathTampering()) {
             return ! $storedValues->differ($record);
         }
 
-        // A typed path stands where a save could store it, or in a state marked as the client's: those show no image.
-        if ($this->isConstantStateFromRawState()
-            || ($record !== null && ! $this->hasConstantState && ! $this->isDefaultPath($path) && $storedValues->isMapped($record, $segments))) {
+        // Security: a callback that asks for a prefix would admit `shared/../secret.png`.
+        if ($this->allowFilePathUsing instanceof Closure) {
+            return ! has_parent_directory_segment($path)
+                && $this->evaluate($this->allowFilePathUsing, ['file' => $path])
+                && ! $storedValues->differ($record);
+        }
+
+        // A typed path stands where a save could store it, or in a state marked as the client's: nothing to report.
+        if (! $this->isDefaultImage($path) && ($this->isConstantStateFromRawState()
+            || ($record !== null && ! $this->hasConstantState && $storedValues->isMapped($record, $segments)))) {
             return false;
         }
 
-        throw new LogicException(sprintf(
-            "Entry [%1\$s] would show a path the record does not store there. Allow it with ImageEntry::make('%1\$s')->preventFilePathTampering(allowFilePathUsing: fn (string \$file): bool => …), answering true for the paths you vouch for, or allow every path with preventFilePathTampering(false).",
+        // No value may break a page that works: a kernel in debug throws this, any other logs it.
+        trigger_error(sprintf(
+            "Entry [%1\$s] shows its default image for a path the record does not store there. Allow it with ImageEntry::make('%1\$s')->preventFilePathTampering(allowFilePathUsing: fn (string \$file): bool => …), answering true for the paths you vouch for, or allow every path with preventFilePathTampering(false).",
             $this->getName(),
-        ));
+        ), E_USER_WARNING);
+
+        return false;
     }
 
-    private function isDefaultPath(string $path): bool
+    /**
+     * Whether the path is what `default()` stands in with, the record holding nothing there.
+     */
+    private function isDefaultImage(string $path): bool
     {
-        return $this->hasDefaultState && $this->isAmong($path, array_values(wrap($this->getDefaultState())));
+        if (! $this->hasDefaultState || ! $this->isAmong($path, array_values(wrap($this->getDefaultState())))) {
+            return false;
+        }
+
+        $state = $this->getContainer()->getConstantState();
+        $statePath = $this->getConstantStatePath();
+
+        return blank($statePath === null ? $state : $this->getPropertyAccessor()->walkRecord($state, $statePath)->toState());
     }
 
     /**
      * The record that owns what this entry shows, and the entry's path below it: its container's constant state, or,
-     * where that is what a form's items hold, the record around them.
+     * where that is what a form's or a repeatable entry's items hold, the record around them.
      *
      * @return array{mixed, list<string>}
      */
@@ -143,6 +159,17 @@ class ImageEntry extends Entry
     {
         $segments = $this->splitPath($this->getStatePath());
         $container = $this->getContainer();
+
+        // An item of a repeatable entry that is no record holds a part of the one around it.
+        $around = $container;
+
+        while (! is_object($around->getConstantState()) && ($parent = $around->getParentComponent()) instanceof Component) {
+            $around = $parent->getContainer();
+
+            if ($parent instanceof RepeatableEntry) {
+                $container = $around;
+            }
+        }
 
         if (! $container->isConstantStateFromRawState()) {
             return [$container->getConstantState(), array_slice($segments, count($this->splitPath($container->getConstantStatePath())))];

@@ -19,7 +19,7 @@
 
 {# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
 {% set entryContent %}
-    {% if items is empty %}
+    {%- if items is empty -%}
         <div {{ sy_attrs({
             class: rootClasses,
             title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
@@ -30,7 +30,7 @@
                 {%- endblock image_entry_placeholder -%}
             {%- endif -%}
         </div>
-    {% else %}
+    {%- else -%}
         <div {{ sy_attrs({
             class: [
                 ...rootClasses,
@@ -45,12 +45,13 @@
                 {%- set itemState = item.state -%}
                 {%- set itemRelatedRecord = item.relatedRecord ?? null -%}
                 {%- set itemTooltip = component.getTooltip(itemState, itemRelatedRecord) -%}
+                {%- set itemTooltip = itemTooltip is sy_markup ? itemTooltip|striptags : itemTooltip -%}
                 {%- set itemUrl = item.isRefused ?? false ? null : component.getUrl(itemState, itemRelatedRecord) -%}
                 {%- set image -%}
                     <img {{ sy_attrs({
                         alt: item.alt ?? '',
                         src: item.url ?? '',
-                        title: (itemTooltip is sy_markup ? itemTooltip|striptags : itemTooltip) ?: null,
+                        title: itemTooltip is sy_filled ? itemTooltip : null,
                         style: dimensionStyles,
                     }, component.getExtraImgAttributes(itemState, itemRelatedRecord)) }} />
                 {%- endset -%}
@@ -78,9 +79,9 @@
                 {%- endblock image_entry_limited_remaining_text -%}
             {%- endif -%}
         </div>
-    {% endif %}
+    {%- endif -%}
 {% endset %}
 
 <twig:component :is="component.getEntryWrapperView" :entry="component">
-    {{- entryContent -}}
+    <twig:block name="content">{{- entryContent -}}</twig:block>
 </twig:component>

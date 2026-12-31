@@ -934,6 +934,13 @@ describe('what it shows', function (): void {
             ->and($render->filter('.sy-in-image a')->extract(['href']))->toBe(['/a:a', '/b:b']);
     });
 
+    it('titles an image by a tooltip that is filled, a zero included', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $entry = $vaulted(ImageEntry::make('cover')->tooltip('0'));
+
+        expect($this->renderViewComponent(Schema::make()->record(new Poster(cover: 'https://img.example.com/a.png'))->components([$entry]))->filter('.sy-in-image img')->attr('title'))->toBe('0');
+    });
+
     it('draws the link of the whole entry around its content, none around an image', function (): void {
         $render = $this->renderEntry(ImageEntry::make('photo')->url('/photo'), ['photo' => 'https://img.example.com/a.png']);
 

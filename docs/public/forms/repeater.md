@@ -327,6 +327,8 @@ Every item takes time and memory to build, and a request made by hand can hold t
 The limit also counts the items a record already holds, so the user cannot edit a record with more of them until you raise it.
 The buttons that add or clone an item do not ask the limit, so set it well above `maxItems()`.
 Each repeater counts its own items, so a repeater inside another needs a limit of its own.
+The limits of nested lists multiply: 100 items that hold 100 items each are 10,000 to build.
+The limit keeps a page fast, and it is no protection by itself.
 `maxItemsForProcessing(null)` removes a limit set for every repeater in [Global settings](../support/global-settings.md).
 
 The example accepts 5 links and processes at most 100, so its preview looks like any repeater.

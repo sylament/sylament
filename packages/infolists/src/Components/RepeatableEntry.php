@@ -58,6 +58,11 @@ class RepeatableEntry extends Entry
     private ?array $comparedItemsState = null;
 
     /**
+     * @internal machinery state
+     */
+    private bool $isAskingWhetherShown = false;
+
+    /**
      * Lay the items out as one table row each, pairing the item's components with
      * these columns by position.
      *
@@ -133,51 +138,102 @@ class RepeatableEntry extends Entry
     }
 
     /**
-     * The walks over live state pass the items by, so what the browser wrote is counted as they pass the entry, before
-     * the action of the request stores it.
+     * The walks over live state pass the items by, save where a limit bounds a list the browser may have written: there
+     * they enter them, so a list over the limit is refused before the action of the request stores it. Only the walks
+     * do: the items hold no state, so the keys still say the entry has none.
      *
+     * @internal
+     *
+     * @return array<Schema>
+     */
+    public function getStateChildSchemas(bool $shouldBuild = true): array
+    {
+        $schemas = parent::getStateChildSchemas($shouldBuild);
+
+        if (! $this->entersItemsInStateWalks()) {
+            return $schemas;
+        }
+
+        $items = $shouldBuild ? $this->getItems() : $this->cachedDefaultChildSchemas ?? [];
+
+        return [...array_values($items), ...array_values($schemas)];
+    }
+
+    /**
      * @internal
      *
      * @return list<string>
      */
     protected function getStateChildSchemaKeys(): array
     {
-        $this->ensureClientItemsCanBeProcessed();
-
         return array_values(array_diff(parent::getStateChildSchemaKeys(), ['default']));
     }
 
     /**
-     * Counts the list the browser may have written, without reading the state: its closures and the queries behind them
-     * belong to the draw, which counts every other list. A hidden entry draws none, so it is refused none.
+     * What is declared is asked first, because to learn who wrote the list runs the state() and record() closures around
+     * the entry, which without a repeater are all of the application's.
      */
-    private function ensureClientItemsCanBeProcessed(): void
+    private function entersItemsInStateWalks(): bool
     {
-        $maxItems = $this->getMaxItemsForProcessing();
-
-        // The keys are also asked of a template's entry, which stands in no schema yet.
-        if (($maxItems === null) || ! isset($this->container) || ! $this->isConstantStateFromRawState()) {
-            return;
+        // A visible() closure that looks a component up comes back here.
+        if ($this->isAskingWhetherShown || (!$this->getParentRepeaterItem() instanceof Schema)) {
+            return false;
         }
 
+        if (! $this->limitsItemsProcessed() || ! $this->isConstantStateFromRawState() || ! $this->hasClientWrittenItems()) {
+            return false;
+        }
+
+        $this->isAskingWhetherShown = true;
+
+        try {
+            for ($component = $this; $component instanceof Component; $component = $component->getContainer()->getParentComponent()) {
+                if ($component->isHidden()) {
+                    return false;
+                }
+            }
+        } finally {
+            $this->isAskingWhetherShown = false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Read without the state, so that no default() is run for a blank list: what stands in its place is the
+     * application's, and counted where it is drawn.
+     */
+    private function hasClientWrittenItems(): bool
+    {
         $list = $this->getContainer()->getConstantState();
         $path = $this->getConstantStatePath();
 
-        if ($path !== null) {
-            $list = $this->getPropertyAccessor()->walkRecord($list, $path)->toState();
+        return filled($path === null ? $list : $this->getPropertyAccessor()->walkRecord($list, $path)->toState());
+    }
+
+    /**
+     * Whether this entry or one declared inside it has a limit. Nothing is built to find out, so one that a closure
+     * chooses inside an entry without a limit is not found.
+     */
+    private function limitsItemsProcessed(): bool
+    {
+        if ($this->getMaxItemsForProcessing() !== null) {
+            return true;
         }
 
-        if (! is_array($list) || (count($list) <= $maxItems)) {
-            return;
-        }
+        $components = $this->getBuiltChildComponents(['default']);
 
-        for ($component = $this; $component instanceof Component; $component = $component->getContainer()->getParentComponent()) {
-            if ($component->isHidden()) {
-                return;
+        for ($index = 0; isset($components[$index]); $index++) {
+            $component = $components[$index];
+
+            if (($component instanceof self) && $component->limitsItemsProcessed()) {
+                return true;
             }
+
+            array_push($components, ...$component->getBuiltChildComponents($component->getStateChildSchemaKeys()));
         }
 
-        $this->ensureItemsCanBeProcessed(count($list));
+        return false;
     }
 
     /**

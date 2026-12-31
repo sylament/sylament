@@ -31,7 +31,7 @@ It is the read-only sibling of the forms [`Repeater`](../forms/repeater.md), and
 | `placeholder()` and `emptyTooltip()` over an empty list | [`RepeatableEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/RepeatableEntry.php) | done | — | [column.md](../tables/column.md#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) |
 | `url()` and `action()` on the entry itself | [`Entry::wrapEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/Entry.php) | skipped | — | [diverges](#url-and-action-on-the-entry-itself-are-refused) |
 | A field in an item | — | skipped | — | [diverges](#a-field-in-an-item-is-refused) |
-| `maxItemsForProcessing()` | [`CanLimitItemsForProcessing`](../../../vendor/filament/schemas/src/Components/Concerns/CanLimitItemsForProcessing.php) | done | — | [can-limit-items-for-processing.md](../schemas/can-limit-items-for-processing.md) · [diverges](#a-client-written-list-is-also-counted-by-the-walks-over-live-state) · [diverges](#a-stored-list-over-the-processing-limit-can-answer-500) |
+| `maxItemsForProcessing()` | [`CanLimitItemsForProcessing`](../../../vendor/filament/schemas/src/Components/Concerns/CanLimitItemsForProcessing.php) | done | — | [can-limit-items-for-processing.md](../schemas/can-limit-items-for-processing.md) · [diverges](#the-walks-over-live-state-enter-a-client-written-list-that-a-limit-bounds) · [diverges](../schemas/can-limit-items-for-processing.md#a-stored-list-over-the-limit-can-answer-500) |
 | `getItemState()`, deprecated for `getItemStateWithExistence()` | [`RepeatableEntry`](../../../vendor/filament/infolists/src/Components/RepeatableEntry.php) | skipped | — | [renames.md](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | `isCachedDefaultChildSchemaFresh()` / `getItemStateWithExistence()`, the freshness of one item | [`RepeatableEntry`](../../../vendor/filament/infolists/src/Components/RepeatableEntry.php) | skipped | — | [diverges](../schemas/component.md#only-the-default-child-schema-cache-is-ported) |
 | `lazyLoadedState()`, `prepareChildSchemasForLookup()` | [`RepeatableEntry`](../../../vendor/filament/infolists/src/Components/RepeatableEntry.php) | todo | — | [column.md](../tables/column.md#lazy-loaded-column-state-is-not-ported) |
@@ -142,15 +142,22 @@ A field the item's schema declares is found before anything is drawn, a hidden o
 One a closure chooses is found as it is drawn itself, so not before the list has an item that shows it: [`Component::render()`](../../../packages/schemas/src/Components/Component.php) has a field ask each component around it.
 The fields of an action's modal are none of an item's, and a field in one of the entry's own slots is [any entry's](entry.md#an-entry-holds-nothing-of-a-form-and-neither-does-a-field-in-its-slots).
 
-### A client-written list is also counted by the walks over live state
+### The walks over live state enter a client-written list that a limit bounds
 
-Filament counts the list where it builds the items, and its walks over live state build them.
-Here [the walks pass the items by](../schemas/component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows), so the action of a request would run, and a save would store a list the repeater item around the entry keeps, before the page failed.
-The entry therefore counts as a walk passes it, only a list the browser may have written and only while it and every component around it is visible.
-It reads the list as it stands, without the entry's `state()` or `default()` closure and without a query; a list from the record or a closure is counted when it is built.
+Filament's walks over live state build the items of every repeatable entry, so it counts them there.
+Here [the walks pass the items by](../schemas/component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows), and the action of a request would run, and a save would store a list the repeater item around the entry keeps, before the page failed.
+So the walks enter the items where all of this holds: the entry or one declared inside it has a limit, it stands in an item of a repeater and shows that item's live state, its list there is not blank, and it and every component around it are visible.
+The list, each list inside it and a string under `separator()` are then counted before the action.
+Without a limit, and without a repeater around the entry, nothing more runs.
+The items are entered by the walks alone, so neither the entry nor a layout around it counts as holding state.
 
-### A stored list over the processing limit can answer 500
+With a limit, closures that the items declare, such as `hint()`, `hidden()` and `visible()`, run more often.
+So do the `visible()` and `hidden()` closures of the entry and of what is around it, and a `state()` or `record()` closure between the entry and the repeater's item, which is run to learn who wrote the list.
+With one query in such a closure and two items, a `state()` of a schema around the entry ran 14 queries on a page load for 6 without the limit, and 28 on a save for 6.
+A `visible()` of the entry ran 8 for 4 on a page load, and 21 for 10 on a save.
 
-An entry's items are first built while Twig draws them, and Twig wraps every exception that is not its own in a `RuntimeError`, where Laravel's view engine lets an `HttpException` through.
-A panel page load still answers 413, because [`PageController` unwraps it](../panels/routing.md#a-mount-time-http-exception-is-unwrapped-from-twigs-render-error).
-A live request that draws the list, and a component in a template of your own, answer 500, with the `HttpException` and its message as the previous exception.
+Three lists escape or are refused where the sentences above do not tell:
+
+- A limit that a closure chooses inside an entry without a limit is not found, so such a list is stored first and fails the page afterwards.
+- A list written by a user the entry is hidden from is stored, and fails the page of a user who sees it.
+- A `$get()` of a path beneath a hidden entry builds its items, so it is refused although the entry is hidden.

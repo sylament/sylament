@@ -7,9 +7,12 @@ use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Infolists\Components\RepeatableEntry;
 use Sylament\Infolists\Components\TextEntry;
+use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Get;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDivider;
 use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Forms\RepeaterHost;
@@ -249,4 +252,154 @@ it('fails the page that draws a stored list over the limit of an entry', functio
     CabinetLayoutForm::layOut(static fn(): array => [RepeatableEntry::make('drawers')->maxItemsForProcessing(1)->components([TextEntry::make('label')])]);
 
     expect(fn() => ($this->open)())->toThrow(RuntimeError::class, 'The [drawers] list of ' . RepeatableEntry::class . ' holds 2 items');
+});
+
+it('counts what the walk meets beneath the list a client wrote, before the action stores it', function (Closure $entry, mixed $sizes): void {
+    $layOut = static fn(?int $limit): null => CabinetLayoutForm::layOut(static fn(): array => [
+        Repeater::make('details.parts')->components([TextInput::make('name'), $entry($limit)]),
+    ]);
+    $layOut(null);
+    [$client, $tester] = ($this->open)();
+    $key = array_key_first($tester->component()->data['details']['parts']);
+    $tester->set("data.details.parts.{$key}.sizes", $sizes);
+    $layOut(3);
+
+    expect(fn() => $tester->call('save'))->toThrow(HttpException::class, 'holds 4 items')
+        ->and($client->getResponse()->getStatusCode())->toBe(413)
+        ->and($this->reload($this->cabinet)->details['parts'])->toBe([['name' => 'Hinge']]);
+})->with([
+    'a list inside an item of a list without a limit' => [
+        static fn(?int $limit): RepeatableEntry => RepeatableEntry::make('sizes')->components([RepeatableEntry::make('inner')->maxItemsForProcessing($limit)->components([TextEntry::make('cm')])]),
+        [['inner' => array_fill(0, 4, ['cm' => '1'])]],
+    ],
+    'a list inside a section of an item' => [
+        static fn(?int $limit): RepeatableEntry => RepeatableEntry::make('sizes')->components([
+            Section::make('Inner')->components([RepeatableEntry::make('inner')->maxItemsForProcessing($limit)->components([TextEntry::make('cm')])]),
+        ]),
+        [['inner' => array_fill(0, 4, ['cm' => '1'])]],
+    ],
+    'a string under separator()' => [
+        static fn(?int $limit): RepeatableEntry => RepeatableEntry::make('sizes')->separator()->maxItemsForProcessing($limit)->components([TextEntry::make('cm')]),
+        'a,b,c,d',
+    ],
+]);
+
+it('lets visible() of an entry in an item walk the form the entry stands in', function (): void {
+    CabinetLayoutForm::layOut(static fn(): array => [
+        Repeater::make('details.parts')->components([
+            TextInput::make('name'),
+            RepeatableEntry::make('sizes')->maxItemsForProcessing(3)
+                ->visible(static fn(RepeatableEntry $component): bool => $component->getRootContainer()->getFlatStateComponents() !== [])
+                ->components([TextEntry::make('cm')]),
+        ]),
+    ]);
+    [, $tester] = ($this->open)();
+    $key = array_key_first($tester->component()->data['details']['parts']);
+
+    $tester->set("data.details.parts.{$key}.sizes", ($this->sizes)(3))->call('save');
+
+    expect($this->reload($this->cabinet)->details['parts'][0]['sizes'])->toHaveCount(3);
+});
+
+it('runs no closure around an entry outside a repeater earlier or more often for its limit', function (Closure $around): void {
+    $this->seed($cabinet = new Cabinet(['code' => 'x']), new Product('Hasp'));
+    $this->cabinet = $cabinet;
+    $asked = new ArrayObject();
+    $ask = function () use ($asked): array {
+        $asked[] = true;
+
+        return $this->entityManager()->getRepository(Product::class)->findAll();
+    };
+    $runs = function (?int $limit) use ($around, $ask, $asked): array {
+        CabinetLayoutForm::layOut(static fn(): array => [
+            TextInput::make('details.code'),
+            $around($ask, RepeatableEntry::make('details.sizes')->maxItemsForProcessing($limit)->components([TextEntry::make('cm')])),
+        ]);
+        $asked->exchangeArray([]);
+        [, $tester] = ($this->open)();
+        $loaded = count($asked);
+        $tester->set('data.details.code', '7');
+        $changed = count($asked);
+        $tester->call('save');
+
+        return [$loaded, $changed, count($asked)];
+    };
+
+    expect($runs(50))->toBe($runs(null));
+})->with([
+    'the state() of a schema around it' => [static fn(Closure $ask, RepeatableEntry $entry): Group => Group::make()->components(
+        Schema::make()->state(static fn(): array => ['details' => ['sizes' => $ask() === [] ? [] : [['cm' => '1']]]])->components([$entry]),
+    )],
+    'the record() of a section around it, which asks the form' => [static fn(Closure $ask, RepeatableEntry $entry): Section => Section::make()->record(
+        static fn(Get $get): Cabinet => new Cabinet(['sizes' => [['cm' => $get('/data.details.code') ?? throw new LogicException('Asked before the form was filled.'), 'of' => count($ask())]]]),
+    )->components([$entry])],
+]);
+
+it('sends a form what it sends without a limit, however its walks count', function (): void {
+    $this->seed($cabinet = new Cabinet(['parts' => [['name' => 'Hinge', 'sizes' => [['cm' => '40']]]]]));
+    $this->cabinet = $cabinet;
+    $sent = function (?int $limit): array {
+        CabinetLayoutForm::layOut(static fn(): array => [
+            Repeater::make('details.parts')->components([
+                TextInput::make('name'),
+                Section::make()->components([
+                    RepeatableEntry::make('sizes')->maxItemsForProcessing($limit)->components(static fn(): array => [TextEntry::make('cm')]),
+                ]),
+            ]),
+        ]);
+        [, $tester] = ($this->open)();
+        $tester->call('save');
+
+        // Each load gives the item a key of its own.
+        $key = (string) array_key_first($tester->component()->data['details']['parts']);
+
+        return explode($key, json_encode([$tester->component()->data, $tester->component()->oldState], JSON_THROW_ON_ERROR));
+    };
+
+    expect($sent(5))->toBe($sent(null));
+});
+
+it('counts a list a client wrote that a limit declared beneath bounds, and no other', function (): void {
+    CabinetLayoutForm::layOut(static fn(): array => [
+        Repeater::make('details.parts')->components([
+            TextInput::make('name'),
+            RepeatableEntry::make('sizes')->components([TextEntry::make('cm')->hint(static fn(): string => throw new LogicException('An item was built by a walk.'))->visible(false)]),
+        ]),
+    ]);
+    [, $tester] = ($this->open)();
+    $key = array_key_first($tester->component()->data['details']['parts']);
+
+    $tester->set("data.details.parts.{$key}.sizes", ($this->sizes)(4))->call('save');
+
+    expect($this->reload($this->cabinet)->details['parts'][0]['sizes'])->toHaveCount(4);
+});
+
+it('walks no item of a list read off a record, whatever its limit', function (): void {
+    $cabinet = new Cabinet();
+    $cabinet->addDrawer($drawer = new CabinetDrawer('Top'));
+    $drawer->addDivider(new CabinetDivider('Left'));
+    $this->seed($cabinet);
+    $this->cabinet = $cabinet;
+    $asked = new ArrayObject();
+    $askedDuringASave = function (?int $limit) use ($asked): int {
+        CabinetLayoutForm::layOut(static fn(): array => [
+            Repeater::make('drawers')->relationship()->components([
+                TextInput::make('label'),
+                RepeatableEntry::make('dividers')->maxItemsForProcessing($limit)->components([
+                    TextEntry::make('label')->hint(static function () use ($asked): string {
+                        $asked[] = true;
+
+                        return 'Divider';
+                    }),
+                ]),
+            ]),
+        ]);
+        [, $tester] = ($this->open)();
+        $asked->exchangeArray([]);
+        $tester->call('save');
+
+        return count($asked);
+    };
+
+    expect($askedDuringASave(5))->toBe($askedDuringASave(null));
 });

@@ -7,6 +7,7 @@ namespace Sylament\Schemas\State;
 use BackedEnum;
 use DateTimeInterface;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
@@ -815,11 +816,7 @@ class StoredValues implements ResetInterface
      */
     private function isSameForeignKey(EntityManagerInterface $manager, ToOneOwningSideMapping $mapping, mixed $value, array $row): bool
     {
-        $target = $manager->getClassMetadata($mapping->targetEntity);
-
         foreach ($mapping->joinColumns as $column) {
-            $held = is_object($value) ? $target->getFieldValue($value, $target->getFieldForColumn($column->referencedColumnName)) : null;
-
             // A key the row does not hold is not a null one.
             if (! array_key_exists($column->name, $row)) {
                 return false;
@@ -827,7 +824,18 @@ class StoredValues implements ResetInterface
 
             $stored = $row[$column->name];
 
-            if ($held === null ? $stored !== null : (IdentifierFields::printable($held) === null || IdentifierFields::printable($held) !== IdentifierFields::printable($stored))) {
+            if (! is_object($value)) {
+                if ($stored !== null) {
+                    return false;
+                }
+
+                continue;
+            }
+
+            // One with no key yet is stored nowhere, so not here.
+            $held = IdentifierFields::printable($this->readColumn($manager, $value, $column->referencedColumnName));
+
+            if ($held === null || $held !== IdentifierFields::printable($stored)) {
                 return false;
             }
         }
@@ -879,11 +887,42 @@ class StoredValues implements ResetInterface
             $type = $connection->getConfiguration()->getTypeProvider()->get((string) $metadata->getTypeOfField($name));
             $platform = $connection->getDatabasePlatform();
 
-            return $this->isSameShape($type->convertToDatabaseValue($value, $platform), $type->convertToDatabaseValue($stored, $platform));
+            [$value, $stored] = [$type->convertToDatabaseValue($value, $platform), $type->convertToDatabaseValue($stored, $platform)];
+
+            // A server pads a decimal to its column's scale, so the `1.5` a form wrote comes back as `1.50`.
+            if ($metadata->getTypeOfField($name) === Types::DECIMAL && is_string($value) && is_string($stored)) {
+                [$value, $stored] = array_map(static fn(string $decimal): string => str_contains($decimal, '.') ? mb_rtrim(mb_rtrim($decimal, '0'), '.') : $decimal, [$value, $stored]);
+            }
+
+            return $this->isSameShape($value, $stored);
         } catch (Throwable) {
             // A value its type cannot write counts as differing.
             return false;
         }
+    }
+
+    /**
+     * What a record holds for a column of its table, which for one that keys it by an association is that record's. Null
+     * when the mapping names no such column.
+     */
+    private function readColumn(EntityManagerInterface $manager, object $record, string $column): mixed
+    {
+        $metadata = $manager->getClassMetadata($record::class);
+
+        if (isset($metadata->fieldNames[$column])) {
+            return $metadata->getFieldValue($record, $metadata->fieldNames[$column]);
+        }
+
+        foreach ($metadata->getAssociationMappings() as $name => $mapping) {
+            $joined = $mapping instanceof ToOneOwningSideMapping ? $mapping->sourceToTargetKeyColumns[$column] ?? null : null;
+            $value = $joined === null ? null : $metadata->getFieldValue($record, $name);
+
+            if ($joined !== null && is_object($value)) {
+                return $this->readColumn($manager, $value, $joined);
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -11,6 +11,9 @@ use Sylament\Schemas\State\StoredValues;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CachedLantern;
 use Sylament\Tests\Fixtures\Entity\CaselessHandle;
+use Sylament\Tests\Fixtures\Entity\Charter;
+use Sylament\Tests\Fixtures\Entity\CharterSeal;
+use Sylament\Tests\Fixtures\Entity\CharterSealClause;
 use Sylament\Tests\Fixtures\Entity\FolderedPoster;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
@@ -998,6 +1001,43 @@ describe('whether anything differs from it', function (): void {
         $record->price = 1.27;
 
         expect($this->values->differ($record))->toBeTrue();
+    });
+
+    it('finds nothing changed once a flush wrote a decimal string its database pads or trims, until the record holds another', function (string $weight, string $other): void {
+        $record = new FolderedPoster('One');
+        $this->seed($record);
+        $record = $this->entityManager()->find(FolderedPoster::class, $record->id);
+        $this->values->reset();
+        $record->weight = $weight;
+        $this->entityManager()->flush();
+
+        expect($this->values->differ($record))->toBeFalse();
+
+        $record->weight = $other;
+
+        expect($this->values->differ($record))->toBeTrue();
+    })->with([['1.5', '1.05'], ['1.50', '15'], ['100', '1']]);
+
+    it('finds nothing changed on a record that refers to one keyed by an association, once a flush wrote it', function (): void {
+        $clause = new CharterSealClause(new CharterSeal(new Charter(7)), 'first');
+
+        foreach ([$clause->seal->charter, $clause->seal, $clause] as $record) {
+            $this->entityManager()->persist($record);
+            $this->entityManager()->flush();
+        }
+
+        expect($this->values->differ($clause))->toBeFalse();
+    });
+
+    it('finds a record never stored where a flush wrote a to-one the database holds none of', function (): void {
+        $this->poster->artist = null;
+        $this->entityManager()->flush();
+
+        expect($this->values->differ())->toBeFalse();
+
+        $this->poster->artist = new PosterArtist('Typed', 'typed.png');
+
+        expect($this->values->differ())->toBeTrue();
     });
 
     it('finds a to-one switched inside a committed transaction in the database', function (): void {

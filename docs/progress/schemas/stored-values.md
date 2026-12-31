@@ -53,7 +53,8 @@ A null segment of a path is the key of an item, which a caller says since a clie
 A computed record is compared with its row, its fields and the foreign keys of its owning to-ones, and any other with its original data.
 Both sides of a field are compared as its type writes them, so a date counts at its column's precision and a `Uuid` by its value.
 Where one side is a PHP float the two compare as numbers, because a decimal column a property types as `float` holds `2.0` for the `2.00` the database answers, and a float a flush wrote is rounded to its column's scale first, since saving it again would write what the row holds.
-So a value the database changes as it stores it, such as a decimal string it rounds, hides computed and allowed images for the request that wrote it, which fails closed.
+A decimal string is compared without its trailing zeros, since a server pads the `1.5` a form wrote to `1.50`.
+So a value the database changes as it stores it, such as a decimal string it rounds or a `CHAR` it pads, hides computed and allowed images for the request that wrote it, and a `blob` column, whose two streams never compare as one, for every request that wrote its record: both fail closed.
 A `postLoad` listener that changes a mapped field, decrypting or trimming it, makes its record differ in every request a client wrote: Doctrine would write that change at the next flush, and telling it from a client's write would cost a comparison at every load.
 The inverse side of an association of a computed record must point back at it, since only the owning side is written.
 While a transaction is open, every computed record counts as differing, and so does a computed record the application still holds after its manager let go of it, as after `flush()` and `clear()`.

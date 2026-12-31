@@ -22,6 +22,9 @@ class FolderedPoster
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     public ?float $price = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    public ?string $weight = null;
+
     public function __construct(
         #[ORM\Column]
         public string $title = '',

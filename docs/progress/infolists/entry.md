@@ -124,6 +124,9 @@ An action with a `url()` of its own has no click handler in Filament, so its ent
 Here the content is the link the action's own trigger would be, in a new tab where the action says so, its address [checked as any action's is](../actions/can-open-url.md#an-actions-url-is-sanitized-where-filament-only-warns).
 An action that asks for a confirmation such a link can never show [is refused](../actions/can-open-url.md#url-refuses-a-confirmation-it-can-never-show), as its trigger refuses it.
 
+It takes no `data-loading`, as the actions' own triggers take none, where Filament disables it while a request runs: a browser drops the focus of a button that becomes disabled, so a modal could not hand it back, and any request of the host took it away.
+A second click before the first is answered therefore mounts the action again, as on any trigger.
+
 The button carries the click of [the action's triggers](../actions/has-action.md), arm for arm: a method of the host, a browser event, a call of the parent action, a close, a submit, else the mount, whose parameters all of them read from `Action::getMountParameters()`.
 
 The entry's `url()` wins over its action, as in Filament, and a blank or refused one leaves the action.

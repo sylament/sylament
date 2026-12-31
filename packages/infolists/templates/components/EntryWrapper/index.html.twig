@@ -62,7 +62,6 @@
         ? {
             type: action.canSubmitForm ? 'submit' : 'button',
             form: action.getFormId,
-            'data-loading': 'addAttribute(disabled)',
             ...(clickParameters ? stimulus_action('live', 'action', parameters: clickParameters).toArray : {}),
             ...dispatchAttributes,
         }

@@ -10,6 +10,7 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Infolists\Components\Entry;
+use Sylament\Infolists\Components\TextEntry;
 use Sylament\Infolists\Components\ViewEntry;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Section;
@@ -205,6 +206,12 @@ describe('on a live page', function (): void {
         ]);
 
         expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, "Recode cabinet {$this->cabinet->id}, now 4711?");
+    });
+
+    it('keeps its content button enabled while a request runs, so the button keeps the focus', function (): void {
+        $entry = TextEntry::make('label')->action(Action::make('retitle'));
+
+        expect($this->renderEntry($entry, new CabinetDrawer('Oak'))->filter(ActionsSelectors::trigger('retitle') . Selectors::content())->attr('data-loading'))->toBeNull();
     });
 
     it('shows what an action changed in the response of the action, each value beside its own record', function (): void {

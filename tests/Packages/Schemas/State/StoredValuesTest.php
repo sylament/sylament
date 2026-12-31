@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
 use Sylament\Schemas\State\StoredValues;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CachedLantern;
+use Sylament\Tests\Fixtures\Entity\CaselessHandle;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -23,6 +27,7 @@ use Sylament\Tests\Fixtures\Entity\ResidentRole;
 use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Sylament\Tests\Fixtures\Infolists\Record\PosterStamp;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
+use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -111,7 +116,7 @@ describe('what the database holds', function (): void {
             ->and($this->values->differ())->toBeTrue();
     })->with([false, true]);
 
-    it('reads what a committed flush wrote, and none its own collection does not hold', function (): void {
+    it('reads what a committed flush wrote, an item added to a written record by its owning side included', function (): void {
         $this->poster->prints->count();
         $this->poster->cover = 'other.png';
         $print = new PosterPrint('three.png');
@@ -120,7 +125,7 @@ describe('what the database holds', function (): void {
         $this->entityManager()->flush();
 
         expect($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
-            ->and($this->values->read($this->poster, ['prints', 'record-1', 'image']))->toBe(['one.png', 'two.png']);
+            ->and($this->values->read($this->poster, ['prints', 'record-1', 'image']))->toBe(['one.png', 'two.png', 'three.png']);
     });
     it('reads anew after another flush, and again once a transaction it read in was rolled back', function (): void {
         $this->poster->cover = 'second.png';
@@ -192,11 +197,12 @@ describe('what the database holds', function (): void {
             ->and($this->values->read($this->poster, ['prints', 'scan']))->toContain('scan.png');
     });
 
-    it('reads the inverse side of a many-to-many as it was loaded, which fails closed', function (): void {
+    it('reads the inverse side of a many-to-many of an unwritten record as it was loaded, which fails closed', function (): void {
         $plant = new Plant('Fern');
         $this->seed($plant);
         $plant = $this->reload($plant);
         $plant->gardens->count();
+        $this->values->reset();
         $garden = new Garden('Back');
         $garden->plants->add($plant);
         $this->entityManager()->persist($garden);
@@ -428,14 +434,18 @@ describe('what the database holds', function (): void {
             ->and($this->values->differ($crate))->toBeTrue();
     });
 
-    it('finds nothing changed after an ordinary save of a value its column may round', function (): void {
+    it('finds a written value its column rounds differing', function (): void {
         $resident = new Resident('ada@example.com', 'x', ResidentRole::Tenant, new DateTimeImmutable('2020-01-01'), new ResidentAddress('Mill Lane'));
         $this->entityManager()->persist($resident);
         $this->entityManager()->flush();
         $resident->rent = '1.005';
         $this->entityManager()->flush();
 
-        expect($this->values->differ($resident))->toBeFalse();
+        // SQLite keeps every digit, a DECIMAL(n, 2) does not.
+        expect($this->values->differ($resident))->toBe(match (TestPlatform::current()) {
+            TestPlatform::Sqlite => false,
+            default => true,
+        });
     });
 
     it('holds nothing of a new record, a persisted one not yet written, a detached one or an unmapped one', function (): void {
@@ -471,6 +481,189 @@ describe('what the database holds', function (): void {
 
         expect($this->values->read($observatory, ['name']))->toBe(['Lomnický'])
             ->and($this->values->differ())->toBeTrue();
+    });
+});
+
+describe('a record a flush computed', function (): void {
+    it('reads what the flush wrote, where that is not what the record says it held', function (bool $isTransaction): void {
+        $this->entityManager()->getEventManager()->addEventListener([Events::preUpdate], new class {
+            public function preUpdate(PreUpdateEventArgs $event): void
+            {
+                $event->setNewValue('cover', $event->getOldValue('cover'));
+            }
+        });
+        $connection = $this->entityManager()->getConnection();
+
+        if ($isTransaction) {
+            $connection->beginTransaction();
+        }
+
+        $this->poster->cover = 'typed.png';
+        $this->entityManager()->flush();
+
+        if ($isTransaction) {
+            $connection->commit();
+        }
+
+        expect($this->values->read($this->poster, ['cover']))->toBe(['mine.png'])
+            ->and($this->values->differ($this->poster))->toBeTrue();
+    })->with(['out of a transaction' => [false], 'inside a committed one' => [true]]);
+
+    it('reads what a column no insert writes, or a type that rewrites a value, left in the database', function (): void {
+        $crate = new StowedCrate('Old');
+        $crate->status = 'typed';
+        $handle = new CaselessHandle('Typed.png');
+        $this->entityManager()->persist($crate);
+        $this->entityManager()->persist($handle);
+        $this->entityManager()->flush();
+
+        expect($this->values->read($crate, ['status']))->toBe(['pending'])
+            ->and($this->values->read($handle, ['handle']))->toBe(['typed.png']);
+    });
+
+    it('reads nothing of another record into a collection whose owning side the flush left, and differs', function (): void {
+        $other = new Poster('Other', cover: 'other.png');
+        $print = new PosterPrint('theirs.png');
+        $other->addPrint($print);
+        $this->seed($other);
+        $this->entityManager()->clear();
+        $this->values->reset();
+        $poster = $this->entityManager()->find(Poster::class, $this->poster->id);
+        $poster->prints->add($this->entityManager()->find(PosterPrint::class, $print->id));
+        $this->entityManager()->flush();
+
+        expect($this->values->read($poster, ['prints', 'image']))->toBe(['one.png', 'two.png'])
+            ->and($this->values->differ())->toBeTrue();
+    });
+
+    it('differs where a to-many the database does not link holds a record on the inverse side', function (): void {
+        $plant = new Plant('Fern');
+        $garden = new Garden('Back');
+        $this->entityManager()->persist($plant);
+        $this->seed($plant, $garden);
+        $plant = $this->reload($plant);
+        $this->values->reset();
+        $plant->name = 'Moss';
+        $this->entityManager()->flush();
+
+        expect($this->values->differ())->toBeFalse();
+
+        $plant->gardens->add($this->entityManager()->find(Garden::class, $garden->id));
+        $plant->name = 'Ivy';
+        $this->entityManager()->flush();
+
+        expect($this->values->differ())->toBeTrue();
+    });
+
+    it('differs after no committed save of either side of a relation that links both', function (bool $isTransaction): void {
+        $garden = new Garden('Back');
+        $plant = new Plant('Fern');
+        $this->entityManager()->persist($plant);
+        $this->seed($plant, $garden);
+        $garden = $this->reload($garden);
+        $this->values->reset();
+        $connection = $this->entityManager()->getConnection();
+
+        if ($isTransaction) {
+            $connection->beginTransaction();
+        }
+
+        $this->entityManager()->find(Poster::class, $this->poster->id)->addPrint(new PosterPrint('three.png'));
+
+        if (! $isTransaction) {
+            $garden->plants->add($this->entityManager()->find(Plant::class, $plant->id));
+        }
+
+        $this->entityManager()->flush();
+
+        if ($isTransaction) {
+            $connection->commit();
+        }
+
+        expect($this->values->differ())->toBeFalse();
+    })->with(['a one-to-many, inside a transaction' => [true], 'a join table, out of one' => [false]]);
+
+    it('reads a collection loaded in a transaction that was rolled back as the database links it', function (Closure $load): void {
+        $other = new Poster('Other');
+        $print = new PosterPrint('theirs.png');
+        $other->addPrint($print);
+        $this->seed($other);
+        $this->entityManager()->clear();
+        $this->values->reset();
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->entityManager()->find(PosterPrint::class, $print->id)->poster = $this->entityManager()->find(Poster::class, $this->poster->id);
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+        $owner = $load($this->entityManager()->find(Poster::class, $this->poster->id));
+        $connection->rollBack();
+
+        expect($this->values->read($owner, ['prints', 'image']))->toBe(['one.png', 'two.png']);
+    })->with([
+        'after the write' => [static function (Poster $poster): Poster {
+            $poster->prints->count();
+
+            return $poster;
+        }],
+    ]);
+
+    it('reads a related record loaded in a transaction that was rolled back as the database holds it', function (): void {
+        $plant = new Plant('Fern');
+        $garden = new Garden('Back');
+        $this->entityManager()->persist($plant);
+        $this->seed($plant, $garden);
+        $garden = $this->reload($garden);
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $garden->plants->add($this->entityManager()->find(Plant::class, $plant->id));
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+        $plant = $this->entityManager()->find(Plant::class, $plant->id);
+        $plant->gardens->count();
+        $connection->rollBack();
+
+        expect($this->values->read($plant, ['gardens', 'name']))->toBe([]);
+    });
+
+    it("reads nothing of a new record under another one's assigned key", function (Closure $stop): void {
+        $this->seed(new OrderLine(1, 2, 'first'));
+        $this->entityManager()->clear();
+        $line = new OrderLine(1, 2, 'typed');
+        $this->entityManager()->persist($line);
+        $stop($this->entityManager());
+
+        expect($this->values->read($line, ['note']))->toBe([]);
+    })->with([
+        'persisted' => [static fn(): null => null],
+        'computed' => [static fn(EntityManagerInterface $manager) => $manager->getUnitOfWork()->computeChangeSets()],
+    ]);
+
+    it('evicts it from the second-level cache as the response is drawn, which a rollback does not', function (): void {
+        $lantern = new CachedLantern('oil');
+        $this->seed($lantern);
+        $lantern = $this->entityManager()->find(CachedLantern::class, $lantern->id);
+        $this->values->reset();
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $lantern->name = 'typed';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+        $cache = $this->entityManager()->getCache();
+
+        expect($cache?->containsEntity(CachedLantern::class, $lantern->id))->toBeTrue();
+
+        $this->values->onDraw();
+
+        expect($cache?->containsEntity(CachedLantern::class, $lantern->id))->toBeFalse();
+    });
+
+    it('differs while a transaction it was written in is open', function (): void {
+        $this->entityManager()->getConnection()->beginTransaction();
+        $this->poster->cover = 'typed.png';
+        $this->entityManager()->flush();
+
+        expect($this->values->differ($this->poster))->toBeTrue();
+        $this->entityManager()->getConnection()->rollBack();
     });
 });
 
@@ -626,32 +819,21 @@ describe('whether anything differs from it', function (): void {
         expect($values->differ())->toBeTrue();
     })->with([KernelEvents::VIEW, KernelEvents::EXCEPTION]);
 
-    it('asks the database nothing after an ordinary save, and once for each record written after one in a transaction', function (): void {
+    it('asks the database nothing of a record no flush wrote, and once for each one a flush did', function (): void {
+        $before = count($this->statementsRun());
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->values->read($this->poster, ['cover']))->toBe(['mine.png'])
+            ->and($this->statementsRun())->toHaveCount($before);
+
         $this->poster->cover = 'other.png';
         $this->entityManager()->flush();
         $before = count($this->statementsRun());
 
         expect($this->values->differ())->toBeFalse()
-            ->and($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
-            ->and($this->statementsRun())->toHaveCount($before);
-
-        $connection = $this->entityManager()->getConnection();
-        $connection->beginTransaction();
-        $this->poster->cover = 'mine.png';
-        $this->entityManager()->flush();
-        $connection->commit();
-        $before = count($this->statementsRun());
-
-        expect($this->values->differ())->toBeFalse()
             ->and($this->values->differ())->toBeFalse()
+            ->and($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
             ->and($this->statementsRun())->toHaveCount($before + 1);
-
-        $this->poster->artist->name = 'Grace';
-        $this->entityManager()->flush();
-        $before = count($this->statementsRun());
-
-        expect($this->values->differ())->toBeFalse()
-            ->and($this->statementsRun())->toHaveCount($before);
     });
 
     it('finds a to-one switched inside a committed transaction in the database', function (): void {

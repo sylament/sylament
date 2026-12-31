@@ -49,7 +49,7 @@ class Poster
     #[ORM\Column(nullable: true)]
     public ?DateTimeImmutable $pinnedAt = null;
 
-    #[ORM\Column(type: PosterStampType::NAME, nullable: true)]
+    #[ORM\Column(type: PosterStampType::NAME, length: 64, nullable: true)]
     public ?PosterStamp $stamp = null;
 
     #[ORM\Column(type: UuidType::NAME, nullable: true)]

@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
+use Doctrine\ORM\Events;
 use League\Flysystem\Config;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
@@ -244,6 +247,24 @@ describe('what a form wrote onto a record', function (): void {
             ->and(RecordingStorage::$asked)->not->toContain('secret.png');
     });
 
+    it('signs no path after a good edit whose listener keeps the old value, while the row still holds the typed one', function (): void {
+        $manager = fn(): EntityManagerInterface => $this->entityManager();
+        PosterTable::layOut($this->columns, edit: static fn(EditAction $action): EditAction => $action->before(static function () use ($manager): void {
+            $manager()->getEventManager()->addEventListener([Events::preUpdate], new class {
+                public function preUpdate(PreUpdateEventArgs $event): void
+                {
+                    $event->setNewValue('cover', $event->getOldValue('cover'));
+                }
+            });
+        }));
+        $table = $this->createLiveComponent(PosterTable::class);
+
+        $table->mountAction(TestAction::make('edit')->table($this->poster))->fillForm(['cover' => 'secret.png'])->callMountedAction();
+
+        expect(($this->sources)($table))->toBe(['-', '-', '-'])
+            ->and(RecordingStorage::$asked)->not->toContain('secret.png');
+    });
+
     it('signs none after a transaction the save ran in was rolled back', function (Closure $finish): void {
         PosterTable::layOut($this->columns, edit: static fn(EditAction $action): EditAction => $action->databaseTransaction()->after($finish));
         $table = $this->createLiveComponent(PosterTable::class);
@@ -257,7 +278,7 @@ describe('what a form wrote onto a record', function (): void {
 
         expect(($this->sources)($table))->toBe(['-', '-', '-'])
             ->and(RecordingStorage::$asked)->not->toContain('secret.png')
-            ->and($this->entityManager()->getConnection()->fetchOne('select cover from poster'))->toBe('mine.png');
+            ->and($this->entityManager()->getConnection()->fetchOne('select cover from Poster'))->toBe('mine.png');
     })->with([
         'halt()' => [static fn(Action $action) => $action->halt(shouldRollBackDatabaseTransaction: true)],
         'cancel()' => [static fn(Action $action) => $action->cancel(shouldRollBackDatabaseTransaction: true)],

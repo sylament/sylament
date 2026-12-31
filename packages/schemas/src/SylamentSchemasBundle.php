@@ -95,7 +95,7 @@ class SylamentSchemasBundle extends SylamentBundle
             ->args([service(ManagerRegistry::class)->nullOnInvalid(), service(PropertyAccessor::class)])
             ->alias(AssociationReader::class, 'sylament_schemas.association_reader');
 
-        // One per request: it remembers what the flushes wrote. `onFlush` runs first, ahead of a listener that refuses it.
+        // One per request: it remembers which records the flushes computed. `onFlush` runs first, ahead of a listener that refuses it.
         $services
             ->set('sylament_schemas.stored_values', StoredValues::class)
             ->args([service(ManagerRegistry::class)->nullOnInvalid(), service('request_stack')->nullOnInvalid()])

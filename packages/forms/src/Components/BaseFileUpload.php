@@ -36,6 +36,7 @@ use Traversable;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
+use function Sylament\Support\has_parent_directory_segment;
 use function Sylament\Support\sanitize_url;
 use function Sylament\Support\wrap;
 
@@ -853,7 +854,8 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
             return true;
         }
 
-        if ($this->allowFilePathUsing instanceof Closure) {
+        // Security: a callback that asks for a prefix would admit `shared/../secret.png`.
+        if ($this->allowFilePathUsing instanceof Closure && ! has_parent_directory_segment($file)) {
             return (bool) $this->evaluateCallback($this->allowFilePathUsing, ['file' => $file]);
         }
 

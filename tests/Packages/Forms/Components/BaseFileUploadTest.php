@@ -583,6 +583,22 @@ describe('preventFilePathTampering()', function (): void {
             ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
     });
 
+    it('refuses a path that climbs out of the folder its callback allows, one the record stores apart', function (string $path): void {
+        $tester = $this->createLiveComponent(GuardedUploadForm::class)
+            ->fillForm(['shared' => $path])
+            ->call('save')
+            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
+        /** @var GuardedUploadForm $host */
+        $host = $tester->component();
+        $field = $host->getSchema('form')->getComponentByStatePath('data.shared');
+
+        expect($field)->toBeInstanceOf(FileUpload::class)
+            ->and($field->isFilePathAuthorized($path, [$path]))->toBeTrue();
+    })->with([
+        'by slashes' => ['public/../secret.png'],
+        'by backslashes' => ['public/..\\secret.png'],
+    ]);
+
     it("stores the field's own upload at save and lets the browser remove one, deleting its temporary file", function (): void {
         $tester = $this->createLiveComponent(GuardedUploadForm::class);
         FileUploadFixtures::upload($tester, 'document', 'k1', FileUploadFixtures::file('pixel.png'));

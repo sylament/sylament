@@ -11,6 +11,7 @@ use function Sylament\Support\diff_for_humans;
 use function Sylament\Support\except;
 use function Sylament\Support\filled;
 use function Sylament\Support\get_record_label;
+use function Sylament\Support\has_parent_directory_segment;
 use function Sylament\Support\only;
 use function Sylament\Support\plural;
 use function Sylament\Support\sanitize_css_color;
@@ -61,6 +62,19 @@ it('wraps null into an empty array and a scalar or object into a one-element arr
         ->and(wrap('a'))->toBe(['a'])
         ->and(wrap($object))->toBe([$object]);
 });
+
+it('finds a .. segment of a path, by either separator, and none in a name that holds two dots', function (string $path, bool $hasSegment): void {
+    expect(has_parent_directory_segment($path))->toBe($hasSegment);
+})->with([
+    'between slashes' => ['shared/../secret.png', true],
+    'between backslashes' => ['shared\\..\\secret.png', true],
+    'at the start' => ['../secret.png', true],
+    'at the end' => ['shared/..', true],
+    'the whole path' => ['..', true],
+    'two dots inside a name' => ['shared/a..b.png', false],
+    'three dots' => ['shared/.../a.png', false],
+    'a name that begins with two dots' => ['shared/..a.png', false],
+]);
 
 it('refuses a URL the browser could read as something other than it shows', function (mixed ...$arguments): void {
     expect(sanitize_url(...$arguments))->toBeNull();

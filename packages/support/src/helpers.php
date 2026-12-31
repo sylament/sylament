@@ -58,6 +58,16 @@ function filled(mixed $value): bool
 }
 
 /**
+ * Whether a path has a `..` segment, by `/` or `\\`, which a storage resolves out of the folder the path begins in.
+ *
+ * @internal
+ */
+function has_parent_directory_segment(string $path): bool
+{
+    return in_array('..', explode('/', str_replace('\\', '/', $path)), true);
+}
+
+/**
  * Null for a blank URL, one carrying raw whitespace or control characters, one hiding a control
  * character behind an entity or, before its query or fragment, a percent escape, or one whose
  * scheme is outside the allow-list; the original string otherwise. A relative URL has no scheme

@@ -8,6 +8,7 @@ use Closure;
 use LogicException;
 use Stringable;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Contracts\HasKeyedItems;
 use Sylament\Schemas\State\StoredValues;
 use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasImageItems;
@@ -159,13 +160,20 @@ class ImageEntry extends Entry
 
     /**
      * The record that owns what this entry shows, and the entry's path below it: its container's constant state, or,
-     * where that is what a form's or a repeatable entry's items hold, the record around them.
+     * where that is what a form's or a repeatable entry's items hold, the record around them. Security: the key of an item
+     * is null in it, because a client picks that key, so it must name no association and no key of a column.
      *
-     * @return array{mixed, list<string>}
+     * @return array{mixed, list<string|null>}
      */
     private function findStatePathBelowRecord(): array
     {
         $segments = $this->splitPath($this->getStatePath());
+
+        for ($item = $this->getContainer(); ($parent = $item->getParentComponent()) instanceof Component; $item = $parent->getContainer()) {
+            if ($parent instanceof HasKeyedItems || $parent instanceof RepeatableEntry) {
+                array_splice($segments, count($this->splitPath($item->getStatePath())) - 1, 1, [null]);
+            }
+        }
         $container = $this->getContainer();
 
         // An item of a repeatable entry that is no record holds a part of the one around it.

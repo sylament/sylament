@@ -85,6 +85,47 @@ describe('what a client can make it show', function (): void {
         'over a relation' => [static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('image'), $vaulted(ImageEntry::make('image'))])], 'prints', 'image', 'mine.png'],
     ]);
 
+    it('reads nothing by the key a client gives an item, though it names an association or a key of the stored map', function (Closure $layout, Closure $write): void {
+        $poster = $this->entityManager()->getRepository(Poster::class)->findOneBy(['title' => 'One']);
+        $poster->gallery = ['a' => ['path' => 'mine.png'], 'path' => 'theirs.png'];
+        $this->entityManager()->flush();
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => $layout($vaulted));
+        $shown = [];
+
+        ImageProbe::warnings(function () use ($write, &$shown): void {
+            $component = $this->createLiveComponent(PosterPage::class);
+            $component->render();
+            $shown = ImageProbe::shown($write($component)->render()->crawler());
+        });
+
+        expect($shown)->toContain('-')
+            ->and($shown)->not->toContain('mine.png', 'theirs.png')
+            ->and(RecordingStorage::$asked)->not->toContain('theirs.png');
+    })->with([
+        // `prints.poster.cover` is the poster's own file, which no print stores.
+        'a relation repeater' => [
+            static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))])],
+            static fn(Testable $component): Testable => $component->set('data.prints', ['poster' => ['cover' => 'mine.png']]),
+        ],
+        "a repeatable entry over \$get()" => [
+            static fn(Closure $vaulted): array => [TextInput::make('q'), RepeatableEntry::make('prints')->state(static fn(Get $get) => $get('q'))->components([$vaulted(ImageEntry::make('cover'))])],
+            static fn(Testable $component): Testable => $component->set('data.q', ['poster' => ['cover' => 'mine.png']]),
+        ],
+        // `gallery.path` holds a path of its own, which is no item's.
+        'a stored map with a key of the name' => [
+            static fn(Closure $vaulted): array => [TextInput::make('q'), RepeatableEntry::make('gallery')->state(static fn(Get $get) => $get('q'))->components([$vaulted(ImageEntry::make('path'))])],
+            static fn(Testable $component): Testable => $component->set('data.q', ['path' => ['path' => 'theirs.png']]),
+        ],
+        'a repeatable entry inside another' => [
+            static fn(Closure $vaulted): array => [TextInput::make('q'), RepeatableEntry::make('prints')->state(static fn(Get $get) => $get('q'))->components([
+                RepeatableEntry::make('gallery')->components([$vaulted(ImageEntry::make('path'))]),
+            ])],
+            static fn(Testable $component): Testable => $component->set('data.q', ['poster' => ['gallery' => ['path' => ['path' => 'theirs.png']]]]),
+        ],
+    ]);
+
     it('signs the stored paths of a repeatable entry inside a repeater item, and none a client typed or added there', function (): void {
         $poster = $this->entityManager()->getRepository(Poster::class)->findOneBy(['title' => 'One']);
         $poster->gallery = [['shots' => [['path' => 'mine.png']]]];

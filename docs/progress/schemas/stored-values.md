@@ -44,6 +44,7 @@ Otherwise original data answers, and the snapshot of a collection, so an item ad
 
 A read that fails or finds nothing stores nothing, and so do a new, a detached and an unmapped record.
 A path is mapped or not by the class alone, subclasses of a related one included, whether or not the record is managed.
+A null segment of a path is the key of an item, which a caller says since a client picks it: it stands for every record of a to-many and every entry of a list or a map, and no other segment is skipped.
 
 ### What differs from the database
 

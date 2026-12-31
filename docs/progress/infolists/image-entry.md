@@ -27,6 +27,7 @@ The entry adds the partial, the stylesheet, its default heights and `limitedRema
 | `getCustomVisibility()` | [`ImageEntry::getCustomVisibility()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | skipped | — | [diverges](../support/has-state-items.md#url-minting-is-the-registrys-and-visibility-defers-to-the-storage) |
 | [Which stored paths get a URL: `canResolveStoredFile()`](../../../packages/infolists/src/Components/ImageEntry.php) | [`ImageEntry::getStoredFilePaths()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | done | — | [diverges](#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) · [semantics](#what-a-developer-allows-and-why) · [semantics](#what-nothing-here-can-see) |
 | [`preventFilePathTampering()` / `shouldPreventFilePathTampering()`](../../../packages/infolists/src/Components/ImageEntry.php) | [`BaseFileUpload::preventFilePathTampering()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) |
+| [The key of an item, in the path the record is asked about](../../../packages/infolists/src/Components/ImageEntry.php) | — (Sylament-only) | done | — | [semantics](#an-items-key-names-nothing) |
 | [`setStoredValues()`](../../../packages/infolists/src/Components/ImageEntry.php) | — (Sylament-only) | done | — | [semantics](#what-nothing-here-can-see) |
 | [The partial: a link and a tooltip per image, the placeholder and the empty tooltip](../../../packages/infolists/templates/partials/ImageEntry/index.html.twig) | [`ImageEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/ImageEntry.php) | done | — | [column.md](../tables/column.md#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) |
 | [`image-entry.css`](../../../packages/infolists/assets/src/styles/components/image-entry.css) | [`components/image.css`](../../../vendor/filament/infolists/resources/css/components/image.css) | done | — | [diverges](../support/has-state-items.md#the-sy-size-base-css-arm-is-not-ported) |
@@ -63,6 +64,11 @@ An item of a `RepeatableEntry` that is no record holds a part of the record arou
 A refused path draws no `url()` of its own image, since that link would be the refused file's.
 `defaultImageUrl()`, `alt()`, `tooltip()` and `extraImgAttributes()` still get the value, which may be what a client typed, so a `defaultImageUrl()` closure must not build a file's link from it.
 
+### An item's key names nothing
+
+A client picks the key of an item in a repeater or in a repeatable entry over a list it writes, so a key is no part of the path the record is asked about.
+It stands for every record of an association and every entry of a column that holds a list or a map, and it never names an association or a key of its own: an item keyed `poster` in a repeater of prints would otherwise read the poster's file.
+
 ### What nothing here can see
 
 - An allowed path is the developer's to vouch for: a `state()` closure that reads `$get()`, a property of the host, `$arguments` or the request hands the client the choice of it.
@@ -81,7 +87,7 @@ Filament refuses a private path only when the state is marked as coming from the
 A browser-written path reaches an entry unmarked through a component's own `state()` or `default()` closure, a layout's `record()` closure, a schema's `state()` over the host's properties, and a record that a refused save left holding what was typed.
 Sylament also reads a file's visibility from its storage, so testing the configured visibility as Filament does would not be enough.
 
-So a path, never a URL or a `data:` state, gets a URL when the database stores it at the entry's own place on the record that owns the state, an item's key matching any and `separator()` splitting a stored value, or when the developer [allows it](#what-a-developer-allows-and-why).
+So a path, never a URL or a `data:` state, gets a URL when the database stores it at the entry's own place on the record that owns the state, an item's key [naming nothing](#an-items-key-names-nothing) and `separator()` splitting a stored value, or when the developer [allows it](#what-a-developer-allows-and-why).
 Otherwise the image is the default one or none, before the storage is asked about the path.
 A path the record does not store and nobody allowed is not an error: it is [logged or thrown by the kernel](#what-a-developer-allows-and-why).
 Nothing searches what the client sent.

@@ -90,7 +90,9 @@ describe('what the database holds', function (): void {
         "every item's of a list" => [['gallery', 'x', 'path'], ['a.png', 'b.png']],
         "one item's by its own key" => [['gallery', '1', 'path'], ['b.png']],
         "every record's of a collection" => [['prints', 'image'], ['one.png', 'two.png']],
-        "a collection's behind a key that names a record" => [['prints', 'record-1', 'image'], ['one.png', 'two.png']],
+        "a collection's behind the key of an item, which names nothing" => [['prints', null, 'image'], ['one.png', 'two.png']],
+        "nothing behind a key that names no association, told to be one" => [['prints', 'record-1', 'image'], []],
+        "every item's behind an item's key" => [['gallery', null, 'path'], ['a.png', 'b.png']],
         "a related record's" => [['artist', 'portrait'], ['ada.png']],
         'a field under any further key, as a single upload holds it' => [['cover', 'b099'], ['mine.png']],
         'nothing it does not map' => [['coverPath'], []],
@@ -129,7 +131,7 @@ describe('what the database holds', function (): void {
         $this->entityManager()->flush();
 
         expect($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
-            ->and($this->values->read($this->poster, ['prints', 'record-1', 'image']))->toBe(['one.png', 'two.png', 'three.png']);
+            ->and($this->values->read($this->poster, ['prints', null, 'image']))->toBe(['one.png', 'two.png', 'three.png']);
     });
     it('reads anew after another flush, and again once a transaction it read in was rolled back', function (): void {
         $this->poster->cover = 'second.png';

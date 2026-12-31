@@ -265,23 +265,23 @@ class StoredValues implements ResetInterface
     /**
      * Whether a path below the record names a place Doctrine maps, by the record's class alone.
      *
-     * @param list<string> $segments
+     * @param list<string|null> $segments null for the key of an item, which names nothing
      */
     public function isMapped(object $record, array $segments): bool
     {
         $manager = $this->findManager($record) ?? $this->managers?->getManagerForClass($record::class);
 
         return $manager instanceof EntityManagerInterface
-            && $this->isMappedBelow($manager, $manager->getClassMetadata($record::class), $segments);
+            && $this->isMappedBelow($manager, $manager->getClassMetadata($record::class), array_values(array_filter($segments, is_string(...))));
     }
 
     /**
-     * The values the database holds at a path below the record, leniently about the keys a form's items have of their
-     * own: a list matches a key it does not have, a scalar is found under any further key, and behind a to-many
-     * association the first segment may name one of its records or be left out. Nothing for a record no manager holds,
-     * or the database does not.
+     * The values the database holds at a path below the record. A null segment is the key of an item: it names no
+     * association and no place, and stands for every record of a to-many and every entry of a column that holds a list or
+     * a map. A list also matches a key it does not have, and a scalar is found under any further key. Nothing for a
+     * record no manager holds, or the database does not.
      *
-     * @param list<string> $segments
+     * @param list<string|null> $segments
      *
      * @return list<mixed>
      */
@@ -306,6 +306,7 @@ class StoredValues implements ResetInterface
         }
 
         $metadata = $manager->getClassMetadata($record::class);
+        $segments = $this->skipItemKeys($segments);
 
         for ($length = count($segments); $length > 0; $length--) {
             $name = implode('.', array_slice($segments, 0, $length));
@@ -343,7 +344,7 @@ class StoredValues implements ResetInterface
             $values = [];
 
             foreach ($items as $item) {
-                array_push($values, ...$this->read($item, $rest), ...$this->read($item, array_slice($rest, 1)));
+                array_push($values, ...$this->read($item, $rest));
             }
 
             return $values;
@@ -402,7 +403,7 @@ class StoredValues implements ResetInterface
 
     /**
      * @param ClassMetadata<object> $metadata
-     * @param list<string>          $segments
+     * @param list<string|null>     $segments
      */
     private function isMappedBelow(EntityManagerInterface $manager, ClassMetadata $metadata, array $segments): bool
     {
@@ -435,7 +436,7 @@ class StoredValues implements ResetInterface
     }
 
     /**
-     * @param list<string> $segments
+     * @param list<string|null> $segments
      *
      * @return list<mixed>
      */
@@ -454,11 +455,13 @@ class StoredValues implements ResetInterface
      * The associations a path may cross, each joined once, keyed by `alias.name`.
      *
      * @param ClassMetadata<object> $metadata
-     * @param list<string>          $segments
+     * @param list<string|null>     $segments
      * @param array<string, string> $joins
      */
     private function collectJoins(EntityManagerInterface $manager, ClassMetadata $metadata, array $segments, string $alias, array &$joins): void
     {
+        $segments = $this->skipItemKeys($segments);
+
         for ($length = count($segments); $length > 0; $length--) {
             $name = implode('.', array_slice($segments, 0, $length));
             $rest = array_slice($segments, $length);
@@ -470,10 +473,6 @@ class StoredValues implements ResetInterface
             $joined = $joins["{$alias}.{$name}"] ??= 'sy_stored' . count($joins);
             $target = $manager->getClassMetadata($metadata->getAssociationTargetClass($name));
             $this->collectJoins($manager, $target, $rest, $joined, $joins);
-
-            if ($metadata->isCollectionValuedAssociation($name)) {
-                $this->collectJoins($manager, $target, array_slice($rest, 1), $joined, $joins);
-            }
         }
     }
 
@@ -583,12 +582,14 @@ class StoredValues implements ResetInterface
     /**
      * @param ClassMetadata<object>   $metadata
      * @param array<array-key, mixed> $row
-     * @param list<string>            $segments
+     * @param list<string|null>       $segments
      *
      * @return list<mixed>
      */
     private function readRow(EntityManagerInterface $manager, ClassMetadata $metadata, array $row, array $segments): array
     {
+        $segments = $this->skipItemKeys($segments);
+
         for ($length = count($segments); $length > 0; $length--) {
             $name = implode('.', array_slice($segments, 0, $length));
             $rest = array_slice($segments, $length);
@@ -618,10 +619,6 @@ class StoredValues implements ResetInterface
                 }
 
                 array_push($values, ...$this->readRow($manager, $target, $item, $rest));
-
-                if ($isCollection) {
-                    array_push($values, ...$this->readRow($manager, $target, $item, array_slice($rest, 1)));
-                }
             }
 
             return $values;
@@ -631,7 +628,23 @@ class StoredValues implements ResetInterface
     }
 
     /**
-     * @param list<string> $segments
+     * The key of an item among the records of an association, whose records are all read anyway.
+     *
+     * @param list<string|null> $segments
+     *
+     * @return list<string|null>
+     */
+    private function skipItemKeys(array $segments): array
+    {
+        while ($segments !== [] && $segments[0] === null) {
+            array_shift($segments);
+        }
+
+        return $segments;
+    }
+
+    /**
+     * @param list<string|null> $segments
      *
      * @return list<mixed>
      */
@@ -659,6 +672,13 @@ class StoredValues implements ResetInterface
         }
 
         $segment = array_shift($segments);
+
+        if ($segment === null) {
+            // An item holds what lies below its key, so an entry that holds nothing below is none.
+            $items = $segments === [] ? $value : array_filter($value, is_array(...));
+
+            return array_merge([], ...array_map(fn(mixed $item): array => $this->readBelow($item, $segments), array_values($items)));
+        }
 
         if (array_key_exists($segment, $value)) {
             return $this->readBelow($value[$segment], $segments);

@@ -6,7 +6,6 @@ namespace Sylament\Infolists\Components;
 
 use Closure;
 use LogicException;
-use Stringable;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Contracts\HasKeyedItems;
 use Sylament\Schemas\State\StoredValues;
@@ -105,7 +104,7 @@ class ImageEntry extends Entry
         [$record, $segments] = $this->findStatePathBelowRecord();
         $record = is_object($record) ? $record : null;
 
-        if ($record !== null && $this->isAmong($path, $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)))) {
+        if ($record !== null && $storedValues->isAmong($path, $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())) {
             return true;
         }
 
@@ -148,7 +147,7 @@ class ImageEntry extends Entry
      */
     private function isDefaultImage(string $path): bool
     {
-        if (! $this->hasDefaultState || ! $this->isAmong($path, array_values(wrap($this->getDefaultState())))) {
+        if (! $this->hasDefaultState || ! $this->storedValues?->isAmong($path, array_values(wrap($this->getDefaultState())), $this->getSeparator())) {
             return false;
         }
 
@@ -214,22 +213,6 @@ class ImageEntry extends Entry
 
             $container = $parent->getContainer();
         }
-    }
-
-    /**
-     * Whether the path is one of the values, or one of the parts `separator()` splits a value into.
-     *
-     * @param list<mixed> $values
-     */
-    private function isAmong(string $path, array $values): bool
-    {
-        $separator = $this->getSeparator();
-
-        return array_any(
-            $values,
-            static fn(mixed $value): bool => (is_scalar($value) || $value instanceof Stringable)
-                && ((string) $value === $path || ($separator !== null && $separator !== '' && in_array($path, explode($separator, (string) $value), true))),
-        );
     }
 
     /**

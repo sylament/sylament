@@ -21,6 +21,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use ReflectionClass;
+use Stringable;
 use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\Identity\IdentifierFields;
 use Sylament\Schemas\Identity\RecordKey;
@@ -351,6 +352,20 @@ class StoredValues implements ResetInterface
         }
 
         return [];
+    }
+
+    /**
+     * Whether the path is one of the values, or one of the parts the separator splits a value into.
+     *
+     * @param list<mixed> $values
+     */
+    public function isAmong(string $path, array $values, ?string $separator): bool
+    {
+        return array_any(
+            $values,
+            static fn(mixed $value): bool => (is_scalar($value) || $value instanceof Stringable)
+                && ((string) $value === $path || ($separator !== null && $separator !== '' && in_array($path, explode($separator, (string) $value), true))),
+        );
     }
 
     private function mayHoldClientValues(): bool

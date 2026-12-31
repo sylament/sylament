@@ -14,7 +14,7 @@ It is one service a request, forgotten at `kernel.reset`, and it hears `onFlush`
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`isMapped()` / `read()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-a-record-stores) |
+| [`isMapped()` / `read()` / `isAmong()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-a-record-stores) |
 | [`differ()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-differs-from-the-database) |
 | [`onFlush()` / `postPersist()` / `postUpdate()` / `postFlush()` / `onDraw()` / `evictComputed()` / `reset()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#when-original-data-answers) · [semantics](#a-rollback-leaves-the-second-level-cache-holding-what-was-written) · [semantics](#what-nothing-here-can-see) |
 

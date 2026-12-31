@@ -69,13 +69,8 @@ class ImageColumn extends Column
             return ! $storedValues->differ($record);
         }
 
-        $separator = $this->getSeparator();
-
         // A getter may answer other than its column holds, which is the server's while nothing differs.
-        return array_any(
-            $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)),
-            static fn(mixed $value): bool => is_string($value)
-                && ($value === $path || ($separator !== null && $separator !== '' && in_array($path, explode($separator, $value), true))),
-        ) || ! $storedValues->differ($record);
+        return $storedValues->isAmong($path, $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())
+            || ! $storedValues->differ($record);
     }
 }

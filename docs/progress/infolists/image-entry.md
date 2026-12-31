@@ -68,6 +68,8 @@ A refused path draws no `url()` of its own image, since that link would be the r
 
 A client picks the key of an item in a repeater or in a repeatable entry over a list it writes, so a key is no part of the path the record is asked about.
 It stands for every record of an association and every entry of a column that holds a list or a map, and it never names an association or a key of its own: an item keyed `poster` in a repeater of prints would otherwise read the poster's file.
+A key with a dot adds more than one segment to the path, so an entry in such an item is asked about no record at all; only a client writes one there, since a repeatable entry hashes the key of a list that has a dot.
+A slot beside the items, such as `belowContent()`, stands under the same component and has no key.
 
 ### What nothing here can see
 

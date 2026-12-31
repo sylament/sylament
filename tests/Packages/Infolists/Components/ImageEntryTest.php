@@ -109,6 +109,10 @@ describe('what a client can make it show', function (): void {
             static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))])],
             static fn(Testable $component): Testable => $component->set('data.prints', ['poster' => ['cover' => 'mine.png']]),
         ],
+        'a relation repeater, by a key with a dot, which adds two segments' => [
+            static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))])],
+            static fn(Testable $component): Testable => $component->set('data.prints', ['poster.x' => ['cover' => 'any.png'], 'poster' => ['x' => ['cover' => 'mine.png']]]),
+        ],
         "a repeatable entry over \$get()" => [
             static fn(Closure $vaulted): array => [TextInput::make('q'), RepeatableEntry::make('prints')->state(static fn(Get $get) => $get('q'))->components([$vaulted(ImageEntry::make('cover'))])],
             static fn(Testable $component): Testable => $component->set('data.q', ['poster' => ['cover' => 'mine.png']]),
@@ -124,6 +128,16 @@ describe('what a client can make it show', function (): void {
             ])],
             static fn(Testable $component): Testable => $component->set('data.q', ['poster' => ['gallery' => ['path' => ['path' => 'theirs.png']]]]),
         ],
+    ]);
+
+    it('signs a stored path in a slot of a component that has items, which stands beside them and has no key', function (Closure $component): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        PosterPage::layOut(static fn(): array => [$component()->belowContent([$vaulted(ImageEntry::make('image'))])]);
+
+        expect(ImageProbe::shown($this->createLiveComponent(PosterPage::class)->render()->crawler()))->toBe(['mine.png']);
+    })->with([
+        'a repeatable entry' => [static fn(): RepeatableEntry => RepeatableEntry::make('prints')->components([])],
+        'a relation repeater' => [static fn(): Repeater => Repeater::make('prints')->relationship()->components([TextInput::make('image')])],
     ]);
 
     it('signs the stored paths of a repeatable entry inside a repeater item, and none a client typed or added there', function (): void {

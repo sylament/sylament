@@ -169,10 +169,24 @@ class ImageEntry extends Entry
         $segments = $this->splitPath($this->getStatePath());
 
         for ($item = $this->getContainer(); ($parent = $item->getParentComponent()) instanceof Component; $item = $parent->getContainer()) {
-            if ($parent instanceof HasKeyedItems || $parent instanceof RepeatableEntry) {
-                array_splice($segments, count($this->splitPath($item->getStatePath())) - 1, 1, [null]);
+            if (! $parent instanceof HasKeyedItems && ! $parent instanceof RepeatableEntry) {
+                continue;
+            }
+
+            $position = count($this->splitPath($parent->getStatePath()));
+            $keyLength = count($this->splitPath($item->getStatePath())) - $position;
+
+            // Security: a key with a dot, which only a client writes, would name a place by the segments it adds.
+            if ($keyLength > 1) {
+                return [null, $segments];
+            }
+
+            // A slot beside the items, such as belowContent(), adds no key.
+            if ($keyLength === 1) {
+                array_splice($segments, $position, 1, [null]);
             }
         }
+
         $container = $this->getContainer();
 
         // An item of a repeatable entry that is no record holds a part of the one around it.

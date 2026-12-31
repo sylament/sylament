@@ -60,6 +60,11 @@ trait HasImageItems
      */
     protected bool $isDrawingItems = false;
 
+    /**
+     * @internal machinery state: whether these items have already reported a path they refused
+     */
+    protected bool $hasReportedRefusal = false;
+
     protected string|Closure|null $diskName = null;
 
     protected string|Closure|null $visibility = null;
@@ -496,6 +501,7 @@ trait HasImageItems
         }
 
         $this->isDrawingItems = true;
+        $this->hasReportedRefusal = false;
 
         try {
             return $this->resolveImageItems($values, $relatedRecords);

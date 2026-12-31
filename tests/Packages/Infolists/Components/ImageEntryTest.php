@@ -172,6 +172,18 @@ describe('what a client can make it show', function (): void {
         'a class Doctrine does not map' => [static fn(Closure $vaulted): Schema => Schema::make()->record((object) ['cover' => 'mine.png'])->components([$vaulted(ImageEntry::make('cover'))])],
     ]);
 
+    it('warns once per entry and render, however many images it refuses', function (): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $schema = Schema::make()->record(new Poster())->components([$vaulted(ImageEntry::make('logo')->state(['mine.png', 'own.png', 'other.png']))]);
+
+        $warnings = ImageProbe::warnings(function () use ($schema): void {
+            $this->renderViewComponent($schema);
+            $this->renderViewComponent($schema);
+        });
+
+        expect($warnings)->toHaveCount(2);
+    });
+
     it("shows the default image, without throwing, at a mapped place or over a state marked as the client's", function (Closure $schema): void {
         $vaulted = ImageProbe::vaulted($this->vault);
 

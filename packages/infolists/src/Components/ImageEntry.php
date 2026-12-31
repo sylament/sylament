@@ -127,6 +127,12 @@ class ImageEntry extends Entry
             return false;
         }
 
+        if ($this->isDrawingItems && $this->hasReportedRefusal) {
+            return false;
+        }
+
+        $this->hasReportedRefusal = true;
+
         // No value may break a page that works: a kernel in debug throws this, any other logs it.
         trigger_error(sprintf(
             "Entry [%1\$s] shows its default image for a path the record does not store there. Allow it with ImageEntry::make('%1\$s')->preventFilePathTampering(allowFilePathUsing: fn (string \$file): bool => …), answering true for the paths you vouch for, or allow every path with preventFilePathTampering(false).",

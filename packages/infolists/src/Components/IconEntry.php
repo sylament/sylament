@@ -69,12 +69,13 @@ class IconEntry extends Entry
     }
 
     /**
-     * Unset, the answer comes from the mapping of the field the entry is named after on the record it stands on: false
-     * for an array and for a record no Doctrine manager maps.
+     * Unset, the answer comes from the mapping of the field the entry is named after on the record its value is read
+     * off: false for a `state()` of its own, for an array and for a record no Doctrine manager maps.
      */
     protected function isBooleanState(): bool
     {
-        $record = $this->getRecord();
+        // Not getRecord(), which around an item that is an array, or a layout over one, answers the record further out.
+        $record = $this->hasConstantState ? null : $this->getContainer()->getConstantState();
 
         if (!is_object($record) || !$this->managerRegistry instanceof ManagerRegistry) {
             return false;

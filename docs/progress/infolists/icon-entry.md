@@ -24,7 +24,7 @@ Its icon list, its boolean arms and its size come from support's `HasIconItems`,
 | [`$template`](../../../packages/infolists/src/Components/IconEntry.php) + [the partial it names](../../../packages/infolists/templates/partials/IconEntry/index.html.twig) | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](text-entry.md#the-partial-draws-the-columns-shape) |
 | `boolean()`, `true()`, `false()`, `trueIcon()`, `trueColor()`, `falseIcon()`, `falseColor()`, `size()`, `listWithLineBreaks()` and their getters | [`IconEntry`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md) |
 | `icon()`, `icons()`, `color()`, `colors()`, `tooltip()` and `url()` per value | [`Concerns\HasIcon`](../../../vendor/filament/infolists/src/Components/Concerns/HasIcon.php), [`Concerns\HasColor`](../../../vendor/filament/infolists/src/Components/Concerns/HasColor.php) | done | — | [state-decorations.md](../support/state-decorations.md) |
-| [`isBooleanState()`: what an unset `boolean()` answers](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::isBoolean()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-entrys-record) |
+| [`isBooleanState()`: what an unset `boolean()` answers](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::isBoolean()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#the-boolean-auto-detect-reads-doctrine-metadata-off-the-record-the-value-is-read-off) |
 | [The screen-reader text beside each icon](../../../packages/infolists/src/Components/IconEntry.php) | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [has-state-items.md](../support/has-state-items.md#the-icon-is-hidden-and-the-span-beside-it-is-the-only-name) · [semantics](#an-enum-with-a-null-label-is-named-by-its-value) |
 | `tooltip()` shown on hover | [`IconEntry::toEmbeddedHtml()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | [diverges](#an-elements-title-carries-an-icons-tooltip) |
 | [`canWrapByDefault()`](../../../packages/infolists/src/Components/IconEntry.php) and `wrap()` | [`IconEntry::canWrapByDefault()`](../../../vendor/filament/infolists/src/Components/IconEntry.php) | done | — | — |
@@ -51,10 +51,11 @@ Filament's column leaves such an icon without a name, and so does [`IconColumn`]
 
 ## Divergences
 
-### The boolean auto-detect reads Doctrine metadata off the entry's record
+### The boolean auto-detect reads Doctrine metadata off the record the value is read off
 
 Filament asks `$record->hasCast($this->getName(), ['bool', 'boolean'])` of the record the entry stands on, by the entry's name, and keeps the first answer on the entry.
-The port asks the mapping of that record's class for the type of the field of that name, through the manager that maps the class.
+The port asks the mapping of the class of the record the value is read off for the type of the field of that name, through the manager that maps the class.
+So an item of a list that is an array, a layout over an array and a `state()` of the entry's own answer `false` until `boolean()`, where Filament asks the record further out, whose field of that name says nothing about the value shown.
 An array, an object no manager maps and an application without Doctrine answer `false`, so a DTO's `bool` draws nothing until `boolean()`.
 The answer is kept by record class, so an entry drawn for records of two classes answers each by its own mapping.
 

@@ -6,6 +6,9 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Persistence\ManagerRegistry;
 use Sylament\Infolists\Colors\Components\IconEntryComponent\IconComponent;
 use Sylament\Infolists\Components\IconEntry;
+use Sylament\Infolists\Components\RepeatableEntry;
+use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Schema;
 use Sylament\Support\Colors\Color;
 use Sylament\Support\Colors\ColorManager;
 use Sylament\Tests\Fixtures\Entity\ColumnKindSample;
@@ -49,14 +52,30 @@ describe('a boolean', function (): void {
         expect($this->renderEntry($entry, new ColumnKindSample(flagged: true))->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(0);
     });
 
-    it('asks the registry once for a list of many values', function (): void {
+    it('asks the registry once for the records of a class it is drawn for', function (): void {
         $registry = $this->createMock(ManagerRegistry::class);
         $registry->expects($this->once())->method('getManagerForClass')->willReturn($this->entityManager());
-        $entry = IconEntry::make('flagged')->state(array_fill(0, 100, true));
+        $entry = IconEntry::make('flagged');
         $entry->setManagerRegistry($registry);
 
-        expect($this->renderEntry($entry, new ColumnKindSample())->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(100);
+        foreach ([true, false, true] as $flagged) {
+            expect($this->renderEntry($entry, new ColumnKindSample(flagged: $flagged))->filter(ICON_ENTRY . ' ' . SupportSelectors::ICON))->toHaveCount(1);
+        }
     });
+
+    it('takes no boolean of the record around a value it does not read off that record', function (Closure $schema): void {
+        $render = $this->renderViewComponent($schema()->record(new ColumnKindSample(flagged: true)));
+
+        expect($render->filter(ICON_ENTRY)->text())->toBe('checkdraft');
+    })->with([
+        'an item that is an array' => [static fn(): Schema => Schema::make()->components([
+            RepeatableEntry::make('versions')->state([['flagged' => 'draft']])->components([IconEntry::make('flagged')->icon('heroicons:check')]),
+        ])],
+        'a layout over an array' => [static fn(): Schema => Schema::make()->components([
+            Group::make(static fn(): Schema => Schema::make()->state(['flagged' => 'draft'])->components([IconEntry::make('flagged')->icon('heroicons:check')])),
+        ])],
+        'a state() of its own' => [static fn(): Schema => Schema::make()->components([IconEntry::make('flagged')->icon('heroicons:check')->state('draft')])],
+    ]);
 
     it('paints the check as success and the cross as danger', function (): void {
         $icon = fn(bool $flagged): Crawler => $this->renderEntry(IconEntry::make('flagged'), new ColumnKindSample(flagged: $flagged))

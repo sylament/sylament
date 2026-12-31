@@ -886,6 +886,70 @@ describe('whether anything differs from it', function (): void {
             ->and($this->statementsRun())->toHaveCount($before + 1);
     });
 
+    it('reads the rows of all the records of a class a flush wrote with one statement, the first time one is asked for', function (): void {
+        $posters = [$this->poster, new Poster('Two', cover: 'two.png'), new Poster('Three', cover: 'three.png')];
+        $this->entityManager()->persist($posters[1]);
+        $this->entityManager()->persist($posters[2]);
+        $this->entityManager()->flush();
+        $before = count($this->statementsRun());
+
+        expect(array_map(fn(Poster $poster): array => $this->values->read($poster, ['cover']), $posters))->toBe([['mine.png'], ['two.png'], ['three.png']])
+            ->and($this->values->differ())->toBeFalse()
+            ->and($this->statementsRun())->toHaveCount($before + 1);
+    });
+
+    it('files each row of a composite key with its own record', function (Closure $lines): void {
+        [$first, $second] = $lines();
+        $this->seed($first, $second);
+        [$first, $second] = [$this->reload($first), $this->reload($second)];
+        $first->note = 'one';
+        $second->note = 'two';
+        $this->entityManager()->flush();
+        $before = count($this->statementsRun());
+
+        expect($this->values->read($second, ['note']))->toBe(['two'])
+            ->and($this->values->read($first, ['note']))->toBe(['one'])
+            ->and($this->statementsRun())->toHaveCount($before + 1);
+    })->with([
+        'two fields' => [static fn(): array => [new OrderLine(1, 2, 'a'), new OrderLine(2, 1, 'b')]],
+        'an association and a field' => [static function (): array {
+            $invoice = new Invoice(1);
+
+            return [new InvoiceLine($invoice, 1, 'a'), new InvoiceLine($invoice, 2, 'b')];
+        }],
+    ]);
+
+    it('asks once for all the records of a class whose column holds an object that can be changed in place', function (): void {
+        $this->poster->stamp = new PosterStamp('one.png');
+        $other = new Poster('Two');
+        $other->stamp = new PosterStamp('two.png');
+        $this->entityManager()->persist($other);
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+        $this->values->reset();
+        $this->entityManager()->getRepository(Poster::class)->findAll();
+        $before = count($this->statementsRun());
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->statementsRun())->toHaveCount($before + 1);
+    });
+
+    it('notes nothing of a flush no request runs, which no client can have written', function (): void {
+        $stack = $this::getContainer()->get(RequestStack::class);
+        $stack->pop();
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $this->poster->cover = 'other.png';
+        $this->entityManager()->flush();
+        $connection->commit();
+        $stack->push(Request::create('/', 'POST'));
+        $before = count($this->statementsRun());
+
+        expect($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
+            ->and($this->values->differ())->toBeFalse()
+            ->and($this->statementsRun())->toHaveCount($before);
+    });
+
     it('finds a to-one switched inside a committed transaction in the database', function (): void {
         $other = new PosterArtist('Bob', 'bob.png');
         $this->entityManager()->persist($other);

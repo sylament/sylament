@@ -166,6 +166,10 @@ class StoredValues implements ResetInterface
             $this->note($manager, $record);
         }
 
+        if (! $this->mayBeDrawn()) {
+            return;
+        }
+
         foreach ([...$unit->getScheduledCollectionUpdates(), ...$unit->getScheduledCollectionDeletions()] as $collection) {
             $owner = $collection->getOwner();
 
@@ -183,10 +187,19 @@ class StoredValues implements ResetInterface
         $this->drawnDifference = null;
 
         // A record that waits for its generated identifier comes again once it has one.
-        if ($manager->getUnitOfWork()->isInIdentityMap($record)) {
+        if ($this->mayBeDrawn() && $manager->getUnitOfWork()->isInIdentityMap($record)) {
             $this->computedRecords[$record] = true;
             $this->computed[$this->identify($manager, $record)] = [$manager, $manager->getClassMetadata($record::class)->getName(), $manager->getUnitOfWork()->getEntityIdentifier($record)];
         }
+    }
+
+    /**
+     * A flush outside any request, such as an import's, writes nothing a client sent, and a process that lives on would
+     * keep every record it wrote.
+     */
+    private function mayBeDrawn(): bool
+    {
+        return ! $this->requests instanceof RequestStack || $this->requests->getCurrentRequest() instanceof Request;
     }
 
     private function identify(EntityManagerInterface $manager, object $record): string
@@ -465,6 +478,46 @@ class StoredValues implements ResetInterface
     }
 
     /**
+     * Reads the rows of every record of the class that will be asked for, in one statement a batch: those a flush
+     * computed and those whose column holds an object that can be changed in place. A record it does not find is left to
+     * be read by itself.
+     */
+    private function queryRows(EntityManagerInterface $manager, object $asked): void
+    {
+        $metadata = $manager->getClassMetadata($asked::class);
+        $records = [];
+
+        foreach ([$asked, ...array_values($manager->getUnitOfWork()->getIdentityMap()[$metadata->rootEntityName] ?? [])] as $record) {
+            if (isset($this->rows[$record]) || $manager->getUnitOfWork()->isUninitializedObject($record)
+                || $manager->getClassMetadata($record::class)->getName() !== $metadata->getName()
+                || ($record !== $asked && ! $this->isComputed($manager, $record) && ! $this->holdsSharedValue($manager, $record))) {
+                continue;
+            }
+
+            $records[$this->keyRecord($manager, $record)] = $record;
+        }
+
+        try {
+            foreach (IdentifierConstraint::batch($manager, $metadata->getName(), array_keys($records)) as $keys) {
+                $query = $manager->createQueryBuilder()->select('record')->from($metadata->getName(), 'record');
+                $selection = IdentifierConstraint::select($query, 'record', $metadata->getName());
+                $query->addSelect(...$selection->expressions)
+                    ->andWhere(IdentifierConstraint::in($query, 'record', $metadata->getName(), $keys, 'sy_key'));
+
+                foreach ($query->getQuery()->setHint(Query::HINT_INCLUDE_META_COLUMNS, true)->disableResultCache()->getArrayResult() as $result) {
+                    $record = is_array($result) ? $records[$selection->keyOfHydrated($result)] ?? null : null;
+
+                    if ($record !== null && is_array($result[0] ?? null)) {
+                        $this->rows[$record] = ['' => $result[0]];
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Each record is then read by itself, and one that cannot be read stores nothing.
+        }
+    }
+
+    /**
      * The record's row as the database holds it now, past the result cache and the second-level cache, with what the
      * joins reach. Null when there is none, or it cannot be read.
      *
@@ -475,6 +528,12 @@ class StoredValues implements ResetInterface
     private function queryRow(EntityManagerInterface $manager, object $record, array $joins): ?array
     {
         $signature = implode(' ', array_keys($joins));
+
+        // Inside a transaction no row is kept, so reading ahead would read the same rows for every record.
+        if ($signature === '' && ! isset($this->rows[$record]) && ! $manager->getConnection()->isTransactionActive()) {
+            $this->queryRows($manager, $record);
+        }
+
         $rows = $this->rows[$record] ?? [];
 
         if (array_key_exists($signature, $rows)) {
@@ -504,11 +563,18 @@ class StoredValues implements ResetInterface
         return $row;
     }
 
-    private function queryRecord(EntityManagerInterface $manager, object $record): QueryBuilder
+    private function keyRecord(EntityManagerInterface $manager, object $record): string
     {
         $metadata = $manager->getClassMetadata($record::class);
         $identifier = $manager->getUnitOfWork()->getEntityIdentifier($record);
-        $key = RecordKey::fromValues($manager, $metadata->getName(), array_map(static fn(string $field): mixed => $identifier[$field], $metadata->identifier));
+
+        return RecordKey::fromValues($manager, $metadata->getName(), array_map(static fn(string $field): mixed => $identifier[$field], $metadata->identifier));
+    }
+
+    private function queryRecord(EntityManagerInterface $manager, object $record): QueryBuilder
+    {
+        $metadata = $manager->getClassMetadata($record::class);
+        $key = $this->keyRecord($manager, $record);
         $query = $manager->createQueryBuilder()->select('record')->from($metadata->getName(), 'record');
 
         return $query->andWhere(IdentifierConstraint::equals($query, 'record', $metadata->getName(), $key, 'sy_key') ?? '1 = 0');
@@ -603,6 +669,16 @@ class StoredValues implements ResetInterface
         }
 
         return array_merge([], ...array_map(fn(mixed $item): array => $this->readBelow($item, $segments), $value));
+    }
+
+    private function holdsSharedValue(EntityManagerInterface $manager, object $record): bool
+    {
+        $original = $manager->getUnitOfWork()->getOriginalEntityData($record);
+
+        return array_any(
+            $manager->getClassMetadata($record::class)->getFieldNames(),
+            fn(string $name): bool => $this->isShared($original[$name] ?? null),
+        );
     }
 
     /**

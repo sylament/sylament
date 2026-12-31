@@ -105,7 +105,7 @@ class ImageEntry extends Entry
         [$record, $segments] = $this->findStatePathBelowRecord();
         $record = is_object($record) ? $record : null;
 
-        if ($record !== null && $storedValues->isAmong($path, $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())) {
+        if ($record !== null && $storedValues->isAmong($path, $this->readStoredValues('stored', static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())) {
             return true;
         }
 

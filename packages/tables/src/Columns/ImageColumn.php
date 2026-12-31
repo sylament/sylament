@@ -11,6 +11,9 @@ use Sylament\Support\Components\Concerns\CanWrap;
 use Sylament\Support\Components\Concerns\HasImageItems;
 use Sylament\Support\Enums\TextSize;
 use Symfony\Contracts\Service\Attribute\Required;
+use Throwable;
+
+use function Sylament\Support\wrap;
 
 class ImageColumn extends Column
 {
@@ -47,8 +50,8 @@ class ImageColumn extends Column
     }
 
     /**
-     * Security: a path gets a URL while no managed record holds something the database does not, a column over a mapped
-     * place also for what the database stores there.
+     * Security: a path gets a URL while no managed record holds something the database does not. One over a mapped place
+     * gets it for what the database stores there, and else only for what a getter makes of mapped values alone.
      */
     protected function canResolveStoredFile(string $path): bool
     {
@@ -69,8 +72,33 @@ class ImageColumn extends Column
             return ! $storedValues->differ($record);
         }
 
-        // A getter may answer other than its column holds, which is the server's while nothing differs.
-        return $storedValues->isAmong($path, $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())
-            || ! $storedValues->differ($record);
+        if ($storedValues->isAmong($path, $this->readStoredValues('stored', static fn(): array => $storedValues->read($record, $segments)), $this->getSeparator())) {
+            return true;
+        }
+
+        return ! $storedValues->differ($record) && $this->isAnsweredByMappedValues($storedValues, $record, $path);
+    }
+
+    /**
+     * Whether a getter that answers other than its column holds, or default(), makes the path of mapped values alone.
+     */
+    private function isAnsweredByMappedValues(StoredValues $storedValues, object $record, string $path): bool
+    {
+        try {
+            $stored = $storedValues->withoutUnmappedValues($record);
+
+            if ($stored === $record) {
+                return true;
+            }
+
+            $answers = $this->readStoredValues('answered', fn(): array => $this->getPropertyAccessor()->walkRecord($stored, $this->getName())->values);
+        } catch (Throwable) {
+            // A getter that needs what a listener of the load put there answers nothing without it.
+            $answers = [];
+        }
+
+        $paths = array_map(static fn(mixed $answer): array => array_values(wrap($answer)), [...$answers, $this->getDefaultState()]);
+
+        return $storedValues->isAmong($path, array_merge(...$paths), $this->getSeparator());
     }
 }

@@ -8,8 +8,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A record whose getter answers its file below an upload folder, so what it answers is not what its column holds, and
- * that types a decimal column as a float.
+ * A record whose getter answers its file below an upload folder, so what it answers is not what its column holds, keeping
+ * it in a property Doctrine does not map, and prefers a draft of its own or of the poster it reprints, which Doctrine maps
+ * neither. It types one decimal column as a float and one as a string.
  */
 #[ORM\Entity]
 class FolderedPoster
@@ -25,6 +26,13 @@ class FolderedPoster
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     public ?string $weight = null;
 
+    #[ORM\ManyToOne]
+    public ?self $reprintOf = null;
+
+    public ?string $draft = null;
+
+    private ?string $path = null;
+
     public function __construct(
         #[ORM\Column]
         public string $title = '',
@@ -34,7 +42,7 @@ class FolderedPoster
 
     public function getCover(): ?string
     {
-        return $this->cover === null ? null : "uploads/{$this->cover}";
+        return $this->draft ?? $this->reprintOf->draft ?? $this->path ??= $this->cover === null ? null : "uploads/{$this->cover}";
     }
 
     public function setCover(?string $cover): void

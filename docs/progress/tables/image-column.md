@@ -49,11 +49,16 @@ Each block wraps its region inside the region's condition.
 ### A column signs what the database stores
 
 A row's record holds what a form wrote onto it, and an edit modal whose save the record's own validation refuses, or a transaction that rolls back, leaves it holding what the user typed.
-So a column gets a URL for whatever its record answers until a managed record [differs from the database](../schemas/stored-values.md#what-differs-from-the-database): until then nothing there is a client's.
-From then on a column whose name is a mapped place gets one only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and one over a getter of no mapped place, a `state()` closure or an array row gets none.
-A getter may answer other than its column holds, such as the path below an upload folder, which is why the stored value alone does not decide.
-Its `url()` closure is not asked about a path it refused.
+So once a managed record [differs from the database](../schemas/stored-values.md#what-differs-from-the-database), a column whose name is a mapped place gets a URL only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and one over a getter of no mapped place, a `state()` closure or an array row gets none.
+Until then the latter get one for whatever they answer.
+
+A getter over its own column may answer other than the column holds, such as the path below an upload folder, so the stored value alone does not decide while nothing differs.
+It may also read a property Doctrine does not map, `return $this->draft ?? $this->cover`, which a form writes and nothing can compare.
+So in a request a client can have written it gets a URL for what it answers of [the mapped values alone](../schemas/stored-values.md#what-the-mapped-values-alone-make-of-a-record), its `default()` standing in for a blank one.
+A getter that keeps its answer in an unmapped property keeps its image; one that needs a service or a value a `postLoad` listener put into the record shows none in a live request.
 Where a `postLoad` listener changes a mapped field of a record on the page, that record [differs](../schemas/stored-values.md#what-differs-from-the-database) in every live request, so a column over such a getter shows nothing there.
-It needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why).
-A getter over a property Doctrine does not map is one the database is never compared with: once a form wrote that property, the column signs what the getter answers, so give such a column no private files.
+
+A column needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why), and its `url()` closure is not asked about a path it refused.
+A column whose name Doctrine does not map, over a getter or a property of that name, is not judged so, because what it shows may be made of what a listener or a page put there: once a form wrote an unmapped property it reads, the column signs it, so give such a column no private files.
+Rows no manager holds, such as `records()` from a cache, show no image in a live request, because nothing can tell what was written onto them.
 A `state()` closure that reads a property of its host, or anything else the client writes, hands the client that path.

@@ -6,6 +6,7 @@ namespace Sylament\Schemas\State;
 
 use BackedEnum;
 use DateTimeInterface;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -385,6 +386,58 @@ class StoredValues implements ResetInterface
             [$current, $this->requests->getMainRequest() ?? $current],
             static fn(Request $request): bool => $request->attributes->has('_live_component') || ! $request->isMethodSafe(),
         );
+    }
+
+    /**
+     * The record as what Doctrine maps alone makes it, and so every record it reaches: a form may have written a property
+     * Doctrine does not map, which nothing here can compare. The record itself in a request no client can have written.
+     */
+    public function withoutUnmappedValues(object $record): object
+    {
+        if (! $this->mayHoldClientValues()) {
+            return $record;
+        }
+
+        /** @var WeakMap<object, object> $copies */
+        $copies = new WeakMap();
+
+        return $this->copyMappedValues($record, $copies);
+    }
+
+    /**
+     * Each copy is filled as it is first read, so a graph is copied no further than a getter follows it.
+     *
+     * @param WeakMap<object, object> $copies
+     */
+    private function copyMappedValues(object $record, WeakMap $copies): object
+    {
+        $manager = $this->findManager($record);
+
+        if (! $manager instanceof EntityManagerInterface) {
+            return $record;
+        }
+
+        $metadata = $manager->getClassMetadata($record::class);
+
+        return $copies[$record] ??= $metadata->getReflectionClass()->newLazyGhost(function (object $copy) use ($manager, $metadata, $record, $copies): void {
+            $manager->initializeObject($record);
+
+            foreach ($metadata->getFieldNames() as $name) {
+                $metadata->setFieldValue($copy, $name, $metadata->getFieldValue($record, $name));
+            }
+
+            foreach ($metadata->getAssociationNames() as $name) {
+                $value = $metadata->getFieldValue($record, $name);
+
+                $metadata->setFieldValue($copy, $name, match (true) {
+                    $value instanceof Collection => new ReflectionClass(ArrayCollection::class)->newLazyGhost(
+                        fn(ArrayCollection $items) => $items->__construct($value->map(fn(mixed $item): mixed => is_object($item) ? $this->copyMappedValues($item, $copies) : $item)->toArray()),
+                    ),
+                    is_object($value) => $this->copyMappedValues($value, $copies),
+                    default => $value,
+                });
+            }
+        });
     }
 
     /**
@@ -844,6 +897,30 @@ class StoredValues implements ResetInterface
     }
 
     /**
+     * What a record holds for a column of its table, which for one that keys it by an association is that record's. Null
+     * when the mapping names no such column.
+     */
+    private function readColumn(EntityManagerInterface $manager, object $record, string $column): mixed
+    {
+        $metadata = $manager->getClassMetadata($record::class);
+
+        if (isset($metadata->fieldNames[$column])) {
+            return $metadata->getFieldValue($record, $metadata->fieldNames[$column]);
+        }
+
+        foreach ($metadata->getAssociationMappings() as $name => $mapping) {
+            $joined = $mapping instanceof ToOneOwningSideMapping ? $mapping->sourceToTargetKeyColumns[$column] ?? null : null;
+            $value = $joined === null ? null : $metadata->getFieldValue($record, $name);
+
+            if ($joined !== null && is_object($value)) {
+                return $this->readColumn($manager, $value, $joined);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Whether what the inverse side of an association holds points back at the record, as only the owning side is written.
      */
     private function isLinkedBack(EntityManagerInterface $manager, InverseSideMapping $mapping, mixed $value, object $record): bool
@@ -899,30 +976,6 @@ class StoredValues implements ResetInterface
             // A value its type cannot write counts as differing.
             return false;
         }
-    }
-
-    /**
-     * What a record holds for a column of its table, which for one that keys it by an association is that record's. Null
-     * when the mapping names no such column.
-     */
-    private function readColumn(EntityManagerInterface $manager, object $record, string $column): mixed
-    {
-        $metadata = $manager->getClassMetadata($record::class);
-
-        if (isset($metadata->fieldNames[$column])) {
-            return $metadata->getFieldValue($record, $metadata->fieldNames[$column]);
-        }
-
-        foreach ($metadata->getAssociationMappings() as $name => $mapping) {
-            $joined = $mapping instanceof ToOneOwningSideMapping ? $mapping->sourceToTargetKeyColumns[$column] ?? null : null;
-            $value = $joined === null ? null : $metadata->getFieldValue($record, $name);
-
-            if ($joined !== null && is_object($value)) {
-                return $this->readColumn($manager, $value, $joined);
-            }
-        }
-
-        return null;
     }
 
     /**

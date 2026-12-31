@@ -15,7 +15,8 @@ It is one service a request, forgotten at `kernel.reset`, and it hears `onFlush`
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`isMapped()` / `read()` / `isAmong()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-a-record-stores) |
-| [`differ()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-differs-from-the-database) |
+| [`differ()` / `holdsUnstoredValues()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-differs-from-the-database) |
+| [`withoutUnmappedValues()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-the-mapped-values-alone-make-of-a-record) |
 | [`onFlush()` / `postPersist()` / `postUpdate()` / `postFlush()` / `onDraw()` / `evictComputed()` / `reset()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#when-original-data-answers) · [semantics](#a-rollback-leaves-the-second-level-cache-holding-what-was-written) · [semantics](#what-nothing-here-can-see) |
 
 ## Semantics
@@ -66,6 +67,14 @@ Every ORM manager of the registry is asked, never the default one alone.
 Once the request's own code has run and the response is being drawn, the answer is kept until the next flush, so a table of rows over getters walks the managed records once.
 A closure that writes onto a record while the page is drawn is therefore not seen by the images after it.
 
+### What the mapped values alone make of a record
+
+A getter may read a property Doctrine does not map, which a form can write and nothing can compare with the database.
+`withoutUnmappedValues()` answers a copy of the record that holds what Doctrine maps and no more, made as Doctrine makes a record, without its constructor, so an unmapped property has its declared default.
+Every record the copy reaches is a copy too, each filled as it is first read, so a getter that crosses an association finds nothing typed there either, and no more of the graph is copied than it follows.
+What a getter answers of the copy is therefore the server's as long as nothing [differs](#what-differs-from-the-database).
+In a request no client can have written it answers the record itself.
+
 ### A rollback leaves the second-level cache holding what was written
 
 Doctrine fills an entity's second-level cache as its own transaction commits, so a transaction around it that rolls back leaves the written values there, for every later request.
@@ -76,7 +85,7 @@ The last of these is what a redirect after a rolled back write passes, which dra
 
 - A row written past the unit of work, by a DQL or DBAL statement, inside a transaction that is rolled back after the record was loaded or refreshed.
 - A record written onto and then detached or cleared before any flush: no manager holds it and no flush noted it.
-- A property Doctrine does not map, so a getter over one is not compared.
+- A property Doctrine does not map, so a getter over one is compared only where a caller asks for [the mapped values alone](#what-the-mapped-values-alone-make-of-a-record).
 - A transaction that is still open while the page renders and is rolled back afterwards: the read sees the uncommitted row.
 - A query result cache filled inside a transaction that is rolled back.
   An application should not enable the result cache for a query it runs inside a transaction that can roll back, because every later request reads the rolled back values from it.

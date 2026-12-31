@@ -47,13 +47,14 @@ trait HasImageItems
     protected bool $isFilePathRefused = false;
 
     /**
-     * What the record stores at this component's path, read once for all the items being drawn.
+     * What is read of the record once for all the items being drawn, by what it is: what it stores at this component's
+     * path, and what a getter there makes of it.
      *
      * @internal machinery state
      *
-     * @var list<mixed>|null
+     * @var array<string, list<mixed>>
      */
-    protected ?array $drawnStoredValues = null;
+    protected array $drawnStoredValues = [];
 
     /**
      * @internal machinery state
@@ -507,7 +508,7 @@ trait HasImageItems
             return $this->resolveImageItems($values, $relatedRecords);
         } finally {
             $this->isDrawingItems = false;
-            $this->drawnStoredValues = null;
+            $this->drawnStoredValues = [];
         }
     }
 
@@ -542,9 +543,9 @@ trait HasImageItems
      *
      * @return list<mixed>
      */
-    private function readStoredValues(Closure $read): array
+    private function readStoredValues(string $kind, Closure $read): array
     {
-        return $this->isDrawingItems ? $this->drawnStoredValues ??= $read() : $read();
+        return $this->isDrawingItems ? $this->drawnStoredValues[$kind] ??= $read() : $read();
     }
 
     public function getStateOverLimitCount(): int

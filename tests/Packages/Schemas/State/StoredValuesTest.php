@@ -723,6 +723,24 @@ describe('a record a flush computed', function (): void {
     });
 });
 
+describe('what the mapped values alone make of a record', function (): void {
+    it('copies it and every record it reaches, back to itself, and answers it as it is where no client can have written', function (): void {
+        $copy = $this->values->withoutUnmappedValues($this->poster);
+
+        expect($copy)->not->toBe($this->poster)
+            ->and([$copy->cover, $copy->label->logo, $copy->artist->portrait])->toBe(['mine.png', 'logo.png', 'ada.png'])
+            ->and($copy->artist)->not->toBe($this->poster->artist)
+            ->and($copy->prints->map(static fn(PosterPrint $print): ?string => $print->image)->toArray())->toBe(['one.png', 'two.png'])
+            ->and($copy->prints->first()->poster)->toBe($copy);
+
+        $stack = $this::getContainer()->get(RequestStack::class);
+        $stack->pop();
+        $stack->push(Request::create('/'));
+
+        expect($this->values->withoutUnmappedValues($this->poster))->toBe($this->poster);
+    });
+});
+
 describe('whether anything differs from it', function (): void {
     it('finds nothing changed after a load, an enum, a date and a Uuid included, nor by reading an unloaded association', function (): void {
         $artist = $this->poster->artist;

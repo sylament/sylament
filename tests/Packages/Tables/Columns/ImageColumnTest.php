@@ -349,9 +349,11 @@ describe('what a form wrote onto a record', function (): void {
         'objects' => [static fn(Poster $poster): object => (object) ['id' => $poster->id, 'cover' => $poster->cover]],
     ]);
 
-    it('signs what a getter over its own column answers, until a record differs', function (): void {
-        $vault = RecordingStorage::registry($this::getContainer()->getParameter('sylament_tests.worker_dir') . '/vault', ['uploads/mine.png']);
-        $this->seed($record = new FolderedPoster('One', cover: 'mine.png'));
+    it('signs what a getter over its own column makes of the stored values, and nothing else a record holds', function (Closure $write): void {
+        $vault = RecordingStorage::registry($this::getContainer()->getParameter('sylament_tests.worker_dir') . '/vault', ['uploads/mine.png', 'secret.png']);
+        $record = new FolderedPoster('One', cover: 'mine.png');
+        $record->reprintOf = new FolderedPoster('Two', cover: 'other.png');
+        $this->seed($record->reprintOf, $record);
         $this::getContainer()->get(StoredValues::class)->reset();
         $this::getContainer()->get(RequestStack::class)->push(Request::create('/', 'POST'));
         $record = $this->entityManager()->find(FolderedPoster::class, $record->id);
@@ -359,12 +361,24 @@ describe('what a form wrote onto a record', function (): void {
         $column->setFilesystemRegistry($vault);
         $source = fn(): ?string => $this->renderViewComponent($column->record($record))->filter('img')->attr('src');
 
-        expect($source())->toStartWith('https://files.example.com/uploads/mine.png?expires=');
+        // Twice, since the getter keeps its answer in an unmapped property.
+        expect($source())->toStartWith('https://files.example.com/uploads/mine.png?expires=')
+            ->and($source())->toStartWith('https://files.example.com/uploads/mine.png?expires=');
 
-        $record->setCover('secret.png');
+        $write($record);
 
         expect($source())->toBe('');
-    });
+    })->with([
+        'a mapped property' => [static function (FolderedPoster $record): void {
+            $record->setCover('secret.png');
+        }],
+        'one Doctrine does not map' => [static function (FolderedPoster $record): void {
+            $record->draft = 'secret.png';
+        }],
+        'one of a record it reaches' => [static function (FolderedPoster $record): void {
+            $record->reprintOf->draft = 'secret.png';
+        }],
+    ]);
 
     it('draws the default image for a stored path its storage refuses to read, the rest of the table with it', function (string $path): void {
         $this->seed(new Poster('Two', cover: $path));

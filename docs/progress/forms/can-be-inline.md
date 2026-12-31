@@ -14,14 +14,10 @@ Schemas' root-tier `Sylament\Schemas\Concerns\CanBeInline` and tables' `Sylament
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
-| [`inline()` / `isInline()`](../../../packages/forms/src/Components/Concerns/CanBeInline.php) | [`Concerns/CanBeInline.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeInline.php) | done | — | [diverges](#isinline-drops-the-hasinlinelabel-guard) |
+| [`inline()` / `isInline()`](../../../packages/forms/src/Components/Concerns/CanBeInline.php) | [`Concerns/CanBeInline.php`](../../../vendor/filament/forms/src/Components/Concerns/CanBeInline.php) | done | — | [semantics](#an-inline-label-switches-isinline-off) |
 
-## Divergences
+## Semantics
 
-### isInline() drops the hasInlineLabel() guard
+### An inline label switches `isInline()` off
 
-Filament's `isInline()` opens with `if ($this->hasInlineLabel()) { return false; }`, deferring to schemas' `HasInlineLabel`, the left-column label layout, where a label sits in its own column beside the control and an inline boolean control would fight it.
-The port has no `HasInlineLabel`, so the guard has nothing to ask and is omitted; `isInline()` evaluates `$this->isInline` directly.
-
-This is a deferral, not a design disagreement: the guard is right and the port wants it.
-It reverses when `HasInlineLabel` is ported, and restoring the guard is the whole change to this trait.
+`isInline()` answers `false` under [`inlineLabel()`](../schemas/has-inline-label.md), whatever `inline()` said, as Filament's does: the label has its own column there, so the control goes to the content column.

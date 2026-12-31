@@ -197,9 +197,10 @@ class Action extends ViewComponent
     }
 
     /**
-     * @internal the refusal both `render()` and `toArray()` run, because a notification renders an action rebuilt from its array
+     * @internal the refusal `render()`, `toArray()` and infolists' entry wrapper run, because a notification renders an
+     * action rebuilt from its array, and an entry draws the link of its action around its own content
      */
-    protected function refuseConfirmationOfLink(): void
+    public function refuseConfirmationOfLink(): void
     {
         if ($this->hasUrl() && $this->isConfirmationRequiredByCaller() && !$this->hasCustomModalPresence()) {
             throw new LogicException(sprintf(
@@ -635,6 +636,28 @@ class Action extends ViewComponent
         }
 
         return $context;
+    }
+
+    /**
+     * What a click on a trigger of this action sends the host, the arguments and the context only where there are any.
+     *
+     * @internal what the trigger templates and the entry wrapper write as the parameters of `live#action`
+     *
+     * @return array{action: string, name: string, arguments?: array<string, mixed>, context?: array<string, mixed>}
+     */
+    public function getMountParameters(): array
+    {
+        $parameters = ['action' => 'mountAction', 'name' => $this->getName()];
+
+        if (($arguments = $this->getInvokedArguments() ?? []) !== []) {
+            $parameters['arguments'] = $arguments;
+        }
+
+        if (($context = $this->getContext()) !== []) {
+            $parameters['context'] = $context;
+        }
+
+        return $parameters;
     }
 
     /**

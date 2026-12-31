@@ -115,6 +115,12 @@ describe('hydrateFiles()', function (): void {
         ]);
     });
 
+    it('drops a stored path the storage refuses to read, rather than failing the fill', function (string $path): void {
+        $tester = $this->createLiveComponent(UploadForm::class, ['record' => ['document' => ['a' => $path]]]);
+
+        expect($tester->component()->data['document'])->toBe([]);
+    })->with(['one that leaves the storage' => ['../../up.png'], 'one with a control character' => ["a\u{1}.png"]]);
+
     it('leaves a path a live request writes, though the storage lacks it', function (): void {
         $this->createLiveComponent(UploadForm::class)
             ->fillForm(['document' => 'ghost.png'])
@@ -582,6 +588,30 @@ describe('preventFilePathTampering()', function (): void {
             ->call('save')
             ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
     });
+
+    it('asks its callback about the file a storage reads at a path, so none climbs out of an allowed folder, one the record stores apart', function (string $path): void {
+        $tester = $this->createLiveComponent(GuardedUploadForm::class)
+            ->fillForm(['shared' => $path])
+            ->call('save')
+            ->assertHasFormErrors(['shared' => 'The submitted file path is not authorized.']);
+        /** @var GuardedUploadForm $host */
+        $host = $tester->component();
+        $field = $host->getSchema('form')->getComponentByStatePath('data.shared');
+
+        expect($field)->toBeInstanceOf(FileUpload::class)
+            ->and($field->isFilePathAuthorized($path, [$path]))->toBeTrue();
+    })->with([
+        'by slashes' => ['public/../secret.png'],
+        'by backslashes' => ['public/..\\secret.png'],
+        'out of the storage' => ['../public/a.png'],
+    ]);
+
+    it('admits a path the field itself stored below a directory() that ends in a slash or starts with a dot', function (string $path): void {
+        $this->createLiveComponent(GuardedUploadForm::class)
+            ->fillForm(['shared' => $path])
+            ->call('save')
+            ->assertHasNoFormErrors();
+    })->with(['public//a.png', './public/a.png']);
 
     it("stores the field's own upload at save and lets the browser remove one, deleting its temporary file", function (): void {
         $tester = $this->createLiveComponent(GuardedUploadForm::class);

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Sylament\Schemas\Concerns;
 
 use Closure;
+use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
+use Symfony\Component\PropertyAccess\Exception\AccessException;
 
 use function Sylament\Support\filled;
 
 trait HasState
 {
+    use HasConstantState;
+
     protected ?string $statePath = null;
 
     protected ?string $cachedAbsoluteStatePath = null;
@@ -76,6 +80,10 @@ trait HasState
      */
     public function getRawState(): array
     {
+        if ($this->previewedState !== null) {
+            return $this->previewedState;
+        }
+
         $statePath = $this->getStatePath();
 
         if ($statePath === null || $statePath === '') {
@@ -98,6 +106,13 @@ trait HasState
     public function rawState(array $state): static
     {
         $statePath = $this->getStatePath();
+
+        if ($this->previewedState !== null) {
+            // Without a state path each key is a property of its own.
+            $this->previewedState = filled($statePath) ? $state : [...$this->previewedState, ...$state];
+
+            return $this;
+        }
 
         if (filled($statePath)) {
             $this->getPropertyAccessor()->set($this->getLiveComponent(), $statePath, $state);
@@ -123,14 +138,22 @@ trait HasState
             $state = $this->readStateFromRecord($state);
         }
 
+        $hasChosenComponents = $isRecordFill && $state !== null && $this->isRoot() && $this->choosesComponents();
+
         if ($state === null) {
             $this->hydrateState(applyDefaults: true);
         } else {
             $this->rawState($state);
-            $this->hydrateState(applyDefaults: false);
+
+            if ($hasChosenComponents) {
+                $this->hydrateChosenComponentsState();
+            } else {
+                $this->hydrateState(applyDefaults: false);
+            }
         }
 
         $this->callAfterStateHydrated();
+
         $this->fillStateWithNull();
 
         if ($isRecordFill) {
@@ -153,23 +176,117 @@ trait HasState
      * whose child schemas derive from its state (a repeater's items) is descended
      * into through the schemas the state it has just written produces.
      *
+     * With `$shouldBuild` false no closure runs, and a layout that leaves its
+     * children to one waits for the walk that builds them.
+     *
      * @param array<string, true> $appliedStateCastPaths
      * @param array<string, mixed> $hydratedDefaultState
+     * @param array<int, Component> $hydratedComponents those an earlier walk has hydrated, by object id
      */
-    private function hydrateComponentsState(bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): void
+    private function hydrateComponentsState(bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState, array &$hydratedComponents = [], bool $shouldBuild = true): void
     {
         foreach ($this->getComponents(withActions: false) as $component) {
-            $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            $takeBack = null;
 
-            foreach ($component->getChildSchemas() as $childSchema) {
-                $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+            if (! isset($hydratedComponents[spl_object_id($component)]) && ($shouldBuild || $component instanceof HasValidationConstraints || ! $component->choosesChildComponents())) {
+                $takeBack = $this->hydrateComponentState($component, $applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+                $hydratedComponents[spl_object_id($component)] = $component;
+            }
+
+            foreach ($component->getStateChildSchemas($shouldBuild) as $childSchema) {
+                $childSchema->hydrateComponentsState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState, $hydratedComponents, $shouldBuild);
+            }
+
+            if ($takeBack instanceof Closure && ! $component->isStateBound()) {
+                $takeBack();
             }
         }
     }
 
+    /**
+     * Hydrates one component, and answers how to take back what it wrote where only its child schemas can tell
+     * whether it is state-bound: a layout component is when a component inside it is, and those may be built from
+     * the state it has just written.
+     *
+     * @param array<string, true> $appliedStateCastPaths
+     * @param array<string, mixed> $hydratedDefaultState
+     */
+    private function hydrateComponentState(Component $component, bool $applyDefaults, array &$appliedStateCastPaths, array &$hydratedDefaultState): ?Closure
+    {
+        $before = $component instanceof HasValidationConstraints || ! $component->hasStatePath() ? null : $this->getArrayOfHost($component);
+
+        // A defaults fill also empties what somebody typed while a closure showed a field here.
+        if ($before !== null && $applyDefaults && $component->choosesChildComponents() && ! $this->getPropertyAccessor()->hasInArray($hydratedDefaultState, (string) $component->getStatePath())) {
+            $this->getPropertyAccessor()->forgetFromArray($before, explode('.', (string) $component->getStatePath(), 2)[1]);
+        }
+
+        $recordsBefore = [$appliedStateCastPaths, $hydratedDefaultState];
+
+        $component->hydrateState($applyDefaults, $appliedStateCastPaths, $hydratedDefaultState);
+
+        if ($before === null || ($before === $this->getArrayOfHost($component) && $recordsBefore === [$appliedStateCastPaths, $hydratedDefaultState])) {
+            return null;
+        }
+
+        return function () use ($component, $before, $recordsBefore, &$appliedStateCastPaths, &$hydratedDefaultState): void {
+            [$appliedStateCastPaths, $hydratedDefaultState] = $recordsBefore;
+
+            $accessor = $this->getPropertyAccessor();
+            [$property, $path] = explode('.', (string) $component->getStatePath(), 2);
+            $state = $this->getArrayOfHost($component) ?? [];
+
+            if ($accessor->hasInArray($before, $path)) {
+                $accessor->setInArray($state, $path, $accessor->getFromArray($before, $path));
+            } else {
+                $accessor->forgetFromArray($state, $path);
+            }
+
+            // The write may have started the levels above the path, or have replaced what stood there.
+            while (str_contains($path, '.')) {
+                $path = mb_substr($path, 0, (int) mb_strrpos($path, '.'));
+
+                if (is_array($accessor->getFromArray($before, $path)) || $accessor->getFromArray($state, $path) !== []) {
+                    break;
+                }
+
+                if ($accessor->hasInArray($before, $path)) {
+                    $accessor->setInArray($state, $path, $accessor->getFromArray($before, $path));
+                } else {
+                    $accessor->forgetFromArray($state, $path);
+                }
+            }
+
+            $accessor->set($this->getLiveComponent(), $property, $state);
+        };
+    }
+
+    /**
+     * The array of the host that holds the component's state, null when the component's path names a property itself
+     * or leads into anything but an array.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function getArrayOfHost(Component $component): ?array
+    {
+        $segments = explode('.', (string) $component->getStatePath(), 2);
+
+        try {
+            $state = isset($segments[1]) ? $this->getPropertyAccessor()->get($this->getLiveComponent(), $segments[0]) : null;
+        } catch (AccessException) {
+            return null;
+        }
+
+        if (! is_array($state)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $state */
+        return $state;
+    }
+
     public function fillStateWithNull(): void
     {
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             $component->fillStateWithNull();
         }
     }
@@ -177,7 +294,7 @@ trait HasState
     public function callAfterStateHydrated(): void
     {
         foreach ($this->getComponents(withActions: false) as $component) {
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->callAfterStateHydrated();
             }
 
@@ -268,7 +385,8 @@ trait HasState
 
     /**
      * Takes the raw state and prunes it to only the keys present in the template,
-     * a declared key keeping its source value whole.
+     * a declared key keeping its source value whole. A value that stands where the
+     * template declares keys beneath is one the browser made up, so it counts as absent.
      *
      * @param array<array-key, mixed> $source
      * @param array<array-key, mixed> $template
@@ -279,7 +397,7 @@ trait HasState
         $result = [];
 
         foreach ($template as $key => $templateValue) {
-            if (! array_key_exists($key, $source)) {
+            if (! array_key_exists($key, $source) || (is_array($templateValue) && $source[$key] !== null && ! is_array($source[$key]))) {
                 $result[$key] = $templateValue;
 
                 continue;
@@ -336,7 +454,7 @@ trait HasState
                 $accessor->setInArray($template, $statePath, null);
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->declareStatePaths($template);
             }
         }
@@ -387,7 +505,7 @@ trait HasState
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->mutateDehydratedState($state);
             }
 
@@ -395,7 +513,7 @@ trait HasState
                 continue;
             }
 
-            if (! $component->mutatesDehydratedState()) {
+            if (! $component->mutatesDehydratedState() || ! $component->isStateBound()) {
                 continue;
             }
 
@@ -432,7 +550,7 @@ trait HasState
                 continue;
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $state = $childSchema->mutateStateForValidation($state);
             }
 
@@ -442,7 +560,7 @@ trait HasState
                 continue;
             }
 
-            if (! array_key_exists($statePath, $state) || ! $component->mutatesStateForValidation()) {
+            if (! array_key_exists($statePath, $state) || ! $component->mutatesStateForValidation() || ! $component->isStateBound()) {
                 continue;
             }
 
@@ -464,7 +582,7 @@ trait HasState
 
             $component->callBeforeStateDehydrated($state);
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->callBeforeStateDehydrated($state);
             }
         }
@@ -478,7 +596,7 @@ trait HasState
     }
 
     /**
-     * Map every dehydrated, path-bearing component in the tree to its absolute
+     * Map every dehydrated, state-bound component in the tree to its absolute
      * state path, so a non-dehydrated component sharing a path can tell whether
      * to leave the key for a dehydrated owner. Built once per {@see getState()}.
      *
@@ -495,14 +613,16 @@ trait HasState
                 continue;
             }
 
-            $componentStatePath = $component->getStatePath();
-
-            if ($component->hasStatePath() && $componentStatePath !== null) {
-                $cache[$componentStatePath] = true;
+            foreach ($component->getStateChildSchemas() as $childSchema) {
+                $cache = [...$cache, ...$childSchema->buildDehydratedComponentsCache()];
             }
 
-            foreach ($component->getChildSchemas() as $childSchema) {
-                $cache = [...$cache, ...$childSchema->buildDehydratedComponentsCache()];
+            // A layout counts as state-bound until its children are built, and this builds those of a hidden one too.
+            $component->hasPathBearingDescendants();
+            $componentStatePath = $component->getStatePath();
+
+            if ($component->isStateBound() && $componentStatePath !== null) {
+                $cache[$componentStatePath] = true;
             }
         }
 

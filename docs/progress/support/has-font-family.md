@@ -8,23 +8,22 @@ owns:
 # HasFontFamily (support)
 
 `Sylament\Support\Components\Concerns\HasFontFamily` ports Filament's trait of the same name; `getFontFamily()` normalizes a known string to its [`FontFamily`](../../../packages/support/src/Enums/FontFamily.php) case and passes any other string through.
-Schemas' [`Text`](../schemas/text.md) and tables' [`TextColumn`](../tables/text-column.md) compose it.
+Schemas' [`Text`](../schemas/text.md), tables' [`TextColumn`](../tables/text-column.md) and infolists' [`TextEntry`](../infolists/text-entry.md) compose it.
 
 ## Surface
 
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`fontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | [`HasFontFamily::fontFamily()`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php) | done | — | — |
-| [`getFontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | [`HasFontFamily::getFontFamily()`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php) | done | — | [diverges](#getfontfamily-drops-the-state-parameter) |
+| [`getFontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | [`HasFontFamily::getFontFamily()`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php) | done | — | [diverges](#getfontfamily-with-no-argument-reads-the-components-state) |
 | [`getFontFamilyClass()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | — (no Filament equivalent) | done | — | [diverges](#getfontfamilyclass-centralizes-the-class-ternary) |
 | [`hasFontFamily()`](../../../packages/support/src/Components/Concerns/HasFontFamily.php) | [`HasFontFamily::hasFontFamily()`](../../../vendor/filament/support/src/Concerns/HasFontFamily.php) | done | — | — |
 
 ## Divergences
 
-### `getFontFamily()` drops the `$state` parameter
+### `getFontFamily()` with no argument reads the component's state
 
-Filament's `getFontFamily(mixed $state = null)` threads `'state' => $state` into `evaluate()`, so a `fn ($state) => …` closure can branch on one item of a text column's or entry's state.
-Sylament's `getFontFamily()` takes no argument and evaluates with no injected state, for the reason and with the consequence [`getWeight()`'s entry](has-weight.md#getweight-drops-the-state-argument) gives.
+A bare `getFontFamily()` leaves a closure the component's own state where Filament injects `null`, for the reason [`getWeight()`'s entry](has-weight.md#getweight-with-no-argument-reads-the-components-state) gives.
 
 ### `getFontFamilyClass()` centralizes the class ternary
 

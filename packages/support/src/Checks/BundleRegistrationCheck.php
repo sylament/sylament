@@ -87,7 +87,7 @@ class BundleRegistrationCheck implements Check
     }
 
     /**
-     * A bundle that declares none of the methods through which a bundle adds anything, such as Sylament's infolists and widgets.
+     * A bundle that declares none of the methods through which a bundle adds anything, such as Sylament's widgets.
      */
     private function isPlaceholder(string $class): bool
     {

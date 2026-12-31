@@ -19,6 +19,7 @@ owns:
   - packages/schemas/src/Concerns/CanModifyActions.php
   - packages/schemas/src/Concerns/Cloneable.php
   - packages/schemas/src/Concerns/HasComponents.php
+  - packages/schemas/src/Concerns/HasConstantState.php
   - packages/schemas/src/Concerns/HasFieldWrapper.php
   - packages/schemas/src/Concerns/HasHeadings.php
   - packages/schemas/src/Concerns/HasKey.php
@@ -29,8 +30,8 @@ owns:
 # Schema (schemas)
 
 [`Sylament\Schemas\Schema`](../../../packages/schemas/src/Schema.php) extends `support`'s [`ViewComponent`](../support/component.md) and folds the single-use container concerns Filament splits across `Concerns/`, each a surface row below.
-The shared concerns it composes keep their own files: [`HasColumns`](has-columns.md) (Schema aliases `getAllColumns` to `getOwnAllColumns` and wraps it for parent inheritance), [`HasGap`](has-gap.md), [`HasStateBindingModifiers`](has-state-binding-modifiers.md), the bound-host trait [`BelongsToLiveComponent`](belongs-to-live-component.md), the record binding [`BelongsToRecord`](belongs-to-record.md), [`CanBeDisabled`](can-be-disabled.md), [`CanBeValidated`](can-be-validated.md), the operation context [`HasOperation`](has-operation.md), the association accessor [`CanAccessAssociations`](association-reader.md#the-accessor-trait-is-shared-with-the-table-and-action-tiers), and the PropertyAccess state backend [`property-accessor.md`](property-accessor.md), where the `data_get`/`data_set` translation every state read and write here relies on is derived.
-From `support` it composes [`HasAlignment`](../support/has-alignment.md), which the four alignment factories build on, and `HasExtraAttributes`; Filament's `Schema` also composes `HasDefaultDataFormattingSettings`, whose composition here is a row in [has-default-data-formatting-settings.md](../support/has-default-data-formatting-settings.md).
+The shared concerns it composes keep their own files: [`HasColumns`](has-columns.md) (Schema aliases `getAllColumns` to `getOwnAllColumns` and wraps it for parent inheritance), [`HasGap`](has-gap.md), [`HasStateBindingModifiers`](has-state-binding-modifiers.md), the bound-host trait [`BelongsToLiveComponent`](belongs-to-live-component.md), the record binding [`BelongsToRecord`](belongs-to-record.md), [`CanBeDisabled`](can-be-disabled.md), [`CanBeValidated`](can-be-validated.md), the operation context [`HasOperation`](has-operation.md), the association accessor [`CanAccessAssociations`](association-reader.md#the-accessor-trait-is-shared-with-the-table-and-action-tiers), [`HasEntryWrapper`](has-entry-wrapper.md), [`HasInlineLabels`](has-inline-label.md), and the PropertyAccess state backend [`property-accessor.md`](property-accessor.md), where the `data_get`/`data_set` translation every state read and write here relies on is derived.
+From `support` it composes [`HasAlignment`](../support/has-alignment.md), which the four alignment factories build on, `HasExtraAttributes` and [`HasDefaultDataFormattingSettings`](../support/has-default-data-formatting-settings.md), which [a nested schema asks outward](../support/has-default-data-formatting-settings.md#a-nested-schema-asks-the-schema-around-it).
 The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas.md).
 
 ## Surface
@@ -60,7 +61,8 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`getComponent(string\|Closure $findComponentUsing, bool $withActions = true, bool $withHidden = false, bool $isAbsoluteKey = false)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
 | `getComponent()`'s `$skipComponentsChildContainersWhileSearching` arm | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#getcomponent-lacks-the-skip-child-containers-arm) |
 | [`getFlatComponents(bool $withActions = true, bool $withHidden = true)`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
-| [`getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = [])`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](get.md#the-skip-child-schemas-search-state-is-per-call-with-no-static-re-entrancy-stack) |
+| [`getFlatStateComponents()`](../../../packages/schemas/src/Concerns/HasComponents.php) (`@internal`) | — | done | — | [diverges](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) |
+| [`getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = [])`](../../../packages/schemas/src/Concerns/HasComponents.php) | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | done | — | [diverges](get.md#the-skip-child-schemas-search-state-is-per-call-with-no-static-re-entrancy-stack) · [semantics](#a-state-path-leads-to-the-component-that-holds-the-state) |
 | `getFlatFields()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | — |
 | `clearCachedChildSchemas()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | todo | — | [detail](#the-schema-level-clearcachedchildschemas-has-every-prerequisite) |
 | `hasCachedComponents()` / `clearCachedComponentsByStatePath()` / `flushCachedHierarchy()` | [`Concerns/HasComponents.php`](../../../vendor/filament/schemas/src/Concerns/HasComponents.php) | skipped | — | [diverges](#the-component-collection-keeps-a-single-cache-and-drops-the-flag-keyed-memoization) |
@@ -72,7 +74,7 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`mutateStateForValidation(array $state)`](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
 | [`getState()`'s prune to the validated keys (`pruneStateToMatchKeys()`)](../../../packages/schemas/src/Concerns/HasState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [diverges](#getstate-validates-without-a-prepareforvalidation-mutation-layer) |
 | `callAfterStateUpdated(string $path)` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | skipped | — | [diverges](#schema-level-afterstateupdated-dispatch-moves-to-the-hosts-posthydrate-pass) |
-| Constant state: `state()` / `constantState()` / `getConstantState()` / `getConstantStatePath()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | infolists entries | — |
+| [Constant state: `state()` / `constantState()` / `getConstantState()` / `getConstantStatePath()` / `constantStateFromRawState()` / `isConstantStateFromRawState()`](../../../packages/schemas/src/Concerns/HasConstantState.php) | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | done | — | [semantics](#a-schemas-constant-state-is-what-its-components-show-not-what-its-form-holds) · [diverges](#a-schemas-constant-state-its-path-and-its-origin-come-from-one-source) · [component.md](component.md#a-component-reads-its-constant-state-anew-each-time-and-its-items-carry-their-records) |
 | Partial rendering: `partiallyRender()` / `shouldPartiallyRender()` / `partialRawState()` / `fillPartially()` / `fillPartiallyWithoutLoadingStateFromRelationships()` / `hydrateStatePartially()` / `shouldLoadStateFromRelationshipsWhenHydratingPartially()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | blocked | a UX LiveComponent partial-render equivalent | [detail](#partial-rendering-waits-on-a-ux-livecomponent-partial-render-equivalent) |
 | `getStateOnly()` / `getStateExcept()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | todo | — | — |
 | `flushCachedAbsoluteStatePaths()` | [`Concerns/HasState.php`](../../../vendor/filament/schemas/src/Concerns/HasState.php) | todo | — | — |
@@ -82,6 +84,8 @@ The host contract it binds to is [`InteractsWithSchemas`](interacts-with-schemas
 | [`HasHeadings`](../../../packages/schemas/src/Concerns/HasHeadings.php) | [`Concerns/HasHeadings.php`](../../../vendor/filament/schemas/src/Concerns/HasHeadings.php) | done | — | — |
 | [`CanModifyActions`](../../../packages/schemas/src/Concerns/CanModifyActions.php) | [`Concerns/CanModifyActions.php`](../../../vendor/filament/schemas/src/Concerns/CanModifyActions.php) | done | — | [diverges](#modifyaction-and-modifyactiongroup-guard-a-callbacks-return-type-at-runtime) |
 | [`HasFieldWrapper`](../../../packages/schemas/src/Concerns/HasFieldWrapper.php) | [`Concerns/HasFieldWrapper.php`](../../../vendor/filament/schemas/src/Concerns/HasFieldWrapper.php) | done | — | [semantics](#a-schemas-field-wrapper-view-reaches-one-component-up) |
+| [`HasEntryWrapper`](../../../packages/schemas/src/Concerns/HasEntryWrapper.php) | [`Concerns/HasEntryWrapper.php`](../../../vendor/filament/schemas/src/Concerns/HasEntryWrapper.php) | done | — | [has-entry-wrapper.md](has-entry-wrapper.md) |
+| [`HasInlineLabels`](../../../packages/schemas/src/Concerns/HasInlineLabels.php) | [`Concerns/HasInlineLabels.php`](../../../vendor/filament/schemas/src/Concerns/HasInlineLabels.php) | done | — | [has-inline-label.md](has-inline-label.md) |
 
 ## Details
 
@@ -129,7 +133,7 @@ Depth-first, first match wins; hidden components are skipped.
 
 Filament hydrates recursively, firing each component's `afterStateHydrated` hooks at the end of its own descent, where this port runs three separate passes over the schema, so two orderings that Filament gets for free are explicit here.
 `fill()` fires the hooks **before** `fillStateWithNull()`, because the null-fill pass writes null at every unset leaf path, which would clobber a value a hook is about to read (a simple `Repeater`'s scalar item, `tags.0`, against the leaf `tags.0.value`).
-`callAfterStateHydrated()` descends **children-first**, re-reading `getChildSchemas()` at each step, so a component that re-keys its own child state (a nested `Repeater`) never writes at a path its parent has just renamed.
+`callAfterStateHydrated()` descends **children-first**, re-reading [`getStateChildSchemas()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) at each step, so a component that re-keys its own child state (a nested `Repeater`) never writes at a path its parent has just renamed.
 The [Repeater](../forms/repeater.md#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) makes both observable, and the forms repeater record round-trip pins them.
 
 ### A schema's field-wrapper view reaches one component up
@@ -145,7 +149,44 @@ A group's [`getClone()`](../actions/action-group.md#getclone-rebuilds-the-flat-m
 A bare `clone` copies the group alone and leaves its members on the original group, which no schema places when only its copies render (a docs example, every repeater item), so their triggers would carry no context and mount nothing, and every repeater item would share one member.
 Pinned through a group in a cloned schema, in a cloned `Actions` component and in a repeater's items.
 
+### A state path leads to the component that holds the state
+
+`getComponentByStatePath()` answers the first [state-bound](component.md#a-component-that-only-displays-is-not-state-bound) component of the path, and one that only displays it when there is no other, so `$get()` and `$set()` reach the field whichever of the two is declared first.
+Past a component that only displays, the search runs no closure: `getChildSchemas(shouldBuild: false)` answers the child schemas a closure built last and leaves out those it has yet to build.
+A closure met there may be building children from the very value the display computes, which would then be asked for while it is computed.
+So a field that only an unbuilt closure holds is found once a walk has built it.
+A layout whose children closure reads a computed display is therefore declared after the values that display reads: declared before them, it is met while the search looks for one of those, and the display throws.
+
+### A schema's constant state is what its components show, not what its form holds
+
+`state()` is `constantState()` under another name: an object, an array, or a closure answering one, which the components of the schema that [only display](component.md#a-component-that-only-displays-is-not-state-bound) read at their own paths.
+It fills nothing, and a field never reads it; `fill()` and `rawState()` write the host's bag, and `getState()` reads that bag.
+A record given with `record()` serves the same readers, so a schema bound to a record needs no `state()`, and one given both shows its `state()`.
+A closure runs on every read, because a memo would show the old value in the response that changed it.
+
+`constantStateFromRawState()` marks a state the browser may have written, such as the raw item of a repeater, and `isConstantStateFromRawState()` is what a component asks before it vouches for something the state names, such as a file.
+The mark belongs to the state it was set beside, so a schema that reads its own record below a marked one is not marked.
+
 ## Divergences
+
+### A schema's constant state, its path and its origin come from one source
+
+A schema reads its own state, else its record, else the record its parent component was given, else the constant state of the schema that component sits in, and an empty array when none answers ([`HasConstantState`](../../../packages/schemas/src/Concerns/HasConstantState.php)).
+The third is not Filament's: there `Group::make([...])->record($other)` hands its closures `$other` as `$record` while its entries go on reading the outer record.
+Filament has a path for the case, `getRecordConstantStatePath()` on the component, but never reaches it, because the parent's constant state it tests first is an array where there is none; it is not ported.
+Only a component around the schema counts, so a component's own `record()` changes what its closures receive and not what it shows.
+The record given to a component that owns its subtree, as a [`relationship()`](entangles-state-with-singular-relationship.md) layout does, is the owner of the association, so it is read at the path around the component, where the component's own path leads on to the related record.
+
+A record binding that names only a class says that there is no record yet, and `$record` is null there.
+It keeps out what lies at its own path, whether the schema or the component around it holds the binding, so `Section::make()->record(fn () => $garden->supplier ?? Product::class)` shows nothing for a garden without a supplier.
+Where a path lies between, the outer state is still read through it, so a `relationship()` over no related record reads `supplier.name`, which is null on a record and may hold a value in a state given as an array.
+A closure that answers null binds nothing: `$record` is the outer record there, and that record is what shows.
+
+`getConstantStatePath()` answers the absolute state path of that same source, which a component's own path is read below.
+Filament decides the state, the path and the browser mark apart, testing the unevaluated property for the last two, so a closure that answers null leaves the state to the record or the outer schema while the path and the mark stay the closure's, and a component below `Group::statePath('author')` then reads `name` off a record that holds it at `author.name`.
+Here one private method answers all three.
+Its cost is a second run of a closure where the path depends on its answer: the state closure of a nested schema without a record of its own, and the `record()` closure of a component around the schema.
+The latter is never memoized, so it runs at least twice for every component read inside, and a query belongs before it, not in it.
 
 ### A schema copies an action only another component's schema holds
 
@@ -215,6 +256,7 @@ The signature is **by value** where the dehydration sibling `mutateDehydratedSta
 `pruneStateToMatchKeys()` is ported, but prunes the raw state to a template of the paths the validation walk declares, because the runner returns no validated array to prune by.
 The template is built by the walk `getValidationConstraints()` makes, so a component skipped as neither dehydrated nor validated declares nothing, and a field declares its path even with no constraint, as Filament's every field registers `nullable`.
 A declared key keeps its source value whole, so a repeater's items and a key-value field's pairs pass through.
+A value other than `null` that is no array counts as absent where fields are declared beneath its key: only the browser puts one there, and an unsaved field beneath it would leave it in the saved state.
 `getState()` alone prunes, after validating and before the `beforeStateDehydrated` hooks; `getStateSnapshot()` does not, since a repeater reads its items from it.
 The `Component::withVisibilityCache(...)` wrapper is absent, because [no visibility cache exists](can-be-hidden.md#the-static-visibility-cache-is-not-ported).
 `$afterValidate` is invoked plainly with the final dehydrated state (Filament's `value($afterValidate, $state)` position).
@@ -248,7 +290,7 @@ Not provisional, and not identical: Sylament's `statePath()` also flushes the ca
 ### Schema-level afterStateUpdated dispatch moves to the host's PostHydrate pass
 
 Filament's `Schema::callAfterStateUpdated(string $path)` walks components matching the updated path inside a partial-render `finally` block.
-Sylament omits it from the trait and dispatches from the host trait's [`HasSchemas::callAfterSchemaStateUpdated()`](has-schemas.md) under UX LiveComponent's `#[PostHydrate]`: after re-hydration it iterates `getFlatComponents` and fires `callAfterStateUpdatedHooks()` on every component whose `getRawState` differs from the snapshot `getOldSchemaState`.
+Sylament omits it from the trait and dispatches from the host trait's [`HasSchemas::callAfterSchemaStateUpdated()`](has-schemas.md) under UX LiveComponent's `#[PostHydrate]`: after re-hydration it iterates [`getFlatStateComponents()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) and fires `callAfterStateUpdatedHooks()` on every component whose `getRawState` differs from the snapshot `getOldSchemaState`.
 This is the Symfony-idiom translation of Livewire's updated lifecycle; the path-matching-plus-bubbling shape and the `partiallyRender` `finally` block are not reproduced.
 Reverses only if per-path targeted dispatch is needed.
 

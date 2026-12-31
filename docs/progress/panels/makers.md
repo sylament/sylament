@@ -177,7 +177,7 @@ The resource maker, the relation manager maker and the related-records page of t
 
 ### The relation manager maker rejects the options Doctrine or the layout answers
 
-`--related-model` is Doctrine's mapping naming the target; `--form-schema`, `--infolist-schema` and `--table` name classes of a layout that embeds everything; `--soft-deletes` is the resource maker's; `--view` shows an infolist and infolists is a placeholder package; `--related-resource` needs a related-resource seam `RelationManager` does not have; `--cluster` lands with clusters.
+`--related-model` is Doctrine's mapping naming the target; `--form-schema`, `--infolist-schema` and `--table` name classes of a layout that embeds everything; `--soft-deletes` is the resource maker's; `--view` writes an `infolist()` with an entry per field, whose [generator is not ported](../infolists/README.md#unported); `--related-resource` needs a related-resource seam `RelationManager` does not have; `--cluster` lands with clusters.
 
 ### Make panel fails where install skips
 

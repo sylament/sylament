@@ -73,6 +73,7 @@ The example adds a note, in `templates/components/SylamentActions/ActionModal.ht
 | --- | --- |
 | `field` | Takes the field the wrapper draws; the tag has no default for it, so every call passes one |
 | `labelAsHeading` | Draws the label as a `<div>` that names the group, for a field that holds several inputs |
+| `inlineLabelVerticalAlignment` | Takes what the field's template passes and draws nothing from it, since the wrapper has no label column |
 | `content` | Holds the markup between the label and the end of the wrapper, as a block or a prop |
 
 ## Replacing a whole template
@@ -120,7 +121,11 @@ The repeater's `Simple.html.twig` and `Table.html.twig` variants receive those o
 | `@SylamentSchemas/partials/Tabs/index.html.twig` | `tabs`, `activeTab`, `activeTabKey`, `tabsKey`, `id`, `label`, `isContained`, `isScrollable`, `isVertical`, `isTabPersisted`, `tabQueryStringKey`, `hasLazyLoadedBadges`, `liveComponentProperty`, `activeLiveComponentTab`, `canGenerateTabLabel`, `schemaKey` |
 | `@SylamentSchemas/partials/Wizard/index.html.twig` | `steps`, `startStep`, `wizardKey`, `schemaKey`, `id`, `label`, `isContained`, `isHeaderHidden`, `isSkippable`, `stepQueryStringKey`, `previousAction`, `nextAction`, `cancelActionComponent`, `cancelActionHtml`, `submitActionComponent`, `submitActionHtml` |
 | `@SylamentSchemas/partials/Step/index.html.twig` | `stepKey`, `stepId`, `isActive`, `hasHeaderReference`, `labelText`, `contentSchema` |
+| `@SylamentTables/partials/CheckboxColumn/index.html.twig` | `relatedRecord` |
 | `@SylamentTables/partials/ImageColumn/index.html.twig` | `height`, `width` |
+| `@SylamentTables/partials/SelectColumn/index.html.twig` | `relatedRecord` |
+| `@SylamentTables/partials/TextInputColumn/index.html.twig` | `relatedRecord` |
+| `@SylamentTables/partials/ToggleColumn/index.html.twig` | `relatedRecord` |
 | `@SylamentTables/partials/Summarizer/index.html.twig` | `state` |
 
 Two more kinds of name are in scope in a block.
@@ -678,7 +683,7 @@ Both are anonymous Twig components, so Overriding a block of a Twig component ex
 
 | Block | What it wraps |
 | --- | --- |
-| `field_wrapper_label` | The visible label column with the label's prefix and suffix and the label schemas, drawn when the field has one of them |
+| `field_wrapper_label` | The visible label column with the label's prefix and suffix and the label schemas, drawn when the field has one of them, and empty when an [inline label](../forms/fields.md#placing-the-label-beside-the-field) has none to draw |
 | `field_wrapper_error_messages` | The list of validation messages, when the field has some |
 | `plain_field_wrapper_label` | The label that screen readers read, when the field has a label |
 
@@ -717,6 +722,76 @@ A partial receives the variables that What a template receives lists.
 | `tabs_dropdown` | The overflow dropdown, drawn when the tabs are neither scrollable nor driven by a Live Component property |
 | `wizard_header` | The list of step headers, unless [`hiddenHeader()`](../schemas/wizard.md#hiding-the-step-header) hides it |
 | `wizard_footer` | The footer with the previous, cancel, next and submit slots |
+
+## Blocks of the infolists templates
+
+`<twig:SylamentInfolists:EntryWrapper>` is the wrapper of an entry, which an entry's own template opens through `component.getEntryWrapperView`.
+It is an anonymous Twig component, so Overriding a block of a Twig component explains where an override lives.
+Its blocks read `entry`, the entry it draws.
+
+| Block | What it wraps |
+| --- | --- |
+| `entry_wrapper_label` | The label column with the visible label, the hint and the label schemas, drawn when the entry has one of them, and empty when an inline label has none to draw |
+| `entry_wrapper_content` | What the entry shows, as a link, a button or a plain element, with what stands before and after it, the content schemas and the helper text |
+
+`@SylamentInfolists/partials/TextEntry/index.html.twig` draws what a text entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/TextEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/TextEntry/index.html.twig`.
+Its blocks read `component`, the `TextEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `text_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `text_entry_item` | One value with its badge, icon, link and copy control |
+| `text_entry_list_limited_message` | The message that counts, shows or hides the values past the list limit |
+
+`@SylamentInfolists/partials/IconEntry/index.html.twig` draws what an icon entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/IconEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/IconEntry/index.html.twig`.
+Its blocks read `component`, the `IconEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `icon_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `icon_entry_item` | The icon of one value with its screen-reader text and link |
+
+`@SylamentInfolists/partials/ColorEntry/index.html.twig` draws what a color entry shows, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/ColorEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/ColorEntry/index.html.twig`.
+Its blocks read `component`, the `ColorEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `color_entry_placeholder` | The placeholder, while the value is blank and the entry has one |
+| `color_entry_item` | The swatch of one value with its copy control and link |
+
+`@SylamentInfolists/partials/KeyValueEntry/index.html.twig` draws the table of a key-value entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/KeyValueEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/KeyValueEntry/index.html.twig`.
+Its blocks read `component`, the `KeyValueEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `key_value_entry_header` | The header of the two columns |
+| `key_value_entry_row` | The row of one pair, which reads `pair.key` and `pair.value` |
+| `key_value_entry_placeholder` | The row with the placeholder, while there is no pair |
+
+`@SylamentInfolists/partials/RepeatableEntry/index.html.twig` draws the items of a repeatable entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/RepeatableEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/RepeatableEntry/index.html.twig`.
+Its blocks read `component`, the `RepeatableEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `repeatable_entry_placeholder` | The placeholder, while the list is empty and the entry has one |
+| `repeatable_entry_item` | One item of the list |
+| `repeatable_entry_table_header` | The column headers under `table()` |
+| `repeatable_entry_table_row` | One item under `table()`, with its cells |
+
+`@SylamentInfolists/partials/ImageEntry/index.html.twig` draws the images of an image entry, inside its wrapper.
+Override it at `templates/bundles/SylamentInfolistsBundle/partials/ImageEntry/index.html.twig`, and extend `@!SylamentInfolists/partials/ImageEntry/index.html.twig`.
+Its blocks read `component`, the `ImageEntry`.
+
+| Block | What it wraps |
+| --- | --- |
+| `image_entry_placeholder` | The placeholder, while there is no image and the entry has one |
+| `image_entry_item` | One image with its link |
+| `image_entry_limited_remaining_text` | The count of the images past the limit, while the limit hides some |
 
 ## Blocks of a table
 
@@ -797,6 +872,7 @@ The pagination draws below the records.
 Each column kind draws its cell with a partial of `sylament/tables`, and the table draws the cell's own `<td>` around it.
 Override a partial at `templates/bundles/SylamentTablesBundle/` followed by the path after `@SylamentTables/`.
 A column's partial receives `component`, the column, and `record`, the row's record, and an `ImageColumn` adds `height` and `width`.
+A `CheckboxColumn`, a `SelectColumn`, a `TextInputColumn` and a `ToggleColumn` add `relatedRecord`, the object the value was read off, or `null`.
 
 | Template | What it draws |
 | --- | --- |

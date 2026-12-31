@@ -1,0 +1,5 @@
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    {% for pair in component.getPairs %}
+        <span data-pair>{{ component.getTooltip(pair.state, pair.relatedRecord) }}</span>
+    {% endfor %}
+</twig:component>

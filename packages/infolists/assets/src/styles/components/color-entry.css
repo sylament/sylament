@@ -1,0 +1,36 @@
+.sy-in-color {
+    @apply flex w-full gap-1.5;
+
+    &.sy-wrapped {
+        @apply flex-wrap;
+    }
+
+    &.sy-align-start,
+    &.sy-align-left {
+        @apply justify-start;
+    }
+
+    &.sy-align-center {
+        @apply justify-center;
+    }
+
+    &.sy-align-end,
+    &.sy-align-right {
+        @apply justify-end;
+    }
+
+    &.sy-align-justify,
+    &.sy-align-between {
+        @apply justify-between;
+    }
+
+    & > .sy-in-color-item,
+    & > a > .sy-in-color-item {
+        @apply block size-6 rounded-md ring-1 ring-gray-950/10 dark:ring-white/20;
+
+        /* Here as well as in the copy control's own sheet, whose ring the swatch's outline above would override. */
+        &.sy-copyable {
+            @apply focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500 cursor-pointer outline-none focus-visible:ring-2;
+        }
+    }
+}

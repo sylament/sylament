@@ -59,8 +59,9 @@ function filled(mixed $value): bool
 
 /**
  * Null for a blank URL, one carrying raw whitespace or control characters, one hiding a control
- * character behind an entity or a percent escape, or one whose scheme is outside the allow-list;
- * the original string otherwise. A relative URL has no scheme and passes.
+ * character behind an entity or, before its query or fragment, a percent escape, or one whose
+ * scheme is outside the allow-list; the original string otherwise. A relative URL has no scheme
+ * and passes.
  *
  * @internal
  *
@@ -99,10 +100,11 @@ function sanitize_url(?string $url, array $allowedSchemes = ['http', 'https']): 
 
     $decoded = html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-    // Reject if either the HTML-decoded form or its percent-decoded form contains control
-    // characters — this catches `%09`-style obfuscation that would be dangerous if the URL is
-    // later decoded by other code.
-    if (preg_match('/[\x00-\x1F\x7F]/', $decoded) === 1 || preg_match('/[\x00-\x1F\x7F]/', rawurldecode($decoded)) === 1) {
+    // A percent escape is decoded only where the address says where it goes: a query or a
+    // fragment is data, such as the encoded line breaks of a `mailto:` body.
+    $target = mb_substr($decoded, 0, strcspn($decoded, '?#'));
+
+    if (preg_match('/[\x00-\x1F\x7F]/', $decoded) === 1 || preg_match('/[\x00-\x1F\x7F]/', rawurldecode($target)) === 1) {
         return null;
     }
 

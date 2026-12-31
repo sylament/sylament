@@ -263,11 +263,19 @@
                             @apply @xl:gap-y-0;
                         }
 
+                        & .sy-in-entry {
+                            @apply @xl:gap-y-0;
+                        }
+
                         & .sy-fo-field-label-content {
                             @apply @xl:hidden;
                         }
 
-                        & .sy-fo-toggle-buttons .sy-fo-field-content-col {
+                        & .sy-in-entry-label {
+                            @apply @xl:hidden;
+                        }
+
+                        & .sy-fo-toggle-buttons-wrp .sy-fo-field-content-col {
                             @apply @xl:auto-cols-[1fr];
                         }
                     }
@@ -294,6 +302,10 @@
 
             & .sy-fo-field-error-message {
                 @apply @xl:px-3 @xl:pb-2;
+            }
+
+            & .sy-in-entry-content {
+                @apply @xl:px-3;
             }
 
             & .sy-fo-radio {
@@ -327,11 +339,19 @@
                             @apply lg:gap-y-0;
                         }
 
+                        & .sy-in-entry {
+                            @apply lg:gap-y-0;
+                        }
+
                         & .sy-fo-field-label-content {
                             @apply lg:hidden;
                         }
 
-                        & .sy-fo-toggle-buttons .sy-fo-field-content-col {
+                        & .sy-in-entry-label {
+                            @apply lg:hidden;
+                        }
+
+                        & .sy-fo-toggle-buttons-wrp .sy-fo-field-content-col {
                             @apply lg:auto-cols-[1fr];
                         }
                     }
@@ -358,6 +378,10 @@
 
             & .sy-fo-field-error-message {
                 @apply lg:px-3 lg:pb-2;
+            }
+
+            & .sy-in-entry-content {
+                @apply lg:px-3;
             }
 
             & .sy-fo-radio {

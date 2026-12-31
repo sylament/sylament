@@ -1,0 +1,189 @@
+{% set items = component.getStateItems %}
+{% set placeholder = component.getPlaceholder %}
+{% set emptyTooltip = component.getEmptyTooltip %}
+
+{% set isBadge = component.isBadge %}
+{% set isBulleted = component.isBulleted %}
+{% set isListWithLineBreaks = component.isListWithLineBreaks %}
+{% set listLimit = component.getListLimit %}
+{% set overLimitCount = items is empty ? 0 : component.getStateOverListLimitCount %}
+{# The toggles render only where the values they reveal survived the slice, the one shape `getStateItems()` keeps
+   whole. Everywhere else the message is the static count. #}
+{% set isExpandable = overLimitCount > 0 and component.isLimitedListExpandable and isListWithLineBreaks %}
+{% set isList = items|length > 1 or isBulleted %}
+
+{% set prefixActions = items is empty ? [] : component.getPrefixActions|filter(action => action.isVisible) %}
+{% set suffixActions = items is empty ? [] : component.getSuffixActions|filter(action => action.isVisible) %}
+
+{% set lineClamp = component.getLineClamp %}
+{% set iconPositionValue = component.getIconPosition.value %}
+{% set shouldOpenUrlInNewTab = component.shouldOpenUrlInNewTab %}
+
+{% set clipboardController = 'sylament--support--clipboard' %}
+{% set listController = 'sylament--support--limited-list' %}
+{% set listStimulus = isExpandable ? stimulus_controller(listController, {expanded: false}) : null %}
+
+{% set rootClasses = [
+    'sy',
+    'sy-in-text',
+    component.getAlignmentClass,
+    component.isNumeric or component.isMoney ? 'sy-numeric' : null,
+] %}
+
+{# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
+{% set entryContent %}
+    {%- if items is empty -%}
+        <div {{ sy_attrs({
+            class: rootClasses,
+            title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
+        }, component.getExtraAttributes) }}>
+            {%- if placeholder is not empty -%}
+                {%- block text_entry_placeholder -%}
+                    <p class="sy-in-placeholder">{{ placeholder }}</p>
+                {%- endblock text_entry_placeholder -%}
+            {%- endif -%}
+        </div>
+    {%- else -%}
+        <div {{ sy_attrs({
+            class: [
+                ...rootClasses,
+                isBadge ? 'sy-in-text-has-badges' : null,
+                component.canWrap ? 'sy-wrapped' : null,
+                isBulleted ? 'sy-bulleted' : null,
+                isListWithLineBreaks ? 'sy-in-text-has-line-breaks' : null,
+                overLimitCount > 0 ? 'sy-in-text-list-limited' : null,
+            ],
+        }, component.getExtraAttributes, listStimulus) }}>
+            {%- if isList -%}<ul>{%- endif -%}
+
+            {%- for item in items -%}
+                {%- set isOverLimit = isExpandable and loop.index > listLimit -%}
+                {%- set itemState = item.state -%}
+                {%- set itemRelatedRecord = item.relatedRecord -%}
+                {%- set itemColor = component.getColor(itemState, itemRelatedRecord) -%}
+                {%- set itemSize = component.getSize(itemState, itemRelatedRecord) -%}
+                {%- set itemSizeValue = itemSize.value ?? itemSize -%}
+                {%- set fontFamilyClass = component.getFontFamilyClass(itemState, itemRelatedRecord) -%}
+                {%- set weightClass = isBadge ? null : component.getWeightClass(itemState, itemRelatedRecord) -%}
+                {%- set itemIcon = component.getIcon(itemState, itemRelatedRecord) -%}
+                {%- set itemIconSize = itemSizeValue in ['md', 'lg'] ? itemSizeValue : 'sm' -%}
+                {%- set itemTooltip = component.getTooltip(itemState, itemRelatedRecord) -%}
+                {%- set isCopyable = component.isCopyable(itemState, itemRelatedRecord) -%}
+                {%- set iconColorAttrs = sy_color_attributes('Sylament\\Infolists\\Colors\\Components\\TextEntryComponent\\ItemComponent\\IconComponent', component.getIconColor(itemState, itemRelatedRecord)) -%}
+                {%- set iconHtml = isBadge ? null : sy_generate_icon_html(
+                    itemIcon,
+                    attributes: {
+                        'aria-hidden': 'true',
+                        class: ['sy-in-text-icon-' ~ iconPositionValue, ...iconColorAttrs.class],
+                        style: iconColorAttrs.style,
+                    },
+                    size: itemIconSize,
+                ) -%}
+                {%- set itemColorAttrs = isBadge
+                    ? {class: [], style: []}
+                    : sy_color_attributes('Sylament\\Infolists\\Colors\\Components\\TextEntryComponent\\ItemComponent', itemColor) -%}
+                {%- set copyStimulus = isCopyable ? stimulus_controller(clipboardController, {
+                    text: component.getCopyableState(itemState, itemRelatedRecord) ?? item.content,
+                    message: component.getCopyMessage(itemState, itemRelatedRecord),
+                    failureMessage: 'components.copyable.messages.failed'|trans(domain: 'sylament'),
+                    duration: component.getCopyMessageDuration(itemState, itemRelatedRecord),
+                })|stimulus_action(clipboardController, 'copy', 'click')
+                    |stimulus_action(clipboardController, 'copy', 'keydown.enter')
+                    |stimulus_action(clipboardController, 'copy', 'keydown.space') : null -%}
+                {%- set contentAttributes = isCopyable or itemTooltip is sy_filled
+                    ? {
+                        ...(isCopyable ? {role: 'button', class: 'sy-copyable', ...copyStimulus.toArray} : {}),
+                        ...(itemTooltip is sy_filled ? {title: itemTooltip is sy_markup ? itemTooltip|striptags : itemTooltip} : {}),
+                    }
+                    : null -%}
+                {# A joined item links each of the values it holds, any other item its own. #}
+                {%- if item.url or item.parts -%}
+                    {%- set itemContent -%}
+                        {%- for part in item.parts ?: [{content: item.content, url: item.url}] -%}
+                            {%- if not loop.first %}, {% endif -%}
+                            {%- if part.url -%}
+                                <a {{ sy_attrs({href: part.url, target: shouldOpenUrlInNewTab ? '_blank' : null}) }}>{{- part.content -}}</a>
+                            {%- else -%}
+                                {{- part.content -}}
+                            {%- endif -%}
+                        {%- endfor -%}
+                    {%- endset -%}
+                {%- else -%}
+                    {%- set itemContent = item.content -%}
+                {%- endif -%}
+
+                {%- block text_entry_item -%}
+                    <{{ isList ? 'li' : 'span' }} {{ sy_attrs({
+                        class: [
+                            'sy-in-text-item',
+                            item.isProse ? 'sy-prose' : null,
+                            fontFamilyClass,
+                            isBadge ? null : component.getSizeClass(itemState, itemRelatedRecord),
+                            weightClass,
+                            itemColorAttrs.class,
+                        ],
+                        style: [
+                            lineClamp ? '--_sy-line-clamp: ' ~ lineClamp : null,
+                            itemColorAttrs.style,
+                        ],
+                        hidden: isOverLimit,
+                        'data-over-limit': isOverLimit,
+                    }) }}>
+                        {%- if isBadge -%}
+                            <twig:SylamentSupport:Badge
+                                :color="itemColor ?? 'primary'"
+                                :size="itemSizeValue"
+                                :icon="itemIcon"
+                                :iconSize="itemIconSize"
+                                :iconPosition="iconPositionValue"
+                                {{ ...(contentAttributes ?? {}) }}
+                            >{{- itemContent -}}</twig:SylamentSupport:Badge>
+                        {%- else -%}
+                            {%- if iconHtml and iconPositionValue == 'before' -%}{{ iconHtml }}{%- endif -%}
+                            {%- if contentAttributes -%}<span {{ sy_attrs(contentAttributes) }}>{%- endif -%}
+                            {{- itemContent -}}
+                            {%- if contentAttributes -%}</span>{%- endif -%}
+                            {%- if iconHtml and iconPositionValue == 'after' -%}{{ iconHtml }}{%- endif -%}
+                        {%- endif -%}
+                    </{{ isList ? 'li' : 'span' }}>
+                {%- endblock text_entry_item -%}
+            {%- endfor -%}
+
+            {%- if isList -%}</ul>{%- endif -%}
+
+            {%- if overLimitCount > 0 -%}
+                {%- block text_entry_list_limited_message -%}
+                    <div class="sy-in-text-list-limited-message">
+                        {%- if isExpandable -%}
+                            <span {{ sy_attrs({
+                                role: 'button',
+                                class: 'sy-link sy-size-xs',
+                                'aria-expanded': 'false',
+                            }, stimulus_target(listController, 'expandToggle')
+                                |stimulus_action(listController, 'expand', 'click')
+                                |stimulus_action(listController, 'expand', 'keydown.enter')
+                                |stimulus_action(listController, 'expand', 'keydown.space')) }}>{{ 'components.entries.text.actions.expand_list'|trans({count: overLimitCount}, domain: 'sylament-infolists') }}</span>
+                            <span {{ sy_attrs({
+                                role: 'button',
+                                class: 'sy-link sy-size-xs',
+                                'aria-expanded': 'false',
+                                hidden: true,
+                            }, stimulus_target(listController, 'collapseToggle')
+                                |stimulus_action(listController, 'collapse', 'click')
+                                |stimulus_action(listController, 'collapse', 'keydown.enter')
+                                |stimulus_action(listController, 'collapse', 'keydown.space')) }}>{{ 'components.entries.text.actions.collapse_list'|trans({count: overLimitCount}, domain: 'sylament-infolists') }}</span>
+                        {%- else -%}
+                            {{ 'components.entries.text.more_list_items'|trans({count: overLimitCount}, domain: 'sylament-infolists') }}
+                        {%- endif -%}
+                    </div>
+                {%- endblock text_entry_list_limited_message -%}
+            {%- endif -%}
+        </div>
+    {%- endif -%}
+{% endset %}
+
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="contentPrefix">{%- for action in prefixActions -%}{{- sy_render_component(action) -}}{%- endfor -%}</twig:block>
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+    <twig:block name="contentSuffix">{%- for action in suffixActions -%}{{- sy_render_component(action) -}}{%- endfor -%}</twig:block>
+</twig:component>

@@ -1,5 +1,5 @@
 ---
-description: The state contracts a user's enum implements to give its cases a color, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, and the ConfiguresDefaults hook an application's app-wide defaults run from.
+description: The state contracts a user's enum implements to give its cases a color, description, icon, label or collapsed state, the ScalableIcon contract for size-aware icon sets, the formatting defaults a formatter reads off its host, and the ConfiguresDefaults hook an application's app-wide defaults run from.
 ports:
   - vendor/filament/support/src/Contracts/Collapsible.php
   - vendor/filament/support/src/Contracts/HasColor.php
@@ -22,19 +22,24 @@ Each contract ported from Filament declares the methods Filament's does, with `T
 | [`ConfiguresDefaults::configureDefaults()`](../../../packages/support/src/Contracts/ConfiguresDefaults.php) | — (an application service provider's `boot()`) | done | — | [diverges](#app-wide-defaults-run-from-a-configuresdefaults-service-not-a-service-provider) |
 | [`HasColor::getColor()`](../../../packages/support/src/Contracts/HasColor.php) | [`Contracts/HasColor.php`](../../../vendor/filament/support/src/Contracts/HasColor.php) | done | — | [semantics](#three-support-symbols-are-named-hascolor-and-this-one-is-the-state-contract) |
 | [`HasDescription::getDescription()`](../../../packages/support/src/Contracts/HasDescription.php) | [`Contracts/HasDescription.php`](../../../vendor/filament/support/src/Contracts/HasDescription.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |
+| [`HasDefaultDataFormattingSettings` — the five defaults a formatter reads](../../../packages/support/src/Contracts/HasDefaultDataFormattingSettings.php) | — (Filament reads them off its `Table` or `Schema`) | done | — | [semantics](#an-applications-component-may-name-the-formatting-settings) · [has-default-data-formatting-settings.md](has-default-data-formatting-settings.md) |
 | [`HasIcon::getIcon()`](../../../packages/support/src/Contracts/HasIcon.php) | [`Contracts/HasIcon.php`](../../../vendor/filament/support/src/Contracts/HasIcon.php) | done | — | — |
 | [`HasLabel::getLabel()`](../../../packages/support/src/Contracts/HasLabel.php) | [`Contracts/HasLabel.php`](../../../vendor/filament/support/src/Contracts/HasLabel.php) | done | — | [diverges](#text-a-contract-answers-may-be-a-message-which-its-reader-translates) |
 | [`ScalableIcon::getIconForSize()`](../../../packages/support/src/Contracts/ScalableIcon.php) | [`Contracts/ScalableIcon.php`](../../../vendor/filament/support/src/Contracts/ScalableIcon.php) | done | — | — |
 
 ## Semantics
 
+### An application's component may name the formatting settings
+
+`HasDefaultDataFormattingSettings` is public, because a component of an application that composes [`CanFormatState`](can-format-state.md) names it as the return type of its `getDataFormattingSettings()`, answering its table or its schema.
+
 ### Three support symbols are named `HasColor`, and this one is the state contract
 
 [`Contracts\HasColor`](../../../packages/support/src/Contracts/HasColor.php) is implemented by a user's enum, so that a field or a column can color an option or a cell from its value.
-Forms' [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.php) and tables' [`Columns\Concerns\HasColor`](../../../packages/tables/src/Columns/Concerns/HasColor.php) read it.
+Forms' [`HasColors`](../../../packages/forms/src/Components/Concerns/HasColors.php) and support's [`HasStateColor`](../../../packages/support/src/Components/Concerns/HasStateColor.php) read it.
 [`Components\Concerns\HasColor`](../../../packages/support/src/Components/Concerns/HasColor.php) is the trait that gives a component `color()`, `defaultColor()`, `getColor()` and `hasColor()`.
 [`Colors\Contracts\HasColor`](../../../packages/support/src/Colors/Contracts/HasColor.php) is the contract every color policy implements, declaring `getColorMap()`.
-Filament has the same clash: its infolists `Concerns\HasColor` trait imports the enum contract `as ColorInterface`, and tables' `Columns\Concerns\HasColor` here imports it `as ColorContract` for the same reason.
+Filament has the same clash: its infolists `Concerns\HasColor` trait imports the enum contract `as ColorInterface`, and `HasStateColor` here imports it `as ColorContract` for the same reason.
 
 ## Divergences
 

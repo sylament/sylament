@@ -438,10 +438,13 @@ describe('the data file of the docs', function (): void {
             }
         };
         $larders = fn(): QueryBuilder => $this->entityManager()->createQueryBuilder()->select('larder')->from(Larder::class, 'larder');
-        // A text or icon cell asks each closure once per value it shows, a text cell joining two values listed inline
-        // into one text, so `$state` typed string fails when only the column's own state, the list itself, arrives.
-        $taggedCell = function (Column $column): void {
-            $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record(['tags' => ['php', 'twig']]));
+        // A cell asks each closure once per value it draws, so `$state` typed string fails when only the column's own
+        // state, the list itself, arrives, and `$relatedRecord` typed by the record's class when none does.
+        $jarCell = function (Column $column): void {
+            $larder = new Larder('Pantry');
+            $larder->addJar(new LarderJar('https://example.com/plum.png'));
+            $larder->addJar(new LarderJar('https://example.com/fig.png'));
+            $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record($larder));
         };
         // An editable cell writes through the host's live action; a record whose name is null makes `$state` typed string
         // fail when only the column's own state arrives, and the `records()` lane writes through `updateStateUsing()`.
@@ -1101,70 +1104,70 @@ describe('the data file of the docs', function (): void {
 
                 return $received;
             },
-            'Column::url' => static function () use ($taggedCell): array {
+            'Column::url' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->url(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->url(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return '/tags';
                 }));
 
                 return $received;
             },
-            'Column::tooltip' => static function () use ($taggedCell): array {
+            'Column::tooltip' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->tooltip(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->tooltip(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'Tags';
                 }));
 
                 return $received;
             },
-            'TextColumn::formatStateUsing' => static function () use ($taggedCell): array {
+            'TextColumn::formatStateUsing' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->formatStateUsing(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->formatStateUsing(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return $state;
                 }));
 
                 return $received;
             },
-            'TextColumn::color' => static function () use ($taggedCell): array {
+            'TextColumn::color' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->color(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->color(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'primary';
                 }));
 
                 return $received;
             },
-            'TextColumn::icon' => static function () use ($taggedCell): array {
+            'TextColumn::icon' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->icon(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->icon(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'heroicons:check';
                 }));
 
                 return $received;
             },
-            'TextColumn::iconColor' => static function () use ($taggedCell): array {
+            'TextColumn::iconColor' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->icon('heroicons:check')->iconColor(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->icon('heroicons:check')->iconColor(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'primary';
                 }));
 
                 return $received;
             },
-            'TextColumn::size' => static function () use ($taggedCell): array {
+            'TextColumn::size' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(TextColumn::make('tags')->size(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(TextColumn::make('jars.label')->badge()->size(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'sm';
                 }));
@@ -1195,10 +1198,10 @@ describe('the data file of the docs', function (): void {
 
                 return $received;
             },
-            'IconColumn::icon' => static function () use ($taggedCell): array {
+            'IconColumn::icon' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(IconColumn::make('tags')->icon(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(IconColumn::make('jars.label')->icon(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'heroicons:check';
                 }));
@@ -1206,20 +1209,20 @@ describe('the data file of the docs', function (): void {
                 return $received;
             },
             // An icon cell skips the color and size of a value that has no icon.
-            'IconColumn::color' => static function () use ($taggedCell): array {
+            'IconColumn::color' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(IconColumn::make('tags')->icon('heroicons:check')->color(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(IconColumn::make('jars.label')->icon('heroicons:check')->color(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'primary';
                 }));
 
                 return $received;
             },
-            'IconColumn::size' => static function () use ($taggedCell): array {
+            'IconColumn::size' => static function () use ($jarCell): array {
                 $received = [];
-                $taggedCell(IconColumn::make('tags')->icon('heroicons:check')->size(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(IconColumn::make('jars.label')->icon('heroicons:check')->size(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'sm';
                 }));
@@ -1227,14 +1230,13 @@ describe('the data file of the docs', function (): void {
                 return $received;
             },
             // An image cell asks for the alt text once per image; a value that is a URL reaches no storage disk.
-            'ImageColumn::alt' => function (): array {
+            'ImageColumn::alt' => static function () use ($jarCell): array {
                 $received = [];
-                $column = ImageColumn::make('photos')->alt(static function (string $state) use (&$received): string {
-                    $received = ['state' => $state];
+                $jarCell(ImageColumn::make('jars.label')->alt(static function (string $state, LarderJar $relatedRecord) use (&$received): string {
+                    $received = ['state' => $state, 'relatedRecord' => $relatedRecord];
 
                     return 'Photo';
-                });
-                $this->renderViewComponent($column->table(Table::make(new SummarizerMountHost()))->record(['photos' => ['https://example.com/ada.png', 'https://example.com/grace.png']]));
+                }));
 
                 return $received;
             },

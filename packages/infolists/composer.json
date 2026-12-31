@@ -14,7 +14,26 @@
     ],
     "require": {
         "php": "^8.5",
-        "sylament/support": "self.version"
+        "ext-intl": "*",
+        "doctrine/persistence": "^3.3.1 || ^4",
+        "league/flysystem": "^3",
+        "sylament/actions": "self.version",
+        "sylament/schemas": "self.version",
+        "sylament/support": "self.version",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/html-sanitizer": "^8.2",
+        "symfony/service-contracts": "^3.6",
+        "symfony/stimulus-bundle": "^3.1",
+        "symfony/string": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.6",
+        "symfony/ux-twig-component": "^3.5",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.27"
+    },
+    "suggest": {
+        "league/commonmark": "Renders TextEntry::markdown() values; without it the entry throws when markdown() is set.",
+        "symfony/maker-bundle": "The make:sylament-entry maker; it registers only when MakerBundle is in the kernel."
     },
     "autoload": {
         "psr-4": {

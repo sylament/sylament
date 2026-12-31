@@ -8,6 +8,7 @@ use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Entity\Lighthouse;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Record\AnnotatedCard;
 use Sylament\Tests\Fixtures\Schemas\Record\CardAddress;
 use Sylament\Tests\Fixtures\Schemas\Record\CardAuthor;
@@ -185,5 +186,28 @@ describe('the refusals', function (): void {
             LogicException::class,
             Group::class . ' declares nullWhenBlank() alongside a relationship save hook — the hook owns what an empty submission means, so the two cannot compose. Drop nullWhenBlank() or the relationship.',
         );
+    });
+});
+
+describe('a component that only displays', function (): void {
+    it('keeps no branch alive, whatever the state holds at its path', function (): void {
+        $schema = $this->host->mapping(Section::make()->statePath('author')->nullWhenBlank()->components([
+            TextInput::make('name'),
+            DisplayOnlyComponent::make('email'),
+        ]))->record($this->card);
+
+        expect($schema->getData(['author' => ['name' => null, 'email' => 'ada@example.com']])->author)->toBeNull();
+    });
+
+    it('speaks for no field beneath the path of a subtree owner that holds nothing else', function (): void {
+        $schema = $this->host->mapping(Section::make()->statePath('author')->nullWhenBlank()->components([
+            TextInput::make('name'),
+            SubtreeOwningGroup::make([DisplayOnlyComponent::make('country')])->statePath('address'),
+            TextInput::make('address.city'),
+        ]))->record($this->card);
+        $this->host->data = ['author' => ['name' => null, 'address' => ['city' => 'Oslo']]];
+
+        expect($schema->getData()->author)->toBe($this->card->author)
+            ->address->city->toBe('Oslo');
     });
 });

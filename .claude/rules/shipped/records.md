@@ -1,6 +1,6 @@
 ---
 paths:
-  - "packages/{actions,forms,panels,schemas,tables}/src/**/*.php"
+  - "packages/{actions,forms,infolists,panels,schemas,tables}/src/**/*.php"
 description: How shipped PHP reaches a record's manager, identifiers, keys, associations and DBAL types.
 ---
 # Record rules

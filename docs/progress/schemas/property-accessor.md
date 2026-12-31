@@ -1,9 +1,12 @@
 ---
 description: The state backend that reads and writes a live host's state bag, a detached array and a record's object graph by dotted path.
-ports: []
+ports:
+  - vendor/filament/schemas/src/StatePathSegment.php
 owns:
   - packages/schemas/src/Components/Concerns/CanAccessProperties.php
   - packages/schemas/src/State/PropertyAccessor.php
+  - packages/schemas/src/State/RecordValues.php
+  - packages/schemas/src/State/StatePathSegment.php
 ---
 # PropertyAccessor (schemas)
 
@@ -23,14 +26,32 @@ State concerns reach it through [`CanAccessProperties`](../../../packages/schema
 | [`forgetFromArray()`](../../../packages/schemas/src/State/PropertyAccessor.php) — leaf paths unset from a detached array | [`Arr::forget()`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | [diverges](#the-detached-array-trio-ports-laravels-arr-helpers-because-propertyaccess-is-host-only-and-has-no-key-removal) |
 | [`hasInArray()`](../../../packages/schemas/src/State/PropertyAccessor.php) — absent versus present-null in a detached array | [`Arr::has()`](../../../vendor/laravel/framework/src/Illuminate/Collections/Arr.php) | done | — | — |
 | [`getFromRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record's object graph, read by dotted path | [`data_get()`](../../../vendor/laravel/framework/src/Illuminate/Collections/helpers.php) | done | — | [diverges](#the-record-pair-completes-the-data_getdata_set-port-for-object-graphs) |
+| [`walkRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — every value a dotted path reaches, across collections, each with its related record | [`HasCellState::getStateFromRecord()`](../../../vendor/filament/support/src/Concerns/HasCellState.php) | done | — | [semantics](#a-record-walk-answers-a-flat-list-and-a-related-record-for-each-value) · [diverges](#an-enum-a-date-and-an-embeddable-are-never-a-related-record) · [diverges](#a-path-ending-on-a-collection-has-each-item-as-its-related-record) · [semantics](../tables/has-cell-state.md#distinctlist-dedupes-entity-values-by-value-not-by-identity) |
 | [`setOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record's object graph, written by dotted path | [`data_set()`](../../../vendor/laravel/framework/src/Illuminate/Collections/helpers.php) | done | — | [diverges](#the-record-pair-completes-the-data_getdata_set-port-for-object-graphs) · [diverges](#a-missing-singular-intermediate-is-constructed-an-object-collection-is-refused) · [diverges](#eloquent-has-no-property-a-setter-cannot-change-so-the-leaf-rule-has-no-counterpart) · [semantics](#a-throwing-setonrecord-can-leave-a-constructed-intermediate-behind) · [semantics](#a-property-no-setter-can-change-is-left-alone-when-it-already-holds-the-value) |
 | [`setAssociationOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — an association value, past the collection refusal | — | done | — | [semantics](#the-association-write-is-the-collection-refusals-counterpart) · [semantics](#a-property-no-setter-can-change-is-left-alone-when-it-already-holds-the-value) |
 | [`acceptsNullOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — whether the declared type at a path takes null | — | done | — | [semantics](#the-nullability-probe-lives-here-because-the-type-reader-does) |
 | [`getBuiltinTypeOnRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — the native type declared at a path | — | done | — | [semantics](#the-nullability-probe-lives-here-because-the-type-reader-does) |
 | [`constructRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) — a record built without arguments, or refused | — | done | — | [semantics](#the-mappers-construct-or-refuse-is-one-method-its-callers-borrow) |
+| [`StatePathSegment::isSafe()`](../../../packages/schemas/src/State/StatePathSegment.php) — whether a key can stand as one segment of a path | [`StatePathSegment.php`](../../../vendor/filament/schemas/src/StatePathSegment.php) | done | — | [repeater.md](../forms/repeater.md#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) |
 | [Service wiring](../../../packages/schemas/src/State/PropertyAccessor.php) — registration, class alias, injection through `CanAccessProperties` | — | done | — | [diverges](#the-accessor-is-injected-not-reached-for) |
 
 ## Semantics
+
+### A record walk answers a flat list and a related record for each value
+
+[`walkRecord()`](../../../packages/schemas/src/State/PropertyAccessor.php) reads an object or an array record by dotted path and answers a [`RecordValues`](../../../packages/schemas/src/State/RecordValues.php): the values, their related records at the same indexes, and whether the walk crossed a Doctrine `Collection`.
+A path of to-one hops answers one value, and a `null` it ends on is that value.
+A `null` or scalar met before the path ends, and a segment whose read raises `AccessException`, answer no value at all, so `author.name` without an author is an empty result rather than `[null]`.
+An array is read leniently instead: a key it lacks at the end of the path is a `null` value, as a key holding `null` is.
+Only a `Collection` fans out: a plain array is read by key, so the next segment names one of its keys and not a property of its items.
+
+Across collections the result is one flat list, depth-first.
+A path crossing two collections keeps no trace of which outer item a value came from, an empty collection anywhere adds nothing and still makes the result a list, and an item that answers no value, such as one whose to-one hop is `null` in the middle of the list, adds nothing.
+A path that ends on a collection lists its items as they are, blanks included, which [`RecordValues::withoutBlanks()`](../../../packages/schemas/src/State/RecordValues.php) drops.
+
+The related record of a value is the last record the path reached on the way to it: the object the last segment was read off, or, past that object, the one an array segment sits in.
+It is `null` for a value read without leaving the record, such as `title` or a key of its array column, and for a value no record stands behind, such as one in an array record or in a collection item that is an array, an enum, a date or an embeddable.
+A path that leads back to the record, by a hop or through a collection that holds it, has left it, so the record is then a related record like any other.
 
 ### The mapper's construct-or-refuse is one method its callers borrow
 
@@ -133,6 +154,19 @@ A path whose type cannot be read answers `true`, so an unreadable target behaves
 Its consumer is tables' [editable-column validation](../tables/has-columns.md#a-record-type-the-input-cannot-hold-seeds-a-type-constraint-and-the-write-refuses-the-rest), which turns the answer into a Symfony `Type` constraint so a value the record cannot hold is refused before `setOnRecord()` is reached at all — the same "refuse first with a message of its own" trade the nullability probe makes.
 
 ## Divergences
+
+### An enum, a date and an embeddable are never a related record
+
+Filament's related record is an Eloquent model, and an enum, a date or a cast value object is an attribute of one.
+The walk therefore passes over a `UnitEnum`, a `DateTimeInterface` and an object whose class, or a parent of it, carries Doctrine's `#[Embeddable]`, both as a hop and as a collection's item: a hop off one keeps the record before it, a value with no record before it has `null`, and so does a value read off a collection's item that is one, since an item starts with no record before it.
+So `comments.status.value` answers each comment and `author.address.city` the author, and a closure typed by the entity receives none of these.
+Any other object is a record here, because a record may be a plain DTO.
+That includes a value object of a custom DBAL type and an embeddable mapped in XML, which nothing on the class marks: a value read off one of them has it as its related record.
+
+### A path ending on a collection has each item as its related record
+
+For a path whose last segment is a relationship, Filament's related record is the model the relationship was read off: `posts` gives none, and `author.posts` gives the author for every post.
+Here each item of a `Collection` the path ends on is its own related record, `posts` and `author.posts` alike giving each post, because the value and the record a per-item closure wants are then the same object.
 
 ### Eloquent has no property a setter cannot change, so the leaf rule has no counterpart
 

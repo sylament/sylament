@@ -17,12 +17,7 @@
             ...(component.getArguments ? {arguments: component.getArguments} : {}),
         } -%}
     {%- elseif hasLiveClickBinding and not component.shouldClose -%}
-        {%- set clickParameters = {
-            action: 'mountAction',
-            name: component.getName,
-            ...(component.getInvokedArguments ? {arguments: component.getInvokedArguments} : {}),
-            ...(component.getContext ? {context: component.getContext} : {}),
-        } -%}
+        {%- set clickParameters = component.getMountParameters -%}
     {%- endif -%}
 {%- endif -%}
 

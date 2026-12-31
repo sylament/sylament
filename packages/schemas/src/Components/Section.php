@@ -94,13 +94,13 @@ class Section extends Component implements CanEntangleWithSingularRelationships
             return new AsciiSlugger()->slug((string) $heading)->lower()->toString() . '::section';
         }, isInheritable: false);
 
-        $this->afterHeader(fn(Section $component): array => $component->getHeaderActions());
-        $this->footer(fn(Section $component): Schema => match ($component->getFooterActionsAlignment()) {
+        $this->fixedChildComponents(fn(Section $component): array => $component->getHeaderActions(), static::AFTER_HEADER_SCHEMA_KEY);
+        $this->fixedChildComponents(fn(Section $component): Schema => match ($component->getFooterActionsAlignment()) {
             Alignment::End, Alignment::Right => Schema::end($component->getFooterActions()),
             Alignment::Center => Schema::center($component->getFooterActions()),
             Alignment::Between, Alignment::Justify => Schema::between($component->getFooterActions()),
             default => Schema::start($component->getFooterActions()),
-        });
+        }, static::FOOTER_SCHEMA_KEY);
     }
 
     /**

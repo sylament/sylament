@@ -118,7 +118,9 @@ trait BelongsToRecord
      * stripped by {@see Component::getRecordStatePath()}. A component owning its
      * record subtree ({@see Component::ownsRecordSubtree()}) is the exception —
      * it maps as a leaf despite its path-bearing descendants, and every path
-     * collected beneath it drops out in favor of its own.
+     * collected beneath it drops out in favor of its own. A component with a path
+     * that is not state-bound ({@see Component::isStateBound()}) maps nothing, its
+     * relationship hook included.
      *
      * @internal
      *
@@ -148,12 +150,18 @@ trait BelongsToRecord
         $owners = [];
         $hooked = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
+            $isStateBound = $component->isStateBound();
+
+            if (! $isStateBound && $component->hasStatePath()) {
+                continue;
+            }
+
             if ($component->hasLoadStateFromRelationships() || $component->hasSaveRelationships()) {
                 $hooked[] = $component;
             }
 
-            if (! $component->hasStatePath()) {
+            if (! $isStateBound) {
                 continue;
             }
 
@@ -268,12 +276,12 @@ trait BelongsToRecord
 
         $hooks = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             if (! $component->hasLoadStateFromRelationships() && ! $component->hasSaveRelationships()) {
                 continue;
             }
 
-            if (! $component->hasStatePath()) {
+            if (! $component->isStateBound()) {
                 continue;
             }
 
@@ -430,7 +438,7 @@ trait BelongsToRecord
     {
         $branches = [];
 
-        foreach ($this->getFlatComponents(withActions: false) as $component) {
+        foreach ($this->getFlatStateComponents() as $component) {
             if (! $component->isNullableBranch()) {
                 continue;
             }
@@ -449,6 +457,10 @@ trait BelongsToRecord
                     '%s declares nullWhenBlank() but carries no state path, so it names no property to null. Give it the statePath() of the branch it wraps, or drop nullWhenBlank().',
                     $component::class,
                 ));
+            }
+
+            if (! $component->isStateBound()) {
+                continue;
             }
 
             $branches[$recordPath] = $component;
@@ -477,10 +489,22 @@ trait BelongsToRecord
      */
     protected function readStateFromRecord(object $record): array
     {
+        return $this->isRoot() && $this->choosesComponents()
+            ? $this->readStateOfChosenComponents($record)
+            : $this->readMappedState($record, $this->getRecordPathMap());
+    }
+
+    /**
+     * @param array<string, Component> $map
+     *
+     * @return array<string, mixed>
+     */
+    private function readMappedState(object $record, array $map): array
+    {
         $accessor = $this->getPropertyAccessor();
         $state = [];
 
-        foreach ($this->getRecordPathMap() as $recordPath => $component) {
+        foreach ($map as $recordPath => $component) {
             $recordPath = (string) $recordPath;
 
             if ($component->hasLoadStateFromRelationships()) {
@@ -529,10 +553,20 @@ trait BelongsToRecord
                 continue;
             }
 
-            $component->rawState($component->loadStateFromRelationships($record));
-            $component->hydrateState(applyDefaults: false);
+            $read = static fn(): array => ['state' => $component->loadStateFromRelationships($record)];
+            $show = static function (array $read) use ($component): void {
+                $component->rawState($read['state']);
+                $component->hydrateState(applyDefaults: false);
+            };
 
-            foreach ($component->getChildSchemas() as $childSchema) {
+            // An item the save has just stored has its key only now, so its closures choose by what the first load gives it.
+            if ($this->isRoot() && $component->choosesChildComponents()) {
+                $this->readWhileClosuresChoose($read, $show, $component);
+            } else {
+                $show($read());
+            }
+
+            foreach ($component->getStateChildSchemas() as $childSchema) {
                 $childSchema->hydrateState(applyDefaults: false);
                 $childSchema->callAfterStateHydrated();
                 $childSchema->fillStateWithNull();

@@ -39,4 +39,4 @@ Each enum here carries Filament's cases and backing values unchanged.
 ### An explicit `null` counts as passed, because `ArgumentValue::Default` marks the argument left out
 
 `ArgumentValue` is a pure enum with one case, `Default`, used as a parameter default where `null` is itself a meaningful argument, so `null` cannot stand for *not passed*.
-Its consumer is `numeric()`'s two separators, whose routing [text-column.md](../tables/text-column.md#the-money-and-numeric-arms-are-numberformatter-with-two-sentinels) states; Filament's `numeric()` makes the same test in [`CanFormatState`](../../../vendor/filament/infolists/src/Components/Concerns/CanFormatState.php).
+Its consumer is `numeric()`'s two separators, whose routing [can-format-state.md](can-format-state.md#the-money-and-numeric-arms-are-numberformatter-with-two-sentinels) states; Filament's `numeric()` makes the same test in [`CanFormatState`](../../../vendor/filament/infolists/src/Components/Concerns/CanFormatState.php).

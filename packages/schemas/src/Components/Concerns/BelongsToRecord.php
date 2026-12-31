@@ -50,7 +50,7 @@ trait BelongsToRecord
     /**
      * @return class-string|null
      */
-    public function getRecordClass(): ?string
+    public function getRecordClass(bool $withContainerRecord = true): ?string
     {
         $record = $this->evaluate($this->record);
 
@@ -64,6 +64,10 @@ trait BelongsToRecord
 
         if (filled($record) && is_string($record)) {
             return $record;
+        }
+
+        if (! $withContainerRecord) {
+            return null;
         }
 
         return isset($this->container) ? $this->getContainer()->getRecordClass() : null;

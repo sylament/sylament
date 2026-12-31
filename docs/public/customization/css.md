@@ -50,6 +50,7 @@ A part appends its name to the component's class: `sy-<component>-<part>`.
 | `sylament/support` | `sy-` |
 | `sylament/actions` | `sy-ac-` |
 | `sylament/forms` | `sy-fo-` |
+| `sylament/infolists` | `sy-in-` |
 | `sylament/notifications` | `sy-no-` |
 | `sylament/panels` | `sy-pa-` |
 | `sylament/schemas` | `sy-sc-` |
@@ -219,15 +220,15 @@ The example draws a button and a badge twice, the second time inside an element 
 | `--sy-text-xs--line-height` | `calc(1 / 0.75)` |
 | `--sy-text-sm` | `0.875rem`; a button, a dropdown item, a link, a label and most text of tables and forms |
 | `--sy-text-sm--line-height` | `calc(1.25 / 0.875)` |
-| `--sy-text-base` | `1rem`; the headings of a section and a modal, a table's header, and a text of size `md` |
+| `--sy-text-base` | `1rem`; the headings of a section and a modal, a table's header, a text of size `md`, and an `<h5>` in `sy-prose` |
 | `--sy-text-base--line-height` | `calc(1.5 / 1)` |
-| `--sy-text-lg` | `1.125rem`; the subheading of a panel's page, and a text of size `lg` |
+| `--sy-text-lg` | `1.125rem`; the subheading of a panel's page, a text of size `lg`, and an `<h4>` in `sy-prose` |
 | `--sy-text-lg--line-height` | `calc(1.75 / 1.125)` |
-| `--sy-text-xl` | `1.25rem`; the brand name of a panel |
+| `--sy-text-xl` | `1.25rem`; the brand name of a panel, and an `<h3>` in `sy-prose` |
 | `--sy-text-xl--line-height` | `calc(1.75 / 1.25)` |
-| `--sy-text-2xl` | `1.5rem`; the heading of a panel's page below a 40rem wide screen, and of a simple page |
+| `--sy-text-2xl` | `1.5rem`; the heading of a panel's page below a 40rem wide screen and of a simple page, and an `<h2>` in `sy-prose` |
 | `--sy-text-2xl--line-height` | `calc(2 / 1.5)` |
-| `--sy-text-3xl` | `1.875rem`; the heading of a panel's page from a 40rem wide screen |
+| `--sy-text-3xl` | `1.875rem`; the heading of a panel's page from a 40rem wide screen, and an `<h1>` in `sy-prose` |
 | `--sy-text-3xl--line-height` | `calc(2.25 / 1.875)` |
 
 ## Changing the font families
@@ -448,6 +449,17 @@ The tab strip, the breadcrumbs, the pagination and the grid write these classes,
 | `sy-sortable-ghost` | The placeholder of the item the user is dragging in a sortable list; the sortable controller sets it |
 | `sy-copyable-live-region` | A visually hidden `<div>` the clipboard controller adds at the first copy, to announce each copy to screen readers |
 
+### Long rich text
+
+`sy-prose` styles the headings, lists, links, code, quotes, tables, rules and images of the HTML inside it, in light and in dark mode.
+A text entry carries it under `prose()` and `markdown()`, and you can write both classes on elements of your own.
+Write them inside a Sylament component, or beside `sy` outside one.
+
+| Class | What it marks |
+| --- | --- |
+| `sy-prose` | The element around long rich text |
+| `sy-not-prose` | A part inside it that the heading, list, link, code and table styles leave alone; its text still takes the color and size around it, a `<blockquote>` its quote style, and no space separates the part from what stands before and after it |
+
 ## Classes of the forms package
 
 The templates of `sylament/forms` carry these classes, each written `sy-fo-<field>-<part>` unless the row says otherwise, and the inspector shows the rest of a field's parts.
@@ -456,6 +468,7 @@ A field's control sits inside the field wrapper's `sy-fo-field`.
 | Class | What it marks |
 | --- | --- |
 | `sy-fo-field` | Root `<div>` of every field but a hidden one, and of each child of a fused group |
+| `sy-fo-field-has-inline-label` | The same root `<div>`, while the field's [label sits beside it](../forms/fields.md#placing-the-label-beside-the-field) |
 | `sy-fo-field-label-content` | The `<span>` with the label text and the required mark, drawn while the label is visible |
 | `sy-fo-field-error-list` | The `<ul>` that holds a field's validation messages |
 | `sy-fo-field-error-message` | One `<li>` per validation message of the field |
@@ -505,6 +518,38 @@ The inspector shows the other parts of a component.
 | `sy-sc-wizard` | Root `<div>` of a wizard component, with `sy-contained` as set |
 | `sy-sc-wizard-header-step` | Each step of the wizard's header, an `<li>` |
 | `sy-completed` | On each header step before the current one; the wizard controller toggles it |
+
+## Classes of the infolists package
+
+The wrapper that `sylament/infolists` draws around an entry carries these classes, each written `sy-in-entry-<part>` unless the row says otherwise.
+
+| Class | What it marks |
+| --- | --- |
+| `sy-in-entry` | Root `<div>` of an entry's wrapper |
+| `sy-in-entry-has-inline-label` | The same root `<div>`, while the entry's label sits beside its content |
+| `sy-in-entry-label` | The `<div role="term">` with the label's text, which carries `sy-sr-only` under `hiddenLabel()` |
+| `sy-in-entry-label-col` | The column that holds the visible label, the hint and the label schemas |
+| `sy-in-entry-content-col` | The column that holds what the entry shows, the content schemas and the helper text |
+| `sy-in-entry-affix` | The `<div>` of what stands before or after what the entry shows, such as a text entry's actions |
+| `sy-in-entry-content` | What the entry shows: an `<a>` under `url()`, a `<button>` under `action()`, else a `<div>`, with `sy-align-<alignment>` when it is aligned |
+| `sy-in-placeholder` | The `<p>` with the placeholder of an entry whose value is blank |
+| `sy-in-text` | Root `<div>` of what a text entry shows, with `sy-numeric` under `money()` and `numeric()` |
+| `sy-in-text-item` | Each value of a text entry: a `<span>`, or an `<li>` in a list, with `sy-prose` when the value is prose or Markdown |
+| `sy-in-text-icon-before`, `sy-in-text-icon-after` | The icon of a value, by its side |
+| `sy-in-text-has-badges`, `sy-in-text-has-line-breaks` | The root of a list of badges, or of one value per line |
+| `sy-in-text-list-limited` | The root of a list cut at its limit |
+| `sy-in-text-list-limited-message` | The `<div>` that counts, shows or hides the rest of the list |
+| `sy-in-icon` | Root `<div>` of what an icon entry shows |
+| `sy-in-icon-has-line-breaks` | The same `<div>`, with one icon per line |
+| `sy-in-color` | Root `<div>` of what a color entry shows |
+| `sy-in-color-item` | The swatch of each value of a color entry |
+| `sy-in-key-value` | The `<table>` of a key-value entry |
+| `sy-in-repeatable` | The `<ul>` with the items of a repeatable entry, or a `<div>` while it has none, with `sy-contained` unless `contained(false)` is called |
+| `sy-in-repeatable-item` | The `<li>` of each item |
+| `sy-in-table-repeatable` | The `<div>` around the table of a repeatable entry under `table()` |
+| `sy-in-image` | Root `<div>` of what an image entry shows, with `sy-circular`, `sy-wrapped` and `sy-stacked` by what you set |
+| `sy-in-image-overlap-<steps>`, `sy-in-image-ring`, `sy-in-image-ring-<width>` | The same root `<div>` of a stacked image entry, by its overlap and ring |
+| `sy-in-image-limited-remaining-text` | The `<div>` that counts the images past the limit |
 
 ## Classes of the actions package
 

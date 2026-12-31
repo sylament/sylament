@@ -60,6 +60,44 @@ it("keeps tables' markdown converter a suggestion, behind the guard markdown() t
         ->not->toHaveKey('league/commonmark');
 });
 
+it("keeps the HTML sanitizer a requirement of tables, whose columns and summarizers the container cannot build without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('tables')['require'])->toHaveKey('symfony/html-sanitizer');
+});
+
+it("keeps the HTML sanitizer a requirement of infolists, whose entries the container cannot build without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('infolists')['require'])->toHaveKey('symfony/html-sanitizer');
+});
+
+it("keeps flysystem a requirement of tables, whose image columns read their disk through support's registry and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('tables')['require'])->toHaveKey('league/flysystem');
+});
+
+it("keeps flysystem a requirement of infolists, whose image entries read their disk through support's registry and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('infolists')['require'])->toHaveKey('league/flysystem');
+});
+
+it("keeps DoctrineBundle a requirement of schemas, whose listener nothing connects without it and whose src names it nowhere", function (): void {
+    expect(PackageManifest::of('schemas')['require'])->toHaveKey('doctrine/doctrine-bundle');
+});
+
+it("keeps support's markdown converter a suggestion, behind the guard markdown() throws from", function (): void {
+    $manifest = PackageManifest::of('support');
+
+    expect($manifest['suggest'])
+        ->toHaveKey('league/commonmark')
+        ->and($manifest['require'])
+        ->not->toHaveKey('league/commonmark');
+});
+
+it("keeps support's HTML sanitizer a suggestion, since support builds no component that formats a state", function (): void {
+    $manifest = PackageManifest::of('support');
+
+    expect($manifest['suggest'])
+        ->toHaveKey('symfony/html-sanitizer')
+        ->and($manifest['require'])
+        ->not->toHaveKey('symfony/html-sanitizer');
+});
+
 it('keeps the CSS selector component a suggestion of each package whose tester filters a render by CSS, and not a requirement', function (string $package): void {
     $manifest = PackageManifest::of($package);
 
@@ -76,7 +114,7 @@ it('keeps MakerBundle a suggestion of each package whose makers it runs, since t
         ->toHaveKey('symfony/maker-bundle')
         ->and($manifest['require'])
         ->not->toHaveKey('symfony/maker-bundle');
-})->with(['support', 'panels', 'forms', 'tables', 'schemas']);
+})->with(['support', 'panels', 'forms', 'tables', 'schemas', 'infolists']);
 
 /**
  * Support's `index.css`, the source entry a custom theme compiles, imports every package's styles, so it resolves only

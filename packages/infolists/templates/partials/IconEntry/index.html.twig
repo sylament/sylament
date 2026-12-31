@@ -1,0 +1,64 @@
+{% set items = component.getStateItems %}
+{% set placeholder = component.getPlaceholder %}
+{% set emptyTooltip = component.getEmptyTooltip %}
+{% set shouldOpenUrlInNewTab = component.shouldOpenUrlInNewTab %}
+{% set rootClasses = [
+    'sy',
+    'sy-in-icon',
+    component.getAlignmentClass,
+] %}
+
+{# Captured before the wrapper's tag, so an application's override of a block reaches it. #}
+{% set entryContent %}
+    {%- if items is empty -%}
+        <div {{ sy_attrs({
+            class: rootClasses,
+            title: (emptyTooltip is sy_markup ? emptyTooltip|striptags : emptyTooltip) ?: null,
+        }, component.getExtraAttributes) }}>
+            {%- if placeholder is not empty -%}
+                {%- block icon_entry_placeholder -%}
+                    <p class="sy-in-placeholder">{{ placeholder }}</p>
+                {%- endblock icon_entry_placeholder -%}
+            {%- endif -%}
+        </div>
+    {%- else -%}
+        <div {{ sy_attrs({
+            class: [
+                ...rootClasses,
+                component.isListWithLineBreaks ? 'sy-in-icon-has-line-breaks' : null,
+                component.canWrap ? 'sy-wrapped' : null,
+            ],
+        }, component.getExtraAttributes) }}>
+            {%- for item in items|filter(item => item.icon is not null) -%}
+                {# An `<svg>` shows no `title` attribute, so an HTML element around it carries the tooltip. #}
+                {%- set tooltipText = item.tooltip is sy_markup ? item.tooltip|striptags : item.tooltip -%}
+                {%- set tooltipText = tooltipText is sy_filled ? tooltipText : null -%}
+                {%- set itemColorAttrs = sy_color_attributes('Sylament\\Infolists\\Colors\\Components\\IconEntryComponent\\IconComponent', item.color) -%}
+                {%- set icon -%}
+                    {{- sy_generate_icon_html(item.icon, attributes: {
+                        'aria-hidden': 'true',
+                        class: itemColorAttrs.class,
+                        style: itemColorAttrs.style,
+                    }, size: item.size ?? 'lg') -}}
+                    {%- if item.alternative is not null -%}
+                        <span class="sy-sr-only">{{ item.alternative }}</span>
+                    {%- endif -%}
+                {%- endset -%}
+
+                {%- block icon_entry_item -%}
+                    {%- if item.url -%}
+                        <a {{ sy_attrs({href: item.url, target: shouldOpenUrlInNewTab ? '_blank' : null, title: tooltipText}) }}>{{ icon }}</a>
+                    {%- elseif tooltipText is not null -%}
+                        <span {{ sy_attrs({title: tooltipText}) }}>{{ icon }}</span>
+                    {%- else -%}
+                        {{- icon -}}
+                    {%- endif -%}
+                {%- endblock icon_entry_item -%}
+            {%- endfor -%}
+        </div>
+    {%- endif -%}
+{% endset %}
+
+<twig:component :is="component.getEntryWrapperView" :entry="component">
+    <twig:block name="content">{{- entryContent -}}</twig:block>
+</twig:component>

@@ -9,6 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Tables\Columns\Summarizers\Concerns\BelongsToColumn;
 use Sylament\Tables\Columns\Summarizers\Concerns\CanBeHidden;
@@ -214,6 +215,16 @@ class Summarizer extends ViewComponent
         return preg_match('/^[+-]?\d++$/', $value) === 1 ? (int) $value : (float) $value;
     }
 
+    /**
+     * Nothing: a summarizer draws one figure, and only `formatStateUsing()` is handed it.
+     *
+     * @return array{state?: mixed, relatedRecord?: object|null}
+     */
+    protected function getStateEvaluationParameters(mixed $state, ?object $relatedRecord, bool $hasState): array
+    {
+        return [];
+    }
+
     protected function resolveDefaultClosureDependencyForEvaluationByName(string $parameterName): ?ClosureParameter
     {
         return match ($parameterName) {
@@ -222,5 +233,21 @@ class Summarizer extends ViewComponent
             'table' => ClosureParameter::make($this->getTable()),
             default => parent::resolveDefaultClosureDependencyForEvaluationByName($parameterName),
         };
+    }
+
+    /**
+     * @internal
+     */
+    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
+    {
+        return $this->getTable();
+    }
+
+    /**
+     * @internal
+     */
+    protected function describeForFormatting(): string
+    {
+        return sprintf('summarizer [%s]', static::class);
     }
 }

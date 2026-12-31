@@ -194,17 +194,46 @@ The hold moves only if that consumer goes away.
 
 ### `CanBeMarkedAsRequired` moves down into schemas
 
-One trait moves **down a package** for the same who-composes-it reason, except that here the layering forces it rather than merely suggesting it:
+This trait moves **down a package** for the same who-composes-it reason, except that here the layering forces it rather than merely suggesting it:
 
 | Filament | Sylament | Which trait |
 | --- | --- | --- |
-| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanBeMarkedAsRequired` alone |
+| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanBeMarkedAsRequired` |
 
 Filament hosts the trait in forms yet imports it from schemas' `Fieldset` (`vendor/filament/schemas/src/Components/Fieldset.php`) — an upward import from schemas into forms.
 Here `forms` depends on `schemas`, so that direction cannot be reproduced, and the trait has to sit at or below the lower package for both consumers to reach it.
 Nor is that a style question: the CI split publishes each package standalone, so a package leaning on a symbol only a sibling declares breaks the moment it is installed on its own.
 The class name, methods and body are unchanged, which is why this is a relocation rather than a rename.
 See [schemas/can-be-marked-as-required.md](schemas/can-be-marked-as-required.md).
+
+### `HasHint` moves down into schemas
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Forms\Components\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `HasHint`, which infolists' copy folds into |
+
+Forms' `Field` and infolists' `Entry` compose it.
+Infolists may not require forms, so the trait sits below both.
+See [schemas/has-hint.md](schemas/has-hint.md#one-trait-in-schemas-serves-what-filament-writes-twice).
+
+### `CanFormatState` moves down into support
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Tables\Columns\Concerns\` | `Sylament\Support\Components\Concerns\` | `CanFormatState`, which infolists' copy folds into |
+
+Filament writes it once for a column, once for an entry and once more for a summarizer.
+Nothing in it needs a table or a schema, so the lowest package that reaches every symbol it needs is support, and the summarizer composes its `CanFormatValue` half.
+See [support/can-format-state.md](support/can-format-state.md).
+
+### The columns' `CanOpenUrl` folds into the one in schemas
+
+| Filament | Sylament | Which trait |
+| --- | --- | --- |
+| `Filament\Tables\Columns\Concerns\` | `Sylament\Schemas\Components\Concerns\` | `CanOpenUrl`, which Filament writes once for schema components and once for columns |
+
+Tables requires schemas, so a column composes the schemas trait, and one sanitizer guards every link.
+See [schemas/can-open-url.md](schemas/can-open-url.md).
 
 ### `FusedGroup` moves up into forms
 
@@ -239,6 +268,11 @@ Nothing to rename from, so they are listed rather than mapped — and listed at 
 
 | Sylament | On | Why it is not a rename |
 | --- | --- | --- |
+| [`HasSlotSchemas`](schemas/has-slot-schemas.md) | `Sylament\Schemas\Components\Concerns` | Filament [copies the slots into each component](schemas/has-slot-schemas.md#the-slots-are-one-trait-where-filament-copies-them-into-each-component) and has no trait to name. |
+| [`HasStateItems`, `HasTextItems`, `HasIconItems`, `HasImageItems`, `HasColorItems`](support/has-state-items.md) | `Sylament\Support\Components\Concerns` | Filament declares these members on each column and entry class, so there is no trait to name. |
+| [`EvaluatesItemState`](support/has-related-record.md#the-injection-is-a-trait-of-its-own) | `Sylament\Support\Components\Concerns` | Filament declares its one method on `HasRelatedRecord`, which two composers here cannot take. |
+| [`canResolveStoredFile()`](support/has-state-items.md#a-path-can-be-refused-before-the-disk-is-read), `getDefaultImageHeight()` | `Sylament\Support\Components\Concerns\HasImageItems` | Filament writes the check and the height into each class's own body. |
+| [`getDefaultBooleanIcon()`, `getBooleanIconText()`, `isBooleanState()`](support/has-state-items.md#the-alias-is-resolved-in-php-and-only-the-icons-have-one) | `Sylament\Support\Components\Concerns\HasIconItems` | Filament writes the alias, the text and the detection into each class's own body. |
 | [`HasNullableBranch`](schemas/has-nullable-branch.md) | `Sylament\Schemas\Components\Concerns` | It holds `nullWhenBlank()` and `isBlankStateValue()`, and Filament has no branch pass for them to belong to. |
 | [`nullWhenBlank()`](schemas/has-nullable-branch.md#a-declared-branch-is-nulled-whole-before-its-leaves-are-written) | `Sylament\Schemas\Components\Concerns\HasNullableBranch` | Filament's nearest member, `relationship(condition:)`, has the inverted polarity (true means *save*) and no built-in blank test. |
 | [`isBlankStateValue()`](schemas/has-nullable-branch.md#the-built-in-blank-test-asks-the-branchs-own-leaves) | `Sylament\Schemas\Components\Concerns\HasNullableBranch`, overridden on `Checkbox` / `Toggle` | Filament has no branch pass for the predicate to serve. |
@@ -268,8 +302,8 @@ Nothing to rename from, so they are listed rather than mapped — and listed at 
 | [`sy_render_action()`](actions/actions-bundle.md#the-bundle-registers-a-sy_render_action-twig-extension-which-filament-has-no-counterpart-for) | `Sylament\Actions\Twig\Extension\ActionExtension` | Blade renders Filament's action by echoing it (`{{ $this->deleteAction }}`), as with `sy_render_table()` and `sy_render_schema()`. |
 | [`sy_current_page_path()`](panels/live-route.md#a-pages-live-requests-go-to-its-own-path-under-the-applications-path-rules) | `Sylament\Panels\Twig\Extension\PanelExtension` | Livewire's updates post to one route whatever page drew them, and Filament's nearest member, `original_request()`, rebuilds the page's whole request, a helper the port [skips](support/helpers.md#surface). |
 | [`getFormAction()` / `getSubmitLabel()`](panels/authentication.md#the-login-form-posts-natively-to-form_login) | `Sylament\Panels\Auth\Pages\Login` | Filament's form calls the Livewire method `authenticate()` from the button `getAuthenticateFormAction()` makes, while this one posts natively to `form_login`, so its template reads where the form posts and what its button says. |
-| [`getFormattedState()`](tables/text-column.md#getformattedstate-replaces-the-embedded-views-local-preamble) | `Sylament\Tables\Columns\Concerns\CanFormatState` | Filament computes it as a local in `toEmbeddedHtml()`. |
-| [`getStateItems()`](tables/text-column.md#getstateitems-is-the-cells-value-list) | `Sylament\Tables\Columns\TextColumn`, [`ColorColumn`](tables/color-column.md#the-copy-values-are-resolved-only-for-a-copyable-swatch) and [`IconColumn`](tables/icon-column.md#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included), with `getStateOverListLimitCount()` beside it there, and with [`getStateOverLimitCount()`](tables/image-column.md#getstateitems-resolves-urls-in-php-not-in-the-template) beside it on `Sylament\Tables\Columns\ImageColumn` | Filament builds the item list inline in `toEmbeddedHtml()`; `TextColumn`'s count says `List` because the column also has a character `limit()`. |
+| [`getFormattedState()`](support/can-format-state.md#getformattedstate-replaces-the-embedded-views-local-preamble) | `Sylament\Support\Components\Concerns\CanFormatState` | Filament computes it as a local in `toEmbeddedHtml()`. |
+| [`getStateItems()`](support/has-state-items.md#getstateitems-is-the-cells-value-list) | `Sylament\Tables\Columns\TextColumn`, [`ColorColumn`](support/has-state-items.md#the-copy-values-are-resolved-only-for-a-copyable-swatch) and [`IconColumn`](support/has-state-items.md#an-item-whose-icon-resolves-blank-contributes-nothing-its-name-included), with `getStateOverListLimitCount()` beside it there, and with [`getStateOverLimitCount()`](support/has-state-items.md#getstateitems-resolves-urls-in-php-not-in-the-template) beside it on `Sylament\Tables\Columns\ImageColumn` | Filament builds the item list inline in `toEmbeddedHtml()`; `TextColumn`'s count says `List` because the column also has a character `limit()`. |
 | [`getCellClassName()` / `getHeaderCellClassName()`](tables/column.md#the-hook-class-kebabs-each-dotted-segment-on-its-own) | `Sylament\Tables\Columns\Column` | Filament builds both strings inline, the cell's in `Columns/Column.php` and the header cell's in `Table/Concerns/HasColumns.php`. |
 | [`getActionKind()`](tables/table.md#the-cell-wrapper-interleaves-the-column-arms-with-the-record-ones) | `Sylament\Tables\Columns\Column` | Filament's Blade branches on `$columnAction instanceof Action` inline. |
 | [`getClientState()`](tables/has-columns.md#the-cell-repaints-from-the-root-because-a-touched-control-is-pinned-through-every-morph) | `Sylament\Tables\Columns\Concerns\CanUpdateState` | Filament's cell keeps the value in Alpine. |
@@ -279,7 +313,7 @@ Nothing to rename from, so they are listed rather than mapped — and listed at 
 | [`getRecordRouteKey()`](panels/resource.md#a-record-is-resolved-through-the-resources-own-query) | `Sylament\Panels\Resources\Resource` | An Eloquent model answers `getRouteKey()` itself through `UrlRoutable`; `getRecordRouteKeyName()` is ported. |
 | [`getExtraHtmlAttributes()`](panels/page.md#getextrahtmlattributes-sets-the-documents-root-attributes-beside-its-lang) | `Sylament\Panels\Pages\Page` | Filament's layout writes its own `lang`, `dir` and classes on `<html>` and offers a page no getter beside `getExtraBodyAttributes()`. |
 | [`getResourceInstance()`](panels/resource-pages.md) | `Sylament\Panels\Resources\Pages\Page` | Filament's `getResource()` class-string is called straight through, `static::getResource()::getModel()` and friends, throughout `Resources/Pages/Page.php`. |
-| The `get*Class()` family — [`getSizeClass()`](tables/text-column.md#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice), `getAlignmentClass()`, `getWeightClass()`, `getFontFamilyClass()`, [`ImageColumn::getLimitedRemainingTextSizeClass()`](tables/image-column.md#the-sy-size-base-css-arm-is-not-ported), and schemas' own `Text::getSizeClass()` / forms' `Repeater::getAddActionAlignmentClass()` | `Sylament\Tables\Columns\TextColumn` / `ImageColumn`, `Sylament\Support\Components\Concerns\HasAlignment` / `HasWeight` / `HasFontFamily`, `Sylament\Schemas\Components\Text`, `Sylament\Forms\Components\Repeater` | [One pattern](#the-getclass-family-is-one-pattern-and-filaments-getclass-means-a-class-string). |
+| The `get*Class()` family — [`getSizeClass()`](support/has-state-items.md#getsizeclass-is-sylament-only-and-the-partial-resolves-the-size-twice), `getAlignmentClass()`, `getWeightClass()`, `getFontFamilyClass()`, [`ImageColumn::getLimitedRemainingTextSizeClass()`](support/has-state-items.md#the-sy-size-base-css-arm-is-not-ported), and schemas' own `Text::getSizeClass()` / forms' `Repeater::getAddActionAlignmentClass()` | `Sylament\Tables\Columns\TextColumn` / `ImageColumn`, `Sylament\Support\Components\Concerns\HasAlignment` / `HasWeight` / `HasFontFamily`, `Sylament\Schemas\Components\Text`, `Sylament\Forms\Components\Repeater` | [One pattern](#the-getclass-family-is-one-pattern-and-filaments-getclass-means-a-class-string). |
 | [`resolveSchemaByName()`](schemas/interacts-with-schemas.md#resolveschemabyname-is-a-sylament-only-extraction-with-no-filament-source) | `Sylament\Schemas\Concerns\HasSchemas` | The gate is Filament's, a private step inside `InteractsWithSchemas::cacheSchema()`; only the name is new. |
 | [`value()`](schemas/get.md#value-is-a-sylament-only-reader-because-a-template-cannot-call-the-object) | `Sylament\Schemas\State\Get` | Filament's templates call `$get('path')`; a Twig template cannot call the object it holds, so it reads `get.value('path')`. |
 | `sy:schema-component-method-result` (browser event) | dispatched by `Sylament\Schemas\Concerns\HasSchemas::callSchemaComponentMethod()` | Filament's `callSchemaComponentMethod()` returns to Livewire, and `#[LiveAction]` has [no return channel](schemas/interacts-with-schemas.md#callschemacomponentmethod-answers-through-a-browser-event-with-no-partial-render). |

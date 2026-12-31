@@ -5,13 +5,17 @@ declare(strict_types=1);
 use Sylament\Forms\Components\KeyValue;
 use Sylament\Forms\Components\Repeater;
 use Sylament\Forms\Components\TextInput;
+use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Tests\Fixtures\Actions\SchemaDeclarationHost;
 use Sylament\Tests\Fixtures\Forms\FileUploadFixtures;
 use Sylament\Tests\Fixtures\Forms\SavingUploadForm;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\NoteForm;
 use Sylament\Tests\Fixtures\Schemas\ProfileForm;
+use Sylament\Tests\Fixtures\Schemas\Record\CatalogueCard;
 
 describe('fill', function (): void {
     it('fills its fields from an array, runs each hydrated hook after those of the fields inside it, and writes null where the array says nothing', function (): void {
@@ -114,6 +118,29 @@ describe('getState', function (): void {
     });
 });
 
+describe('getState of a value the browser sends in place of an array', function (): void {
+    it('drops one that stands where the fields of a component without a saved path are', function (Closure $component): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title'), $component());
+        $host->data = ['title' => 'Dune', 'author' => 'Forged'];
+
+        expect($schema->getState())->not->toContain('Forged')
+            ->toHaveKey('title', 'Dune');
+    })->with([
+        'an unsaved display around a field' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('author')->dehydrated(false)->components([TextInput::make('name')])],
+        'an unsaved layout around a field with a dotted path' => [fn(): Section => Section::make()->dehydrated(false)->components([TextInput::make('author.name')])],
+        'an unsaved field in a layout with the path' => [fn(): Group => Group::make([TextInput::make('name')->dehydrated(false)])->statePath('author')],
+    ]);
+
+    it('keeps a null there, as a record without the related one leaves it', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Group::make([TextInput::make('name')->dehydrated(false)])->statePath('author'));
+        $host->data = ['author' => null];
+
+        expect($schema->getState())->toBe(['author' => null]);
+    });
+});
+
 describe('getState of a disabled root schema', function (): void {
     it('answers nothing, still validates first, and hands nothing to the validated callback', function (): void {
         $host = $this->validatingRecordMappingHost();
@@ -151,5 +178,90 @@ describe('getStateSnapshot', function (): void {
 
         expect($this::getContainer()->get(HookLog::class)->hooks)
             ->toBe(['snapshot: {"author":{"name":null},"stamp":"draft","greeting":"Hello Ada","subject":null}']);
+    });
+});
+
+describe('a component that only displays', function (): void {
+    it('keeps no value of an unsaved field of its path in the saved state', function (Closure $display): void {
+        $card = new CatalogueCard();
+        $card->title = 'Dune';
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->dehydrated(false), $display())->record($card);
+        $schema->fill($card);
+        $host->data['title'] = 'Forged';
+
+        expect($schema->getState())->toBe([])
+            ->and($schema->getStateSnapshot())->toBe([])
+            ->and($schema->getData()->title)->toBe('Dune');
+    })->with([
+        'a display' => [fn(): DisplayOnlyComponent => DisplayOnlyComponent::make('title')],
+        'a layout that holds only displays' => [fn(): Group => Group::make([DisplayOnlyComponent::make('main')])->statePath('title')],
+    ]);
+
+    it('keeps no value of an unsaved field of its path in the state of a schema nothing has walked yet', function (Closure $display): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title')->dehydrated(false), $display());
+        $host->data = ['title' => 'Forged'];
+
+        expect($schema->getStateSnapshot())->toBe([]);
+    })->with([
+        'a layout whose children a closure builds' => [fn(): Group => Group::make(static fn(): array => [DisplayOnlyComponent::make('main')])->statePath('title')],
+        'one that holds a hidden layout of its kind' => [fn(): Group => Group::make([
+            DisplayOnlyComponent::make('main'),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('sub')])->hidden(),
+        ])->statePath('title')],
+    ]);
+
+    it('keeps no value of an unsaved field of its path in the state of a repeater item added since the schema was walked', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('books')->components([
+            TextInput::make('title')->dehydrated(false),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('main')])->statePath('title'),
+        ]));
+        $host->data = ['books' => ['a' => ['title' => 'Forged']]];
+        $schema->getFlatComponents();
+        $host->data['books']['b'] = ['title' => 'Forged'];
+
+        expect($schema->getStateSnapshot())->toBe(['books' => [[], []]]);
+    });
+
+    it('adds no key to the state of a schema nothing has walked yet', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(TextInput::make('title'), Group::make([
+            DisplayOnlyComponent::make('main'),
+            Group::make(static fn(): array => [DisplayOnlyComponent::make('sub')])->hidden(),
+        ])->statePath('author'));
+        $host->data = ['title' => 'Dune'];
+
+        expect($schema->getStateSnapshot())->toBe(['title' => 'Dune']);
+    });
+
+    it('leaves a field beneath the path of an unsaved layout of its kind in the state of a schema nothing has walked yet', function (Closure $layout): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping($layout()->statePath('meta')->hidden(), TextInput::make('meta.title'));
+        $host->data = ['meta' => ['title' => 'Typed']];
+
+        expect($schema->getStateSnapshot())->toBe(['meta' => ['title' => 'Typed']]);
+    })->with([
+        'one whose children a closure builds' => [fn(): Group => Group::make(static fn(): array => [DisplayOnlyComponent::make('isbn')])],
+        'one that holds such a layout, whose closure reads its state' => [fn(): Group => Group::make([Group::make(static fn(mixed $state): array => [DisplayOnlyComponent::make('isbn')])->statePath('sub')])],
+        'one that holds one in a slot' => [fn(): Section => Section::make()->footer([Group::make(static fn(mixed $state): array => [DisplayOnlyComponent::make('isbn')])])],
+    ]);
+
+    it('changes nothing a field of its path validates and saves, whichever state hooks it declares', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(
+            TextInput::make('title')->maxLength(5),
+            DisplayOnlyComponent::make('title')
+                ->formatStateUsing(static fn(): string => 'Formatted')
+                ->beforeStateDehydrated(static fn(): null => null, shouldUpdateValidatedStateAfter: true)
+                ->dehydrateStateUsing(static fn(): string => 'Dehydrated')
+                ->mutateDehydratedStateUsing(static fn(): string => 'Mutated')
+                ->mutateStateForValidationUsing(static fn(): string => 'Longer than five'),
+        );
+        $schema->fill(['title' => 'Dune']);
+
+        expect($host->data)->toBe(['title' => 'Dune'])
+            ->and($schema->getState())->toBe(['title' => 'Dune']);
     });
 });

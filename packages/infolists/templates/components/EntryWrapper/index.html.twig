@@ -1,0 +1,130 @@
+{% props
+    entry,
+
+    contentPrefix = sy_markup(block('contentPrefix') ?? ''),
+    contentSuffix = sy_markup(block('contentSuffix') ?? ''),
+    content = sy_markup(block('content') ?? '')
+%}
+
+{% set label = entry.getLabel %}
+{% set isLabelHidden = entry.isLabelHidden %}
+{% set showVisibleLabel = label is not null and not isLabelHidden %}
+{% set hasInlineLabel = entry.hasInlineLabel %}
+
+{# Drawn first, because a slot whose components are all hidden draws nothing and then needs no column. #}
+{% set aboveLabel = sy_render_component(entry.getChildSchema('above_label')) %}
+{% set belowLabel = sy_render_component(entry.getChildSchema('below_label')) %}
+{% set beforeLabel = sy_render_component(entry.getChildSchema('before_label')) %}
+{% set afterLabel = sy_render_component(entry.getChildSchema('after_label')) %}
+{% set aboveContentSchema = entry.getChildSchema('above_content') %}
+{% set belowContentSchema = entry.getChildSchema('below_content') %}
+{% set beforeContentSchema = entry.getChildSchema('before_content') %}
+{% set afterContentSchema = entry.getChildSchema('after_content') %}
+
+{# A url() wins over an action(), and where it answers per value the content draws the links, which no button may hold. #}
+{% set url = entry.getUrl %}
+{% set action = url or entry.hasStateBasedUrls ? null : entry.getAction %}
+{% set action = action and not action.isDisabled ? action : null %}
+{% if action %}
+    {% do action.refuseConfirmationOfLink %}
+{% endif %}
+{% set actionUrl = action ? action.getUrl : null %}
+{% set contentTag = url or actionUrl ? 'a' : (action ? 'button' : 'div') %}
+
+{% set clickParameters = null %}
+{% set dispatchAttributes = {} %}
+{% if contentTag == 'button' and action.isLiveComponentClickHandlerEnabled %}
+    {% if action.getClientClickHandler %}
+        {% set clickParameters = {action: action.getClientClickHandler} %}
+    {% elseif action.getEvent %}
+        {% set dispatchAttributes = {
+            'data-sy-action-event': action.getEvent,
+            'data-sy-action-event-data': action.getEventData ? action.getEventData|json_encode : false,
+            'data-sy-action-dispatch-to': action.getDispatchDirection == 'to' ? action.getDispatchToComponent : false,
+            'data-sy-action-dispatch-self': action.getDispatchDirection == 'self',
+        } %}
+    {% elseif action.getParentActionCallLiveComponentClickHandler %}
+        {% set clickParameters = {
+            action: action.getParentActionCallLiveComponentClickHandler,
+            ...(action.getArguments ? {arguments: action.getArguments} : {}),
+        } %}
+    {% elseif not action.shouldClose %}
+        {% set clickParameters = action.getMountParameters %}
+    {% endif %}
+{% endif %}
+
+{% set contentAttributes = contentTag == 'a'
+    ? {
+        href: url ?: actionUrl,
+        target: (url ? entry.shouldOpenUrlInNewTab : action.shouldOpenUrlInNewTab) ? '_blank' : null,
+    }
+    : (contentTag == 'button'
+        ? {
+            type: action.canSubmitForm ? 'submit' : 'button',
+            form: action.getFormId,
+            ...(clickParameters ? stimulus_action('live', 'action', parameters: clickParameters).toArray : {}),
+            ...dispatchAttributes,
+        }
+        : {}) %}
+{% set closeAttributes = action and action.shouldClose
+    ? {'data-action': 'sylament--support--modal#dismiss', 'data-sy-action-close': true}
+    : {} %}
+
+<div
+        {{ sy_attrs({
+            class: ['sy', 'sy-in-entry', {'sy-in-entry-has-inline-label': hasInlineLabel}],
+        }, entry.getExtraEntryWrapperAttributes, attributes.all) }}
+>
+    {% if label is not null and isLabelHidden %}
+        <div class="sy-in-entry-label sy-sr-only" role="term">{{ label }}</div>
+    {% endif %}
+
+    {% if showVisibleLabel or hasInlineLabel or aboveLabel or belowLabel or beforeLabel or afterLabel %}
+        {% block entry_wrapper_label %}
+            <div class="sy-in-entry-label-col">
+                {{ aboveLabel }}
+
+                {% if showVisibleLabel or beforeLabel or afterLabel %}
+                    <div class="sy-in-entry-label-ctn">
+                        {{ beforeLabel }}
+
+                        {% if showVisibleLabel %}
+                            <div class="sy-in-entry-label" role="term">{{ label }}</div>
+                        {% endif %}
+
+                        {{ afterLabel }}
+                    </div>
+                {% endif %}
+
+                {{ belowLabel }}
+            </div>
+        {% endblock entry_wrapper_label %}
+    {% endif %}
+
+    {% block entry_wrapper_content %}
+        <div class="sy-in-entry-content-col">
+            {% if aboveContentSchema %}
+                <div class="sy-in-entry-content-slot">{{ sy_render_component(aboveContentSchema) }}</div>
+            {% endif %}
+
+            <div class="sy-in-entry-content-ctn" role="definition">
+                {% if beforeContentSchema %}
+                    <div class="sy-in-entry-content-slot">{{ sy_render_component(beforeContentSchema) }}</div>
+                {% endif %}
+
+                {# Beside the element, which may be a link or a button and then can hold no other. #}
+                {% if contentPrefix is not empty %}<div class="sy-in-entry-affix">{{ contentPrefix }}</div>{% endif %}
+
+                <{{ contentTag }} {{ sy_attrs({
+                    class: ['sy-in-entry-content', entry.getAlignmentClass],
+                }, contentAttributes, closeAttributes) }}>{{ content }}</{{ contentTag }}>
+
+                {% if contentSuffix is not empty %}<div class="sy-in-entry-affix">{{ contentSuffix }}</div>{% endif %}
+
+                {{ sy_render_component(afterContentSchema) }}
+            </div>
+
+            {{ sy_render_component(belowContentSchema) }}
+        </div>
+    {% endblock entry_wrapper_content %}
+</div>

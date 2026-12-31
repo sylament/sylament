@@ -47,3 +47,11 @@
         @apply flex justify-center px-3 py-2;
     }
 }
+
+.sy-fo-key-value-wrp {
+    &.sy-fo-field-has-inline-label {
+        & > .sy-fo-field-label-col {
+            @apply sm:pt-1.5;
+        }
+    }
+}

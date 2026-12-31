@@ -64,13 +64,16 @@ A test pins that `Section`'s child-key configuration still applies underneath.
 
 The **routing** is what makes a relation-backed field inside the subtree work at all.
 This component [owns its record subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree), so the mapper drops every path beneath it and would [refuse](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) a nested relationship hook as unreachable.
-It vouches instead — `routesNestedRelationshipHookAt()` answers from the same walk the two hook bodies route from, `Schema::getNestedRelationshipHooks()` merged across `getChildSchemas()` — and then runs those hooks itself against the related record: the fill sets each **load**-hooked path from its hook, the save hands each **save**-hooked path to its hook, presence-gated exactly as the root edge gates its own, after the leaf writes and before the attach-if-new tail.
+It vouches instead — `routesNestedRelationshipHookAt()` answers from the same walk the two hook bodies route from, `Schema::getNestedRelationshipHooks()` merged across [`getStateChildSchemas()`](component.md#a-walk-over-live-state-passes-by-the-items-a-component-only-shows) — and then runs those hooks itself against the related record: the fill sets each **load**-hooked path from its hook, the save hands each **save**-hooked path to its hook, presence-gated exactly as the root edge gates its own, after the leaf writes and before the attach-if-new tail.
+
+The fill asks the child schemas as they stand and runs no closure of its own: the root [shows the closures the state and asks again](belongs-to-record.md#a-record-fill-shows-its-closures-the-record-before-they-choose) for the fields they choose by it.
+Neither edge looks beneath a component that owns its own subtree, such as a repeater over an array column, because that one answers for all of it.
 
 Subtraction is **per edge**, mirroring the root: a load-hooked path leaves the leaf read and a save-hooked one leaves the leaf write, so a hook on one edge keeps its ordinary walk on the other.
-A claim covers the hook's own path and everything nested under it, which is what lets a nested owner — itself one hooked entry — carry the leaves `getRelatedStatePaths()` still collects beneath it.
+A claim covers the hook's own path and everything nested under it, so a field declared beside a hooked component at a path beneath its own is left to the hook.
 A `condition: false` component vouches and still fills, but its save nulls and removes the branch without running a nested hook: the branch is being deleted, not written.
 
-The merge walks `getChildSchemas()` in its natural order and lets the last assignment win, which is the order the root's flat walk visits an owner's child schemas in — so the component the discovery keeps for a shared path is the one the record path map kept, and [the mapper's last-claimant rule](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) and this walk cannot name different survivors.
+The merge walks `getStateChildSchemas()` in its natural order and lets the last assignment win, which is the order the root's flat walk visits an owner's child schemas in — so the component the discovery keeps for a shared path is the one the record path map kept, and [the mapper's last-claimant rule](belongs-to-record.md#a-hook-a-subtree-owner-routes-is-delegated-rather-than-refused) and this walk cannot name different survivors.
 
 ### Every closure inside the subtree sees the related record
 
@@ -145,6 +148,7 @@ Skipping every object-valued leaf here would fill such a field empty, and the ne
 Pinned through a date and an enum cast, and through a real `DateTimePicker` inside a relationship repeater's item.
 
 *Leaf* is meant in the record walk's sense, so the collection filters exactly as [`getRecordPathMap()`](belongs-to-record.md#mapping-walks-the-record-graph-by-declared-leaf-paths) does: a nested container carrying path-bearing components contributes its leaves, never its own path, unless it [owns its subtree](belongs-to-record.md#a-component-can-own-its-whole-record-subtree).
+A component without a path is no leaf either: its `getStatePath()` answers the path of what is around it, so the text of a field's `helperText()` would take the field's place at its path, and without the field's cast a date or an enum would fill empty and be written as NULL by a save nobody touched.
 Without that filter a plain `Section` at `post` around a field at `post.title` would yield both, and the save's first write would hand the whole subtree array to the object property — the write [the mapper refuses](property-accessor.md#a-missing-singular-intermediate-is-constructed-an-object-collection-is-refused).
 
 ### The stamp is a closure, floored at the target class

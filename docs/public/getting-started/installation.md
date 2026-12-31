@@ -188,7 +188,7 @@ php bin/console sylament:check
 | Check | What it reports |
 | --- | --- |
 | `assets/stimulus_bootstrap.js` | An error when this file or the `@symfony/stimulus-bundle` entry of `importmap.php` is missing, because Sylament's components then render with no controller running. `sylament:install` stops at it before it writes a file. StimulusBundle's recipe creates both, and `composer recipes:install symfony/stimulus-bundle --force` applies it, rewriting every file the recipe owns, `assets/controllers.json` included, so review `git diff` and restore your own changes. Without Flex, the finding names the file and the entry to write by hand. |
-| `config/bundles.php` | An error when it does not register the bundle of an installed Sylament package, because its services, templates and catalogues are then missing. A warning for a plugin's bundle, which you can leave out on purpose. A note for a bundle that adds nothing to the application, such as those of `sylament/infolists` and `sylament/widgets`. Add the line the finding names, such as `Sylament\Tables\SylamentTablesBundle::class => ['all' => true]`. |
+| `config/bundles.php` | An error when it does not register the bundle of an installed Sylament package, because its services, templates and catalogues are then missing. A warning for a plugin's bundle, which you can leave out on purpose. A note for a bundle that adds nothing to the application, such as that of `sylament/widgets`. Add the line the finding names, such as `Sylament\Tables\SylamentTablesBundle::class => ['all' => true]`. |
 | `assets/controllers.json` | An error when the file is missing, lacks a controller of a Sylament package or of UX LiveComponent, or sets one to `"enabled": false`, because the markup then renders without behavior. `sylament:install` adds them, and so does Flex on `composer update "sylament/*"`, or on `composer update symfony/ux-live-component` for UX LiveComponent's. StimulusBundle's recipe creates a missing file. A warning for a plugin's controller, which you add under the plugin's name unless Flex adds it, or set back to `true`. |
 | `@sylament/support` | An error when `importmap.php` has no entry of this name, maps it to a remote package, or maps it to a path no asset path holds. Every controller that imports it then fails to load. Remove a stale entry, then run `sylament:install`, or `composer update "sylament/*"` with Flex. Neither rewrites an entry the file holds. |
 | `@symfony/ux-live-component` | An error when `importmap.php` has no entry of this name, maps it to a remote package, or maps it to a path no asset path holds. `@sylament/support` imports it, so no Stimulus controller starts without it. Remove a stale entry, then run `sylament:install`, or `composer update symfony/ux-live-component` with Flex. Neither rewrites an entry the file holds. |
@@ -221,7 +221,8 @@ The `make:sylament-*` commands are commands of [MakerBundle](https://symfony.com
 Flex registers MakerBundle for `dev` in `config/bundles.php`, as `Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true]`, and the webapp pack brings it.
 Without Flex, add that line yourself.
 
-`php bin/console list make` lists Sylament's commands among MakerBundle's own: the eight of the table with a panel, and `make:sylament-field`, `make:sylament-column` and `make:sylament-component` without one.
+`php bin/console list make` lists Sylament's commands among MakerBundle's own: the nine of the table with a panel, and `make:sylament-field`, `make:sylament-column` and `make:sylament-component` without one.
+`make:sylament-entry` belongs to `sylament/infolists`, which a panel brings and an application without one requires itself.
 Install MakerBundle in an application that lacks it with:
 
 ```console
@@ -235,6 +236,7 @@ composer require --dev symfony/maker-bundle
 | `make:sylament-relation-manager` | A relation manager for a to-many association of a resource, as [Relation managers](../panels/relation-managers.md) explains |
 | `make:sylament-field` | A custom field class and its template, as [Custom fields](../forms/custom-fields.md) explains |
 | `make:sylament-column` | A custom column class and its template, as [Custom columns](../tables/custom-columns.md) explains |
+| `make:sylament-entry` | A custom infolist entry class and its template |
 | `make:sylament-component` | A custom schema component class and its template, as [Custom schema components](../schemas/custom-components.md) explains |
 | `make:sylament-panel` | The provider of another panel in `src/Panels/`, as [Panel](../panels/panel.md#adding-another-panel) explains |
 | `make:sylament-theme` | The source stylesheet of a theme for a panel, as [Themes](../styling/themes.md#creating-a-theme) explains |

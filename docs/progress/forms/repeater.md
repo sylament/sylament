@@ -38,7 +38,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `hydrateItems()` / `dehydrateItems()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#items-are-uuid-keyed-in-the-live-bag-and-positional-on-the-record) · [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) · [semantics](#unmanaged-item-keys-round-trip-through-the-client) |
 | `callAfterStateHydrated()` / `mutateDehydratedState()` / `mutatesDehydratedState()` | [`HasState`](../../../vendor/filament/schemas/src/Components/Concerns/HasState.php) | done | — | [diverges](#an-applications-hook-runs-beside-the-fields-own-hydration-and-dehydration-rather-than-replacing-it) |
 | `generateUuidUsing()` / `generateUuid()` / `fake()` | [`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#uuid-generation-is-a-mode-flag-and-generateuuidusingtrue-mints-a-real-uuid) · [diverges](#fake-lasts-until-the-test-client-next-reboots-the-kernel) |
-| `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [diverges](#an-item-schema-carries-no-constant-state-or-inline-label-stamp) |
+| `getItems()` / `getDefaultChildSchemas()` / `areCachedDefaultChildSchemasFresh()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | in progress | — | [detail](#an-item-key-that-is-not-a-safe-state-path-segment-is-used-as-it-arrives) · [diverges](#every-item-schema-is-keyed-as-well-as-re-pathed) · [semantics](#a-component-that-only-displays-shows-an-items-own-state-unless-its-key-names-a-stored-record) |
 | `defaultItems()` / `default()` and the hydrated-default merge | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-defaults-fill-gives-each-item-its-fields-own-defaults-under-the-declared-one) |
 | `simple()` / `isSimple()` / `getSimpleField()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#the-item-pipeline-runs-children-first-and-before-the-null-fill-pass) |
 | `getAddAction()` / `addAction()` / `getAddActionName()` / `addActionLabel()` / `getAddActionLabel()` / `addActionAlignment()` / `getAddActionAlignment()` / Sylament-only `getAddActionAlignmentClass()` / `addable()` / `isAddable()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-structural-action-fires-the-repeaters-afterstateupdated-hooks-itself) · [semantics](#the-default-add-label-is-a-message-over-the-lower-cased-field-label) · [translations.md](../translations.md#the-getclass-family-is-one-pattern-and-filaments-getclass-means-a-class-string) |
@@ -47,6 +47,7 @@ The Surface table lists every public member of the ported classes and traits exc
 | `getMoveUpAction()` / `getMoveDownAction()` / `moveUpAction()` / `moveDownAction()` / `getMoveUpActionName()` / `getMoveDownActionName()` / `reorderable()` / `reorderableWithButtons()` / `isReorderable()` / `isReorderableWithButtons()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#a-structural-action-fires-the-repeaters-afterstateupdated-hooks-itself) · [semantics](#a-drag-only-list-renders-its-move-buttons-visually-hidden-and-hides-its-handle-behind-them) · [diverges](#the-move-helpers-correct-two-vendor-edge-defects) · [diverges](#the-reordering-layer-renders-only-where-a-move-surface-exists-and-a-move-that-opens-a-modal-is-not-taken-over) · [diverges](forms-bundle.md#the-repeater-controller-takes-over-a-plain-move-controls-click-to-announce-the-landed-move) |
 | `getReorderAction()` / `reorderAction()` / `getReorderActionName()` / `reorderableWithDragAndDrop()` / `isReorderableWithDragAndDrop()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | [semantics](#the-drag-reorder-round-trip-accepts-the-clients-order) · [semantics](#a-drag-only-list-renders-its-move-buttons-visually-hidden-and-hides-its-handle-behind-them) · [diverges](#the-reorder-action-is-hardened-and-answers-only-real-moves) |
 | `reorderAnimationDuration()` / `getReorderAnimationDuration()` | [`HasReorderAnimationDuration.php`](../../../vendor/filament/support/src/Concerns/HasReorderAnimationDuration.php) | done | — | — |
+| `maxItemsForProcessing()` / `getMaxItemsForProcessing()` | [`CanLimitItemsForProcessing`](../../../vendor/filament/schemas/src/Components/Concerns/CanLimitItemsForProcessing.php) | done | — | [can-limit-items-for-processing.md](../schemas/can-limit-items-for-processing.md) · [semantics](#adding-past-the-processing-limit-is-refused) |
 | `itemLabel()` / `getItemLabel()` / `hasItemLabels()` / `itemNumbers()` / `hasItemNumbers()` / `itemHeaders()` / `hasItemHeaders()` / `truncateItemLabel()` / `isItemLabelTruncated()` / `getHeadingsCount()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | — |
 | `getItemState()` / `getItemStateSnapshot()` | [`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php) | done | — | — |
 | `getItemKeys()` / `getItemStatePaths()` (Sylament's [`HasKeyedItems`](../schemas/violation-path-translator.md)) | — | done | — | [semantics](#a-save-records-which-collection-key-each-item-was-written-to) |
@@ -99,9 +100,13 @@ The replacement is a fresh uuid, or the next free integer when uuid generation i
 An existing relationship item whose key is unsafe makes it throw a `LogicException` instead ([`Repeater.php`](../../../vendor/filament/forms/src/Components/Repeater.php)).
 Its `generateUuid()` also discards a `generateUuidUsing()` closure's answer that is not a safe segment and mints a uuid ([`CanGenerateUuids.php`](../../../vendor/filament/forms/src/Components/Concerns/CanGenerateUuids.php)).
 The port's `getDefaultChildSchemas()` paths each item by its raw key through `makeItemSchema()` ([`Repeater.php`](../../../packages/forms/src/Components/Repeater.php)), so a key holding a dot, which a client can write into the host's writable state, re-addresses the item into a nested path, and its `generateUuid()` returns the closure's answer unchecked ([`CanGenerateUuids.php`](../../../packages/forms/src/Components/Concerns/CanGenerateUuids.php)).
-**Next step:** port the safe-segment test beside schemas' state-path code, re-key an unsafe plain-repeater key in `getDefaultChildSchemas()` and fall back to a uuid in `generateUuid()`, leaving the `record=` keys the relationship arm already escapes untouched ([diverges](repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).
+**Next step:** ask schemas' [`StatePathSegment::isSafe()`](../schemas/property-accessor.md#surface), re-key an unsafe plain-repeater key in `getDefaultChildSchemas()` and fall back to a uuid in `generateUuid()`, leaving the `record=` keys the relationship arm already escapes untouched ([diverges](repeater-relationship.md#a-record-key-holding-a-dot-keys-its-item-record-and-the-keys-escape)).
 
 ## Semantics
+
+### Adding past the processing limit is refused
+
+`maxItemsForProcessing()` is not `maxItems()`: the add, clone and add-between buttons do not ask it, so one of them pressed on a list at the limit answers 413, as in Filament.
 
 ### Items are uuid-keyed in the live bag and positional on the record
 
@@ -118,7 +123,7 @@ A reorder of positionally keyed items lasts only for the request that made it: a
 `hydrateItems()` runs from `callAfterStateHydrated()`, so *when* the schema fires the hydrated hooks decides whether it sees the record's shape or a wreck of it.
 Two orderings are load-bearing, and schemas' root [`HasState`](../schemas/schema.md#fill-fires-the-hydrated-hooks-children-first-and-before-the-null-fill-pass) keeps both.
 **Hooks run before `fillStateWithNull()`**: an item's raw value is a scalar in simple mode (`['x', 'y']`), and the null-fill pass writes null at every unset leaf path — `tags.0.value` — which clobbers the scalar the wrap step was about to read, so a record fill would land two empty items.
-**Hooks run children-first**, each descent re-reading `getChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
+**Hooks run children-first**, each descent re-reading `getStateChildSchemas()`: a nested repeater's hook has to re-key its own items *before* the outer one re-keys the map they sit in, or the inner component writes at a path its parent has just renamed and vivifies phantom items beside the real ones.
 Filament reaches both orderings for free — it hydrates recursively and fires each component's hooks at the end of its own descent — where the port fires the hooks in a pass of its own after the hydration walk, so it states the order explicitly.
 Dehydration runs inner-first (a component's `mutateDehydratedState` applies after its children's), which is why a nested repeater positionalizes inner-first and the shapes compose.
 
@@ -282,9 +287,21 @@ State order is not that key: the association write goes through the accessor's a
 So the save hook reads the collection back after the write and pairs each element with the item key it was written from — **by identity**, since an item the client added has no record key of its own until a flush — and `getItemKeys()` returns that pairing.
 Before any save (a fill, or an array-mode repeater whose items the record holds as a positional list) there is nothing to pair and the state's own keys are returned in order, which is exactly how a plain array is written.
 
-`getItemStatePaths()` is the same list the fill and save arms walk, published on the contract: a violation naming an in-item path it does not carry is a path no field maps, and the translator [folds it at the item](../schemas/violation-path-translator.md#a-violation-inside-an-item-folds-by-the-same-rule-as-one-at-the-root) rather than inventing a state path — and the message is shown at the schema's own path, because nothing renders an item's own ([the filing](../schemas/violation-path-translator.md#a-message-is-filed-only-under-a-component-that-shows-its-own-errors)).
+`getItemStatePaths()` lists what the template and every item declare, since a closure may choose other fields in each item: the paths the fill and save arms take [their leaves](repeater-relationship.md#a-nested-relation-backed-field-is-routed-by-the-item-not-by-the-map) from, layouts with a path included, published on the contract: a violation naming an in-item path it does not carry is a path no field maps, and the translator [folds it at the item](../schemas/violation-path-translator.md#a-violation-inside-an-item-folds-by-the-same-rule-as-one-at-the-root) rather than inventing a state path — and the message is shown at the schema's own path, because nothing renders an item's own ([the filing](../schemas/violation-path-translator.md#a-message-is-filed-only-under-a-component-that-shows-its-own-errors)).
+A component that [only displays](../schemas/component.md#a-component-that-only-displays-is-not-state-bound), a relationship section of displays included, is not on it, so its value never enters the item's state.
 Because the item fill asks each item field whether its casts flatten an object leaf and so keys the fields by their path, a path two item leaves share is listed once.
-Every consumer reads the list as a set — the save writes each path onto the child, and the translator `array_flip()`s it — so nothing depends on the multiplicity.
+The translator reads the list as a set, so nothing depends on the multiplicity.
+
+### A component that only displays shows an item's own state, unless its key names a stored record
+
+An item schema takes the item's raw state as its [constant state](../schemas/schema.md#a-schemas-constant-state-is-what-its-components-show-not-what-its-form-holds), marked with `constantStateFromRawState()`, and one whose key names a record of the relationship takes none and shows that record, through the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps); both arms are Filament's.
+A key in the form of a record's that no record of the list has counts as an item of its own, since the browser may have made it up or the record may be gone.
+
+The stamp is what keeps an item key out of the read.
+Without it the component would read the owner's record at `<repeater>.<item key>.<name>`, and the browser chooses the key: across a collection, `cabinet` would lead from every drawer to its cabinet, and `archive` would call a method of that name, since the property accessor reads a property through such a method too.
+
+Filament stamps the array it holds while it builds the item schemas.
+Here a closure reads the host on every call, because item schemas are rebuilt only when the state changes its structure, and a value a `$set()` wrote in the same request would otherwise not show.
 
 ## Divergences
 
@@ -295,13 +312,6 @@ Filament's `Schema::getKey()` falls back to `getStatePath(isAbsolute: false)`, s
 The port's root-tier [`HasKey`](../schemas/schema.md#haskey-ports-the-schema-key-chain-minus-the-state-path-fallback) drops that fallback, so an unkeyed item schema returns `null` and its `getInheritanceKey()` walks up to the repeater's own key: every item's fields would then resolve the same absolute key — and the same DOM id, since `getId()` is `getCustomId() ?? getKey()` — collapsing onto `<repeaterKey>.<fieldName>` across all items, with the `<li>` ids and each field wrapper's `for` / `aria-labelledby` targets duplicated with them.
 It is pinned by the render test asserting each item's input id (`<repeaterKey>.0.name` against `<repeaterKey>.1.name`), which collapses to one value the moment the stamp goes.
 The stamp comes back out if the schema-tier fallback is restored.
-
-### An item schema carries no constant-state or inline-label stamp
-
-Filament builds each item schema with `->constantState()`, the item's own array for an item that is not an existing relationship record and `null` otherwise, and with `->inlineLabel(false)`; ours builds neither, and both are waiting rather than rejected.
-Constant state is [unported for want of a consumer](../schemas/component.md#relationship-derived-and-constant-state-are-dropped-from-the-component-trait): the Doctrine relation layer has none, and the [record stamp](repeater-relationship.md#an-item-schema-is-stamped-with-the-child-it-maps) that would be its natural companion resolves the child directly rather than through a constant.
-Schemas' `HasInlineLabel` is unported, so an item schema has no inherited inline-label state to switch off.
-Each stamp lands with its owner.
 
 ### An application's hook runs beside the field's own hydration and dehydration rather than replacing it
 

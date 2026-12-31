@@ -14,7 +14,6 @@
     ],
     "require": {
         "php": "^8.5",
-        "ext-filter": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
         "doctrine/collections": "^2.2 || ^3.1",

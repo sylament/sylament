@@ -1,2 +1,14 @@
-/* Aggregator for this package's component styles, e.g.:
-   @import './components/entry.css' layer(components); */
+@import './components/entry.css' layer(components);
+@import './components/text-entry.css' layer(components);
+@import './components/icon-entry.css' layer(components);
+@import './components/color-entry.css' layer(components);
+@import './components/key-value-entry.css' layer(components);
+@import './components/repeatable-entry.css' layer(components);
+@import './components/image-entry.css' layer(components);
+
+/* The prose look sets a text size of its own. Reverting it keeps the size the entry asks for. */
+@layer utilities {
+    .sy-in-text-item.sy-prose {
+        font-size: revert-layer;
+    }
+}

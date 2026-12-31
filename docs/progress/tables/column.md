@@ -9,7 +9,6 @@ ports:
   - vendor/filament/tables/src/Columns/Concerns/CanBeInline.php
   - vendor/filament/tables/src/Columns/Concerns/CanBeToggled.php
   - vendor/filament/tables/src/Columns/Concerns/CanCallAction.php
-  - vendor/filament/tables/src/Columns/Concerns/CanOpenUrl.php
   - vendor/filament/tables/src/Columns/Concerns/HasExtraCellAttributes.php
   - vendor/filament/tables/src/Columns/Concerns/HasExtraHeaderAttributes.php
   - vendor/filament/tables/src/Columns/Concerns/HasLabel.php
@@ -35,7 +34,6 @@ owns:
   - packages/tables/src/Columns/Concerns/CanBeInline.php
   - packages/tables/src/Columns/Concerns/CanBeToggled.php
   - packages/tables/src/Columns/Concerns/CanCallAction.php
-  - packages/tables/src/Columns/Concerns/CanOpenUrl.php
   - packages/tables/src/Columns/Concerns/HasExtraCellAttributes.php
   - packages/tables/src/Columns/Concerns/HasExtraHeaderAttributes.php
   - packages/tables/src/Columns/Concerns/HasLabel.php
@@ -49,9 +47,11 @@ owns:
 [`Sylament\Tables\Columns\Column`](../../../packages/tables/src/Columns/Column.php) is the base of the column catalog: a [`ViewComponent`](../../../packages/support/src/Components/ViewComponent.php) named after the record path it reads, bound to a [`Table`](table.md), and handed one record at a time.
 It ports Filament's [`Column`](../../../vendor/filament/tables/src/Columns/Column.php) and the concern traits it composes, grouped by feature in the rows below.
 A trait with a file of its own has its rows there: [`HasCellState`](has-cell-state.md), [`InteractsWithTableQuery`, `CanBeSearchable` and `CanBeSortable`](interacts-with-table-query.md), [`CanAggregateRelatedRecords`](can-aggregate-related-records.md), [`CanBeSummarized`](summarizer.md), and the editable columns' [`CanUpdateState`, `CanBeValidated` and `CanBeAuthorized`](has-columns.md).
-The five `Columns\Concerns\` traits [`TextColumn`](text-column.md) itself composes (`CanFormatState`, `HasColor`, `HasDescription`, `HasIcon` and `HasIconColor`) have their rows in that file, and [`IconColumn`](icon-column.md) composes `HasColor` and `HasIcon` too.
-Support's traits are composed by a bare `use` line: [`HasPlaceholder`](../support/has-placeholder.md), [`HasAlignment`](../support/has-alignment.md), [`HasVerticalAlignment`](../support/has-vertical-alignment.md) and [`HasExtraAttributes`](../support/has-extra-attributes.md) have their rows in support, and `CanGrow`, `CanWrapHeader` and `HasWidth` have theirs here.
-Filament's support-tier `HasCellState` and `CanAggregateRelatedModels` [sit in the column tier here](has-cell-state.md#hascellstate-is-relocated-into-the-column-tier), the second [renamed](../renames.md#renames), and its `HasTooltip` [stays split in two](#the-tables-tier-tooltip-trio-sits-beside-supports-one-tooltip-trait).
+Support's `HasStateColor`, `HasStateIcon` and `HasStateIconColor`, which [`TextColumn`](text-column.md) composes, and [`IconColumn`](icon-column.md) the first two of through `HasIconItems`, have their rows in [state-decorations.md](../support/state-decorations.md), and so does `HasStateTooltip`, which `Columns\Concerns\HasTooltip` composes.
+`Column` composes schemas' `CanOpenUrl`, whose rows are in [can-open-url.md](../schemas/can-open-url.md).
+`Columns\Concerns\HasDescription` has its row in [text-column.md](text-column.md).
+Support's traits are composed by a bare `use` line: [`HasPlaceholder`](../support/has-placeholder.md), [`HasRelatedRecord`](../support/has-related-record.md), [`HasAlignment`](../support/has-alignment.md), [`HasVerticalAlignment`](../support/has-vertical-alignment.md) and [`HasExtraAttributes`](../support/has-extra-attributes.md) have their rows in support, and `CanGrow`, `CanWrapHeader` and `HasWidth` have theirs here.
+Filament's support-tier `HasCellState` and `CanAggregateRelatedModels` [sit in the column tier here](has-cell-state.md#hascellstate-is-relocated-into-the-column-tier), the second [renamed](../renames.md#renames), and its `HasTooltip` [stays split in two](../support/state-decorations.md#the-state-taking-decorations-are-traits-of-their-own-beside-supports).
 Each concrete column has its own file, listed in the [package index](README.md#files).
 
 The column is the read side of the record, and on the Doctrine lane it is also the piece that knows how to ask for it.
@@ -78,7 +78,6 @@ A name crossing an association needs nothing declared in `query()`: the [relatio
 | Visibility: [`hidden()` / `visible()` / `hiddenOn()` / `visibleOn()` / `isHidden()` / `isVisible()`](../../../packages/tables/src/Columns/Concerns/CanBeHidden.php) and [`toggleable()` / `toggledHiddenByDefault()` / `isToggleable()` / `isToggledHidden()`](../../../packages/tables/src/Columns/Concerns/CanBeToggled.php) | [`CanBeHidden`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeHidden.php), [`CanBeToggled`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeToggled.php) | done | — | [diverges](#istoggleables-blank-label-group-arm-is-dropped-with-columngroup) |
 | [`hiddenFrom()` / `visibleFrom()` and their getters](../../../packages/tables/src/Columns/Concerns/CanBeHiddenResponsively.php) | [`Concerns\CanBeHiddenResponsively`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeHiddenResponsively.php) | done | — | [diverges](#the-cache-guards-behind-filaments-memoized-cell-bag-are-not-ported) · [diverges](#an-unknown-breakpoint-throws) |
 | [`action()` / `getAction()` / `getActionKind()`](../../../packages/tables/src/Columns/Concerns/CanCallAction.php) | [`Concerns\CanCallAction`](../../../vendor/filament/tables/src/Columns/Concerns/CanCallAction.php) | done | — | [diverges](#the-record-union-is-plain-object-where-filaments-is-model) · [table.md](table.md#the-cell-wrapper-interleaves-the-column-arms-with-the-record-ones) · [has-columns.md](has-columns.md) |
-| [`url()` / `openUrlInNewTab()` / `getUrl()` / `hasStateBasedUrls()` / `shouldOpenUrlInNewTab()`](../../../packages/tables/src/Columns/Concerns/CanOpenUrl.php) | [`Concerns\CanOpenUrl`](../../../vendor/filament/tables/src/Columns/Concerns/CanOpenUrl.php) | done | — | [diverges](#a-column-url-is-sanitized-where-filament-only-warns) · [semantics](#geturl-answers-by-argument-count-so-a-closures-parameter-name-changes-the-dom) |
 | [`disabled()` / `isDisabled()` / `isEnabled()` / `disabledClick()` / `isClickDisabled()`](../../../packages/tables/src/Columns/Concerns/CanBeDisabled.php) | [`Concerns\CanBeDisabled`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeDisabled.php) | done | — | [has-columns.md](has-columns.md#authorization-is-opt-in-as-in-filament-so-only-a-column-that-calls-authorize-refuses-the-write) |
 | `disableClick()` | [`Concerns\CanBeDisabled`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeDisabled.php) | skipped | — | [deprecated for `disabledClick()`](../renames.md#a-deprecated-filament-member-is-not-ported) |
 | [`setAuthorizationChecker()` — the `#[Required]` setter of the checker a string ability of an editable column asks (Sylament-only, null without SecurityBundle)](../../../packages/tables/src/Columns/Column.php) | — | done | — | [diverges](has-columns.md#a-columns-authorize-asks-the-voters-and-narrows-a-closures-answer) |
@@ -86,8 +85,8 @@ A name crossing an association needs nothing declared in `query()`: the [relatio
 | [`grow()` / `canGrow()`](../../../packages/support/src/Components/Concerns/CanGrow.php) | [`Support\Concerns\CanGrow`](../../../vendor/filament/support/src/Concerns/CanGrow.php) | done | — | — |
 | [`wrapHeader()` / `canHeaderWrap()`](../../../packages/support/src/Components/Concerns/CanWrapHeader.php) | [`Support\Concerns\CanWrapHeader`](../../../vendor/filament/support/src/Concerns/CanWrapHeader.php) | done | — | — |
 | [`inline()` / `isInline()`](../../../packages/tables/src/Columns/Concerns/CanBeInline.php) | [`Concerns\CanBeInline`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeInline.php) | done | — | — |
-| [`tooltip()` / `headerTooltip()` / `emptyTooltip()` and their getters](../../../packages/tables/src/Columns/Concerns/HasTooltip.php) | [`Concerns\HasTooltip`](../../../vendor/filament/tables/src/Columns/Concerns/HasTooltip.php) | done | — | [diverges](#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) · [semantics](#the-tables-tier-tooltip-trio-sits-beside-supports-one-tooltip-trait) |
-| [`extraCellAttributes()` / `extraHeaderAttributes()` and their getters](../../../packages/tables/src/Columns/Concerns/HasExtraCellAttributes.php) | [`HasExtraCellAttributes`](../../../vendor/filament/tables/src/Columns/Concerns/HasExtraCellAttributes.php), [`HasExtraHeaderAttributes`](../../../vendor/filament/tables/src/Columns/Concerns/HasExtraHeaderAttributes.php) | in progress | — | [detail](#the-cell-and-header-attribute-setters-register-a-repeated-array-twice) · [diverges](#the-cache-guards-behind-filaments-memoized-cell-bag-are-not-ported) · [image-column.md](image-column.md#extra-img-attribute-registrations-merge-defaults-first) |
+| [`headerTooltip()` / `getHeaderTooltip()`](../../../packages/tables/src/Columns/Concerns/HasTooltip.php) | [`Concerns\HasTooltip`](../../../vendor/filament/tables/src/Columns/Concerns/HasTooltip.php) | done | — | [diverges](#a-tooltip-renders-as-a-native-title-and-markup-is-flattened-to-text) · [state-decorations.md](../support/state-decorations.md#the-state-taking-decorations-are-traits-of-their-own-beside-supports) |
+| [`extraCellAttributes()` / `extraHeaderAttributes()` and their getters](../../../packages/tables/src/Columns/Concerns/HasExtraCellAttributes.php) | [`HasExtraCellAttributes`](../../../vendor/filament/tables/src/Columns/Concerns/HasExtraCellAttributes.php), [`HasExtraHeaderAttributes`](../../../vendor/filament/tables/src/Columns/Concerns/HasExtraHeaderAttributes.php) | in progress | — | [detail](#the-cell-and-header-attribute-setters-register-a-repeated-array-twice) · [diverges](#the-cache-guards-behind-filaments-memoized-cell-bag-are-not-ported) · [image-column.md](../support/has-state-items.md#extra-img-attribute-registrations-merge-defaults-first) |
 | [`getCellClassName()` / `getHeaderCellClassName()`, the per-column hook classes](../../../packages/tables/src/Columns/Column.php) | [`Column.php`'s `str($this->getName())->camel()->kebab()`](../../../vendor/filament/tables/src/Columns/Column.php), [`HasColumns.php`'s `str($columnName)->camel()->kebab()`](../../../vendor/filament/tables/src/Table/Concerns/HasColumns.php) | done | — | [semantics](#the-hook-class-kebabs-each-dotted-segment-on-its-own) |
 | Cell rendering: `getCellAttributesHtml()`, `getCachedCellAttributesHtml()` with its deprecated alias `getCachedCellAttributeHtml()`, and the five `hasDynamic*()` cache guards | [`Column.php`](../../../vendor/filament/tables/src/Columns/Column.php) | skipped | — | [diverges](#the-cache-guards-behind-filaments-memoized-cell-bag-are-not-ported) |
 | `lazyLoadedState()` / `isStateLazyLoaded()` / `getLazyLoadedStateGroup()` / `getLazyLoadedStateKey()`, and the cell placeholder | [`Support\Concerns\CanLazyLoadState`](../../../vendor/filament/support/src/Concerns/CanLazyLoadState.php), [`Column::getState()` / `toHtml()`](../../../vendor/filament/tables/src/Columns/Column.php) | todo | — | [detail](#lazy-loaded-column-state-is-not-ported) |
@@ -148,23 +147,6 @@ Twig fills `length`, `revindex0` and `last` only for an array or a `Countable`, 
 And Twig's own `parent` entry holds the **whole parent template context**, not a parent loop, so it is never copied: `parent` is always `null`.
 An `stdClass` handed in passes through untranslated, and `null` clears.
 
-### `getUrl()` answers by argument count, so a closure's parameter name changes the DOM
-
-`getUrl()` switches on `func_num_args()`: called with no argument it answers only a URL that does *not* read the state, and called with one, even `null`, only a URL that does.
-The two callers are different places in the markup.
-The cell wrapper calls it bare, so a state-based URL leaves the wrapper a plain `div`; the `TextColumn` and `ImageColumn` partials call it with one item's state, so the links are drawn per item inside the cell instead.
-
-Which arm a column is on is decided by **reflection**, not by configuration: `hasStateBasedUrls()` asks whether the closure declares a parameter named `$state`.
-So renaming that parameter, `fn ($state) => …` to `fn ($value) => …`, which any refactoring tool will offer, moves the whole cell from per-item anchors to one wrapping anchor, with no error anywhere.
-Filament behaves identically; the trap is inherited, not introduced.
-
-### The tables-tier tooltip trio sits beside support's one-tooltip trait
-
-`Sylament\Support\Components\Concerns\HasTooltip` ships one tooltip with no state injection; the column tier's [`HasTooltip`](../../../packages/tables/src/Columns/Concerns/HasTooltip.php) ships three (the per-item one, the header's and the blank-state one) and injects `state` into the first.
-That is Filament's own split (`Support\Concerns\HasTooltip` beside `Tables\Columns\Concerns\HasTooltip`), kept rather than collapsed, so widening support's would diverge from vendor for every non-column consumer.
-`Column` composes the column-tier one only.
-Read the import, never the bare `use HasTooltip;`: both traits are named `HasTooltip`.
-
 ### The hook class kebabs each dotted segment on its own
 
 `getCellClassName()` and `getHeaderCellClassName()` split the column name on dots, camel-kebab each segment and rejoin with the dots intact, so `author.name` renders `sy-ta-cell-author.name` and `authorName` renders `sy-ta-cell-author-name`, two distinct hooks.
@@ -214,14 +196,6 @@ Filament's [`isToggleable()`](../../../vendor/filament/tables/src/Columns/Concer
 There is no group tier here (the column groups and layouts row is todo), so the arm would read a `getGroup()` that does not exist.
 It returns with `ColumnGroup`; nothing else in the trait diverges.
 
-### A column url is sanitized where Filament only warns
-
-Filament's [`CanOpenUrl::url()`](../../../vendor/filament/tables/src/Columns/Concerns/CanOpenUrl.php) carries a comment telling the caller to validate a URL derived from user input against `javascript:` and validates nothing.
-[`getUrl()`](../../../packages/tables/src/Columns/Concerns/CanOpenUrl.php) runs both of its arities through [`sanitize_url()`](../../../packages/support/src/helpers.php) instead, with the allow-list `http`, `https`, `mailto` and `tel`, which is what the record arm on the same anchor does ([`HasRecordUrl::getRecordUrl()`](../../../packages/tables/src/Table/Concerns/HasRecordUrl.php)) with `http` and `https` alone.
-`mailto:` and `tel:` pass as well, because Filament's own `->url(fn ($record) => 'mailto:' . $record->email)` is a common cell; `javascript:`, `data:` and every other scheme answer `null`.
-A refused URL answers `null`, so the cell falls back exactly as an unset one does, to a `div` wrapper or an unwrapped item, rather than emitting a live `javascript:` href.
-Both arms refuse every scheme that runs script; the column arm also admits `mailto:` and `tel:`, which a cell links to and a row URL does not.
-
 ### An unknown breakpoint throws
 
 Filament's [`visibleFrom()` and `hiddenFrom()`](../../../vendor/filament/tables/src/Columns/Concerns/CanBeHiddenResponsively.php) take any string and emit `{breakpoint}:fi-visible` or `{breakpoint}:fi-hidden`, and its stylesheet styles only `sm`, `md`, `lg`, `xl` and `2xl`, so `visibleFrom('3xl')` renders a class no rule styles and the column shows at every width.
@@ -270,6 +244,6 @@ Sylament's `Column` does not override it at all.
 The Filament version is gated on `is_a($parameterType, Model::class)`, which has no equivalent here for the reason above: there is no base class to gate on, and un-gating it would mean *any* class-typed parameter claims the record, ahead of the container and ahead of `$component`.
 The named `$record` injection covers the need; a typed one arrives, if at all, with the schemas-side `instanceof` treatment already reasoned out in [belongs-to-record.md](../schemas/belongs-to-record.md).
 
-`fn (Column $column) => …` and `fn (Table $table) => …` still resolve, but neither of them by type: the first matches `$evaluationIdentifier`, the disjunct `EvaluatesClosures` short-circuits on ahead of its `is_a($this, $parameterType)` arm, and the second is the `$table` name injection above.
+`fn (Column $column) => …` and `fn (Table $table) => …` still resolve, but neither of them by type: the first carries the name in `$evaluationIdentifier` and a class the column is, which `EvaluatesClosures` answers [before it asks a resolver by type](../support/component.md#a-closure-gets-its-own-component-before-the-resolver-by-type-is-asked), and the second is the `$table` name injection above.
 Reaching the `is_a()` arm takes a differently named parameter, `fn (Column $boundColumn) => …`.
 A `Table`-hinted parameter under any other name resolves nowhere and throws, because a column is not a table.

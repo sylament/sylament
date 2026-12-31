@@ -139,8 +139,7 @@ Filament fails identically — its `CanGenerateUrls::getUrl(null)` fails on the 
 ### `inlineLabels()` is not ported, because nothing reads it
 
 Filament's `BasePage` carries `inlineLabels(bool)` / `hasInlineLabels()`, a page-level default its record pages hand to `Schema::inlineLabel()`.
-`Schema::inlineLabel()` has no port here, so a setter on the page would write a flag nothing consults.
-It returns with the schema-level surface, not before.
+No page here hands a default to its schemas, so a setter on the page would write a flag nothing consults; an application calls [`Schema::inlineLabel()`](../schemas/has-inline-label.md) in the resource's `form()`.
 
 ### `hasFormWrapper()` is not ported, because the form element is the variant's
 

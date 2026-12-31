@@ -126,7 +126,7 @@ Without the gate, one field's requirement would depend on unrelated fields elsew
 **This sort is load-bearing.
 Do not delete it as redundant.**
 
-The tempting argument for deleting it is that `getFlatComponents()` already walks the tree depth-first, so a parent is always visited before its children and ancestors already come first.
+The tempting argument for deleting it is that `getFlatStateComponents()` already walks the tree depth-first, so a parent is always visited before its children and ancestors already come first.
 That argument is false.
 Tree nesting and path nesting are independent: a component's record path comes from `statePath()`, not from where it sits in the component tree, so two **siblings** can nest by path.
 

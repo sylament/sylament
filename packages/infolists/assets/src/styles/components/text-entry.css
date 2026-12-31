@@ -1,0 +1,199 @@
+.sy-in-text {
+    @apply w-full;
+
+    /* Figures of equal width, so the digits of entries one below another line up. */
+    &.sy-numeric {
+        @apply tabular-nums;
+    }
+
+    /* The list-limit message stacks under the values. */
+    &.sy-in-text-list-limited {
+        @apply flex flex-col gap-y-1;
+
+        &.sy-in-text-has-badges {
+            @apply gap-y-2;
+        }
+    }
+
+    /* Inside, so a wrapped bullet line indents under its own text rather than the marker. */
+    &.sy-bulleted > ul {
+        @apply list-inside list-disc;
+    }
+
+    &.sy-in-text-has-badges > ul {
+        @apply flex gap-x-1.5;
+    }
+
+    &.sy-in-text-has-badges.sy-wrapped > ul {
+        @apply flex-wrap gap-y-1;
+    }
+
+    &.sy-in-text-has-badges.sy-in-text-has-line-breaks > ul {
+        @apply flex-col gap-y-1;
+    }
+
+    /* Badges that already break onto their own lines need no soft wrapping, and turning it on
+       pushes a badge below its own bullet. */
+    &.sy-wrapped:not(.sy-in-text-has-badges.sy-in-text-has-line-breaks) {
+        @apply whitespace-normal wrap-break-word;
+
+        /* Badge content and the list-limit message do not wrap. */
+        & .sy-badge,
+        & > .sy-in-text-list-limited-message {
+            @apply whitespace-nowrap;
+        }
+    }
+
+    &.sy-align-center {
+        @apply text-center;
+
+        & > ul {
+            @apply justify-center;
+        }
+    }
+
+    &.sy-align-end,
+    &.sy-align-right {
+        @apply text-end;
+
+        & > ul {
+            @apply justify-end;
+        }
+    }
+
+    &.sy-align-justify,
+    &.sy-align-between {
+        @apply text-justify;
+
+        & > ul {
+            @apply justify-between;
+        }
+    }
+
+    & > .sy-in-text-list-limited-message {
+        @apply text-sm text-gray-500 dark:text-gray-400;
+    }
+}
+
+.sy-in-text-item {
+    @apply text-gray-950 dark:text-white;
+
+    /* A line clamp sets `display: -webkit-box`, which drops a list item's bullet, so a bulleted
+       item keeps `display: list-item` and goes unclamped. */
+    &:not(.sy-bulleted li.sy-in-text-item) {
+        @apply line-clamp-(--_sy-line-clamp,none);
+    }
+
+    & a {
+        @apply hover:underline focus-visible:underline;
+    }
+
+    &.sy-color {
+        @apply text-(--sy-text) dark:text-(--sy-dark-text);
+
+        li&::marker {
+            @apply text-gray-950;
+        }
+
+        @variant dark {
+            li&::marker {
+                @apply text-white;
+            }
+        }
+    }
+
+    &.sy-color-gray {
+        @apply text-gray-500 dark:text-gray-400;
+
+        li&::marker {
+            @apply text-gray-950;
+        }
+
+        @variant dark {
+            li&::marker {
+                @apply text-white;
+            }
+        }
+    }
+
+    &.sy-size-xs {
+        @apply text-xs;
+    }
+
+    &.sy-size-sm {
+        @apply text-sm leading-6;
+    }
+
+    &.sy-size-md {
+        @apply text-base;
+    }
+
+    &.sy-size-lg {
+        @apply text-lg;
+    }
+
+    &.sy-font-thin {
+        @apply font-thin;
+    }
+
+    &.sy-font-extralight {
+        @apply font-extralight;
+    }
+
+    &.sy-font-light {
+        @apply font-light;
+    }
+
+    &.sy-font-normal {
+        @apply font-normal;
+    }
+
+    &.sy-font-medium {
+        @apply font-medium;
+    }
+
+    &.sy-font-semibold {
+        @apply font-semibold;
+    }
+
+    &.sy-font-bold {
+        @apply font-bold;
+    }
+
+    &.sy-font-extrabold {
+        @apply font-extrabold;
+    }
+
+    &.sy-font-black {
+        @apply font-black;
+    }
+
+    &.sy-font-sans {
+        @apply font-sans;
+    }
+
+    &.sy-font-serif {
+        @apply font-serif;
+    }
+
+    &.sy-font-mono {
+        @apply font-mono;
+    }
+
+    & > .sy-icon {
+        @apply inline-block shrink-0 text-gray-400 dark:text-gray-500;
+
+        /* A margin, because the line clamp owns the item's `display`. */
+        &.sy-in-text-icon-before {
+            @apply me-1.5;
+        }
+
+        &.sy-in-text-icon-after {
+            @apply ms-1.5;
+        }
+
+        &.sy-color {
+            @apply text-color-500;
+        }
+    }
+}

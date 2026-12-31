@@ -70,7 +70,7 @@ A disabled wizard still steps, because its Next action stays enabled.
 
 ### Every missing or null level a field's state path crosses starts as an empty array
 
-Before `persistOldState()` takes its snapshot, a separate pass walks the state path of every component in a cached schema and writes `[]` at each level below the host property that is missing or `null`, wherever that level's parent is an array.
+Before `persistOldState()` takes its snapshot, a separate pass walks the state path of every state-bound component in a cached schema and writes `[]` at each level below the host property that is missing or `null`, wherever that level's parent is an array.
 The levels are the keys of the component's own path but its last, of each ancestor component's path and of the root schema's own path (`data.profile`), and each repeater item's whole key, each joined onto the absolute path of what holds it, so a layout component with no path of its own adds none and no level is found by splitting a path that holds an item key.
 An item the host holds as `null` therefore starts as `[]` like any other level, and the first value typed into its fields is kept.
 A component inside an item whose key holds a dot starts no level, because every dotted path, a client write's included, splits that key and so never reaches the item, and an item keyed by the part before the dot is left as it is.
@@ -90,7 +90,7 @@ The write is dropped once a Symfony UX release's hydrator creates a missing or `
 ### Livewire's updating/updated state hooks become a PreDehydrate/PostHydrate snapshot-and-diff
 
 Filament's trait relies on Livewire's path-keyed `updating*`/`updated*` lifecycle: `updatingInteractsWithSchemas` snapshots into a protected `$oldSchemaState` via `data_get`, and `updatedInteractsWithSchemas` fires `callAfterStateUpdated` on every cached schema for each changed path.
-UX Live Components have no per-property update hook, so the port snapshots every bound component's raw state keyed by absolute state path at `#[PreDehydrate]` (`persistOldState`) and, after re-hydration, diffs each component's raw state against that snapshot at `#[PostHydrate]` (`callAfterSchemaStateUpdated`) to fire the `afterStateUpdated` hooks.
+UX Live Components have no per-property update hook, so the port snapshots the raw state of every [state-bound](component.md#a-component-that-only-displays-is-not-state-bound) component keyed by absolute state path, with that of a layout whose closures may show a field for it next, at `#[PreDehydrate]` (`persistOldState`) and, after re-hydration, diffs each component's raw state against that snapshot at `#[PostHydrate]` (`callAfterSchemaStateUpdated`) to fire the `afterStateUpdated` hooks.
 The changed set is taken before any hook runs, so a hook's write runs the written field's hooks only through [`Set`](set.md)'s `shouldCallUpdatedHooks`, as Filament's per-path hook runs them only for the paths the request updated.
 The raw-state reads route through Symfony PropertyAccess, the state backend owned by [`property-accessor.md`](property-accessor.md).
 Because UX must reconstruct the object across the wire, the snapshot lives in a public `#[LiveProp]` array `$oldState` rather than Filament's protected property, roughly doubling the wire state.

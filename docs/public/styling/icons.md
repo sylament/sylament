@@ -187,6 +187,15 @@ Each package declares its aliases as constants of a class named after it, so PHP
 | `reorder.handle` | `TablesIconAlias::REORDER_HANDLE` |
 | `search-field` | `TablesIconAlias::SEARCH_FIELD` |
 
+### Aliases of the infolists package
+
+`Sylament\Infolists\Twig\InfolistsIconAlias` holds the infolists package's aliases.
+
+| Alias | Constant |
+| --- | --- |
+| `components.icon-entry.false` | `InfolistsIconAlias::COMPONENTS_ICON_ENTRY_FALSE` |
+| `components.icon-entry.true` | `InfolistsIconAlias::COMPONENTS_ICON_ENTRY_TRUE` |
+
 ### Aliases of the schemas package
 
 `Sylament\Schemas\Twig\SchemasIconAlias` holds the schemas package's aliases.

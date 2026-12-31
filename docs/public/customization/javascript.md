@@ -292,7 +292,7 @@ export default class extends Controller {
 
 ## Copying text to the clipboard from your own markup
 
-`sylament--support--clipboard` is the controller of a copyable table cell.
+`sylament--support--clipboard` is the controller of a copyable table cell and text entry.
 It copies a text to the clipboard when the user clicks the element or presses Enter or Space on it.
 Write `role="button"` and the class `sy-copyable` on the element, which gives it a pointer, a focus ring and the confirmation bubble.
 Bind its action `sylament--support--clipboard#copy` to `click`, `keydown.enter` and `keydown.space`, since the element is not a button.
@@ -417,6 +417,7 @@ Only the sortable, clipboard and theme controllers, and the modal's `dismiss` ac
 | `sylament--support--dropdown` | Each [Dropdown](../support/dropdown.md) |
 | `sylament--support--clipboard` | Each copy control, as [Copying text to the clipboard from your own markup](#copying-text-to-the-clipboard-from-your-own-markup) explains |
 | `sylament--support--theme` | The theme switcher, as [Overriding the theme switcher's markup](#overriding-the-theme-switchers-markup) explains |
+| `sylament--support--limited-list` | Each [Text column](../tables/text-column.md) or text entry whose list the user expands |
 | `sylament--forms--checkbox-list` | Each [Checkbox list](../forms/checkbox-list.md) with a search field or a select-all toggle |
 | `sylament--forms--file-upload` | Each [File upload](../forms/file-upload.md) field, as [Configuring SortableJS and FilePond](#configuring-sortablejs-and-filepond) explains |
 | `sylament--forms--key-value` | Each [Key-value](../forms/key-value.md) field |
@@ -431,7 +432,6 @@ Only the sortable, clipboard and theme controllers, and the modal's `dismiss` ac
 | `sylament--actions--dispatch` | No element; it listens to every click for `data-sy-action-event`, as [Emitting a Live Component event from any element](#emitting-a-live-component-event-from-any-element) explains |
 | `sylament--tables--column-manager` | The content of the [Column manager](../tables/column-manager.md) |
 | `sylament--tables--editable-cell` | Each cell of a [Text input column](../tables/text-input-column.md), a [Toggle column](../tables/toggle-column.md), a [Select column](../tables/select-column.md) and a [Checkbox column](../tables/checkbox-column.md) |
-| `sylament--tables--limited-list` | Each [Text column](../tables/text-column.md) whose list the user expands |
 | `sylament--tables--table` | A [Table](../tables/table.md) that has selection, reordering, lazy loading, polling or grouping |
 | `sylament--notifications--notifications` | The stack that shows the [Notification](../notifications/notification.md)s of a page |
 | `sylament--notifications--notification` | Each toast, with `data-sy-action-close` as [Emitting a Live Component event from any element](#emitting-a-live-component-event-from-any-element) explains |

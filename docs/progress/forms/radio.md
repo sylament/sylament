@@ -50,7 +50,7 @@ Radio declares `protected bool|Closure $isInline = false;` with its own `inline(
 That is vendor-exact — Filament's `Radio` hand-rolls the same two methods rather than using `Concerns\CanBeInline` — and it matters here because the port *does* ship a [`CanBeInline`](can-be-inline.md) trait with the same method names, which `Checkbox` and `Toggle` compose.
 
 The two are not interchangeable and share no code.
-The trait defaults to **`true`** (a checkbox sits beside its label unless told otherwise), and Filament's trait getter answers `false` under `hasInlineLabel()`, a guard the port's trait [drops](can-be-inline.md#isinline-drops-the-hasinlinelabel-guard); Radio's property defaults to **`false`** (options stack in a grid unless told otherwise) and has no such guard on either side.
+The trait defaults to **`true`** (a checkbox sits beside its label unless told otherwise), and its getter answers `false` under [an inline label](can-be-inline.md#an-inline-label-switches-isinline-off); Radio's property defaults to **`false`** (options stack in a grid unless told otherwise) and has no such guard on either side.
 The word also means different things on each: on a boolean field it places the control relative to the field label, on a radio it swaps the option grid for a wrapping flex row.
 Composing the trait here would silently flip the default and hand the field a guard written for the other question.
 

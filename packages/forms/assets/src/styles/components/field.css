@@ -1,5 +1,13 @@
 .sy-fo-field {
     @apply grid gap-y-2;
+
+    &.sy-fo-field-has-inline-label {
+        @apply sm:grid-cols-3 sm:items-start sm:gap-x-4;
+
+        & > .sy-fo-field-content-col {
+            @apply sm:col-span-2;
+        }
+    }
 }
 
 .sy-fo-field-label-ctn,
@@ -21,6 +29,18 @@
 
 .sy-fo-field-label-col {
     @apply grid h-full auto-cols-fr gap-y-2;
+
+    &.sy-vertical-align-start {
+        @apply sm:items-start;
+    }
+
+    &.sy-vertical-align-center {
+        @apply sm:items-center;
+    }
+
+    &.sy-vertical-align-end {
+        @apply sm:items-end;
+    }
 }
 
 .sy-fo-field-content-col {

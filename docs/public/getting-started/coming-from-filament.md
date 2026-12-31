@@ -130,6 +130,15 @@ A few components take the name Filament uses for the same thing elsewhere, or na
 | the `$data` closure parameter | `$state` | `Repeater`'s `mutateRelationshipDataBeforeFillUsing()`, `mutateRelationshipDataBeforeCreateUsing()` and `mutateRelationshipDataBeforeSaveUsing()`, as [Repeater](../forms/repeater.md#saving-the-items-to-a-relationship) explains |
 | the `livewireComponents:` argument of `hiddenOn()` and `visibleOn()` | `hosts:` | table columns, filters and summarizers, as [Column features](../tables/columns.md#hiding-a-column), [Filters](../tables/filters.md#hiding-a-filter) and [Summaries](../tables/summaries.md#hiding-a-summary) explain |
 
+### Names on an entry of your own
+
+An entry of your own composes Sylament's traits where Filament has its own.
+
+| Filament | Sylament | On |
+| --- | --- | --- |
+| `Filament\Infolists\Components\Concerns\HasAffixes` | `Sylament\Infolists\Components\Concerns\HasAffixActions` | an entry with actions beside its value |
+| `HasColor`, `HasIcon`, `HasIconColor` and `HasTooltip` of `Filament\Infolists\Components\Concerns` | `HasStateColor`, `HasStateIcon`, `HasStateIconColor` and `HasStateTooltip` of `Sylament\Support\Components\Concerns` | an entry that decorates each of its values |
+
 ### Names on a Live Component of your own
 
 A Live Component of your own swaps Filament's trait and interface names, and keeps a mounted action's form state in a prop of its own.

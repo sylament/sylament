@@ -9,6 +9,7 @@ use Sylament\Schemas\Commands\MakeComponentCommand;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\PropertyAccessor;
 use Sylament\Schemas\State\RecordTypeReader;
+use Sylament\Schemas\State\StoredValues;
 use Sylament\Schemas\Twig\Extension\SchemaExtension;
 use Sylament\Support\SylamentBundle;
 use Symfony\Bundle\MakerBundle\MakerBundle;
@@ -93,5 +94,20 @@ class SylamentSchemasBundle extends SylamentBundle
             ->set('sylament_schemas.association_reader', AssociationReader::class)
             ->args([service(ManagerRegistry::class)->nullOnInvalid(), service(PropertyAccessor::class)])
             ->alias(AssociationReader::class, 'sylament_schemas.association_reader');
+
+        // One per request: it remembers which records the flushes computed. `onFlush` runs first, ahead of a listener that refuses it.
+        $services
+            ->set('sylament_schemas.stored_values', StoredValues::class)
+            ->args([service(ManagerRegistry::class)->nullOnInvalid(), service('request_stack')->nullOnInvalid()])
+            ->tag('doctrine.event_listener', ['event' => 'onFlush', 'priority' => 1024])
+            ->tag('doctrine.event_listener', ['event' => 'postPersist'])
+            ->tag('doctrine.event_listener', ['event' => 'postUpdate'])
+            // After every other listener, so it sees what they left unwritten.
+            ->tag('doctrine.event_listener', ['event' => 'postFlush', 'priority' => -1024])
+            ->tag('kernel.event_listener', ['event' => 'kernel.view', 'method' => 'onDraw', 'priority' => 1024])
+            ->tag('kernel.event_listener', ['event' => 'kernel.exception', 'method' => 'onDraw', 'priority' => 1024])
+            ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'evictComputed'])
+            ->tag('kernel.reset', ['method' => 'reset'])
+            ->alias(StoredValues::class, 'sylament_schemas.stored_values');
     }
 }

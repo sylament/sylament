@@ -105,7 +105,7 @@ A `Markup` or [`Template`](../panels/panel.md#icons-takes-a-template-rendered-wh
 
 Filament's components call the `FilamentIcon` facade inline at each default, as `FilamentIcon::resolve(TablesIconAlias::ACTIONS_FILTER) ?? Heroicon::Funnel`.
 A Sylament component takes the manager through `HasIconManager`'s `#[Required] setIconManager()` and calls `resolveIcon($alias, $default)`.
-The trait sits once per class hierarchy, on `Action`, `ActionGroup`, `Table`, `IconColumn`, `Repeater`, `Select` and `KeyValue`: a private property of a trait used by both a parent and its child gives each its own copy, and the container fills only the child's, so `CopyAction`, `HidePasswordAction` and `ShowPasswordAction` inherit `Action`'s.
+The trait sits once per class hierarchy, on `Action`, `ActionGroup`, `Table`, `HasIconItems` (which `IconColumn` composes), `Repeater`, `Select` and `KeyValue`: a private property of a trait used by both a parent and its child gives each its own copy, and the container fills only the child's, so `CopyAction`, `HidePasswordAction` and `ShowPasswordAction` inherit `Action`'s.
 A component built with `new` never runs the setter, and `resolveIcon()` then throws a `LogicException` naming the class, the setter and the alias, because a fallback manager would bypass both `sylament.icons` and the current panel's icons.
 
 ### Icon rendering is delegated to Symfony UX Icons

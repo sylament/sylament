@@ -24,7 +24,7 @@ Its Twig-rendering subclass is [`ViewComponent`](view-component.md), and the man
 | Feature | Ports | Status | Blocked by | Detail |
 | --- | --- | --- | --- | --- |
 | [`Configurable`](../../../packages/support/src/Components/Concerns/Configurable.php) | [`Concerns/Configurable.php`](../../../vendor/filament/support/src/Concerns/Configurable.php) | done | — | — |
-| [`EvaluatesClosures`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | [diverges](#closure-resolution-lives-in-a-service) · [diverges](#evaluated-flag-getters-are-not-re-cast-to-bool) |
+| [`EvaluatesClosures`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | [diverges](#closure-resolution-lives-in-a-service) · [diverges](#a-closure-gets-its-own-component-before-the-resolver-by-type-is-asked) · [diverges](#evaluated-flag-getters-are-not-re-cast-to-bool) |
 | [`evaluationValueIsFunctionAndHasParameter()`](../../../packages/support/src/Concerns/EvaluatesClosures.php) | [`Concerns/EvaluatesClosures.php`](../../../vendor/filament/support/src/Concerns/EvaluatesClosures.php) | done | — | — |
 | [`HasTranslator`](../../../packages/support/src/Concerns/HasTranslator.php): `setTranslator()`, `getTranslator()`, `translateText()` | Laravel's global `__()`, which Filament's getters call | done | — | [diverges](#a-message-is-translated-through-an-injected-translator-which-a-new-built-component-lacks) |
 | [`HasTemplateRenderer`](../../../packages/support/src/Concerns/HasTemplateRenderer.php): `setTemplateRenderer()`, `renderTemplate()` | the `Htmlable` view that Blade renders as it prints it | done | — | [diverges](#a-template-renders-in-the-getter-through-an-injected-renderer-which-a-new-built-component-lacks) |
@@ -96,6 +96,18 @@ final class PostResource extends Resource
     }
 }
 ```
+
+### A closure gets its own component before the resolver by type is asked
+
+Filament hands a closure the object that evaluates it last, once `resolveDefaultClosureDependencyForEvaluationByType()` has answered nothing.
+Here a parameter that carries the name in `$evaluationIdentifier` and a class the object is, such as `fn (Section $component) => …`, receives the object before that resolver runs.
+A named injection, a typed injection and the resolver by name still come first, in that order.
+
+The resolver by type reads the record of a component or a schema to see [whether it is an instance of the type](../schemas/component.md#type-based-closure-resolution-probes-the-record-instead-of-gating-on-model), where Filament's `Model` gate lets every other class pass without a read.
+A `record()` closure that queries would then run its statement for every closure that only wants its own component, and [a hint](../schemas/has-hint.md) registers one on every field and every entry.
+
+The answer differs from the later lookup's only for a record that is itself an instance of the type, through an interface both implement: a parameter named after the component now receives the component.
+A parameter with the class and another name (`fn (Section $section) => …`) still goes through the resolver by type, because its name does not say which of the two it wants.
 
 ### Conditionable and Tappable are not ported
 

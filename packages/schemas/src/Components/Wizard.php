@@ -426,8 +426,9 @@ class Wizard extends Component
                     $takenKeys[] = $sibling->getKey();
                 }
 
-                foreach ($sibling->getChildSchemas() as $childSchema) {
-                    foreach ($childSchema->getFlatComponents(withActions: false) as $descendant) {
+                // The items of a repeatable entry are passed by: a wizard in one has the item's key before its own.
+                foreach ($sibling->getStateChildSchemas() as $childSchema) {
+                    foreach ($childSchema->getFlatStateComponents() as $descendant) {
                         if ($descendant instanceof self) {
                             $takenKeys[] = $descendant->getKey();
                         }

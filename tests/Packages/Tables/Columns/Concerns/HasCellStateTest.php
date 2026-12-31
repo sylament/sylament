@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\Criteria;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
 use Sylament\Tests\Fixtures\Entity\LarderBinNote;
@@ -75,6 +78,90 @@ describe('its cache', function (): void {
             ->and($column->record(['name' => 'Jug'])->getState())->toBe('Vase')
             ->and($column->recordKey('b')->getState())->toBe('Jug')
             ->and(TextColumn::make('note')->state('—')->getState())->toBe('—');
+    });
+
+    it('keeps the record behind a value for as long as the value, once per key', function (): void {
+        $larder = static function (string $supplier): Larder {
+            $larder = new Larder('Pantry');
+            $larder->supplier = new Product($supplier);
+
+            return $larder;
+        };
+        $column = TextColumn::make('supplier.name')->formatStateUsing(static fn(string $state, Product $relatedRecord): string => "{$state} of {$relatedRecord->name}");
+        $text = fn(string $key, Larder $record): string => $this->renderViewComponent($column->recordKey($key)->record($record))->filter(Selectors::TEXT_COLUMN)->text();
+
+        expect([$text('a', $larder('Acme')), $text('b', $larder('Bolt')), $text('a', $larder('Crane'))])->toBe(['Acme of Acme', 'Bolt of Bolt', 'Acme of Acme']);
+
+        $column->clearCachedState();
+
+        expect($text('a', $larder('Crane')))->toBe('Crane of Crane');
+    });
+
+    it('keeps each item of a collection the record builds on every read beside itself, though an action changes the record between two draws', function (): void {
+        $larder = new Larder('Pantry');
+
+        foreach (['plum', 'fig', 'oak'] as $position => $label) {
+            $larder->addJar(new LarderJar($label, seal: JarSeal::Wax, position: $position));
+        }
+
+        $shelf = new readonly class ($larder) {
+            public function __construct(private Larder $larder) {}
+
+            /**
+             * @return Collection<int, LarderJar>
+             */
+            public function getSealedJars(): Collection
+            {
+                return $this->larder->jars->filter(static fn(LarderJar $jar): bool => $jar->seal instanceof JarSeal);
+            }
+        };
+        $column = TextColumn::make('sealedJars')->badge()->record($shelf)->recordKey('a')
+            ->formatStateUsing(static fn(LarderJar $state, ?LarderJar $relatedRecord): string => "{$state->label} of {$relatedRecord?->label}");
+        $items = fn(): array => $this->renderViewComponent($column)->filter(Selectors::TEXT_ITEM)->each(static fn(Crawler $item): string => $item->text());
+
+        expect($items())->toBe(['plum of plum', 'fig of fig', 'oak of oak']);
+
+        $larder->jars->get(0)->seal = null;
+
+        expect($items())->toBe(['plum of plum', 'fig of fig', 'oak of oak']);
+
+        $column->clearCachedState();
+
+        expect($items())->toBe(['fig of fig', 'oak of oak']);
+    });
+
+    it('runs the query of a collection the record builds on every read once per row', function (): void {
+        $larders = [new Larder('Pantry'), new Larder('Cellar')];
+
+        foreach ($larders as $larder) {
+            $larder->addJar(new LarderJar('plum'));
+            $larder->addJar(new LarderJar('fig', position: 1));
+        }
+
+        $this->seed(...$larders);
+        $column = TextColumn::make('lateJars')->badge()->formatStateUsing(static fn(LarderJar $state): string => $state->label);
+        $texts = [];
+        $queries = [];
+
+        foreach ($larders as $larder) {
+            $shelf = new readonly class ($this->reload($larder)) {
+                public function __construct(private Larder $larder) {}
+
+                /**
+                 * @return Collection<int, LarderJar>
+                 */
+                public function getLateJars(): Collection
+                {
+                    return $this->larder->jars->matching(Criteria::create(true)->where(Criteria::expr()->gt('position', 0)));
+                }
+            };
+            $before = count($this->statementsRun());
+            $texts[] = $this->renderViewComponent($column->record($shelf)->recordKey((string) $larder->id))->filter(Selectors::TEXT_ITEM)->text();
+            $queries[] = count($this->statementsRun()) - $before;
+        }
+
+        expect($texts)->toBe(['fig', 'fig'])
+            ->and($queries)->toBe([1, 1]);
     });
 
     it('reads its record afresh once its cached state is cleared', function (): void {

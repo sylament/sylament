@@ -6,11 +6,8 @@ namespace Sylament\Website\Host;
 
 use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
-use LogicException;
-use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\State\AssociationReader;
 use Sylament\Schemas\State\AssociationTarget;
-use Sylament\Schemas\State\RecordManager;
 use Sylament\Schemas\State\Relationship;
 use Sylament\Website\Example\ExampleClassLoader;
 
@@ -56,20 +53,6 @@ final readonly class FixtureRelationship
 
     public function ofFirstRecord(ManagerRegistry $managerRegistry): Relationship
     {
-        $query = RecordManager::of($managerRegistry, $this->ownerClass)
-            ->createQueryBuilder()
-            ->select('record')
-            ->from($this->ownerClass, 'record')
-            ->setMaxResults(1);
-
-        IdentifierConstraint::orderBy($query, 'record', $this->ownerClass, 'asc');
-
-        $owner = $query->getQuery()->getOneOrNullResult();
-
-        if (! is_object($owner)) {
-            throw new LogicException(sprintf('The fixture entity %s has no record to own the relationship %s.', $this->ownerClass, $this->name));
-        }
-
-        return new Relationship(owner: $owner, name: $this->name);
+        return new Relationship(owner: FixtureRecord::first($managerRegistry, $this->ownerClass), name: $this->name);
     }
 }

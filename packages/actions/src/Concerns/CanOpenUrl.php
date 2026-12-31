@@ -6,8 +6,12 @@ namespace Sylament\Actions\Concerns;
 
 use Closure;
 
+use function Sylament\Support\sanitize_url;
+
 trait CanOpenUrl
 {
+    private const array URL_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+
     protected bool|Closure $shouldOpenUrlInNewTab = false;
 
     protected string|Closure|null $url = null;
@@ -40,7 +44,15 @@ trait CanOpenUrl
             return null;
         }
 
-        return $this->evaluate($this->url) ?? $this->getLiveComponentOrNull()?->getDefaultActionUrl($this);
+        $url = $this->evaluate($this->url);
+
+        // An empty URL asks for no link, so the host's does not take its place.
+        if ($url === '') {
+            return null;
+        }
+
+        return sanitize_url($url, self::URL_SCHEMES)
+            ?? sanitize_url($this->getLiveComponentOrNull()?->getDefaultActionUrl($this), self::URL_SCHEMES);
     }
 
     public function shouldOpenUrlInNewTab(): bool

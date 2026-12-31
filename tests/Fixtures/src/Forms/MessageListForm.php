@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tests\Fixtures\Forms;
 
+use Sylament\Actions\Action;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Concerns\HasSchemas;
 use Sylament\Schemas\Contracts\InteractsWithSchemas;
@@ -15,7 +16,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 /**
  * A required field one value can fail in several ways at once, with a slot above and below
- * its error list, beside a field marked as required that nothing requires.
+ * its error list, holding text or, on request, an action each, beside a field marked as
+ * required that nothing requires.
  */
 #[AsLiveComponent(name: 'Forms:MessageListForm', template: '@Fixtures/forms/MessageListForm.html.twig')]
 final class MessageListForm implements InteractsWithSchemas
@@ -28,6 +30,9 @@ final class MessageListForm implements InteractsWithSchemas
      */
     #[LiveProp(writable: true)]
     public array $data = [];
+
+    #[LiveProp]
+    public bool $hasErrorSlotActions = false;
 
     public function schemas(): array
     {
@@ -43,8 +48,8 @@ final class MessageListForm implements InteractsWithSchemas
                     ->required()
                     ->numeric()
                     ->minLength(3)
-                    ->aboveErrorMessage('Above the errors')
-                    ->belowErrorMessage('Below the errors'),
+                    ->aboveErrorMessage($this->hasErrorSlotActions ? Action::make('explain') : 'Above the errors')
+                    ->belowErrorMessage($this->hasErrorSlotActions ? Action::make('appeal') : 'Below the errors'),
                 TextInput::make('note')->markAsRequired(),
             ]);
     }

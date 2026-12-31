@@ -8,6 +8,7 @@ use Sylament\Forms\Validation\RequiredValue;
 use Sylament\Schemas\Identity\RecordKey;
 use Sylament\Tests\Fixtures\Actions\Selectors as ActionsSelectors;
 use Sylament\Tests\Fixtures\Entity\Article;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CompanionHerb;
 use Sylament\Tests\Fixtures\Entity\Dossier;
 use Sylament\Tests\Fixtures\Entity\HookedArticle;
@@ -24,6 +25,7 @@ use Sylament\Tests\Fixtures\Panels\Authorization\Pages\HandedDossiers\EditDossie
 use Sylament\Tests\Fixtures\Panels\Authorization\Pages\VeiledDossiers\EditDossier as VeiledEditDossier;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditActionedHerb;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditArticle;
+use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditCabinet;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditHookedArticle;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditInvoiceLine;
 use Sylament\Tests\Fixtures\Panels\Resources\Pages\EditLoggedHerb;
@@ -286,6 +288,37 @@ describe('a save', function (): void {
         "the record's own constraint, over a third sheet" => ['data.sheets.added', ['heading' => 'Three'], 'sheets'],
         "an item's own, over an overlong heading" => ['data.sheets.record-1.heading', 'Overlong', 'sheets.record-1.heading'],
     ]);
+});
+
+describe('a field its form chooses by the record', function (): void {
+    beforeEach(function (): void {
+        $this->seed($this->cabinet = new Cabinet(['kind' => 'steel', 'code' => '4711', 'note' => 'Behind the door']));
+        $this->tester = $this->createLiveComponent(EditCabinet::class, ['record' => $this->cabinet->id, 'panelId' => 'edit-shapes']);
+    });
+
+    it('is on the page that opens, through the hook that fills it, and nothing the hook withholds is', function (): void {
+        $html = (string) $this->tester->render();
+
+        expect($html)->not->toContain('4711')->not->toContain('Behind the door')
+            ->and($this->tester->render()->crawler()->filter(Selectors::field('details.code'))->attr('value'))->toBe('**11')
+            ->and($this->tester->component()->data)->toBe(['details' => ['kind' => 'steel', 'code' => '**11', 'note' => null]]);
+    });
+
+    it('keeps its value in a save nobody typed before, withheld or not, and takes a new one', function (): void {
+        $this->tester->call('save')->assertHasNoFormErrors();
+
+        expect($this->reload($this->cabinet)->details)->toEqual(['kind' => 'steel', 'code' => '4711', 'note' => 'Behind the door']);
+
+        $this->tester->fillForm(['details.code' => '0815'])->call('save')->assertHasNoFormErrors();
+
+        expect($this->reload($this->cabinet)->details)->toEqual(['kind' => 'steel', 'code' => '0815', 'note' => 'Behind the door']);
+    });
+
+    it('is saved empty once somebody has emptied it', function (): void {
+        $this->tester->fillForm(['details.code' => null])->call('save')->assertHasNoFormErrors();
+
+        expect($this->reload($this->cabinet)->details)->toEqual(['kind' => 'steel', 'code' => null, 'note' => 'Behind the door']);
+    });
 });
 
 describe('its header actions', function (): void {

@@ -8,6 +8,8 @@ use Sylament\Support\Enums\FontFamily;
 use Sylament\Support\Enums\FontWeight;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Tables\Columns\TextColumn;
+use Sylament\Tests\Fixtures\Entity\Larder;
+use Sylament\Tests\Fixtures\Entity\LarderJar;
 use Sylament\Tests\Fixtures\Entity\Product;
 use Sylament\Tests\Fixtures\Forms\TranslatedStatus;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
@@ -53,15 +55,29 @@ describe('its values', function (): void {
             ->toContainElement(Selectors::TEXT_ITEM, 'Draft (translated)');
     });
 
-    it('flattens a Markup value into plain text when it joins a collapsed cell, and keeps it raw on a badge', function (): void {
-        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])
-            ->formatStateUsing(fn(string $state): Markup => new Markup("<b>{$state}</b>", 'UTF-8'));
-        $collapsed = $this->renderViewComponent($column());
+    it('keeps the markup of a value that has it, joined or badged, and shows every other value as text', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', '<i>ash</i>']])
+            ->formatStateUsing(fn(string $state): string|Markup => $state === 'oak' ? new Markup("<b>{$state}</b>", 'UTF-8') : $state);
+        $collapsed = $this->renderViewComponent($column())->filter(Selectors::TEXT_ITEM);
+        $linked = $this->renderViewComponent($column()->url(fn(string $state): string => '/tags/' . mb_strlen($state)));
         $badged = $this->renderViewComponent($column()->badge());
 
-        expect($collapsed->filter(Selectors::TEXT_ITEM)->text())->toBe('<b>oak</b>, <b>ash</b>')
-            ->and($collapsed->filter(Selectors::TEXT_ITEM . ' b'))->toHaveCount(0)
-            ->and($badged->filter(SupportSelectors::BADGE . ' b')->each(static fn(Crawler $bold): string => $bold->text()))->toBe(['oak', 'ash']);
+        expect($collapsed->text())->toBe('oak, <i>ash</i>')
+            ->and($collapsed->filter('b')->text())->toBe('oak')
+            ->and($collapsed->filter('i'))->toHaveCount(0)
+            ->and($linked->filter(Selectors::TEXT_ITEM . ' a b')->text())->toBe('oak')
+            ->and($linked->filter(Selectors::TEXT_ITEM . ' i'))->toHaveCount(0)
+            ->and($badged->filter(SupportSelectors::BADGE . ' b')->text())->toBe('oak')
+            ->and($badged->filter(SupportSelectors::BADGE . ' i'))->toHaveCount(0);
+    });
+
+    it('sanitizes each value of a joined html() list and prints what is left as markup', function (): void {
+        $items = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['<b onclick="x()">oak</b>', '<script>x()</script>ash']])->html())
+            ->filter(Selectors::TEXT_ITEM);
+
+        expect($items->text())->toBe('oak, ash')
+            ->and($items->filter('b')->text())->toBe('oak')
+            ->and($items->filter('[onclick], script'))->toHaveCount(0);
     });
 });
 
@@ -110,24 +126,16 @@ describe('its markup', function (): void {
             ->and($item(TextColumn::make('name')->size('my-size'))->matches('.my-size' . SupportSelectors::UNSIZED))->toBeTrue();
     });
 
-    it('gives a weight or font family closure the whole column state, once, rather than each value', function (): void {
-        $seen = [];
-        $weighted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->listWithLineBreaks()->weight(function (mixed $state) use (&$seen): FontWeight {
-            $seen[] = $state;
+    it('gives a weight or font family closure each value it draws, a badge taking the family alone', function (): void {
+        $weighted = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->listWithLineBreaks()
+            ->weight(fn(string $state): FontWeight => $state === 'oak' ? FontWeight::Bold : FontWeight::Light);
+        $typed = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()
+            ->weight(FontWeight::Bold)
+            ->fontFamily(fn(string $state): FontFamily => $state === 'oak' ? FontFamily::Mono : FontFamily::Serif);
+        $items = fn(TextColumn $column, string $font): array => $this->renderViewComponent($column)->filter(Selectors::TEXT_ITEM . SupportSelectors::font($font))->each(static fn(Crawler $item): string => $item->text());
 
-            return FontWeight::Bold;
-        });
-        $families = [];
-        $typed = TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->badge()->fontFamily(function (mixed $state) use (&$families): FontFamily {
-            $families[] = $state;
-
-            return FontFamily::Mono;
-        });
-
-        expect($this->renderViewComponent($weighted)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('bold'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
-            ->and($seen)->toBe([['oak', 'ash']])
-            ->and($this->renderViewComponent($typed)->filter(Selectors::TEXT_ITEM . SupportSelectors::font('mono'))->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak', 'ash'])
-            ->and($families)->toBe([['oak', 'ash']]);
+        expect([$items($weighted, 'bold'), $items($weighted, 'light')])->toBe([['oak'], ['ash']])
+            ->and([$items($typed, 'mono'), $items($typed, 'serif'), $items($typed, 'bold')])->toBe([['oak'], ['ash'], []]);
     });
 
     it('paints a gray item as a color of its own, unlike an uncolored one, and leaves a gray icon uncolored', function (): void {
@@ -157,6 +165,91 @@ describe('its markup', function (): void {
     });
 });
 
+describe('its links', function (): void {
+    beforeEach(function (): void {
+        $this->links = static fn(Crawler $cell): array => $cell->filter(Selectors::TEXT_ITEM . ' a')->each(static fn(Crawler $link): array => [$link->text(), $link->attr('href')]);
+    });
+
+    it('links each value by the record it was read off, joined into one text, on a badge and on a line of its own', function (Closure $layout): void {
+        $larder = new Larder('Pantry');
+        $larder->addJar(new LarderJar('plum'));
+        $larder->addJar(new LarderJar('fig', position: 1));
+        $cell = $this->renderViewComponent($layout(TextColumn::make('jars.label'))->record($larder)->url(fn(LarderJar $relatedRecord): string => "/jars/{$relatedRecord->position}"));
+
+        expect(($this->links)($cell))->toBe([['plum', '/jars/0'], ['fig', '/jars/1']]);
+    })->with([
+        'joined' => [static fn(TextColumn $column): TextColumn => $column],
+        'badged' => [static fn(TextColumn $column): TextColumn => $column->badge()],
+        'on lines' => [static fn(TextColumn $column): TextColumn => $column->listWithLineBreaks()],
+    ]);
+
+    it('links a joined value where the same value alone is linked, and leaves the text of a refused one in its place', function (): void {
+        $column = static fn(array|string $tags): TextColumn => TextColumn::make('tags')->record(['tags' => $tags]);
+        $raw = fn(string $state): string => "/tags/{$state}";
+        $encoded = fn(string $state): string => '/tags/' . rawurlencode($state);
+        $unsafe = fn(string $state): string => $state === 'oak' ? 'javascript:alert(1)' : "/tags/{$state}";
+        $spaced = $this->renderViewComponent($column(['oak', 'red ash'])->url($raw));
+        $refused = $this->renderViewComponent($column(['oak', 'ash'])->url($unsafe));
+
+        expect(($this->links)($spaced))->toBe([['oak', '/tags/oak']])
+            ->and($spaced->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, red ash')
+            ->and(($this->links)($this->renderViewComponent($column('red ash')->url($raw))))->toBe([])
+            ->and(($this->links)($this->renderViewComponent($column(['oak', 'red ash'])->url($encoded))))->toBe([['oak', '/tags/oak'], ['red ash', '/tags/red%20ash']])
+            ->and(($this->links)($refused))->toBe([['ash', '/tags/ash']])
+            ->and($refused->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, ash');
+    });
+
+    it('shows a joined value that looks like markup as text inside its link', function (): void {
+        $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['<b>oak</b>', 'ash']])->url(fn(string $state): string => '/tags/' . mb_strlen($state)));
+
+        expect(($this->links)($cell))->toBe([['<b>oak</b>', '/tags/10'], ['ash', '/tags/3']])
+            ->and($cell->filter(Selectors::TEXT_ITEM . ' b'))->toHaveCount(0);
+    });
+
+    it('links only the values a limit keeps, and asks for no url of the rest', function (int $limit, array $kept): void {
+        $asked = [];
+        $cell = $this->renderViewComponent(TextColumn::make('tags')->record(['tags' => ['oak', 'ash', 'elm']])->limitList($limit)
+            ->url(function (string $state) use (&$asked): string {
+                $asked[] = $state;
+
+                return "/tags/{$state}";
+            }));
+
+        expect(($this->links)($cell))->toBe(array_map(static fn(string $tag): array => [$tag, "/tags/{$tag}"], $kept))
+            ->and($asked)->toBe($kept);
+    })->with([
+        'one value' => [1, ['oak']],
+        'a joined list' => [2, ['oak', 'ash']],
+    ]);
+
+    it('opens each link of a joined list and of its badges in a new tab when asked', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->url(fn(string $state): string => "/tags/{$state}")->openUrlInNewTab();
+
+        expect($this->renderViewComponent($column())->filter(Selectors::TEXT_ITEM . ' a[target="_blank"]'))->toHaveCount(2)
+            ->and($this->renderViewComponent($column()->badge())->filter(Selectors::TEXT_ITEM . ' a[target="_blank"]'))->toHaveCount(2);
+    });
+
+    it('draws no link in a joined list or a badge whose url is one for the whole cell', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->url('/tags');
+        $joined = $this->renderViewComponent($column());
+
+        expect($joined->filter(Selectors::TEXT_ITEM)->text())->toBe('oak, ash')
+            ->and($joined->filter('a'))->toHaveCount(0)
+            ->and($this->renderViewComponent($column()->badge())->filter('a'))->toHaveCount(0);
+    });
+
+    it('keeps one copy control around the links of a joined list, copying the whole text, and one on each badge around its link', function (): void {
+        $column = static fn(): TextColumn => TextColumn::make('tags')->record(['tags' => ['oak', 'ash']])->copyable()->tooltip('Tag')->url(fn(string $state): string => "/tags/{$state}");
+        $joined = $this->renderViewComponent($column());
+        $badged = $this->renderViewComponent($column()->badge());
+
+        expect($joined)->toContainElement(SupportSelectors::COPYABLE . '[title="Tag"]' . SupportSelectors::clipboardValue('text', 'oak, ash'), 'oak, ash')
+            ->and($joined->filter(SupportSelectors::COPYABLE))->toHaveCount(1)
+            ->and($joined->filter(SupportSelectors::COPYABLE . ' a'))->toHaveCount(2)
+            ->and($badged->filter(SupportSelectors::BADGE . SupportSelectors::COPYABLE . '[title="Tag"] ' . SupportSelectors::BADGE_LABEL . ' a')->each(static fn(Crawler $link): string => $link->text()))->toBe(['oak', 'ash']);
+    });
+});
+
 describe('its lists', function (): void {
     it('lists its values as bullets or on their own lines, and cuts a limited list to its first values with a count of the rest', function (): void {
         $render = fn(TextColumn $column): Crawler => $this->renderViewComponent($column->record(['tags' => ['oak', 'ash', 'elm']]));
@@ -178,7 +271,7 @@ describe('its lists', function (): void {
             ->limitList(1)
             ->expandableLimitedList()
             ->extraAttributes(['data-controller' => 'shelf']));
-        $controller = 'sylament--tables--limited-list';
+        $controller = 'sylament--support--limited-list';
 
         expect($cell->filter(Selectors::TEXT_ITEM . ':not([hidden])')->each(static fn(Crawler $item): string => $item->text()))->toBe(['oak'])
             ->and($cell->filter(Selectors::TEXT_ITEM . '[hidden][data-over-limit]')->each(static fn(Crawler $item): string => $item->text()))->toBe(['ash', 'elm'])

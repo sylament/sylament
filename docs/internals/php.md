@@ -24,7 +24,7 @@ A variadic parameter still takes an explicit named, typed or resolver injection.
 
 There is no `app()->make()`-style construction of an unbound class, because Symfony's container cannot build a class it was not told about. Why the loop is a service rather than inline in the trait, and why `ClosureParameter` replaces Filament's array wrapping, is in [component.md](../progress/support/component.md#closure-resolution-lives-in-a-service).
 
-The trait's resolver asks `resolveDefaultClosureDependencyForEvaluationByName()`, then `resolveDefaultClosureDependencyForEvaluationByType()`, and finally hands over the instance itself. It does that when the parameter is named after `$evaluationIdentifier`, or when its type is a class or interface the instance `is_a()`. Every class that Filament gives an identifier sets the same one: `component`, `schema`, `action`, `group`, `table`, `column`, `filter`, `indicator`, `summarizer`. So `fn ($component) => …`, `fn (Section $component) => …` and `fn ($schema) => …` all receive the object being configured.
+The trait's resolver asks `resolveDefaultClosureDependencyForEvaluationByName()`, then `resolveDefaultClosureDependencyForEvaluationByType()`, and finally hands over the instance itself. It does that when the parameter is named after `$evaluationIdentifier`, or when its type is a class or interface the instance `is_a()`. A parameter that meets both conditions gets the instance before the resolver by type is asked ([component.md](../progress/support/component.md#a-closure-gets-its-own-component-before-the-resolver-by-type-is-asked)). Every class that Filament gives an identifier sets the same one: `component`, `schema`, `action`, `group`, `table`, `column`, `filter`, `indicator`, `summarizer`. So `fn ($component) => …`, `fn (Section $component) => …` and `fn ($schema) => …` all receive the object being configured.
 
 ## The closure-typing convention
 
@@ -145,7 +145,7 @@ Concerns and contracts sit one directory per object tier, placed by who uses the
 - `actions` has only the root tier: `Action` and `ActionGroup` *are* actions' root objects, and `HasActions`, the host trait, sits beside their traits.
 - `tables` follows Filament's own split: `Table/Concerns/` for the `Table` object, `Columns/`, `Filters/`, `Grouping/` and `Columns/Summarizers/` for their tiers, and `src/Concerns/` for the host traits such as `HasTable`.
 - `support` composes nearly everything into components, so `Configurable` lives in `Components/Concerns/` beside `HasIcon` and the rest.
-- `support` keeps two traits at root. One is `EvaluatesClosures`, which `ColorManager`, a plain class, also composes ([translations.md](../progress/translations.md#namespace-segments)). The other is `HasDefaultDataFormattingSettings`, which a root object, `Tables\Table`, composes ([has-default-data-formatting-settings.md](../progress/support/has-default-data-formatting-settings.md)).
+- `support` keeps two traits at root. One is `EvaluatesClosures`, which `ColorManager`, a plain class, also composes ([translations.md](../progress/translations.md#namespace-segments)). The other is `HasDefaultDataFormattingSettings`, which the root objects `Tables\Table` and `Schemas\Schema` compose ([has-default-data-formatting-settings.md](../progress/support/has-default-data-formatting-settings.md)).
 
 A trait any component uses lives under `Components/` even when the root object uses it too, as schemas' `CanAccessProperties`, `HasColumns` and `HasGap` do for `Schema`. The root `Concerns/` holds only what components never import.
 
@@ -189,7 +189,7 @@ Where `docs/internals/principles.md` §1 maps a helper onto a Symfony mechanism,
 ## Optional packages fail loudly at the point of use
 
 A guarded optional integration is code that is dead without a `suggest`ed package. It sits behind a `class_exists()` or `instanceof` guard, so the missing symbol is never resolved. When a developer explicitly opts into the feature, the else-branch throws a `LogicException` naming the package to install, and never falls through to a degraded result:
-- `TextColumn::markdown()` without `league/commonmark` ([text-column.md](../progress/tables/text-column.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through)).
+- `TextColumn::markdown()` without `league/commonmark` ([can-format-state.md](../progress/support/can-format-state.md#markdown-throws-for-the-package-it-suggests-rather-than-falling-through)).
 - `TextInput::currentPassword()` without `symfony/security-bundle`, whose validator reaches the field through a nullable `#[Required]` setter, `null` without the bundle.
 
 The exception is an integration that Filament itself treats as ambient. An action's success and failure notifications are sent by every action without being asked for, and `sylament/notifications` is only suggested by `actions`. So `CanNotify` returns early when the class is missing, rather than breaking every action in an install without toasts ([can-notify.md](../progress/actions/can-notify.md#the-notification-arm-is-a-guarded-soft-integration-not-a-require)). The manifest side of the pattern is in `docs/internals/dependencies.md`.

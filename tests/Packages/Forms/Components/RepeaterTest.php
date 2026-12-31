@@ -13,14 +13,22 @@ use Sylament\Forms\Components\Select;
 use Sylament\Forms\Components\TextInput;
 use Sylament\Schemas\Components\Actions;
 use Sylament\Schemas\Components\Group;
+use Sylament\Schemas\Components\Section;
+use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Exceptions\ValidationException;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Casts\DateTimeStateCast;
+use Sylament\Schemas\State\Casts\EnumStateCast;
 use Sylament\Schemas\State\Casts\ObjectStateCast;
+use Sylament\Schemas\State\Get;
 use Sylament\Support\Enums\Alignment;
 use Sylament\Support\Enums\VerticalAlignment;
 use Sylament\Tests\Fixtures\Entity\Atelier;
 use Sylament\Tests\Fixtures\Entity\AtelierLease;
 use Sylament\Tests\Fixtures\Entity\BenchPot;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDivider;
+use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
 use Sylament\Tests\Fixtures\Entity\Larder;
 use Sylament\Tests\Fixtures\Entity\LarderBin;
@@ -39,10 +47,14 @@ use Sylament\Tests\Fixtures\Forms\Record\PackedLineItem;
 use Sylament\Tests\Fixtures\Forms\RepeaterHost;
 use Sylament\Tests\Fixtures\Forms\Selectors as FormsSelectors;
 use Sylament\Tests\Fixtures\Forms\TemplatedRepeater;
+use Sylament\Tests\Fixtures\Schemas\CabinetForm;
+use Sylament\Tests\Fixtures\Schemas\CabinetLayoutForm;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\HookLog;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
 use Sylament\Tests\Fixtures\Schemas\RecordMappingHost;
+use Sylament\Tests\Fixtures\Schemas\Selectors as SchemasSelectors;
 use Sylament\Tests\Fixtures\Schemas\StringBackedLetter;
 use Sylament\Tests\Fixtures\Support\Selectors as SupportSelectors;
 use Symfony\Component\DomCrawler\Crawler;
@@ -74,6 +86,15 @@ describe('item schemas', function (): void {
         expect($crawler->filter(FormsSelectors::REPEATER_ITEM . ' input')->each(static fn(Crawler $input): string => $input->attr('id') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
             ->and($crawler->filter(FormsSelectors::REPEATER_ITEM . ' label')->each(static fn(Crawler $label): string => $label->attr('for') ?? ''))->toBe(['schema.lines.0.name', 'schema.lines.1.name'])
             ->and($crawler->filter(FormsSelectors::REPEATER_ITEM)->each(static fn(Crawler $item): string => $item->attr('id') ?? ''))->toBe(['schema.lines.0', 'schema.lines.1']);
+    });
+
+    it("keeps the labels of an item's fields above them in an inline form, save where the item asks for one beside", function (): void {
+        $crawler = $this->renderSchemaComponent(
+            Group::make([Repeater::make('lines')->components([TextInput::make('name'), TextInput::make('code')->inlineLabel()])])->inlineLabel(),
+            ['lines' => ['a' => ['name' => 'Ada', 'code' => 'A1']]],
+        );
+
+        expect($crawler->filter(FormsSelectors::INLINE_LABEL . ' > ' . FormsSelectors::LABEL_COLUMN)->each(static fn(Crawler $column): string => mb_trim($column->text())))->toBe(['Lines', 'Code']);
     });
 
     it('gives each item its own action instances', function (): void {
@@ -1893,6 +1914,383 @@ it('translates its item label, the label between items and its add labels given 
         ->and($render)->toContainElement(FormsSelectors::REPEATER_ADD_BUTTON, 'Add a line (translated)');
 
     expect($this->renderSchemaComponent(Repeater::make('lines')->addBetweenActionLabel(t('repeater.insert', [], 'fixtures-forms'))->addBetweenAction(static fn(Action $action): Action => $action->visible())->components([TextInput::make('name')]), $items)->filter('.sy-fo-repeater-add-between-items button')->text())->toBe('Slot in (translated)');
+});
+
+describe('components that only display inside an item', function (): void {
+    it('add no key to an item a record without that key fills, nor to one the user adds', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['heading' => 'One']]);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('meta')->components([
+            TextInput::make('heading'),
+            DisplayOnlyComponent::make('note'),
+            Group::make([DisplayOnlyComponent::make('city')])->statePath('address'),
+        ]))->record($manuscript);
+        $schema->fill($manuscript);
+
+        expect(array_values($host->data['meta']))->toBe([['heading' => 'One']]);
+
+        $host->data['meta']['added'] = ['heading' => 'Two'];
+
+        expect($schema->getState())->toBe(['meta' => [['heading' => 'One'], ['heading' => 'Two']]])
+            ->and($schema->getData()->getMeta())->toBe([['heading' => 'One'], ['heading' => 'Two']]);
+    });
+
+    it('add no key to an item a defaults fill starts', function (): void {
+        $host = $this->validatingRecordMappingHost();
+        $host->mapping(Repeater::make('meta')->components([TextInput::make('heading'), DisplayOnlyComponent::make('note')->default('x')]))->fill();
+
+        expect(array_values($host->data['meta']))->toBe([['heading' => null]]);
+    });
+
+    it('keep the value an item already holds at their path, as an item without them does', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['heading' => 'One', 'note' => 'Kept']]);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('meta')->components([TextInput::make('heading'), DisplayOnlyComponent::make('note')]))->record($manuscript);
+        $schema->fill($manuscript);
+
+        expect($schema->getData()->getMeta())->toBe([['heading' => 'One', 'note' => 'Kept']]);
+    });
+
+    it('leave the related record of an item to its fields', function (Closure $supplier): void {
+        $supplier = $supplier();
+        $larder = new Larder('Cellar');
+        $larder->addJar($jar = new LarderJar(label: 'Jam', seal: JarSeal::cases()[0], supplier: $supplier));
+        $this->seed(...array_filter([$supplier, $larder]));
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            TextInput::make('label'),
+            DisplayOnlyComponent::make('position'),
+            Group::make([DisplayOnlyComponent::make('name')])->relationship('supplier'),
+        ]))->record($larder);
+        $schema->fill($larder);
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['label' => 'Jam']]]);
+
+        $host->data['jars']['record-1']['label'] = 'Plums';
+
+        expect($schema->getState())->toBe(['jars' => ['record-1' => ['label' => 'Plums']]])
+            ->and($schema->getData()->jars->first())->toBe($jar)
+            ->and($jar)->label->toBe('Plums')->supplier->toBe($supplier);
+    })->with([
+        'without a supplier' => [static fn(): ?Product => null],
+        'with one' => [static fn(): Product => new Product('Acme')],
+    ]);
+
+    it('show what the browser sent in an item it named itself, never the record its key leads to, and the record of a stored item', function (): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711']));
+        $this->seed($cabinet);
+        $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'drawers']);
+        $shown = static fn(Crawler $crawler): array => $crawler->filter('[data-display="code"]')->each(static fn(Crawler $display): string => $display->text());
+
+        expect($shown($tester->render()->crawler()))->toBe(['4711']);
+
+        $tester->set('data.drawers', [
+            'record-1' => ['label' => 'Top', 'details' => ['color' => 'red', 'code' => 'Forged']],
+            'cabinet' => ['label' => 'Typed', 'details' => ['color' => 'blue', 'code' => 'Typed code']],
+            'record-9' => ['label' => 'Gone', 'details' => ['code' => 'Gone code']],
+        ]);
+
+        expect($shown($tester->render()->crawler()))->toBe(['4711', 'Typed code', 'Gone code']);
+    });
+
+    it('say that the browser may have written what they show, but for the record of a stored item', function (string $key, ?string $shown, bool $isFromRawState): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '4711']));
+        $this->seed($cabinet);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([DisplayOnlyComponent::make('details.code')]))->record($cabinet);
+        $host->data = ['drawers' => [$key => $key === 'scalar' ? 'Typed' : ['details' => ['code' => 'Typed']]]];
+        $display = $schema->getComponentByStatePath("data.drawers.{$key}.details.code");
+
+        expect($display->getState())->toBe($shown)
+            ->and($display->isConstantStateFromRawState())->toBe($isFromRawState);
+    })->with([
+        'a stored item' => ['record-1', '4711', false],
+        'a key that names no record of the list' => ['record-9', 'Typed', true],
+        'a key that names an association' => ['cabinet', 'Typed', true],
+        'an item that is no array' => ['scalar', null, true],
+    ]);
+
+    it('call no method of a record that the key of an item names', function (): void {
+        $cabinet = new Cabinet(['code' => 'Secret']);
+        $cabinet->addDrawer($drawer = new class ('Top') extends CabinetDrawer {
+            public bool $isArchived = false;
+
+            public function archive(): ?Cabinet
+            {
+                $this->isArchived = true;
+
+                return $this->cabinet;
+            }
+        });
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([DisplayOnlyComponent::make('details.code')]))->record($cabinet);
+        $host->data = ['drawers' => ['archive' => ['details' => ['code' => 'Typed']]]];
+
+        expect($schema->getComponentByStatePath('data.drawers.archive.details.code')->getState())->toBe('Typed')
+            ->and($drawer->isArchived)->toBeFalse();
+    });
+
+    it('show the value a closure of their item sets in the same request, over the one the record holds at their path', function (): void {
+        $manuscript = new Manuscript();
+        $manuscript->setMeta([['total' => 1]]);
+        $host = new RecordMappingHost();
+        $host->mapping(Repeater::make('meta')->generateUuidUsing(false)->components([
+            TextInput::make('quantity'),
+            TextInput::make('total'),
+            DisplayOnlyComponent::make('total'),
+        ]))->record($manuscript);
+        $host->data = ['meta' => [['quantity' => 2, 'total' => 2]]];
+        [$quantity, , $display] = $host->getSchema()->getComponent('meta')->getItems()[0]->getComponents(withActions: false);
+
+        expect($display->getState())->toBe(2);
+
+        $quantity->makeSetUtility()('total', 3);
+
+        expect($display->getState())->toBe(3);
+    });
+
+    it('show each item of a repeater inside an item, stored or named by the browser', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addBin($bin = new LarderBin('dry'));
+        $bin->addNote(new LarderBinNote('Beans'));
+        $this->seed($larder);
+        $host = new RecordMappingHost();
+        $schema = $host->mapping(Repeater::make('bins')->relationship()->components([
+            DisplayOnlyComponent::make('code'),
+            Repeater::make('notes')->relationship()->components([DisplayOnlyComponent::make('text'), DisplayOnlyComponent::make('code')]),
+        ]))->record($larder);
+        $host->data = ['bins' => [
+            'record-dry' => ['code' => 'typed', 'notes' => ['record-1' => ['text' => 'typed'], 'bin' => ['text' => 'New', 'code' => 'typed']]],
+            'larder' => ['code' => 'typed', 'notes' => ['record-1' => ['text' => 'typed too']]],
+        ]];
+
+        expect(array_map(static fn(DisplayOnlyComponent $display): mixed => $display->getState(), array_reduce(
+            array_filter($schema->getFlatComponents(withActions: false), static fn(object $component): bool => $component instanceof DisplayOnlyComponent),
+            static fn(array $displays, DisplayOnlyComponent $display): array => [...$displays, (string) $display->getStatePath() => $display],
+            [],
+        )))->toBe([
+            'data.bins.record-dry.code' => 'dry',
+            'data.bins.record-dry.notes.record-1.text' => 'Beans',
+            'data.bins.record-dry.notes.record-1.code' => null,
+            'data.bins.record-dry.notes.bin.text' => 'New',
+            'data.bins.record-dry.notes.bin.code' => 'typed',
+            'data.bins.larder.code' => 'typed',
+            'data.bins.larder.notes.record-1.text' => 'typed too',
+            'data.bins.larder.notes.record-1.code' => null,
+        ]);
+    });
+});
+
+it('leaves the closures of its item template alone while it holds no item', function (): void {
+    $host = $this->validatingRecordMappingHost();
+    $schema = $host->mapping(
+        Group::make([
+            Repeater::make('lines')->components([Group::make(static fn(mixed $state): array => [TextInput::make('name')])->statePath('part')]),
+        ])->statePath('order')->nullWhenBlank(),
+        TextInput::make('title'),
+    );
+    $host->data = ['order' => ['lines' => []], 'title' => 'Dune'];
+
+    expect($schema->getComponentByStatePath('data.order.lines')?->hasPathBearingDescendants())->toBeTrue()
+        ->and($schema->getState())->toBe(['order' => ['lines' => []], 'title' => 'Dune']);
+});
+
+describe('the fields of a relationship item', function (): void {
+    it('fill and save alone, beside a display in one group, whatever the browser sends at its path', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711']));
+        $this->seed($cabinet);
+        $tester = $this->createLiveComponent(CabinetForm::class, ['cabinetId' => $cabinet->id, 'layout' => 'drawers'])->refresh();
+
+        expect($tester->component()->data)->toBe(['drawers' => ['record-1' => ['label' => 'Top', 'details' => ['color' => 'red']]]])
+            ->and($tester->component()->oldState)->not->toContain('4711');
+
+        $tester->set('data.drawers.record-1.details', ['color' => 'blue', 'code' => 'Forged', 'extra' => 'Forged'])->call('save');
+
+        expect($this->reload($cabinet)->drawers->first()->details)->toEqual(['color' => 'blue', 'code' => '4711']);
+    });
+
+    it('keep the keys of an array they do not save, on an item nobody touches', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer($drawer = new CabinetDrawer('Top', ['color' => 'red', 'code' => '4711', 'note' => 'Kept']));
+        $this->seed($cabinet);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('drawers')->relationship()->components([
+            Group::make([TextInput::make('color'), TextInput::make('code')->disabled()])->statePath('details'),
+        ]))->record($cabinet);
+        $schema->fill($cabinet);
+        $schema->getData();
+
+        expect($drawer->details)->toBe(['color' => 'red', 'code' => '4711', 'note' => 'Kept']);
+    });
+
+    it('write through a group onto the object at its path', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar(new LarderJar(label: 'Jam', supplier: $supplier = new Product('Acme')));
+        $this->seed($supplier, $larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([Group::make([TextInput::make('name')])->statePath('supplier')]))->record($larder);
+        $schema->fill($larder);
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['supplier' => ['name' => 'Acme']]]]);
+
+        $host->data['jars']['record-1']['supplier']['name'] = 'Bolt';
+
+        expect($schema->getData()->jars->first()->supplier)->toBe($supplier)
+            ->name->toBe('Bolt');
+    });
+
+    it('fill a date and an enum with help beside them, and save them as they are when nobody touches them', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar($jar = new LarderJar('Jam', new DateTimeImmutable('2026-03-14'), JarSeal::Wax));
+        $this->seed($larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            TextInput::make('sealedOn')->stateCast(new DateTimeStateCast('Y-m-d', 'Y-m-d', date_default_timezone_get(), DateTimeImmutable::class))->helperText('When it was closed'),
+            TextInput::make('seal')->stateCast(new EnumStateCast(JarSeal::class))->belowContent('How it was closed'),
+        ]))->record($larder);
+        $schema->fill($larder);
+        $schema->getData();
+
+        expect($host->data)->toBe(['jars' => ['record-1' => ['sealedOn' => '2026-03-14', 'seal' => 'wax']]])
+            ->and($jar)->sealedOn->toEqual(new DateTimeImmutable('2026-03-14'))->seal->toBe(JarSeal::Wax);
+    });
+
+    it('hand over the object a cast on the group around them makes', function (): void {
+        $larder = new Larder('Cellar');
+        $larder->addJar(new LarderJar(label: 'Jam', supplier: $supplier = new Product('Acme')));
+        $this->seed($supplier, $larder);
+        $host = $this->validatingRecordMappingHost();
+        $schema = $host->mapping(Repeater::make('jars')->relationship()->components([
+            Group::make([TextInput::make('name')])->statePath('supplier')->stateCast(new ObjectStateCast(
+                Product::class,
+                denormalizeUsing: static fn(array $data): Product => new Product($data['name']),
+                normalizeUsing: static fn(Product $product): array => ['name' => $product->name],
+            )),
+        ]))->record($larder);
+        $schema->fill($larder);
+        $host->data['jars']['record-1']['supplier']['name'] = 'Bolt';
+
+        expect($schema->getData()->jars->first()->supplier)->not->toBe($supplier)
+            ->name->toBe('Bolt');
+    });
+});
+
+describe('the fields a closure chooses in a relationship item', function (): void {
+    beforeEach(function (): void {
+        $this->cabinet = new Cabinet(['kind' => 'steel']);
+        $this->cabinet->addDrawer($drawer = new CabinetDrawer('Top', ['code' => '12', 'note' => 'Oak']));
+        $this->cabinet->addDrawer(new CabinetDrawer('Bottom', ['code' => '13', 'note' => 'Elm']));
+        $drawer->addDivider(new CabinetDivider('Left', ['code' => '99']));
+        $this->seed($this->cabinet);
+        $this->stored = static fn(Cabinet $cabinet): array => $cabinet->drawers->map(static fn(CabinetDrawer $drawer): array => [
+            $drawer->label,
+            $drawer->details['code'] ?? null,
+            $drawer->details['note'] ?? null,
+            ...$drawer->dividers->map(static fn(CabinetDivider $divider): string => $divider->label . ' ' . ($divider->details['code'] ?? ''))->toArray(),
+        ])->toArray();
+    });
+
+    it('fill and save as each item chooses, whatever the others do', function (Closure $components, string $path, string $value, array $typed): void {
+        CabinetLayoutForm::layOut(static fn(): array => [Hidden::make('details.kind'), Repeater::make('drawers')->relationship()->components($components())]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+
+        expect($tester->render()->crawler()->filter('input' . SchemasSelectors::boundTo("data.drawers.{$path}"))->attr('value'))->toBe($value);
+
+        $tester->call('save')->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe([['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]);
+
+        $tester->set("data.drawers.{$path}", 'Typed')->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe($typed);
+    })->with([
+        'by a field of the item' => [static fn(): array => [
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [TextInput::make('details.code')] : [TextInput::make('details.note')]),
+            Hidden::make('label'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by one, in the item that chooses another field' => [static fn(): array => [
+            Hidden::make('label'),
+            Section::make()->components(static fn(Get $get): array => match ($get('label')) {
+                'Top' => [TextInput::make('details.code')],
+                'Bottom' => [TextInput::make('details.note')],
+            }),
+        ], 'record-2.details.note', 'Elm', [['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Typed']]],
+        'by the value at the path of their layout' => [static fn(): array => [
+            Group::make(static fn(?array $state): array => ($state['note'] ?? null) === 'Oak' ? [TextInput::make('note'), TextInput::make('code')] : [Hidden::make('note')])->statePath('details'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by the record of the item' => [static fn(): array => [
+            Group::make(static fn(mixed $record): array => $record instanceof CabinetDrawer && $record->label === 'Top' ? [TextInput::make('code')] : [Text::make('No code')])->statePath('details'),
+        ], 'record-1.details.code', '12', [['Top', 'Typed', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm']]],
+        'by a field of the owner' => [static fn(): array => [
+            Section::make()->components(static fn(Get $get): array => $get('/data.details.kind') === 'steel' ? [TextInput::make('details.code')] : []),
+        ], 'record-2.details.code', '13', [['Top', '12', 'Oak', 'Left 99'], ['Bottom', 'Typed', 'Elm']]],
+        'in the items of an item' => [static fn(): array => [
+            Repeater::make('dividers')->relationship()->components([
+                Hidden::make('label'),
+                Group::make(static fn(Get $get): array => $get('label') === 'Left' ? [TextInput::make('code')] : [])->statePath('details'),
+            ]),
+        ], 'record-1.dividers.record-1.details.code', '99', [['Top', '12', 'Oak', 'Left Typed'], ['Bottom', '13', 'Elm']]],
+        'as the items of an item' => [static fn(): array => [
+            Hidden::make('label'),
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [Repeater::make('dividers')->relationship()->components([TextInput::make('details.code')])] : []),
+        ], 'record-1.dividers.record-1.details.code', '99', [['Top', '12', 'Oak', 'Left Typed'], ['Bottom', '13', 'Elm']]],
+    ]);
+
+    it('are saved for an item somebody adds, and shown with its values once it is stored', function (): void {
+        CabinetLayoutForm::layOut(static fn(): array => [Repeater::make('drawers')->relationship()->components([
+            TextInput::make('label'),
+            Section::make()->components(static fn(Get $get): array => $get('label') === 'New' ? [TextInput::make('details.code')] : [Text::make('No code')]),
+        ])]);
+        $tester = $this->createLiveComponent(CabinetLayoutForm::class, ['cabinetId' => $this->cabinet->id])->refresh();
+        $tester->set('data.drawers.added', ['label' => 'New', 'details' => ['code' => '14']])->call('save');
+
+        expect($tester->component()->data['drawers']['record-3'])->toBe(['label' => 'New', 'details' => ['code' => '14']]);
+
+        $tester->call('save');
+
+        expect(($this->stored)($this->reload($this->cabinet)))->toBe([['Top', '12', 'Oak', 'Left 99'], ['Bottom', '13', 'Elm'], ['New', '14', null]]);
+    });
+
+    it('come from a template that a closure chooses whole', function (): void {
+        $schema = $this->validatingRecordMappingHost()->mapping(
+            Hidden::make('details.kind'),
+            Repeater::make('drawers')->relationship()->components(static fn(Get $get): array => match ($get('/data.details.kind')) {
+                'steel' => [TextInput::make('details.code')],
+            }),
+        )->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['details' => ['code' => '12']], ['details' => ['code' => '13']]]);
+    });
+
+    it('are read where a display holds them', function (): void {
+        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('drawers')->relationship()->components([
+            DisplayOnlyComponent::make('details')->components([TextInput::make('code')]),
+        ]))->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['details' => ['code' => '12']], ['details' => ['code' => '13']]]);
+    });
+
+    it('reach the fill callback with the values of the item that chose them', function (): void {
+        $seen = [];
+        $schema = $this->validatingRecordMappingHost()->mapping(Repeater::make('drawers')->relationship()
+            ->mutateRelationshipDataBeforeFillUsing(static function (array $state) use (&$seen): array {
+                $seen[] = $state;
+
+                return $state;
+            })
+            ->components([
+                Hidden::make('label'),
+                Section::make()->components(static fn(Get $get): array => $get('label') === 'Top' ? [TextInput::make('details.code')] : []),
+            ]))->record($this->cabinet);
+
+        expect(array_values($schema->getStateFromRecord($this->cabinet)['drawers']))->toBe([['label' => 'Top', 'details' => ['code' => '12']], ['label' => 'Bottom']])
+            ->and(array_slice($seen, -2))->toBe([['label' => 'Top', 'details' => ['code' => '12']], ['label' => 'Bottom']]);
+    });
 });
 
 describe('subclass templates', function (): void {

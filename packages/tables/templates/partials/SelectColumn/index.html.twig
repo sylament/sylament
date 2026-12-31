@@ -2,7 +2,7 @@
 {% set error = component.getUpdateStateError %}
 {% set options = component.getOptions %}
 {% set isDisabled = component.isDisabled %}
-{% set tooltip = component.getTooltip(component.getState) %}
+{% set tooltip = component.getTooltip(component.getState, relatedRecord) %}
 {% set label = component.getLabel %}
 {% set ariaLabel = label|sy_plain_text|trim ?: null %}
 

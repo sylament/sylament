@@ -39,7 +39,7 @@ trait HasHelperText
             return $schema;
         };
 
-        $this->belowContent($this->helperTextSchema);
+        $this->fixedChildComponents($this->helperTextSchema, static::BELOW_CONTENT_SCHEMA_KEY);
 
         return $this;
     }

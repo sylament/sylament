@@ -6,6 +6,7 @@
 @import './preflight.generated.css' layer(base);
 @import './base.css' layer(base);
 @import './utilities.css' layer(utilities);
+@import './prose.css' layer(utilities);
 @import './components.css';
 
 @variant dark (&:where(.dark, .dark *));

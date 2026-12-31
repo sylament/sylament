@@ -175,6 +175,7 @@ The `sylament/tables` package reads the copy feedback of its columns from `sylam
 | `sylament-actions` | `sylament/actions`: the texts of its actions, such as the labels, modal headings, buttons and notification titles of the prebuilt actions, and the bulk actions button. |
 | `sylament-forms` | `sylament/forms`: the texts of its fields, such as the select, the file upload, the repeater, the key-value, the tags input and the toggle buttons. |
 | `sylament-tables` | `sylament/tables`: the texts of a table, such as its empty state, search, filters, selection, grouping, summaries and column manager. |
+| `sylament-infolists` | `sylament/infolists`: the texts of an infolist's entries. |
 | `sylament-notifications` | `sylament/notifications`: the accessible name of a notification's close button. |
 | `sylament-panels` | `sylament/panels`: the texts of a panel, such as global search, the sidebar and the topbar, the unsaved-changes alert, the dashboard's title, and the resource pages' buttons, titles and notifications. |
 
@@ -267,3 +268,14 @@ Its keys start with the area that draws them, such as `auth` for the login and a
 | `resources.pages.edit_record.notifications.saved.title` | The title of the notification after a save, "Saved"; [`getSavedNotificationTitle()`](../panels/edit-record.md#changing-the-notification) returns it. |
 | `resources.pages.edit_record.title` | The title of the edit page, "Edit {label}", with `{label}` the record's title, or the record label when the resource sets no `$recordTitleAttribute`; [`$title`](../panels/edit-record.md#titling-the-page) sets another. |
 | `resources.pages.list_records.breadcrumb` | The crumb of the list page, "List"; `$breadcrumb` sets another. |
+
+## Texts of the infolists package
+
+The `sylament-infolists` domain holds the texts of `sylament/infolists`, in `translations/sylament-infolists+intl-icu.en.yaml` of that package.
+Its keys group by entry, as `components.entries.<entry>.<part>`.
+`php bin/console debug:translation en --domain=sylament-infolists` lists every key with its text.
+
+| Key | Where it shows |
+| --- | --- |
+| `components.entries.icon.true` | The screen-reader text of a boolean icon entry's check, "Yes". |
+| `components.entries.icon.false` | The screen-reader text of a boolean icon entry's cross, "No". |

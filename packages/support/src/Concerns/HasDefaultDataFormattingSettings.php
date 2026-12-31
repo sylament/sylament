@@ -5,22 +5,23 @@ declare(strict_types=1);
 namespace Sylament\Support\Concerns;
 
 use Closure;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings as HasDefaultDataFormattingSettingsContract;
 
 trait HasDefaultDataFormattingSettings
 {
-    protected string|Closure $defaultCurrency = 'usd';
+    protected string|Closure|null $defaultCurrency = null;
 
-    protected string|Closure $defaultDateDisplayFormat = 'M j, Y';
+    protected string|Closure|null $defaultDateDisplayFormat = null;
 
     protected string|Closure $defaultIsoDateDisplayFormat = 'L';
 
-    protected string|Closure $defaultDateTimeDisplayFormat = 'M j, Y H:i:s';
+    protected string|Closure|null $defaultDateTimeDisplayFormat = null;
 
     protected string|Closure $defaultIsoDateTimeDisplayFormat = 'LLL';
 
     protected string|Closure|null $defaultNumberLocale = null;
 
-    protected string|Closure $defaultTimeDisplayFormat = 'H:i:s';
+    protected string|Closure|null $defaultTimeDisplayFormat = null;
 
     protected string|Closure $defaultIsoTimeDisplayFormat = 'LT';
 
@@ -82,17 +83,17 @@ trait HasDefaultDataFormattingSettings
 
     public function getDefaultDateDisplayFormat(): string
     {
-        return $this->evaluate($this->defaultDateDisplayFormat);
+        return $this->evaluate($this->defaultDateDisplayFormat) ?? $this->getParentDataFormattingSettings()?->getDefaultDateDisplayFormat() ?? 'M j, Y';
     }
 
     public function getDefaultDateTimeDisplayFormat(): string
     {
-        return $this->evaluate($this->defaultDateTimeDisplayFormat);
+        return $this->evaluate($this->defaultDateTimeDisplayFormat) ?? $this->getParentDataFormattingSettings()?->getDefaultDateTimeDisplayFormat() ?? 'M j, Y H:i:s';
     }
 
     public function getDefaultTimeDisplayFormat(): string
     {
-        return $this->evaluate($this->defaultTimeDisplayFormat);
+        return $this->evaluate($this->defaultTimeDisplayFormat) ?? $this->getParentDataFormattingSettings()?->getDefaultTimeDisplayFormat() ?? 'H:i:s';
     }
 
     public function getDefaultIsoDateDisplayFormat(): string
@@ -112,11 +113,35 @@ trait HasDefaultDataFormattingSettings
 
     public function getDefaultNumberLocale(): ?string
     {
-        return $this->evaluate($this->defaultNumberLocale);
+        return $this->evaluate($this->defaultNumberLocale) ?? $this->getParentDataFormattingSettings()?->getDefaultNumberLocale();
     }
 
     public function getDefaultCurrency(): string
     {
-        return $this->evaluate($this->defaultCurrency);
+        return $this->evaluate($this->defaultCurrency) ?? $this->getParentDataFormattingSettings()?->getDefaultCurrency() ?? 'usd';
+    }
+
+    /**
+     * Unsets what a formatter reads, so each is asked of the settings around this object until it is set again.
+     *
+     * @internal
+     */
+    public function forgetDataFormattingSettings(): static
+    {
+        $this->defaultCurrency = null;
+        $this->defaultDateDisplayFormat = null;
+        $this->defaultDateTimeDisplayFormat = null;
+        $this->defaultTimeDisplayFormat = null;
+        $this->defaultNumberLocale = null;
+
+        return $this;
+    }
+
+    /**
+     * What answers for a setting this object was not told.
+     */
+    protected function getParentDataFormattingSettings(): ?HasDefaultDataFormattingSettingsContract
+    {
+        return null;
     }
 }

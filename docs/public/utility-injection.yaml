@@ -754,43 +754,64 @@ extras:
     names:
       - name: state
         type: mixed
-        description: One value of the cell on a Text, Icon or Image column, which then links each value on its own instead of the whole cell; a text cell that lists its values inline passes them joined as one text.
+        description: One value of the cell on a Text, Icon, Image or Color column, which then links each value on its own instead of the whole cell.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'Column::tooltip':
     class: Sylament\Tables\Columns\Column
     names:
       - name: state
         type: mixed
         description: The value the tooltip is for, one value of the cell on a Text, Icon, Image or Color column, where each value gets its own, and the cell's state on an editable column; a text cell that lists its values inline passes them joined as one text.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default(), and the joined text of a cell that lists its values inline.
   'TextColumn::formatStateUsing':
     class: Sylament\Tables\Columns\TextColumn
     names:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value; the closure returns the text shown for that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'TextColumn::color':
     class: Sylament\Tables\Columns\TextColumn
     names:
       - name: state
         type: mixed
         description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the color of that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default(), and the joined text of a cell that lists its values inline.
   'TextColumn::icon':
     class: Sylament\Tables\Columns\TextColumn
     names:
       - name: state
         type: mixed
         description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the icon shown beside that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default(), and the joined text of a cell that lists its values inline.
   'TextColumn::iconColor':
     class: Sylament\Tables\Columns\TextColumn
     names:
       - name: state
         type: mixed
         description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the color of the icon beside that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default(), and the joined text of a cell that lists its values inline.
   'TextColumn::size':
     class: Sylament\Tables\Columns\TextColumn
     names:
       - name: state
         type: mixed
         description: The cell's state, one of its values when the cell lists them as badges or one per line, or their joined text when it lists them inline; the closure returns the text size of that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default(), and the joined text of a cell that lists its values inline.
   'TextInputColumn::updateStateUsing':
     class: Sylament\Tables\Columns\TextInputColumn
     names:
@@ -815,24 +836,36 @@ extras:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value; the closure returns the icon shown for that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'IconColumn::color':
     class: Sylament\Tables\Columns\IconColumn
     names:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value; the closure returns the color of the icon shown for that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'IconColumn::size':
     class: Sylament\Tables\Columns\IconColumn
     names:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value; the closure returns the size of the icon shown for that value.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'ImageColumn::alt':
     class: Sylament\Tables\Columns\ImageColumn
     names:
       - name: state
         type: mixed
         description: One value of the cell, or the cell's state when it holds one value, and null for the default image of an empty cell; the closure returns the alt text of that image.
+      - name: relatedRecord
+        type: 'object|null'
+        description: The object the value was read off, such as the tag behind each value of tags.name, the item itself in a column named after the collection (tags), or null for any other value read from the row's own record, one computed by state() or given by default().
   'Group::getTitleFromRecordUsing':
     class: Sylament\Tables\Grouping\Group
     names:

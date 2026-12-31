@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Website\Host;
 
+use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
 use Sylament\Actions\Concerns\HasActions;
 use Sylament\Actions\Contracts\InteractsWithActions;
@@ -58,7 +59,9 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
     public bool $submit = false;
 
     /**
-     * The fixture entity the form is bound to, by its short name (`Post`), or none.
+     * The fixture entity the form is bound to, by its short name (`Post`), or none: its class,
+     * as a form that creates one is, or its first record by key where the example's file names
+     * infolists' components, since an entry shows nothing without a record.
      */
     #[LiveProp]
     public string $record = '';
@@ -80,6 +83,7 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
         private readonly string $sourceRoot,
         private readonly StatePrinter $statePrinter,
         private readonly ResourceRegistry $resources,
+        private readonly ManagerRegistry $managerRegistry,
     ) {}
 
     /**
@@ -104,7 +108,8 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
 
     public function form(Schema $schema): Schema
     {
-        $value = ExampleClassLoader::requireOnce("{$this->sourceRoot}/{$this->example}.php", $this->sourceRoot);
+        $file = "{$this->sourceRoot}/{$this->example}.php";
+        $value = ExampleClassLoader::requireOnce($file, $this->sourceRoot);
 
         if (is_string($value)) {
             if (! is_subclass_of($value, Resource::class)) {
@@ -135,7 +140,11 @@ class SchemaExample implements InteractsWithActions, InteractsWithSchemas
         $schema->statePath('data')->components($components);
 
         if ($this->record !== '') {
-            $schema->record(ExampleClassLoader::fixtureEntityClass($this->record) ?? throw new BadRequestHttpException('The record names no fixture entity.'));
+            $class = ExampleClassLoader::fixtureEntityClass($this->record) ?? throw new BadRequestHttpException('The record names no fixture entity.');
+
+            // Read off the file, not the components: finding an entry among them would run the example's closures
+            // before the form is filled, and miss one that only an action's modal holds.
+            $schema->record(str_contains((string) file_get_contents($file), 'Sylament\\Infolists\\Components\\') ? FixtureRecord::first($this->managerRegistry, $class) : $class);
         }
 
         return $schema;

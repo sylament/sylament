@@ -36,6 +36,7 @@ owns:
   - packages/forms/assets/src/styles/components/select.css
   - packages/forms/assets/src/styles/components/tags-input.css
   - packages/forms/assets/src/styles/components/text-input.css
+  - packages/forms/assets/src/styles/components/toggle.css
   - packages/forms/assets/src/styles/components/toggle-buttons.css
   - packages/forms/assets/src/styles/index.css
   - packages/support/assets/src/styles/components/checkbox.css
@@ -62,29 +63,24 @@ The `fi-*` class prefix is translated to the forms component code `sy-fo-*` (see
 | [`checkbox-list.css`](../../../packages/forms/assets/src/styles/components/checkbox-list.css): the option set, its search row and its no-results line | [`components/checkbox-list.css`](../../../vendor/filament/forms/resources/css/components/checkbox-list.css) | done | — | [semantics](#a-rows-status-reads-the-vendor-stylesheet-and-no-test-renders-css) · [diverges](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too) |
 | [`checkbox.css`](../../../packages/support/assets/src/styles/components/checkbox.css) in support: `.sy-checkbox` | [`support/…/input/checkbox.css`](../../../vendor/filament/support/resources/css/components/input/checkbox.css) | done | — | [diverges](#the-checkbox-skin-lives-in-support-because-tables-renders-it-too) · [diverges](#the-checkbox-and-radio-pin-their-checked-glyphs-size-and-placement) |
 | [`input.css`](../../../packages/support/assets/src/styles/components/input.css) in support: `.sy-input::-webkit-datetime-edit` | [`components/date-time-picker.css`](../../../vendor/filament/forms/resources/css/components/date-time-picker.css) | in progress | — | [detail](#the-date-time-picker-stylesheet-is-one-native-rule-and-a-calendar-panel) |
-| [`field.css`](../../../packages/forms/assets/src/styles/components/field.css): the `.sy-fo-field` wrapper grid, label column, content column and error list | [`components/field.css`](../../../vendor/filament/forms/resources/css/components/field.css) | in progress | — | [detail](#the-field-stylesheet-omits-the-leading-schema-un-grow) · [detail](#the-inline-label-arms-wait-on-schemas-hasinlinelabel) · [diverges](#field-css-is-flat-where-filament-nests) · [diverges](#most-screen-reader-markup-still-inlines-the-utility-instead-of-the-shared-class) |
-| [`input.css`](../../../packages/support/assets/src/styles/components/input.css) in support: `.sy-input`, the text control for `TextInput`, `Textarea`, the three pickers and the table's text input column, and forms' [`input.css`](../../../packages/forms/assets/src/styles/components/input.css): the textarea's rules | [`support/…/input/index.css`](../../../vendor/filament/support/resources/css/components/input/index.css) · [`components/textarea.css`](../../../vendor/filament/forms/resources/css/components/textarea.css) | in progress | — | [detail](#the-input-stylesheet-stops-at-the-alignment-arms) · [detail](#the-inline-label-arms-wait-on-schemas-hasinlinelabel) · [diverges](#the-textarea-rule-is-the-ports-own-and-autosize-overrides-it) |
+| [`field.css`](../../../packages/forms/assets/src/styles/components/field.css): the `.sy-fo-field` wrapper grid, label column, content column and error list | [`components/field.css`](../../../vendor/filament/forms/resources/css/components/field.css) | in progress | — | [detail](#the-field-stylesheet-omits-the-leading-schema-un-grow) · [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) · [diverges](#field-css-is-flat-where-filament-nests) · [diverges](#most-screen-reader-markup-still-inlines-the-utility-instead-of-the-shared-class) |
+| [`input.css`](../../../packages/support/assets/src/styles/components/input.css) in support: `.sy-input`, the text control for `TextInput`, `Textarea`, the three pickers and the table's text input column, and forms' [`input.css`](../../../packages/forms/assets/src/styles/components/input.css): the textarea's rules | [`support/…/input/index.css`](../../../vendor/filament/support/resources/css/components/input/index.css) · [`components/textarea.css`](../../../vendor/filament/forms/resources/css/components/textarea.css) | in progress | — | [detail](#the-input-stylesheet-stops-at-the-alignment-arms) · [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) · [diverges](#the-textarea-rule-is-the-ports-own-and-autosize-overrides-it) |
 | [`radio.css`](../../../packages/forms/assets/src/styles/components/radio.css): the `.sy-fo-radio` option set, and [`radio.css`](../../../packages/support/assets/src/styles/components/radio.css) in support: the `.sy-radio-input` control | [`components/radio.css`](../../../vendor/filament/forms/resources/css/components/radio.css) · [`support/…/input/radio.css`](../../../vendor/filament/support/resources/css/components/input/radio.css) | done | — | [diverges](#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too) · [diverges](#the-checkbox-and-radio-pin-their-checked-glyphs-size-and-placement) · [diverges](radio.md#the-option-inputs-drop-the-fi-valid--fi-invalid-class-pair-and-radiocss-keys-off-aria-invalid) |
-| [`repeater.css`](../../../packages/forms/assets/src/styles/components/repeater.css): the `.sy-fo-repeater`, `.sy-fo-simple-repeater` and `.sy-fo-table-repeater` item chrome | [`components/repeater.css`](../../../vendor/filament/forms/resources/css/components/repeater.css) | in progress | — | [detail](#the-repeater-stylesheet-waits-on-infolists-for-its-entry-rules) · [semantics](repeater.md#the-items-grid-is-supports-sy_grid) · [diverges](#the-compact-table-repeater-mirrors-the-input-wrappers-focus-chain-instead-of-forcing-it) |
+| [`repeater.css`](../../../packages/forms/assets/src/styles/components/repeater.css): the `.sy-fo-repeater`, `.sy-fo-simple-repeater` and `.sy-fo-table-repeater` item chrome | [`components/repeater.css`](../../../vendor/filament/forms/resources/css/components/repeater.css) | done | — | [semantics](repeater.md#the-items-grid-is-supports-sy_grid) · [diverges](#the-compact-table-repeater-mirrors-the-input-wrappers-focus-chain-instead-of-forcing-it) |
 | [`select.css`](../../../packages/support/assets/src/styles/components/select.css) in support: `.sy-select-input`, the native control and its chevron, and forms' [`select.css`](../../../packages/forms/assets/src/styles/components/select.css): the skin the JS control renders into | [`support/…/input/select.css`](../../../vendor/filament/support/resources/css/components/input/select.css) | done | — | [diverges](#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too) · [diverges](#the-js-select-skin-is-filaments-on-the-ported-controls-container) |
-| Forms' `select.css` rules: `.fi-fo-select .fi-hidden` and the `.fi-fo-select-wrp` inline-label arm | [`components/select.css`](../../../vendor/filament/forms/resources/css/components/select.css) | blocked | schemas' `HasInlineLabel` | [detail](#two-vendor-stylesheets-are-partly-rather-than-wholly-unported) |
-| [`tags-input.css`](../../../packages/forms/assets/src/styles/components/tags-input.css): the chip container and its reorderable chips | [`components/tags-input.css`](../../../vendor/filament/forms/resources/css/components/tags-input.css) | in progress | — | [detail](#the-inline-label-arms-wait-on-schemas-hasinlinelabel) · [diverges](tags-input.md#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [diverges](tags-input.md#an-empty-list-keeps-the-container-and-drops-its-chrome) |
+| [`select.css`](../../../packages/forms/assets/src/styles/components/select.css): the `.sy-fo-select-wrp` inline-label arm | [`components/select.css`](../../../vendor/filament/forms/resources/css/components/select.css) | done | — | [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) |
+| Forms' `select.css` rules: `.fi-fo-select .fi-hidden` and the `.fi-fo-select-wrp` loading-placeholder arm | [`components/select.css`](../../../vendor/filament/forms/resources/css/components/select.css) | skipped | — | [detail](#two-vendor-stylesheets-are-partly-rather-than-wholly-unported) |
+| [`tags-input.css`](../../../packages/forms/assets/src/styles/components/tags-input.css): the chip container and its reorderable chips | [`components/tags-input.css`](../../../vendor/filament/forms/resources/css/components/tags-input.css) | done | — | [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) · [diverges](tags-input.md#the-alpine-data-object-becomes-a-stimulus-controller-over-a-cloned-twig-chip) · [diverges](tags-input.md#an-empty-list-keeps-the-container-and-drops-its-chrome) |
 | [`text-input.css`](../../../packages/forms/assets/src/styles/components/text-input.css): the wrapper, the revealable input and the copy status region | [`components/text-input.css`](../../../vendor/filament/forms/resources/css/components/text-input.css) | in progress | — | [detail](#two-vendor-stylesheets-are-partly-rather-than-wholly-unported) |
-| [`toggle-buttons.css`](../../../packages/forms/assets/src/styles/components/toggle-buttons.css): the option set and its hidden inputs | [`components/toggle-buttons.css`](../../../vendor/filament/forms/resources/css/components/toggle-buttons.css) | in progress | — | [detail](#the-toggle-buttons-stylesheet-omits-the-full-width-arms-and-the-groups-max-w-full) · [detail](#the-inline-label-arms-wait-on-schemas-hasinlinelabel) · [semantics](toggle-buttons.md#the-grouped-labels-must-stay-direct-children-of-the-group) · [semantics](toggle-buttons.md#the-selected-state-is-painted-from-the-sibling-input-in-both-variants) · [diverges](toggle-buttons.md#extraattributes-stays-on-the-field-wrapper) |
+| [`toggle-buttons.css`](../../../packages/forms/assets/src/styles/components/toggle-buttons.css): the option set and its hidden inputs | [`components/toggle-buttons.css`](../../../vendor/filament/forms/resources/css/components/toggle-buttons.css) | in progress | — | [detail](#the-toggle-buttons-stylesheet-omits-the-full-width-arms-and-the-groups-max-w-full) · [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) · [semantics](toggle-buttons.md#the-grouped-labels-must-stay-direct-children-of-the-group) · [semantics](toggle-buttons.md#the-selected-state-is-painted-from-the-sibling-input-in-both-variants) · [diverges](toggle-buttons.md#extraattributes-stays-on-the-field-wrapper) |
 | [`toggle.css`](../../../packages/support/assets/src/styles/components/toggle.css) in support: the `.sy-toggle` root, track, thumb and icon pair | [`support/…/components/toggle.css`](../../../vendor/filament/support/resources/css/components/toggle.css) | done | — | [diverges](#the-input-select-toggle-and-radio-skins-live-in-support-because-tables-renders-them-too) · [diverges](toggle.md#the-toggle-is-a-styled-checkbox-not-a-button) · [diverges](toggle.md#the-icon-rules-select-by-name-where-filament-selects-by-position) · [diverges](toggle.md#the-two-colors-ride-on-two-elements) |
+| [`toggle.css`](../../../packages/forms/assets/src/styles/components/toggle.css): the `.sy-fo-toggle-wrp` inline-label arm | [`components/toggle.css`](../../../vendor/filament/forms/resources/css/components/toggle.css) | done | — | [diverges](#the-inline-label-arms-select-the-wrappers-own-columns) |
 | [`index.css`](../../../packages/forms/assets/src/styles/index.css), the aggregator | [`index.css`](../../../vendor/filament/forms/resources/css/index.css) | in progress | — | [detail](#the-unported-stylesheets-wait-on-what-they-style) |
 | `builder.css` / `code-editor.css` / `color-picker.css` / `markdown-editor.css` / `modal-table-select.css` / `rich-editor.css` / `slider.css` | [`components/`](../../../vendor/filament/forms/resources/css/components/) | blocked | `Builder`, `CodeEditor`, `ColorPicker`, `MarkdownEditor`, `ModalTableSelect`, `RichEditor`, `Slider` | [detail](#the-unported-stylesheets-wait-on-what-they-style) |
 | `file-upload/filepond-plugin-media-preview.css` | [`components/file-upload/filepond-plugin-media-preview.css`](../../../vendor/filament/forms/resources/css/components/file-upload/filepond-plugin-media-preview.css) | blocked | FilePond's media-preview plugin among the controller's libraries | [detail](#the-unported-stylesheets-wait-on-what-they-style) |
 | `input/one-time-code.css` | [`support/…/input/one-time-code.css`](../../../vendor/filament/support/resources/css/components/input/one-time-code.css) | blocked | `OneTimeCodeInput` | [detail](#the-unported-stylesheets-wait-on-what-they-style) |
 
 ## Details
-
-### The repeater stylesheet waits on infolists for its entry rules
-
-Every rule of vendor's `repeater.css` is ported except the arms keyed off infolists classes, in the table-mode compact block and its no-container-query copy: `.fi-in-entry` / `.fi-in-entry-label` (the entry's own gap and label, which the compact table hides the same way it hides a field's) and `.fi-in-entry-content` (its horizontal padding).
-[`infolists`](../infolists/README.md) ships a bundle class and nothing else, so there is no `sy-in-*` name to hang them on.
-Their siblings are ported (`.sy-fo-field`, `.sy-fo-field-label-content`, `.sy-fo-toggle-buttons .sy-fo-field-content-col` and `.sy-fo-radio`), so the unported rules are exactly the infolists half; the toggle-buttons arm, though, sits on `.sy-fo-toggle-buttons`, the element inside the content column, so it cannot match until the port has a wrapper hook for it ([field.md](field.md#extra-attribute-precedence-is-fixed-by-source-order)).
-Add the rules in the same change that gives infolists an entry partial.
 
 ### The field stylesheet omits the leading-schema un-grow
 
@@ -94,14 +90,6 @@ So `beforeLabel()` stretches across the label row here and does not in Filament.
 
 `.fi-fo-field-label.fi-hidden { @apply hidden }` is not a gap: no hidden placeholder is rendered anywhere in the port, so the selector can never match, the same DOM fact schemas records for the [whole schema render](../schemas/schema.md#the-schema-renders-visible-children-only-without-hidden-placeholders).
 
-### The inline-label arms wait on schemas' HasInlineLabel
-
-Vendor's `field.css`, `select.css`, `tags-input.css`, `textarea.css`, `toggle-buttons.css` and `toggle.css` each carry an arm under `.fi-fo-field-has-inline-label`: the `sm:grid-cols-3` label/content split and its `sm:col-span-2` content column in `field.css`, an `sm:pt-0.5` on the label column in `toggle.css`, and an `sm:pt-1.5` on it in the others.
-None is ported, because nothing emits `sy-fo-field-has-inline-label`: schemas' `HasInlineLabel` is unported, which [field.md](field.md)'s field-wrapper-rendering row records.
-`field.css`'s three `.fi-fo-field-label-col.fi-vertical-align-*` arms wait on the same concern, because Filament emits that class only beside an inline label (`vendor/filament/forms/src/Components/Field.php`, the `fi-vertical-align-*` class keyed on `$hasInlineLabel`).
-`key-value.css` carries the same arm, [recorded in key-value.md](key-value.md#the-inline-label-rule-waits-on-hasinlinelabel).
-Each returns with the concern, not with a CSS change.
-
 ### The input stylesheet stops at the alignment arms
 
 Both text controls are transparent, with the ring, background and `focus-within` state on support's [`.sy-input-wrp`](../support/input-wrapper.md), the shape [field.md](field.md#the-wrapper-owns-the-chrome-and-the-control-is-transparent) records and where the two type-specific `input[type=…]` rules are ruled on.
@@ -110,11 +98,9 @@ The affix hooks (`.sy-input-has-inline-prefix`, its suffix twin and `.sy-select-
 - **`input.fi-input`'s six `.fi-align-*` arms** (`center`, `end`, `left`, `right`, `justify`, `between`).
   No field exposes an alignment setter and Filament's own fields do not emit the class, but Filament's `TextInputColumn` emits it on its `<input>` ([text-input-column.md](../tables/text-input-column.md#alignment-lands-on-the-cell-root-where-no-rule-aligns-the-input)); a consumer reaches those arms through `extraInputAttributes()`, which [the port also appends to the class list](has-extra-input-attributes.md).
   So the hook is reachable here and the rules behind it are not, which makes this the arm a consumer can trip over.
-- **One of the three per-field wrapper rules has no element.**
-  Vendor puts two of them on the input wrapper itself and the third on a `<div>` outside it.
+- **The text input's `overflow-hidden` is held back, the textarea's ported.**
   `.fi-fo-textarea { overflow-hidden }` is ported onto the textarea's own wrapper as [`.sy-fo-textarea`](textarea.md#the-control-keeps-the-sy-input-class-filaments-textarea-carries-none).
   `.fi-fo-text-input { overflow-hidden }` has an element too, the text input's `.sy-input-wrp`, and is [held back](#two-vendor-stylesheets-are-partly-rather-than-wholly-unported) with the rest of `text-input.css`.
-  Only `.fi-fo-select-wrp` has nothing to attach to: it styles a second `<div>`, outside the input wrapper, and waits on schemas' `HasInlineLabel` with the rule that uses it.
 
 ### Two vendor stylesheets are partly rather than wholly unported
 
@@ -126,7 +112,7 @@ Filament does not hit this because tippy portals its tooltip to the body.
 Porting the rule means moving the status region out of the wrapper first.
 
 Vendor's forms `select.css` holds two more.
-`.fi-fo-select .fi-hidden { @apply hidden }` can never match, for the hidden-placeholder reason [above](#the-field-stylesheet-omits-the-leading-schema-un-grow); and `.fi-fo-select-wrp.fi-fo-field-has-inline-label .fi-fo-field-label-col { sm:pt-1.5 }` needs both the select wrapper element and schemas' `HasInlineLabel`, so it waits on the later of the two.
+`.fi-fo-select .fi-hidden { @apply hidden }` can never match, for the hidden-placeholder reason [above](#the-field-stylesheet-omits-the-leading-schema-un-grow), and the `.fi-fo-select-wrp` rule under `.fi-async-component-loading` styles the placeholder Filament shows while Alpine loads the select's script, which the port's Stimulus controller has none of.
 
 ### The date-time picker stylesheet is one native rule and a calendar panel
 
@@ -158,7 +144,7 @@ The port's [`toggle-buttons.css`](../../../packages/forms/assets/src/styles/comp
 ### A row's status reads the vendor stylesheet, and no test renders CSS
 
 A status in this table reads the **vendor stylesheet**: how much of its rule set has a counterpart.
-That is a different question from a component file's template-and-stylesheet row, which reads the port's built surface, so `repeater.css` is **in progress** here while [repeater.md](repeater.md) marks its template row **done**, and neither is wrong.
+That is a different question from a component file's template-and-stylesheet row, which reads the port's built surface, so a stylesheet can be **in progress** here while its component's file marks the template row **done**, and neither is wrong.
 
 No test exercises CSS.
 The render tests assert that the class hooks these rules attach to are emitted, but the styling itself never runs, so a row's **done** rests on the faithfulness of the port.
@@ -166,6 +152,11 @@ One stylesheet is under an automated check of a variable contract rather than a 
 Everything else is guarded only by the CI check that support's committed `assets/dist` matches a fresh build.
 
 ## Divergences
+
+### The inline-label arms select the wrapper's own columns
+
+Filament's rules under `.fi-fo-field-has-inline-label` select `.fi-fo-field-content-col` and `.fi-fo-field-label-col` at any depth.
+The port's select the wrapper's direct children, so a field with an inline label whose content holds further fields, a repeater's for one, does not give their content column a `sm:col-span-2` in a grid that has one column.
 
 ### The input, select, toggle and radio skins live in support because tables renders them too
 
@@ -197,8 +188,8 @@ A layered `!important` would also beat an application's unlayered override, whic
 ### Field CSS is flat where Filament nests
 
 Vendor's [`field.css`](../../../vendor/filament/forms/resources/css/components/field.css) is one rule, `.fi-fo-field { … }`, with every descendant nested inside it under `&`.
-The port's [`field.css`](../../../packages/forms/assets/src/styles/components/field.css) is top-level rules with no nesting at all.
-Each selector with a nested vendor counterpart loses specificity: most drop from **(0,2,0) to (0,1,0)** (`-label-ctn`, `-label`, `-label-content`, `-label-col`, `-content-col`, `-content-ctn`, `-content`, and the two error classes), and `.sy-fo-field-label-required-mark` drops from **(0,3,0) to (0,1,0)**, vendor nesting it two deep inside `.fi-fo-field-label-content`.
+The port's [`field.css`](../../../packages/forms/assets/src/styles/components/field.css) gives each element a top-level rule and nests only the inline-label and vertical-alignment arms under the rule they modify.
+Each of its top-level rules with a nested vendor counterpart loses specificity: most drop from **(0,2,0) to (0,1,0)** (`-label-ctn`, `-label`, `-label-content`, `-label-col`, `-content-col`, `-content-ctn`, `-content`, and the two error classes), and `.sy-fo-field-label-required-mark` drops from **(0,3,0) to (0,1,0)**, vendor nesting it two deep inside `.fi-fo-field-label-content`.
 
 The consequence is narrower than it first looks.
 It does **not** change what an ordinary host override can do: everything here ships inside the `components` cascade layer, and [the cascade layers](../../internals/styling.md#why-does-everything-ship-inside-cascade-layers) make unlayered consumer CSS win over any layered rule at any specificity.
@@ -206,7 +197,7 @@ What it changes is the contest *inside* the layer: a rule at (0,1,0) that lands 
 That is a real loosening of a hook surface [styling.md](../../internals/styling.md#why-are-the-emitted-classes-public) treats as public, which is why it is recorded rather than left to a diff.
 
 It is **one stylesheet, not a package habit**: forms' [`repeater.css`](../../../packages/forms/assets/src/styles/components/repeater.css) keeps vendor's nesting rule for rule, as does schemas' [`section.css`](../../../packages/schemas/assets/src/styles/components/section.css).
-The same-element stylesheets (`input.css`, `select.css`, and `radio.css`'s control rules, while its option-set half keeps vendor's nesting) are flat too, but there the flattening is free: every one of their rules is a compound on the control itself, and a `&:checked` nested under the base rule compiles to the same selector written out.
+Support's same-element stylesheets (`input.css`, `select.css`, and `radio.css`'s control rules, while its option-set half keeps vendor's nesting) are flat too, but there the flattening is free: every one of their rules is a compound on the control itself, and a `&:checked` nested under the base rule compiles to the same selector written out.
 Support's checkbox keeps vendor's nesting, its `:indeterminate` arm having two nested arms of its own to hold.
 And `toggle.css`'s shape follows from [its element model](toggle.md#the-toggle-is-a-styled-checkbox-not-a-button) rather than from this choice.
 Reverses by nesting the rules back under `.sy-fo-field`, a mechanical change whenever the specificity is wanted back.

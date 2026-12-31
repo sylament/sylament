@@ -21,6 +21,12 @@ beforeEach(function (): void {
         'forms/author.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->searchable()\n    ->preload();\n",
         'forms/create-option.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('author')\n    ->relationship('author', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n        TextInput::make('email')->email()->required(),\n    ]);\n",
         'forms/tag.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn Select::make('tags')\n    ->multiple()\n    ->relationship('tags', 'name')\n    ->createOptionForm([\n        TextInput::make('name')->required(),\n    ]);\n",
+        'infolists/title.php' => "<?php\n\nuse Sylament\\Infolists\\Components\\TextEntry;\n\nreturn TextEntry::make('title');\n",
+        'infolists/nested.php' => "<?php\n\nuse Sylament\\Infolists\\Components\\TextEntry;\nuse Sylament\\Schemas\\Components\\Section;\n\nreturn Section::make('Post')\n    ->components([\n        TextEntry::make('title'),\n    ]);\n",
+        'infolists/chosen.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Infolists\\Components\\TextEntry;\nuse Sylament\\Schemas\\Components\\Section;\nuse Sylament\\Schemas\\State\\Get;\n\nreturn [\n    Select::make('kind')\n        ->options(['a' => 'A', 'b' => 'B'])\n        ->default('a')\n        ->live(),\n    Section::make('Post')\n        ->components(fn (Get \$get): array => \$get('kind') === 'a' ? [TextEntry::make('title')] : []),\n];\n",
+        'infolists/modal.php' => "<?php\n\nuse Sylament\\Actions\\Action;\nuse Sylament\\Infolists\\Components\\TextEntry;\nuse Sylament\\Schemas\\Components\\Actions;\n\nreturn Actions::make([\n    Action::make('view')\n        ->schema([TextEntry::make('title')]),\n]);\n",
+        'forms/matched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\nuse Sylament\\Forms\\Components\\TextInput;\nuse Sylament\\Schemas\\Components\\Section;\nuse Sylament\\Schemas\\State\\Get;\n\nreturn [\n    Select::make('kind')\n        ->options(['a' => 'A', 'b' => 'B'])\n        ->default('a')\n        ->live(),\n    Section::make('Post')\n        ->components(fn (Get \$get): array => match (\$get('kind')) {\n            'a' => [TextInput::make('slug')],\n            'b' => [],\n        }),\n];\n",
+        'forms/bound.php' => "<?php\n\nuse Sylament\\Forms\\Components\\TextInput;\n\nreturn TextInput::make('title')\n    ->hint(fn(?object \$record): string => \$record === null ? 'No record yet' : 'A stored record');\n",
         'forms/searched.php' => "<?php\n\nuse Sylament\\Forms\\Components\\Select;\n\nreturn Select::make('assignee')\n    ->searchable()\n    ->getSearchResultsUsing(fn(string \$search): array => ['grace-hopper' => \"Grace Hopper ({\$search})\"]);\n",
     ]);
 
@@ -202,6 +208,54 @@ describe('a record or resource example', function (): void {
         expect($this->dispatchedBrowserEvents($tester, 'sy:schema-component-method-result')[0]['result'])->toBe([
             ['label' => 'Grace Hopper', 'value' => '2', 'isDisabled' => false],
         ]);
+    });
+
+    it("shows the first record's values in a record example that holds an entry, compiled and live, and keeps them out of the props", function (string $example): void {
+        $loaded = $this::getContainer()->get(ExampleLoader::class)->load($this::getContainer()->getParameter('sylament_docs.source_root'), $example, 'infolists.md', 1);
+        $compiled = (string) $this::getContainer()->get(ExampleRenderer::class)->render($loaded, 'docs_page_1', record: 'Post')->html;
+
+        // The live request a browser sends, with the compiled page's signed props: the UX tester would mount in the
+        // test process first, whose query leaves the database open for its request.
+        $root = new Crawler($compiled)->filter('[data-live-props-value]');
+        $client = $this::getContainer()->get('test.client');
+        $client->request('POST', (string) $root->attr('data-live-url-value'), ['data' => json_encode(['props' => json_decode((string) $root->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR)], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+        $live = (string) $client->getResponse()->getContent();
+
+        foreach ([$compiled, $live] as $html) {
+            $crawler = new Crawler($html);
+
+            expect($crawler->filter('[role="definition"]')->text())->toBe('Getting started with Symfony')
+                ->and($crawler->filter('[data-live-props-value]')->attr('data-live-props-value'))->not->toContain('Getting started');
+        }
+    })->with(['infolists/title', 'infolists/nested', 'infolists/chosen']);
+
+    it("shows the first record's value in the entry of an action's modal", function (): void {
+        $loaded = $this::getContainer()->get(ExampleLoader::class)->load($this::getContainer()->getParameter('sylament_docs.source_root'), 'infolists/modal', 'infolists.md', 1);
+        $compiled = new Crawler((string) $this::getContainer()->get(ExampleRenderer::class)->render($loaded, 'docs_page_1', record: 'Post')->html);
+
+        // The click a browser sends, for the reason the case above gives.
+        $root = $compiled->filter('[data-live-props-value]');
+        $button = $compiled->filter('[data-live-name-param="view"]');
+        $client = $this::getContainer()->get('test.client');
+        $client->request('POST', $root->attr('data-live-url-value') . '/mountAction', ['data' => json_encode([
+            'props' => json_decode((string) $root->attr('data-live-props-value'), true, flags: JSON_THROW_ON_ERROR),
+            'args' => ['name' => 'view', 'context' => json_decode((string) $button->attr('data-live-context-param'), true, flags: JSON_THROW_ON_ERROR)],
+        ], JSON_THROW_ON_ERROR)], server: ['HTTP_ACCEPT' => 'application/vnd.live-component+html']);
+
+        expect(new Crawler((string) $client->getResponse()->getContent())->filter('[role="definition"]')->text())->toBe('Getting started with Symfony');
+    });
+
+    it('compiles a form without an entry whose closure needs the filled state', function (): void {
+        $example = $this::getContainer()->get(ExampleLoader::class)->load($this::getContainer()->getParameter('sylament_docs.source_root'), 'forms/matched', 'forms.md', 1);
+        $compiled = (string) $this::getContainer()->get(ExampleRenderer::class)->render($example, 'docs_page_1', record: 'Post')->html;
+
+        expect(new Crawler($compiled)->filter('[id="docs_page_1.slug"]'))->toHaveCount(1);
+    });
+
+    it('binds a record example without an entry to the class alone, as a form that creates one is', function (): void {
+        $tester = $this->createLiveComponent('Docs:SchemaExample', ['example' => 'forms/bound', 'key' => 'docs_page_1', 'record' => 'Post']);
+
+        expect((string) $tester->render())->toContain('No record yet');
     });
 
     it('refuses a record that names no fixture entity with a client error', function (): void {

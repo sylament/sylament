@@ -27,6 +27,20 @@ trait HasCellState
     protected array $cachedState = [];
 
     /**
+     * @internal the related records of each cached state
+     *
+     * @var array<string, list<object|null>|Closure(): list<object|null>>
+     */
+    protected array $cachedRelatedRecords = [];
+
+    /**
+     * @internal the related records of the state resolved last
+     *
+     * @var list<object|null>|Closure(): list<object|null>
+     */
+    protected array|Closure $resolvedRelatedRecords = [];
+
+    /**
      * @internal machinery state
      */
     protected bool $isResolvingState = false;
@@ -91,7 +105,33 @@ trait HasCellState
             return $this->cachedState[$recordKey];
         }
 
-        return $this->cachedState[$recordKey] = $this->resolveStateOnce();
+        $state = $this->resolveStateOnce();
+        $this->cachedRelatedRecords[$recordKey] = $this->resolvedRelatedRecords;
+
+        return $this->cachedState[$recordKey] = $state;
+    }
+
+    /**
+     * None for a state the column was given or defaulted to. One for a to-one path, whose value has several items when
+     * it is an array or a string `separator()` splits, and one per item for a path across a collection.
+     *
+     * @internal
+     *
+     * @return list<object|null>
+     */
+    protected function getRelatedRecords(): array
+    {
+        if ($this->getStateUsing !== null) {
+            return [];
+        }
+
+        $this->resolvedRelatedRecords = [];
+        $this->getState();
+
+        $recordKey = $this->getRecordKey();
+        $relatedRecords = $recordKey === null ? $this->resolvedRelatedRecords : ($this->cachedRelatedRecords[$recordKey] ?? []);
+
+        return $relatedRecords instanceof Closure ? $relatedRecords() : $relatedRecords;
     }
 
     private function resolveStateOnce(): mixed
@@ -114,6 +154,8 @@ trait HasCellState
      */
     protected function resolveState(): mixed
     {
+        $this->resolvedRelatedRecords = [];
+
         $state = ($this->getStateUsing !== null)
             ? $this->evaluate($this->getStateUsing)
             : $this->getStateFromRecord();
@@ -123,11 +165,17 @@ trait HasCellState
             $state = count($parts) === 1 && mb_trim($parts[0]) === '' ? [] : $parts;
         }
 
-        if (blank($state)) {
-            return $this->getDefaultState();
+        if (! blank($state)) {
+            return $state;
         }
 
-        return $state;
+        $defaultState = $this->getDefaultState();
+
+        if ($defaultState !== null) {
+            $this->resolvedRelatedRecords = [];
+        }
+
+        return $defaultState;
     }
 
     /**
@@ -155,87 +203,38 @@ trait HasCellState
 
         $name = $this->getName();
 
-        if (is_array($record)) {
-            return $this->getPropertyAccessor()->getFromArray($record, $name);
-        }
+        $propertyAccessor = $this->getPropertyAccessor();
 
-        $segments = explode('.', $name);
+        if (is_object($record) && str_contains($name, '.')) {
+            $walk = $propertyAccessor->walkRecord($record, $name);
 
-        if (count($segments) === 1) {
-            try {
-                return $this->getPropertyAccessor()->getFromRecord($record, $name);
-            } catch (AccessException) {
-                return null;
+            if ($walk->isList) {
+                $walk = $walk->withoutBlanks($this->isDistinctList());
             }
+
+            $this->resolvedRelatedRecords = $walk->relatedRecords;
+
+            return $walk->toState();
         }
 
-        [$values, $reachedCollection] = $this->walkRecordPath($record, $segments);
-
-        if (!$reachedCollection) {
-            return $values[0] ?? null;
+        try {
+            $state = is_array($record) ? $propertyAccessor->getFromArray($record, $name) : $propertyAccessor->getFromRecord($record, $name);
+        } catch (AccessException) {
+            return null;
         }
 
-        $values = array_values(array_filter($values, static fn(mixed $value): bool => !blank($value)));
-
-        if ($this->isDistinctList()) {
-            $values = array_values(array_unique($values, SORT_REGULAR));
+        if ($state instanceof Collection) {
+            // Walked only when an item asks for its record, so a collection a template merely counts is not loaded. The
+            // state itself is walked, never the record again, whose getter may build another collection on every read.
+            $this->resolvedRelatedRecords = static fn(): array => $propertyAccessor->walkRecord(['items' => $state], 'items')->relatedRecords;
         }
 
-        return $values === [] ? null : $values;
+        return $state;
     }
 
     public function clearCachedState(): void
     {
         $this->cachedState = [];
-    }
-
-    /**
-     * Every value the path reaches, depth-first — one entry for a walk of
-     * to-one hops, one per item for each collection crossed — paired with
-     * whether a collection was crossed at all. A null or scalar met before the
-     * path ends contributes nothing, and neither does a segment the record
-     * cannot answer.
-     *
-     * @param list<string> $segments
-     *
-     * @return array{list<mixed>, bool}
-     */
-    private function walkRecordPath(mixed $current, array $segments): array
-    {
-        foreach ($segments as $index => $segment) {
-            if ($current instanceof Collection) {
-                $values = [];
-
-                foreach ($current as $item) {
-                    [$itemValues] = $this->walkRecordPath($item, array_slice($segments, $index));
-
-                    $values = [...$values, ...$itemValues];
-                }
-
-                return [$values, true];
-            }
-
-            if (is_object($current)) {
-                try {
-                    $current = $this->getPropertyAccessor()->getFromRecord($current, $segment);
-                } catch (AccessException) {
-                    return [[], false];
-                }
-
-                continue;
-            }
-
-            if (!is_array($current)) {
-                return [[], false];
-            }
-
-            $current = $current[$segment] ?? null;
-        }
-
-        if ($current instanceof Collection) {
-            return [array_values($current->toArray()), true];
-        }
-
-        return [[$current], false];
+        $this->cachedRelatedRecords = [];
     }
 }

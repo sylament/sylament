@@ -8,14 +8,17 @@ use Closure;
 use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
+use Sylament\Schemas\Components\Concerns\CanOpenUrl;
 use Sylament\Support\Components\Concerns\CanGrow;
 use Sylament\Support\Components\Concerns\CanWrapHeader;
 use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\Concerns\HasPlaceholder;
+use Sylament\Support\Components\Concerns\HasRelatedRecord;
 use Sylament\Support\Components\Concerns\HasVerticalAlignment;
 use Sylament\Support\Components\Concerns\HasWidth;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Tables\Columns\Concerns\BelongsToTable;
 use Sylament\Tables\Columns\Concerns\CanAggregateRelatedRecords;
@@ -28,7 +31,6 @@ use Sylament\Tables\Columns\Concerns\CanBeSortable;
 use Sylament\Tables\Columns\Concerns\CanBeSummarized;
 use Sylament\Tables\Columns\Concerns\CanBeToggled;
 use Sylament\Tables\Columns\Concerns\CanCallAction;
-use Sylament\Tables\Columns\Concerns\CanOpenUrl;
 use Sylament\Tables\Columns\Concerns\HasCellState;
 use Sylament\Tables\Columns\Concerns\HasExtraCellAttributes;
 use Sylament\Tables\Columns\Concerns\HasExtraHeaderAttributes;
@@ -70,6 +72,7 @@ class Column extends ViewComponent
     use HasName;
     use HasPlaceholder;
     use HasRecord;
+    use HasRelatedRecord;
     use HasRowLoop;
     use HasTooltip;
     use HasVerticalAlignment;
@@ -173,5 +176,21 @@ class Column extends ViewComponent
             static fn(string $segment): string => (string) u($segment)->camel()->kebab(),
             explode('.', $this->getName()),
         ));
+    }
+
+    /**
+     * @internal
+     */
+    protected function getDataFormattingSettings(): HasDefaultDataFormattingSettings
+    {
+        return $this->getTable();
+    }
+
+    /**
+     * @internal
+     */
+    protected function describeForFormatting(): string
+    {
+        return sprintf('column [%s]', $this->getName());
     }
 }

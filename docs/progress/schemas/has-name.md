@@ -9,7 +9,7 @@ owns:
 
 `Sylament\Schemas\Components\Concerns\HasName` holds a component's machine name: a `name` property, the `name()` setter and the `getName()` accessor.
 It ports Filament's identically-named trait, which lives in the `schemas` namespace but is consumed by the field layers above it.
-Its consumer in the port is [`Sylament\Forms\Components\Field`](../../../packages/forms/src/Components/Field.php); it stays in schemas because Filament shares it across `Field`, infolists' `Entry`, `MorphToSelect`, `Builder\Block` and the rich editor's `RichEditorTool` and `ToolbarButtonGroup`.
+Its consumers in the port are [`Sylament\Forms\Components\Field`](../../../packages/forms/src/Components/Field.php) and infolists' [`Entry`](../infolists/entry.md); it stays in schemas because Filament shares it across those two, `MorphToSelect`, `Builder\Block` and the rich editor's `RichEditorTool` and `ToolbarButtonGroup`.
 
 ## Surface
 

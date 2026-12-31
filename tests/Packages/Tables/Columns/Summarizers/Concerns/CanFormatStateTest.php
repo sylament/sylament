@@ -99,6 +99,16 @@ describe('markup', function (): void {
     });
 });
 
+it('hands its figure to formatStateUsing() alone, and its other closures no state', function (): void {
+    $summarizer = Summarizer::make()->using(static fn(): int => 12)
+        ->money('USD', divideBy: static fn(mixed $state): int => $state === null ? 1 : 100, locale: 'en_US')
+        ->prefix(static fn(mixed $state): string => get_debug_type($state) . ' ');
+
+    expect($this->renderSummarizer($summarizer))->toContainElement(Selectors::summarizerFigure('text'), 'null $12.00')
+        ->and($this->renderSummarizer(Summarizer::make()->using(static fn(): int => 12)->formatStateUsing(static fn(int $state): string => "{$state} jars")))
+        ->toContainElement(Selectors::summarizerFigure('text'), '12 jars');
+});
+
 it('hands a range its pair whole, through its closure and past its affixes', function (): void {
     $crawler = $this->renderSummarizer(Range::make()->using(static fn(): array => [1, 9])->prefix('#')->formatStateUsing(static fn(array $state): array => array_map(static fn(int $end): string => "{$end} jars", $state)));
 
@@ -106,8 +116,8 @@ it('hands a range its pair whole, through its closure and past its affixes', fun
 });
 
 it('refuses a figure it cannot print, naming its class', function (): void {
-    expect(fn(): Crawler => $this->renderSummarizer(Summarizer::make()->using(static fn(): stdClass => new stdClass())))
-        ->toThrow(LogicException::class, 'State of summarizer [' . Summarizer::class . '] must be stringable; stdClass given.');
+    expect(fn(): Crawler => $this->renderSummarizer(Sum::make()->using(static fn(): stdClass => new stdClass())))
+        ->toThrow(LogicException::class, 'State of summarizer [' . Sum::class . '] must be stringable; stdClass given.');
 });
 
 describe('messages', function (): void {

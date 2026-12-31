@@ -2,14 +2,22 @@
 
 declare(strict_types=1);
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Sylament\Schemas\State\PropertyAccessor;
 use Sylament\Tests\Fixtures\Entity\Invoice;
+use Sylament\Tests\Fixtures\Entity\Resident;
+use Sylament\Tests\Fixtures\Entity\ResidentAddress;
+use Sylament\Tests\Fixtures\Entity\ResidentRole;
+use Sylament\Tests\Fixtures\Entity\StowagePlace;
+use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Sylament\Tests\Fixtures\Schemas\Record\Anthology;
+use Sylament\Tests\Fixtures\Schemas\Record\CardShade;
 use Sylament\Tests\Fixtures\Schemas\Record\Manuscript;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptKey;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptSignatures;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptStateBag;
 use Sylament\Tests\Fixtures\Schemas\Record\ManuscriptWriter;
+use Sylament\Tests\Fixtures\Schemas\Record\Posting;
 use Sylament\Tests\Fixtures\Schemas\Record\UnmappedHostPathRedirect;
 use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 use Symfony\Component\PropertyAccess\Exception\UninitializedPropertyException;
@@ -112,6 +120,134 @@ describe('getFromRecord()', function (): void {
         expect(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'editor.name'))->toThrow(UninitializedPropertyException::class)
             ->and(fn(): mixed => $accessor->getFromRecord(new Manuscript(), 'publisher'))->toThrow(NoSuchPropertyException::class);
     });
+});
+
+describe('walkRecord()', function (): void {
+    it('answers every value a path reaches, with the object each was read off and whether it crossed a collection', function (object|array $record, string $path, array $values, array $relatedRecords, bool $isList): void {
+        $walk = $this::getContainer()->get(PropertyAccessor::class)->walkRecord($record, $path);
+
+        expect($walk->values)->toBe($values)
+            ->and($walk->relatedRecords)->toBe($relatedRecords)
+            ->and($walk->isList)->toBe($isList);
+    })->with([
+        'a property of the record' => fn(): array => [new Posting(title: 'Dune'), 'title', ['Dune'], [null], false],
+        'a to-one hop' => fn(): array => [new Posting($ada = new ManuscriptWriter('Ada')), 'author.name', ['Ada'], [$ada], false],
+        'a to-one hop to nothing' => fn(): array => [new Posting(), 'author.name', [], [], false],
+        'a null at the end of the path' => fn(): array => [new Posting($ada = new ManuscriptWriter()), 'author.name', [null], [$ada], false],
+        'a DTO getter' => fn(): array => [new ManuscriptWriter('Ada'), 'name', ['Ada'], [null], false],
+        'an array record' => fn(): array => [['meta' => ['title' => 'Arrakis']], 'meta.title', ['Arrakis'], [null], false],
+        'an object inside an array record' => fn(): array => [['author' => $ada = new ManuscriptWriter('Ada')], 'author.name', ['Ada'], [$ada], false],
+        'an array column of the record' => function (): array {
+            $posting = new Posting();
+            $posting->meta = ['title' => 'Arrakis'];
+
+            return [$posting, 'meta.title', ['Arrakis'], [null], false];
+        },
+        'an array column of a collection item' => function (): array {
+            $comment = new Posting();
+            $comment->meta = ['title' => 'Arrakis'];
+
+            return [(new Posting())->addComment($comment), 'comments.meta.title', ['Arrakis'], [$comment], true];
+        },
+        'a misspelled segment' => fn(): array => [new Posting(), 'nope', [], [], false],
+        'a misspelled hop' => fn(): array => [new Posting(), 'nope.deep', [], [], false],
+        'a hop past a scalar' => fn(): array => [new Posting(title: 'Dune'), 'title.length', [], [], false],
+        'a collection crossed' => fn(): array => [
+            (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting($bo = new ManuscriptWriter('Bo'))),
+            'comments.author.name', ['Ada', 'Bo'], [$ada, $bo], true,
+        ],
+        'a path ending on a collection' => function (): array {
+            $posting = new Posting();
+            $posting->tags = new ArrayCollection([$ada = new ManuscriptWriter('Ada'), 'plain', null]);
+
+            return [$posting, 'tags', [$ada, 'plain', null], [$ada, null, null], true];
+        },
+        'two collections, flattened depth-first' => function (): array {
+            $first = (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting($bo = new ManuscriptWriter('Bo')));
+            $second = (new Posting())->addComment(new Posting($cy = new ManuscriptWriter('Cy')));
+
+            return [(new Posting())->addComment($first)->addComment($second), 'comments.comments.author.name', ['Ada', 'Bo', 'Cy'], [$ada, $bo, $cy], true];
+        },
+        'an empty collection' => fn(): array => [new Posting(), 'comments.author.name', [], [], true],
+        'empty collections inside a collection' => fn(): array => [(new Posting())->addComment(new Posting())->addComment(new Posting()), 'comments.comments.author.name', [], [], true],
+        'a null in the middle of a list' => fn(): array => [
+            (new Posting())->addComment(new Posting($ada = new ManuscriptWriter('Ada')))->addComment(new Posting())->addComment(new Posting($cy = new ManuscriptWriter('Cy'))),
+            'comments.author.name', ['Ada', 'Cy'], [$ada, $cy], true,
+        ],
+        'a path leading back to the record' => function (): array {
+            $posting = (new Posting(title: 'Dune'))->addComment(new Posting())->addComment(new Posting());
+
+            return [$posting, 'comments.parent.title', ['Dune', 'Dune'], [$posting, $posting], true];
+        },
+        'a to-one hop back to the record' => function (): array {
+            $posting = new Posting(title: 'Dune');
+            $posting->parent = $posting;
+
+            return [$posting, 'parent.title', ['Dune'], [$posting], false];
+        },
+        'a collection item that is the record itself' => function (): array {
+            $posting = new Posting(title: 'Dune');
+            $posting->comments->add($posting);
+            $posting->comments->add($other = new Posting(title: 'Emma'));
+
+            return [$posting, 'comments.title', ['Dune', 'Emma'], [$posting, $other], true];
+        },
+        'a path ending on a collection that holds the record' => function (): array {
+            $posting = new Posting();
+            $posting->comments->add($posting);
+
+            return [$posting, 'comments', [$posting], [$posting], true];
+        },
+        'a DTO hop past a record' => fn(): array => [
+            (new Posting())->addComment($comment = new Posting($ada = new ManuscriptWriter('Ada'))),
+            'comments.author.name', ['Ada'], [$ada], true,
+        ],
+        'an enum hop' => function (): array {
+            $comment = new Posting();
+            $comment->status = CardShade::Slate;
+
+            return [(new Posting())->addComment($comment), 'comments.status.value', ['slate'], [$comment], true];
+        },
+        'an enum on the record' => function (): array {
+            $posting = new Posting();
+            $posting->status = CardShade::Slate;
+
+            return [$posting, 'status.value', ['slate'], [null], false];
+        },
+        'a date hop' => function (): array {
+            $comment = new Posting();
+            $comment->at = new DateTimeImmutable('@60');
+
+            return [(new Posting())->addComment($comment), 'comments.at.timestamp', [60], [$comment], true];
+        },
+        'an embeddable hop' => function (): array {
+            $resident = new Resident('ada@example.com', 'hash', ResidentRole::cases()[0], new DateTimeImmutable('@0'), new ResidentAddress('Main', 'Brno'));
+
+            return [['author' => $resident], 'author.address.city', ['Brno'], [$resident], false];
+        },
+        'nested embeddables' => fn(): array => [['crate' => $crate = new StowedCrate(deck: 'aft')], 'crate.label.place.deck', ['aft'], [$crate], false],
+        'an embeddable on the record' => fn(): array => [new StowedCrate(deck: 'aft'), 'label.place.deck', ['aft'], [null], false],
+        'a subclass of an embeddable' => fn(): array => [['place' => new class ('aft') extends StowagePlace {}], 'place.deck', ['aft'], [null], false],
+        'values as collection items' => function (): array {
+            $posting = new Posting();
+            $posting->tags = new ArrayCollection($items = [CardShade::Ivory, new DateTimeImmutable('@0'), new StowagePlace('aft')]);
+
+            return [$posting, 'tags', $items, [null, null, null], true];
+        },
+        'a hop off a value that is a collection item' => function (): array {
+            $comment = new Posting();
+            $comment->tags = new ArrayCollection([CardShade::Ivory]);
+
+            return [(new Posting())->addComment($comment), 'comments.tags.value', ['ivory'], [null], true];
+        },
+        'an array item of a collection' => function (): array {
+            $comment = new Posting();
+            $comment->tags = new ArrayCollection([['name' => 'x']]);
+
+            return [(new Posting())->addComment($comment), 'comments.tags.name', ['x'], [null], true];
+        },
+    ]);
+
 });
 
 describe('setOnRecord()', function (): void {

@@ -22,9 +22,12 @@ use Sylament\Schemas\Concerns\CanBeInline;
 use Sylament\Schemas\Concerns\CanBeValidated;
 use Sylament\Schemas\Concerns\CanModifyActions;
 use Sylament\Schemas\Concerns\Cloneable;
+use Sylament\Schemas\Concerns\HasChosenComponents;
 use Sylament\Schemas\Concerns\HasComponents;
+use Sylament\Schemas\Concerns\HasEntryWrapper;
 use Sylament\Schemas\Concerns\HasFieldWrapper;
 use Sylament\Schemas\Concerns\HasHeadings;
+use Sylament\Schemas\Concerns\HasInlineLabels;
 use Sylament\Schemas\Concerns\HasKey;
 use Sylament\Schemas\Concerns\HasOperation;
 use Sylament\Schemas\Concerns\HasState;
@@ -32,6 +35,8 @@ use Sylament\Schemas\Contracts\InteractsWithSchemas;
 use Sylament\Support\Components\Concerns\HasAlignment;
 use Sylament\Support\Components\Concerns\HasExtraAttributes;
 use Sylament\Support\Components\ViewComponent;
+use Sylament\Support\Concerns\HasDefaultDataFormattingSettings;
+use Sylament\Support\Contracts\HasDefaultDataFormattingSettings as HasDefaultDataFormattingSettingsContract;
 use Sylament\Support\Evaluation\ClosureParameter;
 use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -40,7 +45,7 @@ use Twig\Markup;
 
 use function Sylament\Support\filled;
 
-class Schema extends ViewComponent
+class Schema extends ViewComponent implements HasDefaultDataFormattingSettingsContract
 {
     use BelongsToLiveComponent;
     use BelongsToParentComponent;
@@ -54,14 +59,18 @@ class Schema extends ViewComponent
     use CanModifyActions;
     use Cloneable;
     use HasAlignment;
+    use HasChosenComponents;
     use HasColumns {
         getAllColumns as private getOwnAllColumns;
     }
     use HasComponents;
+    use HasDefaultDataFormattingSettings;
+    use HasEntryWrapper;
     use HasExtraAttributes;
     use HasFieldWrapper;
     use HasGap;
     use HasHeadings;
+    use HasInlineLabels;
     use HasKey;
     use HasOperation;
     use HasState;
@@ -170,6 +179,11 @@ class Schema extends ViewComponent
     public function getAllColumns(): array
     {
         return $this->getParentComponent()?->getAllColumns() ?? $this->getOwnAllColumns();
+    }
+
+    protected function getParentDataFormattingSettings(): ?HasDefaultDataFormattingSettingsContract
+    {
+        return $this->getParentComponent()?->getContainer();
     }
 
     /**

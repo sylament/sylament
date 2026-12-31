@@ -161,7 +161,7 @@ The repaint half agrees for free: `setValueOnElement()`'s checkbox arm is `value
 
 Same shape [`Radio`](radio.md#inline-is-radios-own-property-not-the-canbeinline-trait) records, and for the same reason: `ToggleButtons` declares `protected bool|Closure $isInline = false;` with its own `inline()` / `isInline()` pair and composes no trait, which is vendor-exact, while the port *does* ship a [`CanBeInline`](can-be-inline.md) trait of the same method names that `Checkbox` and `Toggle` compose.
 
-The two are not interchangeable: the trait defaults to `true` and answers to Filament's `hasInlineLabel()` guard, which the port's trait [drops](can-be-inline.md#isinline-drops-the-hasinlinelabel-guard); this property defaults to `false` and has no guard, and the word means different things on each — on a boolean field it places the control beside the field label, here it swaps the option grid for a wrapping flex row.
+The two are not interchangeable: the trait defaults to `true` and [answers `false` under an inline label](can-be-inline.md#an-inline-label-switches-isinline-off); this property defaults to `false` and has no guard, and the word means different things on each — on a boolean field it places the control beside the field label, here it swaps the option grid for a wrapping flex row.
 Radio's note carries the full argument; it applies verbatim.
 
 ### A hidden button label becomes a tag-stripped `aria-label`
@@ -266,10 +266,8 @@ Vendor starts the container's attribute bag from `getExtraAttributeBag()`, so `e
 The port's [`FieldWrapper`](../../../packages/forms/templates/components/FieldWrapper/index.html.twig) spreads it on the wrapper `<div>` for every field and the group does not repeat it — the port-wide placement, reasoned out in [`field.md`](field.md#extra-attribute-precedence-is-fixed-by-source-order) and resolved the same way by [`Radio`](radio.md#extraattributes-stays-on-the-field-wrapper) and [`Repeater`](repeater.md).
 `extraInputAttributes()` is the hatch that reaches the controls, and here it reaches **every** one of them.
 
-Vendor also hands the wrapper `class="fi-fo-toggle-buttons-wrp"` and `tabindex="-1"`, and the port emits neither.
-The class exists to feed one rule — `&.fi-fo-field-has-inline-label { & .fi-fo-field-label-col { @apply sm:pt-1.5 } }` — whose other half, the inline-label split, is unported and whose sibling arms [`field.css` omits](styles.md#the-field-stylesheet-omits-the-leading-schema-un-grow) pending schemas' `HasInlineLabel`.
-Shipping a class with no rule and a rule with no reachable selector would be dead markup twice over, so both wait for that concern, which is when the rule can be verified rather than guessed.
-The `tabindex="-1"` goes with them: nothing in the port calls `focus()` on a field wrapper.
+Vendor also hands the wrapper `class="fi-fo-toggle-buttons-wrp"` and `tabindex="-1"`.
+The port passes `sy-fo-toggle-buttons-wrp`, which the [inline-label rule](styles.md#the-inline-label-arms-select-the-wrappers-own-columns) and the table repeater's layout key off, and no `tabindex`, since nothing in the port calls `focus()` on a field wrapper.
 
 ### The `boolean()` icons resolve their alias at render, not at call time
 

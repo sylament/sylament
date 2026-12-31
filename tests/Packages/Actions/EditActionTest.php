@@ -8,6 +8,8 @@ use Sylament\Actions\Testing\TestAction;
 use Sylament\Schemas\Schema;
 use Sylament\Tests\Fixtures\Actions\RecordActionsHost;
 use Sylament\Tests\Fixtures\Actions\Selectors;
+use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\CabinetDrawer;
 use Sylament\Tests\Fixtures\Entity\CappedHeadline;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -47,6 +49,29 @@ describe('the modal', function (): void {
 
         expect($tester->render()->crawler())->toContainElement(SupportSelectors::MODAL_HEADING, 'Edit Sun')
             ->toContainButtons(SupportSelectors::MODAL_FOOTER_ACTIONS, ['Save changes', 'Cancel']);
+    });
+
+    it('fills a field its form chooses by the record, and saves it as it was when nobody touches it', function (): void {
+        $this->seed($sun = new CappedHeadline('SUN', 'Sun', slug: 'sun'));
+
+        $tester = $this->createLiveComponent(RecordActionsHost::class)->mountAction('editChosen');
+
+        expect($tester->component()->mountedActionsData)->toBe([['title' => 'Sun', 'slug' => 'sun']]);
+
+        $tester->callMountedAction()->assertActionNotMounted();
+
+        expect($this->reload($sun))->toBeRecord(title: 'Sun', slug: 'sun');
+    });
+
+    it('sends no value a display in an item shows', function (): void {
+        $cabinet = new Cabinet();
+        $cabinet->addDrawer(new CabinetDrawer('Top', ['code' => '4711', 'note' => 'Behind the door']));
+        $this->seed($cabinet);
+
+        $tester = $this->createLiveComponent(RecordActionsHost::class)->mountAction('editDrawers');
+
+        expect($tester->render()->crawler())->toContainElement('[data-display="code"]', '4711')
+            ->and($tester->component()->mountedActionsData)->toBe([['drawers' => ['record-1' => []]]]);
     });
 
     it('is headed by the bare verb when nothing names its record', function (): void {

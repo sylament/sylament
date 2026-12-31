@@ -28,6 +28,8 @@ trait Cloneable
         $clone->flushCachedAbsoluteInheritanceKey();
         $clone->flushCachedParentRepeaterItem();
         $clone->executedAfterStateUpdatedCallbacks = [];
+        $clone->assumedStateBound = null;
+        $clone->isReadingConstantState = false;
         $clone->cloneChildComponents();
         $clone->cloneActions();
 

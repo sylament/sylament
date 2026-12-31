@@ -23,3 +23,11 @@
         @apply pointer-events-none absolute opacity-0;
     }
 }
+
+.sy-fo-toggle-buttons-wrp {
+    &.sy-fo-field-has-inline-label {
+        & > .sy-fo-field-label-col {
+            @apply sm:pt-1.5;
+        }
+    }
+}

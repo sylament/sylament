@@ -91,6 +91,16 @@ describe('wrapper slots', function (): void {
             ->and($tester->fillForm(['code' => ''])->call('save')->render()->crawler()->filter(Selectors::CONTENT_COLUMN)->first()->text())
             ->toBe('Above the errors This value should not be blank. Below the errors');
     });
+
+    it('draws an action in either error-message slot inline and as a small link', function (): void {
+        $render = $this->createLiveComponent(MessageListForm::class, ['hasErrorSlotActions' => true])
+            ->fillForm(['code' => ''])
+            ->call('save')
+            ->render()
+            ->crawler();
+
+        expect($render)->toContainButtons(SchemasSelectors::SCHEMA . SupportSelectors::INLINE . ' ' . SupportSelectors::SMALL_LINK, ['Explain', 'Appeal']);
+    });
 });
 
 describe('errors', function (): void {

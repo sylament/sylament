@@ -251,6 +251,29 @@ trait HasComponents
     }
 
     /**
+     * {@see getFlatComponents()} without actions, for a walk over live state: the items of a component that repeats a
+     * schema only to show them are left out ({@see Component::getStateChildSchemas()}).
+     *
+     * @internal
+     *
+     * @return list<Component>
+     */
+    public function getFlatStateComponents(): array
+    {
+        $flatComponents = [];
+
+        foreach ($this->getComponents(withActions: false) as $component) {
+            $flatComponents[] = $component;
+
+            foreach ($component->getStateChildSchemas() as $childSchema) {
+                array_push($flatComponents, ...$childSchema->getFlatStateComponents());
+            }
+        }
+
+        return $flatComponents;
+    }
+
+    /**
      * Resolve a single component, action or action group anywhere in this
      * container by key. A string key is relative to this container's own key
      * unless `$isAbsoluteKey` is true — a filled container key is prefixed onto
@@ -297,7 +320,10 @@ trait HasComponents
 
     /**
      * Resolve the component owning an absolute state path, descending into child
-     * schemas. Never descends into the children of a component in
+     * schemas: the first that is state-bound, else the first that names the path
+     * without holding state at it. Past such a one no closure runs to build child
+     * schemas, because it may be building them from the value that one shows.
+     * Never descends into the children of a component in
      * `$skipComponentsChildContainersWhileSearching` (identity), so a component's
      * own `$get`/`$set` cannot recurse into itself. Callers pass absolute paths.
      *
@@ -305,11 +331,32 @@ trait HasComponents
      */
     public function getComponentByStatePath(string $statePath, array $skipComponentsChildContainersWhileSearching = []): ?Component
     {
+        if ($this->shownComponents !== null) {
+            return $this->findShownComponent($statePath, $skipComponentsChildContainersWhileSearching);
+        }
+
+        $unbound = null;
+
+        return $this->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound) ?? $unbound;
+    }
+
+    /**
+     * @param array<Component> $skipComponentsChildContainersWhileSearching
+     * @param Component|null   $unbound                                     the first component found that names the path without holding state at it
+     */
+    private function findStateBoundComponent(string $statePath, array $skipComponentsChildContainersWhileSearching, ?Component &$unbound): ?Component
+    {
         foreach ($this->getComponents(withActions: false) as $component) {
             $componentStatePath = $component->getStatePath();
 
             if (filled($componentStatePath) && $componentStatePath === $statePath) {
-                return $component;
+                if ($component->isStateBound()) {
+                    return $component;
+                }
+
+                $unbound ??= $component;
+
+                continue;
             }
 
             if (in_array($component, $skipComponentsChildContainersWhileSearching, strict: true)) {
@@ -317,10 +364,10 @@ trait HasComponents
             }
 
             if (blank($componentStatePath) || str_starts_with($statePath, "{$componentStatePath}.")) {
-                foreach ($component->getChildSchemas() as $childSchema) {
-                    $found = $childSchema->getComponentByStatePath($statePath, $skipComponentsChildContainersWhileSearching);
+                foreach ($component->getChildSchemas(shouldBuild: ! $unbound instanceof Component) as $childSchema) {
+                    $found = $childSchema->findStateBoundComponent($statePath, $skipComponentsChildContainersWhileSearching, $unbound);
 
-                    if ($found !== null) {
+                    if ($found instanceof Component) {
                         return $found;
                     }
                 }

@@ -9,6 +9,8 @@ use Sylament\Schemas\Components\Group;
 use Sylament\Schemas\Components\Section;
 use Sylament\Schemas\Components\Text;
 use Sylament\Schemas\Schema;
+use Sylament\Schemas\State\Get;
+use Sylament\Tests\Fixtures\Schemas\DisplayOnlyComponent;
 use Sylament\Tests\Fixtures\Schemas\Selectors;
 use Sylament\Tests\Fixtures\Support\RenderCount;
 use Twig\Markup;
@@ -94,6 +96,60 @@ describe('getComponentByStatePath', function (): void {
         expect($schema->getComponentByStatePath('data.address.city'))->toBe($city)
             ->and($schema->getComponentByStatePath('data.address'))->toBe($address)
             ->and($schema->getComponentByStatePath('data.address.city', [$address]))->toBeNull();
+    });
+
+    it('finds the component that holds the state before one that only displays it, which it finds when there is no other', function (): void {
+        $city = TextInput::make('city');
+        $shown = Group::make([DisplayOnlyComponent::make('city')])->statePath('address');
+        $address = Group::make([DisplayOnlyComponent::make('city'), $city])->statePath('address');
+        $country = DisplayOnlyComponent::make('country');
+
+        $schema = Schema::make()->statePath('data')->components([$country, $shown, Section::make()->components([$address]), DisplayOnlyComponent::make('country')]);
+
+        expect($schema->getComponentByStatePath('data.address.city'))->toBe($city)
+            ->and($schema->getComponentByStatePath('data.address'))->toBe($address)
+            ->and($schema->getComponentByStatePath('data.country'))->toBe($country);
+    });
+
+    it('builds nothing to look past a component that only displays, so what is built from its value can be', function (Closure $layout): void {
+        $schema = Schema::make()->record(['price' => 3, 'quantity' => 4])->components([
+            DisplayOnlyComponent::make('price'),
+            DisplayOnlyComponent::make('quantity'),
+            $total = DisplayOnlyComponent::make('total')->constantState(static fn(Get $get): int => $get('price') * $get('quantity')),
+            $layout(static fn(Get $get): array => $get('total') > 10 ? [Text::make('Bulk')] : []),
+        ]);
+
+        expect($this->renderViewComponent($schema))->toContainElement(Selectors::TEXT, 'Bulk')
+            ->and($total->getState())->toBe(12);
+    })->with([
+        'as the children of a layout' => [fn(Closure $children): Section => Section::make()->components($children)],
+        'in a slot of one' => [fn(Closure $children): Section => Section::make()->footer($children)],
+        'as the children of one inside another' => [fn(Closure $children): Section => Section::make()->components([Group::make($children)])],
+    ]);
+
+    it('finds a field past a component that only displays its path among the components declared, and in a closure once it has built them', function (): void {
+        $runs = 0;
+        $kind = TextInput::make('kind');
+        $size = TextInput::make('size');
+        $schema = Schema::make()->statePath('data')->components([
+            $shownSize = DisplayOnlyComponent::make('size'),
+            DisplayOnlyComponent::make('kind'),
+            Section::make()->components(static function () use (&$runs, $size): array {
+                $runs++;
+
+                return [$size];
+            }),
+            Section::make()->components([Group::make([$kind])]),
+        ]);
+
+        expect($schema->getComponentByStatePath('data.kind'))->toBe($kind)
+            ->and($schema->getComponentByStatePath('data.size'))->toBe($shownSize)
+            ->and($runs)->toBe(0);
+
+        $schema->getFlatComponents();
+
+        expect($schema->getComponentByStatePath('data.size'))->toBe($size)
+            ->and($runs)->toBe(1);
     });
 });
 

@@ -11,6 +11,9 @@ use LogicException;
 use ReflectionEnum;
 use Stringable;
 use Sylament\Schemas\Components\Component;
+use Sylament\Schemas\Components\Contracts\HasValidationConstraints;
+use Sylament\Schemas\Contracts\InteractsWithSchemas;
+use Symfony\Component\PropertyAccess\Exception\NoSuchPropertyException;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
@@ -25,8 +28,6 @@ class Get
 
     public function __invoke(string|Component $path = '', bool $isAbsolute = false): mixed
     {
-        $liveComponent = $this->component->getLiveComponent();
-
         $path = $this->component->resolveRelativeStatePath($path, $isAbsolute);
 
         $component = ($this->component->getStatePath() === $path)
@@ -36,11 +37,45 @@ class Get
                 $this->shouldSkipComponentsChildSchemasWhileSearching ? [$this->component] : [],
             );
 
-        if (!$component instanceof Component) {
-            return $this->component->getPropertyAccessor()->get($liveComponent, $path);
+        return $component instanceof Component
+            ? $component->getState()
+            : $this->getFromLiveComponent($path);
+    }
+
+    /**
+     * The host's value at a path no component names. A component that declares no validation constraints may sit on a
+     * host without the property, or on none, so it reads null there.
+     */
+    private function getFromLiveComponent(string $path): mixed
+    {
+        $isField = $this->component instanceof HasValidationConstraints;
+
+        if (! $isField && ! $this->component->getLiveComponentOrNull() instanceof InteractsWithSchemas) {
+            return null;
         }
 
-        return $component->getState();
+        $root = $this->component->getRootContainer();
+        $rootStatePath = (string) $root->getStatePath();
+        $rootState = $root->getRawState();
+
+        // While a schema is read off a record, the state its closures ask for is not in the host yet.
+        if ($rootStatePath !== '' && str_starts_with($path, "{$rootStatePath}.")) {
+            return $this->component->getPropertyAccessor()->getFromArray($rootState, mb_substr($path, mb_strlen($rootStatePath) + 1));
+        }
+
+        if ($path === $rootStatePath && $rootState !== []) {
+            return $rootState;
+        }
+
+        if ($rootStatePath === '' && array_key_exists(explode('.', $path, 2)[0], $rootState)) {
+            return $this->component->getPropertyAccessor()->getFromArray($rootState, $path);
+        }
+
+        try {
+            return $this->component->getPropertyAccessor()->get($this->component->getLiveComponent(), $path);
+        } catch (NoSuchPropertyException $exception) {
+            return $isField ? throw $exception : null;
+        }
     }
 
     /**

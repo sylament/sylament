@@ -1,0 +1,7 @@
+.sy-fo-toggle-wrp {
+    &.sy-fo-field-has-inline-label {
+        & > .sy-fo-field-label-col {
+            @apply sm:pt-0.5;
+        }
+    }
+}

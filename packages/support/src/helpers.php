@@ -58,17 +58,6 @@ function filled(mixed $value): bool
 }
 
 /**
- * Whether a file path is in its normal form, with no `.`, `..` or empty segment, so no leading `/`, and no `\\`: a
- * storage resolves any of those to another path than the one that was checked.
- *
- * @internal
- */
-function is_normal_file_path(string $path): bool
-{
-    return ! str_contains($path, '\\') && array_intersect(explode('/', $path), ['', '.', '..']) === [];
-}
-
-/**
  * Null for a blank URL, one carrying raw whitespace or control characters, one hiding a control
  * character behind an entity or, before its query or fragment, a percent escape, or one whose
  * scheme is outside the allow-list; the original string otherwise. A relative URL has no scheme

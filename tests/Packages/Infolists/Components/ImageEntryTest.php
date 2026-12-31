@@ -319,7 +319,7 @@ describe('what a client can make it show', function (): void {
             ->and($shown)->toBe(['-']);
     });
 
-    it('refuses a path with a .. segment before allowFilePathUsing is asked, unless every path is allowed', function (): void {
+    it('refuses a path that climbs out of the folder allowFilePathUsing allows, unless every path is allowed', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         $asked = [];
         $images = static fn(Closure $allow): array => [$vaulted(ImageEntry::make('cover')->checkFileExistence(false)->preventFilePathTampering(...$allow()))];
@@ -338,13 +338,13 @@ describe('what a client can make it show', function (): void {
             $shown[] = $render(static fn(): array => ['condition' => false]);
         });
 
-        // The storage resolves the segment, which is what the check is for.
+        // The storage resolves the segment, so that is the file the closure is asked about.
         expect($shown)->toBe([['-'], ['secret.png']])
-            ->and($asked)->toBe([])
+            ->and($asked)->toBe(['secret.png'])
             ->and($warnings)->toBe([]);
     });
 
-    it('refuses a path not in its normal form before allowFilePathUsing is asked, which a denied folder would pass', function (string $path): void {
+    it('asks allowFilePathUsing about the file a storage reads at a path, so none reaches a denied folder by another spelling', function (string $path, array $isAskedAbout): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         $asked = [];
         $entry = $vaulted(ImageEntry::make('cover')->checkFileExistence(false)->preventFilePathTampering(allowFilePathUsing: static function (string $file) use (&$asked): bool {
@@ -354,8 +354,15 @@ describe('what a client can make it show', function (): void {
         }));
 
         expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster(cover: $path))->components([$entry]))))->toBe(['-'])
-            ->and($asked)->toBe([]);
-    })->with(['./private/x.png', '/private/x.png', 'private\\x.png', 'private//x.png']);
+            ->and($asked)->toBe($isAskedAbout);
+    })->with([
+        'a current segment' => ['./private/x.png', ['private/x.png']],
+        'a leading slash' => ['/private/x.png', ['private/x.png']],
+        'a backslash' => ['private\\x.png', ['private/x.png']],
+        'an empty segment' => ['private//x.png', ['private/x.png']],
+        'a parent segment' => ['shared/../private/x.png', ['private/x.png']],
+        'one that leaves the storage' => ['../x.png', []],
+    ]);
 
     it('shows a stored path that has a .. segment, which the record holds', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);

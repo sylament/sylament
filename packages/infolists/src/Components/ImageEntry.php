@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sylament\Infolists\Components;
 
 use Closure;
+use League\Flysystem\FilesystemException;
+use League\Flysystem\WhitespacePathNormalizer;
 use LogicException;
 use Sylament\Schemas\Components\Component;
 use Sylament\Schemas\Components\Contracts\HasKeyedItems;
@@ -15,7 +17,6 @@ use Sylament\Support\Enums\TextSize;
 use Symfony\Contracts\Service\Attribute\Required;
 
 use function Sylament\Support\blank;
-use function Sylament\Support\is_normal_file_path;
 use function Sylament\Support\wrap;
 
 /**
@@ -112,11 +113,16 @@ class ImageEntry extends Entry
             return ! $storedValues->differ($record);
         }
 
-        // Security: a callback that asks for a prefix would admit `shared/../secret.png`, one that denies `./private/x`.
         if ($this->allowFilePathUsing instanceof Closure) {
-            return is_normal_file_path($path)
-                && $this->evaluate($this->allowFilePathUsing, ['file' => $path])
-                && ! $storedValues->differ($record);
+            try {
+                // Security: the path as the storage reads it, or a check for `shared/` would admit `shared/../secret.png`.
+                $file = new WhitespacePathNormalizer()->normalizePath($path);
+            } catch (FilesystemException) {
+                // One that leaves the storage, or that no storage reads, names no file to ask about.
+                return false;
+            }
+
+            return $this->evaluate($this->allowFilePathUsing, ['file' => $file]) && ! $storedValues->differ($record);
         }
 
         // A path somebody wrote where a save could store it, or into a state marked as the client's, is nothing to report.

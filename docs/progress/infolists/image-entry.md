@@ -52,7 +52,7 @@ That is so for a getter that decorates its own column too, such as `getCover()` 
 An allowed path still shows the default image while a managed record [holds something the database does not](../schemas/stored-values.md#what-differs-from-the-database), as after a save the record's own validation refused.
 
 A closure that answers `false` has decided: the entry draws the default image and says nothing.
-Only a path in its normal form is handed to the closure, as [the upload does](../forms/file-upload.md#only-a-path-in-its-normal-form-reaches-a-callback); a path the record stores is not judged by it, and `preventFilePathTampering(false)` allows every path.
+The closure is asked about the path as the storage reads it, as [the upload's is](../forms/file-upload.md#a-callback-is-asked-about-the-path-as-the-storage-reads-it); a path the record stores is not judged by it, and `preventFilePathTampering(false)` allows every path.
 
 Where nothing was allowed and no save could ever put the path at the entry's place, the entry draws the default image and raises an `E_USER_WARNING` naming the call, once however many of its images a render refuses, which a kernel in debug throws and any other logs: the entry has a `state()` of its own, its value comes from a `default()`, its record is an array or a class Doctrine does not map, or its path names a getter or an unmapped property.
 It is no exception because what the path is often depends on what a client types, and no value may break a page that works.

@@ -279,8 +279,8 @@ The example turns the check on for a contract field.
 
 `allowFilePathUsing:` takes a closure that returns `true` for a path the record does not hold but the field must accept.
 The example also accepts the files of a `shared/` folder.
-The closure is asked only about a plain relative path.
-A path with a `.`, `..` or empty segment, a leading `/` or a `\` is refused unless the record holds it.
+The closure receives the path as the storage reads it: `shared/../a.pdf` arrives as `a.pdf`, and `/shared/a.pdf` as `shared/a.pdf`.
+A path that leaves the storage is refused without asking.
 
 <Example name="forms/file-upload/allow-path" no-preview />
 

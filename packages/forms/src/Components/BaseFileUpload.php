@@ -10,6 +10,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToSetVisibility;
+use League\Flysystem\WhitespacePathNormalizer;
 use LogicException;
 use Sylament\Forms\Components\Contracts\HasNestedRecursiveValidationConstraints;
 use Sylament\Forms\Uploads\TemporaryUploadedFile;
@@ -37,7 +38,6 @@ use Traversable;
 
 use function Sylament\Support\blank;
 use function Sylament\Support\filled;
-use function Sylament\Support\is_normal_file_path;
 use function Sylament\Support\sanitize_url;
 use function Sylament\Support\wrap;
 
@@ -855,12 +855,19 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
             return true;
         }
 
-        // Security: a callback that asks for a prefix would admit `shared/../secret.png`, one that denies `./private/x`.
-        if ($this->allowFilePathUsing instanceof Closure && is_normal_file_path($file)) {
-            return (bool) $this->evaluateCallback($this->allowFilePathUsing, ['file' => $file]);
+        if (! $this->allowFilePathUsing instanceof Closure) {
+            return false;
         }
 
-        return false;
+        try {
+            // Security: the path as the storage reads it, or a check for `shared/` would admit `shared/../secret.png`.
+            $file = new WhitespacePathNormalizer()->normalizePath($file);
+        } catch (FilesystemException) {
+            // One that leaves the storage, or that no storage reads, names no file to ask about.
+            return false;
+        }
+
+        return (bool) $this->evaluateCallback($this->allowFilePathUsing, ['file' => $file]);
     }
 
     /**

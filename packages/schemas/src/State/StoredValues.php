@@ -502,7 +502,7 @@ class StoredValues implements ResetInterface
         $records = [];
 
         foreach ([$asked, ...array_values($manager->getUnitOfWork()->getIdentityMap()[$metadata->rootEntityName] ?? [])] as $record) {
-            if (isset($this->rows[$record]) || $manager->getUnitOfWork()->isUninitializedObject($record)
+            if ($this->hasReadRow($record) || $manager->getUnitOfWork()->isUninitializedObject($record)
                 || $manager->getClassMetadata($record::class)->getName() !== $metadata->getName()
                 || ($record !== $asked && ! $this->isComputed($manager, $record) && ! $this->holdsSharedValue($manager, $record))) {
                 continue;
@@ -522,7 +522,7 @@ class StoredValues implements ResetInterface
                     $record = is_array($result) ? $records[$selection->keyOfHydrated($result)] ?? null : null;
 
                     if ($record !== null && is_array($result[0] ?? null)) {
-                        $this->rows[$record] = ['' => $result[0]];
+                        $this->rows[$record] = [...$this->rows[$record] ?? [], '' => $result[0]];
                     }
                 }
             }
@@ -544,7 +544,7 @@ class StoredValues implements ResetInterface
         $signature = implode(' ', array_keys($joins));
 
         // Inside a transaction no row is kept, so reading ahead would read the same rows for every record.
-        if ($signature === '' && ! isset($this->rows[$record]) && ! $manager->getConnection()->isTransactionActive()) {
+        if ($signature === '' && ! $this->hasReadRow($record) && ! $manager->getConnection()->isTransactionActive()) {
             $this->queryRows($manager, $record);
         }
 
@@ -575,6 +575,14 @@ class StoredValues implements ResetInterface
         }
 
         return $row;
+    }
+
+    /**
+     * Whether its row was read without a relation, which a path across one, read before, does not answer for.
+     */
+    private function hasReadRow(object $record): bool
+    {
+        return array_key_exists('', $this->rows[$record] ?? []);
     }
 
     private function keyRecord(EntityManagerInterface $manager, object $record): string

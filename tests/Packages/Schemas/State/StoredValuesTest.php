@@ -901,6 +901,25 @@ describe('whether anything differs from it', function (): void {
             ->and($this->statementsRun())->toHaveCount($before + 1);
     });
 
+    it('reads the rows of a class with one statement after a path across an association was read of each record', function (): void {
+        $other = new Poster('Two', cover: 'two.png');
+        $other->artist = $this->poster->artist;
+        $this->poster->title = 'Changed';
+        $this->entityManager()->persist($other);
+        $this->entityManager()->flush();
+        $before = count($this->statementsRun());
+
+        foreach ([$this->poster, $other] as $poster) {
+            expect($this->values->read($poster, ['artist', 'portrait']))->toBe(['ada.png']);
+        }
+
+        expect($this->statementsRun())->toHaveCount($before + 2)
+            ->and($this->values->read($this->poster, ['cover']))->toBe(['mine.png'])
+            ->and($this->values->read($other, ['cover']))->toBe(['two.png'])
+            ->and($this->values->read($other, ['artist', 'portrait']))->toBe(['ada.png'])
+            ->and($this->statementsRun())->toHaveCount($before + 3);
+    });
+
     it('files each row of a composite key with its own record', function (Closure $lines): void {
         [$first, $second] = $lines();
         $this->seed($first, $second);

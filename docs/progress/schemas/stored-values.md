@@ -34,7 +34,7 @@ A record that waits for its generated identifier is noted once it has one, and o
 A record read from original data reaches a computed one through an association or a collection: the whole path is then read from the database, because who holds it may have been loaded while its flush was not committed.
 
 After an ordinary save this costs one statement for each class that has a written record, however many of its records an image asks about, in the batches [`IdentifierConstraint::batch()`](record-key-contract.md#the-operations-and-their-dql) makes: the rows of all computed records of the class, and of all whose column holds an object that can be changed in place, are read together the first time one is asked for.
-A path that crosses an association is read apart, record by record, and so is everything inside a transaction, where no row is kept.
+A path that crosses an association is read apart, record by record, which leaves the batch to the paths that cross none, and so is everything inside a transaction, where no row is kept.
 Nothing is noted outside a request, where no client can have written and a long process would keep every record an import wrote.
 
 ### What a record stores

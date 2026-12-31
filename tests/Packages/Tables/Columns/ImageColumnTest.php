@@ -366,6 +366,15 @@ describe('what a form wrote onto a record', function (): void {
         expect($source())->toBe('');
     });
 
+    it('draws the default image for a stored path its storage refuses to read, the rest of the table with it', function (string $path): void {
+        $this->seed(new Poster('Two', cover: $path));
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $column = $this->column;
+        PosterTable::layOut(static fn(): array => [$column(ImageColumn::make('cover')), $column(ImageColumn::make('coverPath')->checkFileExistence(false))]);
+
+        expect(($this->sources)($this->createLiveComponent(PosterTable::class)))->toBe(['mine.png', 'mine.png', '-', '-']);
+    })->with(['one that leaves the storage' => ['../../up.png'], 'one with a control character' => ["a\u{1}.png"]]);
+
     it('signs what a saved edit modal stored, a computed path included, in the response of the save', function (bool $isTransaction, bool $holdsItsRecords): void {
         $this->poster->reference = Uuid::v4();
         $this->entityManager()->flush();

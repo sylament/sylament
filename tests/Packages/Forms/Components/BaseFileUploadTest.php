@@ -115,6 +115,12 @@ describe('hydrateFiles()', function (): void {
         ]);
     });
 
+    it('drops a stored path the storage refuses to read, rather than failing the fill', function (string $path): void {
+        $tester = $this->createLiveComponent(UploadForm::class, ['record' => ['document' => ['a' => $path]]]);
+
+        expect($tester->component()->data['document'])->toBe([]);
+    })->with(['one that leaves the storage' => ['../../up.png'], 'one with a control character' => ["a\u{1}.png"]]);
+
     it('leaves a path a live request writes, though the storage lacks it', function (): void {
         $this->createLiveComponent(UploadForm::class)
             ->fillForm(['document' => 'ghost.png'])

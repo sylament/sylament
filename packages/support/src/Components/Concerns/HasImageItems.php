@@ -6,8 +6,8 @@ namespace Sylament\Support\Components\Concerns;
 
 use BackedEnum;
 use Closure;
+use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
-use League\Flysystem\UnableToCheckFileExistence;
 use LogicException;
 use Sylament\Support\Enums\TextSize;
 use Sylament\Support\Filesystem\FilesystemRegistry;
@@ -442,17 +442,16 @@ trait HasImageItems
 
         $storage = $this->getDisk($state, $relatedRecord);
 
-        if ($this->shouldCheckFileExistence($state, $relatedRecord)) {
-            try {
-                if (!$storage->fileExists($state)) {
-                    return null;
-                }
-            } catch (UnableToCheckFileExistence) {
+        try {
+            if ($this->shouldCheckFileExistence($state, $relatedRecord) && ! $storage->fileExists($state)) {
                 return null;
             }
-        }
 
-        return $this->getFilesystemRegistry()->getFileUrl($storage, $state, $this->getVisibility($state, $relatedRecord));
+            return $this->getFilesystemRegistry()->getFileUrl($storage, $state, $this->getVisibility($state, $relatedRecord));
+        } catch (FilesystemException) {
+            // A path a storage cannot answer for, or refuses to read, draws the default image rather than failing the page.
+            return null;
+        }
     }
 
     /**

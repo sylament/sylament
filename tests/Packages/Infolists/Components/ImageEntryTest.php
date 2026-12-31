@@ -404,6 +404,18 @@ describe('what a client can make it show', function (): void {
             ->and(RecordingStorage::$asked)->not->toContain('secret.png');
     });
 
+    it('draws the default image for a stored path its storage refuses to read, rather than failing the page', function (string $path, bool $isChecked): void {
+        $this->seed($poster = new Poster('Two', cover: $path));
+        $vaulted = ImageProbe::vaulted($this->vault);
+
+        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record($this->reload($poster))->components([
+            $vaulted(ImageEntry::make('cover')->checkFileExistence($isChecked)),
+        ]))))->toBe(['-']);
+    })->with([
+        'one that leaves the storage' => ['../../up.png'],
+        'one with a control character' => ["a\u{1}.png"],
+    ])->with(['checked' => [true], 'not checked' => [false]]);
+
     it('keeps the stored path of a FileUpload beside it', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         $registry = $this->vault;

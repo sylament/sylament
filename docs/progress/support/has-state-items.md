@@ -130,6 +130,9 @@ Both are Sylament-only members with rows in [translations.md's no-Filament-sourc
 With `visibility()` unset, [the registry's minting](filesystem-registry.md#getfileurl-mints-the-browser-facing-url) still reads each file's own visibility from the storage, one metadata call per image, and reads a visibility it cannot retrieve as private, which gets a temporary URL where the storage can sign one and no URL otherwise.
 A column over a storage where per-file calls are expensive (S3) wants both knobs: `checkFileExistence(false)` **and** an explicit `visibility('public')`, which together touch the storage never.
 
+A `FilesystemException` from the probe or from the minting draws the default image, as Filament catches it: a stored path such as `../../up.png`, or one with a control character, is one Flysystem refuses to read, and no value may fail a whole page.
+[`hydrateFiles()`](../forms/file-upload.md#hydratefiles-is-not-a-security-boundary) drops such a path likewise.
+
 ### `square()` emits no class
 
 Filament's `fi-circular` has a stylesheet rule (`rounded-full`); `fi-square` does not exist, and `isSquare()`'s only effect is width defaulting to the height.

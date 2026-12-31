@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Forms\Components;
 
 use Closure;
+use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToRetrieveMetadata;
@@ -684,8 +685,8 @@ abstract class BaseFileUpload extends Field implements AcceptsUploadedFiles, Has
     {
         try {
             return $this->getDisk()->fileExists($file);
-        } catch (UnableToCheckFileExistence) {
-            // A storage that cannot answer is treated as no longer holding the file, so the form
+        } catch (FilesystemException) {
+            // A path a storage cannot answer for, or refuses to read, is treated as one it no longer holds, so the form
             // renders without it rather than failing the whole hydration.
             return false;
         }

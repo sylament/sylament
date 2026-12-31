@@ -58,13 +58,14 @@ function filled(mixed $value): bool
 }
 
 /**
- * Whether a path has a `..` segment, by `/` or `\\`, which a storage resolves out of the folder the path begins in.
+ * Whether a file path is in its normal form, with no `.`, `..` or empty segment, so no leading `/`, and no `\\`: a
+ * storage resolves any of those to another path than the one that was checked.
  *
  * @internal
  */
-function has_parent_directory_segment(string $path): bool
+function is_normal_file_path(string $path): bool
 {
-    return in_array('..', explode('/', str_replace('\\', '/', $path)), true);
+    return ! str_contains($path, '\\') && array_intersect(explode('/', $path), ['', '.', '..']) === [];
 }
 
 /**

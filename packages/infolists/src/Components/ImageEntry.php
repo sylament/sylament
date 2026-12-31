@@ -15,7 +15,7 @@ use Sylament\Support\Enums\TextSize;
 use Symfony\Contracts\Service\Attribute\Required;
 
 use function Sylament\Support\blank;
-use function Sylament\Support\has_parent_directory_segment;
+use function Sylament\Support\is_normal_file_path;
 use function Sylament\Support\wrap;
 
 /**
@@ -112,9 +112,9 @@ class ImageEntry extends Entry
             return ! $storedValues->differ($record);
         }
 
-        // Security: a callback that asks for a prefix would admit `shared/../secret.png`.
+        // Security: a callback that asks for a prefix would admit `shared/../secret.png`, one that denies `./private/x`.
         if ($this->allowFilePathUsing instanceof Closure) {
-            return ! has_parent_directory_segment($path)
+            return is_normal_file_path($path)
                 && $this->evaluate($this->allowFilePathUsing, ['file' => $path])
                 && ! $storedValues->differ($record);
         }

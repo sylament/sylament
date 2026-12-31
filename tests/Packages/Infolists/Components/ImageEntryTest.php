@@ -277,6 +277,19 @@ describe('what a client can make it show', function (): void {
             ->and($warnings)->toBe([]);
     });
 
+    it('refuses a path not in its normal form before allowFilePathUsing is asked, which a denied folder would pass', function (string $path): void {
+        $vaulted = ImageProbe::vaulted($this->vault);
+        $asked = [];
+        $entry = $vaulted(ImageEntry::make('cover')->checkFileExistence(false)->preventFilePathTampering(allowFilePathUsing: static function (string $file) use (&$asked): bool {
+            $asked[] = $file;
+
+            return ! str_starts_with($file, 'private/');
+        }));
+
+        expect(ImageProbe::shown($this->renderViewComponent(Schema::make()->record(new Poster(cover: $path))->components([$entry]))))->toBe(['-'])
+            ->and($asked)->toBe([]);
+    })->with(['./private/x.png', '/private/x.png', 'private\\x.png', 'private//x.png']);
+
     it('shows a stored path that has a .. segment, which the record holds', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);
         $poster = new Poster('Two', cover: 'shared/../mine.png');

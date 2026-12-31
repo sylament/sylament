@@ -11,7 +11,7 @@ use function Sylament\Support\diff_for_humans;
 use function Sylament\Support\except;
 use function Sylament\Support\filled;
 use function Sylament\Support\get_record_label;
-use function Sylament\Support\has_parent_directory_segment;
+use function Sylament\Support\is_normal_file_path;
 use function Sylament\Support\only;
 use function Sylament\Support\plural;
 use function Sylament\Support\sanitize_css_color;
@@ -63,17 +63,24 @@ it('wraps null into an empty array and a scalar or object into a one-element arr
         ->and(wrap($object))->toBe([$object]);
 });
 
-it('finds a .. segment of a path, by either separator, and none in a name that holds two dots', function (string $path, bool $hasSegment): void {
-    expect(has_parent_directory_segment($path))->toBe($hasSegment);
+it('tells a file path in its normal form, which a storage resolves to nothing other than it reads', function (string $path, bool $isNormal): void {
+    expect(is_normal_file_path($path))->toBe($isNormal);
 })->with([
-    'between slashes' => ['shared/../secret.png', true],
-    'between backslashes' => ['shared\\..\\secret.png', true],
-    'at the start' => ['../secret.png', true],
-    'at the end' => ['shared/..', true],
-    'the whole path' => ['..', true],
-    'two dots inside a name' => ['shared/a..b.png', false],
-    'three dots' => ['shared/.../a.png', false],
-    'a name that begins with two dots' => ['shared/..a.png', false],
+    'a name' => ['a.png', true],
+    'below folders' => ['shared/a b/a.png', true],
+    'two dots inside a name' => ['shared/a..b.png', true],
+    'three dots' => ['shared/.../a.png', true],
+    'a name that begins with two dots' => ['shared/..a.png', true],
+    'a hidden file' => ['shared/.a.png', true],
+    'a parent segment' => ['shared/../secret.png', false],
+    'a parent segment at the end' => ['shared/..', false],
+    'the parent alone' => ['..', false],
+    'a current segment' => ['./private/x.png', false],
+    'a current segment inside' => ['shared/./b.png', false],
+    'an empty segment' => ['shared//a.png', false],
+    'a leading slash' => ['/private/x.png', false],
+    'a trailing slash' => ['shared/', false],
+    'a backslash' => ['private\\x.png', false],
 ]);
 
 it('refuses a URL the browser could read as something other than it shows', function (mixed ...$arguments): void {

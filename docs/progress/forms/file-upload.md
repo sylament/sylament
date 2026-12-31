@@ -46,7 +46,7 @@ The storage seam itself is support's [`FilesystemRegistry`](../support/filesyste
 | [`buildValidationConstraints(): list<Constraint>`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`getValidationRules()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
 | `ARRAY_VALIDATION_RULES` / `isArrayValidationRule()` | [`BaseFileUpload`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | skipped | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
 | `dehydrateValidationRules()` | [`dehydrateValidationRules()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | skipped | — | [diverges](#the-filename-maps-path-needs-no-nullable-entry) |
-| [`preventFilePathTampering()` / `shouldPreventFilePathTampering()` / `isFilePathAuthorized()` / `getOriginalFilePaths()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`BaseFileUpload`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-tampering-gate-reads-the-records-current-value) · [diverges](#a-path-with-a-parent-directory-segment-reaches-no-callback) |
+| [`preventFilePathTampering()` / `shouldPreventFilePathTampering()` / `isFilePathAuthorized()` / `getOriginalFilePaths()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`BaseFileUpload`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-tampering-gate-reads-the-records-current-value) · [diverges](#only-a-path-in-its-normal-form-reaches-a-callback) |
 | [`acceptedFileTypes()` / `getAcceptedFileTypes()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`acceptedFileTypes()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#the-arrayable-arm-of-acceptedfiletypes-becomes-iterable) |
 | [`maxSize()` / `minSize()` / `getMaxSize()` / `getMinSize()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`maxSize()` / `minSize()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [diverges](#per-file-constraints-run-at-upload-time-collection-constraints-at-save) |
 | [`maxFiles()` / `minFiles()` / `getMaxFiles()` / `getMinFiles()`](../../../packages/forms/src/Components/BaseFileUpload.php) | [`maxFiles()` / `minFiles()`](../../../vendor/filament/forms/src/Components/BaseFileUpload.php) | done | — | [semantics](#the-ceiling-on-browser-driven-writes) |
@@ -359,10 +359,11 @@ The gate fails closed exactly as Filament's does for a non-model.
 
 It stays opt-in, with Filament's warning: without it, a stored path in the bag is client-controlled and is passed through to the storage untouched.
 
-### A path with a parent directory segment reaches no callback
+### Only a path in its normal form reaches a callback
 
 Filament hands `allowFilePathUsing` every path the record does not hold, so a check by prefix, `str_starts_with($file, 'shared/')`, admits `shared/../secret.png`, which a storage resolves to `secret.png`.
-Here a path with a `..` segment, by `/` or `\`, is refused before the callback is asked, whatever the callback would answer.
+A check that denies a folder, `! str_starts_with($file, 'private/')`, is passed by `./private/x.png`, `/private/x.png` and `private\x.png` likewise.
+Here only a path in its normal form is handed to the callback, whatever it would answer: one with no `.`, `..` or empty segment, so no leading or trailing `/`, and no `\`.
 A path the record already holds stays accepted.
 
 ### The tampering gate excludes our own tokens

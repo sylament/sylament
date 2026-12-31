@@ -8,7 +8,7 @@ owns:
 
 [`Sylament\Schemas\State\StoredValues`](../../../packages/schemas/src/State/StoredValues.php) is the one place that knows what the database holds.
 [`ImageEntry`](../infolists/image-entry.md#an-image-entry-shows-only-what-the-database-stores-unless-told-otherwise) and [`ImageColumn`](../tables/image-column.md#a-column-signs-what-the-database-stores) ask it before they give a path a URL.
-It is one service a request, forgotten at `kernel.reset`, and it hears `onFlush`, `postPersist`, `postUpdate` and `postFlush` on every entity manager through DoctrineBundle's `doctrine.event_listener` tag, and `kernel.view` and `kernel.exception`.
+It is one service a request, forgotten at `kernel.reset`, and it hears `onFlush`, `postPersist`, `postUpdate` and `postFlush` on every entity manager through DoctrineBundle's `doctrine.event_listener` tag, and `kernel.view`, `kernel.exception` and `kernel.response`.
 
 ## Surface
 
@@ -16,7 +16,7 @@ It is one service a request, forgotten at `kernel.reset`, and it hears `onFlush`
 | --- | --- | --- | --- | --- |
 | [`isMapped()` / `read()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-a-record-stores) |
 | [`differ()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#what-differs-from-the-database) |
-| [`onFlush()` / `postPersist()` / `postUpdate()` / `postFlush()` / `onDraw()` / `reset()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#when-original-data-answers) · [semantics](#a-rollback-leaves-the-second-level-cache-holding-what-was-written) · [semantics](#what-nothing-here-can-see) |
+| [`onFlush()` / `postPersist()` / `postUpdate()` / `postFlush()` / `onDraw()` / `evictComputed()` / `reset()`](../../../packages/schemas/src/State/StoredValues.php) | — (Sylament-only) | done | — | [semantics](#when-original-data-answers) · [semantics](#a-rollback-leaves-the-second-level-cache-holding-what-was-written) · [semantics](#what-nothing-here-can-see) |
 
 ## Semantics
 
@@ -63,8 +63,8 @@ A closure that writes onto a record while the page is drawn is therefore not see
 ### A rollback leaves the second-level cache holding what was written
 
 Doctrine fills an entity's second-level cache as its own transaction commits, so a transaction around it that rolls back leaves the written values there, for every later request.
-As the response is drawn, on `kernel.view` or `kernel.exception`, every computed record of a cached class is evicted.
-A controller that returns its own `Response` after such a rollback is not covered.
+As the response is drawn, on `kernel.view` or `kernel.exception`, and as it leaves, on `kernel.response`, every computed record of a cached class is evicted, and so is every cached to-many association of a computed record, cached class or not.
+The last of these is what a redirect after a rolled back write passes, which draws nothing.
 
 ### What nothing here can see
 

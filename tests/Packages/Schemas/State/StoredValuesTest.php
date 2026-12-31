@@ -15,6 +15,7 @@ use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
 use Sylament\Tests\Fixtures\Entity\JarSeal;
+use Sylament\Tests\Fixtures\Entity\LanternDisplay;
 use Sylament\Tests\Fixtures\Entity\OrderLine;
 use Sylament\Tests\Fixtures\Entity\Plant;
 use Sylament\Tests\Fixtures\Entity\Poster;
@@ -28,9 +29,11 @@ use Sylament\Tests\Fixtures\Entity\StowedCrate;
 use Sylament\Tests\Fixtures\Infolists\Record\PosterStamp;
 use Sylament\Tests\Fixtures\SecondaryEntity\Observatory;
 use Sylament\Tests\Infrastructure\Doctrine\TestPlatform;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -655,6 +658,53 @@ describe('a record a flush computed', function (): void {
         $this->values->onDraw();
 
         expect($cache?->containsEntity(CachedLantern::class, $lantern->id))->toBeFalse();
+    });
+
+    it('evicts the cached members of its to-many, which a rollback leaves too, whether or not it is cached itself', function (): void {
+        $first = new CachedLantern('oil');
+        $display = new LanternDisplay();
+        $display->lanterns->add($first);
+        $this->seed($first, $second = new CachedLantern('gas'), $display);
+        $display = $this->entityManager()->find(LanternDisplay::class, $display->id);
+        $display->lanterns->count();
+        $this->values->reset();
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $display->lanterns->add($this->entityManager()->find(CachedLantern::class, $second->id));
+        $this->entityManager()->flush();
+        $connection->rollBack();
+
+        $this->values->onDraw();
+        $this->entityManager()->clear();
+
+        expect($this->entityManager()->find(LanternDisplay::class, $display->id)->lanterns)->toHaveCount(1);
+    });
+
+    it('evicts it as a response leaves too, which a controller that redirects never draws, and starts no draw there', function (): void {
+        $this->seed($lantern = new CachedLantern('oil'));
+        $lantern = $this->entityManager()->find(CachedLantern::class, $lantern->id);
+        $values = $this::getContainer()->get(StoredValues::class);
+        $connection = $this->entityManager()->getConnection();
+        $connection->beginTransaction();
+        $lantern->name = 'typed';
+        $this->entityManager()->flush();
+        $connection->rollBack();
+
+        $this::getContainer()->get('event_dispatcher')->dispatch(
+            new ResponseEvent($this::getContainer()->get('kernel'), Request::create('/', 'POST'), HttpKernelInterface::MAIN_REQUEST, new RedirectResponse('/')),
+            KernelEvents::RESPONSE,
+        );
+
+        expect($this->entityManager()->getCache()?->containsEntity(CachedLantern::class, $lantern->id))->toBeFalse();
+
+        $values->reset();
+        $this->poster = $this->entityManager()->find(Poster::class, $this->poster->id);
+
+        expect($values->differ())->toBeFalse();
+
+        $this->poster->cover = 'other.png';
+
+        expect($values->differ())->toBeTrue();
     });
 
     it('differs while a transaction it was written in is open', function (): void {

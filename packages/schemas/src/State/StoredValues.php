@@ -95,16 +95,31 @@ class StoredValues implements ResetInterface
 
     /**
      * A live request draws its component after its action, in answer to one of these two events, and writes nothing more.
-     * A rollback leaves in the second-level cache what was written, so the cache forgets every computed record first.
      */
     public function onDraw(): void
     {
         $this->isDrawing = true;
         $this->drawnDifference = null;
+        $this->evictComputed();
+    }
 
+    /**
+     * A rollback leaves in the second-level cache what was written, so the cache forgets every computed record and its
+     * to-many associations: before the response is drawn, and as it leaves, which a redirect does without being drawn.
+     */
+    public function evictComputed(): void
+    {
         foreach ($this->computed as [$manager, $class, $identifier]) {
-            if ($manager->getClassMetadata($class)->cache !== null) {
+            $metadata = $manager->getClassMetadata($class);
+
+            if ($metadata->cache !== null) {
                 $manager->getCache()?->evictEntity($class, $identifier);
+            }
+
+            foreach ($metadata->associationMappings as $name => $mapping) {
+                if ($mapping->isToMany() && isset($mapping->cache)) {
+                    $manager->getCache()?->evictCollection($class, $name, $identifier);
+                }
             }
         }
     }

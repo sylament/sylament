@@ -106,6 +106,7 @@ class SylamentSchemasBundle extends SylamentBundle
             ->tag('doctrine.event_listener', ['event' => 'postFlush', 'priority' => -1024])
             ->tag('kernel.event_listener', ['event' => 'kernel.view', 'method' => 'onDraw', 'priority' => 1024])
             ->tag('kernel.event_listener', ['event' => 'kernel.exception', 'method' => 'onDraw', 'priority' => 1024])
+            ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'evictComputed'])
             ->tag('kernel.reset', ['method' => 'reset'])
             ->alias(StoredValues::class, 'sylament_schemas.stored_values');
     }

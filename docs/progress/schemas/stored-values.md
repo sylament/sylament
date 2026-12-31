@@ -58,6 +58,7 @@ A decimal string is compared without its trailing zeros, since a server pads the
 So a value the database changes as it stores it, such as a decimal string it rounds or a `CHAR` it pads, hides computed and allowed images for the request that wrote it, and a `blob` column, whose two streams never compare as one, for every request that wrote its record: both fail closed.
 A `postLoad` listener that changes a mapped field, decrypting or trimming it, makes its record differ in every request a client wrote: Doctrine would write that change at the next flush, and telling it from a client's write would cost a comparison at every load.
 The inverse side of an association of a computed record must point back at it, since only the owning side is written.
+An identifier is compared with the one the record is managed under, because no flush writes a changed one.
 While a transaction is open, every computed record counts as differing, and so does a computed record the application still holds after its manager let go of it, as after `flush()` and `clear()`.
 A flush that wrote rows of a join table inside a transaction leaves nothing certain, because no row of a record shows them.
 
@@ -71,6 +72,7 @@ A closure that writes onto a record while the page is drawn is therefore not see
 
 A getter may read a property Doctrine does not map, which a form can write and nothing can compare with the database.
 `withoutUnmappedValues()` answers a copy of the record that holds what Doctrine maps and no more, made as Doctrine makes a record, without its constructor, so an unmapped property has its declared default.
+An object a column holds that can be changed in place is taken from the record's row, since it may hold more than its type stores.
 Every record the copy reaches is a copy too, each filled as it is first read, so a getter that crosses an association finds nothing typed there either, and no more of the graph is copied than it follows.
 What a getter answers of the copy is therefore the server's as long as nothing [differs](#what-differs-from-the-database).
 In a request no client can have written it answers the record itself.

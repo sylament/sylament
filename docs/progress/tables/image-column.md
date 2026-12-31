@@ -56,6 +56,7 @@ A getter over its own column may answer other than the column holds, such as the
 It may also read a property Doctrine does not map, `return $this->draft ?? $this->cover`, which a form writes and nothing can compare.
 So in a request a client can have written it gets a URL for what it answers of [the mapped values alone](../schemas/stored-values.md#what-the-mapped-values-alone-make-of-a-record), its `default()` standing in for a blank one.
 A getter that keeps its answer in an unmapped property keeps its image; one that needs a service or a value a `postLoad` listener put into the record shows none in a live request.
+The copy loads a collection whole, so such a getter that asks an `EXTRA_LAZY` one for its `first()` or `count()` loads all of it there.
 Where a `postLoad` listener changes a mapped field of a record on the page, that record [differs](../schemas/stored-values.md#what-differs-from-the-database) in every live request, so a column over such a getter shows nothing there.
 
 A column needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why), and its `url()` closure is not asked about a path it refused.

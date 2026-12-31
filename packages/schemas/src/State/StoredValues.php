@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Schemas\State;
 
 use BackedEnum;
+use DateTime;
 use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -423,7 +424,14 @@ class StoredValues implements ResetInterface
             $manager->initializeObject($record);
 
             foreach ($metadata->getFieldNames() as $name) {
-                $metadata->setFieldValue($copy, $name, $metadata->getFieldValue($record, $name));
+                $value = $metadata->getFieldValue($record, $name);
+
+                // An object a column holds may hold more than its column stores, so the row's own stands in for it.
+                $metadata->setFieldValue($copy, $name, match (true) {
+                    $this->isShared($value) => $this->queryRow($manager, $record, [])[$name] ?? null,
+                    $value instanceof DateTime => clone $value,
+                    default => $value,
+                });
             }
 
             foreach ($metadata->getAssociationNames() as $name) {
@@ -817,7 +825,16 @@ class StoredValues implements ResetInterface
         }
 
         foreach ($metadata->getFieldNames() as $name) {
-            if ($metadata->isIdentifier($name) || ! array_key_exists($name, $original)) {
+            if ($metadata->isIdentifier($name)) {
+                // No flush writes a changed identifier, so it is compared with the one the record is managed under.
+                if (IdentifierFields::printable($metadata->getFieldValue($record, $name)) !== IdentifierFields::printable($manager->getUnitOfWork()->getEntityIdentifier($record)[$name] ?? null)) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if (! array_key_exists($name, $original)) {
                 continue;
             }
 

@@ -101,17 +101,18 @@ describe('what a client can make it show', function (): void {
         });
 
         expect($shown)->toContain('-')
-            ->and($shown)->not->toContain('mine.png', 'theirs.png')
-            ->and(RecordingStorage::$asked)->not->toContain('theirs.png');
+            ->and($shown)->not->toContain('mine.png', 'own.png', 'theirs.png')
+            ->and(RecordingStorage::$asked)->not->toContain('own.png', 'theirs.png');
     })->with([
         // `prints.poster.cover` is the poster's own file, which no print stores.
         'a relation repeater' => [
             static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))])],
             static fn(Testable $component): Testable => $component->set('data.prints', ['poster' => ['cover' => 'mine.png']]),
         ],
+        // `prints.poster.artist.portrait` is the file of the poster's artist.
         'a relation repeater, by a key with a dot, which adds two segments' => [
-            static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('cover'), $vaulted(ImageEntry::make('cover'))])],
-            static fn(Testable $component): Testable => $component->set('data.prints', ['poster.x' => ['cover' => 'any.png'], 'poster' => ['x' => ['cover' => 'mine.png']]]),
+            static fn(Closure $vaulted): array => [Repeater::make('prints')->relationship()->components([TextInput::make('portrait'), $vaulted(ImageEntry::make('portrait'))])],
+            static fn(Testable $component): Testable => $component->set('data.prints', ['poster.artist' => ['portrait' => 'any.png'], 'poster' => ['artist' => ['portrait' => 'own.png']]]),
         ],
         "a repeatable entry over \$get()" => [
             static fn(Closure $vaulted): array => [TextInput::make('q'), RepeatableEntry::make('prints')->state(static fn(Get $get) => $get('q'))->components([$vaulted(ImageEntry::make('cover'))])],

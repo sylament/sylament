@@ -739,6 +739,15 @@ describe('what the mapped values alone make of a record', function (): void {
 
         expect($this->values->withoutUnmappedValues($this->poster))->toBe($this->poster);
     });
+
+    it('takes an object its column holds from the database, with nothing the column does not store', function (): void {
+        $this->poster->stamp = new PosterStamp('stamp.png');
+        $this->entityManager()->flush();
+        $this->poster->stamp->note = 'typed.png';
+
+        expect($this->values->differ())->toBeFalse()
+            ->and($this->values->withoutUnmappedValues($this->poster)->stamp)->toEqual(new PosterStamp('stamp.png'));
+    });
 });
 
 describe('whether anything differs from it', function (): void {
@@ -1045,6 +1054,12 @@ describe('whether anything differs from it', function (): void {
         }
 
         expect($this->values->differ($clause))->toBeFalse();
+    });
+
+    it('finds a written identifier, which no flush stores', function (): void {
+        $this->poster->id = 4711;
+
+        expect($this->values->differ())->toBeTrue();
     });
 
     it('finds a record never stored where a flush wrote a to-one the database holds none of', function (): void {

@@ -185,15 +185,19 @@ class StoredValues implements ResetInterface
     }
 
     /**
-     * Whether a managed record, or the one given, holds something the database does not. Asked only where a client can
-     * have written: in a live request, and in one whose method is not safe.
+     * Whether a client can have made what a record holds: {@see holdsUnstoredValues()}, asked in a live request and in
+     * one whose method is not safe alone.
      */
     public function differ(?object $record = null): bool
     {
-        if (! $this->mayHoldClientValues()) {
-            return false;
-        }
+        return $this->mayHoldClientValues() && $this->holdsUnstoredValues($record);
+    }
 
+    /**
+     * Whether a managed record, or the one given, holds something the database does not, whoever wrote it.
+     */
+    public function holdsUnstoredValues(?object $record = null): bool
+    {
         if ($record !== null && $this->isNeverStored($record)) {
             return true;
         }

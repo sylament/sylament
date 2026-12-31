@@ -47,6 +47,7 @@ Each block wraps its region inside the region's condition, and all are captured 
 
 `preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => …)` answers for each path the record does not store at the entry's place, with `$file` beside the usual injections, and `preventFilePathTampering(false)` allows every path.
 A path from a getter, a `state()` or `default()` closure, an array row or a class Doctrine does not map needs it, because nothing here can tell whether a client wrote it.
+That is so for a getter that decorates its own column too, such as `getCover()` answering the path below an upload folder: the database stores another path there.
 An allowed path still shows the default image while a managed record [holds something the database does not](../schemas/stored-values.md#what-differs-from-the-database), as after a save the record's own validation refused.
 
 A closure that answers `false` has decided: the entry draws the default image and says nothing.
@@ -54,7 +55,8 @@ A path with a `..` segment, by `/` or `\\`, is refused before the closure is ask
 
 Where nothing was allowed and no save could ever put the path at the entry's place, the entry draws the default image and raises an `E_USER_WARNING` naming the call, which a kernel in debug throws and any other logs: the entry has a `state()` of its own, its value comes from a `default()`, its record is an array or a class Doctrine does not map, or its path names a getter or an unmapped property.
 It is no exception because what the path is often depends on what a client types, and no value may break a page that works.
-Where the place is mapped, a typed path, a new or detached record and a [state marked as the client's](../schemas/component.md) draw the default image silently, because the client brought that about.
+Where the place is mapped, a new or detached record, a record that holds what the database does not and a [state marked as the client's](../schemas/component.md) draw the default image silently, because somebody wrote there, a client or a listener or a controller.
+A getter that answers another path while the record holds just what the database does raises the warning.
 
 An item of a `RepeatableEntry` that is no record holds a part of the record around the entry, so its paths are looked up there, from the repeatable's own path on.
 

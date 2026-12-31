@@ -12,8 +12,6 @@ use Sylament\Support\Components\Concerns\HasImageItems;
 use Sylament\Support\Enums\TextSize;
 use Symfony\Contracts\Service\Attribute\Required;
 
-use function Sylament\Support\wrap;
-
 class ImageColumn extends Column
 {
     use CanWrap;
@@ -49,8 +47,8 @@ class ImageColumn extends Column
     }
 
     /**
-     * Security: a column over a mapped place shows only what the database stores there. Any other path, a getter's, a
-     * state() closure's or an array row's, gets no URL while a managed record holds something the database does not.
+     * Security: a path gets a URL while no managed record holds something the database does not, a column over a mapped
+     * place also for what the database stores there.
      */
     protected function canResolveStoredFile(string $path): bool
     {
@@ -72,15 +70,12 @@ class ImageColumn extends Column
         }
 
         $separator = $this->getSeparator();
-        $isStored = array_any(
+
+        // A getter may answer other than its column holds, which is the server's while nothing differs.
+        return array_any(
             $this->readStoredValues(static fn(): array => $storedValues->read($record, $segments)),
             static fn(mixed $value): bool => is_string($value)
                 && ($value === $path || ($separator !== null && $separator !== '' && in_array($path, explode($separator, $value), true))),
-        );
-
-        // A default() path stands in for what the record does not hold, as a state() closure's does.
-        return $isStored || ($this->defaultState !== null
-            && in_array($path, wrap($this->getDefaultState()), true)
-            && ! $storedValues->differ($record));
+        ) || ! $storedValues->differ($record);
     }
 }

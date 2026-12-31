@@ -17,6 +17,7 @@ use Sylament\Support\Enums\TextSize;
 use Sylament\Support\Filesystem\FilesystemRegistry;
 use Sylament\Tables\Columns\ImageColumn;
 use Sylament\Tables\Testing\Testable;
+use Sylament\Tests\Fixtures\Entity\FolderedPoster;
 use Sylament\Tests\Fixtures\Entity\Poster;
 use Sylament\Tests\Fixtures\Infolists\RecordingStorage;
 use Sylament\Tests\Fixtures\Schemas\Record\Memo;
@@ -26,6 +27,8 @@ use Sylament\Tests\Fixtures\Tables\PosterTable;
 use Sylament\Tests\Fixtures\Tables\Selectors;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Uuid;
 use Twig\Markup;
@@ -345,6 +348,23 @@ describe('what a form wrote onto a record', function (): void {
         'arrays' => [static fn(Poster $poster): array => ['id' => $poster->id, 'cover' => $poster->cover]],
         'objects' => [static fn(Poster $poster): object => (object) ['id' => $poster->id, 'cover' => $poster->cover]],
     ]);
+
+    it('signs what a getter over its own column answers, until a record differs', function (): void {
+        $vault = RecordingStorage::registry($this::getContainer()->getParameter('sylament_tests.worker_dir') . '/vault', ['uploads/mine.png']);
+        $this->seed($record = new FolderedPoster('One', cover: 'mine.png'));
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $this::getContainer()->get(RequestStack::class)->push(Request::create('/', 'POST'));
+        $record = $this->entityManager()->find(FolderedPoster::class, $record->id);
+        $column = ImageColumn::make('cover');
+        $column->setFilesystemRegistry($vault);
+        $source = fn(): ?string => $this->renderViewComponent($column->record($record))->filter('img')->attr('src');
+
+        expect($source())->toStartWith('https://files.example.com/uploads/mine.png?expires=');
+
+        $record->setCover('secret.png');
+
+        expect($source())->toBe('');
+    });
 
     it('signs what a saved edit modal stored, a computed path included, in the response of the save', function (bool $isTransaction, bool $holdsItsRecords): void {
         $this->poster->reference = Uuid::v4();

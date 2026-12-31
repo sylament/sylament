@@ -27,6 +27,7 @@ use Sylament\Support\Enums\TextSize;
 use Sylament\Tables\Columns\ImageColumn;
 use Sylament\Tables\Testing\Testable;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
+use Sylament\Tests\Fixtures\Entity\FolderedPoster;
 use Sylament\Tests\Fixtures\Entity\Poster;
 use Sylament\Tests\Fixtures\Entity\PosterArtist;
 use Sylament\Tests\Fixtures\Entity\PosterPrint;
@@ -186,6 +187,27 @@ describe('what a client can make it show', function (): void {
         }],
         'a state marked as raw' => [static fn(Closure $vaulted): Schema => Schema::make()->state(['cover' => 'secret.png'])->constantStateFromRawState()->components([$vaulted(ImageEntry::make('cover'))])],
     ]);
+
+    it('warns for a getter over its own column until it is allowed, and says nothing of a record written onto', function (): void {
+        $vault = RecordingStorage::registry($this::getContainer()->getParameter('sylament_tests.worker_dir') . '/vault', ['uploads/mine.png']);
+        $vaulted = ImageProbe::vaulted($vault);
+        $this->seed($record = new FolderedPoster('One', cover: 'mine.png'));
+        $record = $this->entityManager()->find(FolderedPoster::class, $record->id);
+        $this::getContainer()->get(StoredValues::class)->reset();
+        $shown = fn(ImageEntry $entry): array => ImageProbe::shown($this->renderViewComponent(Schema::make()->record($record)->components([$vaulted($entry)])));
+
+        expect(ImageProbe::warnings(function () use ($shown): void {
+            expect($shown(ImageEntry::make('cover')))->toBe(['-']);
+        }))->toHaveCount(1)
+            ->and($shown(ImageEntry::make('cover')->preventFilePathTampering(false)))->toBe(['uploads/mine.png']);
+
+        // A listener of a load, or a controller, may have written the record: no request of a client's is needed for that.
+        $record->setCover('secret.png');
+
+        expect(ImageProbe::warnings(function () use ($shown): void {
+            expect($shown(ImageEntry::make('cover')))->toBe(['-']);
+        }))->toBe([]);
+    });
 
     it('shows a path allowFilePathUsing allows only while no record holds what the database does not', function (): void {
         $vaulted = ImageProbe::vaulted($this->vault);

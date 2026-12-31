@@ -49,8 +49,10 @@ Each block wraps its region inside the region's condition.
 ### A column signs what the database stores
 
 A row's record holds what a form wrote onto it, and an edit modal whose save the record's own validation refuses, or a transaction that rolls back, leaves it holding what the user typed.
-So a column whose name is a mapped place gets a URL only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and its `url()` closure is not asked about a path it refused.
-A column over a getter, a `state()` closure or an array row has no such place: it takes every path until a managed record [differs from the database](../schemas/stored-values.md#what-differs-from-the-database), as does the `default()` path of a mapped place that is empty.
+So a column gets a URL for whatever its record answers until a managed record [differs from the database](../schemas/stored-values.md#what-differs-from-the-database): until then nothing there is a client's.
+From then on a column whose name is a mapped place gets one only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and one over a getter of no mapped place, a `state()` closure or an array row gets none.
+A getter may answer other than its column holds, such as the path below an upload folder, which is why the stored value alone does not decide.
+Its `url()` closure is not asked about a path it refused.
 It needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why).
 A getter over a property Doctrine does not map is one the database is never compared with: once a form wrote that property, the column signs what the getter answers, so give such a column no private files.
 A `state()` closure that reads a property of its host, or anything else the client writes, hands the client that path.

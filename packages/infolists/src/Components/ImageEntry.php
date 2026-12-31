@@ -119,9 +119,11 @@ class ImageEntry extends Entry
                 && ! $storedValues->differ($record);
         }
 
-        // A typed path stands where a save could store it, or in a state marked as the client's: nothing to report.
+        // A path somebody wrote where a save could store it, or into a state marked as the client's, is nothing to report.
+        // Where the record holds just what the database does, a getter answers another path, which needs the allowance.
         if (! $this->isDefaultImage($path) && ($this->isConstantStateFromRawState()
-            || ($record !== null && ! $this->hasConstantState && $storedValues->isMapped($record, $segments)))) {
+            || ($record !== null && ! $this->hasConstantState && $storedValues->isMapped($record, $segments)
+                && ($storedValues->read($record, $segments) === [] || $storedValues->holdsUnstoredValues($record))))) {
             return false;
         }
 

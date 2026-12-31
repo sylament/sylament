@@ -118,7 +118,7 @@ class StoredValues implements ResetInterface
             }
 
             foreach ($metadata->associationMappings as $name => $mapping) {
-                if ($mapping->isToMany() && isset($mapping->cache)) {
+                if ($mapping->isToMany() && $mapping->cache !== null) {
                     $manager->getCache()?->evictCollection($class, $name, $identifier);
                 }
             }

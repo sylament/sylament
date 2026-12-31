@@ -53,6 +53,7 @@ So a column gets a URL for whatever its record answers until a managed record [d
 From then on a column whose name is a mapped place gets one only for what [the database stores](../schemas/stored-values.md#what-a-record-stores) there, `separator()` splitting it, and one over a getter of no mapped place, a `state()` closure or an array row gets none.
 A getter may answer other than its column holds, such as the path below an upload folder, which is why the stored value alone does not decide.
 Its `url()` closure is not asked about a path it refused.
+Where a `postLoad` listener changes a mapped field of a record on the page, that record [differs](../schemas/stored-values.md#what-differs-from-the-database) in every live request, so a column over such a getter shows nothing there.
 It needs no call, unlike [an image entry](../infolists/image-entry.md#what-a-developer-allows-and-why).
 A getter over a property Doctrine does not map is one the database is never compared with: once a form wrote that property, the column signs what the getter answers, so give such a column no private files.
 A `state()` closure that reads a property of its host, or anything else the client writes, hands the client that path.

@@ -11,6 +11,7 @@ use Sylament\Schemas\State\StoredValues;
 use Sylament\Tests\Fixtures\Entity\Cabinet;
 use Sylament\Tests\Fixtures\Entity\CachedLantern;
 use Sylament\Tests\Fixtures\Entity\CaselessHandle;
+use Sylament\Tests\Fixtures\Entity\FolderedPoster;
 use Sylament\Tests\Fixtures\Entity\Garden;
 use Sylament\Tests\Fixtures\Entity\Invoice;
 use Sylament\Tests\Fixtures\Entity\InvoiceLine;
@@ -948,6 +949,34 @@ describe('whether anything differs from it', function (): void {
         expect($this->values->read($this->poster, ['cover']))->toBe(['other.png'])
             ->and($this->values->differ())->toBeFalse()
             ->and($this->statementsRun())->toHaveCount($before);
+    });
+
+    it('finds nothing changed on a record that types a decimal column as a float', function (?float $price): void {
+        $record = new FolderedPoster('One');
+        $record->price = $price;
+        $this->seed($record);
+        $this->entityManager()->clear();
+        $this->values->reset();
+        $this->entityManager()->find(FolderedPoster::class, $record->id);
+
+        expect($this->values->differ())->toBeFalse();
+    })->with([null, 2.0, 1.25, 1.5]);
+
+    it('finds nothing changed once a flush wrote a float its column rounds, until the record holds another', function (): void {
+        $record = new FolderedPoster('One');
+        $record->price = 1.25;
+        $this->seed($record);
+        $record = $this->entityManager()->find(FolderedPoster::class, $record->id);
+        $this->values->reset();
+        $record->price = 1.256;
+        $this->entityManager()->flush();
+
+        // A save of what the record holds writes what the database holds already.
+        expect($this->values->differ($record))->toBeFalse();
+
+        $record->price = 1.27;
+
+        expect($this->values->differ($record))->toBeTrue();
     });
 
     it('finds a to-one switched inside a committed transaction in the database', function (): void {

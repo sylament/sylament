@@ -731,7 +731,13 @@ class StoredValues implements ResetInterface
                 default => $original[$name],
             };
 
-            if (! $this->isSameValue($manager, $metadata, $name, $metadata->getFieldValue($record, $name), $stored)) {
+            $value = $metadata->getFieldValue($record, $name);
+
+            // A flush wrote this row, so a float its column rounded is one a save would write as what the row holds.
+            $scale = $row !== null && is_float($value) ? $metadata->getFieldMapping($name)->scale : null;
+
+            if (! $this->isSameValue($manager, $metadata, $name, $value, $stored)
+                && ($scale === null || ! $this->isSameValue($manager, $metadata, $name, round((float) $value, $scale), $stored))) {
                 return true;
             }
         }
@@ -855,6 +861,12 @@ class StoredValues implements ResetInterface
                 && array_all($value, fn(mixed $item, int|string $key): bool => array_key_exists($key, $stored) && $this->isSameShape($item, $stored[$key]));
         }
 
-        return $value === $stored || (is_numeric($value) && is_numeric($stored) && (string) $value === (string) $stored);
+        if ($value === $stored) {
+            return true;
+        }
+
+        // Numbers, one a PHP float, compare as numbers: a decimal column typed `float` holds `2.0` for the `2.00` it read.
+        return is_numeric($value) && is_numeric($stored)
+            && ((string) $value === (string) $stored || ((is_float($value) || is_float($stored)) && (float) $value === (float) $stored));
     }
 }
